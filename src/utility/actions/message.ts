@@ -67,19 +67,19 @@ export function parseActionBackId(customId: string): { action: Interaction; user
 }
 
 /**
- * Someone doing something with someone else, like hugging them, with how often they did, which pings only the one it's done to,
+ * Someone doing something with someone else, like hugging them, with which time it is, which pings only the one it's done to,
  * with a button for them to do it back.
  */
 export function buildInteraction(user: User, target: User, action: Interaction, count: number, gif: ActionGif | null, t: Translate): ResponsePayload {
-  const text = t(`actions.interactions.${action}.text`, { user: userMention(user.id), target: userMention(target.id) });
+  // Nothing the first time, and after that which time it is, like "for the 3rd time"
+  const time = count > 1 ? t('actions.time', { count, ordinal: true }) : '';
+  const text = t(`actions.interactions.${action}.text`, { user: userMention(user.id), target: userMention(target.id), time });
   const back = new ButtonBuilder()
     .setCustomId(actionBackId(action, user.id, target.id))
     .setStyle(ButtonStyle.Secondary)
     .setEmoji(buttonIcon('arrow-left-right'))
     .setLabel(t(`actions.interactions.${action}.back`));
-  const container = actionContainer(text, gif, t, [t('actions.count', { count })]).addActionRowComponents(
-    new ActionRowBuilder<ButtonBuilder>().addComponents(back),
-  );
+  const container = actionContainer(text, gif, t).addActionRowComponents(new ActionRowBuilder<ButtonBuilder>().addComponents(back));
   return { ...messageOf(container), allowedMentions: { users: [target.id] } };
 }
 

@@ -2378,8 +2378,7 @@
   "actions": {
     "gif": "Ein GIF aus {{anime}}",
     "credit": "GIF aus {{anime}} über nekos.best",
-    "count_one": "Das erste Mal",
-    "count_other": "Schon {{count}}-mal",
+    "time_ordinal_other": " zum {{count}}. Mal",
     "reactions": {
       "angry": {
         "label": "Wütend",
@@ -2485,102 +2484,102 @@
     "interactions": {
       "bite": {
         "label": "Beißen",
-        "text": "{{user}} beißt {{target}}!",
+        "text": "{{user}} beißt {{target}}{{time}}!",
         "back": "Zurückbeißen"
       },
       "blowkiss": {
         "label": "Kuss zuwerfen",
-        "text": "{{user}} wirft {{target}} einen Kuss zu!",
+        "text": "{{user}} wirft {{target}}{{time}} einen Kuss zu!",
         "back": "Einen zurückwerfen"
       },
       "bonk": {
         "label": "Bonken",
-        "text": "{{user}} bonkt {{target}}!",
+        "text": "{{user}} bonkt {{target}}{{time}}!",
         "back": "Zurückbonken"
       },
       "carry": {
         "label": "Tragen",
-        "text": "{{user}} trägt {{target}}!",
+        "text": "{{user}} trägt {{target}}{{time}}!",
         "back": "Auch tragen"
       },
       "cuddle": {
         "label": "Kuscheln",
-        "text": "{{user}} kuschelt mit {{target}}!",
+        "text": "{{user}} kuschelt{{time}} mit {{target}}!",
         "back": "Zurückkuscheln"
       },
       "feed": {
         "label": "Füttern",
-        "text": "{{user}} füttert {{target}}!",
+        "text": "{{user}} füttert {{target}}{{time}}!",
         "back": "Auch füttern"
       },
       "handhold": {
         "label": "Händchen halten",
-        "text": "{{user}} hält Händchen mit {{target}}!",
+        "text": "{{user}} hält{{time}} Händchen mit {{target}}!",
         "back": "Händchen halten"
       },
       "handshake": {
         "label": "Hände schütteln",
-        "text": "{{user}} schüttelt {{target}} die Hand!",
+        "text": "{{user}} schüttelt {{target}}{{time}} die Hand!",
         "back": "Hand schütteln"
       },
       "highfive": {
         "label": "Abklatschen",
-        "text": "{{user}} klatscht {{target}} ab!",
+        "text": "{{user}} klatscht {{target}}{{time}} ab!",
         "back": "Abklatschen"
       },
       "hug": {
         "label": "Umarmen",
-        "text": "{{user}} umarmt {{target}}!",
+        "text": "{{user}} umarmt {{target}}{{time}}!",
         "back": "Zurückumarmen"
       },
       "kick": {
         "label": "Treten",
-        "text": "{{user}} tritt {{target}}!",
+        "text": "{{user}} tritt {{target}}{{time}}!",
         "back": "Auch treten"
       },
       "kiss": {
         "label": "Küssen",
-        "text": "{{user}} küsst {{target}}!",
+        "text": "{{user}} küsst {{target}}{{time}}!",
         "back": "Zurückküssen"
       },
       "lappillow": {
         "label": "Schoß anbieten",
-        "text": "{{user}} lässt {{target}} auf dem Schoß liegen!",
+        "text": "{{user}} lässt {{target}}{{time}} auf dem Schoß liegen!",
         "back": "Revanchieren"
       },
       "pat": {
         "label": "Streicheln",
-        "text": "{{user}} streichelt {{target}} über den Kopf!",
+        "text": "{{user}} streichelt {{target}}{{time}} über den Kopf!",
         "back": "Auch streicheln"
       },
       "peck": {
         "label": "Küsschen geben",
-        "text": "{{user}} gibt {{target}} ein Küsschen!",
+        "text": "{{user}} gibt {{target}}{{time}} ein Küsschen!",
         "back": "Küsschen zurück"
       },
       "poke": {
         "label": "Anstupsen",
-        "text": "{{user}} stupst {{target}} an!",
+        "text": "{{user}} stupst {{target}}{{time}} an!",
         "back": "Zurückstupsen"
       },
       "punch": {
         "label": "Boxen",
-        "text": "{{user}} boxt {{target}}!",
+        "text": "{{user}} boxt {{target}}{{time}}!",
         "back": "Zurückboxen"
       },
       "slap": {
         "label": "Ohrfeigen",
-        "text": "{{user}} gibt {{target}} eine Ohrfeige!",
+        "text": "{{user}} gibt {{target}}{{time}} eine Ohrfeige!",
         "back": "Zurückschlagen"
       },
       "tickle": {
         "label": "Kitzeln",
-        "text": "{{user}} kitzelt {{target}}!",
+        "text": "{{user}} kitzelt {{target}}{{time}}!",
         "back": "Zurückkitzeln"
       },
       "yeet": {
         "label": "Yeeten",
-        "text": "{{user}} yeetet {{target}}!",
+        "text": "{{user}} yeetet {{target}}{{time}}!",
         "back": "Zurückyeeten"
       }
     },

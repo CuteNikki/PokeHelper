@@ -2451,8 +2451,10 @@
   "actions": {
     "gif": "A GIF from {{anime}}",
     "credit": "GIF from {{anime}} via nekos.best",
-    "count_one": "The first time",
-    "count_other": "{{count}} times so far",
+    "time_ordinal_one": " for the {{count}}st time",
+    "time_ordinal_two": " for the {{count}}nd time",
+    "time_ordinal_few": " for the {{count}}rd time",
+    "time_ordinal_other": " for the {{count}}th time",
     "reactions": {
       "angry": {
         "label": "Angry",
@@ -2558,102 +2560,102 @@
     "interactions": {
       "bite": {
         "label": "Bite",
-        "text": "{{user}} bites {{target}}!",
+        "text": "{{user}} bites {{target}}{{time}}!",
         "back": "Bite back"
       },
       "blowkiss": {
         "label": "Blow a kiss",
-        "text": "{{user}} blows {{target}} a kiss!",
+        "text": "{{user}} blows {{target}} a kiss{{time}}!",
         "back": "Blow one back"
       },
       "bonk": {
         "label": "Bonk",
-        "text": "{{user}} bonks {{target}}!",
+        "text": "{{user}} bonks {{target}}{{time}}!",
         "back": "Bonk back"
       },
       "carry": {
         "label": "Carry",
-        "text": "{{user}} carries {{target}}!",
+        "text": "{{user}} carries {{target}}{{time}}!",
         "back": "Carry them too"
       },
       "cuddle": {
         "label": "Cuddle",
-        "text": "{{user}} cuddles {{target}}!",
+        "text": "{{user}} cuddles {{target}}{{time}}!",
         "back": "Cuddle back"
       },
       "feed": {
         "label": "Feed",
-        "text": "{{user}} feeds {{target}}!",
+        "text": "{{user}} feeds {{target}}{{time}}!",
         "back": "Feed them too"
       },
       "handhold": {
         "label": "Hold hands",
-        "text": "{{user}} holds {{target}}'s hand!",
+        "text": "{{user}} holds {{target}}'s hand{{time}}!",
         "back": "Hold their hand"
       },
       "handshake": {
         "label": "Shake hands",
-        "text": "{{user}} shakes {{target}}'s hand!",
+        "text": "{{user}} shakes {{target}}'s hand{{time}}!",
         "back": "Shake their hand"
       },
       "highfive": {
         "label": "High-five",
-        "text": "{{user}} high-fives {{target}}!",
+        "text": "{{user}} high-fives {{target}}{{time}}!",
         "back": "High-five back"
       },
       "hug": {
         "label": "Hug",
-        "text": "{{user}} hugs {{target}}!",
+        "text": "{{user}} hugs {{target}}{{time}}!",
         "back": "Hug back"
       },
       "kick": {
         "label": "Kick",
-        "text": "{{user}} kicks {{target}}!",
+        "text": "{{user}} kicks {{target}}{{time}}!",
         "back": "Kick back"
       },
       "kiss": {
         "label": "Kiss",
-        "text": "{{user}} kisses {{target}}!",
+        "text": "{{user}} kisses {{target}}{{time}}!",
         "back": "Kiss back"
       },
       "lappillow": {
         "label": "Lap pillow",
-        "text": "{{user}} lets {{target}} rest on their lap!",
+        "text": "{{user}} lets {{target}} rest on their lap{{time}}!",
         "back": "Return the favor"
       },
       "pat": {
         "label": "Pat",
-        "text": "{{user}} pats {{target}}!",
+        "text": "{{user}} pats {{target}}{{time}}!",
         "back": "Pat back"
       },
       "peck": {
         "label": "Peck",
-        "text": "{{user}} gives {{target}} a peck!",
+        "text": "{{user}} gives {{target}} a peck{{time}}!",
         "back": "Peck back"
       },
       "poke": {
         "label": "Poke",
-        "text": "{{user}} pokes {{target}}!",
+        "text": "{{user}} pokes {{target}}{{time}}!",
         "back": "Poke back"
       },
       "punch": {
         "label": "Punch",
-        "text": "{{user}} punches {{target}}!",
+        "text": "{{user}} punches {{target}}{{time}}!",
         "back": "Punch back"
       },
       "slap": {
         "label": "Slap",
-        "text": "{{user}} slaps {{target}}!",
+        "text": "{{user}} slaps {{target}}{{time}}!",
         "back": "Slap back"
       },
       "tickle": {
         "label": "Tickle",
-        "text": "{{user}} tickles {{target}}!",
+        "text": "{{user}} tickles {{target}}{{time}}!",
         "back": "Tickle back"
       },
       "yeet": {
         "label": "Yeet",
-        "text": "{{user}} yeets {{target}}!",
+        "text": "{{user}} yeets {{target}}{{time}}!",
         "back": "Yeet back"
       }
     },
