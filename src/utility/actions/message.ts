@@ -6,6 +6,7 @@ import {
   escapeMarkdown,
   MediaGalleryBuilder,
   StringSelectMenuBuilder,
+  type Message,
   type RepliableInteraction,
   TextDisplayBuilder,
   type User,
@@ -14,7 +15,7 @@ import {
 
 import { countAction } from 'database/actions';
 
-import { type Interaction, INTERACTIONS, isInteraction, type Reaction } from 'utility/actions/actions';
+import { type Interaction, INTERACTIONS, isInteraction, type Reaction, REACTIONS } from 'utility/actions/actions';
 import { type ActionGif, getActionGif, hasActionGif } from 'utility/actions/gifs';
 import { DiscordLimits } from 'utility/discordLimits';
 import { buttonIcon } from 'utility/emojis';
@@ -36,9 +37,18 @@ export function actionContainer(text: string, gif: ActionGif | null, t: Translat
     .addTextDisplayComponents(new TextDisplayBuilder().setContent(t('actions.credit', { anime })));
 }
 
-/** Someone's reaction, like blushing, naming them without pinging them. */
-export const buildReaction = (user: User, action: Reaction, gif: ActionGif | null, t: Translate): ResponsePayload =>
-  quietMessageOf(actionContainer(t(`actions.reactions.${action}`, { user: userMention(user.id) }), gif, t));
+/** A message a reaction is about, picked from the menu of a message, which the reaction links to. */
+export interface ReactionSubject {
+  url: string;
+  authorId: string;
+}
+
+/** Someone's reaction, like blushing, maybe about a message, naming them and its author without pinging them. */
+export function buildReaction(user: User, action: Reaction, gif: ActionGif | null, t: Translate, about?: ReactionSubject): ResponsePayload {
+  const text = t(`actions.reactions.${action}.text`, { user: userMention(user.id) });
+  const subject = about ? `\n-# ${t('actions.about', { url: about.url, author: userMention(about.authorId) })}` : '';
+  return quietMessageOf(actionContainer(`${text}${subject}`, gif, t));
+}
 
 /** The start of the custom ID of the button to do an action back, followed by `action:user:target`. */
 export const ACTION_BACK_PREFIX = 'action-back:';
@@ -68,21 +78,46 @@ export function buildInteraction(user: User, target: User, action: Interaction, 
   return { ...messageOf(container), allowedMentions: { users: [target.id] } };
 }
 
-/** The start of the custom ID of the select to pick an action to do with someone, followed by their ID. */
-export const ACTION_PICK_PREFIX = 'action-pick:';
-
-/** A select to pick what to do with someone, like hug or poke them, only shown to whoever opened it. */
-export function buildInteractionPicker(target: User, t: Translate): ResponsePayload {
-  const select = new StringSelectMenuBuilder()
-    .setCustomId(`${ACTION_PICK_PREFIX}${target.id}`)
-    .setPlaceholder(t('actions.pick.placeholder'))
-    .addOptions((Object.keys(INTERACTIONS) as Interaction[]).map((action) => ({ label: t(`actions.interactions.${action}.label`), value: action })));
+/** A select to pick an action, only shown to whoever opened it, so it's in their language and nobody is pinged. */
+function buildPicker(customId: string, title: string, options: { label: string; value: string }[], t: Translate): ResponsePayload {
+  const select = new StringSelectMenuBuilder().setCustomId(customId).setPlaceholder(t('actions.pick.placeholder')).addOptions(options);
   const container = new ContainerBuilder()
     .setAccentColor(ThemeColors.info)
-    .addTextDisplayComponents(new TextDisplayBuilder().setContent(t('actions.pick.title', { target: userMention(target.id) })))
+    .addTextDisplayComponents(new TextDisplayBuilder().setContent(title))
     .addActionRowComponents(new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(select));
   return quietMessageOf(container);
 }
+
+/** The start of the custom ID of the select to pick an action to do with someone, followed by their ID. */
+export const ACTION_PICK_PREFIX = 'action-pick:';
+
+/** A select to pick what to do with someone, like hug or poke them. */
+export const buildInteractionPicker = (target: User, t: Translate): ResponsePayload =>
+  buildPicker(
+    `${ACTION_PICK_PREFIX}${target.id}`,
+    t('actions.pick.interaction', { target: userMention(target.id) }),
+    (Object.keys(INTERACTIONS) as Interaction[]).map((action) => ({ label: t(`actions.interactions.${action}.label`), value: action })),
+    t,
+  );
+
+/** The start of the custom ID of the select to pick a reaction to a message, followed by `message:author`. */
+export const REACTION_PICK_PREFIX = 'reaction-pick:';
+
+/** The message and its author, from the custom ID of the select to pick a reaction to it, or null for one that isn't one. */
+export function parseReactionPickId(customId: string): { messageId: string; authorId: string } | null {
+  const [messageId, authorId] = customId.slice(REACTION_PICK_PREFIX.length).split(':');
+  if (!customId.startsWith(REACTION_PICK_PREFIX) || !messageId || !authorId) return null;
+  return { messageId, authorId };
+}
+
+/** A select to pick how to react to a message, like laughing or facepalming. */
+export const buildReactionPicker = (message: Message, t: Translate): ResponsePayload =>
+  buildPicker(
+    `${REACTION_PICK_PREFIX}${message.id}:${message.author.id}`,
+    t('actions.pick.reaction', { url: message.url, author: userMention(message.author.id) }),
+    (Object.keys(REACTIONS) as Reaction[]).map((action) => ({ label: t(`actions.reactions.${action}.label`), value: action })),
+    t,
+  );
 
 /** Components as JSON with the one of a custom ID turned off, like a button that was used and can't be again. */
 export function withComponentDisabled<T>(components: T[], customId: string): T[] {

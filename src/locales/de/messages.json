@@ -2379,31 +2379,106 @@
     "gif": "Ein GIF aus {{anime}}",
     "credit": "-# GIF aus {{anime}} über nekos.best",
     "reactions": {
-      "angry": "{{user}} ist wütend.",
-      "blush": "{{user}} wird rot.",
-      "bored": "{{user}} langweilt sich.",
-      "clap": "{{user}} klatscht.",
-      "confused": "{{user}} ist verwirrt.",
-      "cry": "{{user}} weint.",
-      "dance": "{{user}} tanzt.",
-      "facepalm": "{{user}} schlägt sich die Hand vors Gesicht.",
-      "happy": "{{user}} freut sich.",
-      "laugh": "{{user}} lacht.",
-      "lurk": "{{user}} schaut heimlich zu.",
-      "nod": "{{user}} nickt.",
-      "nope": "{{user}} sagt nö.",
-      "pout": "{{user}} schmollt.",
-      "shocked": "{{user}} ist schockiert.",
-      "shrug": "{{user}} zuckt mit den Schultern.",
-      "sip": "{{user}} nimmt einen Schluck.",
-      "sleep": "{{user}} schläft ein.",
-      "smile": "{{user}} lächelt.",
-      "smug": "{{user}} grinst selbstgefällig.",
-      "tableflip": "{{user}} wirft einen Tisch um.",
-      "think": "{{user}} denkt nach.",
-      "thumbsup": "{{user}} zeigt Daumen hoch.",
-      "wave": "{{user}} winkt.",
-      "wink": "{{user}} zwinkert."
+      "angry": {
+        "label": "Wütend",
+        "text": "{{user}} ist wütend."
+      },
+      "blush": {
+        "label": "Rot werden",
+        "text": "{{user}} wird rot."
+      },
+      "bored": {
+        "label": "Gelangweilt",
+        "text": "{{user}} langweilt sich."
+      },
+      "clap": {
+        "label": "Klatschen",
+        "text": "{{user}} klatscht."
+      },
+      "confused": {
+        "label": "Verwirrt",
+        "text": "{{user}} ist verwirrt."
+      },
+      "cry": {
+        "label": "Weinen",
+        "text": "{{user}} weint."
+      },
+      "dance": {
+        "label": "Tanzen",
+        "text": "{{user}} tanzt."
+      },
+      "facepalm": {
+        "label": "Facepalm",
+        "text": "{{user}} schlägt sich die Hand vors Gesicht."
+      },
+      "happy": {
+        "label": "Fröhlich",
+        "text": "{{user}} freut sich."
+      },
+      "laugh": {
+        "label": "Lachen",
+        "text": "{{user}} lacht."
+      },
+      "lurk": {
+        "label": "Heimlich zuschauen",
+        "text": "{{user}} schaut heimlich zu."
+      },
+      "nod": {
+        "label": "Nicken",
+        "text": "{{user}} nickt."
+      },
+      "nope": {
+        "label": "Nö",
+        "text": "{{user}} sagt nö."
+      },
+      "pout": {
+        "label": "Schmollen",
+        "text": "{{user}} schmollt."
+      },
+      "shocked": {
+        "label": "Schockiert",
+        "text": "{{user}} ist schockiert."
+      },
+      "shrug": {
+        "label": "Schulterzucken",
+        "text": "{{user}} zuckt mit den Schultern."
+      },
+      "sip": {
+        "label": "Schluck nehmen",
+        "text": "{{user}} nimmt einen Schluck."
+      },
+      "sleep": {
+        "label": "Einschlafen",
+        "text": "{{user}} schläft ein."
+      },
+      "smile": {
+        "label": "Lächeln",
+        "text": "{{user}} lächelt."
+      },
+      "smug": {
+        "label": "Selbstgefällig",
+        "text": "{{user}} grinst selbstgefällig."
+      },
+      "tableflip": {
+        "label": "Tisch umwerfen",
+        "text": "{{user}} wirft einen Tisch um."
+      },
+      "think": {
+        "label": "Nachdenken",
+        "text": "{{user}} denkt nach."
+      },
+      "thumbsup": {
+        "label": "Daumen hoch",
+        "text": "{{user}} zeigt Daumen hoch."
+      },
+      "wave": {
+        "label": "Winken",
+        "text": "{{user}} winkt."
+      },
+      "wink": {
+        "label": "Zwinkern",
+        "text": "{{user}} zwinkert."
+      }
     },
     "interactions": {
       "bite": {
@@ -2551,8 +2626,10 @@
     "bot": "Bots merken davon nichts, such dir lieber eine Person aus.",
     "onlyTarget": "Nur {{target}} kann darauf antworten.",
     "pick": {
-      "title": "### Was willst du mit {{target}} machen?",
+      "interaction": "### Was willst du mit {{target}} machen?",
+      "reaction": "### Wie reagierst du auf [diese Nachricht]({{url}}) von {{author}}?",
       "placeholder": "Such dir eine Aktion aus"
-    }
+    },
+    "about": "Zu [einer Nachricht]({{url}}) von {{author}}"
   }
 }

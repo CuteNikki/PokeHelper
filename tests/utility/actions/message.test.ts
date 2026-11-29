@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { actionBackId, parseActionBackId, withComponentDisabled } from 'utility/actions/message';
+import { actionBackId, parseActionBackId, parseReactionPickId, REACTION_PICK_PREFIX, withComponentDisabled } from 'utility/actions/message';
 
 test('the back button carries the action, who did it and to whom', () => {
   const id = actionBackId('hug', '111', '222');
@@ -47,4 +47,10 @@ test('turns off only the component of the custom ID, however deep it is', () => 
   ]);
   // The original stays as it was
   expect(components[0]!.components[1]!.components![1]).toEqual({ type: 2, custom_id: 'b' });
+});
+
+test('the reaction select carries the message and its author', () => {
+  expect(parseReactionPickId(`${REACTION_PICK_PREFIX}333:444`)).toEqual({ messageId: '333', authorId: '444' });
+  expect(parseReactionPickId(`${REACTION_PICK_PREFIX}333`)).toBeNull();
+  expect(parseReactionPickId('action-pick:333:444')).toBeNull();
 });

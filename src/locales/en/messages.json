@@ -2452,31 +2452,106 @@
     "gif": "A GIF from {{anime}}",
     "credit": "-# GIF from {{anime}} via nekos.best",
     "reactions": {
-      "angry": "{{user}} is angry.",
-      "blush": "{{user}} blushes.",
-      "bored": "{{user}} is bored.",
-      "clap": "{{user}} claps.",
-      "confused": "{{user}} is confused.",
-      "cry": "{{user}} cries.",
-      "dance": "{{user}} dances.",
-      "facepalm": "{{user}} facepalms.",
-      "happy": "{{user}} is happy.",
-      "laugh": "{{user}} laughs.",
-      "lurk": "{{user}} is lurking.",
-      "nod": "{{user}} nods.",
-      "nope": "{{user}} says nope.",
-      "pout": "{{user}} pouts.",
-      "shocked": "{{user}} is shocked.",
-      "shrug": "{{user}} shrugs.",
-      "sip": "{{user}} takes a sip.",
-      "sleep": "{{user}} falls asleep.",
-      "smile": "{{user}} smiles.",
-      "smug": "{{user}} looks smug.",
-      "tableflip": "{{user}} flips a table.",
-      "think": "{{user}} is thinking.",
-      "thumbsup": "{{user}} gives a thumbs up.",
-      "wave": "{{user}} waves.",
-      "wink": "{{user}} winks."
+      "angry": {
+        "label": "Angry",
+        "text": "{{user}} is angry."
+      },
+      "blush": {
+        "label": "Blush",
+        "text": "{{user}} blushes."
+      },
+      "bored": {
+        "label": "Bored",
+        "text": "{{user}} is bored."
+      },
+      "clap": {
+        "label": "Clap",
+        "text": "{{user}} claps."
+      },
+      "confused": {
+        "label": "Confused",
+        "text": "{{user}} is confused."
+      },
+      "cry": {
+        "label": "Cry",
+        "text": "{{user}} cries."
+      },
+      "dance": {
+        "label": "Dance",
+        "text": "{{user}} dances."
+      },
+      "facepalm": {
+        "label": "Facepalm",
+        "text": "{{user}} facepalms."
+      },
+      "happy": {
+        "label": "Happy",
+        "text": "{{user}} is happy."
+      },
+      "laugh": {
+        "label": "Laugh",
+        "text": "{{user}} laughs."
+      },
+      "lurk": {
+        "label": "Lurk",
+        "text": "{{user}} is lurking."
+      },
+      "nod": {
+        "label": "Nod",
+        "text": "{{user}} nods."
+      },
+      "nope": {
+        "label": "Nope",
+        "text": "{{user}} says nope."
+      },
+      "pout": {
+        "label": "Pout",
+        "text": "{{user}} pouts."
+      },
+      "shocked": {
+        "label": "Shocked",
+        "text": "{{user}} is shocked."
+      },
+      "shrug": {
+        "label": "Shrug",
+        "text": "{{user}} shrugs."
+      },
+      "sip": {
+        "label": "Sip",
+        "text": "{{user}} takes a sip."
+      },
+      "sleep": {
+        "label": "Sleep",
+        "text": "{{user}} falls asleep."
+      },
+      "smile": {
+        "label": "Smile",
+        "text": "{{user}} smiles."
+      },
+      "smug": {
+        "label": "Smug",
+        "text": "{{user}} looks smug."
+      },
+      "tableflip": {
+        "label": "Flip a table",
+        "text": "{{user}} flips a table."
+      },
+      "think": {
+        "label": "Think",
+        "text": "{{user}} is thinking."
+      },
+      "thumbsup": {
+        "label": "Thumbs up",
+        "text": "{{user}} gives a thumbs up."
+      },
+      "wave": {
+        "label": "Wave",
+        "text": "{{user}} waves."
+      },
+      "wink": {
+        "label": "Wink",
+        "text": "{{user}} winks."
+      }
     },
     "interactions": {
       "bite": {
@@ -2624,8 +2699,10 @@
     "bot": "Bots don't notice that, so pick a person.",
     "onlyTarget": "Only {{target}} can answer this.",
     "pick": {
-      "title": "### What do you want to do with {{target}}?",
+      "interaction": "### What do you want to do with {{target}}?",
+      "reaction": "### How do you react to [this message]({{url}}) by {{author}}?",
       "placeholder": "Pick an action"
-    }
+    },
+    "about": "About [a message]({{url}}) by {{author}}"
   }
 }

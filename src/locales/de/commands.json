@@ -984,5 +984,8 @@
   },
   "Interact": {
     "name": "Interagieren"
+  },
+  "React": {
+    "name": "Reagieren"
   }
 }

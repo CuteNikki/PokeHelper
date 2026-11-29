@@ -69,6 +69,7 @@ _A Pokémon themed Discord bot_
 - A button to do it back, like Hug back, which only the one it was done to can use, once, and the answer has one of its own
 - How often someone did it with that person, like "Nikki has hugged Bob 12 times", the same in every server and in DMs
 - Interact in the menu of someone's name, under Apps, to pick any of the actions in a list only you see
+- React in the menu of a message, under Apps, to pick a reaction to it, which links to the message
 - The GIFs come from [nekos.best](https://nekos.best/), with the anime each is from, and the action is sent as text when it can't be reached
 
 ### ⏰ Reminders
