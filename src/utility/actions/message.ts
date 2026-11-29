@@ -23,18 +23,22 @@ import type { Translate } from 'utility/i18next';
 import { messageOf, quietMessageOf, type ResponsePayload, sendError, sendResponse } from 'utility/response';
 import { ThemeColors } from 'utility/theme';
 
-/** An action's text with its GIF under it, and the anime the GIF is from below that, or only the text without a GIF. */
-export function actionContainer(text: string, gif: ActionGif | null, t: Translate): ContainerBuilder {
+/**
+ * An action's text with its GIF under it, and a small line below that with what's left to say, like how often it's been done, and the
+ * anime the GIF is from. Without a GIF, only the text and the rest of that line.
+ */
+export function actionContainer(text: string, gif: ActionGif | null, t: Translate, notes: string[] = []): ContainerBuilder {
   const container = new ContainerBuilder().setAccentColor(ThemeColors.info).addTextDisplayComponents(new TextDisplayBuilder().setContent(text));
-  if (!gif) return container;
-  const anime = escapeMarkdown(gif.anime);
-  return container
-    .addMediaGalleryComponents(
+  if (gif) {
+    container.addMediaGalleryComponents(
       new MediaGalleryBuilder().addItems((item) =>
         item.setURL(gif.url).setDescription(t('actions.gif', { anime: gif.anime }).slice(0, DiscordLimits.mediaDescriptionLength)),
       ),
-    )
-    .addTextDisplayComponents(new TextDisplayBuilder().setContent(t('actions.credit', { anime })));
+    );
+  }
+  const footer = [...notes, ...(gif ? [t('actions.credit', { anime: escapeMarkdown(gif.anime) })] : [])];
+  if (footer.length > 0) container.addTextDisplayComponents(new TextDisplayBuilder().setContent(`-# ${footer.join(' · ')}`));
+  return container;
 }
 
 /** A message a reaction is about, picked from the menu of a message, which the reaction links to. */
@@ -46,8 +50,8 @@ export interface ReactionSubject {
 /** Someone's reaction, like blushing, maybe about a message, naming them and its author without pinging them. */
 export function buildReaction(user: User, action: Reaction, gif: ActionGif | null, t: Translate, about?: ReactionSubject): ResponsePayload {
   const text = t(`actions.reactions.${action}.text`, { user: userMention(user.id) });
-  const subject = about ? `\n-# ${t('actions.about', { url: about.url, author: userMention(about.authorId) })}` : '';
-  return quietMessageOf(actionContainer(`${text}${subject}`, gif, t));
+  const notes = about ? [t('actions.about', { url: about.url, author: userMention(about.authorId) })] : [];
+  return quietMessageOf(actionContainer(text, gif, t, notes));
 }
 
 /** The start of the custom ID of the button to do an action back, followed by `action:user:target`. */
@@ -67,14 +71,15 @@ export function parseActionBackId(customId: string): { action: Interaction; user
  * with a button for them to do it back.
  */
 export function buildInteraction(user: User, target: User, action: Interaction, count: number, gif: ActionGif | null, t: Translate): ResponsePayload {
-  const names = { user: userMention(user.id), target: userMention(target.id) };
-  const text = `${t(`actions.interactions.${action}.text`, names)}\n-# ${t(`actions.interactions.${action}.count`, { ...names, count })}`;
+  const text = t(`actions.interactions.${action}.text`, { user: userMention(user.id), target: userMention(target.id) });
   const back = new ButtonBuilder()
     .setCustomId(actionBackId(action, user.id, target.id))
     .setStyle(ButtonStyle.Secondary)
     .setEmoji(buttonIcon('arrow-left-right'))
     .setLabel(t(`actions.interactions.${action}.back`));
-  const container = actionContainer(text, gif, t).addActionRowComponents(new ActionRowBuilder<ButtonBuilder>().addComponents(back));
+  const container = actionContainer(text, gif, t, [t('actions.count', { count })]).addActionRowComponents(
+    new ActionRowBuilder<ButtonBuilder>().addComponents(back),
+  );
   return { ...messageOf(container), allowedMentions: { users: [target.id] } };
 }
 

@@ -2377,7 +2377,9 @@
   },
   "actions": {
     "gif": "Ein GIF aus {{anime}}",
-    "credit": "-# GIF aus {{anime}} über nekos.best",
+    "credit": "GIF aus {{anime}} über nekos.best",
+    "count_one": "Das erste Mal",
+    "count_other": "Schon {{count}}-mal",
     "reactions": {
       "angry": {
         "label": "Wütend",
@@ -2484,142 +2486,102 @@
       "bite": {
         "label": "Beißen",
         "text": "{{user}} beißt {{target}}!",
-        "back": "Zurückbeißen",
-        "count_one": "{{user}} hat {{target}} einmal gebissen.",
-        "count_other": "{{user}} hat {{target}} {{count}}-mal gebissen."
+        "back": "Zurückbeißen"
       },
       "blowkiss": {
         "label": "Kuss zuwerfen",
         "text": "{{user}} wirft {{target}} einen Kuss zu!",
-        "back": "Einen zurückwerfen",
-        "count_one": "{{user}} hat {{target}} einmal einen Kuss zugeworfen.",
-        "count_other": "{{user}} hat {{target}} {{count}} Küsse zugeworfen."
+        "back": "Einen zurückwerfen"
       },
       "bonk": {
         "label": "Bonken",
         "text": "{{user}} bonkt {{target}}!",
-        "back": "Zurückbonken",
-        "count_one": "{{user}} hat {{target}} einmal gebonkt.",
-        "count_other": "{{user}} hat {{target}} {{count}}-mal gebonkt."
+        "back": "Zurückbonken"
       },
       "carry": {
         "label": "Tragen",
         "text": "{{user}} trägt {{target}}!",
-        "back": "Auch tragen",
-        "count_one": "{{user}} hat {{target}} einmal getragen.",
-        "count_other": "{{user}} hat {{target}} {{count}}-mal getragen."
+        "back": "Auch tragen"
       },
       "cuddle": {
         "label": "Kuscheln",
         "text": "{{user}} kuschelt mit {{target}}!",
-        "back": "Zurückkuscheln",
-        "count_one": "{{user}} hat einmal mit {{target}} gekuschelt.",
-        "count_other": "{{user}} hat {{count}}-mal mit {{target}} gekuschelt."
+        "back": "Zurückkuscheln"
       },
       "feed": {
         "label": "Füttern",
         "text": "{{user}} füttert {{target}}!",
-        "back": "Auch füttern",
-        "count_one": "{{user}} hat {{target}} einmal gefüttert.",
-        "count_other": "{{user}} hat {{target}} {{count}}-mal gefüttert."
+        "back": "Auch füttern"
       },
       "handhold": {
         "label": "Händchen halten",
         "text": "{{user}} hält Händchen mit {{target}}!",
-        "back": "Händchen halten",
-        "count_one": "{{user}} hat einmal mit {{target}} Händchen gehalten.",
-        "count_other": "{{user}} hat {{count}}-mal mit {{target}} Händchen gehalten."
+        "back": "Händchen halten"
       },
       "handshake": {
         "label": "Hände schütteln",
         "text": "{{user}} schüttelt {{target}} die Hand!",
-        "back": "Hand schütteln",
-        "count_one": "{{user}} hat {{target}} einmal die Hand geschüttelt.",
-        "count_other": "{{user}} hat {{target}} {{count}}-mal die Hand geschüttelt."
+        "back": "Hand schütteln"
       },
       "highfive": {
         "label": "Abklatschen",
         "text": "{{user}} klatscht {{target}} ab!",
-        "back": "Abklatschen",
-        "count_one": "{{user}} hat {{target}} einmal abgeklatscht.",
-        "count_other": "{{user}} hat {{target}} {{count}}-mal abgeklatscht."
+        "back": "Abklatschen"
       },
       "hug": {
         "label": "Umarmen",
         "text": "{{user}} umarmt {{target}}!",
-        "back": "Zurückumarmen",
-        "count_one": "{{user}} hat {{target}} einmal umarmt.",
-        "count_other": "{{user}} hat {{target}} {{count}}-mal umarmt."
+        "back": "Zurückumarmen"
       },
       "kick": {
         "label": "Treten",
         "text": "{{user}} tritt {{target}}!",
-        "back": "Auch treten",
-        "count_one": "{{user}} hat {{target}} einmal getreten.",
-        "count_other": "{{user}} hat {{target}} {{count}}-mal getreten."
+        "back": "Auch treten"
       },
       "kiss": {
         "label": "Küssen",
         "text": "{{user}} küsst {{target}}!",
-        "back": "Zurückküssen",
-        "count_one": "{{user}} hat {{target}} einmal geküsst.",
-        "count_other": "{{user}} hat {{target}} {{count}}-mal geküsst."
+        "back": "Zurückküssen"
       },
       "lappillow": {
         "label": "Schoß anbieten",
         "text": "{{user}} lässt {{target}} auf dem Schoß liegen!",
-        "back": "Revanchieren",
-        "count_one": "{{user}} hat {{target}} einmal auf dem Schoß liegen lassen.",
-        "count_other": "{{user}} hat {{target}} {{count}}-mal auf dem Schoß liegen lassen."
+        "back": "Revanchieren"
       },
       "pat": {
         "label": "Streicheln",
         "text": "{{user}} streichelt {{target}} über den Kopf!",
-        "back": "Auch streicheln",
-        "count_one": "{{user}} hat {{target}} einmal über den Kopf gestreichelt.",
-        "count_other": "{{user}} hat {{target}} {{count}}-mal über den Kopf gestreichelt."
+        "back": "Auch streicheln"
       },
       "peck": {
         "label": "Küsschen geben",
         "text": "{{user}} gibt {{target}} ein Küsschen!",
-        "back": "Küsschen zurück",
-        "count_one": "{{user}} hat {{target}} einmal ein Küsschen gegeben.",
-        "count_other": "{{user}} hat {{target}} {{count}} Küsschen gegeben."
+        "back": "Küsschen zurück"
       },
       "poke": {
         "label": "Anstupsen",
         "text": "{{user}} stupst {{target}} an!",
-        "back": "Zurückstupsen",
-        "count_one": "{{user}} hat {{target}} einmal angestupst.",
-        "count_other": "{{user}} hat {{target}} {{count}}-mal angestupst."
+        "back": "Zurückstupsen"
       },
       "punch": {
         "label": "Boxen",
         "text": "{{user}} boxt {{target}}!",
-        "back": "Zurückboxen",
-        "count_one": "{{user}} hat {{target}} einmal geboxt.",
-        "count_other": "{{user}} hat {{target}} {{count}}-mal geboxt."
+        "back": "Zurückboxen"
       },
       "slap": {
         "label": "Ohrfeigen",
         "text": "{{user}} gibt {{target}} eine Ohrfeige!",
-        "back": "Zurückschlagen",
-        "count_one": "{{user}} hat {{target}} einmal eine Ohrfeige gegeben.",
-        "count_other": "{{user}} hat {{target}} {{count}} Ohrfeigen gegeben."
+        "back": "Zurückschlagen"
       },
       "tickle": {
         "label": "Kitzeln",
         "text": "{{user}} kitzelt {{target}}!",
-        "back": "Zurückkitzeln",
-        "count_one": "{{user}} hat {{target}} einmal gekitzelt.",
-        "count_other": "{{user}} hat {{target}} {{count}}-mal gekitzelt."
+        "back": "Zurückkitzeln"
       },
       "yeet": {
         "label": "Yeeten",
         "text": "{{user}} yeetet {{target}}!",
-        "back": "Zurückyeeten",
-        "count_one": "{{user}} hat {{target}} einmal geyeetet.",
-        "count_other": "{{user}} hat {{target}} {{count}}-mal geyeetet."
+        "back": "Zurückyeeten"
       }
     },
     "self": "Das kannst du nicht mit dir selbst machen. Probier stattdessen `/react`.",
