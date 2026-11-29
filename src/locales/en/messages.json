@@ -816,6 +816,7 @@
     "overview": "Overview",
     "descriptions": {
       "pokemon": "Everything about Pokémon",
+      "fun": "GIFs of how you feel and of what you do with others",
       "leveling": "Levels and ranks for chatting and voice",
       "birthday": "Birthdays and their announcements",
       "counting": "The counting game",
@@ -831,6 +832,7 @@
     },
     "categories": {
       "pokemon": "Pokémon",
+      "fun": "Fun",
       "leveling": "Leveling",
       "birthday": "Birthdays",
       "counting": "Counting",
@@ -2444,6 +2446,37 @@
     },
     "edit": {
       "header": "It's running, so changes show on its post right away. Its channel can't change anymore, and its ping was already sent."
+    }
+  },
+  "actions": {
+    "gif": "A GIF from {{anime}}",
+    "credit": "-# GIF from {{anime}} via nekos.best",
+    "reactions": {
+      "angry": "{{user}} is angry.",
+      "blush": "{{user}} blushes.",
+      "bored": "{{user}} is bored.",
+      "clap": "{{user}} claps.",
+      "confused": "{{user}} is confused.",
+      "cry": "{{user}} cries.",
+      "dance": "{{user}} dances.",
+      "facepalm": "{{user}} facepalms.",
+      "happy": "{{user}} is happy.",
+      "laugh": "{{user}} laughs.",
+      "lurk": "{{user}} is lurking.",
+      "nod": "{{user}} nods.",
+      "nope": "{{user}} says nope.",
+      "pout": "{{user}} pouts.",
+      "shocked": "{{user}} is shocked.",
+      "shrug": "{{user}} shrugs.",
+      "sip": "{{user}} takes a sip.",
+      "sleep": "{{user}} falls asleep.",
+      "smile": "{{user}} smiles.",
+      "smug": "{{user}} looks smug.",
+      "tableflip": "{{user}} flips a table.",
+      "think": "{{user}} is thinking.",
+      "thumbsup": "{{user}} gives a thumbs up.",
+      "wave": "{{user}} waves.",
+      "wink": "{{user}} winks."
     }
   }
 }

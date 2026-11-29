@@ -267,6 +267,7 @@
     "overview": "Übersicht",
     "descriptions": {
       "pokemon": "Alles rund um Pokémon",
+      "fun": "GIFs davon, wie du dich fühlst und was du mit anderen machst",
       "leveling": "Level und Ränge fürs Schreiben und Voice",
       "birthday": "Geburtstage und ihre Ankündigungen",
       "counting": "Das Zählspiel",
@@ -282,6 +283,7 @@
     },
     "categories": {
       "pokemon": "Pokémon",
+      "fun": "Spaß",
       "leveling": "Leveling",
       "birthday": "Geburtstage",
       "counting": "Zählen",
@@ -2371,6 +2373,37 @@
     },
     "edit": {
       "header": "Es läuft, also siehst du Änderungen sofort auf seinem Post. Der Kanal lässt sich nicht mehr ändern, und der Ping wurde schon gesendet."
+    }
+  },
+  "actions": {
+    "gif": "Ein GIF aus {{anime}}",
+    "credit": "-# GIF aus {{anime}} über nekos.best",
+    "reactions": {
+      "angry": "{{user}} ist wütend.",
+      "blush": "{{user}} wird rot.",
+      "bored": "{{user}} langweilt sich.",
+      "clap": "{{user}} klatscht.",
+      "confused": "{{user}} ist verwirrt.",
+      "cry": "{{user}} weint.",
+      "dance": "{{user}} tanzt.",
+      "facepalm": "{{user}} schlägt sich die Hand vors Gesicht.",
+      "happy": "{{user}} freut sich.",
+      "laugh": "{{user}} lacht.",
+      "lurk": "{{user}} schaut heimlich zu.",
+      "nod": "{{user}} nickt.",
+      "nope": "{{user}} sagt nö.",
+      "pout": "{{user}} schmollt.",
+      "shocked": "{{user}} ist schockiert.",
+      "shrug": "{{user}} zuckt mit den Schultern.",
+      "sip": "{{user}} nimmt einen Schluck.",
+      "sleep": "{{user}} schläft ein.",
+      "smile": "{{user}} lächelt.",
+      "smug": "{{user}} grinst selbstgefällig.",
+      "tableflip": "{{user}} wirft einen Tisch um.",
+      "think": "{{user}} denkt nach.",
+      "thumbsup": "{{user}} zeigt Daumen hoch.",
+      "wave": "{{user}} winkt.",
+      "wink": "{{user}} zwinkert."
     }
   }
 }

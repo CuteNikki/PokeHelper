@@ -669,5 +669,111 @@
   },
   "Manage giveaway": {
     "name": "Giveaway verwalten"
+  },
+  "react": {
+    "name": "reagieren",
+    "description": "Zeig mit einem GIF, wie du dich fühlst",
+    "options": {
+      "angry": {
+        "name": "wütend",
+        "description": "Sei wütend"
+      },
+      "blush": {
+        "name": "rotwerden",
+        "description": "Werd rot"
+      },
+      "bored": {
+        "name": "gelangweilt",
+        "description": "Langweil dich"
+      },
+      "clap": {
+        "name": "klatschen",
+        "description": "Klatsch"
+      },
+      "confused": {
+        "name": "verwirrt",
+        "description": "Sei verwirrt"
+      },
+      "cry": {
+        "name": "weinen",
+        "description": "Wein"
+      },
+      "dance": {
+        "name": "tanzen",
+        "description": "Tanz"
+      },
+      "facepalm": {
+        "name": "facepalm",
+        "description": "Schlag dir die Hand vors Gesicht"
+      },
+      "happy": {
+        "name": "fröhlich",
+        "description": "Freu dich"
+      },
+      "laugh": {
+        "name": "lachen",
+        "description": "Lach"
+      },
+      "lurk": {
+        "name": "lauern",
+        "description": "Schau heimlich zu"
+      },
+      "nod": {
+        "name": "nicken",
+        "description": "Nick"
+      },
+      "nope": {
+        "name": "nö",
+        "description": "Sag nö"
+      },
+      "pout": {
+        "name": "schmollen",
+        "description": "Schmoll"
+      },
+      "shocked": {
+        "name": "schockiert",
+        "description": "Sei schockiert"
+      },
+      "shrug": {
+        "name": "schulterzucken",
+        "description": "Zuck mit den Schultern"
+      },
+      "sip": {
+        "name": "schluck",
+        "description": "Nimm einen Schluck"
+      },
+      "sleep": {
+        "name": "schlafen",
+        "description": "Schlaf ein"
+      },
+      "smile": {
+        "name": "lächeln",
+        "description": "Lächel"
+      },
+      "smug": {
+        "name": "selbstgefällig",
+        "description": "Grins selbstgefällig"
+      },
+      "tableflip": {
+        "name": "tischwerfen",
+        "description": "Wirf einen Tisch um"
+      },
+      "think": {
+        "name": "nachdenken",
+        "description": "Denk nach"
+      },
+      "thumbsup": {
+        "name": "daumenhoch",
+        "description": "Zeig Daumen hoch"
+      },
+      "wave": {
+        "name": "winken",
+        "description": "Wink"
+      },
+      "wink": {
+        "name": "zwinkern",
+        "description": "Zwinker"
+      }
+    }
   }
 }
