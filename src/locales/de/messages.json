@@ -2407,67 +2407,88 @@
     },
     "interactions": {
       "bite": {
-        "text": "{{user}} beißt {{target}}!"
+        "text": "{{user}} beißt {{target}}!",
+        "back": "Zurückbeißen"
       },
       "blowkiss": {
-        "text": "{{user}} wirft {{target}} einen Kuss zu!"
+        "text": "{{user}} wirft {{target}} einen Kuss zu!",
+        "back": "Einen zurückwerfen"
       },
       "bonk": {
-        "text": "{{user}} bonkt {{target}}!"
+        "text": "{{user}} bonkt {{target}}!",
+        "back": "Zurückbonken"
       },
       "carry": {
-        "text": "{{user}} trägt {{target}}!"
+        "text": "{{user}} trägt {{target}}!",
+        "back": "Auch tragen"
       },
       "cuddle": {
-        "text": "{{user}} kuschelt mit {{target}}!"
+        "text": "{{user}} kuschelt mit {{target}}!",
+        "back": "Zurückkuscheln"
       },
       "feed": {
-        "text": "{{user}} füttert {{target}}!"
+        "text": "{{user}} füttert {{target}}!",
+        "back": "Auch füttern"
       },
       "handhold": {
-        "text": "{{user}} hält Händchen mit {{target}}!"
+        "text": "{{user}} hält Händchen mit {{target}}!",
+        "back": "Händchen halten"
       },
       "handshake": {
-        "text": "{{user}} schüttelt {{target}} die Hand!"
+        "text": "{{user}} schüttelt {{target}} die Hand!",
+        "back": "Hand schütteln"
       },
       "highfive": {
-        "text": "{{user}} klatscht {{target}} ab!"
+        "text": "{{user}} klatscht {{target}} ab!",
+        "back": "Abklatschen"
       },
       "hug": {
-        "text": "{{user}} umarmt {{target}}!"
+        "text": "{{user}} umarmt {{target}}!",
+        "back": "Zurückumarmen"
       },
       "kick": {
-        "text": "{{user}} tritt {{target}}!"
+        "text": "{{user}} tritt {{target}}!",
+        "back": "Auch treten"
       },
       "kiss": {
-        "text": "{{user}} küsst {{target}}!"
+        "text": "{{user}} küsst {{target}}!",
+        "back": "Zurückküssen"
       },
       "lappillow": {
-        "text": "{{user}} lässt {{target}} auf dem Schoß liegen!"
+        "text": "{{user}} lässt {{target}} auf dem Schoß liegen!",
+        "back": "Revanchieren"
       },
       "pat": {
-        "text": "{{user}} streichelt {{target}} über den Kopf!"
+        "text": "{{user}} streichelt {{target}} über den Kopf!",
+        "back": "Auch streicheln"
       },
       "peck": {
-        "text": "{{user}} gibt {{target}} ein Küsschen!"
+        "text": "{{user}} gibt {{target}} ein Küsschen!",
+        "back": "Küsschen zurück"
       },
       "poke": {
-        "text": "{{user}} stupst {{target}} an!"
+        "text": "{{user}} stupst {{target}} an!",
+        "back": "Zurückstupsen"
       },
       "punch": {
-        "text": "{{user}} boxt {{target}}!"
+        "text": "{{user}} boxt {{target}}!",
+        "back": "Zurückboxen"
       },
       "slap": {
-        "text": "{{user}} gibt {{target}} eine Ohrfeige!"
+        "text": "{{user}} gibt {{target}} eine Ohrfeige!",
+        "back": "Zurückschlagen"
       },
       "tickle": {
-        "text": "{{user}} kitzelt {{target}}!"
+        "text": "{{user}} kitzelt {{target}}!",
+        "back": "Zurückkitzeln"
       },
       "yeet": {
-        "text": "{{user}} yeetet {{target}}!"
+        "text": "{{user}} yeetet {{target}}!",
+        "back": "Zurückyeeten"
       }
     },
     "self": "Das kannst du nicht mit dir selbst machen. Probier stattdessen `/react`.",
-    "bot": "Bots merken davon nichts, such dir lieber eine Person aus."
+    "bot": "Bots merken davon nichts, such dir lieber eine Person aus.",
+    "onlyTarget": "Nur {{target}} kann darauf antworten."
   }
 }

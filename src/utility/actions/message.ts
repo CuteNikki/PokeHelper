@@ -1,8 +1,20 @@
-import { ContainerBuilder, escapeMarkdown, MediaGalleryBuilder, type RepliableInteraction, TextDisplayBuilder, type User, userMention } from 'discord.js';
+import {
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  ContainerBuilder,
+  escapeMarkdown,
+  MediaGalleryBuilder,
+  type RepliableInteraction,
+  TextDisplayBuilder,
+  type User,
+  userMention,
+} from 'discord.js';
 
-import type { Interaction, Reaction } from 'utility/actions/actions';
+import { type Interaction, isInteraction, type Reaction } from 'utility/actions/actions';
 import { type ActionGif, getActionGif, hasActionGif } from 'utility/actions/gifs';
 import { DiscordLimits } from 'utility/discordLimits';
+import { buttonIcon } from 'utility/emojis';
 import type { Translate } from 'utility/i18next';
 import { messageOf, quietMessageOf, type ResponsePayload, sendError, sendResponse } from 'utility/response';
 import { ThemeColors } from 'utility/theme';
@@ -25,10 +37,42 @@ export function actionContainer(text: string, gif: ActionGif | null, t: Translat
 export const buildReaction = (user: User, action: Reaction, gif: ActionGif | null, t: Translate): ResponsePayload =>
   quietMessageOf(actionContainer(t(`actions.reactions.${action}`, { user: userMention(user.id) }), gif, t));
 
-/** Someone doing something with someone else, like hugging them, which pings only the one it's done to. */
+/** The start of the custom ID of the button to do an action back, followed by `action:user:target`. */
+export const ACTION_BACK_PREFIX = 'action-back:';
+
+export const actionBackId = (action: Interaction, userId: string, targetId: string) => `${ACTION_BACK_PREFIX}${action}:${userId}:${targetId}`;
+
+/** The action, who did it and to whom, from the custom ID of its button to do it back, or null for one that isn't one. */
+export function parseActionBackId(customId: string): { action: Interaction; userId: string; targetId: string } | null {
+  const [action, userId, targetId] = customId.slice(ACTION_BACK_PREFIX.length).split(':');
+  if (!customId.startsWith(ACTION_BACK_PREFIX) || !action || !isInteraction(action) || !userId || !targetId) return null;
+  return { action, userId, targetId };
+}
+
+/**
+ * Someone doing something with someone else, like hugging them, which pings only the one it's done to, with a button for them to
+ * do it back.
+ */
 export function buildInteraction(user: User, target: User, action: Interaction, gif: ActionGif | null, t: Translate): ResponsePayload {
   const text = t(`actions.interactions.${action}.text`, { user: userMention(user.id), target: userMention(target.id) });
-  return { ...messageOf(actionContainer(text, gif, t)), allowedMentions: { users: [target.id] } };
+  const back = new ButtonBuilder()
+    .setCustomId(actionBackId(action, user.id, target.id))
+    .setStyle(ButtonStyle.Secondary)
+    .setEmoji(buttonIcon('arrow-left-right'))
+    .setLabel(t(`actions.interactions.${action}.back`));
+  const container = actionContainer(text, gif, t).addActionRowComponents(new ActionRowBuilder<ButtonBuilder>().addComponents(back));
+  return { ...messageOf(container), allowedMentions: { users: [target.id] } };
+}
+
+/** Components as JSON with the one of a custom ID turned off, like a button that was used and can't be again. */
+export function withComponentDisabled<T>(components: T[], customId: string): T[] {
+  const disable = (node: unknown): unknown => {
+    if (Array.isArray(node)) return node.map(disable);
+    if (node === null || typeof node !== 'object') return node;
+    const copy = Object.fromEntries(Object.entries(node).map(([key, value]) => [key, disable(value)]));
+    return copy.custom_id === customId ? { ...copy, disabled: true } : copy;
+  };
+  return components.map((component) => disable(component) as T);
 }
 
 /** Do something with someone, like hug them, unless it's yourself or a bot. */
