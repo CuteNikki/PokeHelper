@@ -14,6 +14,8 @@ Poke Helper bringt die Spiele und Tools mit, die ein Community-Server braucht, i
 
 • **Freundescodes:** die Switch- und Pokémon-Codes von allen an einem Ort, mit einem Kopieren-Button fürs Handy
 
+• **Aktionen:** GIFs davon, wie du dich fühlst, und zum Umarmen, Streicheln oder Anstupsen, mit einem Button zum Zurückgeben und wie oft ihr es schon gemacht habt
+
 • **Starboard:** Nachrichten mit genug Reaktionen landen in einem eigenen Kanal
 
 • **Giveaways:** mit Regeln, wer mitmachen kann, Preisen nach Platz, Extra-Losen für Rollen, einer Liste, wer dabei ist, und Gewinnern, die ihren Preis rechtzeitig abholen, sonst geht er an jemand Neues

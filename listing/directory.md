@@ -14,6 +14,8 @@ Poke Helper brings the games and tools a community server needs, in a look that 
 
 • **Friend codes:** everyone's Switch and Pokémon game codes in one place, with a Copy button for phones
 
+• **Actions:** GIFs of how you feel, and to hug, pat or poke each other, with a button to do it back and how often you did
+
 • **Starboard:** messages with enough reactions are collected in their own channel
 
 • **Giveaways:** with rules for who can enter, prizes by place, bonus entries for roles, a list of who's in, and winners who claim their prize in time, or it goes to someone new

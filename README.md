@@ -2,7 +2,7 @@
 
 _A Pokémon themed Discord bot_
 
-**Poke Helper** is a Discord bot made for a Pokémon community server. It runs the server's counting game, levels, birthdays, role menus, temporary voice channels, starboard, sticky messages, giveaways, moderation and server logs, and has a Pokédex, a guessing game and a place for everyone's friend codes.
+**Poke Helper** is a Discord bot made for a Pokémon community server. It runs the server's counting game, levels, birthdays, role menus, temporary voice channels, starboard, sticky messages, giveaways, moderation and server logs, and has a Pokédex, a guessing game, a place for everyone's friend codes and GIFs to hug, pat or poke each other.
 
 ## ✨ Features
 
@@ -60,6 +60,16 @@ _A Pokémon themed Discord bot_
 - `/friendcode view` shares your codes in the chat, or shows someone else's, and so does right-clicking a member, under Apps
 - A Copy button with the codes to paste into the games, as text can't be selected on phones
 - Anyone who sees someone's codes can add their own right from there
+
+### 🤗 Actions
+
+- `/react` sends a GIF of how you feel, like blushing, dancing or flipping a table, from 25 actions
+- `/interact` does something with someone, like hugging, patting or poking them, from 20 actions, and pings them
+- Every action is a subcommand, so typing `hug` finds `/interact hug`
+- A button to do it back, like Hug back, which only the one it was done to can use, once, and the answer has one of its own
+- How often someone did it with that person, like "Nikki has hugged Bob 12 times", the same in every server and in DMs
+- Hug in the menu of someone's name, under Apps
+- The GIFs come from [nekos.best](https://nekos.best/), with the anime each is from, and the action is sent as text when it can't be reached
 
 ### ⏰ Reminders
 
@@ -190,6 +200,8 @@ Days change at midnight UTC, and the bot puts the new look on within 15 minutes.
 | `/nature`           | Look up a nature, or see them all with their stats                |
 | `/location`         | Look up a place and the wild Pokémon met there                    |
 | `/friendcode`       | Add your friend codes, or show yours or someone else's            |
+| `/react`            | A GIF of how you feel, like blushing or dancing                   |
+| `/interact`         | A GIF of doing something with someone, like a hug                 |
 | `/remind`           | Set a reminder, once or repeating, and see and delete yours       |
 | `/voice`            | The control panel of your temporary voice channel                 |
 | `/help`             | All commands, by category                                         |
