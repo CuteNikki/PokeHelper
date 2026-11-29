@@ -5,6 +5,7 @@ import {
   ContainerBuilder,
   escapeMarkdown,
   MediaGalleryBuilder,
+  StringSelectMenuBuilder,
   type RepliableInteraction,
   TextDisplayBuilder,
   type User,
@@ -13,7 +14,7 @@ import {
 
 import { countAction } from 'database/actions';
 
-import { type Interaction, isInteraction, type Reaction } from 'utility/actions/actions';
+import { type Interaction, INTERACTIONS, isInteraction, type Reaction } from 'utility/actions/actions';
 import { type ActionGif, getActionGif, hasActionGif } from 'utility/actions/gifs';
 import { DiscordLimits } from 'utility/discordLimits';
 import { buttonIcon } from 'utility/emojis';
@@ -67,6 +68,22 @@ export function buildInteraction(user: User, target: User, action: Interaction, 
   return { ...messageOf(container), allowedMentions: { users: [target.id] } };
 }
 
+/** The start of the custom ID of the select to pick an action to do with someone, followed by their ID. */
+export const ACTION_PICK_PREFIX = 'action-pick:';
+
+/** A select to pick what to do with someone, like hug or poke them, only shown to whoever opened it. */
+export function buildInteractionPicker(target: User, t: Translate): ResponsePayload {
+  const select = new StringSelectMenuBuilder()
+    .setCustomId(`${ACTION_PICK_PREFIX}${target.id}`)
+    .setPlaceholder(t('actions.pick.placeholder'))
+    .addOptions((Object.keys(INTERACTIONS) as Interaction[]).map((action) => ({ label: t(`actions.interactions.${action}.label`), value: action })));
+  const container = new ContainerBuilder()
+    .setAccentColor(ThemeColors.info)
+    .addTextDisplayComponents(new TextDisplayBuilder().setContent(t('actions.pick.title', { target: userMention(target.id) })))
+    .addActionRowComponents(new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(select));
+  return quietMessageOf(container);
+}
+
 /** Components as JSON with the one of a custom ID turned off, like a button that was used and can't be again. */
 export function withComponentDisabled<T>(components: T[], customId: string): T[] {
   const disable = (node: unknown): unknown => {
@@ -78,10 +95,17 @@ export function withComponentDisabled<T>(components: T[], customId: string): T[]
   return components.map((component) => disable(component) as T);
 }
 
+/** Why someone can't do actions with someone else, like with themselves or a bot, or null when they can. */
+export function interactionRefusal(user: User, target: User, t: Translate): string | null {
+  if (target.id === user.id) return t('actions.self');
+  if (target.bot) return t('actions.bot');
+  return null;
+}
+
 /** Do something with someone, like hug them, and count it, unless it's yourself or a bot. */
 export async function sendInteraction(interaction: RepliableInteraction, action: Interaction, target: User, t: Translate) {
-  if (target.id === interaction.user.id) return sendError(interaction, t('actions.self'));
-  if (target.bot) return sendError(interaction, t('actions.bot'));
+  const refusal = interactionRefusal(interaction.user, target, t);
+  if (refusal) return sendError(interaction, refusal);
   const count = await countAction(interaction.user.id, target.id, action);
   return sendWithGif(interaction, action, (gif) => buildInteraction(interaction.user, target, action, count, gif, t));
 }

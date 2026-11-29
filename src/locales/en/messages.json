@@ -2480,120 +2480,140 @@
     },
     "interactions": {
       "bite": {
+        "label": "Bite",
         "text": "{{user}} bites {{target}}!",
         "back": "Bite back",
         "count_one": "{{user}} has bitten {{target}} once.",
         "count_other": "{{user}} has bitten {{target}} {{count}} times."
       },
       "blowkiss": {
+        "label": "Blow a kiss",
         "text": "{{user}} blows {{target}} a kiss!",
         "back": "Blow one back",
         "count_one": "{{user}} has blown {{target}} a kiss once.",
         "count_other": "{{user}} has blown {{target}} {{count}} kisses."
       },
       "bonk": {
+        "label": "Bonk",
         "text": "{{user}} bonks {{target}}!",
         "back": "Bonk back",
         "count_one": "{{user}} has bonked {{target}} once.",
         "count_other": "{{user}} has bonked {{target}} {{count}} times."
       },
       "carry": {
+        "label": "Carry",
         "text": "{{user}} carries {{target}}!",
         "back": "Carry them too",
         "count_one": "{{user}} has carried {{target}} once.",
         "count_other": "{{user}} has carried {{target}} {{count}} times."
       },
       "cuddle": {
+        "label": "Cuddle",
         "text": "{{user}} cuddles {{target}}!",
         "back": "Cuddle back",
         "count_one": "{{user}} has cuddled {{target}} once.",
         "count_other": "{{user}} has cuddled {{target}} {{count}} times."
       },
       "feed": {
+        "label": "Feed",
         "text": "{{user}} feeds {{target}}!",
         "back": "Feed them too",
         "count_one": "{{user}} has fed {{target}} once.",
         "count_other": "{{user}} has fed {{target}} {{count}} times."
       },
       "handhold": {
+        "label": "Hold hands",
         "text": "{{user}} holds {{target}}'s hand!",
         "back": "Hold their hand",
         "count_one": "{{user}} has held {{target}}'s hand once.",
         "count_other": "{{user}} has held {{target}}'s hand {{count}} times."
       },
       "handshake": {
+        "label": "Shake hands",
         "text": "{{user}} shakes {{target}}'s hand!",
         "back": "Shake their hand",
         "count_one": "{{user}} has shaken {{target}}'s hand once.",
         "count_other": "{{user}} has shaken {{target}}'s hand {{count}} times."
       },
       "highfive": {
+        "label": "High-five",
         "text": "{{user}} high-fives {{target}}!",
         "back": "High-five back",
         "count_one": "{{user}} has high-fived {{target}} once.",
         "count_other": "{{user}} has high-fived {{target}} {{count}} times."
       },
       "hug": {
+        "label": "Hug",
         "text": "{{user}} hugs {{target}}!",
         "back": "Hug back",
         "count_one": "{{user}} has hugged {{target}} once.",
         "count_other": "{{user}} has hugged {{target}} {{count}} times."
       },
       "kick": {
+        "label": "Kick",
         "text": "{{user}} kicks {{target}}!",
         "back": "Kick back",
         "count_one": "{{user}} has kicked {{target}} once.",
         "count_other": "{{user}} has kicked {{target}} {{count}} times."
       },
       "kiss": {
+        "label": "Kiss",
         "text": "{{user}} kisses {{target}}!",
         "back": "Kiss back",
         "count_one": "{{user}} has kissed {{target}} once.",
         "count_other": "{{user}} has kissed {{target}} {{count}} times."
       },
       "lappillow": {
+        "label": "Lap pillow",
         "text": "{{user}} lets {{target}} rest on their lap!",
         "back": "Return the favor",
         "count_one": "{{user}} has let {{target}} rest on their lap once.",
         "count_other": "{{user}} has let {{target}} rest on their lap {{count}} times."
       },
       "pat": {
+        "label": "Pat",
         "text": "{{user}} pats {{target}}!",
         "back": "Pat back",
         "count_one": "{{user}} has patted {{target}} once.",
         "count_other": "{{user}} has patted {{target}} {{count}} times."
       },
       "peck": {
+        "label": "Peck",
         "text": "{{user}} gives {{target}} a peck!",
         "back": "Peck back",
         "count_one": "{{user}} has given {{target}} a peck once.",
         "count_other": "{{user}} has given {{target}} {{count}} pecks."
       },
       "poke": {
+        "label": "Poke",
         "text": "{{user}} pokes {{target}}!",
         "back": "Poke back",
         "count_one": "{{user}} has poked {{target}} once.",
         "count_other": "{{user}} has poked {{target}} {{count}} times."
       },
       "punch": {
+        "label": "Punch",
         "text": "{{user}} punches {{target}}!",
         "back": "Punch back",
         "count_one": "{{user}} has punched {{target}} once.",
         "count_other": "{{user}} has punched {{target}} {{count}} times."
       },
       "slap": {
+        "label": "Slap",
         "text": "{{user}} slaps {{target}}!",
         "back": "Slap back",
         "count_one": "{{user}} has slapped {{target}} once.",
         "count_other": "{{user}} has slapped {{target}} {{count}} times."
       },
       "tickle": {
+        "label": "Tickle",
         "text": "{{user}} tickles {{target}}!",
         "back": "Tickle back",
         "count_one": "{{user}} has tickled {{target}} once.",
         "count_other": "{{user}} has tickled {{target}} {{count}} times."
       },
       "yeet": {
+        "label": "Yeet",
         "text": "{{user}} yeets {{target}}!",
         "back": "Yeet back",
         "count_one": "{{user}} has yeeted {{target}} once.",
@@ -2602,6 +2622,10 @@
     },
     "self": "You can't do that to yourself. Try `/react` instead.",
     "bot": "Bots don't notice that, so pick a person.",
-    "onlyTarget": "Only {{target}} can answer this."
+    "onlyTarget": "Only {{target}} can answer this.",
+    "pick": {
+      "title": "### What do you want to do with {{target}}?",
+      "placeholder": "Pick an action"
+    }
   }
 }
