@@ -1,6 +1,6 @@
 # Privacy Policy
 
-_Last updated: November 9, 2026_
+_Last updated: November 29, 2026_
 
 This policy explains what data the Discord bot **Poke Helper** ("the bot") processes, why, on what legal basis, and how long it's kept, as required by the General Data Protection Regulation (GDPR).
 
@@ -22,6 +22,7 @@ The bot only stores what its features need. Everything is tied to Discord IDs, w
 - **Birthdays:** your birthday, your timezone if you set one, whether your age is shown, and the servers it's announced in. You set this yourself with `/birthday`.
 - **Friend codes:** the codes you add for the Nintendo Switch and Pokémon games. You add them yourself with `/friendcode set`, and anyone using the bot can look them up.
 - **Reminders:** what you want to be reminded of, when, how often, where it goes and where you set it, and the timezone you picked for them. You set them yourself with `/remind`, and they're deleted once they went off for the last time or you delete them.
+- **Actions:** how often you did each action of `/interact` with someone, like hugging them, and how often others did them with you, so the bot can say how many times it's been. This is the same in every server and in DMs.
 - **Temporary voice channels:** the channels you own, who you let in, kept out or made a moderator, and the settings you saved for your next channel, like its name and user limit.
 - **Starboard:** which messages you starred, by reacting or with the button, and which of your messages others starred, so the posts can be updated and show who starred. What the messages say is in the posts on Discord, not in the database.
 - **Moderation cases:** the warns, timeouts, kicks and bans you got in a server, with who gave them, why, when and until when, so its moderators can see your history there with `/cases`. Your download has them all, but not who gave them, as that's about the moderator. They're made by the bot's moderation commands, and by bans, kicks and timeouts done through Discord itself, which the bot sees in the audit log. If you're a moderator, which cases you made.
@@ -64,6 +65,7 @@ The bot and its database run on a server rented from LUME Solutions (Mario Kurz)
 The data isn't sold, and isn't shared or used for anything other than the bot's features.
 
 - **Discord:** the bot works through Discord, so everything it shows passes through Discord. Discord processes this data under its own [privacy policy](https://discord.com/privacy).
+- **nekos.best:** the GIFs of `/react` and `/interact` come from [nekos.best](https://nekos.best/). The bot only asks it for GIFs of an action, like hugging, and no data about you is sent.
 - **PokéAPI:** the bot uses [PokéAPI](https://pokeapi.co/) for Pokémon names, pictures and details, and for moves, items, abilities, berries, natures and places. Only these are looked up there, and no data about you is sent.
 
 ## How long data is kept
@@ -72,6 +74,7 @@ The data isn't sold, and isn't shared or used for anything other than the bot's 
 - **Birthdays and friend codes** stay until you delete them with `/birthday`, `/friendcode set` or `/privacy`, as they aren't tied to one server.
 - **Moderation cases** stay until the server's moderators delete them with `/cases`, or until the server's data is deleted. They're in your download, but deleting your data with `/privacy` keeps them, as they're the server's records, and otherwise anyone could wipe their own history. To object to a case, ask the server's moderators or email [contact@niso.moe](mailto:contact@niso.moe).
 - **Giveaways** stay until the server's managers delete them in `/giveaway list`, or until the server's data is deleted. Drafts that weren't started are deleted after a day. Deleting your data with `/privacy` takes you out of the giveaways you entered and removes your name from the ones you won, and a prize you still had to claim goes to someone else, but keeps the giveaways you started, as they're the server's.
+- **Action counts** stay until you delete your data with `/privacy`, which deletes the counts of actions you did and the ones done with you, as they aren't tied to one server.
 - **Temporary voice channels** are forgotten once they're deleted. Saved settings for your next channel stay until you delete them with `/privacy`.
 - **The bot's own log** is kept for 14 days.
 - Server managers can reset the settings of a feature, like with `/logs-config reset`, or delete all of the server's data with `/privacy`.

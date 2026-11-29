@@ -11,6 +11,8 @@ import {
   userMention,
 } from 'discord.js';
 
+import { countAction } from 'database/actions';
+
 import { type Interaction, isInteraction, type Reaction } from 'utility/actions/actions';
 import { type ActionGif, getActionGif, hasActionGif } from 'utility/actions/gifs';
 import { DiscordLimits } from 'utility/discordLimits';
@@ -50,11 +52,12 @@ export function parseActionBackId(customId: string): { action: Interaction; user
 }
 
 /**
- * Someone doing something with someone else, like hugging them, which pings only the one it's done to, with a button for them to
- * do it back.
+ * Someone doing something with someone else, like hugging them, with how often they did, which pings only the one it's done to,
+ * with a button for them to do it back.
  */
-export function buildInteraction(user: User, target: User, action: Interaction, gif: ActionGif | null, t: Translate): ResponsePayload {
-  const text = t(`actions.interactions.${action}.text`, { user: userMention(user.id), target: userMention(target.id) });
+export function buildInteraction(user: User, target: User, action: Interaction, count: number, gif: ActionGif | null, t: Translate): ResponsePayload {
+  const names = { user: userMention(user.id), target: userMention(target.id) };
+  const text = `${t(`actions.interactions.${action}.text`, names)}\n-# ${t(`actions.interactions.${action}.count`, { ...names, count })}`;
   const back = new ButtonBuilder()
     .setCustomId(actionBackId(action, user.id, target.id))
     .setStyle(ButtonStyle.Secondary)
@@ -75,11 +78,12 @@ export function withComponentDisabled<T>(components: T[], customId: string): T[]
   return components.map((component) => disable(component) as T);
 }
 
-/** Do something with someone, like hug them, unless it's yourself or a bot. */
-export function sendInteraction(interaction: RepliableInteraction, action: Interaction, target: User, t: Translate) {
+/** Do something with someone, like hug them, and count it, unless it's yourself or a bot. */
+export async function sendInteraction(interaction: RepliableInteraction, action: Interaction, target: User, t: Translate) {
   if (target.id === interaction.user.id) return sendError(interaction, t('actions.self'));
   if (target.bot) return sendError(interaction, t('actions.bot'));
-  return sendWithGif(interaction, action, (gif) => buildInteraction(interaction.user, target, action, gif, t));
+  const count = await countAction(interaction.user.id, target.id, action);
+  return sendWithGif(interaction, action, (gif) => buildInteraction(interaction.user, target, action, count, gif, t));
 }
 
 /** Answer with an action's GIF, waiting for nekos.best first if there's none left, which can take longer than Discord waits for an answer. */

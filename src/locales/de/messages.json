@@ -520,9 +520,9 @@
     "cancelButton": "Behalten",
     "user": {
       "title": "Über dich",
-      "description": "Deine XP, Zähl-Statistiken, dein Geburtstag, deine Freundescodes und deine Sprachkanal-Einstellungen, in allen Servern",
+      "description": "Deine XP, Zähl-Statistiken, dein Geburtstag, deine Freundescodes, deine Aktionszähler und deine Sprachkanal-Einstellungen, in allen Servern",
       "downloaded": "Hier ist alles, was über dich gespeichert ist, als Datei, die nur du sehen kannst.",
-      "confirm": "### Deine Daten löschen?\nDeine XP, Zähl-Statistiken, dein Geburtstag, deine Freundescodes und deine gespeicherten Sprachkanal-Einstellungen werden in **allen Servern** gelöscht, und du wirst aus den Giveaways genommen, bei denen du mitmachst. Moderationsfälle über dich und Giveaways, die du gestartet hast, bleiben, weil sie den Servern gehören. Das lässt sich nicht rückgängig machen.",
+      "confirm": "### Deine Daten löschen?\nDeine XP, Zähl-Statistiken, dein Geburtstag, deine Freundescodes, deine Aktionszähler und deine gespeicherten Sprachkanal-Einstellungen werden in **allen Servern** gelöscht, und du wirst aus den Giveaways genommen, bei denen du mitmachst. Moderationsfälle über dich und Giveaways, die du gestartet hast, bleiben, weil sie den Servern gehören. Das lässt sich nicht rückgängig machen.",
       "deleted": "Deine Daten sind gelöscht. Wenn du den Bot wieder benutzt, zum Beispiel beim Schreiben, wo Leveling an ist, fängst du bei null an."
     },
     "guild": {
@@ -2408,83 +2408,123 @@
     "interactions": {
       "bite": {
         "text": "{{user}} beißt {{target}}!",
-        "back": "Zurückbeißen"
+        "back": "Zurückbeißen",
+        "count_one": "{{user}} hat {{target}} einmal gebissen.",
+        "count_other": "{{user}} hat {{target}} {{count}}-mal gebissen."
       },
       "blowkiss": {
         "text": "{{user}} wirft {{target}} einen Kuss zu!",
-        "back": "Einen zurückwerfen"
+        "back": "Einen zurückwerfen",
+        "count_one": "{{user}} hat {{target}} einmal einen Kuss zugeworfen.",
+        "count_other": "{{user}} hat {{target}} {{count}} Küsse zugeworfen."
       },
       "bonk": {
         "text": "{{user}} bonkt {{target}}!",
-        "back": "Zurückbonken"
+        "back": "Zurückbonken",
+        "count_one": "{{user}} hat {{target}} einmal gebonkt.",
+        "count_other": "{{user}} hat {{target}} {{count}}-mal gebonkt."
       },
       "carry": {
         "text": "{{user}} trägt {{target}}!",
-        "back": "Auch tragen"
+        "back": "Auch tragen",
+        "count_one": "{{user}} hat {{target}} einmal getragen.",
+        "count_other": "{{user}} hat {{target}} {{count}}-mal getragen."
       },
       "cuddle": {
         "text": "{{user}} kuschelt mit {{target}}!",
-        "back": "Zurückkuscheln"
+        "back": "Zurückkuscheln",
+        "count_one": "{{user}} hat einmal mit {{target}} gekuschelt.",
+        "count_other": "{{user}} hat {{count}}-mal mit {{target}} gekuschelt."
       },
       "feed": {
         "text": "{{user}} füttert {{target}}!",
-        "back": "Auch füttern"
+        "back": "Auch füttern",
+        "count_one": "{{user}} hat {{target}} einmal gefüttert.",
+        "count_other": "{{user}} hat {{target}} {{count}}-mal gefüttert."
       },
       "handhold": {
         "text": "{{user}} hält Händchen mit {{target}}!",
-        "back": "Händchen halten"
+        "back": "Händchen halten",
+        "count_one": "{{user}} hat einmal mit {{target}} Händchen gehalten.",
+        "count_other": "{{user}} hat {{count}}-mal mit {{target}} Händchen gehalten."
       },
       "handshake": {
         "text": "{{user}} schüttelt {{target}} die Hand!",
-        "back": "Hand schütteln"
+        "back": "Hand schütteln",
+        "count_one": "{{user}} hat {{target}} einmal die Hand geschüttelt.",
+        "count_other": "{{user}} hat {{target}} {{count}}-mal die Hand geschüttelt."
       },
       "highfive": {
         "text": "{{user}} klatscht {{target}} ab!",
-        "back": "Abklatschen"
+        "back": "Abklatschen",
+        "count_one": "{{user}} hat {{target}} einmal abgeklatscht.",
+        "count_other": "{{user}} hat {{target}} {{count}}-mal abgeklatscht."
       },
       "hug": {
         "text": "{{user}} umarmt {{target}}!",
-        "back": "Zurückumarmen"
+        "back": "Zurückumarmen",
+        "count_one": "{{user}} hat {{target}} einmal umarmt.",
+        "count_other": "{{user}} hat {{target}} {{count}}-mal umarmt."
       },
       "kick": {
         "text": "{{user}} tritt {{target}}!",
-        "back": "Auch treten"
+        "back": "Auch treten",
+        "count_one": "{{user}} hat {{target}} einmal getreten.",
+        "count_other": "{{user}} hat {{target}} {{count}}-mal getreten."
       },
       "kiss": {
         "text": "{{user}} küsst {{target}}!",
-        "back": "Zurückküssen"
+        "back": "Zurückküssen",
+        "count_one": "{{user}} hat {{target}} einmal geküsst.",
+        "count_other": "{{user}} hat {{target}} {{count}}-mal geküsst."
       },
       "lappillow": {
         "text": "{{user}} lässt {{target}} auf dem Schoß liegen!",
-        "back": "Revanchieren"
+        "back": "Revanchieren",
+        "count_one": "{{user}} hat {{target}} einmal auf dem Schoß liegen lassen.",
+        "count_other": "{{user}} hat {{target}} {{count}}-mal auf dem Schoß liegen lassen."
       },
       "pat": {
         "text": "{{user}} streichelt {{target}} über den Kopf!",
-        "back": "Auch streicheln"
+        "back": "Auch streicheln",
+        "count_one": "{{user}} hat {{target}} einmal über den Kopf gestreichelt.",
+        "count_other": "{{user}} hat {{target}} {{count}}-mal über den Kopf gestreichelt."
       },
       "peck": {
         "text": "{{user}} gibt {{target}} ein Küsschen!",
-        "back": "Küsschen zurück"
+        "back": "Küsschen zurück",
+        "count_one": "{{user}} hat {{target}} einmal ein Küsschen gegeben.",
+        "count_other": "{{user}} hat {{target}} {{count}} Küsschen gegeben."
       },
       "poke": {
         "text": "{{user}} stupst {{target}} an!",
-        "back": "Zurückstupsen"
+        "back": "Zurückstupsen",
+        "count_one": "{{user}} hat {{target}} einmal angestupst.",
+        "count_other": "{{user}} hat {{target}} {{count}}-mal angestupst."
       },
       "punch": {
         "text": "{{user}} boxt {{target}}!",
-        "back": "Zurückboxen"
+        "back": "Zurückboxen",
+        "count_one": "{{user}} hat {{target}} einmal geboxt.",
+        "count_other": "{{user}} hat {{target}} {{count}}-mal geboxt."
       },
       "slap": {
         "text": "{{user}} gibt {{target}} eine Ohrfeige!",
-        "back": "Zurückschlagen"
+        "back": "Zurückschlagen",
+        "count_one": "{{user}} hat {{target}} einmal eine Ohrfeige gegeben.",
+        "count_other": "{{user}} hat {{target}} {{count}} Ohrfeigen gegeben."
       },
       "tickle": {
         "text": "{{user}} kitzelt {{target}}!",
-        "back": "Zurückkitzeln"
+        "back": "Zurückkitzeln",
+        "count_one": "{{user}} hat {{target}} einmal gekitzelt.",
+        "count_other": "{{user}} hat {{target}} {{count}}-mal gekitzelt."
       },
       "yeet": {
         "text": "{{user}} yeetet {{target}}!",
-        "back": "Zurückyeeten"
+        "back": "Zurückyeeten",
+        "count_one": "{{user}} hat {{target}} einmal geyeetet.",
+        "count_other": "{{user}} hat {{target}} {{count}}-mal geyeetet."
       }
     },
     "self": "Das kannst du nicht mit dir selbst machen. Probier stattdessen `/react`.",

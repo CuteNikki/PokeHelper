@@ -17,12 +17,32 @@ model User {
   levelsWeekly     WeeklyLevel[]
   levelsMonthly    MonthlyLevel[]
   reminders        Reminder[]
+  actionCounts     ActionCount[]    @relation("ActionCounts")
   // The timezone dates and times of reminders are in. Separate from the birthday's, which is only set to announce it on time
   reminderTimezone String?
 
   // Timestamps
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+// How often someone did an action with someone else, like hugging them, counted the same in every server and in DMs
+model ActionCount {
+  userId   String
+  User     User   @relation("ActionCounts", fields: [userId], references: [userId], onDelete: Cascade)
+  // Who it was done to, who may not have a row of their own
+  targetId String
+  // The action, like `hug`, as in utility/actions/actions
+  action   String
+  count    Int    @default(0)
+
+  // Timestamps
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Indexes
+  @@id([userId, targetId, action])
+  @@index([targetId])
 }
 
 // Something someone wants to be reminded of, which goes off once or again and again

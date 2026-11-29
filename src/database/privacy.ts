@@ -31,10 +31,11 @@ export async function getUserData(userId: string) {
     giveawayEntries,
     giveawayWins,
     giveawaysSetUp,
+    actionsReceived,
   ] = await Promise.all([
     prisma.user.findUnique({
       where: { userId },
-      include: { birthday: true, friendCodes: true, levels: true, levelsWeekly: true, levelsMonthly: true, reminders: true },
+      include: { birthday: true, friendCodes: true, levels: true, levelsWeekly: true, levelsMonthly: true, reminders: true, actionCounts: true },
     }),
     prisma.birthdayRole.findMany({ where: { userId } }),
     prisma.countingUser.findMany({ where: { userId } }),
@@ -76,6 +77,7 @@ export async function getUserData(userId: string) {
       },
     }),
     prisma.giveaway.findMany({ where: { hostId: userId }, select: { guildId: true, number: true, prize: true, status: true, createdAt: true } }),
+    prisma.actionCount.findMany({ where: { targetId: userId }, select: { userId: true, action: true, count: true, updatedAt: true } }),
   ]);
 
   return {
@@ -84,6 +86,8 @@ export async function getUserData(userId: string) {
     birthday: user?.birthday ?? null,
     friendCodes: user?.friendCodes ?? null,
     reminders: { timezone: user?.reminderTimezone ?? null, list: user?.reminders ?? [] },
+    // How often they did actions with others, like hugging them, and how often others did them with them
+    actions: { done: user?.actionCounts ?? [], received: actionsReceived },
     birthdayRoles,
     moderation: {
       // Cases about them, with why, but the moderator only as redacted, as who that is is about someone else
@@ -146,8 +150,9 @@ export async function deleteUserData(userId: string) {
   const without = (ids: string[]) => ids.filter((id) => id !== userId);
 
   await prisma.$transaction(async (tx) => {
-    // Levels, weekly and monthly levels, the birthday and friend codes go with the user
+    // Levels, weekly and monthly levels, the birthday, friend codes and the actions they did go with the user
     await tx.user.deleteMany({ where: { userId } });
+    await tx.actionCount.deleteMany({ where: { targetId: userId } });
     await tx.birthdayRole.deleteMany({ where: { userId } });
     await tx.countingUser.deleteMany({ where: { userId } });
     await tx.countingEntry.deleteMany({ where: { userId } });
