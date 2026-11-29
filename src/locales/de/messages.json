@@ -2404,6 +2404,70 @@
       "thumbsup": "{{user}} zeigt Daumen hoch.",
       "wave": "{{user}} winkt.",
       "wink": "{{user}} zwinkert."
-    }
+    },
+    "interactions": {
+      "bite": {
+        "text": "{{user}} beißt {{target}}!"
+      },
+      "blowkiss": {
+        "text": "{{user}} wirft {{target}} einen Kuss zu!"
+      },
+      "bonk": {
+        "text": "{{user}} bonkt {{target}}!"
+      },
+      "carry": {
+        "text": "{{user}} trägt {{target}}!"
+      },
+      "cuddle": {
+        "text": "{{user}} kuschelt mit {{target}}!"
+      },
+      "feed": {
+        "text": "{{user}} füttert {{target}}!"
+      },
+      "handhold": {
+        "text": "{{user}} hält Händchen mit {{target}}!"
+      },
+      "handshake": {
+        "text": "{{user}} schüttelt {{target}} die Hand!"
+      },
+      "highfive": {
+        "text": "{{user}} klatscht {{target}} ab!"
+      },
+      "hug": {
+        "text": "{{user}} umarmt {{target}}!"
+      },
+      "kick": {
+        "text": "{{user}} tritt {{target}}!"
+      },
+      "kiss": {
+        "text": "{{user}} küsst {{target}}!"
+      },
+      "lappillow": {
+        "text": "{{user}} lässt {{target}} auf dem Schoß liegen!"
+      },
+      "pat": {
+        "text": "{{user}} streichelt {{target}} über den Kopf!"
+      },
+      "peck": {
+        "text": "{{user}} gibt {{target}} ein Küsschen!"
+      },
+      "poke": {
+        "text": "{{user}} stupst {{target}} an!"
+      },
+      "punch": {
+        "text": "{{user}} boxt {{target}}!"
+      },
+      "slap": {
+        "text": "{{user}} gibt {{target}} eine Ohrfeige!"
+      },
+      "tickle": {
+        "text": "{{user}} kitzelt {{target}}!"
+      },
+      "yeet": {
+        "text": "{{user}} yeetet {{target}}!"
+      }
+    },
+    "self": "Das kannst du nicht mit dir selbst machen. Probier stattdessen `/react`.",
+    "bot": "Bots merken davon nichts, such dir lieber eine Person aus."
   }
 }

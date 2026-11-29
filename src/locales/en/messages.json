@@ -2477,6 +2477,70 @@
       "thumbsup": "{{user}} gives a thumbs up.",
       "wave": "{{user}} waves.",
       "wink": "{{user}} winks."
-    }
+    },
+    "interactions": {
+      "bite": {
+        "text": "{{user}} bites {{target}}!"
+      },
+      "blowkiss": {
+        "text": "{{user}} blows {{target}} a kiss!"
+      },
+      "bonk": {
+        "text": "{{user}} bonks {{target}}!"
+      },
+      "carry": {
+        "text": "{{user}} carries {{target}}!"
+      },
+      "cuddle": {
+        "text": "{{user}} cuddles {{target}}!"
+      },
+      "feed": {
+        "text": "{{user}} feeds {{target}}!"
+      },
+      "handhold": {
+        "text": "{{user}} holds {{target}}'s hand!"
+      },
+      "handshake": {
+        "text": "{{user}} shakes {{target}}'s hand!"
+      },
+      "highfive": {
+        "text": "{{user}} high-fives {{target}}!"
+      },
+      "hug": {
+        "text": "{{user}} hugs {{target}}!"
+      },
+      "kick": {
+        "text": "{{user}} kicks {{target}}!"
+      },
+      "kiss": {
+        "text": "{{user}} kisses {{target}}!"
+      },
+      "lappillow": {
+        "text": "{{user}} lets {{target}} rest on their lap!"
+      },
+      "pat": {
+        "text": "{{user}} pats {{target}}!"
+      },
+      "peck": {
+        "text": "{{user}} gives {{target}} a peck!"
+      },
+      "poke": {
+        "text": "{{user}} pokes {{target}}!"
+      },
+      "punch": {
+        "text": "{{user}} punches {{target}}!"
+      },
+      "slap": {
+        "text": "{{user}} slaps {{target}}!"
+      },
+      "tickle": {
+        "text": "{{user}} tickles {{target}}!"
+      },
+      "yeet": {
+        "text": "{{user}} yeets {{target}}!"
+      }
+    },
+    "self": "You can't do that to yourself. Try `/react` instead.",
+    "bot": "Bots don't notice that, so pick a person."
   }
 }

@@ -775,5 +775,211 @@
         "description": "Zwinker"
       }
     }
+  },
+  "interact": {
+    "name": "interagieren",
+    "description": "Mach mit einem GIF etwas mit jemandem, wie umarmen oder anstupsen",
+    "options": {
+      "bite": {
+        "name": "beißen",
+        "description": "Beiß jemanden",
+        "options": {
+          "user": {
+            "name": "mitglied",
+            "description": "Mit wem"
+          }
+        }
+      },
+      "blowkiss": {
+        "name": "kusszuwerfen",
+        "description": "Wirf jemandem einen Kuss zu",
+        "options": {
+          "user": {
+            "name": "mitglied",
+            "description": "Mit wem"
+          }
+        }
+      },
+      "bonk": {
+        "name": "bonken",
+        "description": "Bonk jemanden",
+        "options": {
+          "user": {
+            "name": "mitglied",
+            "description": "Mit wem"
+          }
+        }
+      },
+      "carry": {
+        "name": "tragen",
+        "description": "Trag jemanden",
+        "options": {
+          "user": {
+            "name": "mitglied",
+            "description": "Mit wem"
+          }
+        }
+      },
+      "cuddle": {
+        "name": "kuscheln",
+        "description": "Kuschel mit jemandem",
+        "options": {
+          "user": {
+            "name": "mitglied",
+            "description": "Mit wem"
+          }
+        }
+      },
+      "feed": {
+        "name": "füttern",
+        "description": "Fütter jemanden",
+        "options": {
+          "user": {
+            "name": "mitglied",
+            "description": "Mit wem"
+          }
+        }
+      },
+      "handhold": {
+        "name": "händchenhalten",
+        "description": "Halt Händchen mit jemandem",
+        "options": {
+          "user": {
+            "name": "mitglied",
+            "description": "Mit wem"
+          }
+        }
+      },
+      "handshake": {
+        "name": "händeschütteln",
+        "description": "Schüttel jemandem die Hand",
+        "options": {
+          "user": {
+            "name": "mitglied",
+            "description": "Mit wem"
+          }
+        }
+      },
+      "highfive": {
+        "name": "abklatschen",
+        "description": "Klatsch jemanden ab",
+        "options": {
+          "user": {
+            "name": "mitglied",
+            "description": "Mit wem"
+          }
+        }
+      },
+      "hug": {
+        "name": "umarmen",
+        "description": "Umarm jemanden",
+        "options": {
+          "user": {
+            "name": "mitglied",
+            "description": "Mit wem"
+          }
+        }
+      },
+      "kick": {
+        "name": "treten",
+        "description": "Tritt jemanden",
+        "options": {
+          "user": {
+            "name": "mitglied",
+            "description": "Mit wem"
+          }
+        }
+      },
+      "kiss": {
+        "name": "küssen",
+        "description": "Küss jemanden",
+        "options": {
+          "user": {
+            "name": "mitglied",
+            "description": "Mit wem"
+          }
+        }
+      },
+      "lappillow": {
+        "name": "schoß",
+        "description": "Lass jemanden auf deinem Schoß liegen",
+        "options": {
+          "user": {
+            "name": "mitglied",
+            "description": "Mit wem"
+          }
+        }
+      },
+      "pat": {
+        "name": "streicheln",
+        "description": "Streichel jemandem über den Kopf",
+        "options": {
+          "user": {
+            "name": "mitglied",
+            "description": "Mit wem"
+          }
+        }
+      },
+      "peck": {
+        "name": "küsschen",
+        "description": "Gib jemandem ein Küsschen",
+        "options": {
+          "user": {
+            "name": "mitglied",
+            "description": "Mit wem"
+          }
+        }
+      },
+      "poke": {
+        "name": "anstupsen",
+        "description": "Stups jemanden an",
+        "options": {
+          "user": {
+            "name": "mitglied",
+            "description": "Mit wem"
+          }
+        }
+      },
+      "punch": {
+        "name": "boxen",
+        "description": "Box jemanden",
+        "options": {
+          "user": {
+            "name": "mitglied",
+            "description": "Mit wem"
+          }
+        }
+      },
+      "slap": {
+        "name": "ohrfeigen",
+        "description": "Gib jemandem eine Ohrfeige",
+        "options": {
+          "user": {
+            "name": "mitglied",
+            "description": "Mit wem"
+          }
+        }
+      },
+      "tickle": {
+        "name": "kitzeln",
+        "description": "Kitzel jemanden",
+        "options": {
+          "user": {
+            "name": "mitglied",
+            "description": "Mit wem"
+          }
+        }
+      },
+      "yeet": {
+        "name": "yeeten",
+        "description": "Yeete jemanden",
+        "options": {
+          "user": {
+            "name": "mitglied",
+            "description": "Mit wem"
+          }
+        }
+      }
+    }
   }
 }
