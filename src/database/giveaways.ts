@@ -266,13 +266,14 @@ export interface NewWinner {
 }
 
 /**
- * End a running giveaway with its winners.
+ * End a running giveaway with its winners, if it wasn't changed since they were drawn.
+ * @param drawnFrom When the giveaway they were drawn from was last changed, like its `updatedAt`.
  * @param claimBy Until when winners can claim their prize, or null when they don't have to.
- * @returns The winners saved, without anyone who left meanwhile, or null if it wasn't running anymore.
+ * @returns The winners saved, without anyone who left meanwhile, or null if it wasn't running anymore or was changed meanwhile.
  */
-export const finishGiveaway = (id: string, drawn: NewWinner[], claimBy: Date | null, now = new Date()) =>
+export const finishGiveaway = (id: string, drawnFrom: Date, drawn: NewWinner[], claimBy: Date | null, now = new Date()) =>
   prisma.$transaction(async (tx) => {
-    const { count } = await tx.giveaway.updateMany({ where: { id, status: 'active' }, data: { status: 'ended', endedAt: now } });
+    const { count } = await tx.giveaway.updateMany({ where: { id, status: 'active', updatedAt: drawnFrom }, data: { status: 'ended', endedAt: now } });
     if (count === 0) return null;
     const entered = new Set(
       await stillEntered(

@@ -300,26 +300,34 @@ const draws = new KeyedQueue();
  */
 export const endGiveaway = (guild: Guild, giveaway: Giveaway, byId: string | null = null) =>
   draws.run(giveaway.id, async () => {
-    // As it is by now, as it may have been ended or changed while waiting, like its end moved later after the job found it
-    const current = await getGiveaway(guild.id, giveaway.id);
-    if (current?.status !== 'active') return;
-    if (!byId && current.endsAt && current.endsAt > new Date()) return;
-    await drawAndEnd(guild, current, byId);
+    // Drawn again when it was changed while drawing, like its end moved later, with what it is now, a few times at most
+    for (let attempt = 0; attempt < MAX_DRAW_ATTEMPTS; attempt++) {
+      // As it is by now, as it may have been ended or changed while waiting, like its end moved later after the job found it
+      const current = await getGiveaway(guild.id, giveaway.id);
+      if (current?.status !== 'active') return;
+      if (!byId && current.endsAt && current.endsAt > new Date()) return;
+      if (await drawAndEnd(guild, current, byId)) return;
+    }
   });
 
-async function drawAndEnd(guild: Guild, giveaway: Giveaway, byId: string | null) {
+/** How often a giveaway is drawn when it keeps being changed while drawing. The job tries again later anyway when its time ran out. */
+const MAX_DRAW_ATTEMPTS = 3;
+
+/** Draw the winners and end the giveaway. False when it was changed while drawing, so nothing happened. */
+async function drawAndEnd(guild: Guild, giveaway: Giveaway, byId: string | null): Promise<boolean> {
   // The first drawn get the prizes by place, in order
   const plan = prizePlan(giveaway);
   const drawn = drawWinners(await findCandidates(guild, giveaway), giveaway.winnerCount).map((userId, index) => ({ userId, prize: plan[index] ?? null }));
   const now = new Date();
   const claimBy = claimDeadline(giveaway, now);
-  const winners = await finishGiveaway(giveaway.id, drawn, claimBy, now);
-  // Someone may have ended it meanwhile, who then drew the winners already
-  if (!winners) return;
+  const winners = await finishGiveaway(giveaway.id, giveaway.updatedAt, drawn, claimBy, now);
+  // Someone may have ended it meanwhile, who then drew the winners already, or changed it, which the next try sees
+  if (!winners) return false;
   const ended: Giveaway = { ...giveaway, status: 'ended', endedAt: now };
   await syncPost(guild, giveaway.id);
   await welcomeWinners(guild, ended, winners, claimBy, 'giveaway.end.announce');
   await logGiveaway(guild, 'giveawayEnded', ended, byId, (t) => [winnersDetail(ended, winners, t)]);
+  return true;
 }
 
 /**
