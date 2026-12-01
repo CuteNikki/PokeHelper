@@ -1,6 +1,5 @@
 import { bold, ContainerBuilder, SeparatorBuilder, subtext, TextDisplayBuilder } from 'discord.js';
 
-import { DiscordLimits } from 'utility/discordLimits';
 import { formatNumber } from 'utility/duration';
 import type { Translate } from 'utility/i18next';
 import { type ApiPokemon, getPokemon } from 'utility/pokedex/api';
@@ -107,10 +106,10 @@ export async function buildLearnset(slug: string, language: string, t: Translate
     )}`;
   });
 
-  // The level-up moves first, as they're the ones most looked for
+  // The level-up moves first, as they're the ones most looked for. All of them, as the select leaves out moves learned twice, like at two levels
   const links = linkSelect(
     { ...context.page, game: game.group },
-    game.moves.slice(0, DiscordLimits.selectOptions).map((entry) => ({
+    game.moves.map((entry) => ({
       page: { kind: 'move' as const, slug: entry.move },
       label: moveName(entry.move),
       description: entry.method === 'level-up' && entry.level > 0 ? t('pokedex.where.level', { level: formatNumber(entry.level, t) }) : undefined,
