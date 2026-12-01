@@ -10,6 +10,7 @@ import {
   MessageFlags,
   ModalBuilder,
   type ModalSubmitInteraction,
+  RESTJSONErrorCodes,
   TextInputBuilder,
   TextInputStyle,
   time,
@@ -19,7 +20,7 @@ import {
 
 import { getTempVoiceCreators } from 'database/tempVoice';
 
-import { findMember } from 'utility/discord';
+import { findMember, isDiscordError } from 'utility/discord';
 import { formatNumber, SECOND } from 'utility/duration';
 import { getTranslate, guildTranslate, type Translate } from 'utility/i18next';
 import { logger } from 'utility/logger';
@@ -174,7 +175,15 @@ async function handleMemberAction(interaction: ButtonInteraction<'cached'>, temp
   if (action === 'kick') {
     const member = temp.channel.members.get(memberId);
     if (!member) return answer(t('tempVoice.member.alreadyLeft'));
-    await member.voice.disconnect(`Kicked from a temporary voice channel by ${interaction.user.tag}`);
+    // Like keeping out, as moving someone out of voice ignores roles, so an owner could kick the server's owner or a moderator
+    if (isStaff(member)) return answer(t('tempVoice.member.staffCantBeKicked'), 'error');
+    try {
+      await member.voice.disconnect(`Kicked from a temporary voice channel by ${interaction.user.tag}`);
+    } catch (error) {
+      // They left while it was picked
+      if (isDiscordError(error, RESTJSONErrorCodes.TargetUserIsNotConnectedToVoice)) return answer(t('tempVoice.member.alreadyLeft'));
+      throw error;
+    }
     await answer(t('tempVoice.member.kicked', { user: mention }));
     return announce(temp, serverT('tempVoice.announce.kicked', { user: userMention(interaction.user.id), target: mention }));
   }
