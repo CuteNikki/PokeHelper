@@ -976,6 +976,8 @@
       "button": "Where to find",
       "title": "### {{icon.map-pin}} Where to find {{name}}",
       "select": "Pick a game",
+      "newerGames": "Newer games",
+      "olderGames": "Older games",
       "none": "{{name}} isn't found in the wild in any game PokéAPI knows. It may come from evolving, an egg or an event.",
       "level": "Lv. {{level}}",
       "levels": "Lv. {{min}}-{{max}}",

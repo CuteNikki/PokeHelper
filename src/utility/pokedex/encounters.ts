@@ -167,7 +167,27 @@ export function methodNames(sighting: Sighting, t: Translate): string {
 export const gameName = (version: string, language: string, t: Translate) =>
   version.endsWith('-japan') ? t('pokedex.where.japan', { game: nameOf('versions', version, language) }) : nameOf('versions', version, language);
 
-/** A select of games, with the one shown picked, that has the game as its value. Each has a gamepad, so it's clear they're games. */
+/** Games in a select at once when there are more than fit, leaving room for the options to the newer and older ones. */
+const GAMES_PER_PAGE = DiscordLimits.selectOptions - 2;
+
+/**
+ * The games a select shows, around the one shown: all of them when they fit, or else its page of them, with the game just before and
+ * just after the page, which open the newer and older pages. Like Pikachu's moves, which are in more games than a select can have.
+ */
+export function gamePage(versions: string[], shown: string): { games: string[]; newer: string | null; older: string | null } {
+  if (versions.length <= DiscordLimits.selectOptions) return { games: versions, newer: null, older: null };
+  const start = Math.floor(Math.max(versions.indexOf(shown), 0) / GAMES_PER_PAGE) * GAMES_PER_PAGE;
+  return {
+    games: versions.slice(start, start + GAMES_PER_PAGE),
+    newer: versions[start - 1] ?? null,
+    older: versions[start + GAMES_PER_PAGE] ?? null,
+  };
+}
+
+/**
+ * A select of games, with the one shown picked, that has the game as its value. Each has a gamepad, so it's clear they're games.
+ * More than fit are in pages, with options to the newer and older ones, which open the game next to the page.
+ */
 export function gameSelect(
   customId: string,
   versions: string[],
@@ -177,17 +197,20 @@ export function gameSelect(
   /** The name of each, for games that aren't a version, like the version groups of the moves a Pokémon learns. */
   label = (version: string) => gameName(version, language, t),
 ) {
+  const page = gamePage(versions, shown);
   return new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(
     new StringSelectMenuBuilder()
       .setCustomId(customId)
       .setPlaceholder(t('pokedex.where.select'))
       .addOptions(
-        versions.slice(0, DiscordLimits.selectOptions).map((version) => ({
+        ...(page.newer ? [{ label: t('pokedex.where.newerGames'), emoji: buttonIcon('chevron-left'), value: page.newer }] : []),
+        ...page.games.map((version) => ({
           label: label(version).slice(0, DiscordLimits.optionLabelLength),
           emoji: buttonIcon('gamepad-2'),
           value: version,
           default: version === shown,
         })),
+        ...(page.older ? [{ label: t('pokedex.where.olderGames'), emoji: buttonIcon('chevron-right'), value: page.older }] : []),
       ),
   );
 }

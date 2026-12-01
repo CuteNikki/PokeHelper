@@ -427,6 +427,8 @@
       "button": "Fundorte",
       "title": "### {{icon.map-pin}} Fundorte von {{name}}",
       "select": "Wähle ein Spiel",
+      "newerGames": "Neuere Spiele",
+      "olderGames": "Ältere Spiele",
       "none": "{{name}} kommt in keinem Spiel, das PokéAPI kennt, in freier Wildbahn vor. Vielleicht durch Entwicklung, ein Ei oder ein Event.",
       "level": "Lv. {{level}}",
       "levels": "Lv. {{min}}-{{max}}",

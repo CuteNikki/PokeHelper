@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
 import type { ApiEncounter } from 'utility/pokedex/api';
-import { placesByGame } from 'utility/pokedex/encounters';
+import { gamePage, placesByGame } from 'utility/pokedex/encounters';
 import { setPokedexData } from 'utility/pokedex/names';
 
 const version = (name: string, id: number) => ({ name, url: `https://pokeapi.co/api/v2/version/${id}/` });
@@ -45,4 +45,17 @@ test('groups the places by game, newest first, with the best chances first and t
 test("goes by PokéAPI's numbers for games without an order", () => {
   setPokedexData({});
   expect(placesByGame(encounters).map((game) => game.version)).toEqual(['sword', 'red']);
+});
+
+test('games that fit in a select are all shown, more are paged around the one shown with the games next to the page', () => {
+  const games = (count: number) => Array.from({ length: count }, (_, index) => `game-${index}`);
+  expect(gamePage(games(25), 'game-24')).toEqual({ games: games(25), newer: null, older: null });
+
+  const many = games(27);
+  // The newest page, with the next older game to go on
+  expect(gamePage(many, 'game-0')).toEqual({ games: many.slice(0, 23), newer: null, older: 'game-23' });
+  // Picking that one opens the older page, with the game before it to go back
+  expect(gamePage(many, 'game-23')).toEqual({ games: many.slice(23), newer: 'game-22', older: null });
+  // A game that isn't there is on the first page
+  expect(gamePage(many, 'gone').games[0]).toBe('game-0');
 });
