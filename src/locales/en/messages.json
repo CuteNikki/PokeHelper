@@ -2418,6 +2418,7 @@
       "keep": "Keep it",
       "ended": "Ended it and drew the winners.",
       "notRunning": "It's not running anymore.",
+      "changedWhileEnding": "It was changed while the winners were drawn, so it's still running. Try again.",
       "stillRunning": "It is still running. End or cancel it first.",
       "cancelQuestion": "Cancel the giveaway for **{{prize}}**? It ends right away without winners.",
       "cancelConfirm": "Cancel it",

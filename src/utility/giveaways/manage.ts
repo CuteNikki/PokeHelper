@@ -321,8 +321,11 @@ export async function handleManageButton(interaction: ButtonInteraction<'cached'
 
     case 'end':
       if (giveaway.status !== 'active') return panelWith(t('giveaway.manage.notRunning'), 'info');
-      await endGiveaway(interaction.guild, giveaway, interaction.user.id);
-      return panelWith(t('giveaway.manage.ended'), 'success');
+      if (await endGiveaway(interaction.guild, giveaway, interaction.user.id)) return panelWith(t('giveaway.manage.ended'), 'success');
+      // Ended by someone else meanwhile, or changed while the winners were drawn every time it was tried
+      return (await getGiveaway(interaction.guild.id, giveaway.id))?.status === 'active'
+        ? panelWith(t('giveaway.manage.changedWhileEnding'), 'info')
+        : panelWith(t('giveaway.manage.notRunning'), 'info');
 
     case 'cancel':
       return interaction.editReply(

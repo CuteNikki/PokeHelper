@@ -297,17 +297,19 @@ const draws = new KeyedQueue();
 /**
  * End a giveaway: draw its winners, show them on the post, and let them know.
  * @param byId Who ended it early, for the logs. Null when its time ran out.
+ * @returns Whether it was ended now. Not when it wasn't running or due anymore, or kept being changed while drawing.
  */
-export const endGiveaway = (guild: Guild, giveaway: Giveaway, byId: string | null = null) =>
+export const endGiveaway = (guild: Guild, giveaway: Giveaway, byId: string | null = null): Promise<boolean> =>
   draws.run(giveaway.id, async () => {
     // Drawn again when it was changed while drawing, like its end moved later, with what it is now, a few times at most
     for (let attempt = 0; attempt < MAX_DRAW_ATTEMPTS; attempt++) {
       // As it is by now, as it may have been ended or changed while waiting, like its end moved later after the job found it
       const current = await getGiveaway(guild.id, giveaway.id);
-      if (current?.status !== 'active') return;
-      if (!byId && current.endsAt && current.endsAt > new Date()) return;
-      if (await drawAndEnd(guild, current, byId)) return;
+      if (current?.status !== 'active') return false;
+      if (!byId && current.endsAt && current.endsAt > new Date()) return false;
+      if (await drawAndEnd(guild, current, byId)) return true;
     }
+    return false;
   });
 
 /** How often a giveaway is drawn when it keeps being changed while drawing. The job tries again later anyway when its time ran out. */

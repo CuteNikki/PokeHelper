@@ -87,9 +87,16 @@ const CHANGEABLE: GiveawayStatus[] = ['draft', 'active'];
 export const updateGiveaway = async (id: string, data: GiveawayUpdate) =>
   (await prisma.giveaway.updateMany({ where: { id, status: { in: CHANGEABLE } }, data })).count > 0;
 
-/** Lock a draft or running giveaway until the transaction is done, so ending it waits. Returns whether it can still be changed. */
+/**
+ * Lock a draft or running giveaway until the transaction is done, so ending it waits, and mark it as changed, so winners drawn from
+ * it as it was before aren't saved. Returns whether it can still be changed.
+ */
 const lockChangeable = async (tx: Prisma.TransactionClient, id: string) =>
-  (await tx.$queryRaw<unknown[]>`SELECT 1 FROM "Giveaway" WHERE id = ${id} AND status::text IN ('draft', 'active') FOR UPDATE`).length > 0;
+  (
+    await tx.$queryRaw<
+      unknown[]
+    >`UPDATE "Giveaway" SET "updatedAt" = now() AT TIME ZONE 'UTC' WHERE id = ${id} AND status::text IN ('draft', 'active') RETURNING 1`
+  ).length > 0;
 
 /** Set the roles of one kind, replacing the ones before. A role can only be of one kind, so it's taken off the others. */
 export const setGiveawayRoles = (giveawayId: string, kind: GiveawayRoleKind, roles: { roleId: string; bonus?: number }[]) =>

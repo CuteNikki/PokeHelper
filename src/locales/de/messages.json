@@ -2345,6 +2345,7 @@
       "keep": "Behalten",
       "ended": "Hab es beendet und die Gewinner gezogen.",
       "notRunning": "Es läuft nicht mehr.",
+      "changedWhileEnding": "Es wurde geändert, während die Gewinner gezogen wurden, also läuft es noch. Versuch es nochmal.",
       "stillRunning": "Es läuft noch. Beende es oder sag es erst ab.",
       "cancelQuestion": "Das Giveaway für **{{prize}}** absagen? Es endet sofort, ohne Gewinner.",
       "cancelConfirm": "Absagen",
