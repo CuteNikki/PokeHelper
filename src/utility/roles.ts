@@ -18,6 +18,15 @@ const DANGEROUS_PERMISSIONS: PermissionsString[] = [
   'KickMembers',
   'ModerateMembers',
   'MentionEveryone',
+  // Moderating voice, nicknames and threads, and the server's emojis, stickers, events and audit log
+  'MoveMembers',
+  'MuteMembers',
+  'DeafenMembers',
+  'ManageNicknames',
+  'ManageThreads',
+  'ManageGuildExpressions',
+  'ManageEvents',
+  'ViewAuditLog',
 ];
 
 /** Why the bot can't give a role to members, or null if it can (or it's not cached). */
