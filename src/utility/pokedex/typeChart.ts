@@ -138,10 +138,12 @@ export async function buildTypeChart(language: string, t: Translate, context: Pa
         weak: row.weak.map((type) => icons[type] ?? null),
       })),
     });
-    // The card is only pixels, so its description has the whole chart for screen readers
-    const description = rows
-      .map((row) => `${row.name}: ${t('types.chart.strong')} ${names(row.strong)}; ${t('types.chart.weak')} ${names(row.weak)}`)
-      .join('. ');
+    // The card is only pixels, so its description has the whole chart for screen readers. What the two lists are is said once, as
+    // saying it on every row makes it longer than a description can be
+    const description = [
+      `${t('types.chart.strong')}; ${t('types.chart.weak')}`,
+      ...rows.map((row) => `${row.name}: ${names(row.strong)}; ${names(row.weak)}`),
+    ].join('. ');
     const { gallery, file } = imageWithDescription('types.png', card, description);
     files.push(file);
     container.addTextDisplayComponents(new TextDisplayBuilder().setContent(t('types.chart.title'))).addMediaGalleryComponents(gallery);
