@@ -177,7 +177,11 @@ function overwrites(guild: Guild, category: CategoryChannel | null, ownerId: str
 
   set(guild.client.user.id, OverwriteType.Member, BOT, 0n);
   for (const id of [...access.allowed, ...access.moderators]) set(id, OverwriteType.Member, VIEW | CONNECT, 0n);
-  for (const id of access.blocked) set(id, OverwriteType.Member, 0n, VIEW | CONNECT);
+  // Not staff, also who became staff after they were kept out, as a member's deny would beat their staff role's allow
+  for (const id of access.blocked) {
+    const member = guild.members.cache.get(id);
+    if (!member || !isStaff(member)) set(id, OverwriteType.Member, 0n, VIEW | CONNECT);
+  }
   set(ownerId, OverwriteType.Member, MEMBER, 0n);
   return [...list.values()];
 }
@@ -441,10 +445,10 @@ export function changeTempChannel(temp: TempChannel, by: GuildMember, change: Ch
         throw error;
       }
       temp.record = await updateTempVoiceChannel(temp.channel.id, saved);
-      // Anyone kept out who's still here has to go
+      // Anyone kept out who's still here has to go, unless they became staff since
       for (const id of blocked) {
         const member = temp.channel.members.get(id);
-        if (member)
+        if (member && !isStaff(member))
           await member.voice
             .disconnect('Kept out of a temporary voice channel')
             .catch((error: unknown) => logger.error(error, 'Failed to remove a kept out member'));
