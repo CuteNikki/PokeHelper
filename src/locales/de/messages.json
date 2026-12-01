@@ -81,7 +81,8 @@
       "cantAssign": "Ich kann diese Rolle nicht vergeben: {{reason}}.",
       "refused": "Ich kann {{role}} nicht nutzen, weil ich sie nicht vergeben kann: {{reason}}. Nimm eine andere Rolle oder schieb meine Rolle in den Servereinstellungen darüber.",
       "dangerousRefused": "{{role}} vergebe ich nicht, weil sie Moderations- oder Admin-Berechtigungen hat, wie Administrator oder Server verwalten. Wähl eine Rolle ohne die.",
-      "aboveYou": "Du kannst nur Rollen unter deiner höchsten Rolle auswählen, und {{role}} ist das nicht."
+      "aboveYou": "Du kannst nur Rollen unter deiner höchsten Rolle auswählen, und {{role}} ist das nicht.",
+      "needManageRoles": "Du brauchst die Berechtigung \"Rollen verwalten\", um eine Rolle auszuwählen, die ich vergebe."
     },
     "channels": {
       "placeholder": "Kanäle auswählen",

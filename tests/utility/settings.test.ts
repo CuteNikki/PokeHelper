@@ -584,8 +584,9 @@ describe('roles the bot has to give', () => {
   });
 
   describe('who picks the role', () => {
-    /** A member whose highest role is at the given position. */
-    const member = (guild: Guild, id: string, position: number) => ({ id, guild, roles: { highest: { position } } }) as unknown as GuildMember;
+    /** A member whose highest role is at the given position, with Manage Roles unless left out. */
+    const member = (guild: Guild, id: string, position: number, manageRoles = true) =>
+      ({ id, guild, roles: { highest: { position } }, permissions: { has: () => manageRoles } }) as unknown as GuildMember;
 
     test('can only pick roles below their own highest role, unless they own the server', async () => {
       const { panel, getConfig } = createTestPanel(baseConfig);
@@ -601,6 +602,23 @@ describe('roles the bot has to give', () => {
       expect((await pick(member(guild, 'someone', 1))).error).toContain('below your own highest role');
       expect((await pick(member(guild, 'someone', 2))).error).toBeUndefined();
       const owner = await pick(member(guild, 'owner', 0));
+      await owner.save?.();
+      expect(getConfig().roleId).toBe('7');
+    });
+
+    test('need Manage Roles, unless they own the server', async () => {
+      const { panel, getConfig } = createTestPanel(baseConfig);
+      const guild = fakeGuild({ roleIds: ['7'] });
+      const pick = (who: GuildMember) =>
+        panel.handle(
+          inGuild(guild, who),
+          parseSettingsCustomId('settings:test:general:assignableRole:-:-')!,
+          { type: 'select', values: ['7'] },
+          getTranslate('en'),
+        );
+
+      expect((await pick(member(guild, 'someone', 2, false))).error).toContain('Manage Roles');
+      const owner = await pick(member(guild, 'owner', 0, false));
       await owner.save?.();
       expect(getConfig().roleId).toBe('7');
     });

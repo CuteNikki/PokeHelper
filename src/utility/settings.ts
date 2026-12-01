@@ -368,8 +368,12 @@ function unassignableReason(guild: Guild, roleId: string, t: Translate): string 
   return problem ? t(`settings.role.${problem}`) : null;
 }
 
-/** Why a role can't be picked for a setting that gives it out. Members can only pick roles below their own highest. */
+/**
+ * Why a role can't be picked for a setting that gives it out. Like in Discord, members need Manage Roles to hand out roles,
+ * and can only pick roles below their own highest.
+ */
 function roleRefusal(guild: Guild, roleId: string, member: GuildMember | undefined, t: Translate): string | null {
+  if (member && member.id !== guild.ownerId && !member.permissions.has('ManageRoles')) return t('settings.role.needManageRoles');
   if (member && isRoleAboveMember(member, roleId)) return t('settings.role.aboveYou', { role: roleMention(roleId) });
   if (getRoleProblem(guild, roleId) === 'dangerous') return t('settings.role.dangerousRefused', { role: roleMention(roleId) });
   const reason = unassignableReason(guild, roleId, t);

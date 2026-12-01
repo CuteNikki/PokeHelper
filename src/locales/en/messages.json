@@ -81,7 +81,8 @@
       "cantAssign": "I can't give this role to members: {{reason}}.",
       "refused": "I can't use {{role}}, as I can't give it to members: {{reason}}. Pick another role, or move my role above it in the server settings.",
       "dangerousRefused": "I won't hand out {{role}}, as it has moderator or admin permissions, like Administrator or Manage Server. Pick a role without those.",
-      "aboveYou": "You can only pick roles below your own highest role, and {{role}} isn't."
+      "aboveYou": "You can only pick roles below your own highest role, and {{role}} isn't.",
+      "needManageRoles": "You need the Manage Roles permission to pick a role that I hand out."
     },
     "channels": {
       "placeholder": "Select channels",
