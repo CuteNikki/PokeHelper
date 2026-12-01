@@ -14,6 +14,14 @@ import { getWallTime, resolveTimezone } from 'utility/timezone';
 
 const MAX_TEXT = 1000;
 
+/** Whether the bot is on the server and can post in the channel the command was used in. */
+function canPostInChannel(interaction: ChatInputCommandInteraction): boolean {
+  if (!interaction.inCachedGuild()) return false;
+  // A channel that isn't cached is a thread the bot hasn't seen since it started, as the others always are
+  const thread = interaction.channel?.isThread() ?? true;
+  return interaction.appPermissions.has(['ViewChannel', thread ? 'SendMessagesInThreads' : 'SendMessages']);
+}
+
 export default new Command({
   data: new SlashCommandBuilder()
     .setContexts(InteractionContextType.Guild, InteractionContextType.BotDM, InteractionContextType.PrivateChannel)
@@ -106,7 +114,10 @@ async function handleSet(interaction: ChatInputCommandInteraction): Promise<unkn
 
   const repeatInput = interaction.options.getString('repeat') ?? 'once';
   const repeat = repeatInput === 'once' ? null : (repeatInput as ReminderRepeat);
-  const delivery = interaction.options.getString('send-to') === 'channel' ? 'channel' : 'dm';
+  // The bot can only post where it's on the server and allowed to, or in its own DMs. Anywhere else, like a group DM, it goes by DM
+  const wantsChannel = interaction.options.getString('send-to') === 'channel';
+  const canPostHere = interaction.context === InteractionContextType.BotDM || canPostInChannel(interaction);
+  const delivery = wantsChannel && canPostHere ? 'channel' : 'dm';
   const reminder = await createReminder({
     userId,
     text: interaction.options.getString('text', true),
@@ -126,6 +137,7 @@ async function handleSet(interaction: ChatInputCommandInteraction): Promise<unkn
     t('reminders.set.when', { due: formatDue(reminder.dueAt) }),
     t(`reminders.set.details`, { repeat: t(`reminders.repeat.${repeat ?? 'once'}`), delivery: t(`reminders.delivery.${delivery}`) }),
   ];
+  if (wantsChannel && !canPostHere) lines.push(t('reminders.set.cantPostHere'));
   // Dates and times without a timezone are in UTC, which isn't most people's, so they're told how to change it. A duration is the same
   // everywhere, but repeating keeps the time on the clock in UTC, which moves for them when their clocks change
   if (!givenTimezone && !savedTimezone) {
