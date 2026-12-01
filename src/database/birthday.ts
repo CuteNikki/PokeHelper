@@ -36,10 +36,8 @@ export const updateUserBirthday = async (userId: string, query: Partial<Omit<Use
     data: query,
   });
 
-export const deleteUserBirthday = async (userId: string) =>
-  prisma.userBirthday.delete({
-    where: { userId },
-  });
+// Nothing to delete is fine, like when it was deleted from another panel or with /privacy first
+export const deleteUserBirthday = async (userId: string) => prisma.userBirthday.deleteMany({ where: { userId } });
 
 /** Set someone's birthday, which also sets it up with the defaults if it's their first. */
 export async function setUserBirthdayDate(userId: string, date: Date) {
