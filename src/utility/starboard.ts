@@ -232,6 +232,8 @@ export function changeStars(guild: Guild, message: Message | PartialMessage, cha
     const starboard = config?.enabled ? boardChannel(guild, config.channelId) : null;
     if (!config || !starboard || message.channelId === starboard.id || isIgnoredChannel(config, guild, message.channelId)) return null;
 
+    // A post on the starboard, like on an old one after it moved, isn't posted again
+    if (await getStarboardEntryByPost(message.id)) return null;
     const entry = await getStarboardEntry(message.id);
     let full: Message;
     try {
