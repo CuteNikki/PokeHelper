@@ -255,7 +255,11 @@ function buildControls(view: LeaderboardView, totalPages: number, t: Translate) 
   return [rowPageButtons, rowSortOrder, rowMore] as const;
 }
 
-function inContainer(heading: TextDisplayBuilder, body: TextDisplayBuilder | MediaGalleryBuilder, rows: readonly ActionRowBuilder<MessageActionRowComponentBuilder>[]) {
+function inContainer(
+  heading: TextDisplayBuilder,
+  body: TextDisplayBuilder | MediaGalleryBuilder,
+  rows: readonly ActionRowBuilder<MessageActionRowComponentBuilder>[],
+) {
   const container = new ContainerBuilder().setAccentColor(ThemeColors.info).addTextDisplayComponents(heading);
   if (body instanceof MediaGalleryBuilder) container.addMediaGalleryComponents(body);
   else container.addTextDisplayComponents(body);

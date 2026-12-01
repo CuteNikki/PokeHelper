@@ -95,8 +95,7 @@ export function buildReminderList(reminders: Reminder[], t: Translate): Response
     });
   const count = subtext(t('reminders.list.count', { count: reminders.length, max: formatNumber(MAX_REMINDERS, t) }));
   // The texts share what's left of Discord's limit for a message's text, so a long list still fits
-  const rest =
-    t('reminders.list.title').length + count.length + 1 + reminders.reduce((sum, reminder, index) => sum + line(reminder, index, '').length + 1, 0);
+  const rest = t('reminders.list.title').length + count.length + 1 + reminders.reduce((sum, reminder, index) => sum + line(reminder, index, '').length + 1, 0);
   const perText = Math.min(MAX_LIST_TEXT, Math.floor((DiscordLimits.messageTextLength - TEXT_MARGIN - rest) / reminders.length));
   const lines = reminders.map((reminder, index) => line(reminder, index, shorten(reminder.text.replace(/\s+/g, ' '), perText)));
   container

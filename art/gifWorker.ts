@@ -13,8 +13,7 @@ declare const self: Worker;
 self.onmessage = async (event: MessageEvent<GifJob>) => {
   const job = event.data;
   try {
-    const gif =
-      job.kind === 'overview' ? await overviewGif(job.themes) : await (job.kind === 'avatar' ? avatarGif : bannerGif)(THEMES[job.theme]);
+    const gif = job.kind === 'overview' ? await overviewGif(job.themes) : await (job.kind === 'avatar' ? avatarGif : bannerGif)(THEMES[job.theme]);
     // Handed over rather than copied, as it's a few megabytes
     postMessage(gif, [gif.buffer as ArrayBuffer]);
   } catch (error) {

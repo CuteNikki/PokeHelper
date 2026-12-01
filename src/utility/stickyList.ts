@@ -54,7 +54,11 @@ export async function renderStickyList(guild: Guild, t: Translate): Promise<Resp
 
   // How they work, like the tips of the settings panels, with the waits they really use
   const tipsText = (): string => {
-    const tips: string[] = t('sticky.list.tips', { returnObjects: true, quiet: formatNumber(QUIET_DELAY / SECOND, t), max: formatNumber(MAX_DELAY / SECOND, t) });
+    const tips: string[] = t('sticky.list.tips', {
+      returnObjects: true,
+      quiet: formatNumber(QUIET_DELAY / SECOND, t),
+      max: formatNumber(MAX_DELAY / SECOND, t),
+    });
     return [t('settings.tips'), ...tips.map((tip) => subtext(`• ${tip}`))].join('\n');
   };
 
