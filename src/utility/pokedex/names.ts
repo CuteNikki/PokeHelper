@@ -125,10 +125,10 @@ function namesQuery(languages: string[]) {
 /** `raichu-alola` as `Raichu Alola`, for the rare one without a name. */
 export const fromSlug = (slug: string) => slug.replace(/(^|-)(\w)/g, (_, dash: string, letter: string) => `${dash ? ' ' : ''}${letter.toUpperCase()}`);
 
-/** The names by language, with English, or else the slug, for languages that have none. */
+/** The names by language, with English, or else the slug, for languages that have none or an empty one, like German for Ogerpon's masks. */
 function toNames(names: Names, slug: string, languages: string[]): TranslatedName {
   const byLanguage = Object.fromEntries(names.map((entry) => [entry.language.name, entry.name]));
-  return Object.fromEntries(languages.map((language) => [language, byLanguage[language] ?? byLanguage.en ?? fromSlug(slug)]));
+  return Object.fromEntries(languages.map((language) => [language, byLanguage[language] || byLanguage.en || fromSlug(slug)]));
 }
 
 function parseNames(result: NamesQuery, languages: string[]): PokedexData {
