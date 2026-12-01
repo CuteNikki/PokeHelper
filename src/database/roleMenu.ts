@@ -24,6 +24,10 @@ export const updateRoleMenu = async (id: string, data: Partial<Omit<ReactionRole
 
 export const deleteRoleMenu = async (id: string) => prisma.reactionRoleMenu.delete({ where: { id } });
 
+/** Forget the posts of menus whose messages were deleted, so their panels say they aren't posted. */
+export const forgetRoleMenuMessages = async (messageIds: string[]) =>
+  prisma.reactionRoleMenu.updateMany({ where: { messageId: { in: messageIds } }, data: { messageId: null } });
+
 /** Set the emoji of a role in a menu, adding the role if it isn't in there yet, or remove the role with null. */
 export async function setRoleMenuRole(menuId: string, roleId: string, emoji: string | null) {
   if (emoji === null) return prisma.reactionRole.deleteMany({ where: { menuId, roleId } });
