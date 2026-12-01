@@ -3,7 +3,7 @@ import { ContainerBuilder, MessageFlags, TextDisplayBuilder, userMention, type C
 import { getActiveLevelingConfigs, getLevelFromXP, getTopUsersByXP, processResetTransaction, type ResetPeriod } from 'database/leveling';
 
 import type { GuildLeveling } from 'generated/prisma/client';
-import { findMember } from 'utility/discord';
+import { fetchMember, findMember } from 'utility/discord';
 import { formatNumber } from 'utility/duration';
 import { guildTranslate } from 'utility/i18next';
 import { isResetDue } from 'utility/leveling/rules';
@@ -30,9 +30,13 @@ function resetState(config: GuildLeveling, period: ResetPeriod) {
       };
 }
 
-/** Take the winner's role from the last weekly or monthly winner, if they still have it. */
+/**
+ * Take the winner's role from the last weekly or monthly winner, if they still have it.
+ * @throws {Error} When Discord couldn't be asked, so the reset is tried again later, instead of the winner keeping the role.
+ */
 async function takeWinnerRole(guild: Guild, period: ResetPeriod, userId: string, roleId: string) {
-  const member = await findMember(guild, userId);
+  const member = await fetchMember(guild, userId);
+  if (member === undefined) throw new Error(`Discord couldn't be asked about the last ${period} winner ${userId}`);
   if (!member?.roles.cache.has(roleId)) return;
   await member.roles.remove(roleId).catch((err: unknown) => logger.error(err, `Failed to remove ${period} role from ${userId}:`));
 }

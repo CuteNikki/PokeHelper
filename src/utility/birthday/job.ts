@@ -4,7 +4,7 @@ import { prisma } from 'database/index';
 
 import type { GuildBirthday, UserBirthday } from 'generated/prisma/client';
 import { ageInYear, getBirthdayActions } from 'utility/birthday/dates';
-import { findMember } from 'utility/discord';
+import { fetchMember, findMember } from 'utility/discord';
 import { guildTranslate } from 'utility/i18next';
 import { logger } from 'utility/logger';
 import { createResponse } from 'utility/response';
@@ -57,7 +57,9 @@ async function removeEndedBirthdayRoles(client: Client) {
     const guild = client.guilds.cache.get(role.guildId);
     if (!guild) continue;
 
-    const member = await findMember(guild, role.userId);
+    const member = await fetchMember(guild, role.userId);
+    // Discord couldn't be asked, so it's tried again next time, instead of forgetting a role that may still be there
+    if (member === undefined) continue;
     if (member?.roles.cache.has(role.roleId)) {
       // Tried once, as a role the bot can't take away anymore, like one moved above its own, would fail every time
       await member.roles
@@ -95,12 +97,14 @@ async function announceBirthday(client: Client, birthday: UserBirthday, guildCon
  * Taking it away also covers servers where birthdays were turned off since, so the role doesn't stay forever.
  */
 async function updateBirthdayRoles(client: Client, birthday: UserBirthday, guildConfigs: GuildBirthday[], action: 'add' | 'remove') {
+  let unreachable = false;
   for (const guildConfig of guildConfigs) {
     if (!guildConfig.roleId || (action === 'add' && !guildConfig.enabled)) continue;
 
     const guild = client.guilds.cache.get(guildConfig.guildId);
     if (!guild || !canGiveRole(guild, guildConfig.roleId)) continue;
-    const member = await findMember(guild, birthday.userId);
+    const member = await fetchMember(guild, birthday.userId);
+    if (member === undefined) unreachable = true;
     if (!member) continue;
 
     const hasRole = member.roles.cache.has(guildConfig.roleId);
@@ -121,4 +125,6 @@ async function updateBirthdayRoles(client: Client, birthday: UserBirthday, guild
       logger.error(error, `Failed to ${action} the birthday role of ${birthday.userId} in guild ${guild.id}`);
     }
   }
+  // Not saved as done, so it's tried again next time. What already worked isn't done twice, as roles they have are left as they are
+  if (unreachable) throw new Error(`Discord couldn't be asked about the member ${birthday.userId} to ${action} their birthday role`);
 }
