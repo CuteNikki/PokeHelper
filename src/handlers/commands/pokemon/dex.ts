@@ -50,8 +50,9 @@ export default new Command({
     await interaction.deferReply();
     try {
       await loadPokedexData();
-      // A suggestion is the page itself, anything else is looked up by its name or number
-      const page = decodePage(input) ?? findAnything(input);
+      // A suggestion is the page itself, anything else is looked up by its name or number. Names first, as some look like a page,
+      // like Type: Null, while a page, like `move:thunderbolt`, is never a name
+      const page = findAnything(input) ?? decodePage(input);
       const answer = page ? await renderPage(withPreferredView({ page, back: null }, interaction.user.id), resolveLanguage(interaction.locale), t) : null;
       if (!answer) return await replaceWithError(interaction, t('dex.notFound', { name: input }));
       return await sendResponse(interaction, answer);
