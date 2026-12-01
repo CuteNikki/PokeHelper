@@ -1,4 +1,4 @@
-import { ContainerBuilder, MessageFlags, TextDisplayBuilder, userMention, type Client } from 'discord.js';
+import { ContainerBuilder, MessageFlags, TextDisplayBuilder, userMention, type Client, type Guild } from 'discord.js';
 
 import { getActiveLevelingConfigs, getLevelFromXP, getTopUsersByXP, processResetTransaction, type ResetPeriod } from 'database/leveling';
 
@@ -30,6 +30,22 @@ function resetState(config: GuildLeveling, period: ResetPeriod) {
       };
 }
 
+/** Take the winner's role from the last weekly or monthly winner, if they still have it. */
+async function takeWinnerRole(guild: Guild, period: ResetPeriod, userId: string, roleId: string) {
+  const member = await findMember(guild, userId);
+  if (!member?.roles.cache.has(roleId)) return;
+  await member.roles.remove(roleId).catch((err: unknown) => logger.error(err, `Failed to remove ${period} role from ${userId}:`));
+}
+
+/** Take the roles from the last weekly and monthly winners, like before the settings are reset, which forgets who won. */
+export async function takeWinnerRoles(guild: Guild, config: GuildLeveling) {
+  for (const period of ['weekly', 'monthly'] as const) {
+    const state = resetState(config, period);
+    const roleId = state.winnerRole ?? state.reward;
+    if (state.lastWinner && roleId) await takeWinnerRole(guild, period, state.lastWinner, roleId);
+  }
+}
+
 /**
  * Reset the weekly or monthly XP of every server where a new week or month started since the last reset, crown the winner and announce them.
  * Runs regularly instead of only right when it starts, so a week or month isn't skipped when the bot was offline then.
@@ -54,12 +70,7 @@ export async function runResetJob(client: Client, period: ResetPeriod) {
       // Kept when they also hold it as the other period's winner, like when weekly and monthly give the same role
       const other = resetState(config, period === 'weekly' ? 'monthly' : 'weekly');
       const keptByOther = other.lastWinner === state.lastWinner && (other.winnerRole ?? other.reward) === previousRole;
-      if (previousRole && state.lastWinner && !keptByOther) {
-        const prevWinner = await findMember(guild, state.lastWinner);
-        if (prevWinner?.roles.cache.has(previousRole)) {
-          await prevWinner.roles.remove(previousRole).catch((err: unknown) => logger.error(err, `Failed to remove ${period} role from ${state.lastWinner}:`));
-        }
-      }
+      if (previousRole && state.lastWinner && !keptByOther) await takeWinnerRole(guild, period, state.lastWinner, previousRole);
 
       const topUsers = await getTopUsersByXP(guildId, period, 5, 0, 'desc');
       const topUser = topUsers[0]?.xp ? topUsers[0] : undefined;

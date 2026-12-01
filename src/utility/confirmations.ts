@@ -2,7 +2,7 @@ import type { Guild, PermissionsString } from 'discord.js';
 
 import { deleteGuildBirthdayConfiguration, deleteUserBirthday } from 'database/birthday';
 import { getCounting, resetCounting } from 'database/counting';
-import { deleteGuildLevelingConfiguration } from 'database/leveling';
+import { deleteGuildLevelingConfiguration, getGuildLevelingConfiguration } from 'database/leveling';
 import { deleteGuildLogs } from 'database/logs';
 import { deleteGuildStarboard } from 'database/starboard';
 
@@ -10,6 +10,7 @@ import { myBirthdaySettings } from 'settings/myBirthday';
 
 import { runCountingTask } from 'utility/counting/game';
 import type { Translate } from 'utility/i18next';
+import { takeWinnerRoles } from 'utility/leveling/reset';
 import { forgetLogConfig } from 'utility/logs/send';
 import { buildPrivacyPanel, deleteOwnData, deleteServerData, GUILD_DATA_PERMISSIONS } from 'utility/privacy';
 import { createResponse, type ResponsePayload } from 'utility/response';
@@ -55,7 +56,11 @@ export const confirmations: Record<string, Confirmation> = {
     permissions: ['ManageGuild'],
     cancel: nothingReset('leveling'),
     async run(context, t) {
-      await deleteGuildLevelingConfiguration(guildOf(context).id);
+      const guild = guildOf(context);
+      // Who won is forgotten with the settings, so their roles couldn't be taken at the next reset anymore
+      const config = await getGuildLevelingConfiguration(guild.id);
+      if (config) await takeWinnerRoles(guild, config);
+      await deleteGuildLevelingConfiguration(guild.id);
       return createResponse(t('leveling.resetConfiguration.success'), 'warning');
     },
   },
