@@ -24,7 +24,10 @@ export interface PokedexForm {
 export interface PokedexSpecies {
   /** The National Pokédex number. */
   id: number;
+  /** The slug of its usual Pokémon, which PokéAPI's Pokémon are fetched by, like `deoxys-normal` for Deoxys. */
   slug: string;
+  /** PokéAPI's slug of the species, when it isn't the usual Pokémon's, like `deoxys`. Evolutions and other species links use it. */
+  speciesSlug?: string;
   names: TranslatedName;
   /** The forms besides the usual one. */
   forms: PokedexForm[];
@@ -133,18 +136,23 @@ function parseNames(result: NamesQuery, languages: string[]): PokedexData {
   const tables = Object.fromEntries(NAME_TABLE_KEYS.map((key) => [key, byName(result[key])])) as Record<NameTable, NamesBySlug>;
   return {
     ...tables,
-    species: result.species.map((entry) => ({
-      id: entry.id,
-      slug: entry.name,
-      names: toNames(entry.names, entry.name, languages),
-      forms: entry.pokemons
-        .filter((pokemon) => !pokemon.is_default)
-        .map((pokemon) => {
-          const form = pokemon.pokemonforms.find((candidate) => candidate.is_default) ?? pokemon.pokemonforms[0];
-          const names = (form?.pokemonformnames ?? []).map((name) => ({ name: name.pokemon_name, language: name.language }));
-          return { slug: pokemon.name, names: toNames(names, pokemon.name, languages) };
-        }),
-    })),
+    species: result.species.map((entry) => {
+      // Some species have no Pokémon of their own name, like Deoxys, whose usual one is `deoxys-normal`
+      const slug = entry.pokemons.find((pokemon) => pokemon.is_default)?.name ?? entry.name;
+      return {
+        id: entry.id,
+        slug,
+        ...(slug === entry.name ? {} : { speciesSlug: entry.name }),
+        names: toNames(entry.names, entry.name, languages),
+        forms: entry.pokemons
+          .filter((pokemon) => !pokemon.is_default)
+          .map((pokemon) => {
+            const form = pokemon.pokemonforms.find((candidate) => candidate.is_default) ?? pokemon.pokemonforms[0];
+            const names = (form?.pokemonformnames ?? []).map((name) => ({ name: name.pokemon_name, language: name.language }));
+            return { slug: pokemon.name, names: toNames(names, pokemon.name, languages) };
+          }),
+      };
+    }),
     berries: Object.fromEntries(result.berries.map((berry) => [berry.name, berry.item?.name ?? `${berry.name}-berry`])),
     // By generation, then by the games of one, which PokéAPI mostly numbers in the order they came out
     versionOrder: Object.fromEntries(
@@ -180,6 +188,7 @@ export function namesFromLists(lists: Pick<PokedexLists, 'species' | 'pokemon'> 
   // The longest first, so a form goes with the species whose whole slug it starts with
   const byLength = [...species].sort((a, b) => b.slug.length - a.slug.length);
   const speciesSlugs = new Set(species.map((entry) => entry.slug));
+  const pokemonSlugs = new Set(lists.pokemon.map((entry) => entry.name));
   for (const { name } of lists.pokemon) {
     if (speciesSlugs.has(name)) continue;
     byLength.find((entry) => name.startsWith(`${entry.slug}-`))?.forms.push(name);
@@ -196,7 +205,8 @@ export function namesFromLists(lists: Pick<PokedexLists, 'species' | 'pokemon'> 
           id: entry.id,
           name: entry.slug,
           names: noNames,
-          pokemons: entry.forms.map((form) => ({ name: form, is_default: false, pokemonforms: [] })),
+          // Without its own name in the list, like `deoxys`, the first form, like `deoxys-normal`, is the usual one
+          pokemons: entry.forms.map((form, index) => ({ name: form, is_default: index === 0 && !pokemonSlugs.has(entry.slug), pokemonforms: [] })),
         })),
       berries: (lists.berries ?? []).map((entry) => ({ name: entry.name, item: null })),
       versionOrder: [],
@@ -321,7 +331,8 @@ export const normalize = (text: string) =>
 export function isNameOf(species: PokedexSpecies, input: string): boolean {
   const key = normalize(input);
   if (!key) return false;
-  return [species, ...species.forms].some((entry) => [entry.slug, ...Object.values(entry.names)].some((name) => normalize(name) === key));
+  const names = [species.speciesSlug ?? species.slug, ...[species, ...species.forms].flatMap((entry) => [entry.slug, ...Object.values(entry.names)])];
+  return names.some((name) => normalize(name) === key);
 }
 
 /** The species with a Pokédex number, or null. */
@@ -335,7 +346,7 @@ export function speciesById(id: number): PokedexSpecies | null {
 /** The species or form PokéAPI knows by the slug, like `raichu-alola`, or null. */
 export function findBySlug(slug: string): PokedexMatch | null {
   for (const species of getPokedexData().species) {
-    if (species.slug === slug) return { species, form: null };
+    if (species.slug === slug || species.speciesSlug === slug) return { species, form: null };
     const form = species.forms.find((candidate) => candidate.slug === slug);
     if (form) return { species, form };
   }
@@ -344,7 +355,7 @@ export function findBySlug(slug: string): PokedexMatch | null {
 
 function* everyMatch(): Generator<PokedexMatch & { keys: string[] }> {
   for (const species of getPokedexData().species) {
-    yield { species, form: null, keys: [species.slug, ...Object.values(species.names)].map(normalize) };
+    yield { species, form: null, keys: [species.slug, species.speciesSlug ?? species.slug, ...Object.values(species.names)].map(normalize) };
     for (const form of species.forms) yield { species, form, keys: [form.slug, ...Object.values(form.names)].map(normalize) };
   }
 }

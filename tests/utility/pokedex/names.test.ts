@@ -10,6 +10,13 @@ beforeAll(() =>
       { id: 122, slug: 'mr-mime', names: { en: 'Mr. Mime', de: 'Pantimos' }, forms: [] },
       { id: 669, slug: 'flabebe', names: { en: 'Flabébé', de: 'Flabébé' }, forms: [] },
       { id: 6, slug: 'charizard', names: { en: 'Charizard', de: 'Glurak' }, forms: [] },
+      {
+        id: 386,
+        slug: 'deoxys-normal',
+        speciesSlug: 'deoxys',
+        names: { en: 'Deoxys', de: 'Deoxys' },
+        forms: [{ slug: 'deoxys-attack', names: { en: 'Deoxys Attack Forme', de: 'Deoxys (Angriffsform)' } }],
+      },
     ],
     items: {
       'thunder-stone': { en: 'Thunder Stone', de: 'Donnerstein' },
@@ -61,6 +68,12 @@ test('findBySlug finds species and forms by the exact slug', () => {
   expect(findBySlug('raichualola')).toBeNull();
 });
 
+test("findBySlug and findPokemon find a species by its own slug when its usual Pokémon's slug is another", () => {
+  expect(findBySlug('deoxys')?.species.slug).toBe('deoxys-normal');
+  expect(findBySlug('deoxys-normal')?.form).toBeNull();
+  expect(findPokemon('deoxys')?.species.slug).toBe('deoxys-normal');
+});
+
 describe('findNamed and searchNamed', () => {
   const berry = (slug: string) => slug.endsWith('-berry');
 
@@ -98,6 +111,7 @@ test('namesFromLists makes names from slugs and puts forms with the species thei
           ['raichu', 26],
           ['porygon', 137],
           ['porygon-z', 474],
+          ['deoxys', 386],
         ],
         'pokemon-species',
       ),
@@ -109,6 +123,8 @@ test('namesFromLists makes names from slugs and puts forms with the species thei
           ['porygon-z', 474],
           ['raichu-alola', 10100],
           ['mr-mime-galar', 10168],
+          ['deoxys-normal', 386],
+          ['deoxys-attack', 10001],
         ],
         'pokemon',
       ),
@@ -123,8 +139,12 @@ test('namesFromLists makes names from slugs and puts forms with the species thei
     [26, 'Raichu', ['Raichu Alola']],
     [122, 'Mr Mime', ['Mr Mime Galar']],
     [137, 'Porygon', []],
+    [386, 'Deoxys', ['Deoxys Attack']],
     [474, 'Porygon Z', []],
   ]);
+  // Deoxys has no Pokémon of its own name, so its first one is the usual one
+  expect(data.species.find((species) => species.id === 386)).toMatchObject({ slug: 'deoxys-normal', speciesSlug: 'deoxys' });
+  expect(data.species.find((species) => species.id === 26)?.speciesSlug).toBeUndefined();
   expect(data.types.fire).toEqual({ en: 'Fire', de: 'Fire' });
   expect(data.berries).toEqual({ cheri: 'cheri-berry' });
   expect(data.items).toEqual({});
