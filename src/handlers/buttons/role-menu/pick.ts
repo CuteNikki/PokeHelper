@@ -5,11 +5,19 @@ import { Button } from 'classes/base/button';
 import { getFeatureSwitches } from 'database/features';
 import { getRoleMenuByMessageId } from 'database/roleMenu';
 
+import { fetchMember } from 'utility/discord';
 import { getTranslate } from 'utility/i18next';
 import { logger } from 'utility/logger';
+import { KeyedQueue } from 'utility/queue';
 import { createResponse } from 'utility/response';
 import { ROLE_BUTTON_PREFIX } from 'utility/roleMenu';
 import { canGiveRole } from 'utility/roles';
+
+/**
+ * Picks of the same member one at a time, each with their roles as they are after the one before. Otherwise two quick clicks in a
+ * single-choice menu would each see none of the other's role, and both roles would be given.
+ */
+const picks = new KeyedQueue();
 
 export default new Button({
   customId: ROLE_BUTTON_PREFIX,
@@ -45,35 +53,39 @@ export default new Button({
       return reply(t('roleMenu.select.cantAssign', { role: roleMention(roleId) }), 'error');
     }
 
-    const alreadyHasRole = interaction.member.roles.cache.has(roleId);
+    return picks.run(`${interaction.guildId}:${interaction.user.id}`, async () => {
+      try {
+        // As they are now, which the pick before may have changed
+        const member = await fetchMember(interaction.guild, interaction.user.id);
+        if (!member) throw new Error(`Couldn't fetch ${interaction.user.id} to update their roles`);
 
-    try {
-      if (alreadyHasRole) {
-        await interaction.member.roles.remove(roleId);
-        return reply(t('roleMenu.select.removed', { role: roleMention(roleId) }), 'success');
-      }
-
-      if (menu.singleChoice) {
-        const existingMenuRoles = interaction.member.roles.cache.filter((r) => menuRoleIds.includes(r.id));
-
-        if (existingMenuRoles.size > 0) {
-          await interaction.member.roles.remove(existingMenuRoles);
-          await interaction.member.roles.add(roleId);
-          return reply(
-            t('roleMenu.select.swapped', {
-              removed: existingMenuRoles.map((r) => roleMention(r.id)).join(', '),
-              assigned: roleMention(roleId),
-            }),
-            'success',
-          );
+        if (member.roles.cache.has(roleId)) {
+          await member.roles.remove(roleId);
+          return reply(t('roleMenu.select.removed', { role: roleMention(roleId) }), 'success');
         }
-      }
 
-      await interaction.member.roles.add(roleId);
-      return reply(t('roleMenu.select.assigned', { role: roleMention(roleId) }), 'success');
-    } catch (error) {
-      logger.error(error, `Failed to update reaction role ${roleId} for ${interaction.user.id} in guild ${interaction.guildId}`);
-      return reply(t('roleMenu.select.error'), 'error');
-    }
+        if (menu.singleChoice) {
+          const existingMenuRoles = member.roles.cache.filter((r) => menuRoleIds.includes(r.id));
+
+          if (existingMenuRoles.size > 0) {
+            // In one go, so a failure doesn't leave them with neither role
+            await member.roles.set([...member.roles.cache.filter((r) => !existingMenuRoles.has(r.id)).keys(), roleId]);
+            return reply(
+              t('roleMenu.select.swapped', {
+                removed: existingMenuRoles.map((r) => roleMention(r.id)).join(', '),
+                assigned: roleMention(roleId),
+              }),
+              'success',
+            );
+          }
+        }
+
+        await member.roles.add(roleId);
+        return reply(t('roleMenu.select.assigned', { role: roleMention(roleId) }), 'success');
+      } catch (error) {
+        logger.error(error, `Failed to update reaction role ${roleId} for ${interaction.user.id} in guild ${interaction.guildId}`);
+        return reply(t('roleMenu.select.error'), 'error');
+      }
+    });
   },
 });
