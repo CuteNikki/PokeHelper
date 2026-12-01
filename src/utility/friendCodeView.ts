@@ -18,6 +18,7 @@ import { getFriendCodes } from 'database/friendCodes';
 
 import { friendCodeSettings } from 'settings/friendCodes';
 
+import { SECOND } from 'utility/duration';
 import { buttonIcon } from 'utility/emojis';
 import { formatFriendCode, savedFriendCodes } from 'utility/friendCodes';
 import { getTranslate, type Translate } from 'utility/i18next';
@@ -32,6 +33,9 @@ const COPY_ID = `${FRIEND_CODES_PREFIX}copy:`;
 const EDIT_ID = `${FRIEND_CODES_PREFIX}edit`;
 /** The popup with the codes to copy. Nothing is saved from it, closing it is all there is to do. */
 export const FRIEND_CODES_COPY_MODAL_ID = 'friendcodes-copy';
+
+/** How long loading the codes for the copy popup may take, as Discord gives up on a popup after 3 seconds. This leaves time to say so instead. */
+const POPUP_LOOKUP_LIMIT = 2 * SECOND;
 
 /** Someone's friend codes, with a copy button (text in messages can't be selected on phones) and one to add your own. */
 export async function buildFriendCodes(user: User, member: GuildMember | null, self: boolean, t: Translate): Promise<ResponsePayload> {
@@ -82,8 +86,13 @@ export async function handleFriendCodesButton(interaction: ButtonInteraction): P
     return sendResponse(interaction, await friendCodeSettings.render(settingsContext(interaction), t));
   }
 
-  // The codes as they're saved now, which may have changed since the message was sent
-  const codes = interaction.customId.startsWith(COPY_ID) ? savedFriendCodes(await getFriendCodes(interaction.customId.slice(COPY_ID.length))) : [];
+  // The codes as they're saved now, which may have changed since the message was sent. The popup has to be the first answer, so it can't
+  // be deferred: when the database is slow, they're told to press again instead of Discord giving up
+  if (!interaction.customId.startsWith(COPY_ID)) return sendError(interaction, t('friendCodes.view.gone'));
+  const left = POPUP_LOOKUP_LIMIT - (Date.now() - interaction.createdTimestamp);
+  const saved = await Promise.race([getFriendCodes(interaction.customId.slice(COPY_ID.length)), Bun.sleep(Math.max(left, 0)).then(() => 'slow' as const)]);
+  if (saved === 'slow') return sendError(interaction, t('friendCodes.view.slow'));
+  const codes = savedFriendCodes(saved);
   if (codes.length === 0) return sendError(interaction, t('friendCodes.view.gone'));
 
   // Only the digits, which is what the games take when pasted

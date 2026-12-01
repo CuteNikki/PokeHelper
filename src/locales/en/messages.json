@@ -1058,7 +1058,8 @@
       "copy": "Copy",
       "copyTitle": "Friend codes",
       "yours": "Your codes",
-      "gone": "These friend codes aren't there anymore."
+      "gone": "These friend codes aren't there anymore.",
+      "slow": "Loading the friend codes took too long. Press it again."
     }
   },
   "privacy": {

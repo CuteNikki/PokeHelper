@@ -509,7 +509,8 @@
       "copy": "Kopieren",
       "copyTitle": "Freundescodes",
       "yours": "Deine Codes",
-      "gone": "Diese Freundescodes gibt es nicht mehr."
+      "gone": "Diese Freundescodes gibt es nicht mehr.",
+      "slow": "Die Freundescodes zu laden hat zu lange gedauert. Drück einfach nochmal."
     }
   },
   "privacy": {
