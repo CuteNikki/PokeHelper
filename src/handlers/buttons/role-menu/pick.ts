@@ -68,8 +68,10 @@ export default new Button({
           const existingMenuRoles = member.roles.cache.filter((r) => menuRoleIds.includes(r.id));
 
           if (existingMenuRoles.size > 0) {
-            // In one go, so a failure doesn't leave them with neither role
-            await member.roles.set([...member.roles.cache.filter((r) => !existingMenuRoles.has(r.id)).keys(), roleId]);
+            // The new one first, and the old ones only once it's given, so a failure doesn't leave them with neither. Only these roles
+            // change, so one someone else gives them meanwhile stays. One by one, as removing several sets all of their roles at once
+            await member.roles.add(roleId);
+            for (const id of existingMenuRoles.keys()) await member.roles.remove(id);
             return reply(
               t('roleMenu.select.swapped', {
                 removed: existingMenuRoles.map((r) => roleMention(r.id)).join(', '),
