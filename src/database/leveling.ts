@@ -74,6 +74,21 @@ export const getTotalUsersWithXP = (guildId: string, period: LevelPeriod = 'allT
 export const getUserRank = async (guildId: string, userId: string, period: LevelPeriod) =>
   (await getLeaderboardPosition(guildId, userId, period, 'desc')) ?? (await getTotalUsersWithXP(guildId, period)) + 1;
 
+/**
+ * Turn leveling on and start the week and month now, so the first resets are when the next ones start, not right away.
+ * What was earned this week and month before it was turned off is cleared, so it doesn't count toward the new ones.
+ */
+export const enableGuildLeveling = (guildId: string) =>
+  prisma.$transaction([
+    prisma.guildLeveling.upsert({
+      where: { guildId },
+      update: { enabled: true, weeklyLastResetAt: new Date(), monthlyLastResetAt: new Date() },
+      create: { guildId, enabled: true, weeklyLastResetAt: new Date(), monthlyLastResetAt: new Date() },
+    }),
+    levelTable('weekly').deleteMany({ where: { guildId } }),
+    levelTable('monthly').deleteMany({ where: { guildId } }),
+  ]);
+
 /** Record a weekly or monthly reset and start the new period from zero. */
 export const processResetTransaction = (guildId: string, period: ResetPeriod, newWinnerId: string | null, winnerRole: string | null) =>
   prisma.$transaction([

@@ -1,6 +1,12 @@
 import { ChannelType, type PermissionsString } from 'discord.js';
 
-import { getOrCreateGuildLevelingConfiguration, setLevelingMultiplier, setLevelingReward, updateGuildLevelingConfiguration } from 'database/leveling';
+import {
+  enableGuildLeveling,
+  getOrCreateGuildLevelingConfiguration,
+  setLevelingMultiplier,
+  setLevelingReward,
+  updateGuildLevelingConfiguration,
+} from 'database/leveling';
 
 import type { GuildLevelingReward, LevelingMultiplier, MultiplierTarget, GuildLeveling } from 'generated/prisma/client';
 import { formatNumber } from 'utility/duration';
@@ -86,8 +92,7 @@ export const levelingSettings = createSettingsPanel<LevelingConfig>({
       label: (t) => t('leveling.settings.enabled.label'),
       description: (t) => t('leveling.settings.enabled.description'),
       get: (config) => config.enabled,
-      // Turning it on starts the count of the week and month, so the first resets are when the next ones start, not right away
-      set: (guildId, enabled) => update(guildId, enabled ? { enabled, weeklyLastResetAt: new Date(), monthlyLastResetAt: new Date() } : { enabled }),
+      set: (guildId, enabled) => (enabled ? enableGuildLeveling(guildId) : update(guildId, { enabled })),
     },
     {
       type: 'boolean',
