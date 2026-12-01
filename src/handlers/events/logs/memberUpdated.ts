@@ -14,7 +14,7 @@ export default new Event({
   name: Events.GuildMemberUpdate,
   once: false,
   async execute(_client, before, after) {
-    // Without the member from before, there's nothing to compare
+    // Without the member from before, there's nothing to compare. Every member is loaded when the bot connects, so that's rare
     if (before.partial) return;
     const { guild } = after;
     const subject = userSubject(after.user);
