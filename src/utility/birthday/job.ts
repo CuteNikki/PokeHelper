@@ -21,15 +21,16 @@ export async function runBirthdayJob(client: Client) {
     try {
       // Saved right after each step, so a failure later on doesn't repeat what already happened
       if (actions.giveRole) {
-        await updateBirthdayRoles(client, birthday, guildConfigs, 'add');
-        await prisma.userBirthday.update({ where: { userId: birthday.userId }, data: { roleYear: actions.year, roleActive: true } });
+        const complete = await updateBirthdayRoles(client, birthday, guildConfigs, 'add');
+        // Active either way, so the roles given aren't taken as ended. Done for the year only once every server was reached
+        await prisma.userBirthday.update({ where: { userId: birthday.userId }, data: { roleActive: true, ...(complete ? { roleYear: actions.year } : {}) } });
       }
       if (actions.announce) {
         await announceBirthday(client, birthday, guildConfigs, actions.year);
         await prisma.userBirthday.update({ where: { userId: birthday.userId }, data: { announcedYear: actions.year } });
       }
-      if (actions.removeRole) {
-        await updateBirthdayRoles(client, birthday, guildConfigs, 'remove');
+      // Still active when a server couldn't be reached, so it's tried again next time
+      if (actions.removeRole && (await updateBirthdayRoles(client, birthday, guildConfigs, 'remove'))) {
         await prisma.userBirthday.update({ where: { userId: birthday.userId }, data: { roleActive: false } });
       }
     } catch (error) {
@@ -95,8 +96,9 @@ async function announceBirthday(client: Client, birthday: UserBirthday, guildCon
 /**
  * Give or take away the birthday role in every server that has one.
  * Taking it away also covers servers where birthdays were turned off since, so the role doesn't stay forever.
+ * @returns Whether Discord could be asked about the member in every server, so nothing has to be tried again.
  */
-async function updateBirthdayRoles(client: Client, birthday: UserBirthday, guildConfigs: GuildBirthday[], action: 'add' | 'remove') {
+async function updateBirthdayRoles(client: Client, birthday: UserBirthday, guildConfigs: GuildBirthday[], action: 'add' | 'remove'): Promise<boolean> {
   let unreachable = false;
   for (const guildConfig of guildConfigs) {
     if (!guildConfig.roleId || (action === 'add' && !guildConfig.enabled)) continue;
@@ -125,6 +127,6 @@ async function updateBirthdayRoles(client: Client, birthday: UserBirthday, guild
       logger.error(error, `Failed to ${action} the birthday role of ${birthday.userId} in guild ${guild.id}`);
     }
   }
-  // Not saved as done, so it's tried again next time. What already worked isn't done twice, as roles they have are left as they are
-  if (unreachable) throw new Error(`Discord couldn't be asked about the member ${birthday.userId} to ${action} their birthday role`);
+  if (unreachable) logger.warn(`Discord couldn't be asked about the member ${birthday.userId} to ${action} their birthday role, trying again next time`);
+  return !unreachable;
 }
