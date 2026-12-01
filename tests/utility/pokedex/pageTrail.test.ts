@@ -26,6 +26,10 @@ test('showing the same page another way keeps where Back goes', () => {
   expect(moveTrail([], 'stay', charizard)).toEqual({ trail: [], back: charizard });
 });
 
+test('starting over, like another Pokémon picked on an entry, forgets the pages before', () => {
+  expect(moveTrail([charizard, fire], 'start', fire)).toEqual({ trail: [], back: null });
+});
+
 test('trails are kept by message, and an empty one is forgotten', () => {
   setTrail('message', [charizard, fire]);
   expect(trailOf('message')).toEqual([charizard, fire]);

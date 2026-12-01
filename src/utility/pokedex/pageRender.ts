@@ -4,13 +4,15 @@ import {
   type ButtonInteraction,
   type ContainerBuilder,
   MessageFlags,
+  type ModalMessageModalSubmitInteraction,
+  type ModalSubmitInteraction,
   type StringSelectMenuInteraction,
 } from 'discord.js';
 
 import { getTranslate, resolveLanguage, type Translate } from 'utility/i18next';
 import { answerPokeApiError } from 'utility/pokedex/api';
 import { buildWhereToFind } from 'utility/pokedex/encounters';
-import { buildPokedexEntry } from 'utility/pokedex/entry';
+import { buildPokedexEntry, parsePokedexSearchModalId, SEARCH_INPUT_ID, type PokedexView } from 'utility/pokedex/entry';
 import { buildLearnset } from 'utility/pokedex/learnset';
 import { buildMatchupsPage } from 'utility/pokedex/matchups';
 import { buildAbility } from 'utility/pokedex/lookups/ability';
@@ -19,7 +21,7 @@ import { buildItem } from 'utility/pokedex/lookups/item';
 import { buildLocation } from 'utility/pokedex/lookups/location';
 import { buildMove } from 'utility/pokedex/lookups/move';
 import { buildNature, buildNatureList } from 'utility/pokedex/lookups/nature';
-import { findBySlug, loadPokedexData, matchName, nameOf } from 'utility/pokedex/names';
+import { findBySlug, findPokemon, loadPokedexData, matchName, matchSlug, nameOf } from 'utility/pokedex/names';
 import { backButton, type DexPage, type PageContext, pokemonPage, pokemonView } from 'utility/pokedex/pages';
 import { moveTrail, type PageMove, setTrail, trailOf } from 'utility/pokedex/pageTrail';
 import { prefersTextView, rememberTextView } from 'utility/pokedex/viewPreference';
@@ -152,19 +154,32 @@ export function withPreferredView(context: PageContext, userId: string): PageCon
   return { ...context, page: pokemonPage(page.slug, { shiny: false, text: prefersTextView(userId) }) };
 }
 
+type PageInteraction = ButtonInteraction | StringSelectMenuInteraction | ModalMessageModalSubmitInteraction;
+
+/** Whether the message is for whoever pressed, so a page they open goes on it, instead of in an answer only they see. */
+function isOwnMessage(interaction: PageInteraction): boolean {
+  const { message } = interaction;
+  const owner = message.interactionMetadata?.user.id;
+  return message.flags.has(MessageFlags.Ephemeral) || !owner || owner === interaction.user.id;
+}
+
+/** Answer before what takes a while: by changing the message for whoever it's for, or with an answer only they see for anyone else. */
+async function deferPage(interaction: PageInteraction): Promise<void> {
+  if (interaction.deferred || interaction.replied) return;
+  if (isOwnMessage(interaction)) await interaction.deferUpdate();
+  else await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
+}
+
 /**
  * Open a page from a button or select on another. Whoever the message is for goes there on the message itself, anyone else gets the
  * page as an answer only they see, so the message stays as it is for everyone. Either keeps the pages it went through, for Back.
- * @param move How it's opened: on from the page shown, which is `context.back`, back to the one before, or the same page another way.
+ * @param move How it's opened: on from the page shown, which is `context.back`, back to the one before, the same page another way, or anew.
  */
-export async function openPage(interaction: ButtonInteraction | StringSelectMenuInteraction, context: PageContext, move: PageMove): Promise<unknown> {
+export async function openPage(interaction: PageInteraction, context: PageContext, move: PageMove): Promise<unknown> {
   const t = getTranslate(interaction.locale);
   const { message } = interaction;
-  const owner = message.interactionMetadata?.user.id;
-  const own = message.flags.has(MessageFlags.Ephemeral) || !owner || owner === interaction.user.id;
-
-  if (own) await interaction.deferUpdate();
-  else await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
+  const own = isOwnMessage(interaction);
+  await deferPage(interaction);
   try {
     await loadPokedexData();
     // An answer only they see goes on from the message it was opened on, so it can go back as far
@@ -182,4 +197,32 @@ export async function openPage(interaction: ButtonInteraction | StringSelectMenu
   } catch (error) {
     return answerPokeApiError(interaction, error, t);
   }
+}
+
+/**
+ * Open an entry from a button or select on one, like Next or Shiny. The same Pokémon another way, like shiny or as text, keeps where
+ * Back goes, another Pokémon starts over.
+ */
+export function openPokedexEntry(interaction: PageInteraction, slug: string, view: PokedexView, move: 'stay' | 'start'): Promise<unknown> {
+  rememberTextView(interaction.user.id, view.text);
+  return openPage(interaction, { page: pokemonPage(slug, view), back: null }, move);
+}
+
+/** Show the Pokémon typed into the popup, by any name or number, like the entry's other buttons do. */
+export async function handlePokedexSearchModal(interaction: ModalSubmitInteraction): Promise<unknown> {
+  const t = getTranslate(interaction.locale);
+  const view = parsePokedexSearchModalId(interaction.customId);
+  if (!view || !interaction.isFromMessage()) return sendError(interaction, t('system.outdated'));
+
+  const input = interaction.fields.getTextInputValue(SEARCH_INPUT_ID);
+  // Answered before the names are loaded, which takes a while after a restart
+  await deferPage(interaction);
+  try {
+    await loadPokedexData();
+  } catch (error) {
+    return answerPokeApiError(interaction, error, t);
+  }
+  const match = findPokemon(input);
+  if (!match) return sendError(interaction, t('pokedex.notFound', { name: input }));
+  return openPokedexEntry(interaction, matchSlug(match), view, 'start');
 }

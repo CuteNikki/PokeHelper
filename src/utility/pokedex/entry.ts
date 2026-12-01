@@ -3,19 +3,15 @@ import {
   AttachmentBuilder,
   bold,
   ButtonBuilder,
-  type ButtonInteraction,
   ButtonStyle,
   ContainerBuilder,
   heading,
   HeadingLevel,
   MessageFlags,
-  type ModalMessageModalSubmitInteraction,
-  type ModalSubmitInteraction,
   SectionBuilder,
   SeparatorBuilder,
   SeparatorSpacingSize,
   StringSelectMenuBuilder,
-  type StringSelectMenuInteraction,
   subtext,
   TextDisplayBuilder,
   ThumbnailBuilder,
@@ -23,36 +19,22 @@ import {
 
 import { DiscordLimits } from 'utility/discordLimits';
 import { formatNumber } from 'utility/duration';
-import { getTranslate, resolveLanguage, type Translate } from 'utility/i18next';
+import type { Translate } from 'utility/i18next';
 import { buildTextModal } from 'utility/modal';
-import {
-  answerPokeApiError,
-  type ApiEvolutionLink,
-  artworkUrl,
-  getEvolutionChain,
-  getImage,
-  getPokemon,
-  getSpecies,
-  speciesIdFromUrl,
-} from 'utility/pokedex/api';
+import { type ApiEvolutionLink, artworkUrl, getEvolutionChain, getImage, getPokemon, getSpecies, speciesIdFromUrl } from 'utility/pokedex/api';
 import { renderPokedexCard, STAT_BAR_MAX } from 'utility/pokedex/card';
 import { evolutionCondition } from 'utility/pokedex/evolution';
 import { newestText } from 'utility/pokedex/lookup';
 import { matchupsButton } from 'utility/pokedex/matchups';
 import { linkSelect, pageButton, pokemonPage } from 'utility/pokedex/pages';
 import { kindOf } from 'utility/pokedex/pokemonHeader';
-import { setTrail } from 'utility/pokedex/pageTrail';
-import { rememberTextView } from 'utility/pokedex/viewPreference';
 import { TYPE_COLORS } from 'utility/pokedex/types';
 import { buttonIcon, withTypeEmoji } from 'utility/emojis';
 import { emojiBar } from 'utility/pokedex/bars';
 import { typeSymbol } from 'utility/pokedex/typeIcons';
 import {
-  findBySlug,
-  findPokemon,
   formatDexNumber,
   getPokedexData,
-  loadPokedexData,
   matchName,
   matchSlug,
   MAX_NAME_INPUT,
@@ -62,7 +44,7 @@ import {
   type PokedexMatch,
   speciesById,
 } from 'utility/pokedex/names';
-import { imageWithDescription, type ResponsePayload, sendError } from 'utility/response';
+import { imageWithDescription, type ResponsePayload } from 'utility/response';
 import { quote } from 'utility/text';
 import { ThemeColors } from 'utility/theme';
 
@@ -90,7 +72,7 @@ const ACTIONS: PokedexAction[] = ['prev', 'next', 'shiny', 'evo', 'search', 'mod
 
 /** Custom IDs of the popup asking which Pokémon to show are this, followed by the view of the entry it was opened on. */
 export const POKEDEX_SEARCH_MODAL_PREFIX = 'pokedex-search:';
-const SEARCH_INPUT_ID = 'pokemon';
+export const SEARCH_INPUT_ID = 'pokemon';
 
 const encodeView = (view: PokedexView) => `${view.shiny ? 's' : 'n'}:${view.text ? 't' : 'i'}`;
 
@@ -422,31 +404,6 @@ export async function buildPokedexEntry(match: PokedexMatch, view: PokedexView, 
   return { components: [container], files, flags: [MessageFlags.IsComponentsV2], allowedMentions: { parse: [] } };
 }
 
-/**
- * Show another entry on the message a button or select is on, for its buttons and select.
- * Errors are sent to only whoever pressed, so the entry stays as it was.
- */
-export async function updatePokedexEntry(
-  interaction: ButtonInteraction | StringSelectMenuInteraction | ModalMessageModalSubmitInteraction,
-  slug: string,
-  view: PokedexView,
-): Promise<unknown> {
-  const t = getTranslate(interaction.locale);
-  rememberTextView(interaction.user.id, view.text);
-  if (interaction.message) setTrail(interaction.message.id, []);
-  if (!interaction.deferred) await interaction.deferUpdate();
-  try {
-    await loadPokedexData();
-    const match = findBySlug(slug);
-    if (!match) return sendError(interaction, t('system.outdated'));
-    const entry = await buildPokedexEntry(match, view, resolveLanguage(interaction.locale), t);
-    if (!entry) return sendError(interaction, t('system.outdated'));
-    return await interaction.editReply(entry);
-  } catch (error) {
-    return answerPokeApiError(interaction, error, t);
-  }
-}
-
 /** The popup asking which Pokémon to show next, opened on an entry with the view it keeps. */
 export function buildPokedexSearchModal(view: PokedexView, t: Translate) {
   return buildTextModal({
@@ -459,21 +416,9 @@ export function buildPokedexSearchModal(view: PokedexView, t: Translate) {
   });
 }
 
-/** Show the Pokémon typed into the popup, by any name or number, on the entry it was opened from. */
-export async function handlePokedexSearchModal(interaction: ModalSubmitInteraction): Promise<unknown> {
-  const t = getTranslate(interaction.locale);
-  const view = decodeView(...(interaction.customId.slice(POKEDEX_SEARCH_MODAL_PREFIX.length).split(':') as [string, string]));
-  if (!view || !interaction.isFromMessage()) return sendError(interaction, t('system.outdated'));
-
-  const input = interaction.fields.getTextInputValue(SEARCH_INPUT_ID);
-  // Answered before the names are loaded, which takes a while after a restart
-  await interaction.deferUpdate();
-  try {
-    await loadPokedexData();
-  } catch (error) {
-    return answerPokeApiError(interaction, error, t);
-  }
-  const match = findPokemon(input);
-  if (!match) return sendError(interaction, t('pokedex.notFound', { name: input }));
-  return updatePokedexEntry(interaction, matchSlug(match), view);
+/** The view of the entry the search popup was opened on, or null if it isn't one. */
+export function parsePokedexSearchModalId(customId: string): PokedexView | null {
+  if (!customId.startsWith(POKEDEX_SEARCH_MODAL_PREFIX)) return null;
+  const [shiny, mode, ...rest] = customId.slice(POKEDEX_SEARCH_MODAL_PREFIX.length).split(':');
+  return rest.length > 0 ? null : decodeView(shiny, mode);
 }

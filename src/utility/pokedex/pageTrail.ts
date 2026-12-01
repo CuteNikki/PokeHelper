@@ -20,14 +20,18 @@ export function setTrail(messageId: string, trail: DexPage[]): void {
   if (trails.size > MAX_MESSAGES) trails.delete(trails.keys().next().value ?? '');
 }
 
-/** How a page is opened: on from the one shown, back to the one before it, or as the same page shown another way, like another game. */
-export type PageMove = 'forward' | 'back' | 'stay';
+/**
+ * How a page is opened: on from the one shown, back to the one before it, as the same page shown another way, like another game,
+ * or as a start over, like another Pokémon picked on an entry.
+ */
+export type PageMove = 'forward' | 'back' | 'stay' | 'start';
 
 /**
  * Where a message's trail goes when a page is opened, and the page its Back button leads to.
  * @param from The page it was opened from, for going forward, or the page Back leads to, for staying.
  */
 export function moveTrail(trail: DexPage[], move: PageMove, from: DexPage | null): { trail: DexPage[]; back: DexPage | null } {
+  if (move === 'start') return { trail: [], back: null };
   if (move === 'forward') {
     const next = from ? [...trail, from] : trail;
     return { trail: next, back: from };
