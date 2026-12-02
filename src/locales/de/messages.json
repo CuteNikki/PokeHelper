@@ -278,6 +278,7 @@
       "welcome": "Nachrichten, wenn Mitglieder kommen und gehen",
       "sticky": "Nachrichten, die unten im Kanal bleiben",
       "giveaway": "Verlos Sachen, mit Regeln, wer mitmachen kann",
+      "tickets": "Private Tickets mit dem Team, über ein Panel",
       "logs": "Was auf dem Server passiert, geloggt",
       "moderation": "Verwarnungen, Timeouts, Kicks und Banns, mit einem Verlauf der Fälle",
       "reminders": "Lass dich später an etwas erinnern",
@@ -295,6 +296,7 @@
       "welcome": "Willkommensnachrichten",
       "sticky": "Sticky-Nachrichten",
       "giveaway": "Giveaways",
+      "tickets": "Tickets",
       "logs": "Logs",
       "moderation": "Moderation",
       "reminders": "Erinnerungen",
@@ -1786,7 +1788,9 @@
       "stickies_one": "{{count, number}} Nachricht",
       "stickies_other": "{{count, number}} Nachrichten",
       "giveaways_one": "{{count, number}} läuft",
-      "giveaways_other": "{{count, number}} laufen"
+      "giveaways_other": "{{count, number}} laufen",
+      "ticketPanels_one": "{{count, number}} Panel",
+      "ticketPanels_other": "{{count, number}} Panels"
     },
     "roles": {
       "button": "Rollen",

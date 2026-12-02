@@ -57,7 +57,7 @@ const VERIFICATION_LEVELS = {
 } as const satisfies Record<GuildVerificationLevel, string>;
 
 /** The features listed, by their category in /help, whose name they're shown with. */
-type FeatureCategory = 'leveling' | 'counting' | 'birthday' | 'starboard' | 'welcome' | 'logs' | 'role-menu' | 'temp-voice' | 'sticky' | 'giveaway';
+type FeatureCategory = 'leveling' | 'counting' | 'birthday' | 'starboard' | 'welcome' | 'logs' | 'role-menu' | 'temp-voice' | 'sticky' | 'giveaway' | 'tickets';
 
 /** Each feature as a line with whether it's on, and how many there are of the ones a server can have several of. */
 async function featureLines(guild: Guild, t: Translate): Promise<string[]> {
@@ -99,6 +99,11 @@ async function featureLines(guild: Guild, t: Translate): Promise<string[]> {
       t('serverinfo.features.stickies', { count: counts?.stickyMessages ?? 0 }),
     ],
     ['giveaway', overview?.giveawaysEnabled ?? true, t('serverinfo.features.giveaways', { count: counts?.giveaways ?? 0 })],
+    [
+      'tickets',
+      (overview?.ticketsEnabled ?? true) && (counts?.ticketPanels ?? 0) > 0,
+      t('serverinfo.features.ticketPanels', { count: counts?.ticketPanels ?? 0 }),
+    ],
   ];
   return features.map(([category, on, count]) => `> ${switchIcon(on)} ${t(`help.categories.${category}`)}${count ? ` · ${count}` : ''}`);
 }

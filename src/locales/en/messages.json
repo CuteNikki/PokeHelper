@@ -792,7 +792,9 @@
       "stickies_one": "{{count, number}} message",
       "stickies_other": "{{count, number}} messages",
       "giveaways_one": "{{count, number}} running",
-      "giveaways_other": "{{count, number}} running"
+      "giveaways_other": "{{count, number}} running",
+      "ticketPanels_one": "{{count, number}} panel",
+      "ticketPanels_other": "{{count, number}} panels"
     },
     "roles": {
       "button": "Roles",
@@ -830,6 +832,7 @@
       "welcome": "Messages when members join and leave",
       "sticky": "Messages that stay at the bottom of a channel",
       "giveaway": "Give things away, with rules for who can enter",
+      "tickets": "Private tickets with the team, from a panel",
       "logs": "What happens on the server, logged",
       "moderation": "Warnings, timeouts, kicks and bans, with a history of cases",
       "reminders": "Get reminded of something later",
@@ -847,6 +850,7 @@
       "welcome": "Welcome messages",
       "sticky": "Sticky messages",
       "giveaway": "Giveaways",
+      "tickets": "Tickets",
       "logs": "Logs",
       "moderation": "Moderation",
       "reminders": "Reminders",
