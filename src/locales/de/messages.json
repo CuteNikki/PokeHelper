@@ -1150,8 +1150,8 @@
   },
   "welcome": {
     "defaults": {
-      "welcome": "### Willkommen auf {server}, {user}!\nDu bist unser {memberCount:ordinal} Mitglied. Schau dich um und sag Hallo!",
-      "leave": "**{user.name}** hat den Server verlassen. Wir sind jetzt {memberCount} Mitglieder."
+      "welcome": "## Ein wildes {user.name} erscheint!\nWillkommen auf **{server}**, {user}!\nDu bist **#{memberCount}** in unserem Team, schau dich um und sag Hallo.\n-# Account erstellt {user.createdAt:relative}",
+      "leave": "## {user.name} ist geflohen!\n**{user.name}** war {user.joinedAt:duration} bei uns.\nWir sind jetzt **{memberCount}** Mitglieder."
     },
     "duration": {
       "years_one": "{{number}} Jahr",

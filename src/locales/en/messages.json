@@ -1702,8 +1702,8 @@
   },
   "welcome": {
     "defaults": {
-      "welcome": "### Welcome to {server}, {user}!\nYou're our {memberCount:ordinal} member. Have a look around and say hi!",
-      "leave": "**{user.name}** left the server. We're {memberCount} members now."
+      "welcome": "## A wild {user.name} appeared!\nWelcome to **{server}**, {user}!\nYou're trainer **#{memberCount}** here, have a look around and say hi.\n-# Account created {user.createdAt:relative}",
+      "leave": "## {user.name} fled!\n**{user.name}** was with us for {user.joinedAt:duration}.\nWe're **{memberCount}** trainers now."
     },
     "duration": {
       "years_one": "{{number}} year",
