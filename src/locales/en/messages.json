@@ -2861,5 +2861,196 @@
       "placeholder": "Pick an action"
     },
     "about": "About [a message]({{url}}) by {{author}}"
+  },
+  "tickets": {
+    "panel": {
+      "title": "{{icon.ticket}} Open a ticket",
+      "description": "Need help from the team? Pick what it's about below, and a private ticket opens that only you and the team can see.",
+      "disabled": "Tickets are turned off right now.",
+      "placeholder": "What's your ticket about?"
+    },
+    "defaults": {
+      "nameFormat": "{type}-{number}",
+      "openingText": "## Thanks for reaching out, {user.name}!\nTell us what's going on in as much detail as you can, and someone from the team will be with you soon."
+    },
+    "config": {
+      "title": "### {{icon.ticket}} Ticket Panel",
+      "notFound": "Couldn't find that ticket panel. It may have been deleted.",
+      "maximum": "This server already has {{max}} ticket panels, the most there can be. Delete one before creating a new one.",
+      "status": {
+        "noTypes": "-# Add a ticket type, and the panel gets posted in {{channel}}.",
+        "posted": "-# Posted here: {{link}}",
+        "missingChannel": "The panel's channel doesn't exist anymore. Pick a new one below.",
+        "missingPermissions": "I can't post the panel in {{channel}}, as I'm missing these permissions there: {{permissions}}.",
+        "notPosted": "The panel isn't posted in {{channel}} right now. Try posting it again."
+      },
+      "name": {
+        "label": "Name",
+        "description": "What the panel is called in your list of panels. Only admins see it."
+      },
+      "messageTitle": {
+        "label": "Title",
+        "description": "The heading of the panel."
+      },
+      "messageDescription": {
+        "label": "Description",
+        "description": "The text under the heading. You can use Discord formatting, like **bold** or links."
+      },
+      "channel": {
+        "label": "Channel",
+        "description": "Where the panel is posted. Picking another channel moves it there."
+      },
+      "style": {
+        "label": "Style",
+        "description": "Whether members pick the type of their ticket with a button each, or from a list, which also shows the types' descriptions.",
+        "buttons": "Buttons",
+        "select": "List"
+      },
+      "enabled": {
+        "label": "Turned on",
+        "description": "When off, the panel stays posted, but no tickets can be opened from it. Open tickets stay as they are."
+      },
+      "typesButton_one": "{{count, number}} ticket type",
+      "typesButton_other": "{{count, number}} ticket types",
+      "repost": "Post again",
+      "delete": "Delete",
+      "back": "All panels",
+      "keep": "Keep it",
+      "deleteQuestion": "### Delete **{{name}}**?\nIts message and its ticket types are deleted too. Open tickets stay open, and every ticket still counts in the stats.",
+      "deleteConfirm": "Delete panel",
+      "deleted": "The panel, its message and its ticket types are deleted.",
+      "list": {
+        "title": "### {{icon.ticket}} Ticket Panels",
+        "description": "A panel is a message with a button for each type of ticket, like support or reports. Each ticket opens as a private channel or thread with the team.",
+        "enabled": {
+          "label": "Tickets",
+          "description": "Whether tickets can be opened from any of the panels. Each panel can also be turned off on its own"
+        },
+        "count": "{{count, number}}/{{max}} panels",
+        "none": "There are no ticket panels here yet. Create one with `/ticket-config create`.",
+        "item": "{{position}}. **{{name}}** in {{channel}} · {{types}}",
+        "types_one": "{{count, number}} type",
+        "types_other": "{{count, number}} types",
+        "off": "turned off",
+        "placeholder": "Pick a panel to change it",
+        "optionDescription": "{{channel}} · {{types}}"
+      },
+      "types": {
+        "title": "### {{icon.ticket}} Ticket types of {{name}}",
+        "description": "Each type is a button on the panel, with its own staff, questions and where its tickets open.",
+        "none": "This panel has no ticket types yet. Add one, and the panel gets posted.",
+        "count": "{{count, number}}/{{max}} types",
+        "item": "{{position}}. **{{name}}** · {{mode}} · {{staff}}",
+        "noStaff": "no staff roles",
+        "missingPermissions": "missing permissions",
+        "placeholder": "Pick a type to change it",
+        "add": "Add type",
+        "back": "Back to the panel",
+        "addTitle": "New ticket type",
+        "addPlaceholder": "Support",
+        "full": "A panel can have up to {{max}} ticket types."
+      },
+      "type": {
+        "title": "### {{icon.ticket}} Ticket Type",
+        "notFound": "Couldn't find that ticket type. It may have been deleted.",
+        "of": "-# **{{name}}** on the panel **{{panel}}**",
+        "categories": {
+          "general": "General",
+          "staff": "Staff",
+          "form": "Questions",
+          "closing": "Closing"
+        },
+        "status": {
+          "channels": "-# Tickets open as channels in {{category}}.",
+          "threads": "-# Tickets open as private threads in {{channel}}.",
+          "noCategory": "-# Tickets open as channels outside of any category.",
+          "missingPermissions": "I can't open tickets there, I'm missing these permissions: {{permissions}}",
+          "noStaff": "There are no staff roles yet, so only admins see the tickets. Add some under Staff."
+        },
+        "name": {
+          "label": "Name",
+          "description": "The label of the type's button, like Support or Report a member."
+        },
+        "emoji": {
+          "label": "Emoji",
+          "description": "Shown on the type's button.",
+          "placeholder": "🎫 or :emoji_name:",
+          "invalid": "That's not an emoji I can use. Type a normal emoji, or the name of one of this server's emoji, like `:valor:`."
+        },
+        "description": {
+          "label": "Description",
+          "description": "Shown under the name when the panel is a list."
+        },
+        "mode": {
+          "label": "Opens as",
+          "description": "A channel per ticket, or a private thread in the panel's channel. Threads don't count toward the server's 500 channels.",
+          "channel": "Channel",
+          "thread": "Thread"
+        },
+        "category": {
+          "label": "Category",
+          "description": "Where the ticket channels go. Without one, they go in the same category as the panel."
+        },
+        "nameFormat": {
+          "label": "Ticket name",
+          "description": "What tickets are called. `{number}` is the ticket's number, `{type}` this type's name and `{user}` the name of whoever opened it."
+        },
+        "staffRoles": {
+          "label": "Staff roles",
+          "description": "Who handles the tickets: they see all of them and can claim, close and reopen them. Admins always can."
+        },
+        "pingStaff": {
+          "label": "Ping staff",
+          "description": "Whether the staff roles are pinged when a ticket opens."
+        },
+        "maxOpen": {
+          "label": "Open tickets per member",
+          "description": "How many tickets of this type someone can have open at once."
+        },
+        "logChannel": {
+          "label": "Log channel",
+          "description": "Where it's posted when tickets open and close, with their transcripts and ratings."
+        },
+        "openingText": {
+          "label": "Opening message",
+          "description": "The first message in a ticket, above the answers. It can use the same placeholders as welcome messages, like `{user}`."
+        },
+        "autoClose": {
+          "label": "Close inactive tickets",
+          "description": "Close tickets nobody wrote in for this long. A warning comes a while before, and any message stops it.",
+          "never": "Never"
+        },
+        "dmTranscript": {
+          "label": "Send the transcript",
+          "description": "Whether whoever opened a ticket gets its transcript in their DMs once it's closed."
+        },
+        "rating": {
+          "label": "Ask for a rating",
+          "description": "Whether whoever opened a ticket is asked in their DMs to rate it from 1 to 5 stars once it's closed."
+        },
+        "delete": "Delete type",
+        "back": "All types",
+        "deleteQuestion": "### Delete **{{name}}**?\nIts button is taken off the panel. Open tickets of this type stay open, and every ticket still counts in the stats.",
+        "deleteConfirm": "Delete type",
+        "deleted": "The ticket type is deleted."
+      },
+      "question": {
+        "label": "Question {{number}}",
+        "description": "Asked in a popup before the ticket opens. The answers are shown in the ticket. Clear it to take the question out.",
+        "placeholder": "What do you need help with?"
+      }
+    },
+    "tips": {
+      "panel": [
+        "Every change shows up in the posted panel right away.",
+        "Tickets can be turned off for the whole server from the list in /ticket-config settings."
+      ],
+      "type": {
+        "general": ["The panel's channel needs to be one the staff can see for threads, as private threads are made in it."],
+        "staff": ["Members who can manage the server always count as staff."],
+        "form": ["Only the next empty question is shown, so questions are added one after another."],
+        "closing": ["Closed tickets can be reopened by staff until their channel is deleted."]
+      }
+    }
   }
 }

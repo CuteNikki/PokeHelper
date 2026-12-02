@@ -1,20 +1,21 @@
 import { prisma } from 'database/index';
 
-/** The switches for all role menus, all voice channels, all sticky messages and all giveaways of a server at once. */
+/** The switches for all role menus, all voice channels, all sticky messages, all giveaways and all tickets of a server at once. */
 export interface FeatureSwitches {
   roleMenusEnabled: boolean;
   tempVoiceEnabled: boolean;
   stickiesEnabled: boolean;
   giveawaysEnabled: boolean;
+  ticketsEnabled: boolean;
 }
 
 /** Everything is on until a server turns it off, also for servers the bot doesn't know yet. */
-const ALL_ON: FeatureSwitches = { roleMenusEnabled: true, tempVoiceEnabled: true, stickiesEnabled: true, giveawaysEnabled: true };
+const ALL_ON: FeatureSwitches = { roleMenusEnabled: true, tempVoiceEnabled: true, stickiesEnabled: true, giveawaysEnabled: true, ticketsEnabled: true };
 
 export async function getFeatureSwitches(guildId: string): Promise<FeatureSwitches> {
   const guild = await prisma.guild.findUnique({
     where: { guildId },
-    select: { roleMenusEnabled: true, tempVoiceEnabled: true, stickiesEnabled: true, giveawaysEnabled: true },
+    select: { roleMenusEnabled: true, tempVoiceEnabled: true, stickiesEnabled: true, giveawaysEnabled: true, ticketsEnabled: true },
   });
   return guild ?? ALL_ON;
 }
@@ -32,6 +33,7 @@ export const getFeatureOverview = (guildId: string) =>
       tempVoiceEnabled: true,
       stickiesEnabled: true,
       giveawaysEnabled: true,
+      ticketsEnabled: true,
       leveling: { select: { enabled: true } },
       counting: { select: { enabled: true } },
       birthday: { select: { enabled: true, channelId: true } },
@@ -55,6 +57,7 @@ export const getFeatureOverview = (guildId: string) =>
           stickyMessages: true,
           welcomeMessages: { where: { enabled: true, channelId: { not: null } } },
           giveaways: { where: { status: 'active' } },
+          ticketPanels: { where: { enabled: true } },
         },
       },
     },

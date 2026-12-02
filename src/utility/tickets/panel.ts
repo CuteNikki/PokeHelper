@@ -1,0 +1,152 @@
+import {
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  ContainerBuilder,
+  type Guild,
+  heading,
+  HeadingLevel,
+  type Message,
+  type PermissionsString,
+  StringSelectMenuBuilder,
+  StringSelectMenuOptionBuilder,
+  subtext,
+  TextDisplayBuilder,
+} from 'discord.js';
+
+import { getFeatureSwitches } from 'database/features';
+import { deleteTicketPanel as deleteTicketPanelFromDatabase, getTicketPanel, updateTicketPanel, type TicketPanel } from 'database/tickets';
+
+import { isMessageGone } from 'utility/discord';
+import { DiscordLimits } from 'utility/discordLimits';
+import { guildTranslate, type Translate } from 'utility/i18next';
+import { logger } from 'utility/logger';
+import { KeyedQueue } from 'utility/queue';
+import { quietMessageOf, type ResponsePayload } from 'utility/response';
+import { ThemeColors } from 'utility/theme';
+
+/** The most ticket panels a server can have. */
+export const MAX_TICKET_PANELS = 10;
+/** The most types on a panel, two rows of buttons. */
+export const MAX_PANEL_TYPES = 10;
+/** What the bot needs in the channel a panel is posted in. */
+export const TICKET_PANEL_PERMISSIONS: PermissionsString[] = ['ViewChannel', 'SendMessages'];
+/** Custom IDs of a panel's buttons, followed by the type's ID, and of its select, whose options are the types' IDs. */
+export const TICKET_OPEN_ID = { button: 'ticket:open:', select: 'ticket:open' } as const;
+
+/** Changes to a panel's message run one after another per panel, so two quick changes can't post it twice. */
+const queue = new KeyedQueue();
+
+/** The message members open tickets from. It's public, so pass the server's language. */
+export function buildTicketPanelMessage(panel: TicketPanel, t: Translate): ResponsePayload {
+  const lines = [heading(panel.title ?? t('tickets.panel.title'), HeadingLevel.Three), panel.description ?? t('tickets.panel.description')];
+  if (!panel.enabled) lines.push('', subtext(t('tickets.panel.disabled')));
+  const container = new ContainerBuilder().setAccentColor(ThemeColors.info).addTextDisplayComponents(new TextDisplayBuilder().setContent(lines.join('\n')));
+
+  if (panel.useSelect) {
+    const select = new StringSelectMenuBuilder()
+      .setCustomId(TICKET_OPEN_ID.select)
+      .setPlaceholder(t('tickets.panel.placeholder'))
+      .setDisabled(!panel.enabled)
+      .addOptions(
+        panel.types.map((type) => {
+          const option = new StringSelectMenuOptionBuilder().setLabel(type.name.slice(0, DiscordLimits.optionLabelLength)).setValue(type.id);
+          if (type.description) option.setDescription(type.description.slice(0, DiscordLimits.optionLabelLength));
+          return type.emoji ? option.setEmoji(type.emoji) : option;
+        }),
+      );
+    container.addActionRowComponents(new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(select));
+  } else {
+    for (let i = 0; i < panel.types.length; i += DiscordLimits.buttonsPerRow) {
+      container.addActionRowComponents(
+        new ActionRowBuilder<ButtonBuilder>().addComponents(
+          panel.types.slice(i, i + DiscordLimits.buttonsPerRow).map((type) => {
+            const button = new ButtonBuilder()
+              .setCustomId(`${TICKET_OPEN_ID.button}${type.id}`)
+              .setLabel(type.name.slice(0, DiscordLimits.buttonLabelLength))
+              .setStyle(ButtonStyle.Secondary)
+              .setDisabled(!panel.enabled);
+            return type.emoji ? button.setEmoji(type.emoji) : button;
+          }),
+        ),
+      );
+    }
+  }
+
+  // The description can mention roles, which mustn't ping everyone who has them
+  return quietMessageOf(container);
+}
+
+/** The posted message of a panel, or null if it was deleted. Other problems, like Discord being down, are thrown, so a working panel isn't posted twice. */
+async function fetchPanelMessage(guild: Guild, channelId: string, messageId: string): Promise<Message | null> {
+  const channel = guild.channels.cache.get(channelId);
+  if (!channel?.isTextBased()) return null;
+  try {
+    return await channel.messages.fetch(messageId);
+  } catch (error) {
+    if (isMessageGone(error)) return null;
+    throw error;
+  }
+}
+
+/** Delete the posted message of a panel, if there is one. A message that's already gone, or can't be deleted, is left as it is. */
+async function deletePanelMessage(guild: Guild, channelId: string, messageId: string | null) {
+  if (!messageId) return;
+  const message = await fetchPanelMessage(guild, channelId, messageId).catch(() => null);
+  await message?.delete().catch((error: unknown) => logger.warn(error, `Failed to delete the ticket panel message ${messageId}`));
+}
+
+/**
+ * Make a panel's posted message match its settings: edit, repost or take it down. Problems are logged rather than thrown, as the
+ * settings are saved either way and the settings say when it isn't posted. `force` reposts it, moving it to the bottom of its channel.
+ */
+export async function syncTicketPanelMessage(guild: Guild, panelId: string, force = false) {
+  return queue.run(panelId, () => syncNow(guild, panelId, force));
+}
+
+async function syncNow(guild: Guild, panelId: string, force: boolean) {
+  try {
+    const panel = await getTicketPanel(panelId);
+    if (!panel || panel.guildId !== guild.id) return;
+
+    if (panel.types.length === 0 || force) {
+      await deletePanelMessage(guild, panel.channelId, panel.messageId);
+      if (panel.messageId) await updateTicketPanel(panel.id, { messageId: null });
+      if (panel.types.length === 0) return;
+    }
+
+    // Tickets turned off for the server show as turned off, like a single panel that is
+    const { ticketsEnabled } = await getFeatureSwitches(guild.id);
+    const payload = buildTicketPanelMessage({ ...panel, enabled: panel.enabled && ticketsEnabled }, guildTranslate(guild));
+    const message = panel.messageId && !force ? await fetchPanelMessage(guild, panel.channelId, panel.messageId) : null;
+    if (message) {
+      await message.edit(payload);
+      return;
+    }
+
+    const channel = guild.channels.cache.get(panel.channelId);
+    if (!channel?.isTextBased()) return;
+    const sent = await channel.send(payload);
+    await updateTicketPanel(panel.id, { messageId: sent.id });
+  } catch (error) {
+    logger.error(error, `Failed to update the ticket panel ${panelId} in guild ${guild.id}`);
+  }
+}
+
+/** Move a panel to another channel: its message there is posted by {@link syncTicketPanelMessage}, and the old one is deleted. */
+export async function moveTicketPanel(guild: Guild, panelId: string, channelId: string) {
+  return queue.run(panelId, async () => {
+    const panel = await getTicketPanel(panelId);
+    if (!panel || panel.guildId !== guild.id || panel.channelId === channelId) return;
+    await deletePanelMessage(guild, panel.channelId, panel.messageId);
+    await updateTicketPanel(panelId, { channelId, messageId: null });
+  });
+}
+
+/** Delete a panel with its message and types. Open tickets stay open, and all tickets still count in the stats. */
+export async function deleteTicketPanel(guild: Guild, panel: TicketPanel) {
+  return queue.run(panel.id, async () => {
+    await deletePanelMessage(guild, panel.channelId, panel.messageId);
+    await deleteTicketPanelFromDatabase(panel.id);
+  });
+}

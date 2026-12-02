@@ -12,12 +12,13 @@ import { myBirthdaySettings } from 'settings/myBirthday';
 import { getRoleMenuSettings, ROLE_MENU_PANEL_PREFIX } from 'settings/roleMenu';
 import { starboardSettings } from 'settings/starboard';
 import { getTempVoiceSettings, TEMP_VOICE_PANEL_PREFIX } from 'settings/tempVoice';
+import { getTicketPanelSettings, getTicketTypeSettings, TICKET_PANEL_PREFIX, TICKET_TYPE_PREFIX } from 'settings/tickets';
 import { welcomeSettings } from 'settings/welcome';
 
 import { createResponse, sendError } from 'utility/response';
 import { parseSettingsCustomId, settingsContext, type SettingsInput, type SettingsModal, type SettingsPanel } from 'utility/settings';
 
-/** Every settings panel, so their buttons and selects can find them by ID. Role menus, join channels and giveaways have one per item. */
+/** Every settings panel, so their buttons and selects can find them by ID. Role menus, join channels, giveaways, ticket panels and ticket types have one per item. */
 const panels: SettingsPanel[] = [
   countingSettings,
   levelingSettings,
@@ -37,6 +38,8 @@ function getSettingsPanel(id: string) {
   if (id.startsWith(ROLE_MENU_PANEL_PREFIX)) return getRoleMenuSettings(id.slice(ROLE_MENU_PANEL_PREFIX.length));
   if (id.startsWith(TEMP_VOICE_PANEL_PREFIX)) return getTempVoiceSettings(id.slice(TEMP_VOICE_PANEL_PREFIX.length));
   if (id.startsWith(GIVEAWAY_PANEL_PREFIX)) return getGiveawaySettings(id.slice(GIVEAWAY_PANEL_PREFIX.length));
+  if (id.startsWith(TICKET_PANEL_PREFIX)) return getTicketPanelSettings(id.slice(TICKET_PANEL_PREFIX.length));
+  if (id.startsWith(TICKET_TYPE_PREFIX)) return getTicketTypeSettings(id.slice(TICKET_TYPE_PREFIX.length));
   return panels.find((panel) => panel.id === id);
 }
 

@@ -3,6 +3,7 @@ import { Events } from 'discord.js';
 import { Event } from 'classes/base/event';
 
 import { handleSettingsModal } from 'settings/index';
+import { TICKET_CONFIG_ID } from 'settings/tickets';
 
 import { COUNTING_PAGE_MODAL_PREFIX, handleCountingPageModal } from 'utility/counting/pages';
 import { FRIEND_CODES_COPY_MODAL_ID } from 'utility/friendCodeView';
@@ -25,6 +26,7 @@ import { STICKY_MODAL_PREFIX } from 'utility/sticky';
 import { handleStickyModal } from 'utility/stickyModal';
 import { handleTempVoiceModal } from 'utility/tempVoice/controls';
 import { TEMP_VOICE_EDIT_MODAL_PREFIX } from 'utility/tempVoice/panel';
+import { handleNewTicketTypeModal } from 'utility/tickets/setup';
 
 /** Popups are handled by their custom ID, like buttons, so they work however long they were open, even across restarts. */
 export default new Event({
@@ -43,6 +45,7 @@ export default new Event({
       else if (interaction.customId.startsWith(STICKY_MODAL_PREFIX)) await handleStickyModal(interaction);
       else if (interaction.customId.startsWith(CASES_PREFIX)) await handleCasesModal(interaction);
       else if (interaction.customId.startsWith(SERVER_INFO_PAGE_MODAL_PREFIX)) await handleServerInfoModal(interaction);
+      else if (interaction.customId.startsWith(TICKET_CONFIG_ID.newType)) await handleNewTicketTypeModal(interaction);
       else if (interaction.customId.startsWith(PARTICIPANTS_PREFIX)) {
         if (interaction.inCachedGuild()) await handleParticipantsModal(interaction);
       } else if (interaction.customId.startsWith(MOD_PANEL_PREFIX)) {

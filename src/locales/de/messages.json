@@ -2779,5 +2779,196 @@
       "placeholder": "Such dir eine Aktion aus"
     },
     "about": "Zu [einer Nachricht]({{url}}) von {{author}}"
+  },
+  "tickets": {
+    "panel": {
+      "title": "{{icon.ticket}} Ticket öffnen",
+      "description": "Brauchst du Hilfe vom Team? Wähl unten aus, worum es geht, und es öffnet sich ein privates Ticket, das nur du und das Team sehen.",
+      "disabled": "Tickets sind gerade ausgeschaltet.",
+      "placeholder": "Worum geht es in deinem Ticket?"
+    },
+    "defaults": {
+      "nameFormat": "{type}-{number}",
+      "openingText": "## Danke, dass du dich meldest, {user.name}!\nErzähl uns so genau wie möglich, worum es geht, und jemand aus dem Team ist gleich für dich da."
+    },
+    "config": {
+      "title": "### {{icon.ticket}} Ticket-Panel",
+      "notFound": "Dieses Ticket-Panel gibt es nicht. Vielleicht wurde es gelöscht.",
+      "maximum": "Dieser Server hat schon {{max}} Ticket-Panels, mehr geht nicht. Lösch eins, bevor du ein neues erstellst.",
+      "status": {
+        "noTypes": "-# Füg eine Ticket-Art hinzu, dann wird das Panel in {{channel}} gepostet.",
+        "posted": "-# Hier gepostet: {{link}}",
+        "missingChannel": "Den Kanal des Panels gibt es nicht mehr. Wähl unten einen neuen.",
+        "missingPermissions": "Ich kann das Panel nicht in {{channel}} posten, mir fehlen dort diese Berechtigungen: {{permissions}}.",
+        "notPosted": "Das Panel ist gerade nicht in {{channel}} gepostet. Versuch, es nochmal zu posten."
+      },
+      "name": {
+        "label": "Name",
+        "description": "Wie das Panel in deiner Liste der Panels heißt. Nur Admins sehen ihn."
+      },
+      "messageTitle": {
+        "label": "Titel",
+        "description": "Die Überschrift des Panels."
+      },
+      "messageDescription": {
+        "label": "Beschreibung",
+        "description": "Der Text unter der Überschrift. Du kannst Discord-Formatierung nutzen, wie **fett** oder Links."
+      },
+      "channel": {
+        "label": "Kanal",
+        "description": "Wo das Panel gepostet wird. Wählst du einen anderen Kanal, zieht es dorthin um."
+      },
+      "style": {
+        "label": "Aussehen",
+        "description": "Ob Mitglieder die Art ihres Tickets mit je einem Knopf wählen oder aus einer Liste, die auch die Beschreibungen zeigt.",
+        "buttons": "Knöpfe",
+        "select": "Liste"
+      },
+      "enabled": {
+        "label": "Eingeschaltet",
+        "description": "Wenn aus, bleibt das Panel gepostet, aber es lassen sich keine Tickets damit öffnen. Offene Tickets bleiben, wie sie sind."
+      },
+      "typesButton_one": "{{count, number}} Ticket-Art",
+      "typesButton_other": "{{count, number}} Ticket-Arten",
+      "repost": "Nochmal posten",
+      "delete": "Löschen",
+      "back": "Alle Panels",
+      "keep": "Behalten",
+      "deleteQuestion": "### **{{name}}** löschen?\nSeine Nachricht und seine Ticket-Arten werden auch gelöscht. Offene Tickets bleiben offen, und jedes Ticket zählt weiter in der Statistik.",
+      "deleteConfirm": "Panel löschen",
+      "deleted": "Das Panel, seine Nachricht und seine Ticket-Arten sind gelöscht.",
+      "list": {
+        "title": "### {{icon.ticket}} Ticket-Panels",
+        "description": "Ein Panel ist eine Nachricht mit einem Knopf für jede Art von Ticket, wie Support oder Meldungen. Jedes Ticket öffnet sich als privater Kanal oder Thread mit dem Team.",
+        "enabled": {
+          "label": "Tickets",
+          "description": "Ob sich mit den Panels Tickets öffnen lassen. Jedes Panel lässt sich auch einzeln ausschalten"
+        },
+        "count": "{{count, number}}/{{max}} Panels",
+        "none": "Hier gibt es noch keine Ticket-Panels. Erstell eins mit `/ticket-einstellungen erstellen`.",
+        "item": "{{position}}. **{{name}}** in {{channel}} · {{types}}",
+        "types_one": "{{count, number}} Art",
+        "types_other": "{{count, number}} Arten",
+        "off": "ausgeschaltet",
+        "placeholder": "Wähl ein Panel, um es zu ändern",
+        "optionDescription": "{{channel}} · {{types}}"
+      },
+      "types": {
+        "title": "### {{icon.ticket}} Ticket-Arten von {{name}}",
+        "description": "Jede Art ist ein Knopf auf dem Panel, mit eigenem Team, eigenen Fragen und eigenem Ort für ihre Tickets.",
+        "none": "Dieses Panel hat noch keine Ticket-Arten. Füg eine hinzu, dann wird das Panel gepostet.",
+        "count": "{{count, number}}/{{max}} Arten",
+        "item": "{{position}}. **{{name}}** · {{mode}} · {{staff}}",
+        "noStaff": "keine Team-Rollen",
+        "missingPermissions": "fehlende Berechtigungen",
+        "placeholder": "Wähl eine Art, um sie zu ändern",
+        "add": "Art hinzufügen",
+        "back": "Zurück zum Panel",
+        "addTitle": "Neue Ticket-Art",
+        "addPlaceholder": "Support",
+        "full": "Ein Panel kann bis zu {{max}} Ticket-Arten haben."
+      },
+      "type": {
+        "title": "### {{icon.ticket}} Ticket-Art",
+        "notFound": "Diese Ticket-Art gibt es nicht. Vielleicht wurde sie gelöscht.",
+        "of": "-# **{{name}}** auf dem Panel **{{panel}}**",
+        "categories": {
+          "general": "Allgemein",
+          "staff": "Team",
+          "form": "Fragen",
+          "closing": "Schließen"
+        },
+        "status": {
+          "channels": "-# Tickets öffnen sich als Kanäle in {{category}}.",
+          "threads": "-# Tickets öffnen sich als private Threads in {{channel}}.",
+          "noCategory": "-# Tickets öffnen sich als Kanäle außerhalb jeder Kategorie.",
+          "missingPermissions": "Ich kann dort keine Tickets öffnen, mir fehlen diese Berechtigungen: {{permissions}}",
+          "noStaff": "Es gibt noch keine Team-Rollen, also sehen nur Admins die Tickets. Füg unter Team welche hinzu."
+        },
+        "name": {
+          "label": "Name",
+          "description": "Die Beschriftung des Knopfs, wie Support oder Mitglied melden."
+        },
+        "emoji": {
+          "label": "Emoji",
+          "description": "Wird auf dem Knopf gezeigt.",
+          "placeholder": "🎫 oder :emoji_name:",
+          "invalid": "Dieses Emoji kann ich nicht benutzen. Gib ein normales Emoji ein oder den Namen eines Emojis dieses Servers, wie `:valor:`."
+        },
+        "description": {
+          "label": "Beschreibung",
+          "description": "Wird unter dem Namen gezeigt, wenn das Panel eine Liste ist."
+        },
+        "mode": {
+          "label": "Öffnet sich als",
+          "description": "Ein Kanal pro Ticket oder ein privater Thread im Kanal des Panels. Threads zählen nicht zu den 500 Kanälen des Servers.",
+          "channel": "Kanal",
+          "thread": "Thread"
+        },
+        "category": {
+          "label": "Kategorie",
+          "description": "Wo die Ticket-Kanäle hinkommen. Ohne eine kommen sie in dieselbe Kategorie wie das Panel."
+        },
+        "nameFormat": {
+          "label": "Ticket-Name",
+          "description": "Wie Tickets heißen. `{number}` ist die Nummer des Tickets, `{type}` der Name dieser Art und `{user}` der Name der Person, die es geöffnet hat."
+        },
+        "staffRoles": {
+          "label": "Team-Rollen",
+          "description": "Wer sich um die Tickets kümmert: Sie sehen alle und können sie übernehmen, schließen und wieder öffnen. Admins können das immer."
+        },
+        "pingStaff": {
+          "label": "Team pingen",
+          "description": "Ob die Team-Rollen gepingt werden, wenn sich ein Ticket öffnet."
+        },
+        "maxOpen": {
+          "label": "Offene Tickets pro Mitglied",
+          "description": "Wie viele Tickets dieser Art jemand gleichzeitig offen haben kann."
+        },
+        "logChannel": {
+          "label": "Log-Kanal",
+          "description": "Wo gepostet wird, wenn sich Tickets öffnen und schließen, mit Verlauf und Bewertung."
+        },
+        "openingText": {
+          "label": "Erste Nachricht",
+          "description": "Die erste Nachricht in einem Ticket, über den Antworten. Sie kann dieselben Platzhalter wie Willkommensnachrichten nutzen, wie `{user}`."
+        },
+        "autoClose": {
+          "label": "Inaktive Tickets schließen",
+          "description": "Schließt Tickets, in die so lange niemand geschrieben hat. Vorher kommt eine Warnung, und jede Nachricht hält es auf.",
+          "never": "Nie"
+        },
+        "dmTranscript": {
+          "label": "Verlauf schicken",
+          "description": "Ob, wer ein Ticket geöffnet hat, den Verlauf per DM bekommt, wenn es geschlossen wird."
+        },
+        "rating": {
+          "label": "Nach Bewertung fragen",
+          "description": "Ob, wer ein Ticket geöffnet hat, per DM gebeten wird, es mit 1 bis 5 Sternen zu bewerten, wenn es geschlossen wird."
+        },
+        "delete": "Art löschen",
+        "back": "Alle Arten",
+        "deleteQuestion": "### **{{name}}** löschen?\nIhr Knopf verschwindet vom Panel. Offene Tickets dieser Art bleiben offen, und jedes Ticket zählt weiter in der Statistik.",
+        "deleteConfirm": "Art löschen",
+        "deleted": "Die Ticket-Art ist gelöscht."
+      },
+      "question": {
+        "label": "Frage {{number}}",
+        "description": "Wird in einem Popup gefragt, bevor sich das Ticket öffnet. Die Antworten stehen im Ticket. Leer lassen nimmt die Frage raus.",
+        "placeholder": "Wobei brauchst du Hilfe?"
+      }
+    },
+    "tips": {
+      "panel": [
+        "Jede Änderung ist sofort im geposteten Panel zu sehen.",
+        "Tickets lassen sich für den ganzen Server in der Liste unter /ticket-einstellungen einstellungen ausschalten."
+      ],
+      "type": {
+        "general": ["Für Threads muss das Team den Kanal des Panels sehen können, da private Threads darin erstellt werden."],
+        "staff": ["Mitglieder, die den Server verwalten können, gehören immer zum Team."],
+        "form": ["Es wird nur die nächste leere Frage gezeigt, also kommen Fragen eine nach der anderen dazu."],
+        "closing": ["Geschlossene Tickets kann das Team wieder öffnen, bis ihr Kanal gelöscht ist."]
+      }
+    }
   }
 }

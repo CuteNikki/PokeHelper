@@ -1015,5 +1015,35 @@
   },
   "React": {
     "name": "Reagieren"
+  },
+  "ticket-config": {
+    "name": "ticket-einstellungen",
+    "description": "Richte die Panels ein, mit denen Mitglieder Tickets öffnen",
+    "options": {
+      "create": {
+        "name": "erstellen",
+        "description": "Erstell ein Ticket-Panel",
+        "options": {
+          "channel": {
+            "name": "kanal",
+            "description": "Der Kanal, in dem das Panel gepostet wird"
+          },
+          "name": {
+            "name": "name",
+            "description": "Wie das Panel in deiner Liste der Panels heißt, nur für Admins sichtbar"
+          }
+        }
+      },
+      "settings": {
+        "name": "einstellungen",
+        "description": "Ändere ein Ticket-Panel und seine Arten, oder sieh dir alle an",
+        "options": {
+          "panel": {
+            "name": "panel",
+            "description": "Das Panel, das du ändern willst. Lass es weg, um alle zu sehen"
+          }
+        }
+      }
+    }
   }
 }

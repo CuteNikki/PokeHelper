@@ -82,6 +82,18 @@ export async function removeRoleFromTicketTypes(guildId: string, roleId: string)
   );
 }
 
+/**
+ * Take a deleted emoji off the types of a server, as Discord doesn't take buttons with it anymore.
+ * @param isDeleted Whether an emoji, as it's saved, is the deleted one.
+ * @returns The IDs of the panels that had it.
+ */
+export async function clearTicketTypeEmoji(guildId: string, isDeleted: (emoji: string) => boolean): Promise<string[]> {
+  const types = (await prisma.ticketType.findMany({ where: { guildId, emoji: { not: null } } })).filter((type) => type.emoji && isDeleted(type.emoji));
+  if (types.length === 0) return [];
+  await prisma.ticketType.updateMany({ where: { id: { in: types.map((type) => type.id) } }, data: { emoji: null } });
+  return [...new Set(types.map((type) => type.panelId))];
+}
+
 // Tickets
 
 /** Take the next ticket number of a server. A number is never given out twice, also when opening the ticket fails after. */
