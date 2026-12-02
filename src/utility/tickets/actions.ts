@@ -227,6 +227,8 @@ export function addTicketMember(guild: Guild, ticketId: string, actor: GuildMemb
 export function removeTicketMember(guild: Guild, ticketId: string, actor: GuildMember, userId: string, t: Translate): Promise<ActionResult> {
   return onTicket(ticketId, t, async (ticket) => {
     if (!canHandle(actor, ticket)) return { error: t('tickets.actions.staffOnly') };
+    // Like adding, as a closed thread is archived and can't be changed
+    if (ticket.status === 'closed') return { error: t('tickets.actions.closed') };
     if (userId === ticket.openerId) return { error: t('tickets.actions.cantRemoveOpener') };
     if (!ticket.memberIds.includes(userId)) return { error: t('tickets.actions.notIn', { user: userMention(userId) }) };
 
