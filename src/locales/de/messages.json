@@ -1218,18 +1218,14 @@
       },
       "image": {
         "label": "Bild",
-        "description": "Ein Bild unter dem Text: ein Link, oder {server.banner}, {server.icon} oder {user.avatar}.",
+        "description": "Ein großes Bild unter dem Text: ein Link, oder {server.banner}, {server.icon} oder {user.avatar}. Lass es leer für keins.",
         "placeholder": "https://... oder {server.banner}",
         "invalid": "Das ist kein Bild, das ich zeigen kann. Nimm einen Link, der mit https:// anfängt, oder {server.banner}, {server.icon} oder {user.avatar}."
       },
       "thumbnail": {
         "label": "Bild neben dem Text",
-        "description": "Ein kleines Bild rechts neben dem Text.",
-        "options": {
-          "member": "Avatar des Mitglieds",
-          "server": "Server-Icon",
-          "none": "Keins"
-        }
+        "description": "Ein kleines Bild rechts neben dem Text: ein Link, oder {user.avatar}, {server.icon} oder {server.banner}. Lass es leer für keins.",
+        "placeholder": "{user.avatar} oder https://..."
       },
       "color": {
         "label": "Farbe",
@@ -1255,7 +1251,7 @@
     "preview": {
       "note": "Nur du siehst diese Vorschau, mit dir als Mitglied. Niemand wurde gepingt.",
       "unknown": "{{icon.triangle-alert}} Diese Platzhalter kenne ich nicht, oder sie nehmen diesen Stil nicht, darum stehen sie da wie getippt: {{list}}",
-      "badImage": "{{icon.triangle-alert}} Das Bild wird nicht angezeigt, weil {{image}} hier kein Bild hat."
+      "badImage": "{{icon.triangle-alert}} {{image}} hat hier kein Bild, darum wird es nicht angezeigt."
     },
     "list": {
       "title": "### {{icon.file-text}} Platzhalter",

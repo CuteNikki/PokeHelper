@@ -36,7 +36,6 @@ export const getFeatureOverview = (guildId: string) =>
       counting: { select: { enabled: true } },
       birthday: { select: { enabled: true, channelId: true } },
       starboard: { select: { enabled: true, channelId: true } },
-      welcome: { select: { welcomeEnabled: true, welcomeChannelId: true, leaveEnabled: true, leaveChannelId: true } },
       logs: {
         select: {
           enabled: true,
@@ -54,6 +53,7 @@ export const getFeatureOverview = (guildId: string) =>
           reactionRoleMenus: { where: { enabled: true } },
           tempVoiceCreators: { where: { enabled: true } },
           stickyMessages: true,
+          welcomeMessages: { where: { enabled: true, channelId: { not: null } } },
           giveaways: { where: { status: 'active' } },
         },
       },

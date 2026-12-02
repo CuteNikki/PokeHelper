@@ -149,7 +149,7 @@ model Guild {
   leveling          GuildLeveling?      @relation("GuildLeveling")
   logs              GuildLogs?          @relation("GuildLogs")
   starboard         GuildStarboard?     @relation("GuildStarboard")
-  welcome           GuildWelcome?       @relation("GuildWelcome")
+  welcomeMessages   WelcomeMessage[]
   starboardEntries  StarboardEntry[]
   reactionRoleMenus ReactionRoleMenu[]
   tempVoiceCreators TempVoiceCreator[]
@@ -839,32 +839,33 @@ model BotProfile {
   updatedAt DateTime @updatedAt
 }
 
-// The messages posted when members join and leave. Each kind has the same settings, and nothing is posted without a channel
-model GuildWelcome {
-  guildId String @id
-  guild   Guild  @relation("GuildWelcome", fields: [guildId], references: [guildId], onDelete: Cascade)
+// Whether a message is posted when members join or when they leave
+enum WelcomeKind {
+  welcome
+  leave
+}
 
-  welcomeEnabled   Boolean @default(true)
-  welcomeChannelId String?
+// The message posted when members join, or the one when they leave. Nothing is posted without a channel
+model WelcomeMessage {
+  guildId String
+  guild   Guild       @relation(fields: [guildId], references: [guildId], onDelete: Cascade)
+  kind    WelcomeKind
+
+  enabled   Boolean @default(true)
+  channelId String?
   // The text with its placeholders, mentions already turned into IDs. Null is the default text in the server's language
-  welcomeText      String?
-  // A link or one of the picture placeholders, like {server.banner}, shown under the text
-  welcomeImage     String?
-  // What's shown beside the text: the member's avatar, the server's icon, or nothing
-  welcomeThumbnail String  @default("member")
+  text      String?
+  // A link or one of the picture placeholders, like {server.banner}, shown under the text. Null is none
+  image     String?
+  // A link or picture placeholder shown beside the text. Null is none
+  thumbnail String? @default("{user.avatar}")
   // The accent color. Null is the bot's blue
-  welcomeColor     Int?
+  color     Int?
   // Whether bots get one too
-  welcomeBots      Boolean @default(false)
-
-  leaveEnabled   Boolean @default(true)
-  leaveChannelId String?
-  leaveText      String?
-  leaveImage     String?
-  leaveThumbnail String  @default("member")
-  leaveColor     Int?
-  leaveBots      Boolean @default(false)
+  bots      Boolean @default(false)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@id([guildId, kind])
 }

@@ -9,7 +9,7 @@ import {
   type ButtonInteraction,
 } from 'discord.js';
 
-import { getOrCreateGuildWelcome } from 'database/welcome';
+import { getOrCreateWelcomeMessages, type WelcomeKind } from 'database/welcome';
 
 import { WELCOME_CUSTOM_ID } from 'settings/welcome';
 
@@ -18,7 +18,7 @@ import { getTranslate, guildTranslate, type Translate } from 'utility/i18next';
 import { createResponse, quietMessageOf, sendError } from 'utility/response';
 import { shorten } from 'utility/text';
 import { ThemeColors } from 'utility/theme';
-import { buildWelcomeMessage, placeholderValues, WELCOME_KINDS, type WelcomeKind, welcomeSettingsOf } from 'utility/welcome/message';
+import { buildWelcomeMessage, placeholderValues, WELCOME_KINDS } from 'utility/welcome/message';
 import { DATE_STYLES, type DateStyle, fillPlaceholders, PLACEHOLDER_NAMES, type PlaceholderName, type PlaceholderValues } from 'utility/welcome/placeholders';
 
 const isKind = (value: string): value is WelcomeKind => (WELCOME_KINDS as string[]).includes(value);
@@ -30,12 +30,12 @@ export async function handleWelcomePreview(interaction: ButtonInteraction): Prom
   if (!interaction.inCachedGuild() || !isKind(kind)) return sendError(interaction, t('system.outdated'));
 
   await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
-  const config = await getOrCreateGuildWelcome(interaction.guildId);
-  const built = await buildWelcomeMessage(interaction.member, kind, welcomeSettingsOf(config, kind), guildTranslate(interaction.guild));
+  const messages = await getOrCreateWelcomeMessages(interaction.guildId);
+  const built = await buildWelcomeMessage(interaction.member, kind, messages[kind], guildTranslate(interaction.guild));
 
   const warnings = [
     built.unknown.length > 0 ? t('welcome.preview.unknown', { list: built.unknown.map((placeholder) => inlineCode(placeholder)).join(', ') }) : null,
-    built.missingImage ? t('welcome.preview.badImage', { image: inlineCode(built.missingImage) }) : null,
+    ...built.missingPictures.map((picture) => t('welcome.preview.badImage', { image: inlineCode(picture) })),
   ].filter((warning) => warning !== null);
   const notes = [...warnings, subtext(t('welcome.preview.note'))].join('\n');
   const notice = createResponse(notes, warnings.length > 0 ? 'warning' : 'info').components ?? [];

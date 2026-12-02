@@ -64,7 +64,6 @@ async function featureLines(guild: Guild, t: Translate): Promise<string[]> {
   const overview = await getFeatureOverview(guild.id);
   const counts = overview?._count;
   const logs = overview?.logs;
-  const welcome = overview?.welcome;
   const logChannel =
     logs &&
     [
@@ -82,7 +81,7 @@ async function featureLines(guild: Guild, t: Translate): Promise<string[]> {
     ['counting', overview?.counting?.enabled ?? false],
     ['birthday', Boolean(overview?.birthday?.enabled && overview.birthday.channelId)],
     ['starboard', Boolean(overview?.starboard?.enabled && overview.starboard.channelId)],
-    ['welcome', Boolean(welcome && ((welcome.welcomeEnabled && welcome.welcomeChannelId) || (welcome.leaveEnabled && welcome.leaveChannelId)))],
+    ['welcome', (counts?.welcomeMessages ?? 0) > 0],
     ['logs', Boolean(logs?.enabled && logChannel)],
     [
       'role-menu',

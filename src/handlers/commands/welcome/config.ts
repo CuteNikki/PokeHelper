@@ -2,7 +2,7 @@ import { ApplicationIntegrationType, InteractionContextType, PermissionFlagsBits
 
 import { Command } from 'classes/base/command';
 
-import { getGuildWelcome } from 'database/welcome';
+import { hasWelcomeMessages } from 'database/welcome';
 
 import { welcomeSettings } from 'settings/welcome';
 
@@ -24,7 +24,7 @@ export default new Command({
       case 'settings':
         return showSettingsPanel(interaction, welcomeSettings);
       case 'reset':
-        return askToReset(interaction, 'welcome', async () => Boolean(await getGuildWelcome(interaction.guildId)));
+        return askToReset(interaction, 'welcome', () => hasWelcomeMessages(interaction.guildId));
     }
   },
 });

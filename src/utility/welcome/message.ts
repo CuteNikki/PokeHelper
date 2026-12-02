@@ -11,7 +11,7 @@ import {
 import { t } from 'i18next';
 
 import { getLevelFromXP, getUserLevelingData } from 'database/leveling';
-import { getGuildWelcome, type GuildWelcome } from 'database/welcome';
+import { getWelcomeMessage, type WelcomeKind, type WelcomeMessage } from 'database/welcome';
 
 import { DiscordLimits } from 'utility/discordLimits';
 import { guildTranslate, type Translate } from 'utility/i18next';
@@ -21,51 +21,13 @@ import { shorten } from 'utility/text';
 import { ThemeColors } from 'utility/theme';
 import { fillPlaceholders, isHttpsLink, type PlaceholderValues } from 'utility/welcome/placeholders';
 
-export type WelcomeKind = 'welcome' | 'leave';
 export const WELCOME_KINDS: WelcomeKind[] = ['welcome', 'leave'];
-
-/** What's shown beside the text. */
-export const THUMBNAIL_OPTIONS = ['member', 'server', 'none'] as const;
-export type ThumbnailOption = (typeof THUMBNAIL_OPTIONS)[number];
 
 /** The permissions the bot needs in the channel to post the messages. */
 export const WELCOME_CHANNEL_PERMISSIONS: PermissionsString[] = ['ViewChannel', 'SendMessages'];
 
 /** The pictures' size. Big enough for a banner across the message, which is the largest they're shown. */
 const IMAGE_SIZE = 1024;
-const THUMBNAIL_SIZE = 256;
-
-/** The settings of one kind of message. */
-export interface WelcomeSettings {
-  enabled: boolean;
-  channelId: string | null;
-  text: string | null;
-  image: string | null;
-  thumbnail: string;
-  color: number | null;
-  bots: boolean;
-}
-
-export const welcomeSettingsOf = (config: GuildWelcome, kind: WelcomeKind): WelcomeSettings =>
-  kind === 'welcome'
-    ? {
-        enabled: config.welcomeEnabled,
-        channelId: config.welcomeChannelId,
-        text: config.welcomeText,
-        image: config.welcomeImage,
-        thumbnail: config.welcomeThumbnail,
-        color: config.welcomeColor,
-        bots: config.welcomeBots,
-      }
-    : {
-        enabled: config.leaveEnabled,
-        channelId: config.leaveChannelId,
-        text: config.leaveText,
-        image: config.leaveImage,
-        thumbnail: config.leaveThumbnail,
-        color: config.leaveColor,
-        bots: config.leaveBots,
-      };
 
 /** The level of a member, only looked up when the text asks for it. */
 async function levelOf(member: GuildMember | PartialGuildMember): Promise<number> {
@@ -117,13 +79,20 @@ export async function placeholderValues(member: GuildMember | PartialGuildMember
   };
 }
 
+/** A picture setting filled in: its link, or null if it gave none, like {server.banner} on a server without a banner. */
+function fillPicture(setting: string, values: PlaceholderValues, t: Translate) {
+  const filled = fillPlaceholders(setting, values, t);
+  const url = filled.text.trim();
+  return { setting, url: isHttpsLink(url) ? url : null, unknown: filled.unknown };
+}
+
 /** A built message, with what's wrong in its settings, which the preview warns about. */
 export interface BuiltWelcomeMessage {
   payload: ResponsePayload;
   /** Placeholders that don't exist, or with a style they don't take. */
   unknown: string[];
-  /** The image setting, when it didn't give a picture, like {server.banner} on a server without a banner. */
-  missingImage: string | null;
+  /** The picture settings that didn't give a picture, like {server.banner} on a server without a banner. */
+  missingPictures: string[];
   /** How long the text is, which counts toward the limit of the whole message. */
   textLength: number;
 }
@@ -132,39 +101,35 @@ export interface BuiltWelcomeMessage {
 export async function buildWelcomeMessage(
   member: GuildMember | PartialGuildMember,
   kind: WelcomeKind,
-  settings: Pick<WelcomeSettings, 'text' | 'image' | 'thumbnail' | 'color'>,
+  settings: Pick<WelcomeMessage, 'text' | 'image' | 'thumbnail' | 'color'>,
   t: Translate,
 ): Promise<BuiltWelcomeMessage> {
   const template = settings.text ?? t(`welcome.defaults.${kind}`);
-  const values = await placeholderValues(member, [template, settings.image ?? '']);
+  const values = await placeholderValues(member, [template, settings.image ?? '', settings.thumbnail ?? '']);
 
   const filled = fillPlaceholders(template, values, t);
   // A text that only had placeholders without a value would be empty, which Discord refuses
   const text = shorten(filled.text.trim() || fillPlaceholders(t(`welcome.defaults.${kind}`), values, t).text, DiscordLimits.messageTextLength);
 
-  const image = settings.image ? fillPlaceholders(settings.image, values, t) : null;
-  const imageUrl = image && isHttpsLink(image.text.trim()) ? image.text.trim() : null;
-
-  const thumbnail =
-    settings.thumbnail === 'member'
-      ? member.displayAvatarURL({ extension: 'png', size: THUMBNAIL_SIZE })
-      : settings.thumbnail === 'server'
-        ? member.guild.iconURL({ extension: 'png', size: THUMBNAIL_SIZE })
-        : null;
+  const image = settings.image ? fillPicture(settings.image, values, t) : null;
+  const thumbnail = settings.thumbnail ? fillPicture(settings.thumbnail, values, t) : null;
 
   const container = new ContainerBuilder().setAccentColor(settings.color ?? ThemeColors.info);
   const textDisplay = new TextDisplayBuilder().setContent(text);
-  if (thumbnail) {
-    container.addSectionComponents(new SectionBuilder().addTextDisplayComponents(textDisplay).setThumbnailAccessory(new ThumbnailBuilder().setURL(thumbnail)));
+  if (thumbnail?.url) {
+    container.addSectionComponents(
+      new SectionBuilder().addTextDisplayComponents(textDisplay).setThumbnailAccessory(new ThumbnailBuilder().setURL(thumbnail.url)),
+    );
   } else {
     container.addTextDisplayComponents(textDisplay);
   }
+  const imageUrl = image?.url;
   if (imageUrl) container.addMediaGalleryComponents(new MediaGalleryBuilder().addItems((item) => item.setURL(imageUrl)));
 
   return {
     payload: messageOf(container),
-    unknown: [...new Set([...filled.unknown, ...(image?.unknown ?? [])])],
-    missingImage: settings.image && !imageUrl ? settings.image : null,
+    unknown: [...new Set([...filled.unknown, ...(thumbnail?.unknown ?? []), ...(image?.unknown ?? [])])],
+    missingPictures: [thumbnail, image].filter((picture) => picture !== null && !picture.url).map((picture) => picture!.setting),
     textLength: text.length,
   };
 }
@@ -174,10 +139,8 @@ export async function sendWelcomeMessage(member: GuildMember | PartialGuildMembe
   const { guild } = member;
   if (member.id === member.client.user.id) return;
 
-  const config = await getGuildWelcome(guild.id);
-  if (!config) return;
-  const settings = welcomeSettingsOf(config, kind);
-  if (!settings.enabled || !settings.channelId) return;
+  const settings = await getWelcomeMessage(guild.id, kind);
+  if (!settings?.enabled || !settings.channelId) return;
   if (member.user.bot && !settings.bots) return;
 
   const channel = guild.channels.cache.get(settings.channelId);
