@@ -110,7 +110,7 @@ async function describeCurrentRun(counting: GuildCounting, run: CountingRun, t: 
 
   if (run.startedAt) {
     lines.push(
-      t('counting.info.started', { time: time(run.startedAt, TimestampStyles.LongDateTime), relative: time(run.startedAt, TimestampStyles.RelativeTime) }),
+      t('counting.info.started', { time: time(run.startedAt, TimestampStyles.FullDateShortTime), relative: time(run.startedAt, TimestampStyles.RelativeTime) }),
     );
 
     const elapsed = Date.now() - run.startedAt.getTime();

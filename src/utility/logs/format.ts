@@ -45,4 +45,4 @@ export const reasonPart = (doer: Doer | null, t: Translate) => (doer?.reason ? `
 
 /** A date, and how long ago or from now that is, like `4 November 2026 21:14 (3 years ago)`. */
 export const when = (date: Date | number | null) =>
-  date ? `${time(new Date(date), TimestampStyles.ShortDateTime)} (${time(new Date(date), TimestampStyles.RelativeTime)})` : null;
+  date ? `${time(new Date(date), TimestampStyles.LongDateShortTime)} (${time(new Date(date), TimestampStyles.RelativeTime)})` : null;

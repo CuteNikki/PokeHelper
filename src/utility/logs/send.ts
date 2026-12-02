@@ -113,7 +113,7 @@ function buildLogEntry(entry: LogEntry, t: Translate, doer?: User | null) {
       entry.where && typeof entry.where === 'object' ? `${bold(t('logs.from'))} ${entry.where.from}\n${bold(t('logs.to'))} ${entry.where.to}` : null,
       entry.by ? `${bold(t('logs.byLabel'))} ${userSubject(doer, entry.by.id)}` : null,
       // When it happened, as Discord only shows the time of the first of several messages in a row
-      subtext(time(new Date(), TimestampStyles.LongDateTime)),
+      subtext(time(new Date(), TimestampStyles.FullDateShortTime)),
     ]
       .filter(Boolean)
       .join('\n'),
