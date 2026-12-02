@@ -86,7 +86,10 @@ export async function closeTicket(
       .setAccentColor(ThemeColors.warning)
       .addTextDisplayComponents(new TextDisplayBuilder().setContent([by, reason ? quote(reason) : null].filter((line) => line !== null).join('\n')))
       .addActionRowComponents(closedTicketButtons(gt));
-    await post(quietMessageOf(notice));
+    // Closed in the database by now, so the rest goes on without the message, like when the bot can't post in the channel anymore
+    await post(quietMessageOf(notice)).catch((error: unknown) =>
+      logger.error(error, `Failed to post the closing message of ticket #${ticket.number} in guild ${guild.id}`),
+    );
 
     const channel = findTicketChannel(guild, ticket.channelId);
     const transcript = channel
