@@ -89,11 +89,18 @@ async function fetchPanelMessage(guild: Guild, channelId: string, messageId: str
   }
 }
 
-/** Delete the posted message of a panel, if there is one. A message that's already gone, or can't be deleted, is left as it is. */
-async function deletePanelMessage(guild: Guild, channelId: string, messageId: string | null) {
-  if (!messageId) return;
-  const message = await fetchPanelMessage(guild, channelId, messageId).catch(() => null);
-  await message?.delete().catch((error: unknown) => logger.warn(error, `Failed to delete the ticket panel message ${messageId}`));
+/** Delete the posted message of a panel, if there is one. Returns whether it's gone, which it isn't when Discord refused to delete it. */
+async function deletePanelMessage(guild: Guild, channelId: string, messageId: string | null): Promise<boolean> {
+  if (!messageId) return true;
+  try {
+    const message = await fetchPanelMessage(guild, channelId, messageId);
+    await message?.delete();
+    return true;
+  } catch (error) {
+    if (isMessageGone(error)) return true;
+    logger.warn(error, `Failed to delete the ticket panel message ${messageId}`);
+    return false;
+  }
 }
 
 /**
@@ -110,7 +117,8 @@ async function syncNow(guild: Guild, panelId: string, force: boolean) {
     if (!panel || panel.guildId !== guild.id) return;
 
     if (panel.types.length === 0 || force) {
-      await deletePanelMessage(guild, panel.channelId, panel.messageId);
+      // Kept until it's gone, so a message that's still there isn't posted a second time
+      if (!(await deletePanelMessage(guild, panel.channelId, panel.messageId))) return;
       if (panel.messageId) await updateTicketPanel(panel.id, { messageId: null });
       if (panel.types.length === 0) return;
     }
