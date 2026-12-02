@@ -15,5 +15,9 @@ export default defineConfig(
         tsconfigRootDir: import.meta.dirname,
       },
     },
+    rules: {
+      // Only current APIs, also where an overload or a parameter is what's deprecated
+      '@typescript-eslint/no-deprecated': 'error',
+    },
   },
 );
