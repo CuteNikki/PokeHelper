@@ -32,6 +32,8 @@ Poke Helper bringt die Spiele und Tools mit, die ein Community-Server braucht, i
 
 • **Rollenmenüs:** Mitglieder holen sich ihre Rollen selbst per Button
 
+• **Tickets:** private Kanäle oder Threads mit deinem Team, mit Fragen vorab, Übernehmen, Verlauf, Bewertungen und Statistik
+
 • **Willkommens- und Abschiedsnachrichten:** dein eigener Text mit Platzhaltern wie der Mitgliederzahl, einem Bild und deiner Farbe, mit Vorschau
 
 • **Sticky-Nachrichten:** halt eine Nachricht, wie die Regeln eines Kanals, immer unten im Chat

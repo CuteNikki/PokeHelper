@@ -2,7 +2,7 @@
 
 _A Pokémon themed Discord bot_
 
-**Poke Helper** is a Discord bot made for a Pokémon community server. It runs the server's counting game, levels, birthdays, role menus, temporary voice channels, starboard, sticky messages, giveaways, moderation and server logs, and has a Pokédex, a guessing game, a place for everyone's friend codes and GIFs to hug, pat or poke each other.
+**Poke Helper** is a Discord bot made for a Pokémon community server. It runs the server's counting game, levels, birthdays, role menus, temporary voice channels, starboard, sticky messages, giveaways, tickets, moderation and server logs, and has a Pokédex, a guessing game, a place for everyone's friend codes and GIFs to hug, pat or poke each other.
 
 ## ✨ Features
 
@@ -131,6 +131,19 @@ _A Pokémon themed Discord bot_
 - `/giveaway list` shows the running and ended giveaways, to end one now, edit it while it runs, cancel, reroll chosen winners, take someone out, or delete it, also from the menu on its post
 - All turned off at once from that list, which pauses them until they're on again
 
+### 🎫 Tickets
+
+- Panels with a button for each type of ticket, like support or reports, or a list that also shows what each is for
+- Each type opens its tickets as a private channel in a category, or as a private thread under the panel, which doesn't count toward the server's 500 channels
+- Up to 5 questions in a popup before a ticket opens, with the answers at the top of the ticket
+- Staff roles per type, who see all its tickets, can be pinged when one opens, and can claim, close, reopen, add and remove members, rename, set a priority and delete
+- A limit on how many open tickets each member can have of a type
+- Closing asks for an optional reason, leaves the ticket readable but locked, and can be undone until the channel is deleted
+- Transcripts as a web page that looks like Discord and as plain text, posted in the log channel and sent to whoever opened the ticket
+- Inactive tickets are warned and then closed after a time you pick, and any message keeps them open
+- A 1 to 5 star rating in DMs once a ticket is closed
+- `/ticket-stats` shows how many were opened, how fast they were answered and closed, their ratings, and the busiest types and staff
+
 ### 🔨 Moderation
 
 - `/warn`, `/timeout`, `/untimeout`, `/kick`, `/ban` and `/unban`, with a reason and a DM telling the member why, which can be skipped
@@ -229,6 +242,9 @@ Days change at midnight UTC, and the bot puts the new look on within 15 minutes.
 | `/logs-config`      | Set up the log channels and which events are logged               |
 | `/sticky`           | Keep a message at the bottom of a channel, change or remove it    |
 | `/giveaway`         | Set up giveaways, and end, edit, reroll or cancel them            |
+| `/ticket-config`    | Create ticket panels and change them and their ticket types       |
+| `/ticket`           | Close, claim, add someone to or otherwise handle a ticket         |
+| `/ticket-stats`     | How many tickets were opened, answered, closed and rated          |
 | `/warn`             | Warn a member, which goes in their case history                   |
 | `/timeout`          | Time out a member for as long as you say, up to 28 days           |
 | `/untimeout`        | Take a member's timeout away before it runs out, with why         |
@@ -239,7 +255,7 @@ Days change at midnight UTC, and the bot puts the new look on within 15 minutes.
 | `/purge`            | Delete a channel's latest messages, or only someone's             |
 | `/dev`              | Reload, restart, log previews and the bot's look, dev server only |
 
-The config commands and `/giveaway` need the **Manage Server** permission, `/counting-config` and `/voice-config` need **Manage Channels**, and `/sticky` needs **Manage Messages**. The moderation commands need what they do on Discord: **Moderate Members** for `/warn`, `/timeout`, `/untimeout` and `/cases`, **Kick Members** for `/kick`, **Ban Members** for `/ban` and `/unban`, and **Manage Messages** for `/purge`.
+The config commands, `/giveaway` and `/ticket-stats` need the **Manage Server** permission, `/ticket` checks whether you're the ticket's staff or opened it, `/counting-config` and `/voice-config` need **Manage Channels**, and `/sticky` needs **Manage Messages**. The moderation commands need what they do on Discord: **Moderate Members** for `/warn`, `/timeout`, `/untimeout` and `/cases`, **Kick Members** for `/kick`, **Ban Members** for `/ban` and `/unban`, and **Manage Messages** for `/purge`.
 
 ## 🛠️ Tech Stack
 

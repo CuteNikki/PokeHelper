@@ -32,6 +32,8 @@ Poke Helper brings the games and tools a community server needs, in a look that 
 
 • **Role menus:** members pick their own roles with a button
 
+• **Tickets:** private channels or threads with your team, with questions first, claiming, transcripts, ratings and stats
+
 • **Welcome and leave messages:** your own text with placeholders like the member count, a picture and your color, with a preview
 
 • **Sticky messages:** keep a message, like a channel's rules, at the bottom of the chat
