@@ -36,6 +36,7 @@ export const ICONS = {
   copy: '📋',
   'door-open': '👢',
   download: '📥',
+  eye: '👁️',
   drama: '🎭',
   'file-text': '📝',
   flag: '🏳️',
