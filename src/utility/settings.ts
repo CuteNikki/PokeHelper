@@ -133,6 +133,8 @@ export type TextSetting<C> = Omit<BaseSetting<C, string | null>, 'defaultValue'>
   validate?: (text: string, t: Translate, context: SettingsContext) => string | null;
   /** Whether it has to be filled in, as there's no default to go back to. */
   required?: boolean;
+  /** How a saved text is put into the popup to edit, like mentions turned back into the names they were typed as. */
+  editValue?: (value: string, context: SettingsContext) => string;
 };
 /** Several of a list of options that can change, like the servers someone shares with the bot, picked at once with a select. */
 export type MultiChoiceSetting<C> = BaseSetting<C, string[]> & {
@@ -239,8 +241,8 @@ export interface SettingsPanelDefinition<C> {
   header?: (config: C, context: SettingsContext, t: Translate) => string | null;
   /** Tips shown under the settings, from the translations: a list, or a list per category for panels with categories. */
   tips?: (t: Translate) => unknown;
-  /** Buttons shown under the settings, for actions that aren't settings, like deleting a role menu. */
-  footer?: (config: C, t: Translate) => ButtonBuilder[];
+  /** Buttons shown under the settings, for actions that aren't settings, like deleting a role menu. Panels with categories get the page shown. */
+  footer?: (config: C, t: Translate, page: string) => ButtonBuilder[];
   /** Runs after any setting was saved, before the panel is shown again, like to update a posted role menu. */
   onSaved?: (context: SettingsContext) => Promise<unknown>;
   settings: Setting<C>[];
@@ -658,7 +660,7 @@ function textModal<C>(
     title: setting.label(t).slice(0, DiscordLimits.modalTitleLength),
     label: setting.label(t).slice(0, DiscordLimits.modalLabelLength),
     placeholder: setting.placeholder?.(t),
-    value: current ?? setting.defaultText?.(t),
+    value: current !== null ? (setting.editValue?.(current, context) ?? current) : setting.defaultText?.(t),
     maxLength: setting.maxLength,
     paragraph: setting.paragraph,
     optional: !setting.required,
@@ -745,7 +747,7 @@ export function createSettingsPanel<C>(definition: SettingsPanelDefinition<C>): 
           .addTextDisplayComponents(new TextDisplayBuilder().setContent([t('settings.tips'), ...tips.map((tip) => subtext(`• ${tip}`))].join('\n')));
       }
 
-      const footer = definition.footer?.(config, t) ?? [];
+      const footer = definition.footer?.(config, t, page) ?? [];
       if (footer.length > 0) {
         // More space than between settings, so the buttons don't look squished against a select right above them
         container
