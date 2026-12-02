@@ -1,6 +1,6 @@
 # Privacy Policy
 
-_Last updated: November 29, 2026_
+_Last updated: December 2, 2026_
 
 This policy explains what data the Discord bot **Poke Helper** ("the bot") processes, why, on what legal basis, and how long it's kept, as required by the General Data Protection Regulation (GDPR).
 
@@ -31,7 +31,7 @@ The bot only stores what its features need. Everything is tied to Discord IDs, w
 
 **About servers**
 
-- The settings of each feature, like channels, roles, rewards, multipliers, role menus, log settings, the starboard, sticky messages and which features are turned on.
+- The settings of each feature, like channels, roles, rewards, multipliers, role menus, log settings, the starboard, welcome and leave messages, sticky messages and which features are turned on.
 - Its giveaways: what's given away, who can enter, how long they run and their posts.
 
 **Legal basis:** providing the features you and your server use (Art. 6(1)(b) GDPR). Your birthday and friend codes are only stored because you entered them yourself, to have your birthday announced and to share your codes. Moderation cases are kept for the legitimate interest of a server's staff in moderating their server (Art. 6(1)(f) GDPR).
