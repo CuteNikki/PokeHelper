@@ -2990,7 +2990,15 @@
       "delete": "Löschen"
     },
     "logs": {
-      "opened": "{{icon.ticket}} **Ticket #{{number}}** ({{type}}) wurde von {{user}} geöffnet: {{channel}}"
+      "opened": "{{icon.ticket}} **Ticket #{{number}}** ({{type}}) wurde von {{user}} geöffnet: {{channel}}",
+      "rated": "{{icon.star}} {{user}} hat **Ticket #{{number}}** bewertet: {{stars}}"
+    },
+    "rating": {
+      "question": "### Wie war's?\nDein Ticket #{{number}} auf **{{server}}** ist geschlossen. Wie zufrieden bist du mit der Hilfe?",
+      "thanks": "Danke für deine Bewertung: {{stars}}",
+      "already": "Du hast dieses Ticket schon bewertet.",
+      "notFound": "Dieses Ticket gibt es nicht mehr.",
+      "notYours": "Nur wer das Ticket geöffnet hat, kann es bewerten."
     },
     "transcript": {
       "title": "Ticket #{{number}} auf {{server}}",

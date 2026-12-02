@@ -115,6 +115,9 @@ export const countOpenTickets = async (typeId: string, openerId: string) => pris
 
 export const updateTicket = async (id: string, data: Prisma.TicketUpdateInput) => prisma.ticket.update({ where: { id }, data, include: withType });
 
+/** Save the rating of a ticket, unless it already has one. Returns whether it was saved. */
+export const rateTicket = async (id: string, rating: number) => (await prisma.ticket.updateMany({ where: { id, rating: null }, data: { rating } })).count > 0;
+
 /** The channels of all open tickets, to tell ticket messages apart without asking the database for every message. */
 export const getOpenTicketChannelIds = async () =>
   (await prisma.ticket.findMany({ where: { status: 'open' }, select: { channelId: true } })).map((ticket) => ticket.channelId);

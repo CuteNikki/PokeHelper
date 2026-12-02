@@ -3072,7 +3072,15 @@
       "delete": "Delete"
     },
     "logs": {
-      "opened": "{{icon.ticket}} **Ticket #{{number}}** ({{type}}) was opened by {{user}}: {{channel}}"
+      "opened": "{{icon.ticket}} **Ticket #{{number}}** ({{type}}) was opened by {{user}}: {{channel}}",
+      "rated": "{{icon.star}} {{user}} rated **ticket #{{number}}** {{stars}}"
+    },
+    "rating": {
+      "question": "### How did we do?\nYour ticket #{{number}} in **{{server}}** is closed. How happy are you with the help you got?",
+      "thanks": "Thanks for your rating: {{stars}}",
+      "already": "You already rated this ticket.",
+      "notFound": "Couldn't find this ticket anymore.",
+      "notYours": "Only whoever opened the ticket can rate it."
     },
     "transcript": {
       "title": "Ticket #{{number}} in {{server}}",
