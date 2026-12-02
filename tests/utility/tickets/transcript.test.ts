@@ -44,6 +44,10 @@ describe('writeOutMentions', () => {
       '@555555555555555555 @unknown-role #unknown-channel',
     );
   });
+
+  test('keeps a timestamp too far out to be a date as it was typed', () => {
+    expect(writeOutMentions('<t:9999999999999:R>', names)).toBe('<t:9999999999999:R>');
+  });
 });
 
 describe('formatTime', () => {

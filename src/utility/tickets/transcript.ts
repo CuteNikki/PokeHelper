@@ -62,7 +62,11 @@ const MENTION = /<(@!?|@&|#)(\d{17,20})>|<a?:(\w{2,32}):\d{17,20}>|<t:(-?\d{1,13
 export function writeOutMentions(text: string, names: MentionNames): string {
   return text.replace(MENTION, (match, kind: string | undefined, id: string | undefined, emoji: string | undefined, timestamp: string | undefined) => {
     if (emoji) return `:${emoji}:`;
-    if (timestamp) return formatTime(new Date(Number(timestamp) * 1000));
+    if (timestamp) {
+      // Discord shows a time too far out as typed, and so does the transcript
+      const date = new Date(Number(timestamp) * 1000);
+      return Number.isNaN(date.getTime()) ? match : formatTime(date);
+    }
     if (!kind || !id) return match;
     if (kind === '#') return `#${names.channel(id) ?? 'unknown-channel'}`;
     if (kind === '@&') return `@${names.role(id) ?? 'unknown-role'}`;
