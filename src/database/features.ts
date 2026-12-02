@@ -36,6 +36,7 @@ export const getFeatureOverview = (guildId: string) =>
       counting: { select: { enabled: true } },
       birthday: { select: { enabled: true, channelId: true } },
       starboard: { select: { enabled: true, channelId: true } },
+      welcome: { select: { welcomeEnabled: true, welcomeChannelId: true, leaveEnabled: true, leaveChannelId: true } },
       logs: {
         select: {
           enabled: true,
