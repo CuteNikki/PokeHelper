@@ -1,0 +1,140 @@
+import { ensureGuild } from 'database/guild';
+import { prisma } from 'database/index';
+
+import type { Prisma, Ticket, TicketMode, TicketPriority, TicketStatus, TicketType } from 'generated/prisma/client';
+
+export type { Ticket, TicketMode, TicketPriority, TicketStatus, TicketType };
+
+// Types are listed in the order they were added, which is the order of their buttons
+const withTypes = { types: { orderBy: { createdAt: 'asc' } } } as const;
+const withPanel = { panel: true } as const;
+const withType = { type: true } as const;
+
+export type TicketPanel = NonNullable<Awaited<ReturnType<typeof getTicketPanel>>>;
+export type TicketTypeWithPanel = NonNullable<Awaited<ReturnType<typeof getTicketType>>>;
+export type TicketWithType = NonNullable<Awaited<ReturnType<typeof getTicketByChannel>>>;
+
+/** What was asked when a ticket was opened, with what was answered. */
+export interface TicketAnswer {
+  question: string;
+  answer: string;
+}
+
+/** The answers of a ticket, which are saved as JSON. Anything that isn't a list of answers is none. */
+export function ticketAnswers(ticket: Pick<Ticket, 'answers'>): TicketAnswer[] {
+  if (!Array.isArray(ticket.answers)) return [];
+  return ticket.answers.filter(
+    (entry): entry is TicketAnswer & Prisma.JsonObject =>
+      typeof entry === 'object' &&
+      entry !== null &&
+      typeof (entry as Prisma.JsonObject).question === 'string' &&
+      typeof (entry as Prisma.JsonObject).answer === 'string',
+  );
+}
+
+// Panels
+
+export const getTicketPanel = async (id: string) => prisma.ticketPanel.findUnique({ where: { id }, include: withTypes });
+
+export const getTicketPanelByMessageId = async (messageId: string) => prisma.ticketPanel.findFirst({ where: { messageId }, include: withTypes });
+
+export const getTicketPanels = async (guildId: string) =>
+  prisma.ticketPanel.findMany({ where: { guildId }, include: withTypes, orderBy: { createdAt: 'asc' } });
+
+export const countTicketPanels = async (guildId: string) => prisma.ticketPanel.count({ where: { guildId } });
+
+export async function createTicketPanel(guildId: string, channelId: string, name: string) {
+  await ensureGuild(guildId);
+  return prisma.ticketPanel.create({ data: { guildId, channelId, name }, include: withTypes });
+}
+
+export const updateTicketPanel = async (
+  id: string,
+  data: Partial<Pick<TicketPanel, 'channelId' | 'messageId' | 'name' | 'title' | 'description' | 'useSelect' | 'enabled'>>,
+) => prisma.ticketPanel.update({ where: { id }, data, include: withTypes });
+
+/** Delete a panel with its types. Their tickets stay, without a type, so they still count in the stats. */
+export const deleteTicketPanel = async (id: string) => prisma.ticketPanel.delete({ where: { id } });
+
+/** Forget the posts of panels whose messages were deleted, so their settings say they aren't posted. */
+export const forgetTicketPanelMessages = async (messageIds: string[]) =>
+  prisma.ticketPanel.updateMany({ where: { messageId: { in: messageIds } }, data: { messageId: null } });
+
+// Types
+
+export const getTicketType = async (id: string) => prisma.ticketType.findUnique({ where: { id }, include: withPanel });
+
+export const countTicketTypes = async (panelId: string) => prisma.ticketType.count({ where: { panelId } });
+
+export const createTicketType = async (panel: Pick<TicketPanel, 'id' | 'guildId'>, name: string) =>
+  prisma.ticketType.create({ data: { guildId: panel.guildId, panelId: panel.id, name }, include: withPanel });
+
+export const updateTicketType = async (id: string, data: Partial<Omit<TicketType, 'id' | 'guildId' | 'panelId' | 'createdAt' | 'updatedAt'>>) =>
+  prisma.ticketType.update({ where: { id }, data, include: withPanel });
+
+export const deleteTicketType = async (id: string) => prisma.ticketType.delete({ where: { id } });
+
+/** Take a deleted role out of the staff of every type of a server. */
+export async function removeRoleFromTicketTypes(guildId: string, roleId: string) {
+  const types = await prisma.ticketType.findMany({ where: { guildId, staffRoleIds: { has: roleId } }, select: { id: true, staffRoleIds: true } });
+  await prisma.$transaction(
+    types.map((type) => prisma.ticketType.update({ where: { id: type.id }, data: { staffRoleIds: type.staffRoleIds.filter((id) => id !== roleId) } })),
+  );
+}
+
+// Tickets
+
+/** Take the next ticket number of a server. A number is never given out twice, also when opening the ticket fails after. */
+export async function takeTicketNumber(guildId: string): Promise<number> {
+  await ensureGuild(guildId);
+  const { ticketCount } = await prisma.guild.update({ where: { guildId }, data: { ticketCount: { increment: 1 } }, select: { ticketCount: true } });
+  return ticketCount;
+}
+
+export const createTicket = async (data: Pick<Ticket, 'guildId' | 'typeId' | 'number' | 'channelId' | 'openerId'> & { answers: TicketAnswer[] }) =>
+  prisma.ticket.create({ data: { ...data, answers: data.answers as unknown as Prisma.InputJsonValue }, include: withType });
+
+export const getTicket = async (id: string) => prisma.ticket.findUnique({ where: { id }, include: withType });
+
+export const getTicketByChannel = async (channelId: string) => prisma.ticket.findUnique({ where: { channelId }, include: withType });
+
+/** How many tickets of a type someone has open. */
+export const countOpenTickets = async (typeId: string, openerId: string) => prisma.ticket.count({ where: { typeId, openerId, status: 'open' } });
+
+export const updateTicket = async (id: string, data: Prisma.TicketUpdateInput) => prisma.ticket.update({ where: { id }, data, include: withType });
+
+/** The channels of all open tickets, to tell ticket messages apart without asking the database for every message. */
+export const getOpenTicketChannelIds = async () =>
+  (await prisma.ticket.findMany({ where: { status: 'open' }, select: { channelId: true } })).map((ticket) => ticket.channelId);
+
+/** Note a message in a ticket: its activity, which takes back a warning, and the first response if it's by someone else than whoever opened it. */
+export async function recordTicketActivity(channelId: string, authorId: string, at: Date) {
+  await prisma.ticket.updateMany({ where: { channelId, status: 'open' }, data: { lastActivityAt: at, warnedAt: null } });
+  await prisma.ticket.updateMany({ where: { channelId, status: 'open', firstResponseAt: null, openerId: { not: authorId } }, data: { firstResponseAt: at } });
+}
+
+/** Open tickets of types that close inactive ones, which haven't had a message since the given time, with their types. */
+export const getInactiveTickets = async (since: Date) =>
+  prisma.ticket.findMany({ where: { status: 'open', lastActivityAt: { lt: since }, type: { autoCloseHours: { not: null } } }, include: withType });
+
+/** Close a ticket whose channel was deleted, which can't be reopened anymore. */
+export const closeDeletedTicket = async (channelId: string) =>
+  prisma.ticket.updateMany({ where: { channelId, status: 'open' }, data: { status: 'closed', closedAt: new Date() } });
+
+/** Tickets of a server since a time, for the stats. */
+export const getTicketsSince = async (guildId: string, since: Date | null) =>
+  prisma.ticket.findMany({
+    where: { guildId, ...(since && { createdAt: { gte: since } }) },
+    select: {
+      typeId: true,
+      status: true,
+      priority: true,
+      createdAt: true,
+      firstResponseAt: true,
+      closedAt: true,
+      claimedById: true,
+      closedById: true,
+      openerId: true,
+      rating: true,
+    },
+  });

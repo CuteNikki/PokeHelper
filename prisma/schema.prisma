@@ -137,11 +137,15 @@ model Guild {
   stickiesEnabled  Boolean @default(true)
   // Switch for giveaways. While off, none can be started or entered, and running ones wait with their draw until it's back on
   giveawaysEnabled Boolean @default(true)
+  // Switch for tickets. While off, none can be opened, and open ones stay as they are
+  ticketsEnabled   Boolean @default(true)
 
   // How many moderation cases the server has had, which numbers the next one. Never goes down, so deleted numbers aren't used again
   caseCount     Int @default(0)
   // How many giveaways the server has started, which numbers the next one, like cases
   giveawayCount Int @default(0)
+  // How many tickets the server has had, which numbers the next one, like cases
+  ticketCount   Int @default(0)
 
   // Configuration
   counting          GuildCounting?      @relation("GuildCounting")
@@ -158,6 +162,8 @@ model Guild {
   stickyMessages    StickyMessage[]
   modCases          ModCase[]
   giveaways         Giveaway[]
+  ticketPanels      TicketPanel[]
+  tickets           Ticket[]
   birthdayRoles     BirthdayRole[]
   levels            Level[]
   levelsWeekly      WeeklyLevel[]
@@ -868,4 +874,150 @@ model WelcomeMessage {
   updatedAt DateTime @updatedAt
 
   @@id([guildId, kind])
+}
+
+enum TicketMode {
+  channel
+  thread
+}
+
+enum TicketStatus {
+  open
+  closed
+}
+
+enum TicketPriority {
+  low
+  normal
+  high
+}
+
+// A message with a button or select per ticket type, which members open tickets from
+model TicketPanel {
+  id String @id @default(cuid())
+
+  // Configuration
+  channelId   String
+  // Null until the panel has types and its message is posted
+  messageId   String?
+  // Only shown to admins, to tell panels apart
+  name        String
+  // Null to use the default text
+  title       String?
+  description String?
+  // A select to pick the type from instead of a button per type
+  useSelect   Boolean @default(false)
+  enabled     Boolean @default(true)
+
+  // Timestamps
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relation
+  guildId String
+  guild   Guild        @relation(fields: [guildId], references: [guildId], onDelete: Cascade)
+  types   TicketType[]
+
+  // Indexes
+  @@index([guildId])
+  @@index([messageId])
+}
+
+// A kind of ticket, like support or a report, with where its tickets open, who handles them and what's asked first
+model TicketType {
+  id String @id @default(cuid())
+
+  // Configuration
+  name           String
+  emoji          String?
+  // Shown in the select of a panel that uses one. Null is none
+  description    String?
+  // A channel per ticket, or a private thread under the panel's channel
+  mode           TicketMode @default(channel)
+  // The category channel tickets open in. Null is the panel's channel's category
+  categoryId     String?
+  // What tickets are called, with placeholders like {number}. Null is the default
+  nameFormat     String?
+  // Who handles the tickets: they can see them all and claim, close and reopen them
+  staffRoleIds   String[]   @default([])
+  // Whether the staff roles are pinged when a ticket opens
+  pingStaff      Boolean    @default(false)
+  // How many open tickets of this type someone can have at once
+  maxOpen        Int        @default(1)
+  // Where openings, closes, transcripts and ratings are posted. Null is nowhere
+  logChannelId   String?
+  // The first message in a ticket, with placeholders. Null is the default text in the server's language
+  openingText    String?
+  // Asked in a popup before the ticket opens, at most 5
+  questions      String[]   @default([])
+  // Hours without a message after which a ticket is closed, after a warning. Null never closes them
+  autoCloseHours Int?
+  // Whether whoever opened a ticket is asked to rate it once it's closed
+  rating         Boolean    @default(false)
+  // Whether whoever opened a ticket gets its transcript once it's closed
+  dmTranscript   Boolean    @default(true)
+
+  // Timestamps
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relation
+  guildId String
+  panelId String
+  panel   TicketPanel @relation(fields: [panelId], references: [id], onDelete: Cascade)
+  tickets Ticket[]
+
+  // Indexes
+  @@index([panelId])
+  @@index([guildId])
+}
+
+// A ticket, kept after it's closed and its channel deleted, for the stats
+model Ticket {
+  id String @id @default(cuid())
+
+  // Numbered per server, like cases
+  number      Int
+  // The channel or thread. Kept after it's deleted
+  channelId   String         @unique
+  // The ticket's first message, with its buttons, which is kept up to date
+  messageId   String?
+  openerId    String
+  claimedById String?
+  // Who was added to the ticket besides whoever opened it
+  memberIds   String[]       @default([])
+  status      TicketStatus   @default(open)
+  priority    TicketPriority @default(normal)
+  // The questions with what was answered, as they were asked: [{ question, answer }]
+  answers     Json           @default("[]")
+
+  // Timestamps
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  // The first message by someone other than whoever opened it, for the response time
+  firstResponseAt DateTime?
+  // The last message by anyone but a bot, for closing inactive tickets
+  lastActivityAt  DateTime  @default(now())
+  // When it was warned that it's about to be closed for being inactive. Cleared by a new message
+  warnedAt        DateTime?
+  closedAt        DateTime?
+  closedById      String?
+  closeReason     String?
+  // 1 to 5 stars, from whoever opened it
+  rating          Int?
+
+  // Relation
+  guildId String
+  guild   Guild       @relation(fields: [guildId], references: [guildId], onDelete: Cascade)
+  // Null once its type is deleted, so the ticket still counts in the stats
+  typeId  String?
+  type    TicketType? @relation(fields: [typeId], references: [id], onDelete: SetNull)
+
+  // Indexes
+  @@unique([guildId, number])
+  @@index([guildId, status])
+  @@index([typeId, openerId, status])
+  // Inactive tickets are looked up regularly
+  @@index([status, lastActivityAt])
+  @@index([openerId])
 }
