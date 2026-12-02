@@ -1702,7 +1702,7 @@
   },
   "welcome": {
     "defaults": {
-      "welcome": "## A wild {user.name} appeared!\nWelcome to **{server}**, {user}!\nYou're trainer **#{memberCount}** here, have a look around and say hi.\n-# Account created {user.createdAt:relative}",
+      "welcome": "## A wild {user.name} appeared!\nWelcome to **{server}**, {user}!\nYou're trainer **#{memberCount}** here, have a look around and say hi.",
       "leave": "## {user.name} fled!\n**{user.name}** was with us for {user.joinedAt:duration}.\nWe're **{memberCount}** trainers now."
     },
     "duration": {
