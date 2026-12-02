@@ -63,7 +63,7 @@ async function changeAccess(
   removed: string[] = [],
 ): Promise<{ error: string } | null> {
   try {
-    await applyTicketAccess(channel, ticket.type?.staffRoleIds ?? [], { ...ticket, ...next }, removed);
+    await applyTicketAccess(channel, ticket.type?.staffRoleIds ?? null, { ...ticket, ...next }, removed);
     return null;
   } catch (error) {
     logger.error(error, `Failed to change who can see ticket #${ticket.number} in guild ${ticket.guildId}`);
@@ -119,7 +119,7 @@ export async function closeTicket(
         })
       : null;
     if (channel) {
-      await applyTicketAccess(channel, ticket.type?.staffRoleIds ?? [], closed).catch((error: unknown) =>
+      await applyTicketAccess(channel, ticket.type?.staffRoleIds ?? null, closed).catch((error: unknown) =>
         logger.error(error, `Failed to close the channel of ticket #${ticket.number} in guild ${guild.id}`),
       );
     }

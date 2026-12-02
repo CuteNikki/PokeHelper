@@ -151,20 +151,25 @@ export function findTicketChannel(guild: Guild, channelId: string): TicketChanne
   return null;
 }
 
+/** The roles a ticket channel lets in now, for a ticket whose type was deleted, so its staff keep seeing it. */
+const currentStaffRoles = (channel: TextChannel) =>
+  channel.permissionOverwrites.cache.filter((overwrite) => overwrite.type === OverwriteType.Role && overwrite.id !== channel.guild.id).map(({ id }) => id);
+
 /**
  * Put who can see and write in a ticket in line with it: its channel's permissions, or who's in its thread. A closed thread is locked
- * and archived, and an open one opened again. Throws if Discord refuses.
+ * and archived, and an open one opened again. Without staff roles, as its type was deleted, the channel keeps the ones it has.
+ * Throws if Discord refuses.
  */
 export async function applyTicketAccess(
   channel: TicketChannel,
-  staffRoleIds: string[],
+  staffRoleIds: string[] | null,
   ticket: Pick<Ticket, 'number' | 'openerId' | 'memberIds' | 'status'>,
   removed: string[] = [],
 ) {
   const reason = `Ticket #${ticket.number}`;
   if (channel.type === ChannelType.GuildText) {
     const members = await onServer(channel.guild, [ticket.openerId, ...ticket.memberIds]);
-    await channel.permissionOverwrites.set(ticketOverwrites(channel.guild, staffRoleIds, ticket.status, members), reason);
+    await channel.permissionOverwrites.set(ticketOverwrites(channel.guild, staffRoleIds ?? currentStaffRoles(channel), ticket.status, members), reason);
     return;
   }
 
