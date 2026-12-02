@@ -30,4 +30,6 @@ export const DiscordLimits = {
   reactionUsersPerRequest: 100,
   /** Audit log entries fetched at once. */
   auditLogEntriesPerRequest: 100,
+  /** Bytes of all files in a message together, on servers without boosts and in DMs. */
+  uploadSize: 10 * 1024 * 1024,
 } as const;

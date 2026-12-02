@@ -3069,7 +3069,8 @@
       "messages": "Nachrichten",
       "cut": "Hier sind nur die neuesten {{count}} Nachrichten drin.",
       "dm": "Dein Ticket #{{number}} auf **{{server}}** ist geschlossen. Hier ist alles, was darin geschrieben wurde. Öffne die .html-Datei in deinem Browser, um es zu lesen.",
-      "ready": "Der Verlauf bis jetzt, mit {{count, number}} Nachrichten. Öffne die .html-Datei in deinem Browser, um ihn zu lesen."
+      "ready": "Der Verlauf bis jetzt, mit {{count, number}} Nachrichten. Öffne die .html-Datei in deinem Browser, um ihn zu lesen.",
+      "linkedFiles": "Dateien, die hier nicht gespeichert sind, verlinken auf Discord, wo Links nach etwa einem Tag nicht mehr funktionieren."
     },
     "autoClose": {
       "warning": "{{icon.clock}} {{user}}, hier hat eine Weile niemand geschrieben, also schließt sich dieses Ticket {{time}}. Schick eine Nachricht, damit es offen bleibt."

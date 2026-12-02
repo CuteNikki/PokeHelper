@@ -21,7 +21,8 @@ import type { TicketChannel } from 'utility/tickets/channel';
 
 /**
  * A ticket's transcript: everything said in it, as a web page that looks a bit like Discord, and as plain text to search through.
- * Mentions are written as names, as the IDs mean nothing outside Discord. Pictures and files stay links to Discord.
+ * Mentions are written as names, as the IDs mean nothing outside Discord. Pictures are saved in the web page, as links to Discord's
+ * files stop working after about a day, as many as fit in a message's files. Other files stay links.
  */
 
 /** The most messages in a transcript, the newest ones, so it stays a file Discord takes. */
@@ -37,7 +38,18 @@ export interface TranscriptMessage {
   edited: boolean;
   /** Its text with mentions as names, the text of its components and embeds included. */
   text: string;
-  attachments: { name: string; url: string; image: boolean }[];
+  attachments: TranscriptFile[];
+}
+
+/** A file sent with a message. */
+export interface TranscriptFile {
+  name: string;
+  url: string;
+  image: boolean;
+  /** Its size in bytes. */
+  size: number;
+  /** The picture itself, as a data URL, for pictures saved in the web page. */
+  data?: string;
 }
 
 /** What the transcript's heading says about the ticket. */
@@ -47,6 +59,8 @@ export interface TranscriptInfo {
   details: [label: string, value: string][];
   /** Said when not all messages fit. */
   cutNote: string | null;
+  /** Said when files only link to Discord, where the links stop working. */
+  filesNote: string | null;
 }
 
 /** Names for what mentions point at, so they can be written as names. */
@@ -108,6 +122,7 @@ export function toTranscriptMessage(message: Message, names: MentionNames): Tran
       name: attachment.name,
       url: attachment.url,
       image: attachment.contentType?.startsWith('image/') ?? false,
+      size: attachment.size,
     })),
   };
 }
@@ -186,16 +201,18 @@ a { color: #00a8fc; }
 .files img { max-width: min(400px, 100%); max-height: 300px; border-radius: 8px; }
 `;
 
-/** The transcript as a web page, which works on its own without anything else to load besides the pictures, which stay on Discord. */
+/** The transcript as a web page, which works on its own, besides avatars and files that only link to Discord. */
 export function renderTranscriptHtml(info: TranscriptInfo, messages: TranscriptMessage[], language: string): string {
   const details = info.details.map(([label, value]) => `<dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd>`).join('');
   const body = messages
     .map((message) => {
       const files = message.attachments
         .map((file) =>
-          file.image
-            ? `<a href="${escapeHtml(file.url)}" target="_blank" rel="noreferrer"><img src="${escapeHtml(file.url)}" alt="${escapeHtml(file.name)}" loading="lazy"></a>`
-            : `<a href="${escapeHtml(file.url)}" target="_blank" rel="noreferrer">${escapeHtml(file.name)}</a>`,
+          file.data
+            ? `<img src="${file.data}" alt="${escapeHtml(file.name)}">`
+            : file.image
+              ? `<a href="${escapeHtml(file.url)}" target="_blank" rel="noreferrer"><img src="${escapeHtml(file.url)}" alt="${escapeHtml(file.name)}" loading="lazy"></a>`
+              : `<a href="${escapeHtml(file.url)}" target="_blank" rel="noreferrer">${escapeHtml(file.name)}</a>`,
         )
         .join('');
       return [
@@ -223,7 +240,7 @@ export function renderTranscriptHtml(info: TranscriptInfo, messages: TranscriptM
 <style>${STYLE}</style>
 </head>
 <body>
-<header><h1>${escapeHtml(info.title)}</h1><dl>${details}</dl>${info.cutNote ? `<p class="note">${escapeHtml(info.cutNote)}</p>` : ''}</header>
+<header><h1>${escapeHtml(info.title)}</h1><dl>${details}</dl>${[info.cutNote, info.filesNote].map((note) => (note ? `<p class="note">${escapeHtml(note)}</p>` : '')).join('')}</header>
 <main>
 ${body}
 </main>
@@ -243,6 +260,68 @@ async function fetchMessages(channel: TicketChannel): Promise<{ messages: Messag
     before = batch.last()?.id;
   }
   return { messages: messages.slice(0, MAX_TRANSCRIPT_MESSAGES).reverse(), cut: true };
+}
+
+/** Room left in a message's files for the transcript's own text, which is guessed before the pictures are added. */
+const UPLOAD_MARGIN = 256 * 1024;
+/** How long saving pictures may take altogether, as closing a ticket waits for it. */
+const EMBED_TIME = 30_000;
+/** How long one picture may take to download. */
+const DOWNLOAD_TIME = 10_000;
+
+/** How many bytes a file takes as base64, which is how a data URL holds it. */
+export const base64Size = (bytes: number) => Math.ceil(bytes / 3) * 4;
+
+/**
+ * Which pictures fit in the room there is, saved as base64, newest first, as the end of a ticket is usually what matters. A picture
+ * too big for the room left is skipped for smaller ones before it. Returns the indexes of the ones to save.
+ */
+export function pickImagesToEmbed(sizes: number[], room: number): Set<number> {
+  const picked = new Set<number>();
+  let left = room;
+  for (let index = sizes.length - 1; index >= 0; index--) {
+    const size = base64Size(sizes[index]!);
+    if (size > left) continue;
+    picked.add(index);
+    left -= size;
+  }
+  return picked;
+}
+
+/** A picture from Discord as a data URL, or null if it couldn't be downloaded in time or isn't a picture. */
+async function downloadImage(url: string, maxBytes: number): Promise<string | null> {
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(DOWNLOAD_TIME) });
+    const type = response.headers.get('content-type') ?? '';
+    if (!response.ok || !type.startsWith('image/')) return null;
+    const bytes = Buffer.from(await response.arrayBuffer());
+    if (base64Size(bytes.length) > maxBytes) return null;
+    return `data:${type};base64,${bytes.toString('base64')}`;
+  } catch (error) {
+    logger.debug(error, `Failed to download a picture for a transcript`);
+    return null;
+  }
+}
+
+/** Save as many of the pictures in the web page as fit in a message's files next to the rest of the transcript, in the files themselves. */
+async function embedImages(entries: TranscriptMessage[], room: number) {
+  const images = entries.flatMap((entry) => entry.attachments.filter((file) => file.image));
+  const picked = pickImagesToEmbed(
+    images.map((file) => file.size),
+    room,
+  );
+  const deadline = Date.now() + EMBED_TIME;
+  let left = room;
+  // Newest first, like they were picked, so running out of time leaves out the oldest
+  for (let index = images.length - 1; index >= 0 && Date.now() < deadline; index--) {
+    const file = images[index]!;
+    if (!picked.has(index)) continue;
+    // Checked again with what was downloaded, as a file can be bigger than Discord said
+    const data = await downloadImage(file.url, left);
+    if (!data) continue;
+    file.data = data;
+    left -= data.length;
+  }
 }
 
 /** A ticket's transcript as files, named after its number, to post and send. */
@@ -272,13 +351,19 @@ export async function makeTranscript(channel: TicketChannel, ticket: Ticket, t: 
       [t('tickets.transcript.messages'), String(messages.length)],
     ],
     cutNote: cut ? t('tickets.transcript.cut', { count: MAX_TRANSCRIPT_MESSAGES }) : null,
+    filesNote: null,
   };
   const entries = messages.map((message) => toTranscriptMessage(message, names));
+  const text = Buffer.from(renderTranscriptText(info, entries));
+  const textOnlyHtml = Buffer.byteLength(renderTranscriptHtml(info, entries, t('locale')));
+  await embedImages(entries, DiscordLimits.uploadSize - text.length - textOnlyHtml - UPLOAD_MARGIN);
+  if (entries.some((entry) => entry.attachments.some((file) => !file.data))) info.filesNote = t('tickets.transcript.linkedFiles');
+
   const name = `ticket-${ticket.number}`;
   return {
     files: [
       new AttachmentBuilder(Buffer.from(renderTranscriptHtml(info, entries, t('locale'))), { name: `${name}.html` }),
-      new AttachmentBuilder(Buffer.from(renderTranscriptText(info, entries)), { name: `${name}.txt` }),
+      new AttachmentBuilder(text, { name: `${name}.txt` }),
     ],
     messageCount: messages.length,
   };

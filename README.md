@@ -139,7 +139,7 @@ _A Pokémon themed Discord bot_
 - Staff roles per type, who see all its tickets, can be pinged when one opens, and can claim, close, reopen, add and remove members, rename, set a priority and delete
 - A limit on how many open tickets each member can have of a type
 - Closing asks for an optional reason, leaves the ticket readable but locked, and can be undone until the channel is deleted
-- Transcripts as a web page that looks like Discord and as plain text, posted in the log channel and sent to whoever opened the ticket
+- Transcripts as a web page that looks like Discord, with the pictures saved in it, and as plain text, posted in the log channel and sent to whoever opened the ticket
 - Inactive tickets are warned and then closed after a time you pick, and any message keeps them open
 - A 1 to 5 star rating in DMs once a ticket is closed
 - `/ticket-stats` shows how many were opened, how fast they were answered and closed, their ratings, and the busiest types and staff

@@ -44,7 +44,7 @@ The bot reads messages in servers it's in, to count numbers, give XP, keep stick
 
 If a server's staff turn on server logs, the bot posts edited and deleted messages, including their text and attachment names, in the server's log channel. Those log messages are part of that server, and its staff decide who can see them and how long they stay.
 
-When a ticket is closed, the bot puts everything said in it into a transcript, a file posted in the ticket's log channel if the server set one up, and sent to whoever opened the ticket if the server turned that on. The transcript isn't stored by the bot. Like server logs, the posted files are part of that server.
+When a ticket is closed, the bot puts everything said in it, pictures included, into a transcript, a file posted in the ticket's log channel if the server set one up, and sent to whoever opened the ticket if the server turned that on. The transcript isn't stored by the bot. Like server logs, the posted files are part of that server.
 
 **Legal basis:** providing the features (Art. 6(1)(b) GDPR). For server logs, the legitimate interest of the server's staff in moderating their server (Art. 6(1)(f) GDPR).
 
