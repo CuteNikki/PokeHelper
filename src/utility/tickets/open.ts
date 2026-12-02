@@ -124,18 +124,23 @@ async function makeTicket(guild: Guild, member: GuildMember, type: TicketTypeWit
     return null;
   }
 
+  let ticketId: string;
   try {
-    const ticket = await createTicket({ guildId: guild.id, typeId: type.id, number, channelId: channel.id, openerId: member.id, answers });
-    markTicketOpen(channel.id);
-    const message = await channel
-      .send(await buildTicketOpeningMessage(member, type, number, answers, gt))
-      .catch(logFailure(`Failed to post the first message of ticket #${number} in guild ${guild.id}`));
-    if (message) await updateTicket(ticket.id, { messageId: message.id });
+    ticketId = (await createTicket({ guildId: guild.id, typeId: type.id, number, channelId: channel.id, openerId: member.id, answers })).id;
   } catch (error) {
     // Without its record, nothing could close the channel, so it's taken down again
     logger.error(error, `Failed to save ticket #${number} in guild ${guild.id}`);
     await channel.delete().catch(logFailure(`Failed to delete the channel of the unsaved ticket #${number}`));
     return null;
+  }
+  markTicketOpen(channel.id);
+
+  // The ticket works without its first message, so a problem with it only gets logged
+  try {
+    const message = await channel.send(await buildTicketOpeningMessage(member, type, number, answers, gt));
+    await updateTicket(ticketId, { messageId: message.id });
+  } catch (error) {
+    logger.error(error, `Failed to post the first message of ticket #${number} in guild ${guild.id}`);
   }
 
   await postTicketLog(
