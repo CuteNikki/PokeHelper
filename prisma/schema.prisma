@@ -149,6 +149,7 @@ model Guild {
   leveling          GuildLeveling?      @relation("GuildLeveling")
   logs              GuildLogs?          @relation("GuildLogs")
   starboard         GuildStarboard?     @relation("GuildStarboard")
+  welcome           GuildWelcome?       @relation("GuildWelcome")
   starboardEntries  StarboardEntry[]
   reactionRoleMenus ReactionRoleMenu[]
   tempVoiceCreators TempVoiceCreator[]
@@ -835,5 +836,35 @@ model BotProfile {
   // A theme picked by hand with /dev, worn instead of the one of the day. Null to follow the calendar
   override    String?
 
+  updatedAt DateTime @updatedAt
+}
+
+// The messages posted when members join and leave. Each kind has the same settings, and nothing is posted without a channel
+model GuildWelcome {
+  guildId String @id
+  guild   Guild  @relation("GuildWelcome", fields: [guildId], references: [guildId], onDelete: Cascade)
+
+  welcomeEnabled   Boolean @default(true)
+  welcomeChannelId String?
+  // The text with its placeholders, mentions already turned into IDs. Null is the default text in the server's language
+  welcomeText      String?
+  // A link or one of the picture placeholders, like {server.banner}, shown under the text
+  welcomeImage     String?
+  // What's shown beside the text: the member's avatar, the server's icon, or nothing
+  welcomeThumbnail String  @default("member")
+  // The accent color. Null is the bot's blue
+  welcomeColor     Int?
+  // Whether bots get one too
+  welcomeBots      Boolean @default(false)
+
+  leaveEnabled   Boolean @default(true)
+  leaveChannelId String?
+  leaveText      String?
+  leaveImage     String?
+  leaveThumbnail String  @default("member")
+  leaveColor     Int?
+  leaveBots      Boolean @default(false)
+
+  createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
