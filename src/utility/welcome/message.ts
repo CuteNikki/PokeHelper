@@ -1,10 +1,14 @@
 import {
   ContainerBuilder,
+  type Guild,
   type GuildMember,
+  type Message,
+  type MessageMentionOptions,
   MediaGalleryBuilder,
   type PartialGuildMember,
   type PermissionsString,
   SectionBuilder,
+  type SendableChannels,
   TextDisplayBuilder,
   ThumbnailBuilder,
 } from 'discord.js';
@@ -134,22 +138,44 @@ export async function buildWelcomeMessage(
   };
 }
 
+/** Why the bot can't post a kind of message, or null if it can, with the channel it would post in. */
+export function welcomeChannelProblem(
+  guild: Guild,
+  channelId: string | null,
+): { problem: 'noChannel' | 'missingChannel' } | { problem: 'permissions'; missing: PermissionsString[] } | { problem: null; channel: SendableChannels } {
+  if (!channelId) return { problem: 'noChannel' };
+  const channel = guild.channels.cache.get(channelId);
+  if (!channel?.isSendable()) return { problem: 'missingChannel' };
+  const missing = missingBotPermissions(guild, channel.id, WELCOME_CHANNEL_PERMISSIONS);
+  return missing.length > 0 ? { problem: 'permissions', missing } : { problem: null, channel };
+}
+
+/** Post a member's message in a channel the bot can post in, pinging who's allowed. Null if Discord refused it, which is logged. */
+export async function postWelcomeMessage(
+  channel: SendableChannels,
+  member: GuildMember | PartialGuildMember,
+  kind: WelcomeKind,
+  settings: WelcomeMessage,
+  allowedMentions: MessageMentionOptions,
+): Promise<Message | null> {
+  const { payload } = await buildWelcomeMessage(member, kind, settings, guildTranslate(member.guild));
+  return channel
+    .send({ ...payload, allowedMentions })
+    .catch(logFailure(t('system.welcome.failed', { kind, user: member.user.tag, id: member.id, guild: member.guild.id })));
+}
+
 /** Post the welcome or leave message of a member who joined or left, if the server has it on and the bot can post it. */
 export async function sendWelcomeMessage(member: GuildMember | PartialGuildMember, kind: WelcomeKind): Promise<void> {
-  const { guild } = member;
   if (member.id === member.client.user.id) return;
 
-  const settings = await getWelcomeMessage(guild.id, kind);
-  if (!settings?.enabled || !settings.channelId) return;
+  const settings = await getWelcomeMessage(member.guild.id, kind);
+  if (!settings?.enabled) return;
   if (member.user.bot && !settings.bots) return;
 
-  const channel = guild.channels.cache.get(settings.channelId);
-  // The panel warns about missing permissions, so they're not logged for every member
-  if (!channel?.isSendable() || missingBotPermissions(guild, channel.id, WELCOME_CHANNEL_PERMISSIONS).length > 0) return;
+  // The panel warns about a missing channel or permissions, so they're not logged for every member
+  const target = welcomeChannelProblem(member.guild, settings.channelId);
+  if (target.problem !== null) return;
 
-  const { payload } = await buildWelcomeMessage(member, kind, settings, guildTranslate(guild));
-  await channel
-    // Only a new member is pinged, never roles or @everyone in the text, and nobody by a leave message
-    .send({ ...payload, allowedMentions: kind === 'welcome' ? { users: [member.id] } : { parse: [] } })
-    .catch(logFailure(t('system.welcome.failed', { kind, user: member.user.tag, id: member.id, guild: guild.id })));
+  // Only a new member is pinged, never roles or @everyone in the text, and nobody by a leave message
+  await postWelcomeMessage(target.channel, member, kind, settings, kind === 'welcome' ? { users: [member.id] } : { parse: [] });
 }
