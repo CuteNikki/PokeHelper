@@ -1265,7 +1265,7 @@
       "other": "**Sonstiges**",
       "empty": "(leer)",
       "styles": "**Datumsstile**\nHäng einen nach einem Doppelpunkt an, wie `{user.createdAt:date}`. Ohne steht das Datum relativ da. Discord zeigt es in der Zeitzone und Sprache von allen, die es lesen.",
-      "ordinal": "Zahlen gehen auch als Ordnungszahl, wie `{memberCount:ordinal}` für **{{example}}**.",
+      "ordinal": "Zahlen gehen auch als Ordnungszahl: `{memberCount:ordinal}` wird zu **{{example}}**",
       "about": {
         "user": "Erwähnung des Mitglieds",
         "user-name": "Der Name auf diesem Server",

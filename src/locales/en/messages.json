@@ -1820,7 +1820,7 @@
       "other": "**Other**",
       "empty": "(empty)",
       "styles": "**Date styles**\nAdd one after a colon, like `{user.createdAt:date}`. Without one, a date is relative. Discord shows them in the reader's own timezone and language.",
-      "ordinal": "Numbers can also be ordinals, like `{memberCount:ordinal}` for **{{example}}**.",
+      "ordinal": "Numbers can also be ordinals: `{memberCount:ordinal}` gives **{{example}}**",
       "about": {
         "user": "Mention of the member",
         "user-name": "Their name on this server",
