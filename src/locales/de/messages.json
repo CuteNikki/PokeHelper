@@ -275,6 +275,7 @@
       "role-menu": "Rollen, die du dir selbst aussuchst",
       "temp-voice": "Eigene Sprachkanäle",
       "starboard": "Nachrichten mit den meisten Reaktionen, gesammelt",
+      "welcome": "Nachrichten, wenn Mitglieder kommen und gehen",
       "sticky": "Nachrichten, die unten im Kanal bleiben",
       "giveaway": "Verlos Sachen, mit Regeln, wer mitmachen kann",
       "logs": "Was auf dem Server passiert, geloggt",
@@ -291,6 +292,7 @@
       "role-menu": "Rollenmenüs",
       "temp-voice": "Sprachkanäle",
       "starboard": "Starboard",
+      "welcome": "Willkommensnachrichten",
       "sticky": "Sticky-Nachrichten",
       "giveaway": "Giveaways",
       "logs": "Logs",
@@ -1145,6 +1147,172 @@
       "Jeder zählt nur einmal, egal ob per Reaktion, mit dem Stern am Post oder beidem. Nochmal auf den Stern drücken nimmt den Stern zurück, auch einen per Reaktion.",
       "Posts folgen den Sternen: Die Zahl wird aktualisiert, und der Post verschwindet, wenn die Nachricht gelöscht wird oder wieder darunter fällt."
     ]
+  },
+  "welcome": {
+    "defaults": {
+      "welcome": "### Willkommen auf {server}, {user}!\nDu bist unser {memberCount:ordinal} Mitglied. Schau dich um und sag Hallo!",
+      "leave": "**{user.name}** hat den Server verlassen. Wir sind jetzt {memberCount} Mitglieder."
+    },
+    "duration": {
+      "years_one": "{{number}} Jahr",
+      "years_other": "{{number}} Jahre",
+      "months_one": "{{number}} Monat",
+      "months_other": "{{number}} Monate",
+      "weeks_one": "{{number}} Woche",
+      "weeks_other": "{{number}} Wochen",
+      "days_one": "{{number}} Tag",
+      "days_other": "{{number}} Tage",
+      "hours_one": "{{number}} Stunde",
+      "hours_other": "{{number}} Stunden",
+      "minutes_one": "{{number}} Minute",
+      "minutes_other": "{{number}} Minuten",
+      "lessThanMinute": "weniger als eine Minute"
+    },
+    "placeholders": {
+      "unknown": "unbekannt",
+      "noRoles": "keine Rollen",
+      "nth_ordinal_other": "{{number}}."
+    },
+    "settings": {
+      "title": "### {{icon.user-plus}} Willkommens- und Abschiedseinstellungen",
+      "noChannel": "Wähl auf den Seiten Willkommen und Abschied einen Kanal, dann bekommen Mitglieder, die kommen und gehen, dort eine Nachricht.",
+      "categories": {
+        "welcome": "Willkommensnachrichten",
+        "leave": "Abschiedsnachrichten"
+      },
+      "welcome": {
+        "enabled": {
+          "label": "Willkommensnachrichten",
+          "description": "Poste eine Nachricht, wenn jemand beitritt."
+        },
+        "channel": {
+          "label": "Willkommenskanal",
+          "description": "Wo Willkommensnachrichten gepostet werden."
+        },
+        "text": {
+          "label": "Willkommenstext",
+          "description": "Was in der Nachricht steht. Platzhalter wie {user} werden ausgefüllt."
+        },
+        "bots": {
+          "label": "Bots",
+          "description": "Begrüß auch Bots, die hinzugefügt werden."
+        }
+      },
+      "leave": {
+        "enabled": {
+          "label": "Abschiedsnachrichten",
+          "description": "Poste eine Nachricht, wenn jemand geht, gekickt oder gebannt wird."
+        },
+        "channel": {
+          "label": "Abschiedskanal",
+          "description": "Wo Abschiedsnachrichten gepostet werden."
+        },
+        "text": {
+          "label": "Abschiedstext",
+          "description": "Was in der Nachricht steht. Platzhalter wie {user.name} werden ausgefüllt."
+        },
+        "bots": {
+          "label": "Bots",
+          "description": "Poste auch eine, wenn ein Bot entfernt wird."
+        }
+      },
+      "image": {
+        "label": "Bild",
+        "description": "Ein Bild unter dem Text: ein Link, oder {server.banner}, {server.icon} oder {user.avatar}.",
+        "placeholder": "https://... oder {server.banner}",
+        "invalid": "Das ist kein Bild, das ich zeigen kann. Nimm einen Link, der mit https:// anfängt, oder {server.banner}, {server.icon} oder {user.avatar}."
+      },
+      "thumbnail": {
+        "label": "Bild neben dem Text",
+        "description": "Ein kleines Bild rechts neben dem Text.",
+        "options": {
+          "member": "Avatar des Mitglieds",
+          "server": "Server-Icon",
+          "none": "Keins"
+        }
+      },
+      "color": {
+        "label": "Farbe",
+        "description": "Die Farbe des Balkens links, als Hex-Code.",
+        "invalid": "Das ist keine Farbe. Gib einen Hex-Code wie #3B4CCA ein."
+      },
+      "preview": "Vorschau",
+      "placeholders": "Platzhalter"
+    },
+    "tips": {
+      "welcome": [
+        "Platzhalter zeigt dir alle Platzhalter mit dem, was sie für dich sagen, und Vorschau zeigt dir die Nachricht, bevor jemand beitritt.",
+        "Schreib #Kanäle, @Rollen und :Emojis: mit ihrem Namen, dann werden sie beim Speichern zu echten.",
+        "Nur das neue Mitglied wird gepingt. Rollen und @everyone im Text werden angezeigt, aber nicht gepingt.",
+        "Schreib \\{ für eine Klammer, die nicht zu einem Platzhalter gehört."
+      ],
+      "leave": [
+        "Platzhalter zeigt dir alle Platzhalter mit dem, was sie für dich sagen, und Vorschau zeigt dir die Nachricht.",
+        "{user.joinedAt:duration} sagt, wie lange die Person hier war, und {user.roles}, welche Rollen sie hatte.",
+        "Abschiedsnachrichten pingen niemanden, auch nicht die Person, die gegangen ist."
+      ]
+    },
+    "preview": {
+      "note": "Nur du siehst diese Vorschau, mit dir als Mitglied. Niemand wurde gepingt.",
+      "unknown": "{{icon.triangle-alert}} Diese Platzhalter kenne ich nicht, oder sie nehmen diesen Stil nicht, darum stehen sie da wie getippt: {{list}}",
+      "badImage": "{{icon.triangle-alert}} Das Bild wird nicht angezeigt, weil {{image}} hier kein Bild hat."
+    },
+    "list": {
+      "title": "### {{icon.file-text}} Platzhalter",
+      "intro": "Schreib sie in den Text, dann werden sie für jedes Mitglied ausgefüllt. Daneben steht, was sie für dich sagen.",
+      "user": "**Mitglied**",
+      "server": "**Server**",
+      "other": "**Sonstiges**",
+      "empty": "(leer)",
+      "styles": "**Datumsstile**\nHäng einen nach einem Doppelpunkt an, wie `{user.createdAt:date}`. Ohne steht das Datum relativ da. Discord zeigt es in der Zeitzone und Sprache von allen, die es lesen.",
+      "ordinal": "Zahlen gehen auch als Ordnungszahl, wie `{memberCount:ordinal}` für **{{example}}**.",
+      "about": {
+        "user": "Erwähnung des Mitglieds",
+        "user-name": "Der Name auf diesem Server",
+        "user-username": "Der Benutzername",
+        "user-id": "Die ID",
+        "user-avatar": "Link zum Avatar",
+        "user-createdAt": "Wann der Account erstellt wurde",
+        "user-joinedAt": "Wann die Person beigetreten ist",
+        "user-roles": "Die Rollen, ohne sie zu pingen",
+        "user-level": "Das Level",
+        "server": "Name des Servers",
+        "server-name": "Name des Servers",
+        "server-id": "Seine ID",
+        "server-description": "Seine Beschreibung",
+        "server-icon": "Link zum Icon",
+        "server-banner": "Link zum Banner",
+        "server-owner": "Erwähnung des Eigentümers, ohne Ping",
+        "server-ownerId": "Die ID des Eigentümers",
+        "server-createdAt": "Wann er erstellt wurde",
+        "server-rules": "Der Regelkanal",
+        "server-vanity": "Sein Vanity-Einladungslink",
+        "server-boosts": "Wie viele Boosts er hat",
+        "server-boostLevel": "Sein Boost-Level",
+        "server-channels": "Wie viele Kanäle er hat",
+        "server-roles": "Wie viele Rollen er hat",
+        "server-emojis": "Wie viele Emojis er hat",
+        "memberCount": "Wie viele Mitglieder er hat",
+        "now": "Wann die Nachricht gepostet wird"
+      },
+      "styleNames": {
+        "relative": "Wie lange her",
+        "date": "Datum",
+        "dateLong": "Datum, Monat ausgeschrieben",
+        "time": "Uhrzeit",
+        "full": "Datum und Uhrzeit",
+        "fullLong": "Datum und Uhrzeit mit Wochentag",
+        "duration": "Wie lange her, ohne \"vor\""
+      }
+    },
+    "resetConfiguration": {
+      "confirm": "### {{icon.triangle-alert}} Willkommens- und Abschiedseinstellungen zurücksetzen?\nDas vergisst Kanäle, Texte, Bilder, Farben und den Rest, sodass keine Nachrichten gepostet werden, bis sie neu eingerichtet sind.",
+      "confirmButton": "Zurücksetzen",
+      "cancelButton": "Abbrechen",
+      "cancelled": "Nichts wurde zurückgesetzt.",
+      "nothing": "Es gibt nichts zurückzusetzen, Willkommens- und Abschiedsnachrichten wurden hier noch nicht eingerichtet.",
+      "success": "Die Willkommens- und Abschiedseinstellungen sind zurückgesetzt. Nutz `/willkommen-einstellungen einstellungen`, um sie neu einzurichten."
+    }
   },
   "locale": "de-DE",
   "leveling": {

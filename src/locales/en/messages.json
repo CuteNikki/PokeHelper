@@ -200,6 +200,9 @@
       "failedAssignment": "Failed to assign level {{level}} rewards to {{user}} (ID: {{id}}) in {{guild}}",
       "failedMessage": "Failed to send level {{level}} level up message for {{user}} (ID: {{id}}) in {{guild}}"
     },
+    "welcome": {
+      "failed": "Failed to send the {{kind}} message for {{user}} (ID: {{id}}) in {{guild}}"
+    },
     "fonts": {
       "loaded": "Fonts loaded"
     },
@@ -824,6 +827,7 @@
       "role-menu": "Roles to pick for yourself",
       "temp-voice": "Voice channels of your own",
       "starboard": "Messages with the most reactions, collected",
+      "welcome": "Messages when members join and leave",
       "sticky": "Messages that stay at the bottom of a channel",
       "giveaway": "Give things away, with rules for who can enter",
       "logs": "What happens on the server, logged",
@@ -840,6 +844,7 @@
       "role-menu": "Role menus",
       "temp-voice": "Voice channels",
       "starboard": "Starboard",
+      "welcome": "Welcome messages",
       "sticky": "Sticky messages",
       "giveaway": "Giveaways",
       "logs": "Logs",
@@ -1694,6 +1699,175 @@
       "Everyone counts once, whether they react, press the star on the post, or both. Pressing the star again takes their star back, also one given by reacting.",
       "Posts follow the stars: the count updates, and the post goes when the message is deleted or falls below again."
     ]
+  },
+  "welcome": {
+    "defaults": {
+      "welcome": "### Welcome to {server}, {user}!\nYou're our {memberCount:ordinal} member. Have a look around and say hi!",
+      "leave": "**{user.name}** left the server. We're {memberCount} members now."
+    },
+    "duration": {
+      "years_one": "{{number}} year",
+      "years_other": "{{number}} years",
+      "months_one": "{{number}} month",
+      "months_other": "{{number}} months",
+      "weeks_one": "{{number}} week",
+      "weeks_other": "{{number}} weeks",
+      "days_one": "{{number}} day",
+      "days_other": "{{number}} days",
+      "hours_one": "{{number}} hour",
+      "hours_other": "{{number}} hours",
+      "minutes_one": "{{number}} minute",
+      "minutes_other": "{{number}} minutes",
+      "lessThanMinute": "less than a minute"
+    },
+    "placeholders": {
+      "unknown": "unknown",
+      "noRoles": "no roles",
+      "nth_ordinal_one": "{{number}}st",
+      "nth_ordinal_two": "{{number}}nd",
+      "nth_ordinal_few": "{{number}}rd",
+      "nth_ordinal_other": "{{number}}th"
+    },
+    "settings": {
+      "title": "### {{icon.user-plus}} Welcome and Leave Settings",
+      "noChannel": "Pick a channel on the Welcome and Leave pages, and members joining and leaving get a message there.",
+      "categories": {
+        "welcome": "Welcome messages",
+        "leave": "Leave messages"
+      },
+      "welcome": {
+        "enabled": {
+          "label": "Welcome Messages",
+          "description": "Post a message when someone joins."
+        },
+        "channel": {
+          "label": "Welcome Channel",
+          "description": "Where welcome messages get posted."
+        },
+        "text": {
+          "label": "Welcome Text",
+          "description": "What the message says. Placeholders like {user} get filled in."
+        },
+        "bots": {
+          "label": "Bots",
+          "description": "Also welcome bots that are added."
+        }
+      },
+      "leave": {
+        "enabled": {
+          "label": "Leave Messages",
+          "description": "Post a message when someone leaves, is kicked or banned."
+        },
+        "channel": {
+          "label": "Leave Channel",
+          "description": "Where leave messages get posted."
+        },
+        "text": {
+          "label": "Leave Text",
+          "description": "What the message says. Placeholders like {user.name} get filled in."
+        },
+        "bots": {
+          "label": "Bots",
+          "description": "Also post one when a bot is removed."
+        }
+      },
+      "image": {
+        "label": "Image",
+        "description": "A picture under the text: a link, or {server.banner}, {server.icon} or {user.avatar}.",
+        "placeholder": "https://... or {server.banner}",
+        "invalid": "That's not a picture I can show. Use a link starting with https://, or {server.banner}, {server.icon} or {user.avatar}."
+      },
+      "thumbnail": {
+        "label": "Picture Beside the Text",
+        "description": "A small picture to the right of the text.",
+        "options": {
+          "member": "Member's avatar",
+          "server": "Server icon",
+          "none": "None"
+        }
+      },
+      "color": {
+        "label": "Color",
+        "description": "The color of the bar on the left, as a hex code.",
+        "invalid": "That's not a color. Type a hex code like #3B4CCA."
+      },
+      "preview": "Preview",
+      "placeholders": "Placeholders"
+    },
+    "tips": {
+      "welcome": [
+        "Placeholders lists every placeholder with what it says for you, and Preview shows you the message before anyone joins.",
+        "Type #channels, @roles and :emojis: by their names, and they turn into real ones when the text is saved.",
+        "Only the new member is pinged. Roles and @everyone in the text are shown, but not pinged.",
+        "Write \\{ for a brace that isn't part of a placeholder."
+      ],
+      "leave": [
+        "Placeholders lists every placeholder with what it says for you, and Preview shows you the message.",
+        "{user.joinedAt:duration} says how long they were here, and {user.roles} which roles they had.",
+        "Nobody is pinged by leave messages, also not the member who left."
+      ]
+    },
+    "preview": {
+      "note": "Only you see this preview, with you as the member. Nobody was pinged.",
+      "unknown": "{{icon.triangle-alert}} I don't know these placeholders, or they don't take that style, so they're shown as typed: {{list}}",
+      "badImage": "{{icon.triangle-alert}} The image isn't shown, as {{image}} has no picture here."
+    },
+    "list": {
+      "title": "### {{icon.file-text}} Placeholders",
+      "intro": "Type these into the text, and they're filled in for each member. Next to each is what it says for you.",
+      "user": "**Member**",
+      "server": "**Server**",
+      "other": "**Other**",
+      "empty": "(empty)",
+      "styles": "**Date styles**\nAdd one after a colon, like `{user.createdAt:date}`. Without one, a date is relative. Discord shows them in the reader's own timezone and language.",
+      "ordinal": "Numbers can also be ordinals, like `{memberCount:ordinal}` for **{{example}}**.",
+      "about": {
+        "user": "Mention of the member",
+        "user-name": "Their name on this server",
+        "user-username": "Their username",
+        "user-id": "Their ID",
+        "user-avatar": "Link to their avatar",
+        "user-createdAt": "When their account was made",
+        "user-joinedAt": "When they joined",
+        "user-roles": "Their roles, shown without pinging",
+        "user-level": "Their level",
+        "server": "Name of the server",
+        "server-name": "Name of the server",
+        "server-id": "Its ID",
+        "server-description": "Its description",
+        "server-icon": "Link to its icon",
+        "server-banner": "Link to its banner",
+        "server-owner": "Mention of the owner, without pinging",
+        "server-ownerId": "The owner's ID",
+        "server-createdAt": "When it was made",
+        "server-rules": "The rules channel",
+        "server-vanity": "Its vanity invite link",
+        "server-boosts": "How many boosts it has",
+        "server-boostLevel": "Its boost level",
+        "server-channels": "How many channels it has",
+        "server-roles": "How many roles it has",
+        "server-emojis": "How many emojis it has",
+        "memberCount": "How many members it has",
+        "now": "The time the message is posted"
+      },
+      "styleNames": {
+        "relative": "How long ago",
+        "date": "Date",
+        "dateLong": "Date, month written out",
+        "time": "Time",
+        "full": "Date and time",
+        "fullLong": "Date and time with the weekday",
+        "duration": "How long ago, without \"ago\""
+      }
+    },
+    "resetConfiguration": {
+      "confirm": "### {{icon.triangle-alert}} Reset the welcome and leave settings?\nThis forgets the channels, texts, images, colors and the rest, so no messages are posted until they are set up again.",
+      "confirmButton": "Reset",
+      "cancelButton": "Cancel",
+      "cancelled": "Nothing was reset.",
+      "nothing": "There's nothing to reset, welcome and leave messages haven't been set up here yet.",
+      "success": "The welcome and leave settings are reset. Use `/welcome-config settings` to set them up again."
+    }
   },
   "locale": "en-US",
   "number": {
