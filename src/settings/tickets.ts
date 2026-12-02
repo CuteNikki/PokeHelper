@@ -72,7 +72,8 @@ const MAX_DESCRIPTION_LENGTH = 1000;
 const MAX_TYPE_DESCRIPTION_LENGTH = DiscordLimits.optionLabelLength;
 /** Channel and thread names can be 100 characters long, which is plenty for a format with placeholders. */
 const MAX_NAME_FORMAT_LENGTH = 50;
-const MAX_OPENING_TEXT_LENGTH = 2000;
+/** Short enough that the answers to the questions still fit in the same message. */
+export const MAX_OPENING_TEXT_LENGTH = 1000;
 /** The most questions asked before a ticket opens, as a popup can have 5 fields. */
 export const MAX_QUESTIONS = 5;
 /** The most staff roles of a type. */

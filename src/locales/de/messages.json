@@ -2969,6 +2969,28 @@
         "form": ["Es wird nur die nächste leere Frage gezeigt, also kommen Fragen eine nach der anderen dazu."],
         "closing": ["Geschlossene Tickets kann das Team wieder öffnen, bis ihr Kanal gelöscht ist."]
       }
+    },
+    "open": {
+      "notFound": "Diese Art von Ticket gibt es nicht mehr.",
+      "disabled": "Hier lassen sich gerade keine Tickets öffnen.",
+      "limit_one": "Du hast schon ein offenes Ticket dieser Art. Schau dort rein oder schließ es, um ein neues zu öffnen.",
+      "limit_other": "Du hast schon {{max}} offene Tickets dieser Art, mehr gehen nicht gleichzeitig.",
+      "missingPermissions": "Ich kann gerade keine Tickets öffnen, mir fehlen diese Berechtigungen: {{permissions}}. Sag einem Admin Bescheid.",
+      "noThreads": "Tickets dieser Art öffnen sich als private Threads, die dieser Kanal nicht haben kann. Sag einem Admin Bescheid.",
+      "success": "Dein Ticket ist offen: {{channel}}",
+      "failed": "Beim Öffnen deines Tickets ist etwas schiefgelaufen. Versuch es gleich nochmal oder sag einem Admin Bescheid, wenn es öfter passiert."
+    },
+    "message": {
+      "footer": "Ticket #{{number}} · {{type}}"
+    },
+    "buttons": {
+      "close": "Schließen",
+      "claim": "Übernehmen",
+      "reopen": "Wieder öffnen",
+      "delete": "Löschen"
+    },
+    "logs": {
+      "opened": "{{icon.ticket}} **Ticket #{{number}}** ({{type}}) wurde von {{user}} geöffnet: {{channel}}"
     }
   }
 }

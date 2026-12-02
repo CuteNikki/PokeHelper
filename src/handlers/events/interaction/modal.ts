@@ -26,6 +26,7 @@ import { STICKY_MODAL_PREFIX } from 'utility/sticky';
 import { handleStickyModal } from 'utility/stickyModal';
 import { handleTempVoiceModal } from 'utility/tempVoice/controls';
 import { TEMP_VOICE_EDIT_MODAL_PREFIX } from 'utility/tempVoice/panel';
+import { handleTicketForm, TICKET_FORM_PREFIX } from 'utility/tickets/open';
 import { handleNewTicketTypeModal } from 'utility/tickets/setup';
 
 /** Popups are handled by their custom ID, like buttons, so they work however long they were open, even across restarts. */
@@ -46,6 +47,7 @@ export default new Event({
       else if (interaction.customId.startsWith(CASES_PREFIX)) await handleCasesModal(interaction);
       else if (interaction.customId.startsWith(SERVER_INFO_PAGE_MODAL_PREFIX)) await handleServerInfoModal(interaction);
       else if (interaction.customId.startsWith(TICKET_CONFIG_ID.newType)) await handleNewTicketTypeModal(interaction);
+      else if (interaction.customId.startsWith(TICKET_FORM_PREFIX)) await handleTicketForm(interaction);
       else if (interaction.customId.startsWith(PARTICIPANTS_PREFIX)) {
         if (interaction.inCachedGuild()) await handleParticipantsModal(interaction);
       } else if (interaction.customId.startsWith(MOD_PANEL_PREFIX)) {

@@ -3051,6 +3051,28 @@
         "form": ["Only the next empty question is shown, so questions are added one after another."],
         "closing": ["Closed tickets can be reopened by staff until their channel is deleted."]
       }
+    },
+    "open": {
+      "notFound": "That type of ticket doesn't exist anymore.",
+      "disabled": "Tickets can't be opened here right now.",
+      "limit_one": "You already have an open ticket of this type. Have a look there, or close it to open a new one.",
+      "limit_other": "You already have {{max}} open tickets of this type, the most you can have at once.",
+      "missingPermissions": "I can't open tickets right now, as I'm missing these permissions: {{permissions}}. Let an admin know.",
+      "noThreads": "Tickets of this type open as private threads, which this channel can't have. Let an admin know.",
+      "success": "Your ticket is open: {{channel}}",
+      "failed": "Something went wrong opening your ticket. Try again in a moment, or let an admin know if it keeps happening."
+    },
+    "message": {
+      "footer": "Ticket #{{number}} · {{type}}"
+    },
+    "buttons": {
+      "close": "Close",
+      "claim": "Claim",
+      "reopen": "Reopen",
+      "delete": "Delete"
+    },
+    "logs": {
+      "opened": "{{icon.ticket}} **Ticket #{{number}}** ({{type}}) was opened by {{user}}: {{channel}}"
     }
   }
 }
