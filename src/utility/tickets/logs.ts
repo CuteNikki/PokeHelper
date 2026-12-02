@@ -6,6 +6,7 @@ import { logFailure, quietMessageOf } from 'utility/response';
 import { missingBotPermissions } from 'utility/settings';
 import { type ResponseKind, ThemeColors } from 'utility/theme';
 import { TICKET_LOG_PERMISSIONS } from 'utility/tickets/access';
+import { transcriptFileComponents } from 'utility/tickets/transcript';
 
 /**
  * Post in a type's log channel, like that a ticket opened or was rated. Nothing happens without a log channel, or where the bot can't
@@ -24,5 +25,6 @@ export async function postTicketLog(
   if (!channel?.isSendable() || missingBotPermissions(guild, channelId, TICKET_LOG_PERMISSIONS).length > 0) return;
 
   const container = new ContainerBuilder().setAccentColor(ThemeColors[kind]).addTextDisplayComponents(new TextDisplayBuilder().setContent(content));
+  if (files.length > 0) container.addFileComponents(transcriptFileComponents(files));
   await channel.send({ ...quietMessageOf(container), files }).catch(logFailure(`Failed to post a ticket log in channel ${channelId} of guild ${guild.id}`));
 }

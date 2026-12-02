@@ -2991,6 +2991,18 @@
     },
     "logs": {
       "opened": "{{icon.ticket}} **Ticket #{{number}}** ({{type}}) wurde von {{user}} geöffnet: {{channel}}"
+    },
+    "transcript": {
+      "title": "Ticket #{{number}} auf {{server}}",
+      "channel": "Kanal",
+      "opener": "Geöffnet von",
+      "opened": "Geöffnet",
+      "closed": "Geschlossen",
+      "reason": "Grund",
+      "messages": "Nachrichten",
+      "cut": "Hier sind nur die neuesten {{count}} Nachrichten drin.",
+      "dm": "Dein Ticket #{{number}} auf **{{server}}** ist geschlossen. Hier ist alles, was darin geschrieben wurde. Öffne die .html-Datei in deinem Browser, um es zu lesen.",
+      "ready": "Der Verlauf bis jetzt, mit {{count, number}} Nachrichten. Öffne die .html-Datei in deinem Browser, um ihn zu lesen."
     }
   }
 }

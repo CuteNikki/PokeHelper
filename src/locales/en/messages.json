@@ -3073,6 +3073,18 @@
     },
     "logs": {
       "opened": "{{icon.ticket}} **Ticket #{{number}}** ({{type}}) was opened by {{user}}: {{channel}}"
+    },
+    "transcript": {
+      "title": "Ticket #{{number}} in {{server}}",
+      "channel": "Channel",
+      "opener": "Opened by",
+      "opened": "Opened",
+      "closed": "Closed",
+      "reason": "Reason",
+      "messages": "Messages",
+      "cut": "Only the newest {{count}} messages are in here.",
+      "dm": "Your ticket #{{number}} in **{{server}}** is closed. Here's everything that was said in it. Open the .html file in your browser to read it.",
+      "ready": "The transcript so far, with {{count, number}} messages. Open the .html file in your browser to read it."
     }
   }
 }
