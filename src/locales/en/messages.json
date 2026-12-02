@@ -3073,7 +3073,60 @@
     },
     "logs": {
       "opened": "{{icon.ticket}} **Ticket #{{number}}** ({{type}}) was opened by {{user}}: {{channel}}",
+      "closed": "{{icon.lock}} **Ticket #{{number}}** ({{type}}) of {{opener}} was closed after {{duration}}.\n{{by}}",
+      "reopened": "{{icon.lock-open}} **Ticket #{{number}}** was opened again by {{user}}: {{channel}}",
+      "deleted": "{{icon.trash-2}} **Ticket #{{number}}** was deleted by {{user}}.",
       "rated": "{{icon.star}} {{user}} rated **ticket #{{number}}** {{stars}}"
+    },
+    "deletedType": "deleted type",
+    "priority": {
+      "low": "Low",
+      "normal": "Normal",
+      "high": "High"
+    },
+    "actions": {
+      "notTicket": "This isn't a ticket. Use it in the ticket you want to change.",
+      "notFound": "Couldn't find this ticket anymore.",
+      "alreadyClosed": "This ticket is already closed.",
+      "alreadyOpen": "This ticket is already open.",
+      "notAllowedClose": "Only whoever opened this ticket and its staff can close it.",
+      "staffOnly": "Only the staff of this ticket can do that.",
+      "closed": "This ticket is closed. Open it again first.",
+      "closeFirst": "Close the ticket before deleting it.",
+      "channelGone": "The channel of this ticket doesn't exist anymore.",
+      "closedBy": "{{icon.lock}} Closed by {{user}}",
+      "closedInactive": "{{icon.lock}} Closed, as nobody wrote here for a while",
+      "reopened": "{{icon.lock-open}} {{user}} opened the ticket again.",
+      "claimed": "{{icon.hand}} {{user}} is on it and will help you from here.",
+      "unclaimed": "{{user}} let go of the ticket, so someone else can take it on.",
+      "alreadyYours": "You already claimed this ticket.",
+      "claimedByOther": "{{user}} already claimed this ticket.",
+      "notClaimed": "Nobody has claimed this ticket.",
+      "added": "{{icon.user-plus}} {{by}} added {{user}} to the ticket.",
+      "removed": "{{icon.user-minus}} {{by}} took {{user}} out of the ticket.",
+      "alreadyIn": "{{user}} is already in this ticket.",
+      "notIn": "{{user}} wasn't added to this ticket.",
+      "cantRemoveOpener": "Whoever opened the ticket can't be taken out of it.",
+      "full": "A ticket can have up to {{max}} added members.",
+      "notMember": "They aren't on this server.",
+      "renamed": "{{icon.pencil}} {{user}} renamed the ticket to {{name}}.",
+      "renameLater": "{{icon.pencil}} {{user}} renamed the ticket to {{name}}. Discord only allows renaming a channel twice in 10 minutes, so it may take a few minutes to show.",
+      "renameFailed": "Couldn't rename the ticket. Check that I can manage its channel.",
+      "priority": "{{icon.flag}} {{user}} set the priority to **{{priority}}**.",
+      "samePriority": "The ticket already has that priority.",
+      "deleted": "The ticket is deleted."
+    },
+    "close": {
+      "title": "Close ticket #{{number}}",
+      "label": "Reason",
+      "placeholder": "Solved, thanks for reaching out!"
+    },
+    "delete": {
+      "question": "### Delete ticket #{{number}}?\nIts channel and every message in it are deleted. The transcript in the log channel stays.",
+      "confirm": "Delete ticket",
+      "cancel": "Keep it",
+      "deleting": "Deleting the ticket…",
+      "kept": "The ticket is kept."
     },
     "rating": {
       "question": "### How did we do?\nYour ticket #{{number}} in **{{server}}** is closed. How happy are you with the help you got?",

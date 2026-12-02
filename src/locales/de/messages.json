@@ -2991,7 +2991,60 @@
     },
     "logs": {
       "opened": "{{icon.ticket}} **Ticket #{{number}}** ({{type}}) wurde von {{user}} geöffnet: {{channel}}",
+      "closed": "{{icon.lock}} **Ticket #{{number}}** ({{type}}) von {{opener}} wurde nach {{duration}} geschlossen.\n{{by}}",
+      "reopened": "{{icon.lock-open}} **Ticket #{{number}}** wurde von {{user}} wieder geöffnet: {{channel}}",
+      "deleted": "{{icon.trash-2}} **Ticket #{{number}}** wurde von {{user}} gelöscht.",
       "rated": "{{icon.star}} {{user}} hat **Ticket #{{number}}** bewertet: {{stars}}"
+    },
+    "deletedType": "gelöschte Art",
+    "priority": {
+      "low": "Niedrig",
+      "normal": "Normal",
+      "high": "Hoch"
+    },
+    "actions": {
+      "notTicket": "Das ist kein Ticket. Nutz es in dem Ticket, das du ändern willst.",
+      "notFound": "Dieses Ticket gibt es nicht mehr.",
+      "alreadyClosed": "Dieses Ticket ist schon geschlossen.",
+      "alreadyOpen": "Dieses Ticket ist schon offen.",
+      "notAllowedClose": "Nur wer das Ticket geöffnet hat und sein Team können es schließen.",
+      "staffOnly": "Das kann nur das Team dieses Tickets.",
+      "closed": "Dieses Ticket ist geschlossen. Öffne es zuerst wieder.",
+      "closeFirst": "Schließ das Ticket, bevor du es löschst.",
+      "channelGone": "Den Kanal dieses Tickets gibt es nicht mehr.",
+      "closedBy": "{{icon.lock}} Geschlossen von {{user}}",
+      "closedInactive": "{{icon.lock}} Geschlossen, da hier eine Weile niemand geschrieben hat",
+      "reopened": "{{icon.lock-open}} {{user}} hat das Ticket wieder geöffnet.",
+      "claimed": "{{icon.hand}} {{user}} kümmert sich darum und hilft dir ab jetzt weiter.",
+      "unclaimed": "{{user}} hat das Ticket abgegeben, also kann es jemand anders übernehmen.",
+      "alreadyYours": "Du hast dieses Ticket schon übernommen.",
+      "claimedByOther": "{{user}} hat dieses Ticket schon übernommen.",
+      "notClaimed": "Niemand hat dieses Ticket übernommen.",
+      "added": "{{icon.user-plus}} {{by}} hat {{user}} zum Ticket hinzugefügt.",
+      "removed": "{{icon.user-minus}} {{by}} hat {{user}} aus dem Ticket genommen.",
+      "alreadyIn": "{{user}} ist schon in diesem Ticket.",
+      "notIn": "{{user}} wurde nicht zu diesem Ticket hinzugefügt.",
+      "cantRemoveOpener": "Wer das Ticket geöffnet hat, kann nicht rausgenommen werden.",
+      "full": "Ein Ticket kann bis zu {{max}} hinzugefügte Mitglieder haben.",
+      "notMember": "Die Person ist nicht auf diesem Server.",
+      "renamed": "{{icon.pencil}} {{user}} hat das Ticket in {{name}} umbenannt.",
+      "renameLater": "{{icon.pencil}} {{user}} hat das Ticket in {{name}} umbenannt. Discord erlaubt nur zwei Umbenennungen in 10 Minuten, also kann es ein paar Minuten dauern, bis es zu sehen ist.",
+      "renameFailed": "Das Ticket ließ sich nicht umbenennen. Prüf, ob ich seinen Kanal verwalten darf.",
+      "priority": "{{icon.flag}} {{user}} hat die Priorität auf **{{priority}}** gesetzt.",
+      "samePriority": "Das Ticket hat schon diese Priorität.",
+      "deleted": "Das Ticket ist gelöscht."
+    },
+    "close": {
+      "title": "Ticket #{{number}} schließen",
+      "label": "Grund",
+      "placeholder": "Gelöst, danke, dass du dich gemeldet hast!"
+    },
+    "delete": {
+      "question": "### Ticket #{{number}} löschen?\nSein Kanal und jede Nachricht darin werden gelöscht. Der Verlauf im Log-Kanal bleibt.",
+      "confirm": "Ticket löschen",
+      "cancel": "Behalten",
+      "deleting": "Das Ticket wird gelöscht…",
+      "kept": "Das Ticket bleibt."
     },
     "rating": {
       "question": "### Wie war's?\nDein Ticket #{{number}} auf **{{server}}** ist geschlossen. Wie zufrieden bist du mit der Hilfe?",

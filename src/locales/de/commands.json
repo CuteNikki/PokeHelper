@@ -1045,5 +1045,86 @@
         }
       }
     }
+  },
+  "ticket": {
+    "name": "ticket",
+    "description": "Kümmere dich um das Ticket, in dem du es nutzt",
+    "options": {
+      "close": {
+        "name": "schließen",
+        "description": "Schließ dieses Ticket",
+        "options": {
+          "reason": {
+            "name": "grund",
+            "description": "Warum es geschlossen wird, steht im Ticket und im Log"
+          }
+        }
+      },
+      "reopen": {
+        "name": "wieder-öffnen",
+        "description": "Öffne dieses geschlossene Ticket wieder"
+      },
+      "claim": {
+        "name": "übernehmen",
+        "description": "Übernimm dieses Ticket, damit das Team weiß, dass du dran bist"
+      },
+      "unclaim": {
+        "name": "abgeben",
+        "description": "Gib dieses Ticket ab, damit es jemand anders übernehmen kann"
+      },
+      "add": {
+        "name": "hinzufügen",
+        "description": "Lass jemanden in dieses Ticket",
+        "options": {
+          "user": {
+            "name": "mitglied",
+            "description": "Wen du reinlassen willst"
+          }
+        }
+      },
+      "remove": {
+        "name": "entfernen",
+        "description": "Nimm jemanden, den du hinzugefügt hast, wieder aus diesem Ticket",
+        "options": {
+          "user": {
+            "name": "mitglied",
+            "description": "Wen du rausnehmen willst"
+          }
+        }
+      },
+      "rename": {
+        "name": "umbenennen",
+        "description": "Benenn dieses Ticket um",
+        "options": {
+          "name": {
+            "name": "name",
+            "description": "Der neue Name"
+          }
+        }
+      },
+      "priority": {
+        "name": "priorität",
+        "description": "Leg fest, wie dringend dieses Ticket ist",
+        "options": {
+          "level": {
+            "name": "stufe",
+            "description": "Wie dringend es ist",
+            "choices": {
+              "low": "Niedrig",
+              "normal": "Normal",
+              "high": "Hoch"
+            }
+          }
+        }
+      },
+      "transcript": {
+        "name": "verlauf",
+        "description": "Hol dir den Verlauf dieses Tickets bis jetzt, nur du siehst ihn"
+      },
+      "delete": {
+        "name": "löschen",
+        "description": "Lösch den Kanal dieses geschlossenen Tickets"
+      }
+    }
   }
 }
