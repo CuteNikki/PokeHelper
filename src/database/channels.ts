@@ -34,6 +34,8 @@ export async function forgetDeletedChannel(guildId: string, channelId: string) {
       ? [prisma.guildLogs.update({ where: { guildId }, data: { ignoredChannelIds: logs.ignoredChannelIds.filter((id) => id !== channelId) } })]
       : []),
     prisma.guildStarboard.updateMany({ where: { guildId, channelId }, data: { channelId: null } }),
+    prisma.guildWelcome.updateMany({ where: { guildId, welcomeChannelId: channelId }, data: { welcomeChannelId: null } }),
+    prisma.guildWelcome.updateMany({ where: { guildId, leaveChannelId: channelId }, data: { leaveChannelId: null } }),
     ...(starboard?.ignoredChannelIds.includes(channelId)
       ? [prisma.guildStarboard.update({ where: { guildId }, data: { ignoredChannelIds: starboard.ignoredChannelIds.filter((id) => id !== channelId) } })]
       : []),
