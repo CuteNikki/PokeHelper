@@ -73,6 +73,13 @@ describe('formatHtml', () => {
     );
   });
 
+  test('ends a link before escaped characters around it, but keeps its own &', () => {
+    expect(formatHtml('<https://example.com/a?b=1&c=2>')).toBe(
+      '&lt;<a href="https://example.com/a?b=1&amp;c=2" target="_blank" rel="noreferrer">https://example.com/a?b=1&amp;c=2</a>&gt;',
+    );
+    expect(formatHtml('"https://example.com"')).toBe('&quot;<a href="https://example.com" target="_blank" rel="noreferrer">https://example.com</a>&quot;');
+  });
+
   test('keeps code blocks as they are, over several lines', () => {
     expect(formatHtml('```js\nconst a = 1;\n**x**\n```')).toBe('<pre>const a = 1;\n**x**\n</pre>');
   });

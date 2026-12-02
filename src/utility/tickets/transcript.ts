@@ -138,7 +138,8 @@ export function formatHtml(text: string): string {
   const html = escapeHtml(text)
     .replace(/```(?:\w*\n)?([\s\S]*?)```/g, (_match, code: string) => keep(`<pre>${code}</pre>`))
     .replace(/`([^`\n]+)`/g, (_match, code: string) => keep(`<code>${code}</code>`))
-    .replace(/https?:\/\/[^\s<]+[^\s<.,;:!?)'"\]]/g, (url) => keep(`<a href="${url}" target="_blank" rel="noreferrer">${url}</a>`))
+    // The text is escaped by now, so a link ends at an escaped character, like the > of <https://...>, but keeps its own &
+    .replace(/https?:\/\/(?:&amp;|[^\s<&])*(?:&amp;|[^\s<&.,;:!?)\]])/g, (url) => keep(`<a href="${url}" target="_blank" rel="noreferrer">${url}</a>`))
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/__(.+?)__/g, '<u>$1</u>')
     .replace(/\*(.+?)\*/g, '<em>$1</em>')
