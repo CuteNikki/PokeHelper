@@ -6,6 +6,7 @@ import {
   OverwriteType,
   PermissionFlagsBits,
   PermissionsBitField,
+  RESTJSONErrorCodes,
   type PrivateThreadChannel,
   type TextChannel,
   ThreadAutoArchiveDuration,
@@ -13,6 +14,7 @@ import {
 
 import type { Ticket, TicketStatus, TicketTypeWithPanel } from 'database/tickets';
 
+import { isDiscordError } from 'utility/discord';
 import { logger } from 'utility/logger';
 import { ticketCategory } from 'utility/tickets/access';
 
@@ -76,15 +78,21 @@ export function ticketOverwrites(guild: Guild, staffRoleIds: string[], status: T
   ];
 }
 
-/** Only IDs of people on the server, as Discord refuses overwrites for anyone else, like someone who opened a ticket and left. */
+/**
+ * Only IDs of people on the server, as Discord refuses overwrites for anyone else, like someone who opened a ticket and left. Other
+ * problems, like Discord being down, are thrown, so nobody loses their access over them.
+ */
 async function onServer(guild: Guild, ids: string[]): Promise<string[]> {
   const found = await Promise.all(
     ids.map(async (id) => {
       if (guild.members.cache.has(id)) return id;
-      return guild.members.fetch(id).then(
-        () => id,
-        () => null,
-      );
+      try {
+        await guild.members.fetch(id);
+        return id;
+      } catch (error) {
+        if (isDiscordError(error, RESTJSONErrorCodes.UnknownMember, RESTJSONErrorCodes.UnknownUser)) return null;
+        throw error;
+      }
     }),
   );
   return found.filter((id) => id !== null);
