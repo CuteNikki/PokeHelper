@@ -1,8 +1,9 @@
-A Pokémon themed bot for your community.
+A Pokémon bot for your community.
 
 🔢 Counting with lives, math and records
-📈 Leveling with rank cards and weekly and monthly leaderboards
-🔨 Moderation with case history and 📜 detailed server logs
-🎂 Birthdays, 🎭 role menus and 🔊 temp voice channels
+📈 Leveling with rank cards and leaderboards
+🔨 Moderation with cases and 📜 server logs
+🎫 Tickets with transcripts and 👋 welcome messages
+🎂 Birthdays, 🎭 role menus and 🔊 temp voice
 🎁 Giveaways, ⭐ a starboard, 📌 sticky messages and ⏰ reminders
-📖 A Pokédex, a "Who's that Pokémon?" guessing game and friend codes
+📖 A Pokédex, a "Who's that Pokémon?" quiz, friend codes and 🤗 actions
