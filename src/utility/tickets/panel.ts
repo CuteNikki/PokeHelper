@@ -154,7 +154,9 @@ export async function moveTicketPanel(guild: Guild, panelId: string, channelId: 
 /** Delete a panel with its message and types. Open tickets stay open, and all tickets still count in the stats. */
 export async function deleteTicketPanel(guild: Guild, panel: TicketPanel) {
   return queue.run(panel.id, async () => {
-    await deletePanelMessage(guild, panel.channelId, panel.messageId);
+    // As it is now, as an update before it in the queue may have posted it again
+    const current = (await getTicketPanel(panel.id)) ?? panel;
+    await deletePanelMessage(guild, current.channelId, current.messageId);
     await deleteTicketPanelFromDatabase(panel.id);
   });
 }
