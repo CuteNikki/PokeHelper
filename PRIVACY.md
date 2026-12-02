@@ -27,12 +27,14 @@ The bot only stores what its features need. Everything is tied to Discord IDs, w
 - **Starboard:** which messages you starred, by reacting or with the button, and which of your messages others starred, so the posts can be updated and show who starred. What the messages say is in the posts on Discord, not in the database.
 - **Moderation cases:** the warns, timeouts, kicks and bans you got in a server, with who gave them, why, when and until when, so its moderators can see your history there with `/cases`. Your download has them all, but not who gave them, as that's about the moderator. They're made by the bot's moderation commands, and by bans, kicks and timeouts done through Discord itself, which the bot sees in the audit log. If you're a moderator, which cases you made.
 - **Giveaways:** the giveaways you entered and how many entries your roles gave you, the ones you won, with what you won, until when you had to claim your prize and when you did, and the giveaways you set up. Anyone in the server can see who entered a giveaway with its Participants button.
+- **Tickets:** the tickets you opened, with their type and number, what you answered to their questions, how you rated them, and when they were opened, answered and closed, the tickets you were added to, and the ones you claimed or closed as staff. What's said in a ticket is in its channel on Discord, not in the database.
 - **Roles the bot gave you**, like a birthday role or the weekly or monthly leveling role, so it can take them away again.
 
 **About servers**
 
 - The settings of each feature, like channels, roles, rewards, multipliers, role menus, log settings, the starboard, welcome and leave messages, sticky messages and which features are turned on.
 - Its giveaways: what's given away, who can enter, how long they run and their posts.
+- Its ticket panels and ticket types, with their staff roles, questions and settings.
 
 **Legal basis:** providing the features you and your server use (Art. 6(1)(b) GDPR). Your birthday and friend codes are only stored because you entered them yourself, to have your birthday announced and to share your codes. Moderation cases are kept for the legitimate interest of a server's staff in moderating their server (Art. 6(1)(f) GDPR).
 
@@ -41,6 +43,8 @@ The bot only stores what its features need. Everything is tied to Discord IDs, w
 The bot reads messages in servers it's in, to count numbers, give XP, keep sticky messages at the bottom and write server logs. It does **not** save the content of messages in its database. It keeps recent messages in memory while it runs, so it can show what an edited or deleted message said. They're gone when the bot restarts.
 
 If a server's staff turn on server logs, the bot posts edited and deleted messages, including their text and attachment names, in the server's log channel. Those log messages are part of that server, and its staff decide who can see them and how long they stay.
+
+When a ticket is closed, the bot puts everything said in it into a transcript, a file posted in the ticket's log channel if the server set one up, and sent to whoever opened the ticket if the server turned that on. The transcript isn't stored by the bot. Like server logs, the posted files are part of that server.
 
 **Legal basis:** providing the features (Art. 6(1)(b) GDPR). For server logs, the legitimate interest of the server's staff in moderating their server (Art. 6(1)(f) GDPR).
 
@@ -74,6 +78,7 @@ The data isn't sold, and isn't shared or used for anything other than the bot's 
 - **Birthdays and friend codes** stay until you delete them with `/birthday`, `/friendcode set` or `/privacy`, as they aren't tied to one server.
 - **Moderation cases** stay until the server's moderators delete them with `/cases`, or until the server's data is deleted. They're in your download, but deleting your data with `/privacy` keeps them, as they're the server's records, and otherwise anyone could wipe their own history. To object to a case, ask the server's moderators or email [contact@niso.moe](mailto:contact@niso.moe).
 - **Giveaways** stay until the server's managers delete them in `/giveaway list`, or until the server's data is deleted. Drafts that weren't started are deleted after a day. Deleting your data with `/privacy` takes you out of the giveaways you entered and removes your name from the ones you won, and a prize you still had to claim goes to someone else, but keeps the giveaways you started, as they're the server's.
+- **Tickets** stay until the server's data is deleted, for its ticket stats, also after their channels are deleted. Deleting your data with `/privacy` deletes the closed tickets you opened, takes your answers out of the open ones, which stay open as they're in use, and removes your name from tickets you were added to, claimed or closed.
 - **Action counts** stay until you delete your data with `/privacy`, which deletes the counts of actions you did and the ones done with you, as they aren't tied to one server.
 - **Temporary voice channels** are forgotten once they're deleted. Saved settings for your next channel stay until you delete them with `/privacy`.
 - **The bot's own log** is kept for 14 days.

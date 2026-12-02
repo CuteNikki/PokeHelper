@@ -32,6 +32,9 @@ export async function getUserData(userId: string) {
     giveawayWins,
     giveawaysSetUp,
     actionsReceived,
+    ticketsOpened,
+    ticketsIn,
+    ticketsHandled,
   ] = await Promise.all([
     prisma.user.findUnique({
       where: { userId },
@@ -78,6 +81,27 @@ export async function getUserData(userId: string) {
     }),
     prisma.giveaway.findMany({ where: { hostId: userId }, select: { guildId: true, number: true, prize: true, status: true, createdAt: true } }),
     prisma.actionCount.findMany({ where: { targetId: userId }, select: { userId: true, action: true, count: true, updatedAt: true } }),
+    prisma.ticket.findMany({
+      where: { openerId: userId },
+      select: {
+        guildId: true,
+        number: true,
+        status: true,
+        priority: true,
+        answers: true,
+        rating: true,
+        closeReason: true,
+        createdAt: true,
+        closedAt: true,
+        type: { select: { name: true } },
+      },
+      orderBy: { createdAt: 'asc' },
+    }),
+    prisma.ticket.findMany({ where: { memberIds: { has: userId } }, select: { guildId: true, number: true, status: true, createdAt: true } }),
+    prisma.ticket.findMany({
+      where: { OR: [{ claimedById: userId }, { closedById: userId }], openerId: { not: userId } },
+      select: { guildId: true, number: true, claimedById: true, closedById: true, closedAt: true },
+    }),
   ]);
 
   return {
@@ -123,6 +147,20 @@ export async function getUserData(userId: string) {
         lastNumber: record.lastNumberByUserId === userId ? record.lastNumber : null,
       })),
     },
+    tickets: {
+      // Tickets they opened, with what they answered. What was said in them is in the channels on Discord, not stored here
+      opened: ticketsOpened,
+      // Others' tickets they were added to, without anything about whose they are
+      addedTo: ticketsIn,
+      // Others' tickets they handled as staff, without who opened them or why
+      handled: ticketsHandled.map((ticket) => ({
+        guildId: ticket.guildId,
+        number: ticket.number,
+        claimed: ticket.claimedById === userId,
+        closed: ticket.closedById === userId,
+        closedAt: ticket.closedById === userId ? ticket.closedAt : null,
+      })),
+    },
     tempVoice: {
       // Channels they own in full, and for others' channels only which lists they're on
       channels: voiceChannels.map((channel) =>
@@ -144,7 +182,8 @@ export async function getUserData(userId: string) {
  * record, their ID is taken out and the rest stays. Channels they own right now stay theirs until they're deleted, as they're in use.
  * Moderation cases stay, about them and made by them, as they're the server's records, which they can't be allowed to wipe. So do
  * giveaways they started, which are the server's too, while their drafts go. They're taken out of giveaways they entered, and as winners
- * only their ID goes, so a giveaway still shows how many won.
+ * only their ID goes, so a giveaway still shows how many won. Closed tickets they opened are deleted, and open ones lose their answers
+ * but stay open, as they're in use. In others' tickets, only their ID is taken out, as who claimed or closed them.
  */
 export async function deleteUserData(userId: string) {
   const without = (ids: string[]) => ids.filter((id) => id !== userId);
@@ -178,6 +217,14 @@ export async function deleteUserData(userId: string) {
       await tx.starboardEntry.update({ where: { messageId: entry.messageId }, data: { starredBy: without(entry.starredBy) } });
     }
 
+    await tx.ticket.deleteMany({ where: { openerId: userId, status: 'closed' } });
+    await tx.ticket.updateMany({ where: { openerId: userId }, data: { answers: [] } });
+    await tx.ticket.updateMany({ where: { claimedById: userId }, data: { claimedById: null } });
+    await tx.ticket.updateMany({ where: { closedById: userId }, data: { closedById: null } });
+    for (const ticket of await tx.ticket.findMany({ where: { memberIds: { has: userId } }, select: { id: true, memberIds: true } })) {
+      await tx.ticket.update({ where: { id: ticket.id }, data: { memberIds: without(ticket.memberIds) } });
+    }
+
     // Taken off the lists of others
     for (const settings of await tx.tempVoiceSettings.findMany({ where: { OR: onAList(userId) } })) {
       await tx.tempVoiceSettings.update({
@@ -195,7 +242,7 @@ export async function deleteUserData(userId: string) {
   forgetUser(userId);
 }
 
-/** Everything stored about a server: its settings, its members' levels and counting stats, its moderation cases and its giveaways. The numbers of each counting run are left out, as there can be many. */
+/** Everything stored about a server: its settings, its members' levels and counting stats, its moderation cases, its giveaways and its tickets. The numbers of each counting run are left out, as there can be many. */
 export const getGuildData = (guildId: string) =>
   prisma.guild.findUnique({
     where: { guildId },
@@ -214,6 +261,8 @@ export const getGuildData = (guildId: string) =>
       stickyMessages: true,
       modCases: true,
       giveaways: { include: { roles: true, entries: true, winners: true } },
+      ticketPanels: { include: { types: true } },
+      tickets: true,
       reactionRoleMenus: { include: { roles: true } },
       tempVoiceCreators: true,
       tempVoiceChannels: true,
