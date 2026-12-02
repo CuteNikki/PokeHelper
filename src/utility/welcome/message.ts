@@ -27,6 +27,9 @@ import { fillPlaceholders, isHttpsLink, type PlaceholderValues } from 'utility/w
 
 export const WELCOME_KINDS: WelcomeKind[] = ['welcome', 'leave'];
 
+/** The color of each kind while none is set: green for someone coming, red for someone going. */
+export const DEFAULT_WELCOME_COLORS: Record<WelcomeKind, number> = { welcome: ThemeColors.success, leave: ThemeColors.error };
+
 /** The permissions the bot needs in the channel to post the messages. */
 export const WELCOME_CHANNEL_PERMISSIONS: PermissionsString[] = ['ViewChannel', 'SendMessages'];
 
@@ -118,7 +121,7 @@ export async function buildWelcomeMessage(
   const image = settings.image ? fillPicture(settings.image, values, t) : null;
   const thumbnail = settings.thumbnail ? fillPicture(settings.thumbnail, values, t) : null;
 
-  const container = new ContainerBuilder().setAccentColor(settings.color ?? ThemeColors.info);
+  const container = new ContainerBuilder().setAccentColor(settings.color ?? DEFAULT_WELCOME_COLORS[kind]);
   const textDisplay = new TextDisplayBuilder().setContent(text);
   if (thumbnail?.url) {
     container.addSectionComponents(

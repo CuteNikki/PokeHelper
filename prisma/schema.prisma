@@ -859,7 +859,7 @@ model WelcomeMessage {
   image     String?
   // A link or picture placeholder shown beside the text. Null is none
   thumbnail String? @default("{user.avatar}")
-  // The accent color. Null is the bot's blue
+  // The accent color. Null is green for welcome messages and red for leave messages
   color     Int?
   // Whether bots get one too
   bots      Boolean @default(false)

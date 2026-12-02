@@ -5,9 +5,8 @@ import { getOrCreateWelcomeMessages, updateWelcomeMessage, type WelcomeKind, typ
 import { DiscordLimits } from 'utility/discordLimits';
 import { buttonIcon } from 'utility/emojis';
 import { createSettingsPanel, type Setting } from 'utility/settings';
-import { ThemeColors } from 'utility/theme';
 import { mentionsToNames, mentionTargets, namesToMentions } from 'utility/welcome/mentions';
-import { WELCOME_CHANNEL_PERMISSIONS, WELCOME_KINDS } from 'utility/welcome/message';
+import { DEFAULT_WELCOME_COLORS, WELCOME_CHANNEL_PERMISSIONS, WELCOME_KINDS } from 'utility/welcome/message';
 import { isImageInput } from 'utility/welcome/placeholders';
 
 /** Custom IDs of the buttons under the panel. Preview has the kind of message after it. */
@@ -100,7 +99,7 @@ function kindSettings(kind: WelcomeKind): Setting<WelcomeMessages>[] {
       maxLength: 7,
       label: (t) => t('welcome.settings.color.label'),
       description: (t) => t('welcome.settings.color.description'),
-      defaultText: () => formatColor(ThemeColors.info),
+      defaultText: () => formatColor(DEFAULT_WELCOME_COLORS[kind]),
       formatValue: (value) => inlineCode(value),
       validate: (text, t) => (parseColor(text) === null ? t('welcome.settings.color.invalid') : null),
       get: (config) => {
