@@ -107,6 +107,16 @@ _A Pokémon themed Discord bot_
 - Written and changed in a popup, emptied to remove it, and a list of where the server has them to change them from
 - All turned off at once from that list, which takes them out of the channels but keeps them for later
 
+### 👋 Welcome and Leave Messages
+
+- A message when someone joins, and one when someone leaves, is kicked or banned, each in its own channel
+- Your own text with placeholders for the member and the server, like `{user}`, `{memberCount:ordinal}` or `{user.joinedAt:duration}`
+- Dates in Discord's own styles, which show in each reader's timezone and language
+- `#channels`, `@roles` and `:emojis:` typed by name turn into real ones
+- A picture beside the text, an image under it, like the server's banner, and your own color
+- Only the new member is pinged, never roles or `@everyone`, and leave messages ping nobody
+- A preview with you as the member, and a list of every placeholder with what it says for you
+
 ### 🎁 Giveaways
 
 - `/giveaway start` sets up a draft with a preview of its post, which only you see until you press Start

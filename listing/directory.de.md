@@ -32,6 +32,8 @@ Poke Helper bringt die Spiele und Tools mit, die ein Community-Server braucht, i
 
 • **Rollenmenüs:** Mitglieder holen sich ihre Rollen selbst per Button
 
+• **Willkommens- und Abschiedsnachrichten:** dein eigener Text mit Platzhaltern wie der Mitgliederzahl, einem Bild und deiner Farbe, mit Vorschau
+
 • **Sticky-Nachrichten:** halt eine Nachricht, wie die Regeln eines Kanals, immer unten im Chat
 
 • **Erinnerungen:** in ein paar Minuten oder an einem Datum zu einer Uhrzeit, einmal oder immer wieder, per DM oder im Kanal
