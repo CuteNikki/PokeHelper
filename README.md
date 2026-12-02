@@ -115,7 +115,7 @@ _A Pokémon themed Discord bot_
 - `#channels`, `@roles` and `:emojis:` typed by name turn into real ones
 - A picture beside the text, an image under it, like the server's banner, and your own color
 - Only the new member is pinged, never roles or `@everyone`, and leave messages ping nobody
-- A preview with you as the member, and a list of every placeholder with what it says for you
+- A preview with you as the member, `/welcome-config test` to post one in its channel without pinging anyone, and a list of every placeholder with what it says for you
 
 ### 🎁 Giveaways
 
