@@ -11,7 +11,7 @@ import {
   ThreadAutoArchiveDuration,
 } from 'discord.js';
 
-import type { Ticket, TicketTypeWithPanel } from 'database/tickets';
+import type { Ticket, TicketStatus, TicketTypeWithPanel } from 'database/tickets';
 
 import { logger } from 'utility/logger';
 import { ticketCategory } from 'utility/tickets/access';
@@ -59,21 +59,35 @@ export function ticketName(format: string, values: { number: number; type: strin
 }
 
 /**
- * A ticket channel's permission overwrites: nobody but the bot, the staff roles that still exist, whoever opened it and whoever was
- * added. Once it's closed, the members can still read it but not write. Only permissions the bot has itself are set, as Discord
- * refuses the rest.
+ * A ticket channel's permission overwrites: nobody but the bot, the staff roles that still exist, and its members, who are whoever
+ * opened it and whoever was added. Once it's closed, the members can still read it but not write. Only permissions the bot has itself
+ * are set, as Discord refuses the rest.
  */
-export function ticketOverwrites(guild: Guild, staffRoleIds: string[], ticket: Pick<Ticket, 'openerId' | 'memberIds' | 'status'>): OverwriteData[] {
+export function ticketOverwrites(guild: Guild, staffRoleIds: string[], status: TicketStatus, memberIds: string[]): OverwriteData[] {
   const me = guild.members.me;
   const settable = me?.permissions.has(PermissionFlagsBits.Administrator) ? PermissionsBitField.All : (me?.permissions.bitfield ?? 0n);
-  const members = ticket.status === 'open' ? { allow: MEMBER, deny: 0n } : { allow: READ_ONLY, deny: MEMBER & ~READ_ONLY };
+  const members = status === 'open' ? { allow: MEMBER, deny: 0n } : { allow: READ_ONLY, deny: MEMBER & ~READ_ONLY };
 
   return [
     { id: guild.roles.everyone.id, type: OverwriteType.Role, deny: PermissionFlagsBits.ViewChannel & settable },
     { id: guild.client.user.id, type: OverwriteType.Member, allow: BOT & settable },
     ...staffRoleIds.filter((id) => guild.roles.cache.has(id)).map((id) => ({ id, type: OverwriteType.Role, allow: MEMBER & settable })),
-    ...[ticket.openerId, ...ticket.memberIds].map((id) => ({ id, type: OverwriteType.Member, allow: members.allow & settable, deny: members.deny & settable })),
+    ...memberIds.map((id) => ({ id, type: OverwriteType.Member, allow: members.allow & settable, deny: members.deny & settable })),
   ];
+}
+
+/** Only IDs of people on the server, as Discord refuses overwrites for anyone else, like someone who opened a ticket and left. */
+async function onServer(guild: Guild, ids: string[]): Promise<string[]> {
+  const found = await Promise.all(
+    ids.map(async (id) => {
+      if (guild.members.cache.has(id)) return id;
+      return guild.members.fetch(id).then(
+        () => id,
+        () => null,
+      );
+    }),
+  );
+  return found.filter((id) => id !== null);
 }
 
 /** The members who have one of a type's staff roles, which a private thread has to add one by one. */
@@ -125,7 +139,7 @@ export async function createTicketChannel(guild: Guild, type: TicketTypeWithPane
     name,
     type: ChannelType.GuildText,
     parent: ticketCategory(guild, type),
-    permissionOverwrites: ticketOverwrites(guild, type.staffRoleIds, { openerId, memberIds: [], status: 'open' }),
+    permissionOverwrites: ticketOverwrites(guild, type.staffRoleIds, 'open', [openerId]),
     reason: `Ticket #${number}`,
   });
 }
@@ -149,7 +163,8 @@ export async function applyTicketAccess(
 ) {
   const reason = `Ticket #${ticket.number}`;
   if (channel.type === ChannelType.GuildText) {
-    await channel.permissionOverwrites.set(ticketOverwrites(channel.guild, staffRoleIds, ticket), reason);
+    const members = await onServer(channel.guild, [ticket.openerId, ...ticket.memberIds]);
+    await channel.permissionOverwrites.set(ticketOverwrites(channel.guild, staffRoleIds, ticket.status, members), reason);
     return;
   }
 
