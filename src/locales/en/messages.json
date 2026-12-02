@@ -3146,6 +3146,9 @@
       "cut": "Only the newest {{count}} messages are in here.",
       "dm": "Your ticket #{{number}} in **{{server}}** is closed. Here's everything that was said in it. Open the .html file in your browser to read it.",
       "ready": "The transcript so far, with {{count, number}} messages. Open the .html file in your browser to read it."
+    },
+    "autoClose": {
+      "warning": "{{icon.clock}} {{user}}, nobody wrote here for a while, so this ticket closes {{time}}. Send a message to keep it open."
     }
   }
 }
