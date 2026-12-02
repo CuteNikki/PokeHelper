@@ -174,7 +174,7 @@ export async function applyTicketAccess(
     if (channel.locked) await channel.setLocked(false, reason);
     await addToThread(channel, [ticket.openerId, ...ticket.memberIds]);
     for (const id of removed) {
-      await channel.members.remove(id, reason).catch((error: unknown) => logger.warn(error, `Failed to remove ${id} from the ticket thread ${channel.id}`));
+      await channel.members.remove(id).catch((error: unknown) => logger.warn(error, `Failed to remove ${id} from the ticket thread ${channel.id}`));
     }
     return;
   }
