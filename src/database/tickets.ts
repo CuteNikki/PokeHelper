@@ -136,6 +136,10 @@ export const getInactiveTickets = async (since: Date) =>
 export const closeDeletedTicket = async (channelId: string) =>
   prisma.ticket.updateMany({ where: { channelId, status: 'open' }, data: { status: 'closed', closedAt: new Date() } });
 
+/** The names of a server's types, for the stats. */
+export const getTicketTypeNames = async (guildId: string) =>
+  new Map((await prisma.ticketType.findMany({ where: { guildId }, select: { id: true, name: true } })).map((type) => [type.id, type.name]));
+
 /** Tickets of a server since a time, for the stats. */
 export const getTicketsSince = async (guildId: string, since: Date | null) =>
   prisma.ticket.findMany({

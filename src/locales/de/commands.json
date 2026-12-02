@@ -1126,5 +1126,20 @@
         "description": "Lösch den Kanal dieses geschlossenen Tickets"
       }
     }
+  },
+  "ticket-stats": {
+    "name": "ticket-statistik",
+    "description": "Sieh dir an, wie viele Tickets geöffnet, wie schnell sie beantwortet und wie sie bewertet wurden",
+    "options": {
+      "period": {
+        "name": "zeitraum",
+        "description": "Welche Tickets gezählt werden, danach, wann sie geöffnet wurden. Insgesamt, wenn leer",
+        "choices": {
+          "week": "Letzte 7 Tage",
+          "month": "Letzte 30 Tage",
+          "all": "Insgesamt"
+        }
+      }
+    }
   }
 }

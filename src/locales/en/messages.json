@@ -3149,6 +3149,28 @@
     },
     "autoClose": {
       "warning": "{{icon.clock}} {{user}}, nobody wrote here for a while, so this ticket closes {{time}}. Send a message to keep it open."
+    },
+    "stats": {
+      "title": "### {{icon.chart-column}} Ticket stats · {{period}}",
+      "periods": {
+        "week": "last 7 days",
+        "month": "last 30 days",
+        "all": "all time"
+      },
+      "none": "No tickets were opened in this time.",
+      "noData": "none yet",
+      "counts": "**{{opened}}** opened · **{{open}}** open · **{{closed}}** closed",
+      "times": "First response after **{{firstResponse}}** · closed after **{{timeToClose}}** on average",
+      "rating_one": "Rated {{stars}} **{{rating}}** from {{count, number}} rating",
+      "rating_other": "Rated {{stars}} **{{rating}}** from {{count, number}} ratings",
+      "noRatings": "No ratings yet",
+      "urgent_one": "{{icon.flag}} **{{count, number}}** open ticket has a high priority",
+      "urgent_other": "{{icon.flag}} **{{count, number}}** open tickets have a high priority",
+      "types": "**By type**",
+      "type": "- {{name}}: {{opened}} opened · {{open}} open",
+      "staff": "**Staff**",
+      "staffMember": "{{position}}. {{user}}: {{claimed}} claimed · {{closed}} closed",
+      "note": "Counts tickets by when they were opened. The first response is the first message by someone other than whoever opened it."
     }
   }
 }

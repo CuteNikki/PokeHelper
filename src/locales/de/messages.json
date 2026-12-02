@@ -3067,6 +3067,28 @@
     },
     "autoClose": {
       "warning": "{{icon.clock}} {{user}}, hier hat eine Weile niemand geschrieben, also schließt sich dieses Ticket {{time}}. Schick eine Nachricht, damit es offen bleibt."
+    },
+    "stats": {
+      "title": "### {{icon.chart-column}} Ticket-Statistik · {{period}}",
+      "periods": {
+        "week": "letzte 7 Tage",
+        "month": "letzte 30 Tage",
+        "all": "insgesamt"
+      },
+      "none": "In dieser Zeit wurden keine Tickets geöffnet.",
+      "noData": "noch keine",
+      "counts": "**{{opened}}** geöffnet · **{{open}}** offen · **{{closed}}** geschlossen",
+      "times": "Erste Antwort nach **{{firstResponse}}** · geschlossen nach **{{timeToClose}}** im Schnitt",
+      "rating_one": "Bewertet mit {{stars}} **{{rating}}** aus {{count, number}} Bewertung",
+      "rating_other": "Bewertet mit {{stars}} **{{rating}}** aus {{count, number}} Bewertungen",
+      "noRatings": "Noch keine Bewertungen",
+      "urgent_one": "{{icon.flag}} **{{count, number}}** offenes Ticket hat eine hohe Priorität",
+      "urgent_other": "{{icon.flag}} **{{count, number}}** offene Tickets haben eine hohe Priorität",
+      "types": "**Nach Art**",
+      "type": "- {{name}}: {{opened}} geöffnet · {{open}} offen",
+      "staff": "**Team**",
+      "staffMember": "{{position}}. {{user}}: {{claimed}} übernommen · {{closed}} geschlossen",
+      "note": "Zählt Tickets danach, wann sie geöffnet wurden. Die erste Antwort ist die erste Nachricht von jemand anderem als der Person, die es geöffnet hat."
     }
   }
 }
