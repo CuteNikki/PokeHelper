@@ -56,10 +56,17 @@ export async function handleWelcomePreview(interaction: ButtonInteraction): Prom
 type AboutKey<N extends string> = N extends `${infer Head}.${infer Tail}` ? `${Head}-${Tail}` : N;
 const aboutKey = (name: PlaceholderName) => name.replace('.', '-') as AboutKey<PlaceholderName>;
 
+/** How many of someone's roles the list shows as the example of {user.roles}. */
+const EXAMPLE_ROLES = 3;
+
 /** A line per placeholder, with what it says and what it says for whoever looks. */
 function placeholderLines(names: PlaceholderName[], values: PlaceholderValues, t: Translate): string[] {
+  // Only the first roles, as someone with many would push the list over what a message can have
+  const shownRoles = { ...values, user: { ...values.user, roleIds: values.user.roleIds.slice(0, EXAMPLE_ROLES) } };
+  const moreRoles = values.user.roleIds.length - EXAMPLE_ROLES;
   return names.map((name) => {
-    const example = fillPlaceholders(`{${name}}`, values, t).text || t('welcome.list.empty');
+    const filled = fillPlaceholders(`{${name}}`, shownRoles, t).text || t('welcome.list.empty');
+    const example = name === 'user.roles' && moreRoles > 0 ? t('roleMenu.list.moreRoles', { roles: filled, count: moreRoles }) : filled;
     return `${inlineCode(`{${name}}`)} · ${t(`welcome.list.about.${aboutKey(name)}`)} · ${example}`;
   });
 }
