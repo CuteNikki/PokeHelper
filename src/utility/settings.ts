@@ -660,7 +660,9 @@ function textModal<C>(
     title: setting.label(t).slice(0, DiscordLimits.modalTitleLength),
     label: setting.label(t).slice(0, DiscordLimits.modalLabelLength),
     placeholder: setting.placeholder?.(t),
-    value: current !== null ? (setting.editValue?.(current, context) ?? current) : setting.defaultText?.(t),
+    // Cut to what the field takes, as Discord refuses the popup otherwise, like a welcome text whose mentions can't all turn back
+    // into names. Messages are cut at the same length when they're posted, so nothing that shows is lost
+    value: (current !== null ? (setting.editValue?.(current, context) ?? current) : setting.defaultText?.(t))?.slice(0, setting.maxLength),
     maxLength: setting.maxLength,
     paragraph: setting.paragraph,
     optional: !setting.required,
