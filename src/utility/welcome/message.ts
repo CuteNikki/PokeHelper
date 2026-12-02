@@ -124,6 +124,8 @@ export interface BuiltWelcomeMessage {
   unknown: string[];
   /** The image setting, when it didn't give a picture, like {server.banner} on a server without a banner. */
   missingImage: string | null;
+  /** How long the text is, which counts toward the limit of the whole message. */
+  textLength: number;
 }
 
 /** The message for a member, in the server's language. Pinging is left to whoever sends it. */
@@ -163,6 +165,7 @@ export async function buildWelcomeMessage(
     payload: messageOf(container),
     unknown: [...new Set([...filled.unknown, ...(image?.unknown ?? [])])],
     missingImage: settings.image && !imageUrl ? settings.image : null,
+    textLength: text.length,
   };
 }
 

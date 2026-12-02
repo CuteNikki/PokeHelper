@@ -12,12 +12,22 @@ import { myBirthdaySettings } from 'settings/myBirthday';
 import { getRoleMenuSettings, ROLE_MENU_PANEL_PREFIX } from 'settings/roleMenu';
 import { starboardSettings } from 'settings/starboard';
 import { getTempVoiceSettings, TEMP_VOICE_PANEL_PREFIX } from 'settings/tempVoice';
+import { welcomeSettings } from 'settings/welcome';
 
 import { createResponse, sendError } from 'utility/response';
 import { parseSettingsCustomId, settingsContext, type SettingsInput, type SettingsModal, type SettingsPanel } from 'utility/settings';
 
 /** Every settings panel, so their buttons and selects can find them by ID. Role menus, join channels and giveaways have one per item. */
-const panels: SettingsPanel[] = [countingSettings, levelingSettings, birthdaySettings, myBirthdaySettings, friendCodeSettings, logSettings, starboardSettings];
+const panels: SettingsPanel[] = [
+  countingSettings,
+  levelingSettings,
+  birthdaySettings,
+  myBirthdaySettings,
+  friendCodeSettings,
+  logSettings,
+  starboardSettings,
+  welcomeSettings,
+];
 
 const MODAL_INPUT_ID = 'value';
 /** The most characters typed into a popup, unless it says otherwise. */

@@ -295,6 +295,20 @@
       }
     }
   },
+  "welcome-config": {
+    "name": "willkommen-einstellungen",
+    "description": "Richte die Nachrichten ein, die gepostet werden, wenn Mitglieder kommen und gehen",
+    "options": {
+      "settings": {
+        "name": "einstellungen",
+        "description": "Ändere Kanäle, Texte und Aussehen der Willkommens- und Abschiedsnachrichten"
+      },
+      "reset": {
+        "name": "zurücksetzen",
+        "description": "Setz die Willkommens- und Abschiedseinstellungen dieses Servers zurück"
+      }
+    }
+  },
   "sticky": {
     "name": "sticky",
     "description": "Halte eine Nachricht unten in einem Kanal",

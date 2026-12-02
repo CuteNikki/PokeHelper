@@ -5,6 +5,7 @@ import { getCounting, resetCounting } from 'database/counting';
 import { deleteGuildLevelingConfiguration, getGuildLevelingConfiguration } from 'database/leveling';
 import { deleteGuildLogs } from 'database/logs';
 import { deleteGuildStarboard } from 'database/starboard';
+import { deleteGuildWelcome } from 'database/welcome';
 
 import { myBirthdaySettings } from 'settings/myBirthday';
 
@@ -34,7 +35,7 @@ function guildOf(context: SettingsContext): Guild {
   return context.guild;
 }
 
-const nothingReset = (key: 'counting' | 'leveling' | 'birthday' | 'logs' | 'starboard') => (_context: SettingsContext, t: Translate) =>
+const nothingReset = (key: 'counting' | 'leveling' | 'birthday' | 'logs' | 'starboard' | 'welcome') => (_context: SettingsContext, t: Translate) =>
   Promise.resolve(createResponse(t(`${key}.resetConfiguration.cancelled`), 'info'));
 
 /** Every action a confirmation can ask about, by the name used in the custom IDs of its buttons. */
@@ -82,6 +83,15 @@ export const confirmations: Record<string, Confirmation> = {
     async run(context, t) {
       await deleteGuildStarboard(guildOf(context).id);
       return createResponse(t('starboard.resetConfiguration.success'), 'warning');
+    },
+  },
+  'welcome-reset': {
+    scope: 'guild',
+    permissions: ['ManageGuild'],
+    cancel: nothingReset('welcome'),
+    async run(context, t) {
+      await deleteGuildWelcome(guildOf(context).id);
+      return createResponse(t('welcome.resetConfiguration.success'), 'warning');
     },
   },
   'birthday-reset': {
