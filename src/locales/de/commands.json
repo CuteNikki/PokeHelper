@@ -303,6 +303,20 @@
         "name": "einstellungen",
         "description": "Ändere Kanäle, Texte und Aussehen der Willkommens- und Abschiedsnachrichten"
       },
+      "test": {
+        "name": "testen",
+        "description": "Poste eine Willkommens- oder Abschiedsnachricht in ihrem Kanal, mit dir als Mitglied, ohne Ping",
+        "options": {
+          "message": {
+            "name": "nachricht",
+            "description": "Welche Nachricht gepostet wird",
+            "choices": {
+              "welcome": "Willkommen",
+              "leave": "Abschied"
+            }
+          }
+        }
+      },
       "reset": {
         "name": "zurücksetzen",
         "description": "Setz die Willkommens- und Abschiedseinstellungen dieses Servers zurück"

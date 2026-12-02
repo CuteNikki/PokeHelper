@@ -1301,6 +1301,22 @@
         "duration": "Wie lange her, ohne \"vor\""
       }
     },
+    "test": {
+      "noChannel": {
+        "welcome": "Es gibt noch keinen Kanal für Willkommensnachrichten. Wähl einen in `/willkommen-einstellungen einstellungen`.",
+        "leave": "Es gibt noch keinen Kanal für Abschiedsnachrichten. Wähl einen in `/willkommen-einstellungen einstellungen`."
+      },
+      "missingChannel": "Den Kanal gibt es nicht mehr. Wähl einen anderen in `/willkommen-einstellungen einstellungen`.",
+      "failed": "Discord hat mich die Nachricht nicht posten lassen. Versuch es gleich nochmal.",
+      "posted": {
+        "welcome": "Willkommensnachricht mit dir als Mitglied gepostet: {{link}}\n-# Niemand wurde gepingt.",
+        "leave": "Abschiedsnachricht mit dir als Mitglied gepostet: {{link}}\n-# Niemand wurde gepingt."
+      },
+      "off": {
+        "welcome": "-# Willkommensnachrichten sind aus, also bekommen neue Mitglieder keine, bis du sie anschaltest.",
+        "leave": "-# Abschiedsnachrichten sind aus, also gibt es keine, wenn Mitglieder gehen, bis du sie anschaltest."
+      }
+    },
     "resetConfiguration": {
       "confirm": "### {{icon.triangle-alert}} Willkommens- und Abschiedseinstellungen zurücksetzen?\nDas vergisst Kanäle, Texte, Bilder, Farben und den Rest, sodass keine Nachrichten gepostet werden, bis sie neu eingerichtet sind.",
       "confirmButton": "Zurücksetzen",

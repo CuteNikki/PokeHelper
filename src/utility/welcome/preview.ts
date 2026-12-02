@@ -1,4 +1,6 @@
 import {
+  channelMention,
+  type ChatInputCommandInteraction,
   ContainerBuilder,
   inlineCode,
   MessageFlags,
@@ -15,10 +17,11 @@ import { WELCOME_CUSTOM_ID } from 'settings/welcome';
 
 import { DiscordLimits } from 'utility/discordLimits';
 import { getTranslate, guildTranslate, type Translate } from 'utility/i18next';
-import { createResponse, quietMessageOf, sendError } from 'utility/response';
+import { formatPermissions } from 'utility/discord';
+import { createResponse, quietMessageOf, sendError, sendResponse } from 'utility/response';
 import { shorten } from 'utility/text';
 import { ThemeColors } from 'utility/theme';
-import { buildWelcomeMessage, placeholderValues, WELCOME_KINDS } from 'utility/welcome/message';
+import { buildWelcomeMessage, placeholderValues, postWelcomeMessage, WELCOME_KINDS, welcomeChannelProblem } from 'utility/welcome/message';
 import { DATE_STYLES, type DateStyle, fillPlaceholders, PLACEHOLDER_NAMES, type PlaceholderName, type PlaceholderValues } from 'utility/welcome/placeholders';
 
 const isKind = (value: string): value is WelcomeKind => (WELCOME_KINDS as string[]).includes(value);
@@ -108,4 +111,29 @@ export async function handleWelcomePlaceholders(interaction: ButtonInteraction):
     .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Large))
     .addTextDisplayComponents(new TextDisplayBuilder().setContent(styles));
   return interaction.editReply(quietMessageOf(container));
+}
+
+/** /welcome-config test: post a message in its channel with whoever used it as the member, pinging nobody, to see it as everyone will. */
+export async function runWelcomeTest(interaction: ChatInputCommandInteraction<'cached'>, kind: WelcomeKind): Promise<unknown> {
+  const t = getTranslate(interaction.locale);
+  await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
+
+  const settings = (await getOrCreateWelcomeMessages(interaction.guildId))[kind];
+  const target = welcomeChannelProblem(interaction.guild, settings.channelId);
+  switch (target.problem) {
+    case 'noChannel':
+      return sendError(interaction, t(`welcome.test.noChannel.${kind}`));
+    case 'missingChannel':
+      return sendError(interaction, t('welcome.test.missingChannel'));
+    case 'permissions':
+      return sendError(
+        interaction,
+        t('settings.channel.botPermissionsRefused', { channel: channelMention(settings.channelId!), permissions: formatPermissions(target.missing, t) }),
+      );
+  }
+
+  const message = await postWelcomeMessage(target.channel, interaction.member, kind, settings, { parse: [] });
+  if (!message) return sendError(interaction, t('welcome.test.failed'));
+  const lines = [t(`welcome.test.posted.${kind}`, { link: message.url }), ...(settings.enabled ? [] : [t(`welcome.test.off.${kind}`)])];
+  return sendResponse(interaction, createResponse(lines.join('\n'), 'success'));
 }

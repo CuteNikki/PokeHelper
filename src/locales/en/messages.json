@@ -1856,6 +1856,22 @@
         "duration": "How long ago, without \"ago\""
       }
     },
+    "test": {
+      "noChannel": {
+        "welcome": "There's no channel for welcome messages yet. Pick one in `/welcome-config settings`.",
+        "leave": "There's no channel for leave messages yet. Pick one in `/welcome-config settings`."
+      },
+      "missingChannel": "That channel doesn't exist anymore. Pick another one in `/welcome-config settings`.",
+      "failed": "Discord didn't let me post the message. Try again in a moment.",
+      "posted": {
+        "welcome": "Posted a welcome message with you as the member: {{link}}\n-# Nobody was pinged.",
+        "leave": "Posted a leave message with you as the member: {{link}}\n-# Nobody was pinged."
+      },
+      "off": {
+        "welcome": "-# Welcome messages are turned off, so members joining don't get one until you turn them on.",
+        "leave": "-# Leave messages are turned off, so members leaving don't get one until you turn them on."
+      }
+    },
     "resetConfiguration": {
       "confirm": "### {{icon.triangle-alert}} Reset the welcome and leave settings?\nThis forgets the channels, texts, images, colors and the rest, so no messages are posted until they are set up again.",
       "confirmButton": "Reset",
