@@ -1,6 +1,6 @@
 import { ContainerBuilder, type Guild, type GuildMember, TextDisplayBuilder, userMention } from 'discord.js';
 
-import { getTicket, type TicketPriority, type TicketWithType, updateTicket } from 'database/tickets';
+import { getTicket, type Ticket, type TicketPriority, type TicketWithType, updateTicket } from 'database/tickets';
 
 import { formatLongDuration } from 'utility/welcome/placeholders';
 import { guildTranslate, type Translate } from 'utility/i18next';
@@ -11,7 +11,7 @@ import { code, quote } from 'utility/text';
 import { type ResponseKind, ThemeColors } from 'utility/theme';
 import { isTicketStaff } from 'utility/tickets/access';
 import { markTicketClosed, markTicketOpen } from 'utility/tickets/cache';
-import { applyTicketAccess, findTicketChannel } from 'utility/tickets/channel';
+import { applyTicketAccess, findTicketChannel, type TicketChannel } from 'utility/tickets/channel';
 import { postTicketLog } from 'utility/tickets/logs';
 import { closedTicketButtons } from 'utility/tickets/message';
 import { sendTicketRating } from 'utility/tickets/rating';
@@ -49,6 +49,26 @@ function onTicket<R>(ticketId: string, t: Translate, action: (ticket: TicketWith
     const ticket = await getTicket(ticketId);
     return ticket ? action(ticket) : { error: t('tickets.actions.notFound') };
   });
+}
+
+/**
+ * Give the ticket's channel the access it will have, before that's saved, so a channel Discord refuses to change doesn't end up
+ * out of line with the ticket. Returns the error to show if it was refused.
+ */
+async function changeAccess(
+  channel: TicketChannel,
+  ticket: TicketWithType,
+  next: Pick<Ticket, 'status' | 'memberIds'>,
+  t: Translate,
+  removed: string[] = [],
+): Promise<{ error: string } | null> {
+  try {
+    await applyTicketAccess(channel, ticket.type?.staffRoleIds ?? [], { ...ticket, ...next }, removed);
+    return null;
+  } catch (error) {
+    logger.error(error, `Failed to change who can see ticket #${ticket.number} in guild ${ticket.guildId}`);
+    return { error: t('tickets.actions.accessFailed') };
+  }
 }
 
 /** Whether someone may do staff things in a ticket. */
@@ -138,7 +158,9 @@ export function reopenTicket(guild: Guild, ticketId: string, actor: GuildMember,
     const channel = findTicketChannel(guild, ticket.channelId);
     if (!channel) return { error: t('tickets.actions.channelGone') };
 
-    const reopened = await updateTicket(ticket.id, {
+    const refused = await changeAccess(channel, ticket, { status: 'open', memberIds: ticket.memberIds }, t);
+    if (refused) return refused;
+    await updateTicket(ticket.id, {
       status: 'open',
       closedAt: null,
       closedById: null,
@@ -146,7 +168,6 @@ export function reopenTicket(guild: Guild, ticketId: string, actor: GuildMember,
       lastActivityAt: new Date(),
       warnedAt: null,
     });
-    await applyTicketAccess(channel, ticket.type?.staffRoleIds ?? [], reopened);
     markTicketOpen(ticket.channelId);
 
     const gt = guildTranslate(guild);
@@ -193,8 +214,10 @@ export function addTicketMember(guild: Guild, ticketId: string, actor: GuildMemb
 
     const channel = findTicketChannel(guild, ticket.channelId);
     if (!channel) return { error: t('tickets.actions.channelGone') };
-    const updated = await updateTicket(ticket.id, { memberIds: { push: userId } });
-    await applyTicketAccess(channel, ticket.type?.staffRoleIds ?? [], updated);
+    const memberIds = [...ticket.memberIds, userId];
+    const refused = await changeAccess(channel, ticket, { status: ticket.status, memberIds }, t);
+    if (refused) return refused;
+    await updateTicket(ticket.id, { memberIds });
     const gt = guildTranslate(guild);
     return { post: ticketNotice(gt('tickets.actions.added', { user: userMention(userId), by: userMention(actor.id) }), 'info', [userId]) };
   });
@@ -209,8 +232,10 @@ export function removeTicketMember(guild: Guild, ticketId: string, actor: GuildM
 
     const channel = findTicketChannel(guild, ticket.channelId);
     if (!channel) return { error: t('tickets.actions.channelGone') };
-    const updated = await updateTicket(ticket.id, { memberIds: ticket.memberIds.filter((id) => id !== userId) });
-    await applyTicketAccess(channel, ticket.type?.staffRoleIds ?? [], updated, [userId]);
+    const memberIds = ticket.memberIds.filter((id) => id !== userId);
+    const refused = await changeAccess(channel, ticket, { status: ticket.status, memberIds }, t, [userId]);
+    if (refused) return refused;
+    await updateTicket(ticket.id, { memberIds });
     const gt = guildTranslate(guild);
     return { post: ticketNotice(gt('tickets.actions.removed', { user: userMention(userId), by: userMention(actor.id) }), 'info') };
   });

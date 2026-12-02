@@ -3118,7 +3118,9 @@
       "renameFailed": "Couldn't rename the ticket. Check that I can manage its channel.",
       "priority": "{{icon.flag}} {{user}} set the priority to **{{priority}}**.",
       "samePriority": "The ticket already has that priority.",
-      "deleted": "The ticket is deleted."
+      "deleted": "The ticket is deleted.",
+      "accessFailed": "Couldn't change who can see the ticket. Check that I can manage its channel and roles.",
+      "failed": "Something went wrong with the ticket. Try again in a moment."
     },
     "close": {
       "title": "Close ticket #{{number}}",

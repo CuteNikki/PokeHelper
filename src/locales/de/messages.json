@@ -3036,7 +3036,9 @@
       "renameFailed": "Das Ticket ließ sich nicht umbenennen. Prüf, ob ich seinen Kanal verwalten darf.",
       "priority": "{{icon.flag}} {{user}} hat die Priorität auf **{{priority}}** gesetzt.",
       "samePriority": "Das Ticket hat schon diese Priorität.",
-      "deleted": "Das Ticket ist gelöscht."
+      "deleted": "Das Ticket ist gelöscht.",
+      "accessFailed": "Ich konnte nicht ändern, wer das Ticket sieht. Prüf, ob ich den Kanal und die Rollen verwalten darf.",
+      "failed": "Beim Ticket ist etwas schiefgelaufen. Versuch es gleich noch mal."
     },
     "close": {
       "title": "Ticket #{{number}} schließen",

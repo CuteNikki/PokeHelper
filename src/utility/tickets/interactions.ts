@@ -4,6 +4,7 @@ import { getTicketByChannel, type TicketWithType } from 'database/tickets';
 
 import { buildQuestion } from 'utility/confirm';
 import { getTranslate, type Translate } from 'utility/i18next';
+import { logger } from 'utility/logger';
 import { buildTextModal } from 'utility/modal';
 import { createResponse, replaceWithError, sendError, sendResponse } from 'utility/response';
 import { type ActionResult, canHandle, closeTicket, deleteTicketChannel, MAX_CLOSE_REASON_LENGTH } from 'utility/tickets/actions';
@@ -32,7 +33,10 @@ export async function ticketHere(interaction: TicketInteraction, t: Translate): 
  */
 export async function answerWithAction(interaction: TicketInteraction, action: () => Promise<ActionResult>) {
   await interaction.deferReply();
-  const result = await action();
+  const result = await action().catch((error: unknown): ActionResult => {
+    logger.error(error, `Failed a ticket action in channel ${interaction.channelId} of guild ${interaction.guildId}`);
+    return { error: getTranslate(interaction.locale)('tickets.actions.failed') };
+  });
   if ('error' in result) return replaceWithError(interaction, result.error);
   return interaction.editReply(result.post);
 }
@@ -40,7 +44,12 @@ export async function answerWithAction(interaction: TicketInteraction, action: (
 /** Close a ticket, answering with the closing message, which has to be there before a thread is locked. */
 export async function answerWithClose(interaction: TicketInteraction, ticket: TicketWithType, reason: string | null, t: Translate) {
   await interaction.deferReply();
-  const result = await closeTicket(interaction.guild, ticket.id, interaction.member, reason, t, (payload) => interaction.editReply(payload));
+  const result = await closeTicket(interaction.guild, ticket.id, interaction.member, reason, t, (payload) => interaction.editReply(payload)).catch(
+    (error: unknown) => {
+      logger.error(error, `Failed to close ticket #${ticket.number} in guild ${ticket.guildId}`);
+      return { error: t('tickets.actions.failed') };
+    },
+  );
   if ('error' in result) return replaceWithError(interaction, result.error);
 }
 
