@@ -55,6 +55,12 @@ export async function createSuggestion(data: Pick<Suggestion, 'guildId' | 'autho
   });
 }
 
+/** When someone made their suggestions on a server since a time, oldest first, to tell whether they reached the limit. */
+export const getSuggestionTimesSince = async (guildId: string, authorId: string, since: Date) =>
+  (
+    await prisma.suggestion.findMany({ where: { guildId, authorId, createdAt: { gte: since } }, orderBy: { createdAt: 'asc' }, select: { createdAt: true } })
+  ).map((suggestion) => suggestion.createdAt);
+
 export const getSuggestion = async (id: string) => prisma.suggestion.findUnique({ where: { id } });
 
 export const getSuggestionByMessage = async (messageId: string) => prisma.suggestion.findUnique({ where: { messageId } });

@@ -3211,6 +3211,15 @@
       "staffRoles": {
         "label": "Staff Roles",
         "description": "Who can set the status of suggestions. Members who can manage the server always can."
+      },
+      "limit": {
+        "label": "Suggestions per Member",
+        "description": "How many suggestions a member can make in the time frame below, to keep the channel from being spammed. Staff aren't limited.",
+        "none": "No limit"
+      },
+      "limitHours": {
+        "label": "Time Frame",
+        "description": "How long each suggestion counts toward the limit."
       }
     },
     "form": {
@@ -3223,7 +3232,9 @@
       "empty": "Your suggestion can't be empty.",
       "failed": "Your suggestion couldn't be posted. Please try again later.",
       "posted": "Your suggestion #{{number}} is posted: {{url}}",
-      "postedAnonymously": "Your suggestion #{{number}} is posted anonymously: {{url}}"
+      "postedAnonymously": "Your suggestion #{{number}} is posted anonymously: {{url}}",
+      "limit_one": "You can make {{count, number}} suggestion within {{duration}}. You can make your next one {{next}}.",
+      "limit_other": "You can make {{count, number}} suggestions within {{duration}}. You can make your next one {{next}}."
     },
     "post": {
       "title": "### {{icon.lightbulb}} Suggestion #{{number}}",

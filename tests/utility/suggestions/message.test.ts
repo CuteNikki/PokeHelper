@@ -4,7 +4,14 @@ import type { APIButtonComponentWithCustomId, APIContainerComponent, APITextDisp
 import type { Suggestion } from 'database/suggestions';
 
 import { getTranslate, initI18Next } from 'utility/i18next';
-import { buildSuggestionMessage, buildVoterList, isVotingOpen, SUGGESTION_BUTTON_ID, suggestionThreadName } from 'utility/suggestions/message';
+import {
+  buildSuggestionMessage,
+  buildVoterList,
+  isVotingOpen,
+  nextSuggestionAt,
+  SUGGESTION_BUTTON_ID,
+  suggestionThreadName,
+} from 'utility/suggestions/message';
 
 beforeAll(() => initI18Next());
 
@@ -89,4 +96,20 @@ test('the voter list shows both sides with their counts, and pages only past 40 
   // The other side has no second page, which says so
   expect(second.texts).toContain('Against · 3**\nAll on earlier pages.');
   expect(second.buttons.length).toBeGreaterThan(0);
+});
+
+test('a limit lets someone suggest again once the oldest suggestion that counts is out of the time frame', () => {
+  const hour = 60 * 60 * 1000;
+  const now = Date.parse('2026-12-04T12:00:00Z');
+  const ago = (hours: number) => new Date(now - hours * hour);
+  const limit = { count: 2, hours: 24 };
+  expect(nextSuggestionAt([], limit, now)).toBeNull();
+  expect(nextSuggestionAt([ago(1)], limit, now)).toBeNull();
+  // Two in the last day: free again when the older of them is a day old
+  expect(nextSuggestionAt([ago(5), ago(1)], limit, now)).toEqual(new Date(now + 19 * hour));
+  // Three, of which only the newest two count
+  expect(nextSuggestionAt([ago(30), ago(5), ago(1)], limit, now)).toEqual(new Date(now + 19 * hour));
+  // More than the limit, like from before it was lowered: the next is free when all but one are out
+  expect(nextSuggestionAt([ago(10), ago(5), ago(1)], limit, now)).toEqual(new Date(now + 19 * hour));
+  expect(nextSuggestionAt([ago(10), ago(5), ago(1)], { count: null, hours: 24 }, now)).toBeNull();
 });

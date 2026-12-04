@@ -17,6 +17,7 @@ import {
 import type { Suggestion, SuggestionStatus, SuggestionVotes } from 'database/suggestions';
 
 import { DiscordLimits } from 'utility/discordLimits';
+import { HOUR } from 'utility/duration';
 import { buttonIcon, textIcon } from 'utility/emojis';
 import type { Translate } from 'utility/i18next';
 import type { IconName } from 'utility/icons';
@@ -51,6 +52,22 @@ export const suggestionChannelPermissions = (threads: boolean): PermissionsStrin
   'SendMessages',
   ...(threads ? (['CreatePublicThreads', 'SendMessagesInThreads'] as const) : []),
 ];
+
+/** The limits on how many suggestions a member can make, and the time frames they count in. */
+export const SUGGESTION_LIMITS = [1, 2, 3, 5, 10];
+export const SUGGESTION_LIMIT_HOURS = [1, 6, 12, 24, 72, 168];
+
+/**
+ * When someone who made suggestions at these times, oldest first, can make the next one under a limit, or null if they can now.
+ * Each one counts until the time frame after it is over, so the oldest one in it frees the next.
+ */
+export function nextSuggestionAt(times: Date[], limit: { count: number | null; hours: number }, now = Date.now()): Date | null {
+  if (limit.count === null) return null;
+  const window = limit.hours * HOUR;
+  const counted = times.filter((at) => now - at.getTime() < window);
+  if (counted.length < limit.count) return null;
+  return new Date(counted[counted.length - limit.count]!.getTime() + window);
+}
 
 /** Every status, in the order staff pick from. */
 export const SUGGESTION_STATUSES: SuggestionStatus[] = ['pending', 'approved', 'planned', 'implemented', 'denied'];

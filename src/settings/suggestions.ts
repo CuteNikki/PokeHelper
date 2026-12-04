@@ -3,9 +3,15 @@ import { ChannelType } from 'discord.js';
 import { getOrCreateGuildSuggestions, updateGuildSuggestions, type GuildSuggestions } from 'database/suggestions';
 
 import { formatPermissions } from 'utility/discord';
+import { formatDuration, formatNumber, HOUR } from 'utility/duration';
+import type { Translate } from 'utility/i18next';
 import { createSettingsPanel, missingBotPermissions } from 'utility/settings';
-import { suggestionChannelPermissions } from 'utility/suggestions/message';
+import { SUGGESTION_LIMIT_HOURS, SUGGESTION_LIMITS, suggestionChannelPermissions } from 'utility/suggestions/message';
 
+/** The value of the limit setting for no limit. */
+const NO_LIMIT = 'none';
+/** The time frame a limit counts in until one is picked, as the database has it. */
+const DEFAULT_LIMIT_HOURS = 24;
 /** The most staff roles, plenty for a team and well within a select. */
 const MAX_STAFF_ROLES = 10;
 
@@ -70,6 +76,31 @@ export const suggestionSettings = createSettingsPanel<GuildSuggestions>({
       description: (t) => t('suggestions.settings.dmAuthor.description'),
       get: (config) => config.dmAuthor,
       set: (guildId, dmAuthor) => updateGuildSuggestions(guildId, { dmAuthor }),
+    },
+    {
+      type: 'choice',
+      key: 'limit',
+      defaultValue: NO_LIMIT,
+      options: [
+        { value: NO_LIMIT, label: (t) => t('suggestions.settings.limit.none') },
+        ...SUGGESTION_LIMITS.map((count) => ({ value: String(count), label: (t: Translate) => formatNumber(count, t) })),
+      ],
+      label: (t) => t('suggestions.settings.limit.label'),
+      description: (t) => t('suggestions.settings.limit.description'),
+      get: (config) => (config.limitCount === null ? NO_LIMIT : String(config.limitCount)),
+      set: (guildId, value) => updateGuildSuggestions(guildId, { limitCount: value === NO_LIMIT ? null : Number(value) }),
+    },
+    {
+      type: 'choice',
+      key: 'limitHours',
+      defaultValue: String(DEFAULT_LIMIT_HOURS),
+      options: SUGGESTION_LIMIT_HOURS.map((hours) => ({ value: String(hours), label: (t: Translate) => formatDuration(hours * HOUR, t) })),
+      label: (t) => t('suggestions.settings.limitHours.label'),
+      description: (t) => t('suggestions.settings.limitHours.description'),
+      // Only matters with a limit
+      hidden: (config) => config.limitCount === null,
+      get: (config) => String(config.limitHours),
+      set: (guildId, value) => updateGuildSuggestions(guildId, { limitHours: Number(value) }),
     },
     {
       type: 'roles',

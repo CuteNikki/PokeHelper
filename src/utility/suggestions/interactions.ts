@@ -16,6 +16,8 @@ import {
   TextInputBuilder,
   TextInputStyle,
   ThreadAutoArchiveDuration,
+  time,
+  TimestampStyles,
 } from 'discord.js';
 
 import {
@@ -25,6 +27,7 @@ import {
   getGuildSuggestions,
   getSuggestion,
   getSuggestionByMessage,
+  getSuggestionTimesSince,
   getSuggestionVoters,
   type GuildSuggestions,
   setSuggestionStatus,
@@ -36,6 +39,7 @@ import {
 
 import { formatPermissions } from 'utility/discord';
 import { DiscordLimits } from 'utility/discordLimits';
+import { formatDuration, HOUR } from 'utility/duration';
 import { textIcon } from 'utility/emojis';
 import { getTranslate, guildTranslate, type Translate } from 'utility/i18next';
 import { logger } from 'utility/logger';
@@ -49,6 +53,7 @@ import {
   isVotingOpen,
   MAX_REASON_LENGTH,
   MAX_SUGGESTION_LENGTH,
+  nextSuggestionAt,
   STATUS_ICONS,
   SUGGESTION_BUTTON_ID,
   SUGGESTION_STATUSES,
@@ -87,11 +92,26 @@ function unavailableReason(guild: Guild, config: GuildSuggestions | null, t: Tra
   return t('settings.channel.botPermissionsRefused', { channel: channelMention(config.channelId), permissions: formatPermissions(missing, t) });
 }
 
+/**
+ * Why someone can't make another suggestion yet, as they reached the server's limit, or null if they can. Staff aren't limited.
+ */
+async function limitReason(member: GuildMember, config: GuildSuggestions, t: Translate): Promise<string | null> {
+  if (config.limitCount === null || canManageSuggestions(member, config)) return null;
+  const since = new Date(Date.now() - config.limitHours * HOUR);
+  const next = nextSuggestionAt(await getSuggestionTimesSince(member.guild.id, member.id, since), { count: config.limitCount, hours: config.limitHours });
+  if (!next) return null;
+  return t('suggestions.form.limit', {
+    count: config.limitCount,
+    duration: formatDuration(config.limitHours * HOUR, t),
+    next: time(next, TimestampStyles.RelativeTime),
+  });
+}
+
 /** /suggest: the popup to write a suggestion in, with a box to leave the name off where the server allows it. */
 export async function askForSuggestion(interaction: ChatInputCommandInteraction<'cached'>) {
   const t = getTranslate(interaction.locale);
   const config = await getGuildSuggestions(interaction.guildId);
-  const problem = unavailableReason(interaction.guild, config, t);
+  const problem = unavailableReason(interaction.guild, config, t) ?? (config && (await limitReason(interaction.member, config, t)));
   if (problem) return sendError(interaction, problem);
 
   const modal = new ModalBuilder()
@@ -129,7 +149,8 @@ export async function handleSuggestionForm(interaction: ModalSubmitInteraction) 
   const { guild } = interaction;
   // Checked again, as the settings can have changed while the popup was open
   const config = await getGuildSuggestions(guild.id);
-  const problem = unavailableReason(guild, config, t);
+  // Checked again too, as another suggestion can have been sent from a second popup meanwhile
+  const problem = unavailableReason(guild, config, t) ?? (config && (await limitReason(interaction.member, config, t)));
   const channel = config && suggestionChannel(guild, config);
   if (problem || !config || !channel) return interaction.editReply(createResponse(problem ?? t('suggestions.form.unavailable'), 'error'));
 

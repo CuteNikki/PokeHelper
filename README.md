@@ -112,6 +112,7 @@ _A Pokémon themed Discord bot_
 - Vote for or against with buttons that show the counts, once each: voting the same again takes the vote back, the other way switches it
 - Staff see who voted for and against with the Votes button, only for them, while everyone else sees the counts
 - A thread on each suggestion to talk about it, which can be turned off
+- A limit on how many suggestions each member can make in a time frame, like 3 a day, to keep the channel from being spammed, which staff don't have
 - Anonymous suggestions, if the server allows them, whose author only staff can see
 - Staff set a status with the Manage button: approved, planned, implemented or denied, with an optional reason, and the post's color changes with it
 - The author gets a DM when the status of their suggestion changes, which can be turned off

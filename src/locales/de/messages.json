@@ -3129,6 +3129,15 @@
       "staffRoles": {
         "label": "Team-Rollen",
         "description": "Wer den Status von Vorschlägen ändern kann. Mitglieder, die den Server verwalten dürfen, können das immer."
+      },
+      "limit": {
+        "label": "Vorschläge pro Mitglied",
+        "description": "Wie viele Vorschläge ein Mitglied im Zeitraum unten machen kann, damit der Kanal nicht zugespammt wird. Für das Team gilt keine Grenze.",
+        "none": "Keine Grenze"
+      },
+      "limitHours": {
+        "label": "Zeitraum",
+        "description": "Wie lange jeder Vorschlag zur Grenze zählt."
       }
     },
     "form": {
@@ -3141,7 +3150,9 @@
       "empty": "Dein Vorschlag darf nicht leer sein.",
       "failed": "Dein Vorschlag konnte nicht gepostet werden. Versuch es bitte später nochmal.",
       "posted": "Dein Vorschlag #{{number}} ist gepostet: {{url}}",
-      "postedAnonymously": "Dein Vorschlag #{{number}} ist anonym gepostet: {{url}}"
+      "postedAnonymously": "Dein Vorschlag #{{number}} ist anonym gepostet: {{url}}",
+      "limit_one": "Du kannst innerhalb von {{duration}} {{count, number}} Vorschlag machen. Deinen nächsten kannst du {{next}} machen.",
+      "limit_other": "Du kannst innerhalb von {{duration}} {{count, number}} Vorschläge machen. Deinen nächsten kannst du {{next}} machen."
     },
     "post": {
       "title": "### {{icon.lightbulb}} Vorschlag #{{number}}",

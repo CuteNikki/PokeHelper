@@ -1067,6 +1067,9 @@ model GuildSuggestions {
   dmAuthor     Boolean  @default(true)
   // Roles that may set a suggestion's status, besides members who can manage the server
   staffRoleIds String[] @default([])
+  // How many suggestions a member may make within limitHours. Null is no limit. Staff aren't limited
+  limitCount   Int?
+  limitHours   Int      @default(24)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
