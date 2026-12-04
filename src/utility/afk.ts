@@ -135,7 +135,11 @@ async function welcomeBack(message: Message<true>) {
 
 /** Note who of the people a message mentioned are away, and tell the channel, unless it was told about them a moment ago. */
 async function noteMentions(message: Message<true>) {
-  const mentioned = [...message.mentions.users.values()].filter((user) => user.id !== message.author.id && away.has(user.id));
+  // Only members of this server, as being away is for every server at once, and a mention by ID of someone who isn't here would tell
+  // a server they're not in that they're away and why
+  const mentioned = [...message.mentions.users.values()].filter(
+    (user) => user.id !== message.author.id && away.has(user.id) && Boolean(message.mentions.members?.has(user.id)),
+  );
   if (mentioned.length === 0) return;
 
   const now = Date.now();
