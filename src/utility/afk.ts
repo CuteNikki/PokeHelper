@@ -8,6 +8,7 @@ import {
   TextDisplayBuilder,
   time,
   TimestampStyles,
+  type User,
   userMention,
 } from 'discord.js';
 
@@ -89,34 +90,40 @@ export function buildMentionList(mentions: AfkMention[], t: Translate): Response
   return quietMessageOf(container);
 }
 
-/** Someone who was away sent a message: set them back, welcome them, and send them who mentioned them in their DMs. */
-async function comeBack(message: Message<true>) {
+/**
+ * Set someone back, send them who mentioned them meanwhile in their DMs, and build the welcome back, in the given language.
+ * Null if they weren't away.
+ */
+export async function comeBack(user: User, t: Translate): Promise<ResponsePayload | null> {
   // Taken out first, so their next message, which may come in before the database answers, doesn't do it again
-  away.delete(message.author.id);
-  const cleared = await clearAfk(message.author.id);
-  if (!cleared) return;
-  const t = guildTranslate(message.guild);
+  away.delete(user.id);
+  const cleared = await clearAfk(user.id);
+  if (!cleared) return null;
 
   let listSent = false;
   if (cleared.mentions.length > 0) {
-    // The list can be from any server, so it goes to their DMs, not into this channel
-    listSent = await message.author
+    // The list can be from any server, so it goes to their DMs, not into a channel
+    listSent = await user
       .send(buildMentionList(cleared.mentions, t))
       .then(() => true)
       .catch(() => false);
   }
 
-  const lines = [t('afk.back.welcome', { user: userMention(message.author.id), duration: formatDuration(Date.now() - cleared.status.since.getTime(), t) })];
+  const lines = [t('afk.back.welcome', { user: userMention(user.id), duration: formatDuration(Date.now() - cleared.status.since.getTime(), t) })];
   if (cleared.mentions.length > 0) {
     lines.push(t(listSent ? 'afk.back.mentionsSent' : 'afk.back.mentionsNotSent', { count: cleared.mentions.length }));
   }
+  return quietMessageOf(
+    new ContainerBuilder().setAccentColor(ThemeColors.success).addTextDisplayComponents(new TextDisplayBuilder().setContent(lines.join('\n'))),
+  );
+}
+
+/** Someone who was away sent a message: set them back and welcome them in its channel. */
+async function welcomeBack(message: Message<true>) {
+  const welcome = await comeBack(message.author, guildTranslate(message.guild));
+  if (!welcome) return;
   await message
-    .reply({
-      ...quietMessageOf(
-        new ContainerBuilder().setAccentColor(ThemeColors.success).addTextDisplayComponents(new TextDisplayBuilder().setContent(lines.join('\n'))),
-      ),
-      allowedMentions: { parse: [], repliedUser: false },
-    })
+    .reply({ ...welcome, allowedMentions: { parse: [], repliedUser: false } })
     .catch((error: unknown) => logger.debug(error, `Couldn't welcome ${message.author.id} back in channel ${message.channelId}`));
 }
 
@@ -152,7 +159,7 @@ export async function handleAfkMessage(message: Message<true>) {
   if (message.author.bot) return;
   const status = away.get(message.author.id);
   if (status && Date.now() - status.since.getTime() > AFK_GRACE) {
-    await comeBack(message).catch((error: unknown) => logger.error(error, `Failed to set ${message.author.id} back from being away`));
+    await welcomeBack(message).catch((error: unknown) => logger.error(error, `Failed to set ${message.author.id} back from being away`));
   }
   await noteMentions(message).catch((error: unknown) => logger.error(error, `Failed to tell channel ${message.channelId} who is away`));
 }

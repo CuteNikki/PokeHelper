@@ -3273,8 +3273,8 @@
   },
   "afk": {
     "set": {
-      "done": "{{icon.moon}} You're away now, in every server I'm in. Whoever mentions you is told so, until you write a message again.",
-      "doneWithReason": "{{icon.moon}} You're away now, in every server I'm in: **{{reason}}**\nWhoever mentions you is told so, until you write a message again."
+      "done": "{{icon.moon}} You're away now, in every server I'm in. Whoever mentions you is told so, until you write a message again or use `/afk` again without a reason.",
+      "doneWithReason": "{{icon.moon}} You're away now, in every server I'm in: **{{reason}}**\nWhoever mentions you is told so, until you write a message again or use `/afk` again without a reason."
     },
     "notice": {
       "withReason": "{{icon.moon}} {{user}} is away: **{{reason}}** · {{since}}",

@@ -1162,7 +1162,7 @@
   },
   "afk": {
     "name": "afk",
-    "description": "Sag, dass du weg bist, auf allen Servern: wer dich erwähnt, erfährt es, bis du wieder schreibst",
+    "description": "Sag, dass du weg bist, auf allen Servern, bis du wieder schreibst. Nochmal ohne Grund: zurück",
     "options": {
       "reason": {
         "name": "grund",

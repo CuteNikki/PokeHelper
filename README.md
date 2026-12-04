@@ -85,7 +85,7 @@ _A Pokémon themed Discord bot_
 
 - `/afk` with an optional reason says you're away, in every server the bot is in at once
 - Whoever mentions you is told you're away, why and since when, once every few minutes per channel so busy chats aren't flooded
-- Your next message sets you back, with a welcome that says how long you were gone, unless it's within a minute of going away
+- Your next message sets you back, and so does `/afk` again without a reason, with a welcome that says how long you were gone, unless it's within a minute of going away
 - The messages that mentioned you meanwhile are sent to your DMs, with links to them, as they can be from any server
 
 ### 🔊 Temporary Voice Channels

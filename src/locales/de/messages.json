@@ -3191,8 +3191,8 @@
   },
   "afk": {
     "set": {
-      "done": "{{icon.moon}} Du bist jetzt abwesend, auf allen Servern, auf denen ich bin. Wer dich erwähnt, erfährt das, bis du wieder etwas schreibst.",
-      "doneWithReason": "{{icon.moon}} Du bist jetzt abwesend, auf allen Servern, auf denen ich bin: **{{reason}}**\nWer dich erwähnt, erfährt das, bis du wieder etwas schreibst."
+      "done": "{{icon.moon}} Du bist jetzt abwesend, auf allen Servern, auf denen ich bin. Wer dich erwähnt, erfährt das, bis du wieder etwas schreibst oder `/afk` nochmal ohne Grund nutzt.",
+      "doneWithReason": "{{icon.moon}} Du bist jetzt abwesend, auf allen Servern, auf denen ich bin: **{{reason}}**\nWer dich erwähnt, erfährt das, bis du wieder etwas schreibst oder `/afk` nochmal ohne Grund nutzt."
     },
     "notice": {
       "withReason": "{{icon.moon}} {{user}} ist abwesend: **{{reason}}** · {{since}}",
