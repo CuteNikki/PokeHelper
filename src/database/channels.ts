@@ -13,7 +13,7 @@ const LOG_CHANNELS = [
 /**
  * Forget a deleted channel in every setting of a guild that points at it, so the settings don't show a channel that's gone.
  * Where the setting has to have a channel, the feature is turned off instead, like counting, and role menus and ticket panels wait to be moved.
- * Starred messages from it are forgotten, but their posts stay on the starboard.
+ * Starred messages from it are forgotten, but their posts stay on the starboard. Suggestions posted in it are forgotten, as their posts are gone.
  */
 export async function forgetDeletedChannel(guildId: string, channelId: string) {
   const [logs, starboard] = await Promise.all([
@@ -35,6 +35,8 @@ export async function forgetDeletedChannel(guildId: string, channelId: string) {
       : []),
     prisma.guildStarboard.updateMany({ where: { guildId, channelId }, data: { channelId: null } }),
     prisma.welcomeMessage.updateMany({ where: { guildId, channelId }, data: { channelId: null } }),
+    prisma.guildSuggestions.updateMany({ where: { guildId, channelId }, data: { channelId: null } }),
+    prisma.suggestion.deleteMany({ where: { guildId, channelId } }),
     // Moving the panel to another channel posts it there again
     prisma.ticketPanel.updateMany({ where: { guildId, channelId }, data: { messageId: null } }),
     prisma.ticketType.updateMany({ where: { guildId, categoryId: channelId }, data: { categoryId: null } }),
