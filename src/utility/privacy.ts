@@ -23,6 +23,7 @@ import { ensureGuild } from 'database/guild';
 import { getTempBans } from 'database/moderation';
 import { deleteGuildData, deleteUserData, getGivenRoles, getGuildData, getUserData, type GivenRole } from 'database/privacy';
 
+import { forgetAfk } from 'utility/afk';
 import { formatPermissions, isDiscordError } from 'utility/discord';
 import { buttonIcon } from 'utility/emojis';
 import { runCountingTask } from 'utility/counting/game';
@@ -143,6 +144,7 @@ export async function deleteOwnData(context: SettingsContext, t: Translate): Pro
   await takeBackRoles(context.client, await getGivenRoles({ userId: context.userId }));
   const entries = await getRunningEntriesOf(context.userId);
   await deleteUserData(context.userId);
+  forgetAfk(context.userId);
   // Their entries are gone, so the posts of the giveaways they were in show one person fewer
   for (const entry of entries) markPostChanged(entry.giveaway.guildId, entry.giveawayId);
   return createResponse(t('privacy.user.deleted'), 'warning');

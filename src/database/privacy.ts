@@ -38,10 +38,20 @@ export async function getUserData(userId: string) {
     suggestionsMade,
     suggestionVotes,
     suggestionsDecided,
+    afkMentionsMade,
   ] = await Promise.all([
     prisma.user.findUnique({
       where: { userId },
-      include: { birthday: true, friendCodes: true, levels: true, levelsWeekly: true, levelsMonthly: true, reminders: true, actionCounts: true },
+      include: {
+        birthday: true,
+        friendCodes: true,
+        levels: true,
+        levelsWeekly: true,
+        levelsMonthly: true,
+        reminders: true,
+        actionCounts: true,
+        afkMentions: { select: { guildId: true, channelId: true, messageId: true, createdAt: true } },
+      },
     }),
     prisma.birthdayRole.findMany({ where: { userId } }),
     prisma.countingUser.findMany({ where: { userId } }),
@@ -118,6 +128,7 @@ export async function getUserData(userId: string) {
       where: { statusById: userId, authorId: { not: userId } },
       select: { guildId: true, number: true, status: true, statusAt: true },
     }),
+    prisma.afkMention.findMany({ where: { authorId: userId }, select: { guildId: true, channelId: true, messageId: true, createdAt: true } }),
   ]);
 
   return {
@@ -177,6 +188,14 @@ export async function getUserData(userId: string) {
         closedAt: ticket.closedById === userId ? ticket.closedAt : null,
       })),
     },
+    afk: {
+      since: user?.afkSince ?? null,
+      reason: user?.afkReason ?? null,
+      // Messages that mentioned them while they're away, without who sent them, which is about someone else
+      mentioned: user?.afkMentions ?? [],
+      // Their messages that mentioned someone who's away, without who, which is about someone else
+      mentionedOthers: afkMentionsMade,
+    },
     suggestions: {
       // With who gave them their status and the votes left out, which is about someone else
       made: suggestionsMade,
@@ -208,7 +227,7 @@ export async function getUserData(userId: string) {
  * giveaways they started, which are the server's too, while their drafts go. They're taken out of giveaways they entered, and as winners
  * only their ID goes, so a giveaway still shows how many won. Closed tickets they opened are deleted, and open ones lose their answers
  * but stay open, as they're in use. In others' tickets, only their ID is taken out, as who claimed or closed them. Their suggestions and
- * votes are deleted, and on others' suggestions only their ID goes, as who gave the status.
+ * votes are deleted, and on others' suggestions only their ID goes, as who gave the status. So do their mentions of others who are away.
  */
 export async function deleteUserData(userId: string) {
   const without = (ids: string[]) => ids.filter((id) => id !== userId);
@@ -255,6 +274,8 @@ export async function deleteUserData(userId: string) {
     // Their votes are taken back. The counts on the posts change with the next vote
     await tx.suggestionVote.deleteMany({ where: { userId } });
     await tx.suggestion.updateMany({ where: { statusById: userId }, data: { statusById: null } });
+    // Whether they're away and who mentioned them meanwhile go with the user, their mentions of others who are away go here
+    await tx.afkMention.deleteMany({ where: { authorId: userId } });
 
     // Taken off the lists of others
     for (const settings of await tx.tempVoiceSettings.findMany({ where: { OR: onAList(userId) } })) {
