@@ -6,6 +6,7 @@ import {
   type Guild,
   type GuildMember,
   LabelBuilder,
+  messageLink,
   MessageFlags,
   ModalBuilder,
   type ModalSubmitInteraction,
@@ -251,7 +252,7 @@ export async function handleSuggestionButton(interaction: ButtonInteraction) {
 
 /** Tell the author their suggestion has a new status, in their DMs, in the server's language. Someone who doesn't take DMs isn't told. */
 async function sendStatusDm(guild: Guild, suggestion: Suggestion) {
-  const url = suggestion.messageId ? `https://discord.com/channels/${guild.id}/${suggestion.channelId}/${suggestion.messageId}` : null;
+  const url = suggestion.messageId ? messageLink(suggestion.channelId, suggestion.messageId, guild.id) : null;
   const user = await guild.client.users.fetch(suggestion.authorId).catch(() => null);
   await user
     ?.send(buildStatusDm(suggestion, guild.name, url, guildTranslate(guild)))
