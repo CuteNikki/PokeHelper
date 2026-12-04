@@ -837,6 +837,7 @@
       "logs": "What happens on the server, logged",
       "moderation": "Warnings, timeouts, kicks and bans, with a history of cases",
       "reminders": "Get reminded of something later",
+      "afk": "Say you're away while you're gone",
       "general": "About the bot"
     },
     "categories": {
@@ -856,6 +857,7 @@
       "logs": "Logs",
       "moderation": "Moderation",
       "reminders": "Reminders",
+      "afk": "Away",
       "general": "General"
     },
     "unavailable": "The commands can't be listed right now. Try again in a bit."

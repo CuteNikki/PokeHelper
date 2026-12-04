@@ -283,6 +283,7 @@
       "logs": "Was auf dem Server passiert, geloggt",
       "moderation": "Verwarnungen, Timeouts, Kicks und Banns, mit einem Verlauf der Fälle",
       "reminders": "Lass dich später an etwas erinnern",
+      "afk": "Sag Bescheid, dass du weg bist",
       "general": "Über den Bot"
     },
     "categories": {
@@ -302,6 +303,7 @@
       "logs": "Logs",
       "moderation": "Moderation",
       "reminders": "Erinnerungen",
+      "afk": "Abwesend",
       "general": "Allgemein"
     },
     "unavailable": "Die Befehle können gerade nicht angezeigt werden. Versuch es gleich nochmal."

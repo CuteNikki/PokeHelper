@@ -54,6 +54,7 @@ const CATEGORY_ORDER = [
   'logs',
   'moderation',
   'reminders',
+  'afk',
   'general',
 ];
 /** The icon of each category in the select, like the one the features' own messages have. */
@@ -74,6 +75,7 @@ const CATEGORY_ICONS: Record<string, IconName> = {
   logs: 'scroll-text',
   moderation: 'gavel',
   reminders: 'alarm-clock',
+  afk: 'moon',
   general: 'house',
 };
 
