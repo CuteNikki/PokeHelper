@@ -96,8 +96,14 @@ export function buildMentionList(mentions: AfkMention[], t: Translate): Response
  */
 export async function comeBack(user: User, t: Translate): Promise<ResponsePayload | null> {
   // Taken out first, so their next message, which may come in before the database answers, doesn't do it again
+  const status = away.get(user.id);
   away.delete(user.id);
-  const cleared = await clearAfk(user.id);
+  const cleared = await clearAfk(user.id).catch((error: unknown) => {
+    // Still away in the database, so put it back, or they would stay away there with nothing noticing until a restart. Unless they
+    // went away again meanwhile, whose status is newer
+    if (status && !away.has(user.id)) away.set(user.id, status);
+    throw error;
+  });
   if (!cleared) return null;
 
   let listSent = false;
