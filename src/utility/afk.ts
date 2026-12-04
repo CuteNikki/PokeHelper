@@ -148,13 +148,13 @@ async function noteMentions(message: Message<true>) {
     ).catch((error: unknown) => logger.error(error, `Failed to note a mention of ${user.id}, who is away`));
   }
 
-  const toTell = mentioned.filter((user) => now - (noticed.get(`${message.channelId}:${user.id}`) ?? 0) > NOTICE_COOLDOWN);
+  // Read after saving, as someone can have come back meanwhile, who isn't away to tell about anymore
+  const toTell = mentioned
+    .map((user): [string, AfkStatus | undefined] => [user.id, away.get(user.id)])
+    .filter((entry): entry is [string, AfkStatus] => entry[1] !== undefined && now - (noticed.get(`${message.channelId}:${entry[0]}`) ?? 0) > NOTICE_COOLDOWN);
   if (toTell.length === 0) return;
-  for (const user of toTell) noticed.set(`${message.channelId}:${user.id}`, now);
-  const notice = buildAfkNotice(
-    toTell.map((user) => [user.id, away.get(user.id)!]),
-    guildTranslate(message.guild),
-  );
+  for (const [userId] of toTell) noticed.set(`${message.channelId}:${userId}`, now);
+  const notice = buildAfkNotice(toTell, guildTranslate(message.guild));
   await message
     .reply({ ...notice, allowedMentions: { parse: [], repliedUser: false } })
     .catch((error: unknown) => logger.debug(error, `Couldn't say who is away in channel ${message.channelId}`));
