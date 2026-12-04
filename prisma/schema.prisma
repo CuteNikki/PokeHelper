@@ -20,6 +20,11 @@ model User {
   actionCounts     ActionCount[]    @relation("ActionCounts")
   // The timezone dates and times of reminders are in. Separate from the birthday's, which is only set to announce it on time
   reminderTimezone String?
+  // Since when they're away with /afk, in every server at once. Null while they aren't
+  afkSince         DateTime?
+  // Why they're away, said to whoever mentions them. Null for no reason
+  afkReason        String?
+  afkMentions      AfkMention[]
 
   // Timestamps
   createdAt DateTime @default(now())
@@ -43,6 +48,26 @@ model ActionCount {
   // Indexes
   @@id([userId, targetId, action])
   @@index([targetId])
+}
+
+// A message that mentioned someone while they were away with /afk, listed for them when they're back
+model AfkMention {
+  id        String @id @default(cuid())
+  // Who was away
+  userId    String
+  user      User   @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  // Who mentioned them, and where
+  authorId  String
+  guildId   String
+  channelId String
+  messageId String
+
+  // Timestamps
+  createdAt DateTime @default(now())
+
+  // Indexes
+  @@index([userId])
+  @@index([authorId])
 }
 
 // Something someone wants to be reminded of, which goes off once or again and again
