@@ -37,7 +37,13 @@ export const clearGuildsLeft = async (guildIds: string[]) =>
 
 /** Delete the guilds the bot left before `cutoff`, with all their data. */
 export async function deleteGuildsLeftBefore(cutoff: Date) {
-  const deleted = await prisma.guild.deleteMany({ where: { leftAt: { lt: cutoff } } });
+  const guildIds = (await prisma.guild.findMany({ where: { leftAt: { lt: cutoff } }, select: { guildId: true } })).map((guild) => guild.guildId);
+  // Mentions of people who are away belong to them, not the server, so they don't go with it by themselves
+  const [, deleted] = await prisma.$transaction([
+    prisma.afkMention.deleteMany({ where: { guildId: { in: guildIds } } }),
+    // The ones found, so the mentions deleted are of exactly these, and with leftAt again, so one the bot was added back to meanwhile stays
+    prisma.guild.deleteMany({ where: { guildId: { in: guildIds }, leftAt: { lt: cutoff } } }),
+  ]);
   // Which ones isn't known, and it's rare, so all are checked again
   if (deleted.count > 0) known.clear();
   return deleted;

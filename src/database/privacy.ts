@@ -324,9 +324,10 @@ export const getGuildData = (guildId: string) =>
     },
   });
 
-/** Delete everything stored about a server, as if the bot was just added. Everything else belongs to it and goes with it. */
+/** Delete everything stored about a server, as if the bot was just added. Everything else belongs to it and goes with it, but mentions of people who are away. */
 export async function deleteGuildData(guildId: string) {
-  await prisma.guild.deleteMany({ where: { guildId } });
+  // Mentions of people who are away belong to them, not the server, so they don't go with it by themselves
+  await prisma.$transaction([prisma.afkMention.deleteMany({ where: { guildId } }), prisma.guild.deleteMany({ where: { guildId } })]);
   forgetGuild(guildId);
 }
 
