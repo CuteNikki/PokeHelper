@@ -81,6 +81,13 @@ _A Pokémon themed Discord bot_
 - A list to see and delete them, and a button to stop repeating ones where they show up
 - Reminders missed while the bot was offline still go off once it's back
 
+### 🌙 Away
+
+- `/afk` with an optional reason says you're away, in every server the bot is in at once
+- Whoever mentions you is told you're away, why and since when, once every few minutes per channel so busy chats aren't flooded
+- Your next message sets you back, with a welcome that says how long you were gone, unless it's within a minute of going away
+- The messages that mentioned you meanwhile are sent to your DMs, with links to them, as they can be from any server
+
 ### 🔊 Temporary Voice Channels
 
 - Join a channel to get a voice channel of your own, deleted once everyone left
@@ -237,6 +244,7 @@ Days change at midnight UTC, and the bot puts the new look on within 15 minutes.
 | `/react`             | A GIF of how you feel, like blushing or dancing                   |
 | `/interact`          | A GIF of doing something with someone, like a hug                 |
 | `/remind`            | Set a reminder, once or repeating, and see and delete yours       |
+| `/afk`               | Say you're away, until you write again, in every server           |
 | `/voice`             | The control panel of your temporary voice channel                 |
 | `/help`              | All commands, by category                                         |
 | `/privacy`           | Download or delete your data, or the server's                     |
