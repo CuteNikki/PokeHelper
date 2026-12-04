@@ -35,8 +35,9 @@ export const SUGGESTION_BUTTON_ID = {
   votes: `${SUGGESTION_BUTTON_PREFIX}votes`,
 } as const;
 /**
- * Buttons of the list of who voted are `suggestion:voters:<suggestion>:<for|against>:<page>`, with the page they lead to, counted from 0.
- * They're on a reply only staff see, not the post, so they carry the suggestion's ID.
+ * Buttons of the list of who voted are `suggestion:voters:<suggestion>:<for|against>:<page>:<button>`, with the page they lead to, counted
+ * from 0, and which button it is, as several can lead to the same page and Discord refuses buttons with the same ID. They're on a reply
+ * only staff see, not the post, so they carry the suggestion's ID.
  */
 export const SUGGESTION_VOTERS_PREFIX = `${SUGGESTION_BUTTON_PREFIX}voters:`;
 /** People on a page of who voted, like the text leaderboard. */
@@ -46,7 +47,8 @@ const VOTERS_PAGE_SIZE = 10;
 export type VoteSide = 'for' | 'against';
 
 /** The custom ID of a button of the list of who voted, leading to a side and page. */
-export const votersCustomId = (suggestionId: string, side: VoteSide, page: number | 'current') => `${SUGGESTION_VOTERS_PREFIX}${suggestionId}:${side}:${page}`;
+export const votersCustomId = (suggestionId: string, side: VoteSide, page: number, button: PageButton | 'switch') =>
+  `${SUGGESTION_VOTERS_PREFIX}${suggestionId}:${side}:${page}:${button}`;
 
 /** The suggestion, side and page a button of the list of who voted leads to, or null if it isn't one. */
 export function parseVotersCustomId(customId: string): { suggestionId: string; side: VoteSide; page: number } | null {
@@ -230,12 +232,12 @@ export function buildVoterList(
       new TextDisplayBuilder().setContent(lines.join('\n') || t(`suggestions.votes.nobody.${side}`)),
     );
   // Always shown, so the list keeps its place when switching sides
-  const customId = (button: PageButton, target: number) => votersCustomId(suggestion.id, side, button === 'goto' ? 'current' : target);
+  const customId = (button: PageButton, target: number) => votersCustomId(suggestion.id, side, target, button);
   container.addActionRowComponents(
     buildPageRow(page, pages, customId, t, { goto: false }),
     new ActionRowBuilder<ButtonBuilder>().addComponents(
       new ButtonBuilder()
-        .setCustomId(votersCustomId(suggestion.id, other, 0))
+        .setCustomId(votersCustomId(suggestion.id, other, 0, 'switch'))
         .setStyle(ButtonStyle.Secondary)
         .setEmoji(buttonIcon(other === 'for' ? 'thumbs-up' : 'thumbs-down'))
         .setLabel(t(`suggestions.votes.show.${other}`, { count: counts[other] })),

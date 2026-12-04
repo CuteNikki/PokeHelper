@@ -111,7 +111,10 @@ test("the switch leads to the other side's first page, and every button parses b
   const toggle = rows.at(-1)!.components[0]!;
   expect(toggle.label).toBe('Show against · 3');
   expect(parseVotersCustomId(toggle.custom_id)).toEqual({ suggestionId: 's', side: 'against', page: 0 });
-  for (const button of rows.flatMap((row) => row.components)) expect(parseVotersCustomId(button.custom_id)).not.toBeNull();
+  const ids = rows.flatMap((row) => row.components).map((button) => button.custom_id);
+  for (const id of ids) expect(parseVotersCustomId(id)).not.toBeNull();
+  // Discord refuses a message with two buttons of the same ID, which page buttons leading to the only page would otherwise have
+  expect(new Set(ids).size).toBe(ids.length);
   expect(parseVotersCustomId('suggestion:up')).toBeNull();
 });
 
