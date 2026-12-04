@@ -3179,5 +3179,92 @@
       "staffMember": "{{position}}. {{user}}: {{claimed}} claimed · {{closed}} closed",
       "note": "Counts tickets by when they were opened. The first response is the first message by someone other than whoever opened it."
     }
+  },
+  "suggestions": {
+    "settings": {
+      "title": "### {{icon.lightbulb}} Suggestion Settings",
+      "noChannel": "Pick a channel below, and members can post suggestions there with `/suggest`.",
+      "enabled": {
+        "label": "Suggestions",
+        "description": "Let members post suggestions with `/suggest`."
+      },
+      "channel": {
+        "label": "Suggestion Channel",
+        "description": "Where suggestions get posted for everyone to vote on."
+      },
+      "threads": {
+        "label": "Threads",
+        "description": "Start a thread on each suggestion to talk about it."
+      },
+      "anonymous": {
+        "label": "Anonymous Suggestions",
+        "description": "Let members leave their name off a suggestion. Staff can still see who it was."
+      },
+      "dmAuthor": {
+        "label": "Tell the Author",
+        "description": "Send the author a DM when staff change the status of their suggestion."
+      },
+      "staffRoles": {
+        "label": "Staff Roles",
+        "description": "Who can set the status of suggestions. Members who can manage the server always can."
+      }
+    },
+    "form": {
+      "title": "Make a suggestion",
+      "text": "Your suggestion",
+      "placeholder": "What would make the server better?",
+      "anonymous": "Post anonymously",
+      "anonymousDescription": "Your name isn't shown, but staff can still see who it was.",
+      "unavailable": "Suggestions aren't set up on this server right now.",
+      "empty": "Your suggestion can't be empty.",
+      "failed": "Your suggestion couldn't be posted. Please try again later.",
+      "posted": "Your suggestion #{{number}} is posted: {{url}}",
+      "postedAnonymously": "Your suggestion #{{number}} is posted anonymously: {{url}}"
+    },
+    "post": {
+      "title": "### {{icon.lightbulb}} Suggestion #{{number}}",
+      "author": "Suggested by {{user}}",
+      "anonymous": "Suggested anonymously",
+      "status": "{{statusIcon}} {{status}}",
+      "statusBy": "By {{user}}",
+      "manage": "Manage",
+      "gone": "This suggestion isn't saved anymore, so it can't be changed.",
+      "closed": "Voting on this suggestion is over, as it was decided."
+    },
+    "status": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "planned": "Planned",
+      "implemented": "Implemented",
+      "denied": "Denied"
+    },
+    "manage": {
+      "title": "Suggestion #{{number}}",
+      "author": "Suggested by **{{user}}**.",
+      "authorAnonymous": "Suggested anonymously by **{{user}}**. Only staff can see this.",
+      "status": "Status",
+      "reason": "Reason",
+      "reasonDescription": "Optional, shown on the suggestion and in the DM to the author.",
+      "staffOnly": "Only staff can manage suggestions.",
+      "saved": "Suggestion #{{number}} is now {{status}}."
+    },
+    "dm": {
+      "title": "### {{icon.lightbulb}} Your suggestion #{{number}} on {{server}}",
+      "status": "It's now **{{statusIcon}} {{status}}**.",
+      "jump": "Go to suggestion"
+    },
+    "resetConfiguration": {
+      "confirm": "### {{icon.triangle-alert}} Reset the suggestion settings?\nThis resets the channel, threads, anonymous suggestions, DMs and staff roles. Suggestions already posted stay, and can still be voted on and managed.",
+      "confirmButton": "Reset",
+      "cancelButton": "Cancel",
+      "cancelled": "Nothing was reset.",
+      "nothing": "There's nothing to reset, suggestions haven't been set up here yet.",
+      "success": "The suggestion settings are reset. Use `/suggestion-config settings` to set them up again."
+    },
+    "tips": [
+      "Voting the same way again takes the vote back, and voting the other way switches it.",
+      "Denied and implemented suggestions can't be voted on anymore. Setting them back to another status opens voting again.",
+      "Deleting a suggestion's message forgets the suggestion and its votes."
+    ]
   }
 }

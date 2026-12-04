@@ -6,7 +6,7 @@ import { createResponse, sendResponse } from 'utility/response';
 import { settingsContext, type SettingsPanel } from 'utility/settings';
 
 /** The features with a config command that has a settings panel and can be reset. */
-type ConfigFeature = 'birthday' | 'counting' | 'leveling' | 'logs' | 'starboard' | 'welcome';
+type ConfigFeature = 'birthday' | 'counting' | 'leveling' | 'logs' | 'starboard' | 'suggestions' | 'welcome';
 
 /** The settings subcommand of a config command: the feature's settings panel, which only whoever used it sees. */
 export async function showSettingsPanel(interaction: ChatInputCommandInteraction<'cached'>, panel: Pick<SettingsPanel, 'render'>): Promise<unknown> {

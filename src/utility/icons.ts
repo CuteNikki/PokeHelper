@@ -82,6 +82,8 @@ export const ICONS = {
   swords: '⚔️',
   tag: '🏷️',
   ticket: '🎫',
+  'thumbs-down': '👎',
+  'thumbs-up': '👍',
   'timer-off': '⌛',
   'trash-2': '🗑️',
   'trending-up': '📈',

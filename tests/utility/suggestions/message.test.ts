@@ -1,0 +1,74 @@
+import { beforeAll, expect, test } from 'bun:test';
+import type { APIButtonComponentWithCustomId, APIContainerComponent, APITextDisplayComponent } from 'discord.js';
+
+import type { Suggestion } from 'database/suggestions';
+
+import { getTranslate, initI18Next } from 'utility/i18next';
+import { buildSuggestionMessage, isVotingOpen, SUGGESTION_BUTTON_ID, suggestionThreadName } from 'utility/suggestions/message';
+
+beforeAll(() => initI18Next());
+
+const suggestion = (overrides: Partial<Suggestion> = {}): Suggestion => ({
+  id: 'id',
+  guildId: '1',
+  number: 12,
+  authorId: '123456789012345678',
+  anonymous: false,
+  text: 'More Pokémon emojis',
+  channelId: '2',
+  messageId: '3',
+  threadId: null,
+  status: 'pending',
+  reason: null,
+  statusById: null,
+  statusAt: null,
+  createdAt: new Date('2026-12-04T12:00:00Z'),
+  updatedAt: new Date('2026-12-04T12:00:00Z'),
+  ...overrides,
+});
+
+/** The texts and buttons of a built post. */
+function parts(payload: ReturnType<typeof buildSuggestionMessage>) {
+  const container = (payload.components?.[0] as { toJSON(): APIContainerComponent }).toJSON();
+  const texts = container.components.filter((part): part is APITextDisplayComponent => 'content' in part).map((part) => part.content);
+  const row = container.components.find((part) => 'components' in part) as { components: APIButtonComponentWithCustomId[] } | undefined;
+  return { texts: texts.join('\n'), buttons: row?.components ?? [] };
+}
+
+test('only denied and implemented suggestions are closed for voting', () => {
+  expect(isVotingOpen('pending')).toBe(true);
+  expect(isVotingOpen('approved')).toBe(true);
+  expect(isVotingOpen('planned')).toBe(true);
+  expect(isVotingOpen('implemented')).toBe(false);
+  expect(isVotingOpen('denied')).toBe(false);
+});
+
+test("a thread's name starts with the number, on one line, and fits Discord's 100 characters", () => {
+  expect(suggestionThreadName({ number: 3, text: 'Add a\nshiny\n\nchannel' })).toBe('#3 Add a shiny channel');
+  const long = suggestionThreadName({ number: 3, text: 'a'.repeat(500) });
+  expect(long.length).toBe(100);
+  expect(long.endsWith('…')).toBe(true);
+});
+
+test('the post names the author, unless it is anonymous, and shows the counts on the vote buttons', () => {
+  const t = getTranslate('en');
+  const named = parts(buildSuggestionMessage(suggestion(), { up: 4, down: 1 }, t));
+  expect(named.texts).toContain('<@123456789012345678>');
+  expect(named.buttons.map((button) => [button.custom_id, button.label, Boolean(button.disabled)])).toEqual([
+    [SUGGESTION_BUTTON_ID.up, '4', false],
+    [SUGGESTION_BUTTON_ID.down, '1', false],
+    [SUGGESTION_BUTTON_ID.manage, 'Manage', false],
+  ]);
+
+  const anonymous = parts(buildSuggestionMessage(suggestion({ anonymous: true }), { up: 0, down: 0 }, t));
+  expect(anonymous.texts).not.toContain('123456789012345678');
+});
+
+test('a decided suggestion shows its status and reason, and only Manage stays usable', () => {
+  const t = getTranslate('en');
+  const denied = parts(buildSuggestionMessage(suggestion({ status: 'denied', reason: 'Not this season', statusById: '42' }), { up: 0, down: 3 }, t));
+  expect(denied.texts).toContain('Denied');
+  expect(denied.texts).toContain('Not this season');
+  expect(denied.texts).toContain('<@42>');
+  expect(denied.buttons.map((button) => Boolean(button.disabled))).toEqual([true, true, false]);
+});

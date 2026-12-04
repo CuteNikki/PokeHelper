@@ -1141,5 +1141,23 @@
         }
       }
     }
+  },
+  "suggestion-config": {
+    "name": "vorschlag-einstellungen",
+    "description": "Richte Vorschläge ein, die Mitglieder mit /vorschlagen posten und über die alle abstimmen",
+    "options": {
+      "settings": {
+        "name": "einstellungen",
+        "description": "Ändere Vorschlags-Kanal, Threads, anonyme Vorschläge, Team-Rollen und mehr"
+      },
+      "reset": {
+        "name": "zurücksetzen",
+        "description": "Setz die Vorschlags-Einstellungen dieses Servers zurück"
+      }
+    }
+  },
+  "suggest": {
+    "name": "vorschlagen",
+    "description": "Schlag etwas für den Server vor, über das alle abstimmen können"
   }
 }

@@ -3097,5 +3097,92 @@
       "staffMember": "{{position}}. {{user}}: {{claimed}} übernommen · {{closed}} geschlossen",
       "note": "Zählt Tickets danach, wann sie geöffnet wurden. Die erste Antwort ist die erste Nachricht von jemand anderem als der Person, die es geöffnet hat."
     }
+  },
+  "suggestions": {
+    "settings": {
+      "title": "### {{icon.lightbulb}} Vorschlags-Einstellungen",
+      "noChannel": "Wähl unten einen Kanal, dann können Mitglieder dort mit `/vorschlagen` Vorschläge posten.",
+      "enabled": {
+        "label": "Vorschläge",
+        "description": "Mitglieder mit `/vorschlagen` Vorschläge posten lassen."
+      },
+      "channel": {
+        "label": "Vorschlags-Kanal",
+        "description": "Wo Vorschläge gepostet werden, damit alle abstimmen können."
+      },
+      "threads": {
+        "label": "Threads",
+        "description": "Zu jedem Vorschlag einen Thread starten, um darüber zu reden."
+      },
+      "anonymous": {
+        "label": "Anonyme Vorschläge",
+        "description": "Mitglieder dürfen Vorschläge ohne ihren Namen posten. Das Team sieht trotzdem, von wem sie sind."
+      },
+      "dmAuthor": {
+        "label": "Verfasser benachrichtigen",
+        "description": "Dem Verfasser eine DM schicken, wenn das Team den Status seines Vorschlags ändert."
+      },
+      "staffRoles": {
+        "label": "Team-Rollen",
+        "description": "Wer den Status von Vorschlägen ändern kann. Mitglieder, die den Server verwalten dürfen, können das immer."
+      }
+    },
+    "form": {
+      "title": "Mach einen Vorschlag",
+      "text": "Dein Vorschlag",
+      "placeholder": "Was würde den Server besser machen?",
+      "anonymous": "Anonym posten",
+      "anonymousDescription": "Dein Name wird nicht angezeigt, aber das Team sieht trotzdem, dass er von dir ist.",
+      "unavailable": "Vorschläge sind auf diesem Server gerade nicht eingerichtet.",
+      "empty": "Dein Vorschlag darf nicht leer sein.",
+      "failed": "Dein Vorschlag konnte nicht gepostet werden. Versuch es bitte später nochmal.",
+      "posted": "Dein Vorschlag #{{number}} ist gepostet: {{url}}",
+      "postedAnonymously": "Dein Vorschlag #{{number}} ist anonym gepostet: {{url}}"
+    },
+    "post": {
+      "title": "### {{icon.lightbulb}} Vorschlag #{{number}}",
+      "author": "Vorgeschlagen von {{user}}",
+      "anonymous": "Anonym vorgeschlagen",
+      "status": "{{statusIcon}} {{status}}",
+      "statusBy": "Von {{user}}",
+      "manage": "Verwalten",
+      "gone": "Dieser Vorschlag ist nicht mehr gespeichert und kann deshalb nicht geändert werden.",
+      "closed": "Die Abstimmung über diesen Vorschlag ist vorbei, er wurde schon entschieden."
+    },
+    "status": {
+      "pending": "Offen",
+      "approved": "Angenommen",
+      "planned": "Geplant",
+      "implemented": "Umgesetzt",
+      "denied": "Abgelehnt"
+    },
+    "manage": {
+      "title": "Vorschlag #{{number}}",
+      "author": "Vorgeschlagen von **{{user}}**.",
+      "authorAnonymous": "Anonym vorgeschlagen von **{{user}}**. Das sieht nur das Team.",
+      "status": "Status",
+      "reason": "Grund",
+      "reasonDescription": "Optional, steht am Vorschlag und in der DM an den Verfasser.",
+      "staffOnly": "Nur das Team kann Vorschläge verwalten.",
+      "saved": "Vorschlag #{{number}} ist jetzt {{status}}."
+    },
+    "dm": {
+      "title": "### {{icon.lightbulb}} Dein Vorschlag #{{number}} auf {{server}}",
+      "status": "Er ist jetzt **{{statusIcon}} {{status}}**.",
+      "jump": "Zum Vorschlag"
+    },
+    "resetConfiguration": {
+      "confirm": "### {{icon.triangle-alert}} Vorschlags-Einstellungen zurücksetzen?\nDas setzt Kanal, Threads, anonyme Vorschläge, DMs und Team-Rollen zurück. Schon gepostete Vorschläge bleiben, und man kann weiter abstimmen und sie verwalten.",
+      "confirmButton": "Zurücksetzen",
+      "cancelButton": "Abbrechen",
+      "cancelled": "Es wurde nichts zurückgesetzt.",
+      "nothing": "Es gibt nichts zurückzusetzen, Vorschläge sind hier noch nicht eingerichtet.",
+      "success": "Die Vorschlags-Einstellungen sind zurückgesetzt. Nutze `/vorschlag-einstellungen einstellungen`, um sie neu einzurichten."
+    },
+    "tips": [
+      "Nochmal gleich abstimmen nimmt die Stimme zurück, andersrum abstimmen ändert sie.",
+      "Über abgelehnte und umgesetzte Vorschläge kann man nicht mehr abstimmen. Mit einem anderen Status geht die Abstimmung wieder auf.",
+      "Wird die Nachricht eines Vorschlags gelöscht, werden der Vorschlag und seine Stimmen vergessen."
+    ]
   }
 }

@@ -23,6 +23,7 @@ import { sendError } from 'utility/response';
 import { SETTINGS_CUSTOM_ID_PREFIX } from 'utility/settings';
 import { handleServerInfoModal, SERVER_INFO_PAGE_MODAL_PREFIX } from 'utility/serverInfo';
 import { STICKY_MODAL_PREFIX } from 'utility/sticky';
+import { handleStatusModal, handleSuggestionForm, SUGGESTION_FORM_ID, SUGGESTION_STATUS_PREFIX } from 'utility/suggestions/interactions';
 import { handleStickyModal } from 'utility/stickyModal';
 import { handleTempVoiceModal } from 'utility/tempVoice/controls';
 import { TEMP_VOICE_EDIT_MODAL_PREFIX } from 'utility/tempVoice/panel';
@@ -50,6 +51,8 @@ export default new Event({
       else if (interaction.customId.startsWith(TICKET_CONFIG_ID.newType)) await handleNewTicketTypeModal(interaction);
       else if (interaction.customId.startsWith(TICKET_FORM_PREFIX)) await handleTicketForm(interaction);
       else if (interaction.customId === TICKET_CLOSE_MODAL_ID) await handleCloseModal(interaction);
+      else if (interaction.customId === SUGGESTION_FORM_ID) await handleSuggestionForm(interaction);
+      else if (interaction.customId.startsWith(SUGGESTION_STATUS_PREFIX)) await handleStatusModal(interaction);
       else if (interaction.customId.startsWith(PARTICIPANTS_PREFIX)) {
         if (interaction.inCachedGuild()) await handleParticipantsModal(interaction);
       } else if (interaction.customId.startsWith(MOD_PANEL_PREFIX)) {

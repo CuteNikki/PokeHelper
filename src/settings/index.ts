@@ -11,6 +11,7 @@ import { getGiveawaySettings, GIVEAWAY_PANEL_PREFIX } from 'settings/giveaway';
 import { myBirthdaySettings } from 'settings/myBirthday';
 import { getRoleMenuSettings, ROLE_MENU_PANEL_PREFIX } from 'settings/roleMenu';
 import { starboardSettings } from 'settings/starboard';
+import { suggestionSettings } from 'settings/suggestions';
 import { getTempVoiceSettings, TEMP_VOICE_PANEL_PREFIX } from 'settings/tempVoice';
 import { getTicketPanelSettings, getTicketTypeSettings, TICKET_PANEL_PREFIX, TICKET_TYPE_PREFIX } from 'settings/tickets';
 import { welcomeSettings } from 'settings/welcome';
@@ -27,6 +28,7 @@ const panels: SettingsPanel[] = [
   friendCodeSettings,
   logSettings,
   starboardSettings,
+  suggestionSettings,
   welcomeSettings,
 ];
 
