@@ -2,7 +2,7 @@
 
 _A Pokémon themed Discord bot_
 
-**Poke Helper** is a Discord bot made for a Pokémon community server. It runs the server's counting game, levels, birthdays, role menus, temporary voice channels, starboard, sticky messages, giveaways, tickets, moderation and server logs, and has a Pokédex, a guessing game, a place for everyone's friend codes and GIFs to hug, pat or poke each other.
+**Poke Helper** is a Discord bot made for a Pokémon community server. It runs the server's counting game, levels, birthdays, role menus, temporary voice channels, starboard, suggestions, sticky messages, giveaways, tickets, moderation and server logs, and has a Pokédex, a guessing game, a place for everyone's friend codes and GIFs to hug, pat or poke each other.
 
 ## ✨ Features
 
@@ -98,6 +98,16 @@ _A Pokémon themed Discord bot_
 - The author's own star and bots' don't count, and channels can be left out
 - Age-restricted messages only go on a starboard that's age-restricted too
 - A post deleted by hand isn't posted again
+
+### 💡 Suggestions
+
+- `/suggest` opens a popup to write a suggestion, which is posted in the suggestion channel with its own number
+- Vote for or against with buttons that show the counts, once each: voting the same again takes the vote back, the other way switches it
+- A thread on each suggestion to talk about it, which can be turned off
+- Anonymous suggestions, if the server allows them, whose author only staff can see
+- Staff set a status with the Manage button: approved, planned, implemented or denied, with an optional reason, and the post's color changes with it
+- The author gets a DM when the status of their suggestion changes, which can be turned off
+- Decided suggestions, denied or implemented, can't be voted on anymore
 
 ### 📌 Sticky Messages
 
@@ -206,54 +216,56 @@ Days change at midnight UTC, and the bot puts the new look on within 15 minutes.
 
 ## 💬 Commands
 
-| Command             | What it does                                                      |
-| ------------------- | ----------------------------------------------------------------- |
-| `/counting`         | Current run, records, leaderboard, user stats and runs            |
-| `/rank`             | Your rank card or someone else's, also in the menu of their name  |
-| `/leaderboard`      | The server's level leaderboard, all time, weekly or monthly       |
-| `/birthday`         | Your birthday, timezone and where it gets announced               |
-| `/pokedex`          | Look up a Pokémon                                                 |
-| `/guess`            | Guess a Pokémon from its silhouette                               |
-| `/dex`              | Search everything: Pokémon, moves, items, abilities and places    |
-| `/type`             | A type's strengths and weaknesses, or the chart of all types      |
-| `/team`             | Which types your team is weak to                                  |
-| `/move`             | Look up a move: type, power, accuracy, PP, effect and contests    |
-| `/item`             | Look up an item: picture, effect and who holds it                 |
-| `/ability`          | Look up an ability and which Pokémon have it                      |
-| `/berry`            | Look up a berry: flavors, growth and Natural Gift                 |
-| `/nature`           | Look up a nature, or see them all with their stats                |
-| `/location`         | Look up a place and the wild Pokémon met there                    |
-| `/friendcode`       | Add your friend codes, or show yours or someone else's            |
-| `/react`            | A GIF of how you feel, like blushing or dancing                   |
-| `/interact`         | A GIF of doing something with someone, like a hug                 |
-| `/remind`           | Set a reminder, once or repeating, and see and delete yours       |
-| `/voice`            | The control panel of your temporary voice channel                 |
-| `/help`             | All commands, by category                                         |
-| `/privacy`          | Download or delete your data, or the server's                     |
-| `/botinfo`          | Bot status, host stats and versions                               |
-| `/userinfo`         | Someone's info, also in the menu of their name                    |
-| `/serverinfo`       | The server's members, boosts, counts and which features it uses   |
-| `/counting-config`  | Set up the counting game and change its settings                  |
-| `/leveling-config`  | Change leveling settings, rewards and multipliers                 |
-| `/birthday-config`  | Set the birthday channel and role                                 |
-| `/role-menu-config` | Create role menus and change them                                 |
-| `/voice-config`     | Set up join channels for temporary voice channels                 |
-| `/starboard-config` | Set up the starboard and change its settings                      |
-| `/logs-config`      | Set up the log channels and which events are logged               |
-| `/sticky`           | Keep a message at the bottom of a channel, change or remove it    |
-| `/giveaway`         | Set up giveaways, and end, edit, reroll or cancel them            |
-| `/ticket-config`    | Create ticket panels and change them and their ticket types       |
-| `/ticket`           | Close, claim, add someone to or otherwise handle a ticket         |
-| `/ticket-stats`     | How many tickets were opened, answered, closed and rated          |
-| `/warn`             | Warn a member, which goes in their case history                   |
-| `/timeout`          | Time out a member for as long as you say, up to 28 days           |
-| `/untimeout`        | Take a member's timeout away before it runs out, with why         |
-| `/kick`             | Kick a member from the server                                     |
-| `/ban`              | Ban someone, for good or for a while, also when they're not there |
-| `/unban`            | Lift a ban                                                        |
-| `/cases`            | Someone's case history, also in the menu of their name            |
-| `/purge`            | Delete a channel's latest messages, or only someone's             |
-| `/dev`              | Reload, restart, log previews and the bot's look, dev server only |
+| Command              | What it does                                                      |
+| -------------------- | ----------------------------------------------------------------- |
+| `/counting`          | Current run, records, leaderboard, user stats and runs            |
+| `/rank`              | Your rank card or someone else's, also in the menu of their name  |
+| `/leaderboard`       | The server's level leaderboard, all time, weekly or monthly       |
+| `/birthday`          | Your birthday, timezone and where it gets announced               |
+| `/pokedex`           | Look up a Pokémon                                                 |
+| `/guess`             | Guess a Pokémon from its silhouette                               |
+| `/dex`               | Search everything: Pokémon, moves, items, abilities and places    |
+| `/type`              | A type's strengths and weaknesses, or the chart of all types      |
+| `/team`              | Which types your team is weak to                                  |
+| `/move`              | Look up a move: type, power, accuracy, PP, effect and contests    |
+| `/item`              | Look up an item: picture, effect and who holds it                 |
+| `/ability`           | Look up an ability and which Pokémon have it                      |
+| `/berry`             | Look up a berry: flavors, growth and Natural Gift                 |
+| `/nature`            | Look up a nature, or see them all with their stats                |
+| `/location`          | Look up a place and the wild Pokémon met there                    |
+| `/friendcode`        | Add your friend codes, or show yours or someone else's            |
+| `/react`             | A GIF of how you feel, like blushing or dancing                   |
+| `/interact`          | A GIF of doing something with someone, like a hug                 |
+| `/remind`            | Set a reminder, once or repeating, and see and delete yours       |
+| `/voice`             | The control panel of your temporary voice channel                 |
+| `/help`              | All commands, by category                                         |
+| `/privacy`           | Download or delete your data, or the server's                     |
+| `/botinfo`           | Bot status, host stats and versions                               |
+| `/userinfo`          | Someone's info, also in the menu of their name                    |
+| `/serverinfo`        | The server's members, boosts, counts and which features it uses   |
+| `/counting-config`   | Set up the counting game and change its settings                  |
+| `/leveling-config`   | Change leveling settings, rewards and multipliers                 |
+| `/birthday-config`   | Set the birthday channel and role                                 |
+| `/role-menu-config`  | Create role menus and change them                                 |
+| `/voice-config`      | Set up join channels for temporary voice channels                 |
+| `/starboard-config`  | Set up the starboard and change its settings                      |
+| `/logs-config`       | Set up the log channels and which events are logged               |
+| `/suggest`           | Suggest something for the server, which everyone can vote on      |
+| `/suggestion-config` | Set up suggestions: channel, threads, anonymous and staff roles   |
+| `/sticky`            | Keep a message at the bottom of a channel, change or remove it    |
+| `/giveaway`          | Set up giveaways, and end, edit, reroll or cancel them            |
+| `/ticket-config`     | Create ticket panels and change them and their ticket types       |
+| `/ticket`            | Close, claim, add someone to or otherwise handle a ticket         |
+| `/ticket-stats`      | How many tickets were opened, answered, closed and rated          |
+| `/warn`              | Warn a member, which goes in their case history                   |
+| `/timeout`           | Time out a member for as long as you say, up to 28 days           |
+| `/untimeout`         | Take a member's timeout away before it runs out, with why         |
+| `/kick`              | Kick a member from the server                                     |
+| `/ban`               | Ban someone, for good or for a while, also when they're not there |
+| `/unban`             | Lift a ban                                                        |
+| `/cases`             | Someone's case history, also in the menu of their name            |
+| `/purge`             | Delete a channel's latest messages, or only someone's             |
+| `/dev`               | Reload, restart, log previews and the bot's look, dev server only |
 
 The config commands, `/giveaway` and `/ticket-stats` need the **Manage Server** permission, `/ticket` checks whether you're the ticket's staff or opened it, `/counting-config` and `/voice-config` need **Manage Channels**, and `/sticky` needs **Manage Messages**. The moderation commands need what they do on Discord: **Moderate Members** for `/warn`, `/timeout`, `/untimeout` and `/cases`, **Kick Members** for `/kick`, **Ban Members** for `/ban` and `/unban`, and **Manage Messages** for `/purge`.
 
