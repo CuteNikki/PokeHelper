@@ -3202,12 +3202,22 @@
       "Wird die Nachricht eines Vorschlags gelöscht, werden der Vorschlag und seine Stimmen vergessen."
     ],
     "votes": {
-      "title": "### {{icon.users}} Stimmen zu Vorschlag #{{number}}",
-      "for": "{{icon.thumbs-up}} Dafür · {{count, number}}",
-      "against": "{{icon.thumbs-down}} Dagegen · {{count, number}}",
-      "nobody": "Noch niemand.",
-      "staffOnly": "Nur das Team kann sehen, wer abgestimmt hat.",
-      "earlier": "Alle auf früheren Seiten."
+      "title": {
+        "for_one": "### {{icon.thumbs-up}} {{count, number}} Stimme für Vorschlag #{{number}}",
+        "for_other": "### {{icon.thumbs-up}} {{count, number}} Stimmen für Vorschlag #{{number}}",
+        "against_one": "### {{icon.thumbs-down}} {{count, number}} Stimme gegen Vorschlag #{{number}}",
+        "against_other": "### {{icon.thumbs-down}} {{count, number}} Stimmen gegen Vorschlag #{{number}}"
+      },
+      "entry": "{{position}}. {{user}} · {{when}}",
+      "nobody": {
+        "for": "Noch niemand hat dafür gestimmt.",
+        "against": "Noch niemand hat dagegen gestimmt."
+      },
+      "show": {
+        "for": "Dafür zeigen · {{count, number}}",
+        "against": "Dagegen zeigen · {{count, number}}"
+      },
+      "staffOnly": "Nur das Team kann sehen, wer abgestimmt hat."
     }
   },
   "afk": {

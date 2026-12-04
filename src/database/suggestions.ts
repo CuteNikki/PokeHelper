@@ -104,11 +104,9 @@ export async function voteOnSuggestion(suggestionId: string, userId: string, up:
   return { change, votes: await countSuggestionVotes(suggestionId) };
 }
 
-/** Who voted for and who against a suggestion, each in the order they voted. */
-export async function getSuggestionVoters(suggestionId: string): Promise<{ up: string[]; down: string[] }> {
-  const votes = await prisma.suggestionVote.findMany({ where: { suggestionId }, orderBy: { createdAt: 'asc' }, select: { userId: true, up: true } });
-  return { up: votes.filter((vote) => vote.up).map((vote) => vote.userId), down: votes.filter((vote) => !vote.up).map((vote) => vote.userId) };
-}
+/** Who voted for, or who against a suggestion, each with when, in the order they voted. */
+export const getSuggestionVoters = async (suggestionId: string, up: boolean) =>
+  prisma.suggestionVote.findMany({ where: { suggestionId, up }, orderBy: { createdAt: 'asc' }, select: { userId: true, updatedAt: true } });
 
 /** Give a suggestion a status, with who did and why, or set it back to pending, which forgets both. */
 export const setSuggestionStatus = async (id: string, status: SuggestionStatus, reason: string | null, byId: string) =>

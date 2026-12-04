@@ -17,7 +17,7 @@ import {
 import type { Suggestion, SuggestionStatus, SuggestionVotes } from 'database/suggestions';
 
 import { DiscordLimits } from 'utility/discordLimits';
-import { HOUR } from 'utility/duration';
+import { formatNumber, HOUR } from 'utility/duration';
 import { buttonIcon, textIcon } from 'utility/emojis';
 import type { Translate } from 'utility/i18next';
 import type { IconName } from 'utility/icons';
@@ -34,10 +34,27 @@ export const SUGGESTION_BUTTON_ID = {
   manage: `${SUGGESTION_BUTTON_PREFIX}manage`,
   votes: `${SUGGESTION_BUTTON_PREFIX}votes`,
 } as const;
-/** Pages of who voted are `suggestion:voters:<suggestion>:<page>`. They're on a reply only staff see, not the post, so they carry the suggestion's ID. */
+/**
+ * Buttons of the list of who voted are `suggestion:voters:<suggestion>:<for|against>:<page>`, with the page they lead to, counted from 0.
+ * They're on a reply only staff see, not the post, so they carry the suggestion's ID.
+ */
 export const SUGGESTION_VOTERS_PREFIX = `${SUGGESTION_BUTTON_PREFIX}voters:`;
-/** People named on a page of each side, which stays readable and well within a message. */
-const VOTERS_PAGE_SIZE = 40;
+/** People on a page of who voted, like the text leaderboard. */
+const VOTERS_PAGE_SIZE = 10;
+
+/** A side of the votes, as the list of who voted shows one at a time. */
+export type VoteSide = 'for' | 'against';
+
+/** The custom ID of a button of the list of who voted, leading to a side and page. */
+export const votersCustomId = (suggestionId: string, side: VoteSide, page: number | 'current') => `${SUGGESTION_VOTERS_PREFIX}${suggestionId}:${side}:${page}`;
+
+/** The suggestion, side and page a button of the list of who voted leads to, or null if it isn't one. */
+export function parseVotersCustomId(customId: string): { suggestionId: string; side: VoteSide; page: number } | null {
+  if (!customId.startsWith(SUGGESTION_VOTERS_PREFIX)) return null;
+  const [suggestionId, side, page] = customId.slice(SUGGESTION_VOTERS_PREFIX.length).split(':');
+  if (!suggestionId || (side !== 'for' && side !== 'against')) return null;
+  return { suggestionId, side, page: Number(page) || 0 };
+}
 
 /** The most characters of a suggestion, short enough to read at a glance and to fit in a message with its reason. */
 export const MAX_SUGGESTION_LENGTH = 1000;
@@ -184,25 +201,45 @@ export function buildStatusDm(suggestion: Suggestion, serverName: string, messag
 }
 
 /**
- * Who voted for and against a suggestion, a page of each side at once, for staff only. Pages are counted from 0. The names are
- * mentions to see who they are, which never ping anyone.
+ * Who voted on one side of a suggestion, a page at a time as a numbered list with when, like the text leaderboard, for staff only.
+ * Pages are counted from 0. A button switches to the other side. The names are mentions to see who they are, which never ping anyone.
  */
-export function buildVoterList(suggestion: Pick<Suggestion, 'id' | 'number'>, voters: { up: string[]; down: string[] }, requested: number, t: Translate) {
-  const { page, pages } = clampPage(requested, Math.max(voters.up.length, voters.down.length), VOTERS_PAGE_SIZE);
-  const side = (ids: string[], key: 'for' | 'against') => {
-    const names = ids.slice(page * VOTERS_PAGE_SIZE, (page + 1) * VOTERS_PAGE_SIZE).map((id) => userMention(id));
-    return `${bold(t(`suggestions.votes.${key}`, { count: ids.length }))}\n${names.join(', ') || t(ids.length > 0 ? 'suggestions.votes.earlier' : 'suggestions.votes.nobody')}`;
-  };
+export function buildVoterList(
+  suggestion: Pick<Suggestion, 'id' | 'number'>,
+  side: VoteSide,
+  voters: { userId: string; updatedAt: Date }[],
+  votes: SuggestionVotes,
+  requested: number,
+  t: Translate,
+): ResponsePayload {
+  const { page, pages } = clampPage(requested, voters.length, VOTERS_PAGE_SIZE);
+  const lines = voters.slice(page * VOTERS_PAGE_SIZE, (page + 1) * VOTERS_PAGE_SIZE).map((voter, index) =>
+    t('suggestions.votes.entry', {
+      position: formatNumber(page * VOTERS_PAGE_SIZE + index + 1, t),
+      user: userMention(voter.userId),
+      when: time(voter.updatedAt, TimestampStyles.RelativeTime),
+    }),
+  );
+  const other: VoteSide = side === 'for' ? 'against' : 'for';
+  const counts: Record<VoteSide, number> = { for: votes.up, against: votes.down };
+
   const container = new ContainerBuilder()
     .setAccentColor(ThemeColors.info)
     .addTextDisplayComponents(
-      new TextDisplayBuilder().setContent(t('suggestions.votes.title', { number: suggestion.number })),
-      new TextDisplayBuilder().setContent(side(voters.up, 'for')),
-      new TextDisplayBuilder().setContent(side(voters.down, 'against')),
+      new TextDisplayBuilder().setContent(t(`suggestions.votes.title.${side}`, { number: suggestion.number, count: counts[side] })),
+      new TextDisplayBuilder().setContent(lines.join('\n') || t(`suggestions.votes.nobody.${side}`)),
     );
-  if (pages > 1) {
-    const customId = (button: PageButton, target: number) => `${SUGGESTION_VOTERS_PREFIX}${suggestion.id}:${button === 'goto' ? 'current' : target}`;
-    container.addActionRowComponents(buildPageRow(page, pages, customId, t, { goto: false, short: true }));
-  }
+  // Always shown, so the list keeps its place when switching sides
+  const customId = (button: PageButton, target: number) => votersCustomId(suggestion.id, side, button === 'goto' ? 'current' : target);
+  container.addActionRowComponents(
+    buildPageRow(page, pages, customId, t, { goto: false }),
+    new ActionRowBuilder<ButtonBuilder>().addComponents(
+      new ButtonBuilder()
+        .setCustomId(votersCustomId(suggestion.id, other, 0))
+        .setStyle(ButtonStyle.Secondary)
+        .setEmoji(buttonIcon(other === 'for' ? 'thumbs-up' : 'thumbs-down'))
+        .setLabel(t(`suggestions.votes.show.${other}`, { count: counts[other] })),
+    ),
+  );
   return quietMessageOf(container);
 }

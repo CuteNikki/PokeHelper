@@ -9,6 +9,7 @@ import {
   buildVoterList,
   isVotingOpen,
   nextSuggestionAt,
+  parseVotersCustomId,
   SUGGESTION_BUTTON_ID,
   suggestionThreadName,
 } from 'utility/suggestions/message';
@@ -81,21 +82,37 @@ test('a decided suggestion shows its status and reason, and only Votes and Manag
   expect(denied.buttons.map((button) => Boolean(button.disabled))).toEqual([true, true, false, false]);
 });
 
-test('the voter list shows both sides with their counts, and pages only past 40 on a side', () => {
+test('the voter list shows one side as a numbered list of 10 a page, with page buttons and a button to the other side', () => {
   const t = getTranslate('en');
-  const ids = (count: number, from: number) => Array.from({ length: count }, (_, index) => String(from + index));
-  const short = buildVoterList(suggestion(), { up: ['1', '2'], down: [] }, 0, t);
-  expect(parts(short).texts).toContain('For · 2**\n<@1>, <@2>');
-  expect(parts(short).texts).toContain('Against · 0**\nNobody yet.');
-  expect(parts(short).buttons).toEqual([]);
-  expect(short.allowedMentions).toEqual({ parse: [] });
+  const at = new Date('2026-12-04T12:00:00Z');
+  const voters = (count: number, from: number) => Array.from({ length: count }, (_, index) => ({ userId: String(from + index), updatedAt: at }));
 
-  const second = parts(buildVoterList(suggestion(), { up: ids(45, 1000), down: ids(3, 2000) }, 1, t));
-  expect(second.texts).toContain('<@1040>');
-  expect(second.texts).not.toContain('<@1039>');
-  // The other side has no second page, which says so
-  expect(second.texts).toContain('Against · 3**\nAll on earlier pages.');
-  expect(second.buttons.length).toBeGreaterThan(0);
+  const first = buildVoterList(suggestion({ id: 's' }), 'for', voters(12, 1000), { up: 12, down: 3 }, 0, t);
+  const { texts, buttons } = parts(first);
+  expect(texts).toContain('12 votes for suggestion #12');
+  expect(texts).toContain('1. <@1000> ·');
+  expect(texts).toContain('10. <@1009> ·');
+  expect(texts).not.toContain('<@1010>');
+  expect(buttons.find((button) => button.label === 'Page 1/2')).toBeDefined();
+  expect(first.allowedMentions).toEqual({ parse: [] });
+
+  const second = parts(buildVoterList(suggestion({ id: 's' }), 'for', voters(12, 1000), { up: 12, down: 3 }, 1, t));
+  expect(second.texts).toContain('11. <@1010> ·');
+
+  const empty = buildVoterList(suggestion({ id: 's' }), 'against', [], { up: 12, down: 0 }, 0, t);
+  expect(parts(empty).texts).toContain('Nobody voted against it yet.');
+});
+
+test("the switch leads to the other side's first page, and every button parses back", () => {
+  const t = getTranslate('en');
+  const payload = buildVoterList(suggestion({ id: 's' }), 'for', [], { up: 0, down: 3 }, 0, t);
+  const container = (payload.components?.[0] as { toJSON(): APIContainerComponent }).toJSON();
+  const rows = container.components.filter((part) => 'components' in part) as unknown as { components: APIButtonComponentWithCustomId[] }[];
+  const toggle = rows.at(-1)!.components[0]!;
+  expect(toggle.label).toBe('Show against · 3');
+  expect(parseVotersCustomId(toggle.custom_id)).toEqual({ suggestionId: 's', side: 'against', page: 0 });
+  for (const button of rows.flatMap((row) => row.components)) expect(parseVotersCustomId(button.custom_id)).not.toBeNull();
+  expect(parseVotersCustomId('suggestion:up')).toBeNull();
 });
 
 test('a limit lets someone suggest again once the oldest suggestion that counts is out of the time frame', () => {

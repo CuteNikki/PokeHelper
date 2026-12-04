@@ -3284,12 +3284,22 @@
       "Deleting a suggestion's message forgets the suggestion and its votes."
     ],
     "votes": {
-      "title": "### {{icon.users}} Votes on suggestion #{{number}}",
-      "for": "{{icon.thumbs-up}} For · {{count, number}}",
-      "against": "{{icon.thumbs-down}} Against · {{count, number}}",
-      "nobody": "Nobody yet.",
-      "staffOnly": "Only staff can see who voted.",
-      "earlier": "All on earlier pages."
+      "title": {
+        "for_one": "### {{icon.thumbs-up}} {{count, number}} vote for suggestion #{{number}}",
+        "for_other": "### {{icon.thumbs-up}} {{count, number}} votes for suggestion #{{number}}",
+        "against_one": "### {{icon.thumbs-down}} {{count, number}} vote against suggestion #{{number}}",
+        "against_other": "### {{icon.thumbs-down}} {{count, number}} votes against suggestion #{{number}}"
+      },
+      "entry": "{{position}}. {{user}} · {{when}}",
+      "nobody": {
+        "for": "Nobody voted for it yet.",
+        "against": "Nobody voted against it yet."
+      },
+      "show": {
+        "for": "Show for · {{count, number}}",
+        "against": "Show against · {{count, number}}"
+      },
+      "staffOnly": "Only staff can see who voted."
     }
   },
   "afk": {

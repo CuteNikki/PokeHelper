@@ -57,7 +57,7 @@ import {
   STATUS_ICONS,
   SUGGESTION_BUTTON_ID,
   SUGGESTION_STATUSES,
-  SUGGESTION_VOTERS_PREFIX,
+  parseVotersCustomId,
   suggestionChannelPermissions,
   suggestionThreadName,
 } from 'utility/suggestions/message';
@@ -258,33 +258,32 @@ async function askForStatus(interaction: ButtonInteraction<'cached'>, t: Transla
   return interaction.showModal(buildStatusModal(suggestion, name, t));
 }
 
-/**
- * The Votes button, or a page of who voted: who voted for and against, for staff only. A page carries the suggestion's ID, as it's on
- * the reply, not the post.
- */
+/** The Votes button, or a button of the list of who voted: one side of the votes, for staff only, starting with who voted for it. */
 async function showVoters(interaction: ButtonInteraction<'cached'>, t: Translate) {
-  const fromPage = interaction.customId.startsWith(SUGGESTION_VOTERS_PREFIX);
-  const [suggestionId, page] = fromPage ? interaction.customId.slice(SUGGESTION_VOTERS_PREFIX.length).split(':') : [];
-  // Answered first, as asking the database can take a moment. A page replaces the one it's on
-  if (fromPage) await interaction.deferUpdate();
+  const fromList = parseVotersCustomId(interaction.customId);
+  // Answered first, as asking the database can take a moment. A button of the list replaces the list
+  if (fromList) await interaction.deferUpdate();
   else await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
 
   const [suggestion, config] = await Promise.all([
-    fromPage ? getSuggestion(suggestionId ?? '') : getSuggestionByMessage(interaction.message.id),
+    fromList ? getSuggestion(fromList.suggestionId) : getSuggestionByMessage(interaction.message.id),
     getGuildSuggestions(interaction.guildId),
   ]);
   if (!suggestion || suggestion.guildId !== interaction.guildId) return sendError(interaction, t('suggestions.post.gone'));
-  // Checked on every page, as roles can change meanwhile
+  // Checked on every press, as roles can change meanwhile
   if (!canManageSuggestions(interaction.member, config)) return sendError(interaction, t('suggestions.votes.staffOnly'));
-  const list = buildVoterList(suggestion, await getSuggestionVoters(suggestion.id), Number(page) || 0, t);
-  return fromPage ? interaction.editReply(list) : sendResponse(interaction, list);
+
+  const side = fromList?.side ?? 'for';
+  const [voters, votes] = await Promise.all([getSuggestionVoters(suggestion.id, side === 'for'), countSuggestionVotes(suggestion.id)]);
+  const list = buildVoterList(suggestion, side, voters, votes, fromList?.page ?? 0, t);
+  return fromList ? interaction.editReply(list) : sendResponse(interaction, list);
 }
 
 /** A button on a suggestion: a vote, or Votes and Manage for staff. */
 export async function handleSuggestionButton(interaction: ButtonInteraction) {
   const t = getTranslate(interaction.locale);
   if (!interaction.inCachedGuild()) return sendError(interaction, t('system.outdated'));
-  if (interaction.customId.startsWith(SUGGESTION_VOTERS_PREFIX)) return showVoters(interaction, t);
+  if (parseVotersCustomId(interaction.customId)) return showVoters(interaction, t);
   switch (interaction.customId) {
     case SUGGESTION_BUTTON_ID.up:
       return vote(interaction, true, t);
