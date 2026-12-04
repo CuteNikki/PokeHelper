@@ -22,6 +22,7 @@ import type { ExtendedClient } from 'classes/base/client';
 import { getCounting } from 'database/counting';
 import { getFeatureSwitches } from 'database/features';
 import { getGuildLevelingConfiguration } from 'database/leveling';
+import { getGuildSuggestions } from 'database/suggestions';
 
 import { buttonIcon } from 'utility/emojis';
 import type { Translate } from 'utility/i18next';
@@ -45,6 +46,7 @@ const CATEGORY_ORDER = [
   'role-menu',
   'temp-voice',
   'starboard',
+  'suggestions',
   'welcome',
   'sticky',
   'giveaway',
@@ -64,6 +66,7 @@ const CATEGORY_ICONS: Record<string, IconName> = {
   'role-menu': 'drama',
   'temp-voice': 'volume-2',
   starboard: 'star',
+  suggestions: 'lightbulb',
   welcome: 'user-plus',
   sticky: 'pin',
   giveaway: 'gift',
@@ -119,11 +122,18 @@ function isUsableHere(command: ApplicationCommand, interaction: Interaction): bo
 /** Categories whose feature is turned off here. Only their settings commands are listed, to turn them back on. */
 async function turnedOffCategories(guildId: string | null): Promise<Set<string>> {
   if (!guildId) return new Set();
-  const [switches, leveling, counting] = await Promise.all([getFeatureSwitches(guildId), getGuildLevelingConfiguration(guildId), getCounting(guildId)]);
+  const [switches, leveling, counting, suggestions] = await Promise.all([
+    getFeatureSwitches(guildId),
+    getGuildLevelingConfiguration(guildId),
+    getCounting(guildId),
+    getGuildSuggestions(guildId),
+  ]);
   const off = new Set<string>();
   if (!leveling?.enabled) off.add('leveling');
   if (counting && !counting.enabled) off.add('counting');
   if (!switches.tempVoiceEnabled) off.add('temp-voice');
+  // /suggest only works once there's a channel
+  if (!suggestions?.enabled || !suggestions.channelId) off.add('suggestions');
   return off;
 }
 

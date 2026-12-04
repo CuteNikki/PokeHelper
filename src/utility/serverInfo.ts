@@ -57,7 +57,8 @@ const VERIFICATION_LEVELS = {
 } as const satisfies Record<GuildVerificationLevel, string>;
 
 /** The features listed, by their category in /help, whose name they're shown with. */
-type FeatureCategory = 'leveling' | 'counting' | 'birthday' | 'starboard' | 'welcome' | 'logs' | 'role-menu' | 'temp-voice' | 'sticky' | 'giveaway' | 'tickets';
+type FeatureCategory =
+  'leveling' | 'counting' | 'birthday' | 'starboard' | 'suggestions' | 'welcome' | 'logs' | 'role-menu' | 'temp-voice' | 'sticky' | 'giveaway' | 'tickets';
 
 /** Each feature as a line with whether it's on, and how many there are of the ones a server can have several of. */
 async function featureLines(guild: Guild, t: Translate): Promise<string[]> {
@@ -81,6 +82,7 @@ async function featureLines(guild: Guild, t: Translate): Promise<string[]> {
     ['counting', overview?.counting?.enabled ?? false],
     ['birthday', Boolean(overview?.birthday?.enabled && overview.birthday.channelId)],
     ['starboard', Boolean(overview?.starboard?.enabled && overview.starboard.channelId)],
+    ['suggestions', Boolean(overview?.suggestionConfig?.enabled && overview.suggestionConfig.channelId)],
     ['welcome', (counts?.welcomeMessages ?? 0) > 0],
     ['logs', Boolean(logs?.enabled && logChannel)],
     [
