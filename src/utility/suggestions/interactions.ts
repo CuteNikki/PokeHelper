@@ -324,15 +324,16 @@ export async function handleStatusModal(interaction: ModalSubmitInteraction) {
   const status = picked as SuggestionStatus;
   const reason = interaction.fields.getTextInputValue(REASON_INPUT_ID).trim() || null;
 
-  const updated = await queue.run(suggestion.id, async () => {
+  const { updated, changed } = await queue.run(suggestion.id, async () => {
+    // Compared with what it was right before, not when the popup was sent, as other staff can have changed it meanwhile
+    const before = (await getSuggestion(suggestion.id)) ?? suggestion;
     const saved = await setSuggestionStatus(suggestion.id, status, reason, interaction.user.id);
     await refreshPost(interaction.guild, saved).catch((error: unknown) =>
       logger.warn(error, `Couldn't update the post of suggestion #${saved.number} in guild ${saved.guildId}`),
     );
-    return saved;
+    return { updated: saved, changed: saved.status !== before.status || saved.reason !== before.reason };
   });
 
-  const changed = updated.status !== suggestion.status || updated.reason !== suggestion.reason;
   if (changed && status !== 'pending' && config?.dmAuthor && updated.authorId !== interaction.user.id) await sendStatusDm(interaction.guild, updated);
 
   const statusText = `${textIcon(STATUS_ICONS[status])} ${t(`suggestions.status.${status}`)}`;
