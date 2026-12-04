@@ -34,11 +34,15 @@ Poke Helper brings the games and tools a community server needs, in a look that 
 
 • **Tickets:** private channels or threads with your team, with questions first, claiming, transcripts, ratings and stats
 
+• **Suggestions:** members suggest with `/suggest`, everyone votes with buttons, and staff approve, plan or deny with a reason, also anonymously, with a thread each
+
 • **Welcome and leave messages:** your own text with placeholders like the member count, a picture and your color, with a preview
 
 • **Sticky messages:** keep a message, like a channel's rules, at the bottom of the chat
 
 • **Reminders:** in a few minutes or at a date and time, once or repeating, by DM or in the channel
+
+• **Away status:** `/afk` tells whoever mentions you that you're away, in every server, and lists who did once you're back
 
 • **User and server info:** someone's account, when they joined, their roles and badges, and for moderators their cases, also from the menu on their name, and the server's members, boosts, channels, roles, emojis and features
 

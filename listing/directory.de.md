@@ -34,11 +34,15 @@ Poke Helper bringt die Spiele und Tools mit, die ein Community-Server braucht, i
 
 • **Tickets:** private Kanäle oder Threads mit deinem Team, mit Fragen vorab, Übernehmen, Verlauf, Bewertungen und Statistik
 
+• **Vorschläge:** Mitglieder schlagen mit `/vorschlagen` etwas vor, alle stimmen per Button ab, und das Team nimmt an, plant oder lehnt ab, mit Grund, auch anonym, mit einem Thread zu jedem
+
 • **Willkommens- und Abschiedsnachrichten:** dein eigener Text mit Platzhaltern wie der Mitgliederzahl, einem Bild und deiner Farbe, mit Vorschau
 
 • **Sticky-Nachrichten:** halt eine Nachricht, wie die Regeln eines Kanals, immer unten im Chat
 
 • **Erinnerungen:** in ein paar Minuten oder an einem Datum zu einer Uhrzeit, einmal oder immer wieder, per DM oder im Kanal
+
+• **Abwesend:** `/afk` sagt allen, die dich erwähnen, dass du weg bist, auf jedem Server, und zeigt dir danach, wer es war
 
 • **Nutzer- und Serverinfo:** der Account von jemandem, wann die Person beigetreten ist, ihre Rollen und Abzeichen, und für Mods ihre Fälle, auch über das Menü am Namen, und Mitglieder, Boosts, Kanäle, Rollen, Emojis und Funktionen des Servers
 
