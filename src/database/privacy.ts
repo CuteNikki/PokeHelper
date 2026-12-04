@@ -35,6 +35,9 @@ export async function getUserData(userId: string) {
     ticketsOpened,
     ticketsIn,
     ticketsHandled,
+    suggestionsMade,
+    suggestionVotes,
+    suggestionsDecided,
   ] = await Promise.all([
     prisma.user.findUnique({
       where: { userId },
@@ -102,6 +105,19 @@ export async function getUserData(userId: string) {
       where: { OR: [{ claimedById: userId }, { closedById: userId }], openerId: { not: userId } },
       select: { guildId: true, number: true, claimedById: true, closedById: true, closedAt: true },
     }),
+    prisma.suggestion.findMany({
+      where: { authorId: userId },
+      select: { guildId: true, number: true, text: true, anonymous: true, status: true, reason: true, statusAt: true, createdAt: true },
+      orderBy: { createdAt: 'asc' },
+    }),
+    prisma.suggestionVote.findMany({
+      where: { userId },
+      select: { up: true, createdAt: true, updatedAt: true, suggestion: { select: { guildId: true, number: true } } },
+    }),
+    prisma.suggestion.findMany({
+      where: { statusById: userId, authorId: { not: userId } },
+      select: { guildId: true, number: true, status: true, statusAt: true },
+    }),
   ]);
 
   return {
@@ -161,6 +177,14 @@ export async function getUserData(userId: string) {
         closedAt: ticket.closedById === userId ? ticket.closedAt : null,
       })),
     },
+    suggestions: {
+      // With who gave them their status and the votes left out, which is about someone else
+      made: suggestionsMade,
+      // Their votes on suggestions, without what was suggested or by whom
+      votes: suggestionVotes,
+      // Others' suggestions they gave a status as staff, without what was suggested, by whom or why
+      decided: suggestionsDecided,
+    },
     tempVoice: {
       // Channels they own in full, and for others' channels only which lists they're on
       channels: voiceChannels.map((channel) =>
@@ -183,7 +207,8 @@ export async function getUserData(userId: string) {
  * Moderation cases stay, about them and made by them, as they're the server's records, which they can't be allowed to wipe. So do
  * giveaways they started, which are the server's too, while their drafts go. They're taken out of giveaways they entered, and as winners
  * only their ID goes, so a giveaway still shows how many won. Closed tickets they opened are deleted, and open ones lose their answers
- * but stay open, as they're in use. In others' tickets, only their ID is taken out, as who claimed or closed them.
+ * but stay open, as they're in use. In others' tickets, only their ID is taken out, as who claimed or closed them. Their suggestions and
+ * votes are deleted, and on others' suggestions only their ID goes, as who gave the status.
  */
 export async function deleteUserData(userId: string) {
   const without = (ids: string[]) => ids.filter((id) => id !== userId);
@@ -225,6 +250,12 @@ export async function deleteUserData(userId: string) {
       await tx.ticket.update({ where: { id: ticket.id }, data: { memberIds: without(ticket.memberIds) } });
     }
 
+    // Their suggestions are forgotten, with their votes. The posts are messages in the server, which its moderators can delete
+    await tx.suggestion.deleteMany({ where: { authorId: userId } });
+    // Their votes are taken back. The counts on the posts change with the next vote
+    await tx.suggestionVote.deleteMany({ where: { userId } });
+    await tx.suggestion.updateMany({ where: { statusById: userId }, data: { statusById: null } });
+
     // Taken off the lists of others
     for (const settings of await tx.tempVoiceSettings.findMany({ where: { OR: onAList(userId) } })) {
       await tx.tempVoiceSettings.update({
@@ -242,7 +273,7 @@ export async function deleteUserData(userId: string) {
   forgetUser(userId);
 }
 
-/** Everything stored about a server: its settings, its members' levels and counting stats, its moderation cases, its giveaways and its tickets. The numbers of each counting run are left out, as there can be many. */
+/** Everything stored about a server: its settings, its members' levels and counting stats, its moderation cases, its giveaways, its tickets and its suggestions. The numbers of each counting run are left out, as there can be many. */
 export const getGuildData = (guildId: string) =>
   prisma.guild.findUnique({
     where: { guildId },
@@ -263,6 +294,8 @@ export const getGuildData = (guildId: string) =>
       giveaways: { include: { roles: true, entries: true, winners: true } },
       ticketPanels: { include: { types: true } },
       tickets: true,
+      suggestionConfig: true,
+      suggestions: { include: { votes: true } },
       reactionRoleMenus: { include: { roles: true } },
       tempVoiceCreators: true,
       tempVoiceChannels: true,
