@@ -1159,5 +1159,15 @@
   "suggest": {
     "name": "vorschlagen",
     "description": "Schlag etwas für den Server vor, über das alle abstimmen können"
+  },
+  "afk": {
+    "name": "afk",
+    "description": "Sag, dass du weg bist, auf allen Servern: wer dich erwähnt, erfährt es, bis du wieder schreibst",
+    "options": {
+      "reason": {
+        "name": "grund",
+        "description": "Warum du weg bist, das sieht, wer dich erwähnt"
+      }
+    }
   }
 }

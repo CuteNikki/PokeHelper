@@ -3186,5 +3186,26 @@
       "Über abgelehnte und umgesetzte Vorschläge kann man nicht mehr abstimmen. Mit einem anderen Status geht die Abstimmung wieder auf.",
       "Wird die Nachricht eines Vorschlags gelöscht, werden der Vorschlag und seine Stimmen vergessen."
     ]
+  },
+  "afk": {
+    "set": {
+      "done": "{{icon.moon}} Du bist jetzt abwesend, auf allen Servern, auf denen ich bin. Wer dich erwähnt, erfährt das, bis du wieder etwas schreibst.",
+      "doneWithReason": "{{icon.moon}} Du bist jetzt abwesend, auf allen Servern, auf denen ich bin: **{{reason}}**\nWer dich erwähnt, erfährt das, bis du wieder etwas schreibst."
+    },
+    "notice": {
+      "withReason": "{{icon.moon}} {{user}} ist abwesend: **{{reason}}** · {{since}}",
+      "noReason": "{{icon.moon}} {{user}} ist abwesend · {{since}}"
+    },
+    "back": {
+      "welcome": "Willkommen zurück, {{user}}! Du warst {{duration}} weg.",
+      "mentionsSent_one": "Du wurdest einmal erwähnt, ich hab dir die Nachricht per DM geschickt.",
+      "mentionsSent_other": "Du wurdest {{count, number}}-mal erwähnt, ich hab dir die Nachrichten per DM geschickt.",
+      "mentionsNotSent_one": "Du wurdest einmal erwähnt, aber ich kann dir keine DMs schicken, um zu sagen wo.",
+      "mentionsNotSent_other": "Du wurdest {{count, number}}-mal erwähnt, aber ich kann dir keine DMs schicken, um zu sagen wo.",
+      "listTitle_one": "### {{icon.moon}} Einmal erwähnt, während du weg warst",
+      "listTitle_other": "### {{icon.moon}} {{count, number}}-mal erwähnt, während du weg warst",
+      "mention": "{{user}} {{when}} · {{link}}",
+      "listLimit": "Nur die letzten {{max}} werden behalten."
+    }
   }
 }

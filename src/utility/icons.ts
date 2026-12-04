@@ -61,6 +61,7 @@ export const ICONS = {
   minus: '➖',
   'message-square': '💬',
   'messages-square': '🧵',
+  moon: '🌙',
   paperclip: '📎',
   'paw-print': '🐾',
   pin: '📌',

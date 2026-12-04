@@ -1,0 +1,158 @@
+import {
+  ContainerBuilder,
+  type Message,
+  messageLink,
+  SeparatorBuilder,
+  SeparatorSpacingSize,
+  subtext,
+  TextDisplayBuilder,
+  time,
+  TimestampStyles,
+  userMention,
+} from 'discord.js';
+
+import { addAfkMention, type AfkMention, type AfkStatus, clearAfk, getAfkUsers, setAfk } from 'database/afk';
+
+import { DAY, formatDuration, MINUTE } from 'utility/duration';
+import { guildTranslate, type Translate } from 'utility/i18next';
+import { logger } from 'utility/logger';
+import { quietMessageOf, type ResponsePayload } from 'utility/response';
+import { shorten } from 'utility/text';
+import { ThemeColors } from 'utility/theme';
+
+/** The most characters of why someone is away, short enough for a one line notice. */
+export const MAX_AFK_REASON_LENGTH = 100;
+/** How long after going away messages don't set someone back, like a "good night" sent right after. */
+export const AFK_GRACE = MINUTE;
+/** How long a channel isn't told again that someone is away, so a busy chat isn't flooded with the same notice. */
+const NOTICE_COOLDOWN = 5 * MINUTE;
+/** The most mentions kept for someone, which are listed in a DM when they're back. */
+const MAX_MENTIONS = 20;
+/** Notices sent this long ago are forgotten, so the cooldowns don't pile up. */
+const NOTICE_MEMORY = DAY;
+
+/** Everyone who's away, so messages are checked without asking the database. Loaded when the bot starts, see {@link loadAfkUsers}. */
+const away = new Map<string, AfkStatus>();
+/** When each channel was last told that someone is away, by `channel:user`. */
+const noticed = new Map<string, number>();
+
+export async function loadAfkUsers() {
+  const users = await getAfkUsers();
+  away.clear();
+  for (const [userId, status] of users) away.set(userId, status);
+  logger.info(`Loaded ${users.size} users who are away`);
+}
+
+/** Whether someone is away, from what's loaded. */
+export const isAfk = (userId: string) => away.has(userId);
+
+/** Set someone away everywhere, or change why while they are. Returns since when they're away. */
+export async function goAfk(userId: string, reason: string | null): Promise<Date> {
+  const since = await setAfk(userId, reason);
+  away.set(userId, { since, reason });
+  return since;
+}
+
+/** Forget someone's away status here, once their data was deleted. */
+export const forgetAfk = (userId: string) => away.delete(userId);
+
+/** The notice that people someone mentioned are away: each with why and since when. In the server's language. */
+export function buildAfkNotice(people: [userId: string, status: AfkStatus][], t: Translate): ResponsePayload {
+  const lines = people.map(([userId, status]) => {
+    const since = time(status.since, TimestampStyles.RelativeTime);
+    const user = userMention(userId);
+    return status.reason
+      ? t('afk.notice.withReason', { user, since, reason: shorten(status.reason, MAX_AFK_REASON_LENGTH) })
+      : t('afk.notice.noReason', { user, since });
+  });
+  return quietMessageOf(
+    new ContainerBuilder().setAccentColor(ThemeColors.info).addTextDisplayComponents(new TextDisplayBuilder().setContent(lines.join('\n'))),
+  );
+}
+
+/** The list of messages that mentioned someone while they were away, newest first, for their DMs. */
+export function buildMentionList(mentions: AfkMention[], t: Translate): ResponsePayload {
+  const lines = mentions.map((mention) =>
+    t('afk.back.mention', {
+      user: userMention(mention.authorId),
+      link: messageLink(mention.channelId, mention.messageId, mention.guildId),
+      when: time(mention.createdAt, TimestampStyles.RelativeTime),
+    }),
+  );
+  const container = new ContainerBuilder()
+    .setAccentColor(ThemeColors.info)
+    .addTextDisplayComponents(new TextDisplayBuilder().setContent(t('afk.back.listTitle', { count: mentions.length })))
+    .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small))
+    .addTextDisplayComponents(new TextDisplayBuilder().setContent(lines.join('\n')));
+  if (mentions.length >= MAX_MENTIONS)
+    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(subtext(t('afk.back.listLimit', { max: MAX_MENTIONS }))));
+  return quietMessageOf(container);
+}
+
+/** Someone who was away sent a message: set them back, welcome them, and send them who mentioned them in their DMs. */
+async function comeBack(message: Message<true>) {
+  // Taken out first, so their next message, which may come in before the database answers, doesn't do it again
+  away.delete(message.author.id);
+  const cleared = await clearAfk(message.author.id);
+  if (!cleared) return;
+  const t = guildTranslate(message.guild);
+
+  let listSent = false;
+  if (cleared.mentions.length > 0) {
+    // The list can be from any server, so it goes to their DMs, not into this channel
+    listSent = await message.author
+      .send(buildMentionList(cleared.mentions, t))
+      .then(() => true)
+      .catch(() => false);
+  }
+
+  const lines = [t('afk.back.welcome', { user: userMention(message.author.id), duration: formatDuration(Date.now() - cleared.status.since.getTime(), t) })];
+  if (cleared.mentions.length > 0) {
+    lines.push(t(listSent ? 'afk.back.mentionsSent' : 'afk.back.mentionsNotSent', { count: cleared.mentions.length }));
+  }
+  await message
+    .reply({
+      ...quietMessageOf(
+        new ContainerBuilder().setAccentColor(ThemeColors.success).addTextDisplayComponents(new TextDisplayBuilder().setContent(lines.join('\n'))),
+      ),
+      allowedMentions: { parse: [], repliedUser: false },
+    })
+    .catch((error: unknown) => logger.debug(error, `Couldn't welcome ${message.author.id} back in channel ${message.channelId}`));
+}
+
+/** Note who of the people a message mentioned are away, and tell the channel, unless it was told about them a moment ago. */
+async function noteMentions(message: Message<true>) {
+  const mentioned = [...message.mentions.users.values()].filter((user) => user.id !== message.author.id && away.has(user.id));
+  if (mentioned.length === 0) return;
+
+  const now = Date.now();
+  for (const [key, at] of noticed) if (now - at > NOTICE_MEMORY) noticed.delete(key);
+
+  for (const user of mentioned) {
+    await addAfkMention(
+      { userId: user.id, authorId: message.author.id, guildId: message.guildId, channelId: message.channelId, messageId: message.id },
+      MAX_MENTIONS,
+    ).catch((error: unknown) => logger.error(error, `Failed to note a mention of ${user.id}, who is away`));
+  }
+
+  const toTell = mentioned.filter((user) => now - (noticed.get(`${message.channelId}:${user.id}`) ?? 0) > NOTICE_COOLDOWN);
+  if (toTell.length === 0) return;
+  for (const user of toTell) noticed.set(`${message.channelId}:${user.id}`, now);
+  const notice = buildAfkNotice(
+    toTell.map((user) => [user.id, away.get(user.id)!]),
+    guildTranslate(message.guild),
+  );
+  await message
+    .reply({ ...notice, allowedMentions: { parse: [], repliedUser: false } })
+    .catch((error: unknown) => logger.debug(error, `Couldn't say who is away in channel ${message.channelId}`));
+}
+
+/** A message in a server: whoever sent it is back if they were away, and people it mentions who are away are noted. */
+export async function handleAfkMessage(message: Message<true>) {
+  if (message.author.bot) return;
+  const status = away.get(message.author.id);
+  if (status && Date.now() - status.since.getTime() > AFK_GRACE) {
+    await comeBack(message).catch((error: unknown) => logger.error(error, `Failed to set ${message.author.id} back from being away`));
+  }
+  await noteMentions(message).catch((error: unknown) => logger.error(error, `Failed to tell channel ${message.channelId} who is away`));
+}

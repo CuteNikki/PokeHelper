@@ -3268,5 +3268,26 @@
       "Denied and implemented suggestions can't be voted on anymore. Setting them back to another status opens voting again.",
       "Deleting a suggestion's message forgets the suggestion and its votes."
     ]
+  },
+  "afk": {
+    "set": {
+      "done": "{{icon.moon}} You're away now, in every server I'm in. Whoever mentions you is told so, until you write a message again.",
+      "doneWithReason": "{{icon.moon}} You're away now, in every server I'm in: **{{reason}}**\nWhoever mentions you is told so, until you write a message again."
+    },
+    "notice": {
+      "withReason": "{{icon.moon}} {{user}} is away: **{{reason}}** · {{since}}",
+      "noReason": "{{icon.moon}} {{user}} is away · {{since}}"
+    },
+    "back": {
+      "welcome": "Welcome back, {{user}}! You were away for {{duration}}.",
+      "mentionsSent_one": "You were mentioned once meanwhile, I sent you the message in your DMs.",
+      "mentionsSent_other": "You were mentioned {{count, number}} times meanwhile, I sent you the messages in your DMs.",
+      "mentionsNotSent_one": "You were mentioned once meanwhile, but I can't send you DMs to say where.",
+      "mentionsNotSent_other": "You were mentioned {{count, number}} times meanwhile, but I can't send you DMs to say where.",
+      "listTitle_one": "### {{icon.moon}} Mentioned once while you were away",
+      "listTitle_other": "### {{icon.moon}} Mentioned {{count, number}} times while you were away",
+      "mention": "{{user}} {{when}} · {{link}}",
+      "listLimit": "Only the latest {{max}} are kept."
+    }
   }
 }
