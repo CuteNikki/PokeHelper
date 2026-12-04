@@ -206,9 +206,11 @@ async function vote(interaction: ButtonInteraction<'cached'>, up: boolean, t: Tr
   if (!isVotingOpen(suggestion.status)) return sendError(interaction, t('suggestions.post.closed'));
 
   return queue.run(suggestion.id, async () => {
-    const { votes } = await voteOnSuggestion(suggestion.id, interaction.user.id, up);
-    // Read again, as staff may have changed it while waiting in the queue
-    const current = (await getSuggestion(suggestion.id)) ?? suggestion;
+    // Read again, as staff may have decided it or it may have been deleted while waiting in the queue
+    const current = await getSuggestion(suggestion.id);
+    if (!current) return sendError(interaction, t('suggestions.post.gone'));
+    if (!isVotingOpen(current.status)) return sendError(interaction, t('suggestions.post.closed'));
+    const { votes } = await voteOnSuggestion(current.id, interaction.user.id, up);
     await interaction.editReply(buildSuggestionMessage(current, votes, guildTranslate(interaction.guild)));
   });
 }
