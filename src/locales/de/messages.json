@@ -3151,7 +3151,8 @@
       "statusBy": "Von {{user}}",
       "manage": "Verwalten",
       "gone": "Dieser Vorschlag ist nicht mehr gespeichert und kann deshalb nicht geändert werden.",
-      "closed": "Die Abstimmung über diesen Vorschlag ist vorbei, er wurde schon entschieden."
+      "closed": "Die Abstimmung über diesen Vorschlag ist vorbei, er wurde schon entschieden.",
+      "votes": "Stimmen"
     },
     "status": {
       "pending": "Offen",
@@ -3185,9 +3186,18 @@
     },
     "tips": [
       "Nochmal gleich abstimmen nimmt die Stimme zurück, andersrum abstimmen ändert sie.",
+      "Nur das Team sieht mit dem Stimmen-Button, wer abgestimmt hat. Alle anderen sehen nur die Zahlen.",
       "Über abgelehnte und umgesetzte Vorschläge kann man nicht mehr abstimmen. Mit einem anderen Status geht die Abstimmung wieder auf.",
       "Wird die Nachricht eines Vorschlags gelöscht, werden der Vorschlag und seine Stimmen vergessen."
-    ]
+    ],
+    "votes": {
+      "title": "### {{icon.users}} Stimmen zu Vorschlag #{{number}}",
+      "for": "{{icon.thumbs-up}} Dafür · {{count, number}}",
+      "against": "{{icon.thumbs-down}} Dagegen · {{count, number}}",
+      "nobody": "Noch niemand.",
+      "staffOnly": "Nur das Team kann sehen, wer abgestimmt hat.",
+      "earlier": "Alle auf früheren Seiten."
+    }
   },
   "afk": {
     "set": {

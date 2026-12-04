@@ -4,7 +4,7 @@ import type { APIButtonComponentWithCustomId, APIContainerComponent, APITextDisp
 import type { Suggestion } from 'database/suggestions';
 
 import { getTranslate, initI18Next } from 'utility/i18next';
-import { buildSuggestionMessage, isVotingOpen, SUGGESTION_BUTTON_ID, suggestionThreadName } from 'utility/suggestions/message';
+import { buildSuggestionMessage, buildVoterList, isVotingOpen, SUGGESTION_BUTTON_ID, suggestionThreadName } from 'utility/suggestions/message';
 
 beforeAll(() => initI18Next());
 
@@ -57,6 +57,7 @@ test('the post names the author, unless it is anonymous, and shows the counts on
   expect(named.buttons.map((button) => [button.custom_id, button.label, Boolean(button.disabled)])).toEqual([
     [SUGGESTION_BUTTON_ID.up, '4', false],
     [SUGGESTION_BUTTON_ID.down, '1', false],
+    [SUGGESTION_BUTTON_ID.votes, 'Votes', false],
     [SUGGESTION_BUTTON_ID.manage, 'Manage', false],
   ]);
 
@@ -64,11 +65,28 @@ test('the post names the author, unless it is anonymous, and shows the counts on
   expect(anonymous.texts).not.toContain('123456789012345678');
 });
 
-test('a decided suggestion shows its status and reason, and only Manage stays usable', () => {
+test('a decided suggestion shows its status and reason, and only Votes and Manage stay usable', () => {
   const t = getTranslate('en');
   const denied = parts(buildSuggestionMessage(suggestion({ status: 'denied', reason: 'Not this season', statusById: '42' }), { up: 0, down: 3 }, t));
   expect(denied.texts).toContain('Denied');
   expect(denied.texts).toContain('Not this season');
   expect(denied.texts).toContain('<@42>');
-  expect(denied.buttons.map((button) => Boolean(button.disabled))).toEqual([true, true, false]);
+  expect(denied.buttons.map((button) => Boolean(button.disabled))).toEqual([true, true, false, false]);
+});
+
+test('the voter list shows both sides with their counts, and pages only past 40 on a side', () => {
+  const t = getTranslate('en');
+  const ids = (count: number, from: number) => Array.from({ length: count }, (_, index) => String(from + index));
+  const short = buildVoterList(suggestion(), { up: ['1', '2'], down: [] }, 0, t);
+  expect(parts(short).texts).toContain('For · 2**\n<@1>, <@2>');
+  expect(parts(short).texts).toContain('Against · 0**\nNobody yet.');
+  expect(parts(short).buttons).toEqual([]);
+  expect(short.allowedMentions).toEqual({ parse: [] });
+
+  const second = parts(buildVoterList(suggestion(), { up: ids(45, 1000), down: ids(3, 2000) }, 1, t));
+  expect(second.texts).toContain('<@1040>');
+  expect(second.texts).not.toContain('<@1039>');
+  // The other side has no second page, which says so
+  expect(second.texts).toContain('Against · 3**\nAll on earlier pages.');
+  expect(second.buttons.length).toBeGreaterThan(0);
 });

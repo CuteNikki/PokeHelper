@@ -20,6 +20,7 @@ import { DiscordLimits } from 'utility/discordLimits';
 import { buttonIcon, textIcon } from 'utility/emojis';
 import type { Translate } from 'utility/i18next';
 import type { IconName } from 'utility/icons';
+import { buildPageRow, clampPage, type PageButton } from 'utility/pagination';
 import { quietMessageOf, type ResponsePayload } from 'utility/response';
 import { quote, shorten } from 'utility/text';
 import { ThemeColors } from 'utility/theme';
@@ -30,7 +31,12 @@ export const SUGGESTION_BUTTON_ID = {
   up: `${SUGGESTION_BUTTON_PREFIX}up`,
   down: `${SUGGESTION_BUTTON_PREFIX}down`,
   manage: `${SUGGESTION_BUTTON_PREFIX}manage`,
+  votes: `${SUGGESTION_BUTTON_PREFIX}votes`,
 } as const;
+/** Pages of who voted are `suggestion:voters:<suggestion>:<page>`. They're on a reply only staff see, not the post, so they carry the suggestion's ID. */
+export const SUGGESTION_VOTERS_PREFIX = `${SUGGESTION_BUTTON_PREFIX}voters:`;
+/** People named on a page of each side, which stays readable and well within a message. */
+const VOTERS_PAGE_SIZE = 40;
 
 /** The most characters of a suggestion, short enough to read at a glance and to fit in a message with its reason. */
 export const MAX_SUGGESTION_LENGTH = 1000;
@@ -74,7 +80,7 @@ export const isVotingOpen = (status: SuggestionStatus) => status !== 'denied' &&
 export const suggestionThreadName = (suggestion: Pick<Suggestion, 'number' | 'text'>) =>
   shorten(`#${suggestion.number} ${suggestion.text.replace(/\s+/g, ' ')}`, THREAD_NAME_LENGTH);
 
-/** The vote buttons with their counts, and the button staff manage it with. */
+/** The vote buttons with their counts, and the buttons staff see who voted and manage it with. */
 function buildButtons(suggestion: Suggestion, votes: SuggestionVotes, t: Translate) {
   const open = isVotingOpen(suggestion.status);
   return new ActionRowBuilder<ButtonBuilder>().addComponents(
@@ -90,6 +96,11 @@ function buildButtons(suggestion: Suggestion, votes: SuggestionVotes, t: Transla
       .setEmoji(buttonIcon('thumbs-down'))
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(!open),
+    new ButtonBuilder()
+      .setCustomId(SUGGESTION_BUTTON_ID.votes)
+      .setLabel(t('suggestions.post.votes'))
+      .setEmoji(buttonIcon('users'))
+      .setStyle(ButtonStyle.Secondary),
     new ButtonBuilder()
       .setCustomId(SUGGESTION_BUTTON_ID.manage)
       .setLabel(t('suggestions.post.manage'))
@@ -151,6 +162,30 @@ export function buildStatusDm(suggestion: Suggestion, serverName: string, messag
         new ButtonBuilder().setStyle(ButtonStyle.Link).setURL(messageUrl).setLabel(t('suggestions.dm.jump').slice(0, DiscordLimits.buttonLabelLength)),
       ),
     );
+  }
+  return quietMessageOf(container);
+}
+
+/**
+ * Who voted for and against a suggestion, a page of each side at once, for staff only. Pages are counted from 0. The names are
+ * mentions to see who they are, which never ping anyone.
+ */
+export function buildVoterList(suggestion: Pick<Suggestion, 'id' | 'number'>, voters: { up: string[]; down: string[] }, requested: number, t: Translate) {
+  const { page, pages } = clampPage(requested, Math.max(voters.up.length, voters.down.length), VOTERS_PAGE_SIZE);
+  const side = (ids: string[], key: 'for' | 'against') => {
+    const names = ids.slice(page * VOTERS_PAGE_SIZE, (page + 1) * VOTERS_PAGE_SIZE).map((id) => userMention(id));
+    return `${bold(t(`suggestions.votes.${key}`, { count: ids.length }))}\n${names.join(', ') || t(ids.length > 0 ? 'suggestions.votes.earlier' : 'suggestions.votes.nobody')}`;
+  };
+  const container = new ContainerBuilder()
+    .setAccentColor(ThemeColors.info)
+    .addTextDisplayComponents(
+      new TextDisplayBuilder().setContent(t('suggestions.votes.title', { number: suggestion.number })),
+      new TextDisplayBuilder().setContent(side(voters.up, 'for')),
+      new TextDisplayBuilder().setContent(side(voters.down, 'against')),
+    );
+  if (pages > 1) {
+    const customId = (button: PageButton, target: number) => `${SUGGESTION_VOTERS_PREFIX}${suggestion.id}:${button === 'goto' ? 'current' : target}`;
+    container.addActionRowComponents(buildPageRow(page, pages, customId, t, { goto: false, short: true }));
   }
   return quietMessageOf(container);
 }

@@ -25,6 +25,7 @@ import {
   getGuildSuggestions,
   getSuggestion,
   getSuggestionByMessage,
+  getSuggestionVoters,
   type GuildSuggestions,
   setSuggestionStatus,
   type Suggestion,
@@ -39,17 +40,19 @@ import { textIcon } from 'utility/emojis';
 import { getTranslate, guildTranslate, type Translate } from 'utility/i18next';
 import { logger } from 'utility/logger';
 import { KeyedQueue } from 'utility/queue';
-import { createResponse, sendError } from 'utility/response';
+import { createResponse, sendError, sendResponse } from 'utility/response';
 import { missingBotPermissions } from 'utility/settings';
 import {
   buildStatusDm,
   buildSuggestionMessage,
+  buildVoterList,
   isVotingOpen,
   MAX_REASON_LENGTH,
   MAX_SUGGESTION_LENGTH,
   STATUS_ICONS,
   SUGGESTION_BUTTON_ID,
   SUGGESTION_STATUSES,
+  SUGGESTION_VOTERS_PREFIX,
   suggestionChannelPermissions,
   suggestionThreadName,
 } from 'utility/suggestions/message';
@@ -234,10 +237,33 @@ async function askForStatus(interaction: ButtonInteraction<'cached'>, t: Transla
   return interaction.showModal(buildStatusModal(suggestion, name, t));
 }
 
-/** A button on a suggestion: a vote, or Manage for staff. */
+/**
+ * The Votes button, or a page of who voted: who voted for and against, for staff only. A page carries the suggestion's ID, as it's on
+ * the reply, not the post.
+ */
+async function showVoters(interaction: ButtonInteraction<'cached'>, t: Translate) {
+  const fromPage = interaction.customId.startsWith(SUGGESTION_VOTERS_PREFIX);
+  const [suggestionId, page] = fromPage ? interaction.customId.slice(SUGGESTION_VOTERS_PREFIX.length).split(':') : [];
+  // Answered first, as asking the database can take a moment. A page replaces the one it's on
+  if (fromPage) await interaction.deferUpdate();
+  else await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
+
+  const [suggestion, config] = await Promise.all([
+    fromPage ? getSuggestion(suggestionId ?? '') : getSuggestionByMessage(interaction.message.id),
+    getGuildSuggestions(interaction.guildId),
+  ]);
+  if (!suggestion || suggestion.guildId !== interaction.guildId) return sendError(interaction, t('suggestions.post.gone'));
+  // Checked on every page, as roles can change meanwhile
+  if (!canManageSuggestions(interaction.member, config)) return sendError(interaction, t('suggestions.votes.staffOnly'));
+  const list = buildVoterList(suggestion, await getSuggestionVoters(suggestion.id), Number(page) || 0, t);
+  return fromPage ? interaction.editReply(list) : sendResponse(interaction, list);
+}
+
+/** A button on a suggestion: a vote, or Votes and Manage for staff. */
 export async function handleSuggestionButton(interaction: ButtonInteraction) {
   const t = getTranslate(interaction.locale);
   if (!interaction.inCachedGuild()) return sendError(interaction, t('system.outdated'));
+  if (interaction.customId.startsWith(SUGGESTION_VOTERS_PREFIX)) return showVoters(interaction, t);
   switch (interaction.customId) {
     case SUGGESTION_BUTTON_ID.up:
       return vote(interaction, true, t);
@@ -245,6 +271,8 @@ export async function handleSuggestionButton(interaction: ButtonInteraction) {
       return vote(interaction, false, t);
     case SUGGESTION_BUTTON_ID.manage:
       return askForStatus(interaction, t);
+    case SUGGESTION_BUTTON_ID.votes:
+      return showVoters(interaction, t);
     default:
       return sendError(interaction, t('system.outdated'));
   }

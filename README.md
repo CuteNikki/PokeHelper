@@ -110,6 +110,7 @@ _A Pokémon themed Discord bot_
 
 - `/suggest` opens a popup to write a suggestion, which is posted in the suggestion channel with its own number
 - Vote for or against with buttons that show the counts, once each: voting the same again takes the vote back, the other way switches it
+- Staff see who voted for and against with the Votes button, only for them, while everyone else sees the counts
 - A thread on each suggestion to talk about it, which can be turned off
 - Anonymous suggestions, if the server allows them, whose author only staff can see
 - Staff set a status with the Manage button: approved, planned, implemented or denied, with an optional reason, and the post's color changes with it
