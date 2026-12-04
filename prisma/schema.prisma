@@ -141,11 +141,13 @@ model Guild {
   ticketsEnabled   Boolean @default(true)
 
   // How many moderation cases the server has had, which numbers the next one. Never goes down, so deleted numbers aren't used again
-  caseCount     Int @default(0)
+  caseCount       Int @default(0)
   // How many giveaways the server has started, which numbers the next one, like cases
-  giveawayCount Int @default(0)
+  giveawayCount   Int @default(0)
   // How many tickets the server has had, which numbers the next one, like cases
-  ticketCount   Int @default(0)
+  ticketCount     Int @default(0)
+  // How many suggestions the server has had, which numbers the next one, like cases
+  suggestionCount Int @default(0)
 
   // Configuration
   counting          GuildCounting?      @relation("GuildCounting")
@@ -153,6 +155,8 @@ model Guild {
   leveling          GuildLeveling?      @relation("GuildLeveling")
   logs              GuildLogs?          @relation("GuildLogs")
   starboard         GuildStarboard?     @relation("GuildStarboard")
+  suggestionConfig  GuildSuggestions?   @relation("GuildSuggestions")
+  suggestions       Suggestion[]
   welcomeMessages   WelcomeMessage[]
   starboardEntries  StarboardEntry[]
   reactionRoleMenus ReactionRoleMenu[]
@@ -1020,4 +1024,84 @@ model Ticket {
   // Inactive tickets are looked up regularly
   @@index([status, lastActivityAt])
   @@index([openerId])
+}
+
+// A server's suggestion settings
+model GuildSuggestions {
+  guildId String @id
+  guild   Guild  @relation("GuildSuggestions", fields: [guildId], references: [guildId], onDelete: Cascade)
+
+  enabled      Boolean  @default(true)
+  // Where suggestions are posted. None can be made without one
+  channelId    String?
+  // Whether each suggestion gets a thread to talk about it in
+  threads      Boolean  @default(true)
+  // Whether members may suggest without their name on it. Staff can still see who it was
+  anonymous    Boolean  @default(false)
+  // Whether the author gets a DM when the status of their suggestion changes
+  dmAuthor     Boolean  @default(true)
+  // Roles that may set a suggestion's status, besides members who can manage the server
+  staffRoleIds String[] @default([])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Something a member suggested, posted in the suggestion channel for everyone to vote on
+model Suggestion {
+  id      String @id @default(cuid())
+  guildId String
+  guild   Guild  @relation(fields: [guildId], references: [guildId], onDelete: Cascade)
+  // Counted per server, so people can talk about suggestion 12
+  number  Int
+
+  authorId  String
+  // Posted without the author's name, which only staff can see
+  anonymous Boolean @default(false)
+  text      String
+
+  // The post, and its thread if it got one
+  channelId String
+  messageId String? @unique
+  threadId  String?
+
+  status     SuggestionStatus @default(pending)
+  // Why staff gave it its status, if they said
+  reason     String?
+  // Who gave it its status, and when. Null while it's pending
+  statusById String?
+  statusAt   DateTime?
+
+  votes SuggestionVote[]
+
+  // Timestamps
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([guildId, number])
+  @@index([authorId])
+}
+
+enum SuggestionStatus {
+  pending
+  approved
+  planned
+  implemented
+  denied
+}
+
+// Someone's vote on a suggestion, which they can change or take back
+model SuggestionVote {
+  suggestionId String
+  suggestion   Suggestion @relation(fields: [suggestionId], references: [id], onDelete: Cascade)
+  userId       String
+  // For it, or against it
+  up           Boolean
+
+  // Timestamps
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@id([suggestionId, userId])
+  @@index([userId])
 }
