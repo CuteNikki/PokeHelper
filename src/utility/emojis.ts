@@ -114,7 +114,17 @@ export async function syncBotEmojis(client: Client<true>): Promise<void> {
     logger.info(`Uploaded ${missing.length} emojis`);
   }
 
-  // The icons in the translations, like {{icon.trophy}}, are the bot's own from now on
+  useOwnTextIcons();
+}
+
+/** Use emojis that are known without asking Discord, by what they are, like `txt_trophy`, as the message previews do. */
+export function useEmojis(known: Map<string, string>): void {
+  for (const [key, emoji] of known) emojis.set(key, emoji);
+  useOwnTextIcons();
+}
+
+/** The icons in the translations, like {{icon.trophy}}, are the bot's own from now on. */
+function useOwnTextIcons() {
   for (const name of ICON_NAMES) textIcons[name] = textIcon(name);
 }
 

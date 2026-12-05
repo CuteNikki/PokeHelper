@@ -1,0 +1,123 @@
+import { prisma } from 'database/index';
+
+import { IDS, USERS, snowflake } from './discord';
+
+/**
+ * The previews: made-up data in the preview database, then the steps a member takes, like using a command and pressing a button
+ * on its reply. Each step is a picture. Add one for a message that's being worked on, with data that shows all of its parts.
+ */
+
+export type Step =
+  | { command: string; options?: Record<string, string | number | boolean>; locale?: string }
+  | { click: string; locale?: string }
+  | { select: string; values: string[]; locale?: string };
+
+export interface Scene {
+  name: string;
+  description: string;
+  seed?: () => Promise<void>;
+  steps: Step[];
+}
+
+const [alex, sam, robin, kim, jo] = USERS.map((user) => user.id) as [string, string, string, string, string];
+
+const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+const ago = (ms: number) => new Date(Date.now() - ms);
+const from = (ms: number) => new Date(Date.now() + ms);
+
+/** Running and ended giveaways with entries, more than fit on one page. */
+async function seedGiveaways() {
+  const giveaways = [
+    { prize: 'Discord Nitro', status: 'active', winnerCount: 2, endsAt: from(DAY), entries: [alex, sam, robin] },
+    { prize: 'Shiny Charizard', status: 'active', winnerCount: 1, endsAt: from(3 * HOUR), entries: [sam, kim] },
+    { prize: 'Steam gift card', status: 'active', winnerCount: 3, endsAt: from(6 * DAY), entries: [] },
+    { prize: 'Mewtwo raid pass', status: 'ended', winnerCount: 1, endedAt: ago(2 * DAY), entries: [alex, robin, jo], winners: [robin] },
+    { prize: 'Nitro Basic', status: 'ended', winnerCount: 1, endedAt: ago(25 * DAY), entries: [kim], winners: [kim] },
+    { prize: 'Pikachu plush', status: 'cancelled', winnerCount: 1, endedAt: ago(30 * DAY), entries: [sam] },
+  ] as const;
+  await prisma.guild.update({ where: { guildId: IDS.guild }, data: { giveawayCount: giveaways.length } });
+  for (const [index, giveaway] of giveaways.entries()) {
+    await prisma.giveaway.create({
+      data: {
+        guildId: IDS.guild,
+        number: index + 1,
+        status: giveaway.status,
+        channelId: IDS.giveaways,
+        messageId: snowflake(),
+        hostId: alex,
+        locale: 'en-US',
+        prize: giveaway.prize,
+        winnerCount: giveaway.winnerCount,
+        durationMinutes: 24 * 60,
+        endsAt: 'endsAt' in giveaway ? giveaway.endsAt : ago(3 * DAY),
+        endedAt: 'endedAt' in giveaway ? giveaway.endedAt : null,
+        entries: { create: giveaway.entries.map((userId) => ({ userId })) },
+        winners: 'winners' in giveaway ? { create: giveaway.winners.map((userId) => ({ userId })) } : undefined,
+      },
+    });
+  }
+}
+
+/** A counting game that's been going for a while, with an ended run before it, milestones and stats for everyone. */
+async function seedCounting() {
+  const started = ago(232 * DAY);
+  await prisma.guildCounting.create({
+    data: {
+      guildId: IDS.guild,
+      channelId: IDS.counting,
+      lastNumber: 6071,
+      lastNumberAt: ago(2 * HOUR),
+      lastNumberByUserId: sam,
+      lastNumberMessageId: snowflake(),
+      highestNumber: 6071,
+      highestNumberAt: ago(2 * HOUR),
+      highestNumberByUserId: sam,
+      highestNumberMessageId: snowflake(),
+    },
+  });
+  await prisma.countingRun.create({
+    data: { guildId: IDS.guild, startedAt: ago(300 * DAY), endedAt: ago(233 * DAY), endedByUserId: robin, finalNumber: 412 },
+  });
+  const milestones = [100, 250, 500, 1000, 2500, 5000];
+  await prisma.countingRun.create({
+    data: {
+      guildId: IDS.guild,
+      startedAt: started,
+      entries: {
+        create: milestones.map((number, index) => ({
+          guildId: IDS.guild,
+          number,
+          userId: [alex, sam, robin, alex, kim, sam][index]!,
+          channelId: IDS.counting,
+          messageId: snowflake(),
+          countedAt: new Date(started.getTime() + (number / 6071) * 230 * DAY),
+        })),
+      },
+    },
+  });
+  const stats = [
+    { userId: alex, counted: 2145, mistakes: 3 },
+    { userId: sam, counted: 1820, mistakes: 7 },
+    { userId: robin, counted: 1204, mistakes: 12 },
+    { userId: kim, counted: 702, mistakes: 1 },
+    { userId: jo, counted: 200, mistakes: 0 },
+  ];
+  await prisma.countingUser.createMany({ data: stats.map((stat) => ({ guildId: IDS.guild, ...stat, lastCountedAt: ago(HOUR) })) });
+}
+
+export const SCENES: Scene[] = [
+  {
+    name: 'giveaway-list',
+    description: 'The giveaway list, a giveaway from it, and the ended ones',
+    seed: seedGiveaways,
+    steps: [{ command: '/giveaway list' }, { click: 'Manage' }, { click: 'Back' }, { click: 'gwm:list:ended:0:tab' }],
+  },
+  {
+    name: 'counting',
+    description: "The counting game and a member's stats",
+    seed: seedCounting,
+    steps: [{ command: '/counting info' }, { command: '/counting user' }],
+  },
+];

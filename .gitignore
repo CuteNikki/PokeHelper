@@ -40,3 +40,6 @@ generated/prisma
 pino.log
 # npm lockfile, this project uses Bun
 package-lock.json
+
+# Discord's fonts for the message previews, not ours to share
+fonts/discord

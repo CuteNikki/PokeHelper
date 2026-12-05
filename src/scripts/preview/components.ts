@@ -1,0 +1,112 @@
+import { ButtonStyle, ComponentType, SeparatorSpacingSize, type APIMessageComponent, type APIMessageTopLevelComponent } from 'discord.js';
+
+import { escapeHtml, inline, markdown, type Names } from './markdown';
+
+/** A message's components as HTML, Components V2 and the older action rows, like Discord lays them out. */
+
+/** Pictures sent with the message, like `attachment://chart.png`, by file name, as data URLs. */
+export type Attachments = Record<string, string>;
+
+const CHEVRON_DOWN =
+  '<svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5.3 9.3a1 1 0 0 1 1.4 0l5.3 5.29 5.3-5.3a1 1 0 1 1 1.4 1.42l-6 6a1 1 0 0 1-1.4 0l-6-6a1 1 0 0 1 0-1.42Z"/></svg>';
+const EXTERNAL =
+  '<svg class="external" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M15 2a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v6a1 1 0 1 1-2 0V4.41l-4.3 4.3a1 1 0 1 1-1.4-1.42L19.58 3H16a1 1 0 0 1-1-1Z"/><path fill="currentColor" d="M5 2a3 3 0 0 0-3 3v14a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-6a1 1 0 1 0-2 0v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h6a1 1 0 1 0 0-2H5Z"/></svg>';
+
+const BUTTON_CLASSES: Record<number, string> = {
+  [ButtonStyle.Primary]: 'primary',
+  [ButtonStyle.Secondary]: 'secondary',
+  [ButtonStyle.Success]: 'success',
+  [ButtonStyle.Danger]: 'danger',
+  [ButtonStyle.Link]: 'secondary',
+  [ButtonStyle.Premium]: 'primary',
+};
+
+/** A file's URL: the picture sent with the message, or the URL itself. */
+const mediaUrl = (url: string, attachments: Attachments) => (url.startsWith('attachment://') ? (attachments[url.slice(13)] ?? '') : url);
+
+/** An emoji on a button or select option, which can be a custom one by ID or a unicode one. */
+function emoji(value: { id?: string | null; name?: string | null; animated?: boolean } | undefined, names: Names): string {
+  if (!value) return '';
+  if (value.id) return inline(`<${value.animated ? 'a' : ''}:${value.name ?? 'emoji'}:${value.id}>`, names);
+  return value.name ? inline(value.name, names) : '';
+}
+
+function button(component: Extract<APIMessageComponent, { type: ComponentType.Button }>, names: Names): string {
+  const style = BUTTON_CLASSES[component.style] ?? 'secondary';
+  const label = 'label' in component && component.label ? `<span class="label">${escapeHtml(component.label)}</span>` : '';
+  const icon = 'emoji' in component ? emoji(component.emoji, names) : '';
+  const link = component.style === ButtonStyle.Link ? EXTERNAL : '';
+  return `<div class="button ${style}${component.disabled ? ' disabled' : ''}${label ? '' : ' icon-only'}">${icon}${label}${link}</div>`;
+}
+
+function select(component: APIMessageComponent, names: Names): string {
+  if (!('placeholder' in component) && component.type !== ComponentType.StringSelect) return '';
+  const options = component.type === ComponentType.StringSelect ? component.options : [];
+  const chosen = options.filter((option) => option.default);
+  const text = chosen.length
+    ? `<span class="value">${chosen.map((option) => `${emoji(option.emoji, names)}${escapeHtml(option.label)}`).join(', ')}</span>`
+    : `<span class="placeholder">${escapeHtml(('placeholder' in component && component.placeholder) || 'Make a selection')}</span>`;
+  const disabled = 'disabled' in component && component.disabled ? ' disabled' : '';
+  return `<div class="select${disabled}">${text}${CHEVRON_DOWN}</div>`;
+}
+
+/** One component and what it holds. */
+export function component(value: APIMessageComponent | APIMessageTopLevelComponent, names: Names, attachments: Attachments): string {
+  switch (value.type) {
+    case ComponentType.Container: {
+      const accent = value.accent_color != null ? ` style="--accent:#${value.accent_color.toString(16).padStart(6, '0')}"` : '';
+      const inner = value.components.map((child) => component(child, names, attachments)).join('');
+      return `<div class="container${value.accent_color != null ? ' accent' : ''}${value.spoiler ? ' spoiler' : ''}"${accent}>${inner}</div>`;
+    }
+    case ComponentType.TextDisplay:
+      return `<div class="markup">${markdown(value.content, names)}</div>`;
+    case ComponentType.Separator: {
+      const size = value.spacing === SeparatorSpacingSize.Large ? 'large' : 'small';
+      return `<div class="separator ${size}${value.divider === false ? '' : ' divider'}"></div>`;
+    }
+    case ComponentType.Section: {
+      const texts = value.components.map((child) => component(child, names, attachments)).join('');
+      const accessory = component(value.accessory, names, attachments);
+      return `<div class="section"><div class="section-text">${texts}</div><div class="accessory">${accessory}</div></div>`;
+    }
+    case ComponentType.Thumbnail:
+      return `<img class="thumbnail" alt="${escapeHtml(value.description ?? '')}" src="${escapeHtml(mediaUrl(value.media.url, attachments))}">`;
+    case ComponentType.MediaGallery: {
+      const items = value.items
+        .map((item) => `<img alt="${escapeHtml(item.description ?? '')}" src="${escapeHtml(mediaUrl(item.media.url, attachments))}">`)
+        .join('');
+      return `<div class="gallery count-${Math.min(value.items.length, 4)}">${items}</div>`;
+    }
+    case ComponentType.File:
+      return `<div class="file">${escapeHtml(value.file.url.replace('attachment://', ''))}</div>`;
+    case ComponentType.ActionRow:
+      return `<div class="action-row">${value.components.map((child) => component(child, names, attachments)).join('')}</div>`;
+    case ComponentType.Button:
+      return button(value, names);
+    case ComponentType.StringSelect:
+    case ComponentType.UserSelect:
+    case ComponentType.RoleSelect:
+    case ComponentType.MentionableSelect:
+    case ComponentType.ChannelSelect:
+      return select(value, names);
+    default:
+      return `<div class="unknown">component type ${(value as { type: number }).type}</div>`;
+  }
+}
+
+/** A message's body as Discord's API has it: its text, Components V2 or not, and its components. */
+export interface MessageBody {
+  content?: string;
+  flags?: number;
+  components?: APIMessageTopLevelComponent[];
+  embeds?: unknown[];
+}
+
+/** The part of a message under its author's name. */
+export function messageContent(body: MessageBody, names: Names, attachments: Attachments): string {
+  const parts: string[] = [];
+  if (body.content) parts.push(`<div class="markup">${markdown(body.content, names)}</div>`);
+  for (const child of body.components ?? []) parts.push(component(child, names, attachments));
+  if (body.embeds?.length) parts.push(`<div class="unknown">${body.embeds.length} embed(s), not drawn</div>`);
+  return `<div class="components">${parts.join('')}</div>`;
+}

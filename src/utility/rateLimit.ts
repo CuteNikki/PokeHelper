@@ -52,6 +52,9 @@ export function takeCooldown(key: string, userId: string, seconds: number, now =
   return null;
 }
 
+/** Forget all cooldowns, like between the steps of a message preview, which use the same commands right after each other. */
+export const resetCooldowns = () => cooldowns.clear();
+
 /** Saying when something can be used again, from the time {@link takeBurst} or {@link takeCooldown} gave. */
 export const waitMessage = (freeAt: number, t: Translate) =>
   t('system.cooldown.message', { remaining: time(Math.ceil(freeAt / SECOND), TimestampStyles.RelativeTime) });

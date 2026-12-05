@@ -1,0 +1,239 @@
+/**
+ * Discord's markdown as HTML, for the message previews: headings, small text, quotes, lists, code, bold and the rest, links,
+ * mentions, timestamps and emojis. Close to how Discord reads it, not a full copy of its parser.
+ */
+
+/** What mentions and emojis stand for, which the message itself only has IDs of. */
+export interface Names {
+  users: Record<string, { name: string; color?: string; bot?: boolean }>;
+  channels: Record<string, string>;
+  roles: Record<string, { name: string; color?: string }>;
+  /** Commands by ID, like `giveaway`. */
+  commands: Record<string, string>;
+  /** Custom emojis by ID, as a picture's URL. */
+  emojis: Record<string, string>;
+  /** The locale and time zone timestamps are shown in, like `en-GB` and `Europe/Berlin`. */
+  locale: string;
+  timeZone: string;
+}
+
+export const escapeHtml = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+
+const HASH_ICON =
+  '<svg class="channel-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10.99 3.16A1 1 0 1 0 9 2.84L8.15 8H4a1 1 0 0 0 0 2h3.82l-.67 4H3a1 1 0 1 0 0 2h3.82l-.8 4.84a1 1 0 0 0 1.97.32L8.85 16h4.97l-.8 4.84a1 1 0 0 0 1.97.32l.86-5.16H20a1 1 0 1 0 0-2h-3.82l.67-4H21a1 1 0 1 0 0-2h-3.82l.8-4.84a1 1 0 1 0-1.97-.32L15.15 8h-4.97l.8-4.84ZM14.15 14l.67-4H9.85l-.67 4h4.97Z" clip-rule="evenodd"/></svg>';
+
+/** A unicode emoji as Twemoji, the pictures Discord shows them as. */
+function twemoji(emoji: string): string {
+  const points = [...emoji].map((char) => char.codePointAt(0)!.toString(16));
+  // Twemoji's file names leave out the variation selector, unless the emoji has a zero width joiner
+  const name = (emoji.includes('‍') ? points : points.filter((point) => point !== 'fe0f')).join('-');
+  return `<img class="emoji" alt="${escapeHtml(emoji)}" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@latest/assets/svg/${name}.svg">`;
+}
+
+const EMOJI = /\p{Extended_Pictographic}(?:️|\p{Emoji_Modifier})?(?:‍\p{Extended_Pictographic}(?:️|\p{Emoji_Modifier})?)*|[\u{1F1E6}-\u{1F1FF}]{2}|[#*0-9]️⃣/uy;
+
+const TIMESTAMP_STYLES: Record<string, Intl.DateTimeFormatOptions> = {
+  t: { timeStyle: 'short' },
+  T: { timeStyle: 'medium' },
+  d: { dateStyle: 'short' },
+  D: { dateStyle: 'long' },
+  f: { dateStyle: 'long', timeStyle: 'short' },
+  F: { dateStyle: 'full', timeStyle: 'short' },
+  s: { dateStyle: 'short', timeStyle: 'short' },
+  S: { dateStyle: 'short', timeStyle: 'medium' },
+};
+
+/** A timestamp like Discord shows it: relative like "in 2 days", or the date and time in the reader's language. */
+export function formatTimestamp(seconds: number, style: string, names: Pick<Names, 'locale' | 'timeZone'>, now = Date.now()): string {
+  const date = new Date(seconds * 1000);
+  if (style === 'R') {
+    const diff = (date.getTime() - now) / 1000;
+    const units: [Intl.RelativeTimeFormatUnit, number][] = [
+      ['year', 365 * 24 * 3600],
+      ['month', 30 * 24 * 3600],
+      ['day', 24 * 3600],
+      ['hour', 3600],
+      ['minute', 60],
+      ['second', 1],
+    ];
+    const [unit, size] = units.find(([, size]) => Math.abs(diff) >= size) ?? units.at(-1)!;
+    return new Intl.RelativeTimeFormat(names.locale, { numeric: 'always' }).format(Math.round(diff / size), unit);
+  }
+  return new Intl.DateTimeFormat(names.locale, { ...(TIMESTAMP_STYLES[style] ?? TIMESTAMP_STYLES.f), timeZone: names.timeZone }).format(date);
+}
+
+interface InlineRule {
+  pattern: RegExp;
+  render: (match: RegExpExecArray, names: Names) => string;
+}
+
+/** The inline rules, tried in order at each place in the text. All are sticky, so they only match right there. */
+const INLINE: InlineRule[] = [
+  { pattern: /\\([^\sa-zA-Z0-9])/y, render: (m) => escapeHtml(m[1]!) },
+  {
+    pattern: /```(?:([a-z0-9_+-]+)\n)?\n?([\s\S]*?)```/iy,
+    render: (m) => `<pre><code class="block">${escapeHtml(m[2]!.replace(/\n$/, ''))}</code></pre>`,
+  },
+  { pattern: /``([^`][\s\S]*?)``|`([^`]+)`/y, render: (m) => `<code class="inline">${escapeHtml((m[1] ?? m[2])!.trim())}</code>` },
+  { pattern: /\*\*([\s\S]+?)\*\*(?!\*)/y, render: (m, names) => `<strong>${inline(m[1]!, names)}</strong>` },
+  { pattern: /__([\s\S]+?)__(?!_)/y, render: (m, names) => `<u>${inline(m[1]!, names)}</u>` },
+  { pattern: /\*(?=\S)([\s\S]+?)(?<=\S)\*(?!\*)/y, render: (m, names) => `<em>${inline(m[1]!, names)}</em>` },
+  { pattern: /(?<![a-zA-Z0-9])_([\s\S]+?)_(?![a-zA-Z0-9_])/y, render: (m, names) => `<em>${inline(m[1]!, names)}</em>` },
+  { pattern: /~~([\s\S]+?)~~/y, render: (m, names) => `<s>${inline(m[1]!, names)}</s>` },
+  { pattern: /\|\|([\s\S]+?)\|\|/y, render: (m, names) => `<span class="spoiler">${inline(m[1]!, names)}</span>` },
+  {
+    pattern: /\[([^\]\n]+)\]\(<?(https?:\/\/[^\s)>]+)>?(?:\s+"[^"]*")?\)/y,
+    render: (m, names) => `<a href="${escapeHtml(m[2]!)}">${inline(m[1]!, names)}</a>`,
+  },
+  { pattern: /<(https?:\/\/[^\s>]+)>/y, render: (m) => `<a href="${escapeHtml(m[1]!)}">${escapeHtml(m[1]!)}</a>` },
+  { pattern: /https?:\/\/[^\s<]+[^\s<.,:;"')\]]/y, render: (m) => `<a href="${escapeHtml(m[0])}">${escapeHtml(m[0])}</a>` },
+  {
+    pattern: /<@!?(\d+)>/y,
+    render: (m, names) => {
+      const user = names.users[m[1]!];
+      return `<span class="mention">@${escapeHtml(user?.name ?? 'unknown-user')}</span>`;
+    },
+  },
+  {
+    pattern: /<@&(\d+)>/y,
+    render: (m, names) => {
+      const role = names.roles[m[1]!];
+      const style = role?.color ? ` style="--role-color:${role.color}"` : '';
+      return `<span class="mention${role?.color ? ' role' : ''}"${style}>@${escapeHtml(role?.name ?? 'deleted-role')}</span>`;
+    },
+  },
+  {
+    pattern: /<#(\d+)>/y,
+    render: (m, names) => `<span class="mention channel">${HASH_ICON}${escapeHtml(names.channels[m[1]!] ?? 'unknown')}</span>`,
+  },
+  { pattern: /<\/([\w -]+):(\d+)>/y, render: (m) => `<span class="mention command">/${escapeHtml(m[1]!)}</span>` },
+  {
+    pattern: /<t:(-?\d+)(?::([tTdDfFsSR]))?>/y,
+    render: (m, names) => `<span class="timestamp">${escapeHtml(formatTimestamp(Number(m[1]), m[2] ?? 'f', names))}</span>`,
+  },
+  {
+    pattern: /<(a?):(\w+):(\d+)>/y,
+    render: (m, names) => {
+      const url = names.emojis[m[3]!] ?? `https://cdn.discordapp.com/emojis/${m[3]}.${m[1] ? 'gif' : 'png'}`;
+      return `<img class="emoji" alt=":${escapeHtml(m[2]!)}:" src="${escapeHtml(url)}">`;
+    },
+  },
+  { pattern: /@(everyone|here)/y, render: (m) => `<span class="mention">@${m[1]}</span>` },
+  { pattern: EMOJI, render: (m) => twemoji(m[0]) },
+];
+
+/** Text without the block rules: bold, links, mentions and the rest. */
+export function inline(text: string, names: Names): string {
+  let html = '';
+  let plain = '';
+  let index = 0;
+  outer: while (index < text.length) {
+    for (const rule of INLINE) {
+      rule.pattern.lastIndex = index;
+      const match = rule.pattern.exec(text);
+      if (match && match[0].length > 0) {
+        html += escapeHtml(plain) + rule.render(match, names);
+        plain = '';
+        index += match[0].length;
+        continue outer;
+      }
+    }
+    plain += text[index];
+    index++;
+  }
+  return html + escapeHtml(plain);
+}
+
+/** Whether a line starts a block of its own, which ends the text before it. */
+const HEADING = /^(#{1,3}) +(.+)$/;
+const SUBTEXT = /^-# +(.+)$/;
+const QUOTE = /^> ?(.*)$/;
+const LIST_ITEM = /^( *)([-*]|\d+\.) +(.*)$/;
+
+/** A whole text, with its headings, small text, quotes and lists, as HTML. */
+export function markdown(text: string, names: Names): string {
+  const lines = text.split('\n');
+  const out: string[] = [];
+  let paragraph: string[] = [];
+  const flush = () => {
+    if (paragraph.length) out.push(`<span class="line">${inline(paragraph.join('\n'), names)}</span>`);
+    paragraph = [];
+  };
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]!;
+
+    // A code block can span lines and holds them as they are
+    if (line.trimStart().startsWith('```')) {
+      const end = lines.findIndex((other, j) => j > i && other.includes('```'));
+      if (end !== -1 || line.trim().length > 3) {
+        const last = end === -1 ? i : end;
+        flush();
+        out.push(inline(lines.slice(i, last + 1).join('\n'), names));
+        i = last;
+        continue;
+      }
+    }
+
+    if (line.startsWith('>>> ')) {
+      flush();
+      out.push(
+        `<div class="quote"><div class="quote-bar"></div><blockquote>${markdown([line.slice(4), ...lines.slice(i + 1)].join('\n'), names)}</blockquote></div>`,
+      );
+      break;
+    }
+
+    const quote = QUOTE.exec(line);
+    if (quote) {
+      flush();
+      const quoted = [quote[1]!];
+      while (i + 1 < lines.length && QUOTE.test(lines[i + 1]!)) quoted.push(QUOTE.exec(lines[++i]!)![1]!);
+      out.push(`<div class="quote"><div class="quote-bar"></div><blockquote>${markdown(quoted.join('\n'), names)}</blockquote></div>`);
+      continue;
+    }
+
+    const heading = HEADING.exec(line);
+    if (heading) {
+      flush();
+      const level = heading[1]!.length;
+      out.push(`<h${level}>${inline(heading[2]!, names)}</h${level}>`);
+      continue;
+    }
+
+    const subtext = SUBTEXT.exec(line);
+    if (subtext) {
+      flush();
+      out.push(`<small>${inline(subtext[1]!, names)}</small>`);
+      continue;
+    }
+
+    if (LIST_ITEM.test(line)) {
+      flush();
+      const items: string[] = [line];
+      while (i + 1 < lines.length && (LIST_ITEM.test(lines[i + 1]!) || /^ {2,}\S/.test(lines[i + 1]!))) items.push(lines[++i]!);
+      out.push(list(items, names));
+      continue;
+    }
+
+    paragraph.push(line);
+  }
+  flush();
+  return out.join('');
+}
+
+/** List lines as nested lists, by their indentation. */
+function list(lines: string[], names: Names): string {
+  const first = LIST_ITEM.exec(lines[0]!)!;
+  const indent = first[1]!.length;
+  const ordered = /\d/.test(first[2]!);
+  const items: { text: string; children: string[] }[] = [];
+  for (const line of lines) {
+    const match = LIST_ITEM.exec(line);
+    if (match && match[1]!.length <= indent) items.push({ text: match[3]!, children: [] });
+    else items.at(-1)?.children.push(line);
+  }
+  const tag = ordered ? 'ol' : 'ul';
+  const start = ordered ? ` start="${parseInt(first[2]!, 10)}"` : '';
+  const body = items.map((item) => `<li>${inline(item.text, names)}${item.children.length ? list(item.children, names) : ''}</li>`).join('');
+  return `<${tag}${start}>${body}</${tag}>`;
+}

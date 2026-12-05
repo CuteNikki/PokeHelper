@@ -1,0 +1,538 @@
+/*
+ * Discord's message layout for the previews. Sizes and colors are Discord's own, from its stylesheets (dark is its "Dark" theme,
+ * light its "Light" one). The fonts come from page.ts.
+ */
+
+.theme-dark {
+  --chat-background: hsl(228 6.849% 14.314%);
+  --surface-high: hsl(240 6.494% 15.098%);
+  --border-subtle: hsl(240 4% 60.784% / 0.1216);
+  --border-normal: hsl(240 4% 60.784% / 0.2);
+  --border-muted: hsl(240 4% 60.784% / 0.0392);
+  --text-default: hsl(240 6.667% 94.118%);
+  --text-strong: hsl(0 0% 98.431%);
+  --text-subtle: hsl(231.429 4.348% 68.431%);
+  --text-muted: hsl(232.5 3.96% 60.392%);
+  --text-link: hsl(212.795 82.564% 61.765%);
+  --background-code: hsl(234.935 85.556% 64.706% / 0.0784);
+  --background-mod-subtle: hsl(240 4% 60.784% / 0.1216);
+  --mention-foreground: hsl(227.442 100% 83.137%);
+  --mention-background: hsl(234.935 85.556% 64.706% / 0.2392);
+  --spine: hsl(234 6.579% 29.804%);
+  --primary-background: hsl(234.935 85.556% 64.706%);
+  --primary-text: hsl(0 0% 100%);
+  --control-border: hsl(0 0% 100% / 0.0784);
+  --secondary-background: hsl(240 4% 60.784% / 0.1216);
+  --secondary-text: hsl(0 0% 98.431%);
+  --success-background: hsl(151.128 100% 26.078%);
+  --danger-background: hsl(355.636 64.706% 50%);
+  --input-background: hsl(0 0% 0% / 0.1216);
+  --input-border: hsl(240 4% 60.784% / 0.2);
+  --input-placeholder: hsl(232.5 3.704% 57.647%);
+  --input-icon: hsl(231.429 4.348% 68.431%);
+}
+
+.theme-light {
+  --chat-background: hsl(0 0% 100%);
+  --surface-high: hsl(0 0% 100%);
+  --border-subtle: hsl(240 4% 60.784% / 0.2784);
+  --border-normal: hsl(240 4% 60.784% / 0.4);
+  --border-muted: hsl(240 4% 60.784% / 0.2);
+  --text-default: hsl(240 6.122% 19.216%);
+  --text-strong: hsl(240 5.882% 16.667%);
+  --text-subtle: hsl(234 5.319% 36.863%);
+  --text-muted: hsl(234 4.425% 44.314%);
+  --text-link: hsl(209.151 100% 41.569%);
+  --background-code: hsl(234.935 85.556% 64.706% / 0.0392);
+  --background-mod-subtle: hsl(240 4% 60.784% / 0.1216);
+  --mention-foreground: hsl(230.667 49.451% 35.686%);
+  --mention-background: hsl(234.935 85.556% 64.706% / 0.2392);
+  --spine: hsl(228 4.505% 78.235%);
+  --primary-background: hsl(234.935 85.556% 64.706%);
+  --primary-text: hsl(0 0% 100%);
+  --control-border: hsl(0 0% 100% / 0.0784);
+  --secondary-background: hsl(240 4% 60.784% / 0.1216);
+  --secondary-text: hsl(240 5.882% 16.667%);
+  --success-background: hsl(151.128 100% 26.078%);
+  --danger-background: hsl(355.636 64.706% 50%);
+  --input-background: hsl(0 0% 0% / 0.0196);
+  --input-border: hsl(240 4% 60.784% / 0.4);
+  --input-placeholder: hsl(234 4.545% 43.137%);
+  --input-icon: hsl(234 5.319% 36.863%);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+body {
+  font-family: 'gg sans', 'Noto Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  background: var(--chat-background);
+  color: var(--text-default);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Side by side for a before and after, each its own column */
+.columns {
+  display: flex;
+  align-items: flex-start;
+}
+.column {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.column + .column {
+  border-inline-start: 1px solid var(--border-normal);
+}
+.column-title {
+  padding: 8px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.chat {
+  padding: 0 0 16px;
+}
+
+/* A message: the avatar on the left, its content 72px in, like in Discord */
+.message {
+  position: relative;
+  margin-top: 17px;
+  padding: 2px 48px 2px 72px;
+  min-height: 44px;
+}
+.message .avatar {
+  position: absolute;
+  left: 16px;
+  top: 2px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+.message.with-reply .avatar {
+  top: 24px;
+}
+.header {
+  display: flex;
+  align-items: center;
+  height: 22px;
+  line-height: 22px;
+}
+.username {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--name-color, var(--text-strong));
+}
+.app-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 15px;
+  margin-left: 4px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: var(--primary-background);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 15px;
+  text-transform: uppercase;
+}
+.app-tag svg {
+  width: 10px;
+  height: 10px;
+}
+.time {
+  margin-left: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+/* "Alex used /giveaway list", above a reply to a command, joined to the avatar by a curved line */
+.reply {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  font-size: 14px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.reply::before {
+  content: '';
+  position: absolute;
+  left: -36px;
+  top: 10px;
+  width: 33px;
+  height: 12px;
+  border-left: 2px solid var(--spine);
+  border-top: 2px solid var(--spine);
+  border-top-left-radius: 6px;
+}
+.reply .reply-avatar {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+.reply .reply-name {
+  font-weight: 500;
+  color: var(--name-color, var(--text-strong));
+}
+.reply .reply-command {
+  color: var(--text-link);
+  font-weight: 500;
+}
+
+.ephemeral {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.ephemeral svg {
+  width: 16px;
+  height: 16px;
+}
+.ephemeral .dismiss {
+  color: var(--text-link);
+}
+
+/* The message's components: Components V2 are as wide as their content, up to 600px */
+.components {
+  display: flex;
+  flex-direction: column;
+  row-gap: 8px;
+  width: fit-content;
+  max-width: min(600px, 100%);
+  margin-top: 2px;
+}
+
+.container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+  padding: 16px;
+  background: var(--surface-high);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+}
+.container.accent::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 4px;
+  height: 100%;
+  background: var(--accent);
+}
+
+.separator {
+  flex: none;
+}
+.separator.small {
+  margin: 0;
+  height: 17px;
+  padding: 8px 0;
+}
+.separator.large {
+  margin: 0;
+  height: 33px;
+  padding: 16px 0;
+}
+.separator.divider::after {
+  content: '';
+  display: block;
+  height: 1px;
+  background: var(--border-subtle);
+}
+
+.section {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+}
+.section-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  row-gap: 4px;
+}
+.accessory {
+  display: flex;
+  align-items: flex-start;
+  min-width: 0;
+  max-width: calc(50% - 12px);
+}
+.thumbnail {
+  width: 85px;
+  height: 85px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.gallery {
+  display: grid;
+  gap: 4px;
+  border-radius: 8px;
+  overflow: hidden;
+  max-width: 550px;
+}
+.gallery.count-2,
+.gallery.count-4 {
+  grid-template-columns: 1fr 1fr;
+}
+.gallery.count-3 {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+.gallery img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.file {
+  padding: 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--background-mod-subtle);
+}
+
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 32px;
+  min-width: 60px;
+  padding: 3px 11px;
+  border: 1px solid var(--control-border);
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  user-select: none;
+}
+.button.icon-only {
+  min-width: 32px;
+  padding: 3px 6px;
+}
+.button .emoji {
+  width: 19.25px;
+  height: 19.25px;
+}
+.button .external {
+  width: 16px;
+  height: 16px;
+}
+.button.primary {
+  background: var(--primary-background);
+  color: var(--primary-text);
+}
+.button.secondary {
+  background: var(--secondary-background);
+  color: var(--secondary-text);
+  border-color: var(--border-muted);
+}
+.button.success {
+  background: var(--success-background);
+  color: #fff;
+}
+.button.danger {
+  background: var(--danger-background);
+  color: #fff;
+}
+.button.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.select {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 400px;
+  max-width: 100%;
+  height: 40px;
+  padding: 8px 8px 8px 12px;
+  background: var(--input-background);
+  border: 1px solid var(--input-border);
+  border-radius: 8px;
+  font-size: 16px;
+  line-height: 20px;
+}
+.select .placeholder {
+  color: var(--input-placeholder);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.select .value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.select .chevron {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  color: var(--input-icon);
+}
+.select.disabled {
+  opacity: 0.5;
+}
+
+/* Discord's markdown */
+.markup {
+  font-size: 16px;
+  line-height: 22px;
+  white-space: break-spaces;
+  overflow-wrap: break-word;
+  color: var(--text-default);
+}
+.markup .line {
+  display: block;
+}
+.markup a {
+  color: var(--text-link);
+  text-decoration: none;
+}
+.markup strong {
+  font-weight: 700;
+}
+.markup em {
+  font-style: italic;
+}
+.markup h1,
+.markup h2,
+.markup h3 {
+  color: var(--text-strong);
+  font-weight: 700;
+  line-height: 1.375em;
+  margin: 16px 0 8px;
+}
+.markup h1 {
+  font-size: 24px;
+}
+.markup h2 {
+  font-size: 20px;
+}
+.markup h3 {
+  font-size: 16px;
+}
+.markup > :first-child {
+  margin-top: 0;
+}
+.markup > :last-child {
+  margin-bottom: 0;
+}
+.markup small {
+  display: block;
+  color: var(--text-subtle);
+  font-size: 14px;
+  line-height: 19.25px;
+}
+.markup code.inline {
+  font-family: 'gg mono', 'Source Code Pro', Consolas, monospace;
+  font-size: 85%;
+  line-height: 18px;
+  margin: -0.2em 0;
+  padding: 0 0.2em;
+  background: var(--background-code);
+  border: 1px solid var(--border-normal);
+  border-radius: 4px;
+}
+.markup pre {
+  max-width: 90%;
+  margin-top: 6px;
+  border-radius: 4px;
+}
+.markup pre code.block {
+  display: block;
+  padding: 0.5em;
+  font-family: 'gg mono', 'Source Code Pro', Consolas, monospace;
+  font-size: 14px;
+  line-height: 18px;
+  background: var(--background-code);
+  border: 1px solid var(--border-normal);
+  border-radius: 4px;
+  white-space: pre-wrap;
+}
+.markup .quote {
+  display: flex;
+  margin: 4px 0;
+}
+.markup .quote-bar {
+  min-width: 4px;
+  width: 4px;
+  border-radius: 4px;
+  background: var(--spine);
+}
+.markup blockquote {
+  max-width: 90%;
+  padding: 0 8px 0 12px;
+  text-indent: 0;
+}
+.markup ul,
+.markup ol {
+  margin: 4px 0 0 16px;
+  list-style-position: outside;
+}
+.markup li {
+  margin-bottom: 4px;
+}
+.markup .mention {
+  padding: 0 2px;
+  border-radius: 3px;
+  font-weight: 500;
+  color: var(--mention-foreground);
+  background: var(--mention-background);
+}
+.markup .mention.role {
+  color: var(--role-color);
+  background: color-mix(in srgb, var(--role-color) 10%, transparent);
+}
+.markup .mention .channel-icon {
+  width: 1em;
+  height: 1em;
+  margin-right: 1px;
+  vertical-align: -0.125em;
+}
+.markup .timestamp {
+  padding: 0 2px;
+  border-radius: 3px;
+  background: var(--background-mod-subtle);
+}
+.markup .spoiler {
+  border-radius: 4px;
+  background: var(--background-mod-subtle);
+}
+.emoji {
+  width: 1.375em;
+  height: 1.375em;
+  object-fit: contain;
+  vertical-align: bottom;
+}
+.unknown {
+  padding: 8px;
+  border: 1px dashed var(--danger-background);
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--text-muted);
+}

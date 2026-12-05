@@ -4,7 +4,7 @@ import type { ApplicationCommand, Client, Collection } from 'discord.js';
 const commandIds = new Map<string, string>();
 
 /** Remember the IDs of the registered commands, like after fetching them, so the texts can mention them. */
-export function setCommandIds(commands: Collection<string, ApplicationCommand>) {
+export function setCommandIds(commands: Collection<string, Pick<ApplicationCommand, 'id' | 'name'>>) {
   commandIds.clear();
   for (const command of commands.values()) commandIds.set(command.name, command.id);
 }
