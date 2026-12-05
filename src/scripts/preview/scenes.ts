@@ -153,6 +153,26 @@ async function seedCases() {
   });
 }
 
+/** Welcome and leave messages in the general channel, with the default text. */
+async function seedWelcome() {
+  await prisma.welcomeMessage.createMany({
+    data: [
+      { guildId: IDS.guild, kind: 'welcome', channelId: IDS.general },
+      { guildId: IDS.guild, kind: 'leave', channelId: IDS.general },
+    ],
+  });
+}
+
+/** Every log in the logs channel. */
+async function seedLogs() {
+  await prisma.guildLogs.create({ data: { guildId: IDS.guild, defaultChannelId: IDS.logs } });
+}
+
+/** A starboard that posts a message once it has one star. */
+async function seedStarboard() {
+  await prisma.guildStarboard.create({ data: { guildId: IDS.guild, channelId: IDS.starboard, threshold: 1 } });
+}
+
 export const SCENES: Scene[] = [
   {
     name: 'giveaway-list',
@@ -189,6 +209,31 @@ export const SCENES: Scene[] = [
     steps: [
       { command: '/warn', options: { member: sam, reason: 'Spamming links in #general', dm: false } },
       { command: '/cases', options: { user: sam } },
+    ],
+  },
+  {
+    name: 'welcome',
+    description: 'A welcome message when someone joins, and a leave message when they go',
+    seed: seedWelcome,
+    steps: [{ join: kim }, { leave: kim }],
+  },
+  {
+    name: 'message-logs',
+    description: 'The logs of a message being edited and deleted',
+    seed: seedLogs,
+    steps: [
+      { say: 'Does anyone want to trade a shiny Eevee?', as: sam },
+      { edit: 'shiny Eevee', to: 'Does anyone want to trade a shiny Vulpix?' },
+      { delete: 'shiny Vulpix' },
+    ],
+  },
+  {
+    name: 'starboard',
+    description: 'A message posted to the starboard once it has a star',
+    seed: seedStarboard,
+    steps: [
+      { say: 'I finally caught a shiny Rayquaza!', as: sam },
+      { react: '⭐', on: 'shiny Rayquaza' },
     ],
   },
 ];
