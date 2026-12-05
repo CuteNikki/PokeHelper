@@ -107,6 +107,14 @@ async function seedCounting() {
   await prisma.countingUser.createMany({ data: stats.map((stat) => ({ guildId: IDS.guild, ...stat, lastCountedAt: ago(HOUR) })) });
 }
 
+/** Leveling turned on, with members at different levels, for the rank card and leaderboard. */
+async function seedLeveling() {
+  await prisma.guildLeveling.create({ data: { guildId: IDS.guild, enabled: true } });
+  await prisma.user.createMany({ data: USERS.map((user) => ({ userId: user.id })), skipDuplicates: true });
+  const xp = [48_250, 31_900, 12_400, 5_300, 900];
+  await prisma.level.createMany({ data: USERS.map((user, index) => ({ guildId: IDS.guild, userId: user.id, xp: xp[index]! })) });
+}
+
 export const SCENES: Scene[] = [
   {
     name: 'giveaway-list',
@@ -119,5 +127,29 @@ export const SCENES: Scene[] = [
     description: "The counting game and a member's stats",
     seed: seedCounting,
     steps: [{ command: '/counting info' }, { command: '/counting user' }],
+  },
+  {
+    name: 'help',
+    description: 'The help menu and a category from it',
+    steps: [{ command: '/help' }, { select: 'Pick a category', values: ['pokemon'] }],
+  },
+  {
+    name: 'pokedex',
+    description: 'A Pokémon in the Pokédex, from PokeAPI',
+    steps: [{ command: '/pokedex', options: { pokemon: 'charizard' } }],
+  },
+  {
+    name: 'leveling',
+    description: 'A rank card and the leaderboard',
+    seed: seedLeveling,
+    steps: [{ command: '/rank' }, { command: '/leaderboard' }],
+  },
+  {
+    name: 'moderation',
+    description: 'Warning a member and their cases',
+    steps: [
+      { command: '/warn', options: { member: sam, reason: 'Spamming links in #general', dm: false } },
+      { command: '/cases', options: { user: sam } },
+    ],
   },
 ];

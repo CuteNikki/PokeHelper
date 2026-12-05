@@ -39,6 +39,7 @@ await Promise.all([loadCommands(client), loadButtons(client), loadSelectMenus(cl
 
 // Made-up IDs for the commands, so mentions of them work like in Discord
 const commandIds = new Map([...client.commands.keys()].map((name) => [name, discord.snowflake()]));
+discord.registerCommands(client, commandIds);
 mentions.setCommandIds(new discord.Collection([...commandIds].map(([name, id]) => [name, { id, name }])));
 
 // The bot's own emojis, drawn here instead of uploaded, with made-up IDs, and their pictures for the page

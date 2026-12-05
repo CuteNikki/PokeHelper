@@ -1,3 +1,4 @@
+import { RequestMethod } from '@discordjs/rest';
 import {
   ApplicationCommandOptionType,
   ButtonInteraction,
@@ -99,12 +100,32 @@ const rawMember = (user: FixtureUser | { id: string; name: string }, roles: stri
   nick: null,
 });
 
+/** The commands as Discord would list them once registered, with their made-up IDs. */
+let registeredCommands: unknown[] = [];
+
+/** Register the commands with the made-up Discord, by name with their IDs. */
+export function registerCommands(client: ExtendedClient, ids: Map<string, string>) {
+  registeredCommands = [...client.commands.values()]
+    .filter((command) => !command.options.devOnly)
+    .map((command) => ({ ...command.options.data.toJSON(), id: ids.get(command.options.data.name), application_id: IDS.bot, version: '1' }));
+}
+
 /** A client that has never logged in, with a made-up bot user and server. Nothing it does reaches Discord. */
 export function createClient(): { client: ExtendedClient; guild: Guild } {
   // The preview never logs in, and without a token Discord can't be reached even by mistake
   delete process.env.DISCORD_TOKEN;
   const client = new ExtendedClient({ intents: [] });
-  client.rest.request = (options) => Promise.reject(new Error(`The preview doesn't talk to Discord (${options.method ?? 'GET'} ${options.fullRoute})`));
+  client.rest.request = (options) => {
+    // The registered commands are known here, as made up by the preview, like the help menu asks for them
+    const method = options.method ?? RequestMethod.Get;
+    if (method === RequestMethod.Get && options.fullRoute === `/applications/${IDS.bot}/commands`) return Promise.resolve(registeredCommands);
+    // The made-up members, like when a command checks that someone is on the server
+    const member = /^\/guilds\/\d+\/members\/(\d+)$/.exec(options.fullRoute)?.[1];
+    const user = /^\/users\/(\d+)$/.exec(options.fullRoute)?.[1];
+    const fixture = USERS.find((candidate) => candidate.id === (member ?? user));
+    if (method === RequestMethod.Get && fixture) return Promise.resolve(member ? rawMember(fixture, []) : rawUser(fixture));
+    return Promise.reject(new Error(`The preview doesn't talk to Discord (${options.method ?? 'GET'} ${options.fullRoute})`));
+  };
 
   client.user = construct<ClientUser>(ClientUser, client, rawUser({ id: IDS.bot, name: BOT_NAME }, true));
   client.application = construct<ClientApplication>(ClientApplication, client, { id: IDS.bot, name: BOT_NAME, flags: 0, icon: null, description: '' });
@@ -385,7 +406,10 @@ export function runCommand(
     if (option.type === ApplicationCommandOptionType.User) {
       const user = USERS.find((candidate) => candidate.id === value) ?? { id: String(value), name: 'Someone' };
       resolved.users[user.id] = rawUser(user);
-      resolved.members[user.id] = { ...rawMember(user, []), user: undefined, permissions: '0' };
+      // Discord leaves the user out of a resolved member, as it's in the users
+      const member: Partial<ReturnType<typeof rawMember>> = rawMember(user, []);
+      delete member.user;
+      resolved.members[user.id] = { ...member, permissions: '0' };
     }
     if (option.type === ApplicationCommandOptionType.Channel) {
       const channel = guild.channels.cache.get(String(value));
