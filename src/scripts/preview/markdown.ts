@@ -84,7 +84,11 @@ const INLINE: InlineRule[] = [
   { pattern: /\\([^\sa-zA-Z0-9])/y, render: (m) => escapeHtml(m[1]!) },
   {
     pattern: /```(?:([a-z0-9_+-]+)\n)?\n?([\s\S]*?)```/iy,
-    render: (m) => `<pre><code class="block">${escapeHtml(m[2]!.replace(/\n$/, ''))}</code></pre>`,
+    render: (m) => {
+      // The language, like `js`, for highlight.ts to colour it by
+      const language = m[1] ? ` data-language="${escapeHtml(m[1].toLowerCase())}"` : '';
+      return `<pre><code class="block"${language}>${escapeHtml(m[2]!.replace(/\n$/, ''))}</code></pre>`;
+    },
   },
   { pattern: /``([^`][\s\S]*?)``|`([^`]+)`/y, render: (m) => `<code class="inline">${escapeHtml((m[1] ?? m[2])!.trim())}</code>` },
   { pattern: /\*\*([\s\S]+?)\*\*(?!\*)/y, render: (m, names) => `<strong>${inline(m[1]!, names)}</strong>` },

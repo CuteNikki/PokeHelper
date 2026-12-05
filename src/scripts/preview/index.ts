@@ -16,6 +16,7 @@ import { join } from 'node:path';
 import { chromium } from 'playwright-core';
 
 import { prepareDatabase, removeDatabase, startDatabase } from './database';
+import { highlightCode } from './highlight';
 import { hasDiscordFont, renderPage, type Frame, type Theme } from './page';
 
 const args = process.argv.slice(2);
@@ -99,7 +100,7 @@ for (const [index, frame] of after.entries()) {
   for (const theme of themes) {
     const name = `${frame.scene}-${step}${themes.length > 1 ? `-${theme}` : ''}`;
     const html = join(outDir, `${name}.html`);
-    await Bun.write(html, renderPage(columns, theme, fontSize));
+    await Bun.write(html, await highlightCode(renderPage(columns, theme, fontSize)));
     await page.goto(`file://${html}`, { waitUntil: 'networkidle' });
     await page.evaluate('document.fonts.ready');
     const png = join(outDir, `${name}.png`);
