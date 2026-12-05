@@ -15,3 +15,12 @@ test('pointing at a message shows it hovered in that step only, as your own or a
   chat.set('1', { ...chat.messages.get('1')!, edited: true });
   expect(chat.shown()[0]?.hovered).toBeUndefined();
 });
+
+test('opening a select shows its message hovered with that select open', () => {
+  const chat = new Chat();
+  chat.set('1', { body: { content: 'pick one' }, ephemeral: false, authorId: 'bot', attachments: {} });
+  chat.beginStep();
+  chat.openSelect('1', 'pick', 'a');
+  expect(chat.shown()[0]?.openSelect).toBe('pick');
+  expect(chat.shown()[0]?.hovered).toBe('other');
+});

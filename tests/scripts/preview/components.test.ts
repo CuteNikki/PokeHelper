@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { ComponentType, MessageFlags } from 'discord.js';
+import { ComponentType, MessageFlags, type APIStringSelectComponent } from 'discord.js';
 
 import { component, fileSize, messageComponents, waveformWidth } from '../../../src/scripts/preview/components';
 import type { Names } from '../../../src/scripts/preview/markdown';
@@ -112,4 +112,22 @@ test('a voice message plays in place, its waveform as long as Discord makes it',
 test('an attached video shows in the gallery with a play button, as an empty box when no frame can be taken from it', () => {
   const html = messageComponents({ content: 'clip' }, names, { 'clip.mp4': 'data:video/mp4;base64,AAAA' });
   expect(html).toContain('<div class="video"><div class="video-blank"></div><div class="video-cover"><div class="video-play">');
+});
+
+test('an open select lists its choices, the chosen one with a check, and lines up a choice without an emoji', () => {
+  const select: APIStringSelectComponent = {
+    type: ComponentType.StringSelect,
+    custom_id: 'pick',
+    options: [
+      { label: 'Charmander', value: '4', description: 'Fire', emoji: { name: '🔥' }, default: true },
+      { label: 'Pikachu', value: '25' },
+    ],
+  };
+  const open = component({ type: ComponentType.ActionRow, components: [select] }, names, {}, 'pick');
+  expect(open).toContain('<div class="select open">');
+  expect(open).toContain('<div class="select-option chosen">');
+  expect(open).toContain('<div class="select-option-description">Fire</div>');
+  expect(open).toContain('<div class="select-option-text indented">');
+  expect(open.match(/class="select-chosen"/g)).toHaveLength(1);
+  expect(component(select, names, {})).not.toContain('select-list');
 });

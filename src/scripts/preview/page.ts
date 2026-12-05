@@ -40,6 +40,8 @@ export interface PreviewMessage {
   forward?: { body: MessageBody; attachments: Attachments; channelId: string };
   /** The mouse is over it, so it shows the toolbar: with Edit when the one looking wrote it, Reply when someone else did. */
   hovered?: 'own' | 'other';
+  /** The custom ID of its select that's open, showing its choices. */
+  openSelect?: string;
 }
 
 export type Theme = 'dark' | 'light';
@@ -215,7 +217,7 @@ function message(value: PreviewMessage, names: Names, time: string, grouped = fa
   const text = messageText(value.body, names);
   const edited = value.edited && !text ? '<div class="edited">(edited)</div>' : '';
   const ephemeral = value.ephemeral ? `<div class="ephemeral">${EYE}Only you can see this • <span class="dismiss">Dismiss message</span></div>` : '';
-  const content = `${value.edited && text ? withEdited(text) : text}<div class="accessories">${forwarded(value, names, time)}${messageComponents(value.body, names, value.attachments)}${edited}${ephemeral}${reactions(value, names)}${thread(value, names)}</div>`;
+  const content = `${value.edited && text ? withEdited(text) : text}<div class="accessories">${forwarded(value, names, time)}${messageComponents(value.body, names, value.attachments, value.openSelect)}${edited}${ephemeral}${reactions(value, names)}${thread(value, names)}</div>`;
   const hovered = value.hovered ? ' hovered' : '';
   if (grouped) return `<div class="message grouped${hovered}">${content}${toolbar(value, names)}</div>`;
   return `<div class="message${reply ? ' with-reply' : ''}${value.ephemeral ? ' ephemeral-message' : ''}${hovered}">${toolbar(value, names)}${reply}<img class="avatar" src="${avatar}" alt=""><div class="header"><span class="username"${color}>${escapeHtml(author?.name ?? 'unknown')}</span>${tag}<span class="time">${time}</span></div>${content}</div>`;

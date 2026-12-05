@@ -29,6 +29,8 @@
   --border-normal: hsl(240 4% 60.784% / 0.2);
   --border-muted: hsl(240 4% 60.784% / 0.0392);
   --background-surface-high: #242429;
+  --background-surface-higher: #28282d;
+  --interactive-background-selected: hsl(240 4% 60.784% / 0.2);
   --text-default: hsl(240 6.667% 94.118%);
   --text-strong: hsl(0 0% 98.431%);
   --text-subtle: hsl(231.429 4.348% 68.431%);
@@ -97,6 +99,8 @@
   --border-normal: hsl(240 4% 60.784% / 0.4);
   --border-muted: hsl(240 4% 60.784% / 0.2);
   --background-surface-high: #fff;
+  --background-surface-higher: #fff;
+  --interactive-background-selected: hsl(240 4% 60.784% / 0.2392);
   --text-default: hsl(240 6.122% 19.216%);
   --text-strong: hsl(240 5.882% 16.667%);
   --text-subtle: hsl(234 5.319% 36.863%);
@@ -632,6 +636,19 @@ body {
   width: 4px;
   height: 100%;
   background: var(--accent);
+}
+/*
+ * An open select's choices reach out of the container, so it can't clip: its accent bar then rounds itself, spanning the
+ * container with the corners the clip gave it (its 8px less the 1px border) and painting only its first 4px
+ */
+.container:has(.select-list) {
+  overflow: visible;
+}
+.container.accent:has(.select-list)::before {
+  width: 100%;
+  border-radius: 7px;
+  background: linear-gradient(to right, var(--accent) 4px, transparent 4px);
+  pointer-events: none;
 }
 
 .separator {
@@ -1250,6 +1267,69 @@ body {
 }
 .select.disabled {
   opacity: 0.5;
+}
+/* An open select, with its choices 8px under it, over what comes after */
+.select-holder {
+  position: relative;
+  width: 400px;
+  max-width: 100%;
+}
+.select-list {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 2;
+  width: 100%;
+  max-height: 190px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--background-surface-higher);
+}
+/* Room at the end of the chat for the longest list Discord shows before it scrolls */
+.chat:has(.select-list) {
+  padding-bottom: calc(190px + 8px);
+}
+.select-option {
+  display: flex;
+  align-items: center;
+  padding: 8px;
+  font-size: 14px;
+  line-height: 18px;
+}
+.select-option.chosen {
+  background: var(--interactive-background-selected);
+  font-weight: 500;
+}
+.select-option .emoji {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0 8px 0 0;
+}
+.select-option-text {
+  flex: 1;
+  min-width: 0;
+}
+.select-option-text.indented {
+  margin-left: 27px;
+}
+.select-option-label {
+  margin-bottom: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+.select-option-description {
+  color: var(--interactive-text-default);
+}
+.select-chosen {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--primary-background);
 }
 
 /* Discord's markdown: full size in a message's own text, smaller in its components, but for headings */

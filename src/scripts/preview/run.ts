@@ -119,6 +119,10 @@ for (const scene of scenes) {
     } else if ('delete' in step) {
       label = 'Message deleted';
       await dispatch(client, handlers, chat, Events.MessageDelete, discord.memberDeletes(guild, chat, step.delete));
+    } else if ('open' in step) {
+      const found = discord.findComponent(chat, step.open, 'select');
+      label = `${(found.component as { placeholder?: string }).placeholder ?? step.open} opened`;
+      chat.openSelect(found.messageId, found.component.custom_id!, as);
     } else if ('hover' in step) {
       label = `${nameOf(as)} points at a message`;
       chat.hover(step.hover, as);

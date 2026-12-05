@@ -11,7 +11,8 @@ import { IDS, USERS, snowflake } from './discord';
  * What a member does in a step: use a command, press a button or pick in a select on the bot's messages, or something the bot
  * hears about from Discord's events, like writing a message (in the general channel unless another is given), reacting to,
  * editing or deleting the newest message with some text, or joining or leaving. As the first member unless `as` says who.
- * `hover` only points at the newest message with some text, to show the toolbar Discord shows over it then.
+ * `hover` only points at the newest message with some text, to show the toolbar Discord shows over it then, and `open`
+ * opens a select (by placeholder or custom ID) to show its choices.
  */
 export type Step =
   | { command: string; options?: Record<string, string | number | boolean>; locale?: string }
@@ -22,6 +23,7 @@ export type Step =
   | { edit: string; to: string }
   | { delete: string }
   | { hover: string; as?: string }
+  | { open: string; as?: string }
   | { join: string }
   | { leave: string };
 

@@ -7,6 +7,7 @@ import {
   MessageFlags,
   SeparatorSpacingSize,
   type APIEmbed,
+  type APISelectMenuOption,
   type RESTAPIPoll,
   type APIMessageComponent,
   type APIMessageTopLevelComponent,
@@ -22,6 +23,10 @@ export type Attachments = Record<string, string>;
 
 const CHEVRON_DOWN =
   '<svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5.3 9.3a1 1 0 0 1 1.4 0l5.3 5.29 5.3-5.3a1 1 0 1 1 1.4 1.42l-6 6a1 1 0 0 1-1.4 0l-6-6a1 1 0 0 1 0-1.42Z"/></svg>';
+const CHEVRON_UP =
+  '<svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5.3 14.7a1 1 0 0 0 1.4 0L12 9.42l5.3 5.3a1 1 0 0 0 1.4-1.42l-6-6a1 1 0 0 0-1.4 0l-6 6a1 1 0 0 0 0 1.42Z"/></svg>';
+const CHOSEN =
+  '<svg class="select-chosen" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="white"/><path fill="currentColor" fill-rule="evenodd" d="M12 23a11 11 0 1 0 0-22 11 11 0 0 0 0 22Zm5.7-13.3a1 1 0 0 0-1.4-1.4L10 14.58l-2.3-2.3a1 1 0 0 0-1.4 1.42l3 3a1 1 0 0 0 1.4 0l7-7Z" clip-rule="evenodd"/></svg>';
 const EXTERNAL =
   '<svg class="external" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M15 2a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v6a1 1 0 1 1-2 0V4.41l-4.3 4.3a1 1 0 1 1-1.4-1.42L19.58 3H16a1 1 0 0 1-1-1Z"/><path fill="currentColor" d="M5 2a3 3 0 0 0-3 3v14a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-6a1 1 0 1 0-2 0v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h6a1 1 0 1 0 0-2H5Z"/></svg>';
 
@@ -114,22 +119,34 @@ function button(component: Extract<APIMessageComponent, { type: ComponentType.Bu
   return `<div class="button ${style}${component.disabled ? ' disabled' : ''}">${icon}${label}${link}</div>`;
 }
 
-export function select(component: APIMessageComponent, names: Names): string {
+/** A select's list while it's open: each choice with its emoji and description, the chosen ones with a check. */
+function selectList(options: APISelectMenuOption[], names: Names): string {
+  // Without an emoji of its own a choice lines up with the others' text, when they have one
+  const indent = options.some((option) => option.emoji);
+  const rows = options.map((option) => {
+    const text = `<div class="select-option-text${indent && !option.emoji ? ' indented' : ''}"><div class="select-option-label">${escapeHtml(option.label)}</div>${option.description ? `<div class="select-option-description">${escapeHtml(option.description)}</div>` : ''}</div>`;
+    return `<div class="select-option${option.default ? ' chosen' : ''}">${emoji(option.emoji, names)}${text}${option.default ? CHOSEN : ''}</div>`;
+  });
+  return `<div class="select-list">${rows.join('')}</div>`;
+}
+
+export function select(component: APIMessageComponent, names: Names, open = false): string {
   const options = component.type === ComponentType.StringSelect ? component.options : [];
   const chosen = options.filter((option) => option.default);
   const text = chosen.length
     ? `<span class="value">${chosen.map((option) => `${emoji(option.emoji, names)}${escapeHtml(option.label)}`).join(', ')}</span>`
     : `<span class="placeholder">${escapeHtml(('placeholder' in component && component.placeholder) || 'Make a selection')}</span>`;
   const disabled = 'disabled' in component && component.disabled ? ' disabled' : '';
-  return `<div class="select${disabled}">${text}${CHEVRON_DOWN}</div>`;
+  if (!open) return `<div class="select${disabled}">${text}${CHEVRON_DOWN}</div>`;
+  return `<div class="select-holder"><div class="select open">${text}${CHEVRON_UP}</div>${selectList(options, names)}</div>`;
 }
 
-/** One component and what it holds. */
-export function component(value: APIMessageComponent | APIMessageTopLevelComponent, names: Names, attachments: Attachments): string {
+/** One component and what it holds; `open` is the custom ID of a select that's open. */
+export function component(value: APIMessageComponent | APIMessageTopLevelComponent, names: Names, attachments: Attachments, open?: string): string {
   switch (value.type) {
     case ComponentType.Container: {
       const accent = value.accent_color != null ? ` style="--accent:#${value.accent_color.toString(16).padStart(6, '0')}"` : '';
-      const inner = value.components.map((child) => component(child, names, attachments)).join('');
+      const inner = value.components.map((child) => component(child, names, attachments, open)).join('');
       const box = `<div class="container${value.accent_color != null ? ' accent' : ''}"${accent}>${inner}</div>`;
       return value.spoiler ? hidden(box) : box;
     }
@@ -140,8 +157,8 @@ export function component(value: APIMessageComponent | APIMessageTopLevelCompone
       return `<div class="separator ${size}${value.divider === false ? '' : ' divider'}"></div>`;
     }
     case ComponentType.Section: {
-      const texts = value.components.map((child) => component(child, names, attachments)).join('');
-      const accessory = component(value.accessory, names, attachments);
+      const texts = value.components.map((child) => component(child, names, attachments, open)).join('');
+      const accessory = component(value.accessory, names, attachments, open);
       return `<div class="section"><div class="section-text">${texts}</div><div class="accessory">${accessory}</div></div>`;
     }
     case ComponentType.Thumbnail:
@@ -156,7 +173,7 @@ export function component(value: APIMessageComponent | APIMessageTopLevelCompone
     case ComponentType.File:
       return file(value.file.url, attachments);
     case ComponentType.ActionRow:
-      return `<div class="action-row">${value.components.map((child) => component(child, names, attachments)).join('')}</div>`;
+      return `<div class="action-row">${value.components.map((child) => component(child, names, attachments, open)).join('')}</div>`;
     case ComponentType.Button:
       return button(value, names);
     case ComponentType.StringSelect:
@@ -164,7 +181,7 @@ export function component(value: APIMessageComponent | APIMessageTopLevelCompone
     case ComponentType.RoleSelect:
     case ComponentType.MentionableSelect:
     case ComponentType.ChannelSelect:
-      return select(value, names);
+      return select(value, names, value.custom_id === open);
     default:
       return `<div class="unknown">component type ${(value as { type: number }).type}</div>`;
   }
@@ -316,12 +333,12 @@ function plainAttachments(body: MessageBody, attachments: Attachments): string[]
   ];
 }
 
-export function messageComponents(body: MessageBody, names: Names, attachments: Attachments): string {
+export function messageComponents(body: MessageBody, names: Names, attachments: Attachments, open?: string): string {
   const parts = [
     ...(body.sticker_ids ?? []).map((id) => `<img class="sticker" alt="" src="https://media.discordapp.net/stickers/${escapeHtml(id)}.png?size=160">`),
     ...plainAttachments(body, attachments),
     ...(body.embeds ?? []).map((value) => embed(value, names, (url) => mediaUrl(url, attachments))),
-    ...(body.components ?? []).map((child) => component(child, names, attachments)),
+    ...(body.components ?? []).map((child) => component(child, names, attachments, open)),
   ];
   // A poll is as wide as the message allows, so it sits outside the components, which are only as wide as they need
   const pollBox = body.poll ? poll(body.poll, names) : '';

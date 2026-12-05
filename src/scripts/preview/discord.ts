@@ -219,8 +219,8 @@ export class Chat {
   touched = new Set<string>();
   /** Counts every change, so a step can wait until the handlers it started are done. */
   version = 0;
-  /** The message the mouse is over in this step, and who is looking, which only this step's picture shows. */
-  hovered?: { id: string; viewerId: string };
+  /** The message the mouse is over in this step, who is looking and the select they opened, which only this step's picture shows. */
+  hovered?: { id: string; viewerId: string; select?: string };
 
   set(id: string, message: PreviewMessage) {
     this.messages.set(id, message);
@@ -258,7 +258,7 @@ export class Chat {
     return [...this.touched].map((id) => {
       const message = this.messages.get(id)!;
       if (this.hovered?.id !== id) return message;
-      return { ...message, hovered: message.authorId === this.hovered.viewerId ? 'own' : 'other' };
+      return { ...message, hovered: message.authorId === this.hovered.viewerId ? 'own' : 'other', openSelect: this.hovered.select };
     });
   }
 
@@ -267,6 +267,12 @@ export class Chat {
     const id = this.find(match);
     this.hovered = { id, viewerId };
     this.touched.add(id);
+  }
+
+  /** Someone opens a select on a message, still pointing at it, which shows its choices. */
+  openSelect(messageId: string, customId: string, viewerId: string) {
+    this.hovered = { id: messageId, viewerId, select: customId };
+    this.touched.add(messageId);
   }
 
   /** The newest message whose text or components contain the given text. */
