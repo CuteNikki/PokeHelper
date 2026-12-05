@@ -53,3 +53,18 @@ test('messages in one channel have no channel heading, and the same author in an
   const html = render([text('1', 'one', { channelId: '10' }), text('1', 'two', { channelId: '11' })]);
   expect(count(html, '<div class="message grouped">')).toBe(0);
 });
+
+test('reactions show under a message with how many reacted, custom emojis by their picture', () => {
+  const html = render([
+    text('2', 'nice', {
+      reactions: [
+        { emoji: '⭐', userIds: ['1', '2'] },
+        { emoji: 'PikachuDance:847129892771725392', userIds: ['2'] },
+        { emoji: '👍', userIds: [] },
+      ],
+    }),
+  ]);
+  expect(count(html, '<div class="reaction">')).toBe(2);
+  expect(html).toContain('<span class="reaction-count">2</span>');
+  expect(html).toContain('cdn.discordapp.com/emojis/847129892771725392.png');
+});

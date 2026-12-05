@@ -22,6 +22,14 @@ export const escapeHtml = (text: string) => text.replaceAll('&', '&amp;').replac
 const HASH_ICON =
   '<svg class="channel-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10.99 3.16A1 1 0 1 0 9 2.84L8.15 8H4a1 1 0 0 0 0 2h3.82l-.67 4H3a1 1 0 1 0 0 2h3.82l-.8 4.84a1 1 0 0 0 1.97.32L8.85 16h4.97l-.8 4.84a1 1 0 0 0 1.97.32l.86-5.16H20a1 1 0 1 0 0-2h-3.82l.67-4H21a1 1 0 1 0 0-2h-3.82l.8-4.84a1 1 0 1 0-1.97-.32L15.15 8h-4.97l.8-4.84ZM14.15 14l.67-4H9.85l-.67 4h4.97Z" clip-rule="evenodd"/></svg>';
 
+/** An emoji on its own, like a reaction's: a custom one, as `<:name:id>` or as `name:id` like in a reaction's URL, or a unicode one. */
+export function emojiImage(emoji: string, names: Names): string {
+  const custom = /^<?(a?):?(\w+):(\d+)>?$/.exec(emoji);
+  if (!custom) return twemoji(emoji);
+  const url = names.emojis[custom[3]!] ?? `https://cdn.discordapp.com/emojis/${custom[3]}.${custom[1] ? 'gif' : 'png'}`;
+  return `<img class="emoji" alt=":${escapeHtml(custom[2]!)}:" src="${escapeHtml(url)}">`;
+}
+
 /** A unicode emoji as Twemoji, the pictures Discord shows them as. */
 function twemoji(emoji: string): string {
   const points = [...emoji].map((char) => char.codePointAt(0)!.toString(16));

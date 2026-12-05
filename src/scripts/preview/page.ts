@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import type { APIModalInteractionResponseCallbackData } from 'discord.js';
 
 import { messageComponents, messageText, type Attachments, type MessageBody } from './components';
-import { escapeHtml, type Names } from './markdown';
+import { emojiImage, escapeHtml, type Names } from './markdown';
 import { form } from './modal';
 
 /** What a preview step left on screen, from run.ts, which page.ts draws. */
@@ -109,6 +109,16 @@ function chatOf(messages: PreviewMessage[], names: Names, time: string): string 
     .join('');
 }
 
+/** The reactions under a message, each emoji with how many reacted with it. */
+function reactions(value: PreviewMessage, names: Names): string {
+  const shown = (value.reactions ?? []).filter((reaction) => reaction.userIds.length > 0);
+  if (!shown.length) return '';
+  const each = shown.map(
+    (reaction) => `<div class="reaction">${emojiImage(reaction.emoji, names)}<span class="reaction-count">${reaction.userIds.length}</span></div>`,
+  );
+  return `<div class="reactions">${each.join('')}</div>`;
+}
+
 function message(value: PreviewMessage, names: Names, time: string, grouped = false): string {
   const author = names.users[value.authorId];
   const isBot = author?.bot ?? false;
@@ -124,7 +134,7 @@ function message(value: PreviewMessage, names: Names, time: string, grouped = fa
   // Under the components, as Discord shows it for Components V2 messages
   const edited = value.edited ? '<div class="edited">(edited)</div>' : '';
   const ephemeral = value.ephemeral ? `<div class="ephemeral">${EYE}Only you can see this • <span class="dismiss">Dismiss message</span></div>` : '';
-  const content = `${messageText(value.body, names)}<div class="accessories">${messageComponents(value.body, names, value.attachments)}${edited}${ephemeral}</div>`;
+  const content = `${messageText(value.body, names)}<div class="accessories">${messageComponents(value.body, names, value.attachments)}${edited}${ephemeral}${reactions(value, names)}</div>`;
   if (grouped) return `<div class="message grouped">${content}</div>`;
   return `<div class="message${reply ? ' with-reply' : ''}${value.ephemeral ? ' ephemeral-message' : ''}">${reply}<img class="avatar" src="${avatar}" alt=""><div class="header"><span class="username"${color}>${escapeHtml(author?.name ?? 'unknown')}</span>${tag}<span class="time">${time}</span></div>${content}</div>`;
 }

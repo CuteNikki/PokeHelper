@@ -324,6 +324,36 @@ body {
   line-height: 1;
   color: var(--text-muted);
 }
+/* The reactions under a message: the background is the same in both themes */
+.reactions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: -0.5rem;
+  padding: 0.125rem 0 0.375rem;
+}
+.reaction {
+  display: flex;
+  align-items: center;
+  margin: 0 0.25rem 0.25rem 0;
+  padding: 0.125rem 0.375rem;
+  border: 0.0625rem solid transparent;
+  border-radius: 0.5rem;
+  background: hsl(240 4% 60.784% / 0.1216);
+  line-height: 1rem;
+}
+.reaction .emoji {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.125rem 0;
+}
+.reaction-count {
+  min-width: 12px;
+  margin-left: 0.375rem;
+  text-align: center;
+  font-weight: 600;
+  color: var(--text-subtle);
+}
 .ephemeral {
   display: flex;
   align-items: center;
