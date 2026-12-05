@@ -229,9 +229,15 @@ body {
   margin-right: 3px;
 }
 
+/* Under the name: the components, "(edited)" and the ephemeral note, 4px apart like Discord's message accessories */
+.accessories {
+  display: grid;
+  row-gap: 4px;
+  padding-top: 0.125rem;
+}
 .edited {
-  margin-top: 11px;
-  height: 17px;
+  margin-top: 7px;
+  height: 13px;
   font-size: 0.625rem;
   line-height: 1;
   color: var(--text-muted);
@@ -261,7 +267,6 @@ body {
   row-gap: 8px;
   width: fit-content;
   max-width: min(600px, 100%);
-  margin-top: 0.125rem;
 }
 
 .container {
