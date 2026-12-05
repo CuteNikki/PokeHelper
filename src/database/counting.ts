@@ -39,7 +39,13 @@ export const resetCounting = async (guildId: string) =>
  * @param events What happened, in order: counted numbers go into the current run, resets end it.
  * @returns Whether it was saved. False means the state changed in between and nothing was saved.
  */
-export const saveCountingProgress = async (guildId: string, previousCheckedMessageId: string | null, state: CountingState, events: CountingEvent[]) =>
+export const saveCountingProgress = async (
+  guildId: string,
+  channelId: string,
+  previousCheckedMessageId: string | null,
+  state: CountingState,
+  events: CountingEvent[],
+) =>
   prisma.$transaction(async (tx) => {
     const { count } = await tx.guildCounting.updateMany({
       where: { guildId, lastCheckedMessageId: previousCheckedMessageId },
@@ -68,7 +74,7 @@ export const saveCountingProgress = async (guildId: string, previousCheckedMessa
         }
         // Only milestones are looked back at, so the other numbers aren't kept, as a busy game counts thousands
         if (isMilestone(event.number)) {
-          entries.push({ runId: run.id, guildId, number: event.number, userId: event.userId, messageId: event.messageId, countedAt: event.at });
+          entries.push({ runId: run.id, guildId, number: event.number, userId: event.userId, channelId, messageId: event.messageId, countedAt: event.at });
         }
         const stats = userStats(event.userId);
         stats.counted++;

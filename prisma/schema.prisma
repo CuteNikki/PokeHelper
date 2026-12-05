@@ -306,6 +306,7 @@ model CountingEntry {
 
   number    Int
   userId    String
+  channelId String // the channel it was counted in, to link to it after the game moved to another one
   messageId String
   countedAt DateTime
 

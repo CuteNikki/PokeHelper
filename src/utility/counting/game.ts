@@ -131,7 +131,7 @@ export async function handleCountingMessage(client: Client, message: Message<tru
 
 async function saveProgress(counting: GuildCounting, state: CountingState, events: CountingEvent[]) {
   // Everything for a guild runs through the queue, so this only fails if something bypassed it
-  const saved = await saveCountingProgress(counting.guildId, counting.lastCheckedMessageId, state, events);
+  const saved = await saveCountingProgress(counting.guildId, counting.channelId, counting.lastCheckedMessageId, state, events);
   if (!saved) logger.warn(`Counting state for guild ${counting.guildId} changed while a message was checked, the check was not saved`);
   return saved;
 }
