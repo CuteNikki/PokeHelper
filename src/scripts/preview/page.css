@@ -50,6 +50,14 @@
   --divider: hsl(240 4% 60.784% / 0.2);
   --timestamp-background: hsl(240 4% 60.784% / 0.1608);
   --brand-05a: hsl(234.935 85.556% 64.706% / 0.05);
+  --icon-subtle: #abacb2;
+  --icon-feedback-warning: #ea9800;
+  --text-feedback-critical: #f87e7a;
+  --text-placeholder: #8f9097;
+  --warning-background: color-mix(in srgb, #e09000 8%, transparent);
+  --warning-border: color-mix(in srgb, #e09000 32%, transparent);
+  --form-shadow: 0 12px 24px hsl(0 0% 0% / 0.24);
+  --form-input-weight: 400;
 }
 
 .theme-light {
@@ -99,6 +107,14 @@
   --divider: hsl(240 4% 60.784% / 0.2392);
   --timestamp-background: hsl(240 4% 60.784% / 0.1608);
   --brand-05a: hsl(234.935 85.556% 64.706% / 0.05);
+  --icon-subtle: #595a63;
+  --icon-feedback-warning: #945300;
+  --text-feedback-critical: #b92733;
+  --text-placeholder: #696a73;
+  --warning-background: color-mix(in srgb, #e09000 8%, transparent);
+  --warning-border: color-mix(in srgb, #e09000 36%, transparent);
+  --form-shadow: 0 12px 36px hsl(0 0% 0% / 0.12);
+  --form-input-weight: 500;
 }
 
 * {
@@ -871,4 +887,191 @@ a-se {
 /* Discord's light theme sets some embed text a little heavier */
 .theme-light :is(.embed-author-name, .embed-description) {
   font-weight: 500;
+}
+
+/*
+ * A form (modal) over the dimmed chat, with the values of Discord's stylesheets, checked against a copy of a real one.
+ * The chat and the backdrop share one grid cell, so the column is as tall as the taller of the two.
+ */
+.with-form {
+  display: grid;
+}
+.with-form > * {
+  grid-area: 1 / 1;
+}
+.form-backdrop {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 16px;
+  background: hsl(0 0% 0% / 0.7);
+}
+.form {
+  position: relative;
+  width: 480px;
+  max-width: 100%;
+  padding: 8px 0 16px;
+  background: var(--surface-high);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  box-shadow: var(--form-shadow);
+}
+.form-header {
+  display: flex;
+  height: 56px;
+  padding: 16px 24px 8px;
+  padding-inline-end: 60px;
+}
+.form-icon {
+  width: 24px;
+  height: 24px;
+  margin-top: 5px;
+  margin-inline-end: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.form-title {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+  color: var(--text-strong);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.form-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  color: var(--icon-subtle);
+}
+.form-close svg {
+  width: 20px;
+  height: 20px;
+}
+.form-body {
+  padding: 16px 24px 8px;
+}
+.form-warning {
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--warning-border);
+  border-radius: 8px;
+  background: var(--warning-background);
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--text-strong);
+}
+.form-warning svg {
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  flex-shrink: 0;
+  color: var(--icon-feedback-warning);
+}
+.form-warning strong {
+  font-weight: 600;
+}
+.form-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 16px;
+}
+.form-field {
+  padding-top: 4px;
+}
+.form-label {
+  margin-bottom: 8px;
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--text-strong);
+}
+.form-required {
+  padding-inline-start: 4px;
+  color: var(--text-feedback-critical);
+}
+.form-description {
+  margin: -4px 0 8px;
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--text-muted);
+}
+.form-input {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--input-border);
+  border-radius: 8px;
+  background: var(--input-background);
+  font-size: 16px;
+  font-weight: var(--form-input-weight);
+  color: var(--text-default);
+  white-space: pre;
+  overflow: hidden;
+}
+.form-input.paragraph {
+  align-items: flex-start;
+  height: auto;
+  min-height: 88px;
+  padding: 12px 10px;
+  line-height: 20px;
+  white-space: pre-wrap;
+}
+.form-placeholder {
+  color: var(--text-placeholder);
+  font-weight: 400;
+}
+.form-checkbox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--input-border);
+  border-radius: 6px;
+  background: var(--input-background);
+}
+.form-checkbox.checked {
+  border-color: transparent;
+  background: var(--primary-background);
+  color: var(--primary-text);
+}
+.form-checkbox svg {
+  width: 18px;
+  height: 18px;
+}
+.form-actions {
+  display: flex;
+  gap: 8px;
+  padding: 16px 24px 8px;
+}
+.form-button {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  border-radius: 8px;
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 500;
+}
+.form-button.secondary {
+  border: 1px solid var(--border-muted);
+  background: var(--secondary-background);
+  color: var(--text-strong);
+}
+.form-button.primary {
+  border: 1px solid hsl(0 0% 100% / 0.08);
+  background: #5865f2;
+  color: #fff;
 }

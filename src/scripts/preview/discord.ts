@@ -17,6 +17,7 @@ import {
   StringSelectMenuInteraction,
   UserSelectMenuInteraction,
   type APIApplicationCommandOption,
+  type APIModalInteractionResponseCallbackData,
   type Guild,
   type Interaction,
   type RESTPostAPIChatInputApplicationCommandsJSONBody,
@@ -215,6 +216,8 @@ export class Chat {
   /** Start a step: what it shows is only what it changes. */
   beginStep() {
     this.touched.clear();
+    // A form closes once the next step starts, by being sent or cancelled
+    for (const [id, message] of this.messages) if (message.modal) this.messages.delete(id);
   }
 
   shown(): PreviewMessage[] {
@@ -342,8 +345,8 @@ function capture(interaction: Interaction, chat: Chat, client: ExtendedClient, g
     return Promise.resolve();
   };
   target.showModal = (modal: { toJSON?: () => unknown }) => {
-    const data = (modal.toJSON?.() ?? modal) as { title?: string };
-    chat.set(snowflake(), { body: { content: `-# Opens a form: **${data.title ?? 'untitled'}**` }, ephemeral: true, authorId: IDS.bot, attachments: {} });
+    const data = (modal.toJSON?.() ?? modal) as APIModalInteractionResponseCallbackData;
+    chat.set(snowflake(), { body: {}, modal: data, ephemeral: false, authorId: IDS.bot, attachments: {} });
     return Promise.resolve();
   };
 }

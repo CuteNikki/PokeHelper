@@ -1,8 +1,11 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import type { APIModalInteractionResponseCallbackData } from 'discord.js';
+
 import { messageComponents, messageText, type Attachments, type MessageBody } from './components';
 import { escapeHtml, type Names } from './markdown';
+import { form } from './modal';
 
 /** What a preview step left on screen, from run.ts, which page.ts draws. */
 export interface Frame {
@@ -23,6 +26,8 @@ export interface PreviewMessage {
   attachments: Attachments;
   /** Edited after it was sent, like after pressing one of its buttons. */
   edited?: boolean;
+  /** A form the bot opened, drawn over the chat instead of as a message. */
+  modal?: APIModalInteractionResponseCallbackData;
 }
 
 export type Theme = 'dark' | 'light';
@@ -95,7 +100,13 @@ export function renderPage(columns: { title?: string; frame: Frame }[], theme: T
   const body = columns
     .map(({ title, frame }) => {
       const heading = title ? `<div class="column-title">${escapeHtml(title)}</div>` : '';
-      return `<div class="column">${heading}<div class="chat">${frame.messages.map((value) => message(value, frame.names, time)).join('')}</div></div>`;
+      const modal = frame.messages.find((value) => value.modal);
+      const chat = frame.messages.filter((value) => !value.modal).map((value) => message(value, frame.names, time));
+      const overlay = modal?.modal
+        ? form(modal.modal, { name: frame.names.users[modal.authorId]?.name ?? 'the app', avatar: botAvatar(modal.authorId) }, frame.names)
+        : '';
+      const content = overlay ? `<div class="with-form"><div class="chat">${chat.join('')}</div>${overlay}</div>` : `<div class="chat">${chat.join('')}</div>`;
+      return `<div class="column">${heading}${content}</div>`;
     })
     .join('');
   return `<!DOCTYPE html><html style="font-size:${fontSize}px"><head><meta charset="utf-8"><style>${fontFaces()}\n${css}</style></head><body class="theme-${theme}"><div class="columns">${body}</div></body></html>`;
