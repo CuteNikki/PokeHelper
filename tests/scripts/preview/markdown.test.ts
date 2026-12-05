@@ -53,6 +53,11 @@ test('timestamps are relative or in the locale', () => {
   const now = Date.UTC(2026, 11, 5, 12);
   expect(formatTimestamp(now / 1000 + 3 * 3600, 'R', names, now)).toBe('in 3 hours');
   expect(formatTimestamp(now / 1000 - 25 * 86400, 'R', names, now)).toBe('25 days ago');
+  // Worded like Discord's client: "a" instead of 1, and its rounding steps
+  expect(formatTimestamp(now / 1000 - 10, 'R', names, now)).toBe('a few seconds ago');
+  expect(formatTimestamp(now / 1000 + 3600, 'R', names, now)).toBe('in an hour');
+  expect(formatTimestamp(now / 1000 - 30 * 86400, 'R', names, now)).toBe('a month ago');
+  expect(formatTimestamp(now / 1000 - 26 * 86400, 'R', names, now)).toBe('a month ago');
   expect(formatTimestamp(now / 1000, 'f', names)).toBe('5 December 2026 at 13:00');
   expect(formatTimestamp(now / 1000, 'd', names)).toBe('05/12/2026');
 });

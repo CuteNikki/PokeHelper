@@ -43,21 +43,33 @@ const TIMESTAMP_STYLES: Record<string, Intl.DateTimeFormatOptions> = {
   S: { dateStyle: 'short', timeStyle: 'medium' },
 };
 
-/** A timestamp like Discord shows it: relative like "in 2 days", or the date and time in the reader's language. */
+/** How long `seconds` is in words, rounded the way Discord's client (moment.js) does it, like "a few seconds" or "a month". */
+function relative(seconds: number): string {
+  const minutes = Math.round(seconds / 60);
+  const hours = Math.round(minutes / 60);
+  const days = Math.round(hours / 24);
+  const months = Math.round(days / 30.4);
+  const years = Math.round(months / 12);
+  if (seconds < 45) return 'a few seconds';
+  if (minutes <= 1) return 'a minute';
+  if (minutes < 45) return `${minutes} minutes`;
+  if (hours <= 1) return 'an hour';
+  if (hours < 22) return `${hours} hours`;
+  if (days <= 1) return 'a day';
+  if (days < 26) return `${days} days`;
+  if (months <= 1) return 'a month';
+  if (months < 11) return `${months} months`;
+  if (years <= 1) return 'a year';
+  return `${years} years`;
+}
+
+/** A timestamp like Discord shows it: relative like "in 2 days" (in English), or the date and time in the reader's language. */
 export function formatTimestamp(seconds: number, style: string, names: Pick<Names, 'locale' | 'timeZone'>, now = Date.now()): string {
   const date = new Date(seconds * 1000);
   if (style === 'R') {
     const diff = (date.getTime() - now) / 1000;
-    const units: [Intl.RelativeTimeFormatUnit, number][] = [
-      ['year', 365 * 24 * 3600],
-      ['month', 30 * 24 * 3600],
-      ['day', 24 * 3600],
-      ['hour', 3600],
-      ['minute', 60],
-      ['second', 1],
-    ];
-    const [unit, size] = units.find(([, size]) => Math.abs(diff) >= size) ?? units.at(-1)!;
-    return new Intl.RelativeTimeFormat(names.locale, { numeric: 'always' }).format(Math.round(diff / size), unit);
+    const words = relative(Math.abs(diff));
+    return diff > 0 ? `in ${words}` : `${words} ago`;
   }
   return new Intl.DateTimeFormat(names.locale, { ...(TIMESTAMP_STYLES[style] ?? TIMESTAMP_STYLES.f), timeZone: names.timeZone }).format(date);
 }
