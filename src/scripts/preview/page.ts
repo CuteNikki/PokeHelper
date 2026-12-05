@@ -36,6 +36,8 @@ export interface PreviewMessage {
   replyTo?: { authorId: string; content: string };
   /** The thread started from it: its name, how many messages it has and the last one. */
   thread?: { name: string; count: number; last?: { authorId: string; content: string } };
+  /** The message it forwards, from another channel or this one. */
+  forward?: { body: MessageBody; attachments: Attachments; channelId: string };
 }
 
 export type Theme = 'dark' | 'light';
@@ -124,6 +126,20 @@ function withEdited(text: string): string {
   return text.endsWith(end) ? `${text.slice(0, -end.length)}${EDITED_INLINE}${end}` : text.replace(/<\/div>$/, `${EDITED_INLINE}</div>`);
 }
 
+const FORWARD_ICON =
+  '<svg class="forward-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.7 7.3a1 1 0 0 1 0 1.4l-5 5a1 1 0 0 1-1.4-1.4L18.58 9H13a7 7 0 0 0-7 7v4a1 1 0 1 1-2 0v-4a9 9 0 0 1 9-9h5.59l-3.3-3.3a1 1 0 0 1 1.42-1.4l5 5Z"/></svg>';
+const FORWARD_CHEVRON =
+  '<svg class="forward-chevron" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.3 5.3a1 1 0 0 0 0 1.4l5.29 5.3-5.3 5.3a1 1 0 1 0 1.42 1.4l6-6a1 1 0 0 0 0-1.4l-6-6a1 1 0 0 0-1.42 0Z"/></svg>';
+
+/** A forwarded message, quoted with where it came from and when. */
+function forwarded(value: PreviewMessage, names: Names, time: string): string {
+  if (!value.forward) return '';
+  const { body, attachments, channelId } = value.forward;
+  const where = `#${names.channels[channelId] ?? 'general'}  •  ${time}`;
+  const inner = `${messageText(body, names)}<div class="accessories">${messageComponents(body, names, attachments)}</div>`;
+  return `<div class="forward"><div class="forward-quote"></div><div class="forward-content"><div class="forward-header">${FORWARD_ICON}<span>Forwarded</span></div>${inner}<div class="forward-footer"><span class="forward-where">${escapeHtml(where)}</span>${FORWARD_CHEVRON}</div></div></div>`;
+}
+
 /** The card of the thread started from a message: its name and message count, then its last message. */
 function thread(value: PreviewMessage, names: Names): string {
   if (!value.thread) return '';
@@ -174,7 +190,7 @@ function message(value: PreviewMessage, names: Names, time: string, grouped = fa
   const text = messageText(value.body, names);
   const edited = value.edited && !text ? '<div class="edited">(edited)</div>' : '';
   const ephemeral = value.ephemeral ? `<div class="ephemeral">${EYE}Only you can see this • <span class="dismiss">Dismiss message</span></div>` : '';
-  const content = `${value.edited && text ? withEdited(text) : text}<div class="accessories">${messageComponents(value.body, names, value.attachments)}${edited}${ephemeral}${reactions(value, names)}${thread(value, names)}</div>`;
+  const content = `${value.edited && text ? withEdited(text) : text}<div class="accessories">${forwarded(value, names, time)}${messageComponents(value.body, names, value.attachments)}${edited}${ephemeral}${reactions(value, names)}${thread(value, names)}</div>`;
   if (grouped) return `<div class="message grouped">${content}</div>`;
   return `<div class="message${reply ? ' with-reply' : ''}${value.ephemeral ? ' ephemeral-message' : ''}">${reply}<img class="avatar" src="${avatar}" alt=""><div class="header"><span class="username"${color}>${escapeHtml(author?.name ?? 'unknown')}</span>${tag}<span class="time">${time}</span></div>${content}</div>`;
 }

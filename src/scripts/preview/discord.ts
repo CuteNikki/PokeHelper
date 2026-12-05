@@ -4,6 +4,7 @@ import {
   ButtonInteraction,
   ChannelSelectMenuInteraction,
   ChannelType,
+  MessageReferenceType,
   ChatInputCommandInteraction,
   ClientApplication,
   ClientUser,
@@ -372,10 +373,22 @@ function channelRoute(
       chat.set(post[1]!, { ...starter, thread });
     }
     const id = snowflake();
-    const reference = (body as { message_reference?: { message_id?: string } }).message_reference?.message_id;
-    const replied = reference ? chat.messages.get(reference) : undefined;
-    const replyTo = replied ? { authorId: replied.authorId, content: replied.body.content ?? '' } : undefined;
-    chat.set(id, { body, ephemeral: false, authorId: IDS.bot, attachments: dataUrls(options.files), channelId: post[1], ...(replyTo ? { replyTo } : {}) });
+    const reference = (body as { message_reference?: { message_id?: string; type?: number } }).message_reference;
+    const referenced = reference?.message_id ? chat.messages.get(reference.message_id) : undefined;
+    // A reference of type 1 forwards the message instead of replying to it
+    const isForward = reference?.type === Number(MessageReferenceType.Forward);
+    const replyTo = referenced && !isForward ? { authorId: referenced.authorId, content: referenced.body.content ?? '' } : undefined;
+    const forward =
+      referenced && isForward ? { body: referenced.body, attachments: referenced.attachments, channelId: referenced.channelId ?? IDS.general } : undefined;
+    chat.set(id, {
+      body,
+      ephemeral: false,
+      authorId: IDS.bot,
+      attachments: dataUrls(options.files),
+      channelId: post[1],
+      ...(replyTo ? { replyTo } : {}),
+      ...(forward ? { forward } : {}),
+    });
     return Promise.resolve(rawMessage(id, chat.messages.get(id)!));
   }
   const reaction = /^\/channels\/\d+\/messages\/(\d+)\/reactions\/([^/]+)(?:\/(@me|\d+))?$/.exec(route);

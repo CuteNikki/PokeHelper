@@ -90,3 +90,11 @@ test('a message with a thread shows its card, with the count and the last messag
   expect(html).toContain('<div class="thread-text">Discuss it here</div>');
   expect(render([text('2', 'idea', { thread: { name: 'Idea', count: 0 } })])).toContain('There are no recent messages in this thread.');
 });
+
+test('a forwarded message is quoted with where it came from', () => {
+  const channelNames = { ...names, channels: { '10': 'trades' } };
+  const message = text('1', '', { body: {}, forward: { body: { content: 'Shiny Eevee for trade' }, attachments: {}, channelId: '10' } });
+  const html = renderPage([{ frame: { scene: 's', label: 's', messages: [message], names: channelNames } }], 'dark');
+  expect(html).toContain('<span>Forwarded</span></div><div class="markup"><span class="line">Shiny Eevee for trade</span></div>');
+  expect(html).toMatch(/<span class="forward-where">#trades {2}• {2}\d\d:\d\d<\/span>/);
+});
