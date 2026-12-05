@@ -45,7 +45,7 @@ test('a frame with messages in more than one channel names each channel above it
     'dark',
   );
   expect(count(html, '<div class="channel-heading">')).toBe(2);
-  expect(html).toContain('#logs');
+  expect(html).toContain('</svg>logs</div>');
 });
 
 test('messages in one channel have no channel heading, and the same author in another channel starts a new group', () => {

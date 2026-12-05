@@ -95,6 +95,9 @@ const isGrouped = (value: PreviewMessage, previous: PreviewMessage | undefined) 
  * The messages of a step, with the channel's name above each run of them when they're in more than one, like a log entry
  * and the reply that caused it. Not like Discord shows it, which is one channel at a time.
  */
+const CHANNEL_ICON =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10.99 3.16A1 1 0 1 0 9 2.84L8.15 8H4a1 1 0 0 0 0 2h3.82l-.67 4H3a1 1 0 1 0 0 2h3.82l-.8 4.84a1 1 0 0 0 1.97.32L8.85 16h4.97l-.8 4.84a1 1 0 0 0 1.97.32l.86-5.16H20a1 1 0 1 0 0-2h-3.82l.67-4H21a1 1 0 1 0 0-2h-3.82l.8-4.84a1 1 0 1 0-1.97-.32L15.15 8h-4.97l.8-4.84ZM14.15 14l.67-4H9.85l-.67 4h4.97Z" clip-rule="evenodd"/></svg>';
+
 function chatOf(messages: PreviewMessage[], names: Names, time: string): string {
   const channels = new Set(messages.map((value) => value.channelId));
   return messages
@@ -102,7 +105,7 @@ function chatOf(messages: PreviewMessage[], names: Names, time: string): string 
       const previous = messages[i - 1];
       const heading =
         channels.size > 1 && (i === 0 || previous?.channelId !== value.channelId)
-          ? `<div class="channel-heading">#${escapeHtml(names.channels[value.channelId ?? ''] ?? 'general')}</div>`
+          ? `<div class="channel-heading">${CHANNEL_ICON}${escapeHtml(names.channels[value.channelId ?? ''] ?? 'general')}</div>`
           : '';
       return heading + message(value, names, time, isGrouped(value, previous));
     })
