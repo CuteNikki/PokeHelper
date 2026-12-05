@@ -36,7 +36,7 @@ function button(component: Extract<APIMessageComponent, { type: ComponentType.Bu
   const label = 'label' in component && component.label ? `<span class="label">${escapeHtml(component.label)}</span>` : '';
   const icon = 'emoji' in component ? emoji(component.emoji, names) : '';
   const link = component.style === ButtonStyle.Link ? EXTERNAL : '';
-  return `<div class="button ${style}${component.disabled ? ' disabled' : ''}${label ? '' : ' icon-only'}">${icon}${label}${link}</div>`;
+  return `<div class="button ${style}${component.disabled ? ' disabled' : ''}">${icon}${label}${link}</div>`;
 }
 
 function select(component: APIMessageComponent, names: Names): string {

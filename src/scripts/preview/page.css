@@ -28,8 +28,6 @@
   --danger-background: hsl(355.636 64.706% 50%);
   --input-background: hsl(0 0% 0% / 0.1216);
   --input-border: hsl(240 4% 60.784% / 0.2);
-  --input-placeholder: hsl(232.5 3.704% 57.647%);
-  --input-icon: hsl(231.429 4.348% 68.431%);
   --divider: hsl(240 4% 60.784% / 0.2);
   --timestamp-background: hsl(240 4% 60.784% / 0.1608);
   --brand-05a: hsl(234.935 85.556% 64.706% / 0.05);
@@ -60,8 +58,6 @@
   --danger-background: hsl(355.636 64.706% 50%);
   --input-background: hsl(0 0% 0% / 0.0196);
   --input-border: hsl(240 4% 60.784% / 0.4);
-  --input-placeholder: hsl(234 4.545% 43.137%);
-  --input-icon: hsl(234 5.319% 36.863%);
   --divider: hsl(240 4% 60.784% / 0.2392);
   --timestamp-background: hsl(240 4% 60.784% / 0.1608);
   --brand-05a: hsl(234.935 85.556% 64.706% / 0.05);
@@ -378,10 +374,6 @@ body {
   white-space: nowrap;
   user-select: none;
 }
-.button.icon-only {
-  min-width: 32px;
-  padding: 3px 6px;
-}
 .button .emoji {
   width: 19.25px;
   height: 19.25px;
@@ -424,25 +416,34 @@ body {
   background: var(--input-background);
   border: 1px solid var(--input-border);
   border-radius: 8px;
-  font-size: 16px;
-  line-height: 20px;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.25rem;
 }
 .select .placeholder {
-  color: var(--input-placeholder);
+  line-height: 1rem;
+  color: var(--text-subtle);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .select .value {
+  display: flex;
+  align-items: center;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.select .value .emoji {
+  width: 22px;
+  height: 22px;
+  margin-right: 8px;
+}
 .select .chevron {
   flex: none;
-  width: 24px;
-  height: 24px;
-  color: var(--input-icon);
+  width: 18px;
+  height: 18px;
+  color: var(--text-default);
 }
 .select.disabled {
   opacity: 0.5;

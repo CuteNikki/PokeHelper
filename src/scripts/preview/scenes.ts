@@ -115,6 +115,33 @@ async function seedLeveling() {
   await prisma.level.createMany({ data: USERS.map((user, index) => ({ guildId: IDS.guild, userId: user.id, xp: xp[index]! })) });
 }
 
+/** A member with a history: warns and timeouts, one ended early and one removed, more than fit on a page. */
+async function seedCases() {
+  const cases = [
+    { type: 'warn', reason: 'Spamming links in #general', at: 40 * DAY },
+    { type: 'timeout', reason: null, at: 30 * DAY, expiresAt: ago(29 * DAY) },
+    { type: 'timeout', reason: 'Arguing in #general', at: 29 * DAY, expiresAt: ago(28 * DAY), endedAt: ago(29 * DAY - HOUR) },
+    { type: 'untimeout', reason: null, at: 29 * DAY - HOUR },
+    { type: 'warn', reason: 'again', at: 28 * DAY },
+    { type: 'warn', reason: "Posting someone else's friend code", at: 20 * DAY },
+    { type: 'timeout', reason: null, at: 10 * DAY, expiresAt: ago(9 * DAY) },
+  ] as const;
+  await prisma.guild.update({ where: { guildId: IDS.guild }, data: { caseCount: cases.length } });
+  await prisma.modCase.createMany({
+    data: cases.map((value, index) => ({
+      guildId: IDS.guild,
+      number: index + 1,
+      type: value.type,
+      userId: sam,
+      moderatorId: alex,
+      reason: value.reason,
+      expiresAt: 'expiresAt' in value ? value.expiresAt : null,
+      endedAt: 'endedAt' in value ? value.endedAt : null,
+      createdAt: ago(value.at),
+    })),
+  });
+}
+
 export const SCENES: Scene[] = [
   {
     name: 'giveaway-list',
@@ -146,7 +173,8 @@ export const SCENES: Scene[] = [
   },
   {
     name: 'moderation',
-    description: 'Warning a member and their cases',
+    description: 'Warning a member with a history, and their cases',
+    seed: seedCases,
     steps: [
       { command: '/warn', options: { member: sam, reason: 'Spamming links in #general', dm: false } },
       { command: '/cases', options: { user: sam } },
