@@ -192,7 +192,7 @@ export async function renderGiveawayPanel(guild: Guild, giveaway: Giveaway, t: T
     t('giveaway.manage.channel', { channel: channelMention(giveaway.channelId) }),
     t('giveaway.manage.post', { post }),
     t('giveaway.manage.winnerCount', { count: giveaway.winnerCount }),
-    t('giveaway.manage.entered', { count: participants }),
+    t('giveaway.manage.participants', { count: participants }),
     t('giveaway.manage.host', { host: giveaway.host ?? userMention(giveaway.hostId) }),
     // Only when someone else is named as the host, otherwise it's the same person twice
     ...(giveaway.host ? [t('giveaway.manage.setUpBy', { user: userMention(giveaway.hostId) })] : []),

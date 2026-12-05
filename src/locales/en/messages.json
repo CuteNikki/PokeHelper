@@ -2603,7 +2603,7 @@
       "host": "Hosted by: {{host}}",
       "setUpBy": "Set up by: {{user}}",
       "winnerCount": "Winners: **{{count, number}}**",
-      "entered": "Entered: **{{count, number}}**",
+      "participants": "Participants: **{{count, number}}**",
       "winners_one": "**Winner**",
       "winners_other": "**Winners**",
       "noWinners": "Nobody could be drawn.",

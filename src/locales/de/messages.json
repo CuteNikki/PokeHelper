@@ -2524,7 +2524,7 @@
       "host": "Veranstaltet von: {{host}}",
       "setUpBy": "Eingerichtet von: {{user}}",
       "winnerCount": "Gewinner: **{{count, number}}**",
-      "entered": "Dabei: **{{count, number}}**",
+      "participants": "Teilnehmer: **{{count, number}}**",
       "winners_one": "**Gewinner**",
       "winners_other": "**Gewinner**",
       "noWinners": "Es konnte niemand gezogen werden.",
