@@ -3,7 +3,7 @@
  * commands and buttons with made-up data, and their replies drawn in Discord's layout. With --before, each picture shows the
  * messages of another commit next to the current ones, the uncommitted changes by default.
  *
- * Usage: `bun run preview [scene...] [--before [commit]] [--theme dark|light|both] [--width px]`
+ * Usage: `bun run preview [scene...] [--before [commit]] [--theme dark|light|both] [--width px] [--font-size px]`
  * The pictures go to out/preview. Needs Docker for the throwaway database, see database.ts, which keeps running for the next
  * preview until `bun run preview --stop` removes it.
  * gg sans, Discord's font, isn't in the repository: put its woff2 files in fonts/discord to use it.
@@ -30,12 +30,14 @@ const valueOf = (name: string) => {
   const next = index === -1 ? undefined : args[index + 1];
   return next && !next.startsWith('--') ? next : undefined;
 };
-const flagValues = new Set(['before', 'theme', 'width'].map(valueOf).filter(Boolean));
+const flagValues = new Set(['before', 'theme', 'width', 'font-size'].map(valueOf).filter(Boolean));
 const scenes = args.filter((arg) => !arg.startsWith('--') && !flagValues.has(arg));
 const before = flag('before') === -1 ? null : (valueOf('before') ?? 'HEAD');
 const themeArg = valueOf('theme') ?? 'dark';
 const themes: Theme[] = themeArg === 'both' ? ['dark', 'light'] : [themeArg as Theme];
 const width = Number(valueOf('width') ?? 760);
+/** Discord's chat font scaling, 16px unless changed in its appearance settings. */
+const fontSize = Number(valueOf('font-size') ?? 16);
 
 const root = process.cwd();
 const outDir = join(root, 'out', 'preview');
@@ -97,7 +99,7 @@ for (const [index, frame] of after.entries()) {
   for (const theme of themes) {
     const name = `${frame.scene}-${step}${themes.length > 1 ? `-${theme}` : ''}`;
     const html = join(outDir, `${name}.html`);
-    await Bun.write(html, renderPage(columns, theme));
+    await Bun.write(html, renderPage(columns, theme, fontSize));
     await page.goto(`file://${html}`, { waitUntil: 'networkidle' });
     await page.evaluate('document.fonts.ready');
     const png = join(outDir, `${name}.png`);

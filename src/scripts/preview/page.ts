@@ -78,13 +78,14 @@ function message(value: PreviewMessage, names: Names, time: string): string {
     reply = `<div class="reply"><img class="reply-avatar" src="${defaultAvatar(value.usedBy.userId)}" alt=""><span class="reply-name"${userColor}>${escapeHtml(user?.name ?? 'someone')}</span> used <span class="reply-command">/${escapeHtml(value.usedBy.command)}</span></div>`;
   }
   const tag = isBot ? `<span class="app-tag">${CHECK}App</span>` : '';
-  const edited = value.edited ? ' <span class="time">(edited)</span>' : '';
+  // Under the components, as Discord shows it for Components V2 messages
+  const edited = value.edited ? '<div class="edited">(edited)</div>' : '';
   const ephemeral = value.ephemeral ? `<div class="ephemeral">${EYE}Only you can see this • <span class="dismiss">Dismiss message</span></div>` : '';
-  return `<div class="message${reply ? ' with-reply' : ''}">${reply}<img class="avatar" src="${avatar}" alt=""><div class="header"><span class="username"${color}>${escapeHtml(author?.name ?? 'unknown')}</span>${tag}<span class="time">Today at ${time}</span>${edited}</div>${messageContent(value.body, names, value.attachments)}${ephemeral}</div>`;
+  return `<div class="message${reply ? ' with-reply' : ''}">${reply}<img class="avatar" src="${avatar}" alt=""><div class="header"><span class="username"${color}>${escapeHtml(author?.name ?? 'unknown')}</span>${tag}<span class="time">${time}</span></div>${messageContent(value.body, names, value.attachments)}${edited}${ephemeral}</div>`;
 }
 
-/** A page with one column per frame, like a before and an after next to each other, in a Discord theme. */
-export function renderPage(columns: { title?: string; frame: Frame }[], theme: Theme): string {
+/** A page with one column per frame, like a before and an after next to each other, in a Discord theme and chat font size. */
+export function renderPage(columns: { title?: string; frame: Frame }[], theme: Theme, fontSize = 16): string {
   const css = readFileSync(join(import.meta.dir, 'page.css'), 'utf8');
   const time = new Intl.DateTimeFormat('en-GB', { timeStyle: 'short' }).format(new Date());
   const body = columns
@@ -93,5 +94,5 @@ export function renderPage(columns: { title?: string; frame: Frame }[], theme: T
       return `<div class="column">${heading}<div class="chat">${frame.messages.map((value) => message(value, frame.names, time)).join('')}</div></div>`;
     })
     .join('');
-  return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${fontFaces()}\n${css}</style></head><body class="theme-${theme}"><div class="columns">${body}</div></body></html>`;
+  return `<!DOCTYPE html><html style="font-size:${fontSize}px"><head><meta charset="utf-8"><style>${fontFaces()}\n${css}</style></head><body class="theme-${theme}"><div class="columns">${body}</div></body></html>`;
 }
