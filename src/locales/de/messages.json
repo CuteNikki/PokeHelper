@@ -1703,30 +1703,32 @@
       "developer": "Entwickler: {{developer}}",
       "created": "Erstellt: {{created}}",
       "servers": "Server: **{{servers}}**",
-      "users": "Nutzer: **{{users}}**"
+      "members": "Mitglieder: **{{members}}**",
+      "commands": "Befehle: **{{commands}}**"
     },
-    "network": {
-      "title": "{{icon.activity}} Netzwerk",
+    "bot": {
+      "title": "{{icon.activity}} Bot",
+      "uptime": "Läuft seit: **{{time}}**",
       "gateway": "Gateway: **{{ping}}**",
-      "database": "Datenbank: **{{latency}} ms**"
+      "database": "Datenbank: **{{latency}} ms**",
+      "memory": "Arbeitsspeicher: **{{mb}} MB**"
     },
-    "uptime": {
-      "title": "{{icon.clock}} Laufzeit",
-      "process": "Prozess: **{{time}}**",
-      "system": "System: **{{time}}**"
-    },
-    "memory": {
-      "title": "{{icon.memory-stick}} Arbeitsspeicher",
-      "process": "Prozess: **{{mb}} MB**",
-      "system": "System: **{{used}}/{{total}} GB** ({{percent}} %)"
-    },
-    "host": {
-      "title": "{{icon.server}} Host",
-      "cpu": "CPU: **{{name}}** ({{cores}} Kerne)",
+    "server": {
+      "title": "{{icon.server}} Server",
+      "system": "System: **{{name}}**",
+      "kernel": "Kernel: **{{kernel}}** ({{arch}})",
+      "cpu_one": "Prozessor: **{{model}}** · {{count, number}} Thread",
+      "cpu_other": "Prozessor: **{{model}}** · {{count, number}} Threads",
       "cpuLoad": "CPU-Last: **{{percent}} %** ({{loadAvg}} Load Average)",
-      "runtime": "Laufzeitumgebung: **{{runtime}}** auf {{osType}} ({{arch}})",
+      "memory": "Arbeitsspeicher: **{{used}}/{{total}} GB** ({{percent}} %)",
+      "uptime": "Läuft seit: **{{time}}**"
+    },
+    "software": {
+      "title": "{{icon.book-open}} Software",
+      "runtime": "Laufzeitumgebung: **{{runtime}}**",
       "nodeApi": "Node-API: **{{version}}**",
-      "discordJs": "Discord.JS: **v{{version}}**"
+      "discordJs": "discord.js: **v{{version}}**",
+      "prisma": "Prisma: **v{{version}}**"
     }
   },
   "userinfo": {
