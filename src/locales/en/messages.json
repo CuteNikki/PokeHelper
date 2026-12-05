@@ -237,7 +237,7 @@
       "cancelButton": "Cancel",
       "cancelled": "Nothing was reset.",
       "nothing": "There's nothing to reset, birthdays haven't been set up here yet.",
-      "success": "The birthday settings are reset. Use `/birthday-config settings` to set them up again."
+      "success": "The birthday settings are reset. Use {{command.birthday-config settings}} to set them up again."
     },
     "panel": {
       "title": "### {{icon.cake}} Your Birthday",
@@ -297,7 +297,7 @@
     "monthlyReset": {
       "message": "### {{icon.trophy}} New month, new chances!\nMonthly XP is back to 0. {{winner}} earned the most last month with {{xp}} XP, congrats!\n\nLast month's top chatters:"
     },
-    "disabled": "Leveling isn't turned on here. Turn it on with `/leveling-config settings`.",
+    "disabled": "Leveling isn't turned on here. Turn it on with {{command.leveling-config settings}}.",
     "rank": {
       "all": "ALL-TIME",
       "weekly": "WEEKLY",
@@ -418,7 +418,7 @@
       "cancelButton": "Cancel",
       "cancelled": "Nothing was reset.",
       "nothing": "There's nothing to reset, leveling hasn't been set up here yet.",
-      "success": "Leveling is reset. Use `/leveling-config settings` to set it up again."
+      "success": "Leveling is reset. Use {{command.leveling-config settings}} to set it up again."
     },
     "tips": {
       "general": [
@@ -447,7 +447,7 @@
     "lifeLost_one": "Wrong number! That costs a life, but the count stays at **{{number}}**.\n{{lives}} Only **{{count, number}}** life left, careful!",
     "lifeLost_other": "Wrong number! That costs a life, but the count stays at **{{number}}**.\n{{lives}} **{{count, number}}** lives left.",
     "outOfLives": "Wrong number, and that was the last life! The count made it to **{{number}}** and is back to 0.\nThe next run starts with full lives: {{lives}}",
-    "none": "There's no counting game here yet. Set one up with `/counting-config setup`.",
+    "none": "There's no counting game here yet. Set one up with {{command.counting-config setup}}.",
     "removed": "The last number got deleted or edited. It was **{{number}}** from {{user}}, so the next one is **{{next}}**.",
     "sync": {
       "title": "### Caught up on counting",
@@ -467,8 +467,8 @@
       "lives": "Lives: {{lives}}"
     },
     "setup": {
-      "already": "There's already a counting game here. Change it with `/counting-config settings`, or reset it to start over.",
-      "success": "Counting is set up in {{channel}}! Send `1` there to get started.\nYou can change the settings below, or later with `/counting-config settings`."
+      "already": "There's already a counting game here. Change it with {{command.counting-config settings}}, or reset it to start over.",
+      "success": "Counting is set up in {{channel}}! Send `1` there to get started.\nYou can change the settings below, or later with {{command.counting-config settings}}."
     },
     "settings": {
       "title": "### {{icon.settings}} Counting Settings",
@@ -553,7 +553,7 @@
       "cancelButton": "Cancel",
       "cancelled": "Nothing was removed.",
       "nothing": "There's nothing to reset, there's no counting game here yet.",
-      "success": "The counting game and its stats are gone. Use `/counting-config setup` to start a new one."
+      "success": "The counting game and its stats are gone. Use {{command.counting-config setup}} to start a new one."
     },
     "tips": [
       "Nobody can count twice in a row. That's removed, but never costs a life.",
@@ -581,7 +581,7 @@
         "description": "Whether members can pick roles from any of the menus. Each menu can also be turned off on its own"
       },
       "count": "{{count, number}}/{{max}} menus",
-      "none": "There are no role menus here yet. Create one with `/role-menu-config create`.",
+      "none": "There are no role menus here yet. Create one with {{command.role-menu-config create}}.",
       "item": "{{position}}. **{{name}}** in {{channel}} · {{roles}}",
       "roles_one": "{{count, number}} role",
       "roles_other": "{{count, number}} roles",
@@ -669,8 +669,8 @@
       "title": "### {{icon.refresh-cw}} Reloaded",
       "line": "**{{target}}**: {{count, number}} loaded in {{duration}}ms",
       "locales": "**locales**: text reloaded in {{duration}}ms",
-      "needsRestart": "{{icon.triangle-alert}} These files changed since the bot started, and a reload doesn't pick them up. Use `/dev restart` for them:\n{{files}}",
-      "registerHint": "-# New command names, descriptions or options need `/dev register` too."
+      "needsRestart": "{{icon.triangle-alert}} These files changed since the bot started, and a reload doesn't pick them up. Use {{command.dev restart}} for them:\n{{files}}",
+      "registerHint": "-# New command names, descriptions or options need {{command.dev register}} too."
     },
     "register": {
       "success": "Registered **{{count, number}}** commands globally.",
@@ -1059,7 +1059,7 @@
     },
     "panel": {
       "title": "### {{icon.handshake}} Your Friend Codes",
-      "intro": "Add the codes you want to share. Anyone can see them with `/friendcode view`, in every server you share with the bot. Save one empty to take it out.",
+      "intro": "Add the codes you want to share. Anyone can see them with {{command.friendcode view}}, in every server you share with the bot. Save one empty to take it out.",
       "nintendoSwitch": "On your user page, by tapping your icon on the HOME Menu.",
       "pokemonGo": "Your Trainer Code, shown when you add a friend.",
       "pokemonSleep": "Shown when you add a friend in the game.",
@@ -1074,7 +1074,7 @@
     "view": {
       "title": "### {{icon.handshake}} {{name}}'s Friend Codes",
       "none": "{{name}} hasn't added any friend codes yet.",
-      "noneSelf": "You haven't added any friend codes yet. Add them below, and anyone can look them up with `/friendcode view`.",
+      "noneSelf": "You haven't added any friend codes yet. Add them below, and anyone can look them up with {{command.friendcode view}}.",
       "copy": "Copy",
       "copyTitle": "Friend codes",
       "yours": "Your codes",
@@ -1305,7 +1305,7 @@
           "description": "Whether joining any of the join channels gives you a voice channel. Each can also be turned off on its own"
         },
         "count": "{{count, number}}/{{max}} join channels",
-        "none": "There are no join channels here yet. Make one with `/voice-config create`.",
+        "none": "There are no join channels here yet. Make one with {{command.voice-config create}}.",
         "item": "{{position}}. {{channel}} · new channels in {{category}}",
         "off": "turned off",
         "placeholder": "Pick a join channel to change it"
@@ -1612,7 +1612,7 @@
       "cancelButton": "Cancel",
       "cancelled": "Nothing was reset.",
       "nothing": "There's nothing to reset, logs haven't been set up here yet.",
-      "success": "The log settings are reset. Use `/logs-config settings` to set them up again."
+      "success": "The log settings are reset. Use {{command.logs-config settings}} to set them up again."
     },
     "about": {
       "user": "User",
@@ -1703,7 +1703,7 @@
       "cancelButton": "Cancel",
       "cancelled": "Nothing was reset.",
       "nothing": "There's nothing to reset, the starboard hasn't been set up here yet.",
-      "success": "The starboard settings are reset. Use `/starboard-config settings` to set it up again."
+      "success": "The starboard settings are reset. Use {{command.starboard-config settings}} to set it up again."
     },
     "tips": [
       "A post deleted by hand isn't posted again, however many stars it gets.",
@@ -1871,10 +1871,10 @@
     },
     "test": {
       "noChannel": {
-        "welcome": "There's no channel for welcome messages yet. Pick one in `/welcome-config settings`.",
-        "leave": "There's no channel for leave messages yet. Pick one in `/welcome-config settings`."
+        "welcome": "There's no channel for welcome messages yet. Pick one in {{command.welcome-config settings}}.",
+        "leave": "There's no channel for leave messages yet. Pick one in {{command.welcome-config settings}}."
       },
-      "missingChannel": "That channel doesn't exist anymore. Pick another one in `/welcome-config settings`.",
+      "missingChannel": "That channel doesn't exist anymore. Pick another one in {{command.welcome-config settings}}.",
       "failed": "Discord didn't let me post the message. Try again in a moment.",
       "posted": {
         "welcome": "Posted a welcome message with you as the member: {{link}}\n-# Nobody was pinged.",
@@ -1891,7 +1891,7 @@
       "cancelButton": "Cancel",
       "cancelled": "Nothing was reset.",
       "nothing": "There's nothing to reset, welcome and leave messages haven't been set up here yet.",
-      "success": "The welcome and leave settings are reset. Use `/welcome-config settings` to set them up again."
+      "success": "The welcome and leave settings are reset. Use {{command.welcome-config settings}} to set them up again."
     }
   },
   "locale": "en-US",
@@ -1911,7 +1911,7 @@
       "past": "That's already in the past.",
       "tooFar": "That's too far ahead, reminders go up to {{max}} years.",
       "invalidTimezone": "That's not a timezone I know. Pick one from the list, like `Europe/Berlin`.",
-      "full": "You already have {{max}} reminders, the most there can be. Delete one with `/remind list` first."
+      "full": "You already have {{max}} reminders, the most there can be. Delete one with {{command.remind list}} first."
     },
     "repeat": {
       "once": "Once",
@@ -1940,7 +1940,7 @@
     "list": {
       "title": "### {{icon.alarm-clock}} Your reminders",
       "count": "{{count, number}}/{{max}} reminders",
-      "none": "You don't have any reminders. Set one with `/remind set`.",
+      "none": "You don't have any reminders. Set one with {{command.remind set}}.",
       "entry": "**{{position}}.** {{text}}\n-# {{due}} · {{details}}",
       "delete": "Delete a reminder"
     }
@@ -1958,10 +1958,10 @@
       "done": "Done! The sticky message stays at the bottom of {{channel}} now.",
       "changed": "Changed the sticky message in {{channel}}.",
       "notPosted": "Saved, but I couldn't post it in {{channel}}. Make sure I can send messages there, then it shows up with the next message.",
-      "turnedOff": "Saved! Sticky messages are turned off on this server right now, so it shows up in {{channel}} once they're on again. The switch is in `/sticky list`.",
+      "turnedOff": "Saved! Sticky messages are turned off on this server right now, so it shows up in {{channel}} once they're on again. The switch is in {{command.sticky list}}.",
       "empty": "A sticky message needs some text.",
       "gone": "I can't find that channel anymore.",
-      "full": "This server already has {{max}} sticky messages, the most there can be. Remove one with `/sticky remove` first."
+      "full": "This server already has {{max}} sticky messages, the most there can be. Remove one with {{command.sticky remove}} first."
     },
     "remove": {
       "done": "Removed the sticky message from {{channel}}.",
@@ -1974,11 +1974,11 @@
         "description": "Whether the sticky messages stay at the bottom of their channels. Turned off, they're taken out of the channels but kept"
       },
       "count": "{{count, number}}/{{max}} sticky messages",
-      "none": "This server doesn't have any sticky messages yet. Add one with `/sticky set`.",
+      "none": "This server doesn't have any sticky messages yet. Add one with {{command.sticky set}}.",
       "entry": "{{position}}. {{channel}}",
       "entryPosted": "{{position}}. {{channel}} · [Jump to it]({{link}})",
       "placeholder": "Pick one to change it",
-      "gone": "That sticky message was removed meanwhile. Here's the list again with `/sticky list`.",
+      "gone": "That sticky message was removed meanwhile. Here's the list again with {{command.sticky list}}.",
       "tips": [
         "After someone writes, the sticky message moves back to the bottom once the channel has been quiet for {{quiet}} seconds, or after {{max}} seconds at most while people keep chatting.",
         "Each channel can have one sticky message."
@@ -2380,7 +2380,7 @@
       "header": "This is a draft. **Start** posts it in {{channel}}, and until then only you can see it. Drafts that aren't started are deleted after a day.",
       "missingChannel": "I can't find the channel it goes in anymore. Pick another one under Basics.",
       "missingPermissions": "I can't post it there, as I'm missing these permissions: {{permissions}}.",
-      "gone": "This draft is gone. It was started, thrown away, or not started for a day. Set up a new one with `/giveaway start`.",
+      "gone": "This draft is gone. It was started, thrown away, or not started for a day. Set up a new one with {{command.giveaway start}}.",
       "start": "Start",
       "discard": "Throw away",
       "preview": "-# Preview",
@@ -2389,7 +2389,7 @@
       "started": "It's up in {{channel}}! [Jump to it]({{link}})",
       "discarded": "Threw the draft away.",
       "tooMany": "This server already has {{max}} drafts. Start or throw away one first, or wait a day, as drafts that aren't started are deleted then.",
-      "off": "Giveaways are turned off on this server right now. Turn them on in `/giveaway list` first, then start it.",
+      "off": "Giveaways are turned off on this server right now. Turn them on in {{command.giveaway list}} first, then start it.",
       "pickChannel": "Giveaways can only be posted in text and announcement channels, not here. Pick one with the channel option.",
       "tooManyPlaces": "The prizes by place are for {{places}} winners, but there are only {{winners}}, so the last ones won't be given."
     },
@@ -2577,7 +2577,7 @@
         "ended": "Ended ({{count}})"
       },
       "none": {
-        "active": "No giveaways are running. Set one up with `/giveaway start`.",
+        "active": "No giveaways are running. Set one up with {{command.giveaway start}}.",
         "ended": "No giveaways have ended yet."
       },
       "countActive": "{{count, number}}/{{max}} running",
@@ -2864,7 +2864,7 @@
         "back": "Yeet back"
       }
     },
-    "self": "You can't do that to yourself. Try `/react` instead.",
+    "self": "You can't do that to yourself. Try {{command.react}} instead.",
     "bot": "Bots don't notice that, so pick a person.",
     "onlyTarget": "Only {{target}} can answer this.",
     "pick": {
@@ -2939,7 +2939,7 @@
           "description": "Whether tickets can be opened from any of the panels. Each panel can also be turned off on its own"
         },
         "count": "{{count, number}}/{{max}} panels",
-        "none": "There are no ticket panels here yet. Create one with `/ticket-config create`.",
+        "none": "There are no ticket panels here yet. Create one with {{command.ticket-config create}}.",
         "item": "{{position}}. **{{name}}** in {{channel}} · {{types}}",
         "types_one": "{{count, number}} type",
         "types_other": "{{count, number}} types",
@@ -3191,10 +3191,10 @@
   "suggestions": {
     "settings": {
       "title": "### {{icon.lightbulb}} Suggestion Settings",
-      "noChannel": "Pick a channel below, and members can post suggestions there with `/suggest`.",
+      "noChannel": "Pick a channel below, and members can post suggestions there with {{command.suggest}}.",
       "enabled": {
         "label": "Suggestions",
-        "description": "Let members post suggestions with `/suggest`."
+        "description": "Let members post suggestions with {{command.suggest}}."
       },
       "channel": {
         "label": "Suggestion Channel",
@@ -3279,7 +3279,7 @@
       "cancelButton": "Cancel",
       "cancelled": "Nothing was reset.",
       "nothing": "There's nothing to reset, suggestions haven't been set up here yet.",
-      "success": "The suggestion settings are reset. Use `/suggestion-config settings` to set them up again."
+      "success": "The suggestion settings are reset. Use {{command.suggestion-config settings}} to set them up again."
     },
     "tips": [
       "Voting the same way again takes the vote back, and voting the other way switches it.",
@@ -3308,8 +3308,8 @@
   },
   "afk": {
     "set": {
-      "done": "{{icon.moon}} You're away now, in every server I'm in. Whoever mentions you is told so, until you write a message again or use `/afk` again without a reason.",
-      "doneWithReason": "{{icon.moon}} You're away now, in every server I'm in: **{{reason}}**\nWhoever mentions you is told so, until you write a message again or use `/afk` again without a reason."
+      "done": "{{icon.moon}} You're away now, in every server I'm in. Whoever mentions you is told so, until you write a message again or use {{command.afk}} again without a reason.",
+      "doneWithReason": "{{icon.moon}} You're away now, in every server I'm in: **{{reason}}**\nWhoever mentions you is told so, until you write a message again or use {{command.afk}} again without a reason."
     },
     "notice": {
       "withReason": "{{icon.moon}} {{user}} is away: **{{reason}}** · {{since}}",

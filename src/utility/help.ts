@@ -24,6 +24,7 @@ import { getFeatureSwitches } from 'database/features';
 import { getGuildLevelingConfiguration } from 'database/leveling';
 import { getGuildSuggestions } from 'database/suggestions';
 
+import { setCommandIds } from 'utility/commandMentions';
 import { buttonIcon } from 'utility/emojis';
 import type { Translate } from 'utility/i18next';
 import type { IconName } from 'utility/icons';
@@ -87,6 +88,8 @@ async function getRegisteredCommands(interaction: Interaction): Promise<Collecti
   const known = registered;
   if (known && loaded.every((name) => known.some((command) => command.name === name))) return known;
   registered = await interaction.client.application.commands.fetch({ withLocalizations: true });
+  // The texts mention commands too, which may have new IDs now
+  setCommandIds(registered);
   return registered;
 }
 

@@ -148,7 +148,7 @@
     "lifeLost_one": "Falsche Zahl! Das kostet ein Leben, aber wir bleiben bei **{{number}}**.\n{{lives}} Nur noch **{{count, number}}** Leben, pass auf!",
     "lifeLost_other": "Falsche Zahl! Das kostet ein Leben, aber wir bleiben bei **{{number}}**.\n{{lives}} Noch **{{count, number}}** Leben.",
     "outOfLives": "Falsche Zahl, und das war das letzte Leben! Ihr habt es bis **{{number}}** geschafft, jetzt geht's wieder bei 0 los.\nDie nächste Runde startet mit allen Leben: {{lives}}",
-    "none": "Hier gibt's noch kein Zählspiel. Richte eins mit `/zählen-einstellungen einrichten` ein.",
+    "none": "Hier gibt's noch kein Zählspiel. Richte eins mit {{command.counting-config setup}} ein.",
     "removed": "Die letzte Zahl wurde gelöscht oder bearbeitet. Es war die **{{number}}** von {{user}}, also kommt als Nächstes die **{{next}}**.",
     "sync": {
       "title": "### Zählen nachgeholt",
@@ -168,8 +168,8 @@
       "lives": "Leben: {{lives}}"
     },
     "setup": {
-      "already": "Hier gibt's schon ein Zählspiel. Ändere es mit `/zählen-einstellungen einstellungen` oder setz es zurück, um neu anzufangen.",
-      "success": "Zählen ist in {{channel}} eingerichtet! Schick dort eine `1`, um loszulegen.\nDie Einstellungen kannst du unten ändern oder später mit `/zählen-einstellungen einstellungen`."
+      "already": "Hier gibt's schon ein Zählspiel. Ändere es mit {{command.counting-config settings}} oder setz es zurück, um neu anzufangen.",
+      "success": "Zählen ist in {{channel}} eingerichtet! Schick dort eine `1`, um loszulegen.\nDie Einstellungen kannst du unten ändern oder später mit {{command.counting-config settings}}."
     },
     "settings": {
       "title": "### {{icon.settings}} Zähl-Einstellungen",
@@ -254,7 +254,7 @@
       "cancelButton": "Abbrechen",
       "cancelled": "Es wurde nichts entfernt.",
       "nothing": "Hier gibt es nichts zurückzusetzen, es gibt noch kein Zählspiel.",
-      "success": "Das Zählspiel und seine Statistiken sind weg. Mit `/zählen-einstellungen einrichten` kannst du ein neues starten."
+      "success": "Das Zählspiel und seine Statistiken sind weg. Mit {{command.counting-config setup}} kannst du ein neues starten."
     },
     "tips": [
       "Niemand kann zweimal hintereinander zählen. Das wird entfernt, kostet aber nie ein Leben.",
@@ -503,7 +503,7 @@
     },
     "panel": {
       "title": "### {{icon.handshake}} Deine Freundescodes",
-      "intro": "Trag die Codes ein, die du teilen willst. Jeder kann sie mit `/freundescode zeigen` sehen, auf allen Servern, die du mit dem Bot teilst. Speicher einen leer, um ihn rauszunehmen.",
+      "intro": "Trag die Codes ein, die du teilen willst. Jeder kann sie mit {{command.friendcode view}} sehen, auf allen Servern, die du mit dem Bot teilst. Speicher einen leer, um ihn rauszunehmen.",
       "nintendoSwitch": "Auf deiner Nutzerseite, wenn du im HOME-Menü auf dein Profilbild tippst.",
       "pokemonGo": "Dein Trainercode, der angezeigt wird, wenn du Freunde hinzufügst.",
       "pokemonSleep": "Wird im Spiel angezeigt, wenn du Freunde hinzufügst.",
@@ -518,7 +518,7 @@
     "view": {
       "title": "### {{icon.handshake}} Freundescodes von {{name}}",
       "none": "{{name}} hat noch keine Freundescodes eingetragen.",
-      "noneSelf": "Du hast noch keine Freundescodes eingetragen. Trag sie unten ein, dann kann jeder sie mit `/freundescode zeigen` nachschauen.",
+      "noneSelf": "Du hast noch keine Freundescodes eingetragen. Trag sie unten ein, dann kann jeder sie mit {{command.friendcode view}} nachschauen.",
       "copy": "Kopieren",
       "copyTitle": "Freundescodes",
       "yours": "Deine Codes",
@@ -749,7 +749,7 @@
           "description": "Ob man über die Beitrittskanäle einen Sprachkanal bekommt. Jeder lässt sich auch einzeln ausschalten"
         },
         "count": "{{count, number}}/{{max}} Beitrittskanäle",
-        "none": "Hier gibt es noch keine Beitrittskanäle. Erstell einen mit `/sprachkanal-einstellungen erstellen`.",
+        "none": "Hier gibt es noch keine Beitrittskanäle. Erstell einen mit {{command.voice-config create}}.",
         "item": "{{position}}. {{channel}} · neue Kanäle in {{category}}",
         "off": "ausgeschaltet",
         "placeholder": "Wähl einen Beitrittskanal aus, um ihn zu ändern"
@@ -1056,7 +1056,7 @@
       "cancelButton": "Abbrechen",
       "cancelled": "Nichts wurde zurückgesetzt.",
       "nothing": "Es gibt nichts zurückzusetzen, Logs wurden hier noch nicht eingerichtet.",
-      "success": "Die Log-Einstellungen sind zurückgesetzt. Nutz `/logs-einstellungen einstellungen`, um sie neu einzurichten."
+      "success": "Die Log-Einstellungen sind zurückgesetzt. Nutz {{command.logs-config settings}}, um sie neu einzurichten."
     },
     "about": {
       "user": "Nutzer",
@@ -1147,7 +1147,7 @@
       "cancelButton": "Abbrechen",
       "cancelled": "Nichts wurde zurückgesetzt.",
       "nothing": "Es gibt nichts zurückzusetzen, das Starboard wurde hier noch nicht eingerichtet.",
-      "success": "Die Starboard-Einstellungen sind zurückgesetzt. Nutz `/starboard-einstellungen einstellungen`, um es neu einzurichten."
+      "success": "Die Starboard-Einstellungen sind zurückgesetzt. Nutz {{command.starboard-config settings}}, um es neu einzurichten."
     },
     "tips": [
       "Ein Post, den jemand von Hand löscht, wird nicht nochmal gepostet, egal wie viele Sterne er bekommt.",
@@ -1312,10 +1312,10 @@
     },
     "test": {
       "noChannel": {
-        "welcome": "Es gibt noch keinen Kanal für Willkommensnachrichten. Wähl einen in `/willkommen-einstellungen einstellungen`.",
-        "leave": "Es gibt noch keinen Kanal für Abschiedsnachrichten. Wähl einen in `/willkommen-einstellungen einstellungen`."
+        "welcome": "Es gibt noch keinen Kanal für Willkommensnachrichten. Wähl einen in {{command.welcome-config settings}}.",
+        "leave": "Es gibt noch keinen Kanal für Abschiedsnachrichten. Wähl einen in {{command.welcome-config settings}}."
       },
-      "missingChannel": "Den Kanal gibt es nicht mehr. Wähl einen anderen in `/willkommen-einstellungen einstellungen`.",
+      "missingChannel": "Den Kanal gibt es nicht mehr. Wähl einen anderen in {{command.welcome-config settings}}.",
       "failed": "Discord hat mich die Nachricht nicht posten lassen. Versuch es gleich nochmal.",
       "posted": {
         "welcome": "Willkommensnachricht mit dir als Mitglied gepostet: {{link}}\n-# Niemand wurde gepingt.",
@@ -1332,7 +1332,7 @@
       "cancelButton": "Abbrechen",
       "cancelled": "Nichts wurde zurückgesetzt.",
       "nothing": "Es gibt nichts zurückzusetzen, Willkommens- und Abschiedsnachrichten wurden hier noch nicht eingerichtet.",
-      "success": "Die Willkommens- und Abschiedseinstellungen sind zurückgesetzt. Nutz `/willkommen-einstellungen einstellungen`, um sie neu einzurichten."
+      "success": "Die Willkommens- und Abschiedseinstellungen sind zurückgesetzt. Nutz {{command.welcome-config settings}}, um sie neu einzurichten."
     }
   },
   "locale": "de-DE",
@@ -1342,7 +1342,7 @@
       "rewards_one": "Dafür gibt es die Rolle {{roles}}.",
       "rewards_other": "Dafür gibt es die Rollen {{roles}}."
     },
-    "disabled": "Leveling ist hier nicht an. Schalte es mit `/leveln-einstellungen einstellungen` ein.",
+    "disabled": "Leveling ist hier nicht an. Schalte es mit {{command.leveling-config settings}} ein.",
     "settings": {
       "title": "### {{icon.settings}} Leveling-Einstellungen",
       "categories": {
@@ -1432,7 +1432,7 @@
       "cancelButton": "Abbrechen",
       "cancelled": "Es wurde nichts zurückgesetzt.",
       "nothing": "Hier gibt es nichts zurückzusetzen, Leveling wurde noch nicht eingerichtet.",
-      "success": "Leveling ist zurückgesetzt. Mit `/leveln-einstellungen einstellungen` kannst du es neu einrichten."
+      "success": "Leveling ist zurückgesetzt. Mit {{command.leveling-config settings}} kannst du es neu einrichten."
     },
     "weeklyReset": {
       "message": "### {{icon.trophy}} Neue Woche, neues Glück!\nDie Wochen-XP sind wieder bei 0. {{winner}} hat letzte Woche mit **{{xp}}** XP am meisten gesammelt, Glückwunsch!\n\nDie Top-Schreiber der letzten Woche:"
@@ -1538,7 +1538,7 @@
         "description": "Ob man sich aus den Menüs Rollen aussuchen kann. Jedes Menü lässt sich auch einzeln ausschalten"
       },
       "count": "{{count, number}}/{{max}} Menüs",
-      "none": "Hier gibt es noch keine Rollenmenüs. Erstell eins mit `/rollenmenü-einstellungen erstellen`.",
+      "none": "Hier gibt es noch keine Rollenmenüs. Erstell eins mit {{command.role-menu-config create}}.",
       "item": "{{position}}. **{{name}}** in {{channel}} · {{roles}}",
       "roles_one": "{{count, number}} Rolle",
       "roles_other": "{{count, number}} Rollen",
@@ -1647,7 +1647,7 @@
       "cancelButton": "Abbrechen",
       "cancelled": "Es wurde nichts zurückgesetzt.",
       "nothing": "Hier gibt es nichts zurückzusetzen, Geburtstage wurden noch nicht eingerichtet.",
-      "success": "Die Geburtstags-Einstellungen sind zurückgesetzt. Mit `/geburtstag-einstellungen einstellungen` kannst du sie neu einrichten."
+      "success": "Die Geburtstags-Einstellungen sind zurückgesetzt. Mit {{command.birthday-config settings}} kannst du sie neu einrichten."
     },
     "panel": {
       "title": "### {{icon.cake}} Dein Geburtstag",
@@ -1832,7 +1832,7 @@
       "past": "Das ist schon vorbei.",
       "tooFar": "Das ist zu weit weg, Erinnerungen gehen bis zu {{max}} Jahre im Voraus.",
       "invalidTimezone": "Die Zeitzone kenne ich nicht. Such dir eine aus der Liste aus, z. B. `Europe/Berlin`.",
-      "full": "Du hast schon {{max}} Erinnerungen, mehr gehen nicht. Lösch erst eine mit `/erinnerung liste`."
+      "full": "Du hast schon {{max}} Erinnerungen, mehr gehen nicht. Lösch erst eine mit {{command.remind list}}."
     },
     "repeat": {
       "once": "Einmal",
@@ -1861,7 +1861,7 @@
     "list": {
       "title": "### {{icon.alarm-clock}} Deine Erinnerungen",
       "count": "{{count, number}}/{{max}} Erinnerungen",
-      "none": "Du hast keine Erinnerungen. Setz eine mit `/erinnerung setzen`.",
+      "none": "Du hast keine Erinnerungen. Setz eine mit {{command.remind set}}.",
       "entry": "**{{position}}.** {{text}}\n-# {{due}} · {{details}}",
       "delete": "Erinnerung löschen"
     }
@@ -1879,10 +1879,10 @@
       "done": "Fertig! Die Sticky-Nachricht bleibt jetzt unten in {{channel}}.",
       "changed": "Die Sticky-Nachricht in {{channel}} ist geändert.",
       "notPosted": "Gespeichert, aber ich konnte sie nicht in {{channel}} posten. Schau, dass ich dort Nachrichten senden darf, dann taucht sie mit der nächsten Nachricht auf.",
-      "turnedOff": "Gespeichert! Sticky-Nachrichten sind auf diesem Server gerade aus, also taucht sie in {{channel}} auf, sobald sie wieder an sind. Der Schalter ist in `/sticky liste`.",
+      "turnedOff": "Gespeichert! Sticky-Nachrichten sind auf diesem Server gerade aus, also taucht sie in {{channel}} auf, sobald sie wieder an sind. Der Schalter ist in {{command.sticky list}}.",
       "empty": "Eine Sticky-Nachricht braucht etwas Text.",
       "gone": "Den Kanal finde ich nicht mehr.",
-      "full": "Dieser Server hat schon {{max}} Sticky-Nachrichten, mehr gehen nicht. Entfern erst eine mit `/sticky entfernen`."
+      "full": "Dieser Server hat schon {{max}} Sticky-Nachrichten, mehr gehen nicht. Entfern erst eine mit {{command.sticky remove}}."
     },
     "remove": {
       "done": "Die Sticky-Nachricht in {{channel}} ist entfernt.",
@@ -1895,11 +1895,11 @@
         "description": "Ob die Sticky-Nachrichten unten in ihren Kanälen bleiben. Aus werden sie aus den Kanälen genommen, aber behalten"
       },
       "count": "{{count, number}}/{{max}} Sticky-Nachrichten",
-      "none": "Dieser Server hat noch keine Sticky-Nachrichten. Füg eine mit `/sticky setzen` hinzu.",
+      "none": "Dieser Server hat noch keine Sticky-Nachrichten. Füg eine mit {{command.sticky set}} hinzu.",
       "entry": "{{position}}. {{channel}}",
       "entryPosted": "{{position}}. {{channel}} · [Hinspringen]({{link}})",
       "placeholder": "Such dir eine aus, um sie zu ändern",
-      "gone": "Diese Sticky-Nachricht wurde inzwischen entfernt. Mit `/sticky liste` siehst du die Liste nochmal.",
+      "gone": "Diese Sticky-Nachricht wurde inzwischen entfernt. Mit {{command.sticky list}} siehst du die Liste nochmal.",
       "tips": [
         "Nachdem jemand schreibt, rutscht die Sticky-Nachricht wieder nach unten, sobald es im Kanal {{quiet}} Sekunden ruhig war, oder spätestens nach {{max}} Sekunden, wenn weiter geschrieben wird.",
         "Jeder Kanal kann eine Sticky-Nachricht haben."
@@ -2301,7 +2301,7 @@
       "header": "Das ist ein Entwurf. **Starten** postet es in {{channel}}, bis dahin siehst nur du es. Entwürfe, die nicht gestartet werden, werden nach einem Tag gelöscht.",
       "missingChannel": "Ich finde den Kanal nicht mehr, in den es soll. Such dir unter Grundlegendes einen anderen aus.",
       "missingPermissions": "Ich kann es da nicht posten, mir fehlen diese Berechtigungen: {{permissions}}.",
-      "gone": "Diesen Entwurf gibt es nicht mehr. Er wurde gestartet, weggeworfen oder einen Tag lang nicht gestartet. Richte mit `/giveaway starten` einen neuen ein.",
+      "gone": "Diesen Entwurf gibt es nicht mehr. Er wurde gestartet, weggeworfen oder einen Tag lang nicht gestartet. Richte mit {{command.giveaway start}} einen neuen ein.",
       "start": "Starten",
       "discard": "Wegwerfen",
       "preview": "-# Vorschau",
@@ -2310,7 +2310,7 @@
       "started": "Es ist online in {{channel}}! [Zum Giveaway]({{link}})",
       "discarded": "Hab den Entwurf weggeworfen.",
       "tooMany": "Dieser Server hat schon {{max}} Entwürfe. Starte oder wirf erst einen weg, oder warte einen Tag, dann werden nicht gestartete Entwürfe gelöscht.",
-      "off": "Giveaways sind auf diesem Server gerade ausgeschaltet. Schalte sie erst in `/giveaway liste` an, dann starte es.",
+      "off": "Giveaways sind auf diesem Server gerade ausgeschaltet. Schalte sie erst in {{command.giveaway list}} an, dann starte es.",
       "pickChannel": "Giveaways lassen sich nur in Text- und Ankündigungskanälen posten, nicht hier. Such dir mit der Kanal-Option einen aus.",
       "tooManyPlaces": "Die Preise nach Platz sind für {{places}} Gewinner, es gibt aber nur {{winners}}, also werden die letzten nicht vergeben."
     },
@@ -2498,7 +2498,7 @@
         "ended": "Beendet ({{count}})"
       },
       "none": {
-        "active": "Gerade läuft kein Giveaway. Richte mit `/giveaway starten` eins ein.",
+        "active": "Gerade läuft kein Giveaway. Richte mit {{command.giveaway start}} eins ein.",
         "ended": "Bisher ist noch kein Giveaway zu Ende."
       },
       "countActive": "{{count, number}}/{{max}} laufen",
@@ -2782,7 +2782,7 @@
         "back": "Zurückyeeten"
       }
     },
-    "self": "Das kannst du nicht mit dir selbst machen. Probier stattdessen `/react`.",
+    "self": "Das kannst du nicht mit dir selbst machen. Probier stattdessen {{command.react}}.",
     "bot": "Bots merken davon nichts, such dir lieber eine Person aus.",
     "onlyTarget": "Nur {{target}} kann darauf antworten.",
     "pick": {
@@ -2857,7 +2857,7 @@
           "description": "Ob sich mit den Panels Tickets öffnen lassen. Jedes Panel lässt sich auch einzeln ausschalten"
         },
         "count": "{{count, number}}/{{max}} Panels",
-        "none": "Hier gibt es noch keine Ticket-Panels. Erstell eins mit `/ticket-einstellungen erstellen`.",
+        "none": "Hier gibt es noch keine Ticket-Panels. Erstell eins mit {{command.ticket-config create}}.",
         "item": "{{position}}. **{{name}}** in {{channel}} · {{types}}",
         "types_one": "{{count, number}} Art",
         "types_other": "{{count, number}} Arten",
@@ -3109,10 +3109,10 @@
   "suggestions": {
     "settings": {
       "title": "### {{icon.lightbulb}} Vorschlags-Einstellungen",
-      "noChannel": "Wähl unten einen Kanal, dann können Mitglieder dort mit `/vorschlagen` Vorschläge posten.",
+      "noChannel": "Wähl unten einen Kanal, dann können Mitglieder dort mit {{command.suggest}} Vorschläge posten.",
       "enabled": {
         "label": "Vorschläge",
-        "description": "Mitglieder mit `/vorschlagen` Vorschläge posten lassen."
+        "description": "Mitglieder mit {{command.suggest}} Vorschläge posten lassen."
       },
       "channel": {
         "label": "Vorschlags-Kanal",
@@ -3197,7 +3197,7 @@
       "cancelButton": "Abbrechen",
       "cancelled": "Es wurde nichts zurückgesetzt.",
       "nothing": "Es gibt nichts zurückzusetzen, Vorschläge sind hier noch nicht eingerichtet.",
-      "success": "Die Vorschlags-Einstellungen sind zurückgesetzt. Nutze `/vorschlag-einstellungen einstellungen`, um sie neu einzurichten."
+      "success": "Die Vorschlags-Einstellungen sind zurückgesetzt. Nutze {{command.suggestion-config settings}}, um sie neu einzurichten."
     },
     "tips": [
       "Nochmal gleich abstimmen nimmt die Stimme zurück, andersrum abstimmen ändert sie.",
@@ -3226,8 +3226,8 @@
   },
   "afk": {
     "set": {
-      "done": "{{icon.moon}} Du bist jetzt abwesend, auf allen Servern, auf denen ich bin. Wer dich erwähnt, erfährt das, bis du wieder etwas schreibst oder `/afk` nochmal ohne Grund nutzt.",
-      "doneWithReason": "{{icon.moon}} Du bist jetzt abwesend, auf allen Servern, auf denen ich bin: **{{reason}}**\nWer dich erwähnt, erfährt das, bis du wieder etwas schreibst oder `/afk` nochmal ohne Grund nutzt."
+      "done": "{{icon.moon}} Du bist jetzt abwesend, auf allen Servern, auf denen ich bin. Wer dich erwähnt, erfährt das, bis du wieder etwas schreibst oder {{command.afk}} nochmal ohne Grund nutzt.",
+      "doneWithReason": "{{icon.moon}} Du bist jetzt abwesend, auf allen Servern, auf denen ich bin: **{{reason}}**\nWer dich erwähnt, erfährt das, bis du wieder etwas schreibst oder {{command.afk}} nochmal ohne Grund nutzt."
     },
     "notice": {
       "withReason": "{{icon.moon}} {{user}} ist abwesend: **{{reason}}** · {{since}}",

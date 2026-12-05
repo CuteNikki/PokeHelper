@@ -23,6 +23,7 @@ import { THEMES } from 'art/themes';
 import { getBotProfile, updateBotProfile } from 'database/botProfile';
 import { prisma } from 'database/index';
 
+import { loadCommandIds } from 'utility/commandMentions';
 import { registerCommands } from 'utility/commandRegistration';
 import { guildTranslate } from 'utility/i18next';
 import { exitAfterLogging, logger } from 'utility/logger';
@@ -119,6 +120,8 @@ async function handleRegister(interaction: ChatInputCommandInteraction<'cached'>
   const client = interaction.client as ExtendedClient;
   await reload(client, ['commands']);
   const result = await registerCommands(interaction.client.rest, interaction.client.application.id, [...client.commands.values()], process.env.DEV_GUILD_ID);
+  // New commands get new IDs, which the texts' mentions of them need
+  await loadCommandIds(interaction.client).catch((error: unknown) => logger.error(error, "Failed to fetch the commands' IDs"));
 
   const lines = [
     t('dev.register.success', { count: result.global }),
