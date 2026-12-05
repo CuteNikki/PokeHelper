@@ -295,7 +295,10 @@ body {
 .accessories {
   display: grid;
   row-gap: 4px;
-  padding-top: 0.125rem;
+  padding: 0.125rem 0;
+}
+.accessories:empty {
+  display: none;
 }
 .edited {
   margin-top: 7px;
