@@ -595,6 +595,40 @@ body {
 .text-file-more {
   margin: 0 4px 0 16px;
 }
+/* Something behind a spoiler: blurred under a grey cover, with "Spoiler" in the middle */
+.spoiler-box {
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--spoiler-hidden-background);
+}
+.gallery-frame .spoiler-box {
+  width: 100%;
+  height: 100%;
+}
+.spoiler-inner {
+  width: 100%;
+  height: 100%;
+}
+.spoiler-inner > * {
+  filter: blur(44px);
+}
+.spoiler-warning {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  padding: 8px 12px;
+  border-radius: 20px;
+  transform: translate(-50%, -50%);
+  background: rgb(0 0 0 / 0.6);
+  color: #e4e4e6;
+  font-size: 15px;
+  line-height: 15px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
 /* Pictures attached to a message without components are a little narrower */
 .gallery.plain {
   --gallery-width: 550;

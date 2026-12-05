@@ -34,6 +34,9 @@ const BUTTON_CLASSES: Record<number, string> = {
 };
 
 /** A file's URL: the picture sent with the message, or the URL itself. */
+/** Something behind a spoiler, as Discord hides it until clicked: blurred under a grey cover with "Spoiler" on it. */
+const hidden = (content: string) => `<div class="spoiler-box"><div class="spoiler-warning">Spoiler</div><div class="spoiler-inner">${content}</div></div>`;
+
 const mediaUrl = (url: string, attachments: Attachments) => (url.startsWith('attachment://') ? (attachments[url.slice(13)] ?? '') : url);
 
 /** Discord's icons for kinds of files, by extension; anything else gets the one for unknown files. */
@@ -126,7 +129,8 @@ export function component(value: APIMessageComponent | APIMessageTopLevelCompone
     case ComponentType.Container: {
       const accent = value.accent_color != null ? ` style="--accent:#${value.accent_color.toString(16).padStart(6, '0')}"` : '';
       const inner = value.components.map((child) => component(child, names, attachments)).join('');
-      return `<div class="container${value.accent_color != null ? ' accent' : ''}${value.spoiler ? ' spoiler' : ''}"${accent}>${inner}</div>`;
+      const box = `<div class="container${value.accent_color != null ? ' accent' : ''}"${accent}>${inner}</div>`;
+      return value.spoiler ? hidden(box) : box;
     }
     case ComponentType.TextDisplay:
       return `<div class="markup text-display">${markdown(value.content, names)}</div>`;
@@ -142,9 +146,10 @@ export function component(value: APIMessageComponent | APIMessageTopLevelCompone
     case ComponentType.Thumbnail:
       return `<img class="thumbnail" alt="${escapeHtml(value.description ?? '')}" src="${escapeHtml(mediaUrl(value.media.url, attachments))}">`;
     case ComponentType.MediaGallery: {
-      const pictures = value.items.map(
-        (item) => `<img alt="${escapeHtml(item.description ?? '')}" src="${escapeHtml(mediaUrl(item.media.url, attachments))}">`,
-      );
+      const pictures = value.items.map((item) => {
+        const picture = `<img alt="${escapeHtml(item.description ?? '')}" src="${escapeHtml(mediaUrl(item.media.url, attachments))}">`;
+        return item.spoiler ? hidden(picture) : picture;
+      });
       return gallery(pictures);
     }
     case ComponentType.File:
@@ -213,7 +218,10 @@ function plainAttachments(body: MessageBody, attachments: Attachments): string[]
   if ((body.flags ?? 0) & MessageFlags.IsComponentsV2) return [];
   const used = JSON.stringify([body.embeds, body.components]);
   const names = Object.keys(attachments).filter((name) => !used.includes(`attachment://${name}`));
-  const pictures = names.filter((name) => PICTURE.test(name)).map((name) => `<img alt="" src="${attachments[name]}">`);
+  // A file whose name starts with SPOILER_ is behind a spoiler, which is how Discord marks them
+  const pictures = names
+    .filter((name) => PICTURE.test(name))
+    .map((name) => (name.startsWith('SPOILER_') ? hidden(`<img alt="" src="${attachments[name]}">`) : `<img alt="" src="${attachments[name]}">`));
   return [
     ...(pictures.length ? [gallery(pictures, true)] : []),
     ...names

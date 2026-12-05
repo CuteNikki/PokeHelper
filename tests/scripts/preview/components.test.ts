@@ -61,3 +61,13 @@ test('an attached text file shows its text, name and size in whole kilobytes lik
   expect(html).toContain('<pre><code>Some &lt;notes&gt;\n</code></pre>');
   expect(html).toContain('<div class="text-file-name">notes.txt</div><div class="text-file-size">1 KB</div>');
 });
+
+test('a spoilered container, gallery picture or attached SPOILER_ file is hidden under a spoiler cover', () => {
+  const data = 'data:image/png;base64,AAAA';
+  const hiddenBox = component({ type: ComponentType.Container, spoiler: true, components: [] }, names, {});
+  expect(hiddenBox).toStartWith('<div class="spoiler-box"><div class="spoiler-warning">Spoiler</div><div class="spoiler-inner"><div class="container"');
+  const media = component({ type: ComponentType.MediaGallery, items: [{ media: { url: data } }, { media: { url: data }, spoiler: true }] }, names, {});
+  expect(media.split('class="spoiler-box"').length - 1).toBe(1);
+  const plain = messageComponents({ content: 'hi' }, names, { 'SPOILER_secret.png': data });
+  expect(plain).toContain('<div class="spoiler-box">');
+});
