@@ -540,8 +540,8 @@
     },
     "runs": {
       "title": "### {{icon.scroll-text}} Recent Runs",
-      "ongoing": "**#{{run}}** · ongoing · at **{{number}}** · {{started}}",
-      "finished": "**#{{run}}** · reached **{{number}}** · broken by {{user}} {{relative}}",
+      "ongoing": "**#{{run}}** · at **{{number}}**\n-# ongoing · {{started}}",
+      "finished": "**#{{run}}** · reached **{{number}}**\n-# broken by {{user}} {{relative}}",
       "lasted": " · lasted {{duration}}",
       "started": "started {{relative}}",
       "startedUnknown": "started before stats were tracked",

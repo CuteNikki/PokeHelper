@@ -241,8 +241,8 @@
     },
     "runs": {
       "title": "### {{icon.scroll-text}} Letzte Runden",
-      "ongoing": "**#{{run}}** · läuft · bei **{{number}}** · {{started}}",
-      "finished": "**#{{run}}** · bis **{{number}}** · beendet von {{user}} {{relative}}",
+      "ongoing": "**#{{run}}** · bei **{{number}}**\n-# läuft · {{started}}",
+      "finished": "**#{{run}}** · bis **{{number}}**\n-# beendet von {{user}} {{relative}}",
       "lasted": " · hat {{duration}} gehalten",
       "started": "gestartet {{relative}}",
       "startedUnknown": "gestartet, bevor es Statistiken gab",
