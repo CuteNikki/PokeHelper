@@ -1,3 +1,6 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { ButtonStyle, ComponentType, SeparatorSpacingSize, type APIEmbed, type APIMessageComponent, type APIMessageTopLevelComponent } from 'discord.js';
 
 import { embed } from './embeds';
@@ -24,6 +27,45 @@ const BUTTON_CLASSES: Record<number, string> = {
 
 /** A file's URL: the picture sent with the message, or the URL itself. */
 const mediaUrl = (url: string, attachments: Attachments) => (url.startsWith('attachment://') ? (attachments[url.slice(13)] ?? '') : url);
+
+/** Discord's icons for kinds of files, by extension; anything else gets the one for unknown files. */
+const FILE_KINDS: [kind: string, extensions: RegExp][] = [
+  ['acrobat', /\.pdf$/i],
+  ['archive', /\.(zip|rar|7z|tar|gz|bz2|xz)$/i],
+  ['audio', /\.(mp3|wav|ogg|flac|m4a|aac)$/i],
+  ['video', /\.(mp4|mov|webm|mkv|avi)$/i],
+  ['spreadsheet', /\.(xlsx?|csv|ods|numbers)$/i],
+  ['webcode', /\.(html?|xhtml|css|xml|xsd|styl)$/i],
+  ['document', /\.(txt|rtf|docx?|md|pages|pptx?|key|log)$/i],
+  ['code', /\.(json|js|ts|py|rb|java|c|cpp|cs|h|go|rs|lua|php|sh|bash|bat|yaml|yml|toml|sql|conf)$/i],
+];
+
+/** Discord's icons for files aren't in the repository, like its font: put them in assets/discord as icon-file-<kind>.svg. */
+const ICON_DIR = join(process.cwd(), 'assets', 'discord');
+
+/** A file's size like Discord writes it on the file's card: bytes below 1 KB, then KB, MB or GB with two decimals. */
+export function fileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} bytes`;
+  const units = ['KB', 'MB', 'GB'];
+  let value = bytes / 1024;
+  let unit = 0;
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024;
+    unit++;
+  }
+  return `${value.toFixed(2)} ${units[unit]}`;
+}
+
+/** A file sent with the message, as Discord's card for it: the icon for its kind, its name as a link and its size. */
+function file(url: string, attachments: Attachments): string {
+  const name = url.replace('attachment://', '');
+  const kind = FILE_KINDS.find(([, extensions]) => extensions.test(name))?.[0] ?? 'unknown';
+  const iconPath = join(ICON_DIR, `icon-file-${kind}.svg`);
+  const icon = existsSync(iconPath) ? `<img class="file-icon" alt="" src="file://${iconPath}">` : '<span class="file-icon"></span>';
+  const data = attachments[name];
+  const bytes = data ? Buffer.from(data.slice(data.indexOf(',') + 1), 'base64').length : 0;
+  return `<div class="file-card">${icon}<div class="file-inner"><div class="file-name">${escapeHtml(name)}</div><div class="file-size">${fileSize(bytes)}</div></div></div>`;
+}
 
 /**
  * A media gallery laid out like Discord's: one picture keeps its shape; two sit side by side; three are a big one with two
@@ -97,7 +139,7 @@ export function component(value: APIMessageComponent | APIMessageTopLevelCompone
       return gallery(pictures);
     }
     case ComponentType.File:
-      return `<div class="file">${escapeHtml(value.file.url.replace('attachment://', ''))}</div>`;
+      return file(value.file.url, attachments);
     case ComponentType.ActionRow:
       return `<div class="action-row">${value.components.map((child) => component(child, names, attachments)).join('')}</div>`;
     case ComponentType.Button:

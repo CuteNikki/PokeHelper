@@ -6,7 +6,8 @@
  * Usage: `bun run preview [scene...] [--before [commit]] [--theme dark|light|both] [--width px] [--font-size px]`
  * The pictures go to out/preview. Needs Docker for the throwaway database, see database.ts, which keeps running for the next
  * preview until `bun run preview --stop` removes it.
- * gg sans, Discord's font, isn't in the repository: put its woff2 files in fonts/discord to use it.
+ * gg sans, Discord's font, isn't in the repository: put its woff2 files in fonts/discord to use it. Discord's icons for kinds of
+ * files on file cards aren't either: put them in assets/discord as icon-file-<kind>.svg (code, document, webcode, unknown, ...).
  */
 import { $ } from 'bun';
 import { cpSync, existsSync, mkdirSync, rmSync, symlinkSync } from 'node:fs';

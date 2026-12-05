@@ -57,6 +57,7 @@
   --warning-background: color-mix(in srgb, #e09000 8%, transparent);
   --warning-border: color-mix(in srgb, #e09000 32%, transparent);
   --form-shadow: 0 12px 24px hsl(0 0% 0% / 0.24);
+  --shadow-low: 0 1px 4px 0 hsl(0 0% 0% / 0.14);
   --form-input-weight: 400;
   --choice-background: hsl(0 0% 0% / 0.08);
   --radio-background: hsl(0 0% 0% / 0.08);
@@ -117,6 +118,7 @@
   --warning-background: color-mix(in srgb, #e09000 8%, transparent);
   --warning-border: color-mix(in srgb, #e09000 36%, transparent);
   --form-shadow: 0 12px 36px hsl(0 0% 0% / 0.12);
+  --shadow-low: 0 1px 4px 0 hsl(0 0% 0% / 0.08);
   --form-input-weight: 500;
   --choice-background: hsl(0 0% 0% / 0.04);
   --radio-background: hsl(240 4% 60.784% / 0.04);
@@ -503,11 +505,40 @@ body {
   max-width: 100%;
   max-height: 350px;
 }
-.file {
-  padding: 12px;
+/* A file's card: 432px wide at most, the icon for its kind, the name as a link and the size under it */
+.file-card {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 432px;
+  max-width: 100%;
+  padding: 16px;
   border: 1px solid var(--border-subtle);
   border-radius: 8px;
-  background: var(--background-mod-subtle);
+  background: var(--surface-high);
+  box-shadow: var(--shadow-low);
+}
+.file-icon {
+  flex-shrink: 0;
+  width: 30px;
+  height: 40px;
+  margin-inline-end: 8px;
+}
+.file-inner {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.file-name {
+  overflow: hidden;
+  color: var(--text-link);
+  line-height: 1.25;
+  text-overflow: ellipsis;
+}
+.file-size {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  line-height: calc(16 / 12);
 }
 
 .action-row {
