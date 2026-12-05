@@ -528,7 +528,8 @@
       "empty": "Nobody has counted yet."
     },
     "user": {
-      "title": "### {{icon.hash}} Counting Stats for {{user}}",
+      "title": "### {{icon.hash}} Counting Stats",
+      "member": "Member: {{user}}",
       "rank": "Rank: **#{{rank}}**",
       "counted": "Counted: **{{counted}}**",
       "mistakes": "Mistakes: **{{mistakes}}**",

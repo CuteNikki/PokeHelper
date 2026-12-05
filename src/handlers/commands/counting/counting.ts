@@ -156,7 +156,8 @@ async function buildUser(guildId: string, userId: string, t: Translate): Promise
   if (!stats || (stats.counted === 0 && stats.mistakes === 0)) return [t('counting.user.none', { user: userMention(userId) })];
 
   return [
-    t('counting.user.title', { user: userMention(userId) }),
+    t('counting.user.title'),
+    t('counting.user.member', { user: userMention(userId) }),
     ...(stats.rank !== null ? [t('counting.user.rank', { rank: formatNumber(stats.rank, t) })] : []),
     t('counting.user.counted', { counted: formatNumber(stats.counted, t) }),
     t('counting.user.mistakes', { mistakes: formatNumber(stats.mistakes, t) }),

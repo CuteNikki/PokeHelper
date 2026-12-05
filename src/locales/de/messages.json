@@ -229,7 +229,8 @@
       "empty": "Hier hat noch niemand gezählt."
     },
     "user": {
-      "title": "### {{icon.hash}} Zähl-Statistiken von {{user}}",
+      "title": "### {{icon.hash}} Zähl-Statistiken",
+      "member": "Mitglied: {{user}}",
       "rank": "Platz: **#{{rank}}**",
       "counted": "Gezählt: **{{counted}}**",
       "mistakes": "Fehler: **{{mistakes}}**",
