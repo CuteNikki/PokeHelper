@@ -54,6 +54,9 @@ function fontFaces(): string {
 }
 
 const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2Z"/></svg>';
+/** The icon in front of a command in the line above its reply. */
+const APPS =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><circle cx="7" cy="17" r="3"/><circle cx="17" cy="17" r="3"/></g></svg>';
 const EYE =
   '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5C5.6 5 2 12 2 12s3.6 7 10 7 10-7 10-7-3.6-7-10-7Zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm0-2a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/></svg>';
 
@@ -75,7 +78,7 @@ function message(value: PreviewMessage, names: Names, time: string): string {
   if (value.usedBy) {
     const user = names.users[value.usedBy.userId];
     const userColor = user?.color ? ` style="--name-color:${user.color}"` : '';
-    reply = `<div class="reply"><img class="reply-avatar" src="${defaultAvatar(value.usedBy.userId)}" alt=""><span class="reply-name"${userColor}>${escapeHtml(user?.name ?? 'someone')}</span> used <span class="reply-command">/${escapeHtml(value.usedBy.command)}</span></div>`;
+    reply = `<div class="reply"><img class="reply-avatar" src="${defaultAvatar(value.usedBy.userId)}" alt=""><span class="reply-name"${userColor}>${escapeHtml(user?.name ?? 'someone')}</span> used <span class="reply-command">${APPS}${escapeHtml(value.usedBy.command)}</span></div>`;
   }
   const tag = isBot ? `<span class="app-tag">${CHECK}App</span>` : '';
   // Under the components, as Discord shows it for Components V2 messages
