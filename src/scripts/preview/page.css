@@ -332,7 +332,16 @@ body {
   gap: 4px;
   border-radius: 8px;
   overflow: hidden;
-  max-width: 550px;
+  max-width: 600px;
+}
+/* One picture keeps its shape and fits in 350px of height, like Discord's one-by-one grid, set inline in a 1rem line */
+.gallery-line {
+  font-size: 1rem;
+  line-height: 1rem;
+}
+.gallery.count-1 {
+  display: inline-block;
+  vertical-align: baseline;
 }
 .gallery.count-2,
 .gallery.count-4 {
@@ -345,6 +354,11 @@ body {
   display: block;
   width: 100%;
   height: auto;
+}
+.gallery.count-1 img {
+  width: auto;
+  max-width: 100%;
+  max-height: 350px;
 }
 .file {
   padding: 12px;

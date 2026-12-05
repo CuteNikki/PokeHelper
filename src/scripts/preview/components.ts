@@ -75,7 +75,9 @@ export function component(value: APIMessageComponent | APIMessageTopLevelCompone
       const items = value.items
         .map((item) => `<img alt="${escapeHtml(item.description ?? '')}" src="${escapeHtml(mediaUrl(item.media.url, attachments))}">`)
         .join('');
-      return `<div class="gallery count-${Math.min(value.items.length, 4)}">${items}</div>`;
+      const gallery = `<div class="gallery count-${Math.min(value.items.length, 4)}">${items}</div>`;
+      // Discord sets one picture inline, so the line around it adds a little room under it
+      return value.items.length === 1 ? `<div class="gallery-line">${gallery}</div>` : gallery;
     }
     case ComponentType.File:
       return `<div class="file">${escapeHtml(value.file.url.replace('attachment://', ''))}</div>`;
