@@ -81,44 +81,46 @@ export function buildGiveawayPost(giveaway: Giveaway, rules: GiveawayRules, stat
     running
       ? t('giveaway.post.ends', { relative: time(endsAt, TimestampStyles.RelativeTime), date: time(endsAt, TimestampStyles.LongDateShortTime) })
       : t('giveaway.post.ended', { relative: time(giveaway.endedAt ?? endsAt, TimestampStyles.RelativeTime) }),
-    t('giveaway.post.details', {
-      winners: t('giveaway.post.winnerCount', { count: giveaway.winnerCount }),
-      host: giveaway.host ?? userMention(giveaway.hostId),
-    }),
+    t('giveaway.post.winnerCount', { count: giveaway.winnerCount }),
+    t('giveaway.post.host', { host: giveaway.host ?? userMention(giveaway.hostId) }),
   ];
-  container.addSeparatorComponents(new SeparatorBuilder().setDivider(false).setSpacing(SeparatorSpacingSize.Small));
+  // The details, then who can enter and the bonus entries, or how it ended, each with a divider above it
+  const sections = [details];
 
   if (running) {
     const ruleLines = describeRules(rules, t);
-    if (ruleLines.length > 0) details.push('', t('giveaway.post.rules'), ...ruleLines.map((line) => `- ${line}`));
+    if (ruleLines.length > 0) sections.push([t('giveaway.post.rules'), ...ruleLines.map((line) => `- ${line}`)]);
     const bonusRoles = bonusRolesOf(giveaway);
     if (bonusRoles.length > 0) {
-      details.push(
-        '',
+      sections.push([
         t('giveaway.post.bonus'),
         ...bonusRoles.map((role) => `- ${t('giveaway.post.bonusRole', { role: roleMention(role.roleId), count: role.bonus })}`),
-      );
+      ]);
     }
   } else if (giveaway.status === 'ended') {
     const mentions = (winners: PostState['winners']) => winnerNames(winners, t).join(', ');
     const groups = groupByPrize(giveaway, state.winners);
-    if (state.winners.length === 0) details.push('', t('giveaway.post.noWinners'));
+    if (state.winners.length === 0) sections.push([t('giveaway.post.noWinners')]);
     // With prizes by place, each prize with who won it
     else if (groups.length > 1 || giveaway.prizes.length > 0) {
-      details.push(
-        '',
+      sections.push([
         t('giveaway.post.winnersByPrize'),
         ...groups.map((group) => t('giveaway.post.winnersLine', { prize: group.prize, winners: mentions(group.winners) })),
-      );
+      ]);
     } else {
-      details.push('', t('giveaway.post.winners', { winners: mentions(state.winners), count: state.winners.length }));
+      sections.push([t('giveaway.post.winners', { winners: mentions(state.winners), count: state.winners.length })]);
     }
   } else {
-    details.push('', t('giveaway.post.cancelled'));
+    sections.push([t('giveaway.post.cancelled')]);
   }
-  container.addTextDisplayComponents(new TextDisplayBuilder().setContent(details.join('\n')));
+  sections.forEach((lines, index) => {
+    container
+      // Space under the prize, without a line, then a divider between the parts
+      .addSeparatorComponents(new SeparatorBuilder().setDivider(index > 0).setSpacing(SeparatorSpacingSize.Small))
+      .addTextDisplayComponents(new TextDisplayBuilder().setContent(lines.join('\n')));
+  });
 
-  const footer = [t('giveaway.post.participants', { count: state.participants })];
+  const footer = [t('giveaway.post.participantCount', { count: state.participants })];
   container
     // Large, like above the buttons of the settings panels
     .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Large))
