@@ -1,5 +1,9 @@
 import {
   ApplicationIntegrationType,
+  ContainerBuilder,
+  SeparatorBuilder,
+  SeparatorSpacingSize,
+  TextDisplayBuilder,
   channelMention,
   ChatInputCommandInteraction,
   InteractionContextType,
@@ -20,7 +24,8 @@ import type { CountingRun, GuildCounting } from 'generated/prisma/client';
 import { buildCountingLeaderboard, buildCountingRuns } from 'utility/counting/pages';
 import { accuracy, formatLives, getMilestones, nextMilestone } from 'utility/counting/rules';
 import { DAY, formatNumber, HOUR } from 'utility/duration';
-import { createResponse, sendError, sendResponse } from 'utility/response';
+import { createResponse, quietMessageOf, sendError, sendResponse } from 'utility/response';
+import { ThemeColors } from 'utility/theme';
 
 /** How many milestones the info shows, the most recent ones. */
 const SHOWN_MILESTONES = 5;
@@ -50,7 +55,7 @@ export default new Command({
 
     switch (interaction.options.getSubcommand()) {
       case 'info':
-        return reply(interaction, await buildInfo(counting, t));
+        return sendResponse(interaction, quietMessageOf(sectioned(await buildInfo(counting, t))));
       case 'leaderboard':
         return sendResponse(interaction, await buildCountingLeaderboard(counting.guildId, 0, t));
       case 'user':
@@ -65,24 +70,34 @@ export default new Command({
 const reply = (interaction: ChatInputCommandInteraction<'cached'>, lines: string[]) =>
   sendResponse(interaction, { ...createResponse(lines.join('\n'), 'info'), allowedMentions: { parse: [] } });
 
-async function buildInfo(counting: GuildCounting, t: Translate): Promise<string[]> {
+/** Sections with a divider between them, like the user and server info. */
+function sectioned(sections: string[][]): ContainerBuilder {
+  const container = new ContainerBuilder().setAccentColor(ThemeColors.info);
+  sections.forEach((lines, index) => {
+    if (index > 0) container.addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small));
+    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(lines.join('\n')));
+  });
+  return container;
+}
+
+/** The overview, the current run, its milestones and the records, each a section of its own. */
+async function buildInfo(counting: GuildCounting, t: Translate): Promise<string[][]> {
   const [run, runCount] = await Promise.all([getCurrentRun(counting.guildId), getRunCount(counting.guildId)]);
 
-  const lines = [
-    t('counting.info.title'),
-    t('counting.info.channel', { channel: channelMention(counting.channelId) }),
-    t('counting.info.next', { next: formatNumber(counting.lastNumber + 1, t) }),
-    '',
+  const sections = [
+    [
+      t('counting.info.title'),
+      t('counting.info.channel', { channel: channelMention(counting.channelId) }),
+      t('counting.info.next', { next: formatNumber(counting.lastNumber + 1, t) }),
+    ],
   ];
 
   if (!run || counting.lastNumber === 0) {
-    lines.push(t('counting.info.notStarted', { channel: channelMention(counting.channelId) }));
+    sections.push([t('counting.info.notStarted', { channel: channelMention(counting.channelId) })]);
   } else {
-    lines.push(
-      t('counting.info.currentRun', { run: formatNumber(await getRunNumber(counting.guildId, run.id), t) }),
-      ...describeCurrentRun(counting, run, t),
-      '',
-      ...(await describeMilestones(counting, run, t)),
+    sections.push(
+      [t('counting.info.currentRun', { run: formatNumber(await getRunNumber(counting.guildId, run.id), t) }), ...describeCurrentRun(counting, run, t)],
+      await describeMilestones(counting, run, t),
     );
   }
 
@@ -92,18 +107,17 @@ async function buildInfo(counting: GuildCounting, t: Translate): Promise<string[
       user: userMention(counting.highestNumberByUserId),
       time: time(counting.highestNumberAt, TimestampStyles.ShortDate),
     };
-    lines.push(
-      '',
+    sections.push([
       t('counting.info.records'),
       // Without a link once the game moved to another channel, as the message is in the old one
       counting.highestNumberMessageId
         ? t('counting.info.highest', { ...highest, link: messageLink(counting.channelId, counting.highestNumberMessageId, counting.guildId) })
         : t('counting.info.highestNoLink', highest),
       t('counting.info.runs', { count: runCount }),
-    );
+    ]);
   }
 
-  return lines;
+  return sections;
 }
 
 /** How far the run got, when it started, how fast it's going and who counted last. */
