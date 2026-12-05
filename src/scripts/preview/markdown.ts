@@ -244,11 +244,17 @@ function list(lines: string[], names: Names): string {
   const items: { text: string; children: string[] }[] = [];
   for (const line of lines) {
     const match = LIST_ITEM.exec(line);
+    const item = items.at(-1);
     if (match && match[1]!.length <= indent) items.push({ text: match[3]!, children: [] });
-    else items.at(-1)?.children.push(line);
+    // A nested item, or a line of the nested item before it
+    else if (match || item?.children.length) item?.children.push(line);
+    // Another line of the item, without its indent
+    else if (item) item.text += `\n${line.trimStart()}`;
   }
   const tag = ordered ? 'ol' : 'ul';
-  const start = ordered ? ` start="${parseInt(first[2]!, 10)}"` : '';
+  const startAt = parseInt(first[2]!, 10);
+  // Discord makes room for the widest number: its digits are in --total-characters
+  const start = ordered ? ` start="${startAt}" style="--total-characters:${String(startAt + items.length - 1).length}"` : '';
   const body = items.map((item) => `<li>${inline(item.text, names)}${item.children.length ? list(item.children, names) : ''}</li>`).join('');
   return `<${tag}${start}>${body}</${tag}>`;
 }

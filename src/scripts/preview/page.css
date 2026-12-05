@@ -583,6 +583,15 @@ body {
   margin: 4px 0 0 16px;
   list-style-position: outside;
 }
+.markup ol {
+  margin-left: calc(0.4em + var(--total-characters) * 0.6em);
+}
+.markup :is(ul, ol) :is(ul, ol) {
+  margin-bottom: 0;
+}
+.markup :is(ul, ol) ul {
+  list-style-type: circle;
+}
 .markup li {
   margin-bottom: 4px;
 }
