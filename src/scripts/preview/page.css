@@ -58,6 +58,9 @@
   --warning-border: color-mix(in srgb, #e09000 32%, transparent);
   --form-shadow: 0 12px 24px hsl(0 0% 0% / 0.24);
   --form-input-weight: 400;
+  --choice-background: hsl(0 0% 0% / 0.08);
+  --radio-background: hsl(0 0% 0% / 0.08);
+  --choice-border: hsl(240 4% 60.784% / 0.64);
 }
 
 .theme-light {
@@ -115,6 +118,9 @@
   --warning-border: color-mix(in srgb, #e09000 36%, transparent);
   --form-shadow: 0 12px 36px hsl(0 0% 0% / 0.12);
   --form-input-weight: 500;
+  --choice-background: hsl(0 0% 0% / 0.04);
+  --radio-background: hsl(240 4% 60.784% / 0.04);
+  --choice-border: #84858d;
 }
 
 * {
@@ -918,26 +924,26 @@ a-se {
 }
 .form-header {
   display: flex;
-  height: 56px;
   padding: 16px 24px 8px;
   padding-inline-end: 60px;
 }
+/* At the bottom, so it stays by the last line of a title that wraps */
 .form-icon {
+  align-self: end;
   width: 24px;
   height: 24px;
-  margin-top: 5px;
+  margin-bottom: 3px;
   margin-inline-end: 12px;
   border-radius: 50%;
   flex-shrink: 0;
 }
 .form-title {
+  min-width: 0;
   font-size: 24px;
   line-height: 32px;
   font-weight: 600;
   color: var(--text-strong);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: break-word;
 }
 .form-close {
   position: absolute;
@@ -984,7 +990,7 @@ a-se {
   gap: 24px;
   margin-top: 16px;
 }
-.form-field {
+.form-field.short {
   padding-top: 4px;
 }
 .form-label {
@@ -999,10 +1005,10 @@ a-se {
   color: var(--text-feedback-critical);
 }
 .form-description {
-  margin: -4px 0 8px;
+  margin-bottom: 8px;
   font-size: 14px;
   line-height: 18px;
-  color: var(--text-muted);
+  color: var(--text-default);
 }
 .form-input {
   display: flex;
@@ -1018,36 +1024,139 @@ a-se {
   white-space: pre;
   overflow: hidden;
 }
+/* Three lines tall to start with, growing with its text */
 .form-input.paragraph {
-  align-items: flex-start;
+  display: block;
   height: auto;
-  min-height: 88px;
+  min-height: 90px;
   padding: 12px 10px;
-  line-height: 20px;
+  line-height: normal;
   white-space: pre-wrap;
+  overflow-wrap: break-word;
 }
 .form-placeholder {
   color: var(--text-placeholder);
-  font-weight: 400;
+}
+/* Discord's light theme sets a form's text a little heavier than a message's */
+.theme-light .form :is(.text-display, .form-description) {
+  font-weight: 500;
+}
+.form .select {
+  width: 100%;
+}
+/* Member, role and channel selects, a search field */
+.form .select.searchable .placeholder {
+  line-height: normal;
+  font-weight: var(--form-input-weight);
+  color: var(--text-placeholder);
+}
+/* Discord puts it at the top of the 21px search line, 1.5px above the middle */
+.form .select.searchable .chevron {
+  position: relative;
+  top: -1.5px;
+  color: var(--text-subtle);
+}
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 8px 0 4px;
+}
+/* A checkbox or a radio button, its label beside it and the description under that */
+.form-option {
+  position: relative;
+  padding-inline-start: 32px;
+  font-size: 16px;
+  line-height: 20px;
+}
+.form-option-label {
+  display: block;
+  color: var(--text-strong);
+}
+.form-option.radio .form-option-label {
+  color: var(--text-default);
+}
+.form-option-description {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--text-subtle);
 }
 .form-checkbox {
+  position: absolute;
+  top: 0;
+  left: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
-  border: 1px solid var(--input-border);
-  border-radius: 6px;
-  background: var(--input-background);
-}
-.form-checkbox.checked {
-  border-color: transparent;
-  background: var(--primary-background);
-  color: var(--primary-text);
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--choice-border);
+  border-radius: 4px;
+  background: var(--choice-background);
+  color: #fff;
 }
 .form-checkbox svg {
   width: 18px;
   height: 18px;
+  visibility: hidden;
+}
+.form-option.checked .form-checkbox {
+  border-color: var(--border-subtle);
+  background: #5865f2;
+}
+.form-option.checked .form-checkbox svg {
+  visibility: visible;
+}
+/* Like Discord's: a base circle, a fill drawn over it when chosen, and the dot, their outlines reaching past the edge */
+.form-radio-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 20px;
+  height: 20px;
+  overflow: visible;
+}
+.form-radio-indicator .base {
+  fill: var(--radio-background);
+  stroke: var(--choice-border);
+  stroke-width: 2px;
+}
+.form-radio-indicator :is(.fill, .dot) {
+  fill: none;
+}
+.form-option.checked .form-radio-indicator :is(.base, .fill) {
+  fill: #5865f2;
+  stroke: var(--border-subtle);
+  stroke-width: 2px;
+}
+.form-option.checked .form-radio-indicator .dot {
+  fill: #fff;
+}
+.form-upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 24px 12px;
+  border: 1px solid var(--input-border);
+  border-radius: 8px;
+  background: var(--input-background);
+  font-size: 16px;
+  line-height: 20px;
+  color: var(--text-muted);
+}
+.form-upload svg {
+  width: 20px;
+  height: 20px;
+  color: var(--text-strong);
+}
+.form-upload .form-link {
+  color: var(--text-link);
+}
+.form-upload-limit {
+  font-size: 12px;
+  line-height: 16px;
 }
 .form-actions {
   display: flex;

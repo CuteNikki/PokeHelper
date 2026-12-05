@@ -58,7 +58,55 @@ test('a checked checkbox and a description', () => {
     app,
     names,
   );
-  expect(html).toContain('form-checkbox checked');
+  expect(html).toContain('<div class="form-option checked">');
+  // Beside its box, not above it like other labels
+  expect(html).not.toContain('form-label');
   expect(html).toContain('Hide your &lt;name&gt;');
   expect(html).not.toContain('form-required');
+});
+
+test('groups of choices, and what is required', () => {
+  const html = form(
+    {
+      custom_id: 'f',
+      title: 'Choices',
+      components: [
+        {
+          type: ComponentType.Label,
+          label: 'Pick some',
+          component: {
+            type: ComponentType.CheckboxGroup,
+            custom_id: 'c',
+            required: false,
+            options: [
+              { value: '1', label: 'One', default: true },
+              { value: '2', label: 'Two' },
+            ],
+          },
+        },
+        {
+          type: ComponentType.Label,
+          label: 'Pick one',
+          component: {
+            type: ComponentType.RadioGroup,
+            custom_id: 'r',
+            options: [
+              { value: '1', label: 'A' },
+              { value: '2', label: 'B', default: true },
+            ],
+          },
+        },
+        { type: ComponentType.Label, label: 'Files', component: { type: ComponentType.FileUpload, custom_id: 'u', max_values: 2, required: false } },
+        { type: ComponentType.Label, label: 'Who', component: { type: ComponentType.UserSelect, custom_id: 's', required: false } },
+      ],
+    },
+    app,
+    names,
+  );
+  expect(html.match(/form-required/g)).toHaveLength(1);
+  expect(html.match(/form-option checked/g)).toHaveLength(1);
+  expect(html.match(/form-option radio checked/g)).toHaveLength(1);
+  expect(html).toContain('Upload up to 2 files under 1 GB.');
+  expect(html).toContain('class="select searchable"');
+  expect(html).toContain('Make a selection');
 });
