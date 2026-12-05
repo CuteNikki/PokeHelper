@@ -52,6 +52,8 @@ const link = (url: string | undefined, className: string, content: string) =>
 /** One embed. `media` turns a URL like `attachment://card.png` into the picture sent with the message. */
 export function embed(value: APIEmbed, names: Names, media: (url: string) => string): string {
   const parts: string[] = [];
+  // The site a link preview is from, which Discord adds above the rest
+  if (value.provider?.name) parts.push(`<div class="embed-provider">${link(value.provider.url, 'embed-provider-name', escapeHtml(value.provider.name))}</div>`);
   if (value.author?.name) {
     const icon = value.author.icon_url ? `<img class="embed-author-icon" alt="" src="${escapeHtml(media(value.author.icon_url))}">` : '';
     parts.push(`<div class="embed-author">${icon}${link(value.author.url, 'embed-author-name', escapeHtml(value.author.name))}</div>`);
