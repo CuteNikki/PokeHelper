@@ -18,7 +18,7 @@ export default new Event({
       subject: userSubject(member.user),
       thumbnail: avatarOf(member),
       details: [
-        `${bold(t('logs.accountCreated'))} ${when(member.user.createdTimestamp)}\n${bold(t('logs.memberCount'))} ${formatNumber(member.guild.memberCount, t)}`,
+        `${t('logs.accountCreated')}: ${when(member.user.createdTimestamp)}\n${t('logs.memberCount')}: ${bold(formatNumber(member.guild.memberCount, t))}`,
       ],
       ids: { user: member.id },
     }));

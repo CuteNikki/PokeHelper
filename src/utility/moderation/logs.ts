@@ -30,7 +30,7 @@ export async function findLoggedCase(guildId: string, userId: string, type: ModC
 }
 
 /** The case of a log, as a part of its entry, or null if it has none. */
-export const casePart = (modCase: ModCase | null, t: Translate) => (modCase ? `${bold(t('logs.case'))} ${caseNumber(modCase, t)}` : null);
+export const casePart = (modCase: ModCase | null, t: Translate) => (modCase ? `${t('logs.case')}: ${bold(caseNumber(modCase, t))}` : null);
 
 /**
  * Who did what a log is about, and why: the moderator and reason of its case if it has one, as the audit log names the bot for what its

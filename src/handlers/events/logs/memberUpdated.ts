@@ -81,7 +81,7 @@ export default new Event({
         about: 'user',
         subject,
         thumbnail,
-        details: [`${bold(t('logs.avatar'))} ${t(after.avatar ? 'logs.avatarChanged' : 'logs.avatarRemoved')}`],
+        details: [`${t('logs.avatar')}: ${t(after.avatar ? 'logs.avatarChanged' : 'logs.avatarRemoved')}`],
         ids,
       }));
     }
@@ -104,7 +104,7 @@ export default new Event({
         subject,
         thumbnail,
         by: doer,
-        details: [casePart(modCase, t), timedOut ? `${bold(t('logs.until'))} ${when(isUntil)}` : null, reasonPart(doer, t)],
+        details: [casePart(modCase, t), timedOut ? `${t('logs.until')}: ${when(isUntil)}` : null, reasonPart(doer, t)],
         ids,
       }));
     }

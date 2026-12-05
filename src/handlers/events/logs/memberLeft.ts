@@ -18,7 +18,7 @@ export default new Event({
       subject: userSubject(member.user),
       thumbnail: avatarOf(member.user),
       details: [
-        member.joinedTimestamp ? `${bold(t('logs.joined'))} ${when(member.joinedTimestamp)}` : null,
+        member.joinedTimestamp ? `${t('logs.joined')}: ${when(member.joinedTimestamp)}` : null,
         roles.length > 0 ? `${bold(t('logs.roles'))}\n${roles.join('\n')}` : null,
       ],
       ids: { user: member.id },
