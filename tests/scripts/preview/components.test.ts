@@ -95,3 +95,8 @@ test('a poll shows its question, answers and time left, outside the components s
   expect(html).toContain('<span class="poll-left">1d left</span>');
   expect(html).not.toContain('class="components"');
 });
+
+test('an attached video shows in the gallery with a play button, as an empty box when no frame can be taken from it', () => {
+  const html = messageComponents({ content: 'clip' }, names, { 'clip.mp4': 'data:video/mp4;base64,AAAA' });
+  expect(html).toContain('<div class="video"><div class="video-blank"></div><div class="video-cover"><div class="video-play">');
+});

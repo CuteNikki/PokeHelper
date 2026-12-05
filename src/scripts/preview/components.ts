@@ -203,6 +203,31 @@ function poll(value: RESTAPIPoll, names: Names): string {
 }
 
 const PICTURE = /\.(png|jpe?g|gif|webp|avif)$/i;
+const VIDEO = /\.(mp4|webm|mov|mkv)$/i;
+
+const PLAY =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.25 3.35C7.87 2.45 6 3.38 6 4.96v14.08c0 1.58 1.87 2.5 3.25 1.61l10.85-7.04a1.9 1.9 0 0 0 0-3.22L9.25 3.35Z"/></svg>';
+
+/**
+ * A video's first frame as a picture, which Chromium can't take from most videos itself (it has no H.264). Only when
+ * ffmpeg is installed; without it the video is an empty box of the usual shape.
+ */
+function videoPoster(data: string): string | undefined {
+  if (!Bun.which('ffmpeg')) return undefined;
+  const video = Buffer.from(data.slice(data.indexOf(',') + 1), 'base64');
+  const frame = Bun.spawnSync(['ffmpeg', '-loglevel', 'error', '-i', 'pipe:0', '-frames:v', '1', '-f', 'image2pipe', '-vcodec', 'png', 'pipe:1'], {
+    stdin: video,
+  });
+  return frame.success && frame.stdout.length ? `data:image/png;base64,${frame.stdout.toString('base64')}` : undefined;
+}
+
+/** A video as Discord shows it before it plays: its first frame with a play button in the middle. */
+function video(data: string): string {
+  const poster = videoPoster(data);
+  const frame = poster ? `<img alt="" src="${poster}">` : '<div class="video-blank"></div>';
+  return `<div class="video">${frame}<div class="video-cover"><div class="video-play">${PLAY}</div></div></div>`;
+}
+
 const TEXT = /\.(txt|log|md|json|csv|ya?ml|toml|ini|xml|html|css|js|ts|py|sh)$/i;
 
 const TEXT_FILE_ICONS = [
@@ -240,14 +265,14 @@ function plainAttachments(body: MessageBody, attachments: Attachments): string[]
   const used = JSON.stringify([body.embeds, body.components]);
   const names = Object.keys(attachments).filter((name) => !used.includes(`attachment://${name}`));
   // A file whose name starts with SPOILER_ is behind a spoiler, which is how Discord marks them
-  const pictures = names
-    .filter((name) => PICTURE.test(name))
-    .map((name) => (name.startsWith('SPOILER_') ? hidden(`<img alt="" src="${attachments[name]}">`) : `<img alt="" src="${attachments[name]}">`));
+  const isMedia = (name: string) => PICTURE.test(name) || VIDEO.test(name);
+  const pictures = names.filter(isMedia).map((name) => {
+    const item = VIDEO.test(name) ? video(attachments[name]!) : `<img alt="" src="${attachments[name]}">`;
+    return name.startsWith('SPOILER_') ? hidden(item) : item;
+  });
   return [
     ...(pictures.length ? [gallery(pictures, true)] : []),
-    ...names
-      .filter((name) => !PICTURE.test(name))
-      .map((name) => (TEXT.test(name) ? textFile(name, attachments[name]!) : file(`attachment://${name}`, attachments))),
+    ...names.filter((name) => !isMedia(name)).map((name) => (TEXT.test(name) ? textFile(name, attachments[name]!) : file(`attachment://${name}`, attachments))),
   ];
 }
 
