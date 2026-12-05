@@ -2583,11 +2583,11 @@
       "countActive": "{{count, number}}/{{max}} running",
       "countEnded": "The newest {{shown}} of {{count, number}}",
       "item": {
-        "active": "**{{position}}.** **{{prize}}** {{number}}\n{{channel}}\n-# ends {{time}} · {{winners}} · {{people}}",
-        "ended": "**{{position}}.** **{{prize}}** {{number}}\n{{channel}}\n-# ended {{time}} · {{winners}} · {{people}}",
-        "cancelled": "**{{position}}.** **{{prize}}** {{number}}\n{{channel}}\n-# cancelled {{time}} · {{winners}} · {{people}}"
+        "active": "**{{prize}}** {{number}}\n{{channel}}\n-# ends {{time}} · {{winners}} · {{people}}",
+        "ended": "**{{prize}}** {{number}}\n{{channel}}\n-# ended {{time}} · {{winners}} · {{people}}",
+        "cancelled": "**{{prize}}** {{number}}\n{{channel}}\n-# cancelled {{time}} · {{winners}} · {{people}}"
       },
-      "placeholder": "Pick one to manage it",
+      "open": "Manage",
       "number": "#{{number}}",
       "title": "### {{icon.gift}} Giveaway {{number}}",
       "prize": "Prize: **{{prize}}**",

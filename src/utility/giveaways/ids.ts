@@ -2,7 +2,7 @@ import type { PermissionsString } from 'discord.js';
 
 /**
  * Custom IDs of the giveaway list and the panel of a giveaway, after this:
- * - `list:<tab>` and the select `open`, which opens a giveaway
+ * - `list:<tab>:<page>`, and the select `open` of lists from before their giveaways had a button each, which opens a giveaway
  * - an action and `:<giveaway>`, like `view:<giveaway>`, and the selects `rerollPick:<giveaway>` and `remove:<giveaway>`
  *
  * Kept apart from the panel itself, so the settings of a giveaway can lead back to it without the two importing each other.

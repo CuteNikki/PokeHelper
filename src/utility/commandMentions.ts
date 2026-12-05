@@ -18,11 +18,14 @@ export async function loadCommandIds(client: Client<true>) {
  * Commands in the texts, like {{command.giveaway start}}: a mention that runs it when clicked, like in the help menu, or the command
  * as code until its ID is known, like before the bot is ready or for one that isn't registered.
  */
-export const commandTexts = new Proxy<Record<string, string>>({}, {
-  get: (_, path) => {
-    if (typeof path !== 'string') return undefined;
-    const id = commandIds.get(path.split(' ')[0] ?? path);
-    return id ? `</${path}:${id}>` : `\`/${path}\``;
+export const commandTexts = new Proxy<Record<string, string>>(
+  {},
+  {
+    get: (_, path) => {
+      if (typeof path !== 'string') return undefined;
+      const id = commandIds.get(path.split(' ')[0] ?? path);
+      return id ? `</${path}:${id}>` : `\`/${path}\``;
+    },
+    has: (_, path) => typeof path === 'string',
   },
-  has: (_, path) => typeof path === 'string',
-});
+);

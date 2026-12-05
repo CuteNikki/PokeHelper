@@ -13,6 +13,7 @@ import {
   messageLink,
   SeparatorBuilder,
   SeparatorSpacingSize,
+  SectionBuilder,
   StringSelectMenuBuilder,
   StringSelectMenuOptionBuilder,
   subtext,
@@ -53,6 +54,7 @@ import { markPostChanged, syncPost } from 'utility/giveaways/sync';
 import { getTranslate, type Translate } from 'utility/i18next';
 import { logger } from 'utility/logger';
 import { quietMessageOf, type ResponsePayload, sendError, withNotice } from 'utility/response';
+import { buildPageRow, clampPage } from 'utility/pagination';
 import { buildSwitchSection, settingsContext } from 'utility/settings';
 import { shorten } from 'utility/text';
 import { ThemeColors } from 'utility/theme';
@@ -62,8 +64,17 @@ const TABS: GiveawayTab[] = ['active', 'ended'];
 
 const numberOf = (giveaway: Giveaway, t: Translate) => (giveaway.number ? t('giveaway.manage.number', { number: formatNumber(giveaway.number, t) }) : '');
 
-/** A server's running or ended giveaways, with buttons to switch between them, and a select to open one. */
-export async function renderGiveawayList(guild: Guild, tab: GiveawayTab, t: Translate): Promise<ResponsePayload> {
+/**
+ * How many giveaways a page of the list shows. Each takes three of the 40 components a message can have, and with the rest of the
+ * list and a notice above it, like after deleting one, five still fit.
+ */
+const LIST_PAGE_SIZE = 5;
+
+/** The list's buttons for a tab and page: `list:<tab>:<page>`. The tabs and the current page end in what they are, as previous can lead to the same page. */
+const listId = (tab: GiveawayTab, page: number, suffix?: string) => `${MANAGE_PREFIX}list:${tab}:${page}${suffix ? `:${suffix}` : ''}`;
+
+/** A server's running or ended giveaways, a page at a time, each with a button to manage it, and buttons to switch between them. */
+export async function renderGiveawayList(guild: Guild, tab: GiveawayTab, t: Translate, requestedPage = 0): Promise<ResponsePayload> {
   const [giveaways, counts, { giveawaysEnabled }] = await Promise.all([listGiveaways(guild.id, tab), countGiveaways(guild.id), getFeatureSwitches(guild.id)]);
   const container = new ContainerBuilder()
     .setAccentColor(ThemeColors.info)
@@ -78,7 +89,7 @@ export async function renderGiveawayList(guild: Guild, tab: GiveawayTab, t: Tran
       new ActionRowBuilder<ButtonBuilder>().addComponents(
         TABS.map((option) =>
           new ButtonBuilder()
-            .setCustomId(`${MANAGE_PREFIX}list:${option}`)
+            .setCustomId(listId(option, 0, 'tab'))
             .setLabel(t(`giveaway.manage.tabs.${option}`, { count: formatNumber(counts[option], t) }))
             .setStyle(option === tab ? ButtonStyle.Primary : ButtonStyle.Secondary)
             .setDisabled(option === tab),
@@ -95,10 +106,12 @@ export async function renderGiveawayList(guild: Guild, tab: GiveawayTab, t: Tran
     tab === 'active'
       ? t('giveaway.manage.countActive', { count: giveaways.length, max: formatNumber(MAX_ACTIVE_GIVEAWAYS, t) })
       : t('giveaway.manage.countEnded', { count: counts.ended, shown: formatNumber(giveaways.length, t) });
-  const lines = giveaways.map((giveaway, index) => {
+  container.addTextDisplayComponents(new TextDisplayBuilder().setContent(subtext(count)));
+
+  const { page, pages } = clampPage(requestedPage, giveaways.length, LIST_PAGE_SIZE);
+  for (const giveaway of giveaways.slice(page * LIST_PAGE_SIZE, (page + 1) * LIST_PAGE_SIZE)) {
     const when = tab === 'active' ? giveaway.endsAt : giveaway.endedAt;
-    return t(`giveaway.manage.item.${giveaway.status === 'cancelled' ? 'cancelled' : tab}`, {
-      position: index + 1,
+    const text = t(`giveaway.manage.item.${giveaway.status === 'cancelled' ? 'cancelled' : tab}`, {
       prize: shorten(giveaway.prize, 60),
       number: numberOf(giveaway, t),
       channel: channelMention(giveaway.channelId),
@@ -106,30 +119,25 @@ export async function renderGiveawayList(guild: Guild, tab: GiveawayTab, t: Tran
       winners: t('giveaway.post.winnerCount', { count: giveaway.winnerCount }),
       people: t('giveaway.post.participants', { count: giveaway._count.entries }),
     });
-  });
-  container
-    .addTextDisplayComponents(new TextDisplayBuilder().setContent([subtext(count), ...lines].join('\n')))
-    .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Large))
-    .addActionRowComponents(
-      new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(
-        new StringSelectMenuBuilder()
-          .setCustomId(`${MANAGE_PREFIX}open`)
-          .setPlaceholder(t('giveaway.manage.placeholder'))
-          .addOptions(
-            giveaways.map((giveaway) =>
-              new StringSelectMenuOptionBuilder()
-                .setValue(giveaway.id)
-                .setLabel(shorten(`${numberOf(giveaway, t)} ${giveaway.prize}`.trim(), DiscordLimits.optionLabelLength))
-                .setDescription(
-                  shorten(
-                    `#${guild.channels.cache.get(giveaway.channelId)?.name ?? '?'} · ${t('giveaway.post.participants', { count: giveaway._count.entries })}`,
-                    DiscordLimits.optionLabelLength,
-                  ),
-                ),
-            ),
-          ),
-      ),
+    container.addSectionComponents(
+      new SectionBuilder()
+        .addTextDisplayComponents(new TextDisplayBuilder().setContent(text))
+        .setButtonAccessory(
+          new ButtonBuilder()
+            .setCustomId(manageId('view', giveaway.id))
+            .setLabel(t('giveaway.manage.open'))
+            .setEmoji(buttonIcon('settings'))
+            .setStyle(ButtonStyle.Secondary),
+        ),
     );
+  }
+  if (pages > 1) {
+    container
+      .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Large))
+      .addActionRowComponents(
+        buildPageRow(page, pages, (button, target) => listId(tab, target, button === 'goto' ? 'current' : undefined), t, { goto: false, short: true }),
+      );
+  }
   // Giveaways are listed with their channel, which mustn't ping anyone
   return quietMessageOf(container);
 }
@@ -269,7 +277,7 @@ export async function renderGiveawayPanel(guild: Guild, giveaway: Giveaway, t: T
     // On a row of its own under everything else, like the way back from a case
     new ActionRowBuilder<ButtonBuilder>().addComponents(
       new ButtonBuilder()
-        .setCustomId(`${MANAGE_PREFIX}list:${running ? 'active' : 'ended'}`)
+        .setCustomId(listId(running ? 'active' : 'ended', 0))
         .setLabel(t('giveaway.manage.back'))
         .setEmoji(buttonIcon('chevron-left'))
         .setStyle(ButtonStyle.Secondary),
@@ -289,7 +297,7 @@ const isTab = (value: string | undefined): value is GiveawayTab => TABS.includes
 /** The buttons of the giveaway list and of a giveaway's panel. Everything they need is in their custom ID, so they never stop working. */
 export async function handleManageButton(interaction: ButtonInteraction<'cached'>): Promise<unknown> {
   const t = getTranslate(interaction.locale);
-  const [action, argument] = interaction.customId.slice(MANAGE_PREFIX.length).split(':');
+  const [action, argument, page] = interaction.customId.slice(MANAGE_PREFIX.length).split(':');
 
   // Answered before anything is looked up, as Discord gives up after 3 seconds. Ending can take a while with many participants
   await interaction.deferUpdate();
@@ -300,7 +308,8 @@ export async function handleManageButton(interaction: ButtonInteraction<'cached'
       const { giveawaysEnabled } = await getFeatureSwitches(interaction.guildId);
       await setFeatureSwitch(interaction.guildId, 'giveawaysEnabled', !giveawaysEnabled);
     }
-    return interaction.editReply(await renderGiveawayList(interaction.guild, argument, t));
+    // Lists from before pages have no page, which is the first
+    return interaction.editReply(await renderGiveawayList(interaction.guild, argument, t, Number(page ?? 0) || 0));
   }
   if (!MANAGE_ACTIONS.includes(action as ManageAction) || !argument) return sendError(interaction, t('system.outdated'));
 
