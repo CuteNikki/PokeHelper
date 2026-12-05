@@ -53,6 +53,7 @@
   --icon-subtle: #abacb2;
   --icon-muted: #81828a;
   --chat-text-muted: #81828a;
+  --background-base-lower: #1a1a1e;
   --header-background: transparent;
   --icon-feedback-warning: #ea9800;
   --text-feedback-critical: #f87e7a;
@@ -117,6 +118,7 @@
   --icon-subtle: #595a63;
   --icon-muted: #666770;
   --chat-text-muted: #70717a;
+  --background-base-lower: #fbfbfb;
   --header-background: hsl(0 0% 98.431%);
   --icon-feedback-warning: #945300;
   --text-feedback-critical: #b92733;
@@ -152,6 +154,8 @@ body {
 .column {
   flex: 1 1 0;
   min-width: 0;
+  /* For sizes Discord gives as part of its window, as if the window were as wide as the chat */
+  container-type: inline-size;
 }
 .column + .column {
   border-inline-start: 1px solid var(--border-normal);
@@ -506,6 +510,90 @@ body {
   max-width: calc(var(--gallery-width) * 1px);
   border-radius: 8px;
   overflow: hidden;
+}
+/* A text file's preview: its first six lines, then a footer with its name and size */
+.text-file {
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 8px;
+}
+.text-file-inner {
+  display: grid;
+  width: 100%;
+  min-width: 302px;
+  max-width: 50cqw;
+}
+.text-file-body {
+  height: 100%;
+  min-height: 118px;
+  max-height: calc(max(6 * 1rem, 100px) + 26px);
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px 8px 0 0;
+  background: var(--background-base-lower);
+  /* The room Discord keeps for its thin scrollbar, which a short file doesn't show */
+  padding-right: 8px;
+}
+.text-file-body pre {
+  margin: 0;
+}
+.text-file-body code {
+  display: block;
+  box-sizing: content-box;
+  min-height: 100px;
+  margin: 8px 8px 0;
+  padding: 8px;
+  border-radius: 4px;
+  font-family: 'gg mono', 'Source Code Pro', Consolas, monospace;
+  font-size: 0.875rem;
+  line-height: 1rem;
+  color: var(--text-code);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  tab-size: 4;
+}
+.text-file-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--border-subtle);
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
+  background: var(--surface-high);
+  font-size: 0.875rem;
+}
+.text-file-about {
+  min-width: 0;
+  overflow: hidden;
+}
+.text-file-name {
+  overflow: hidden;
+  font-size: 0.875rem;
+  line-height: 1.125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.text-file-size {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--text-subtle);
+}
+.text-file-gap {
+  flex: 200 0 auto;
+  min-width: 16px;
+}
+.text-file-footer svg {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+}
+.text-file-open {
+  margin-left: 16px;
+}
+.text-file-more {
+  margin: 0 4px 0 16px;
 }
 /* Pictures attached to a message without components are a little narrower */
 .gallery.plain {

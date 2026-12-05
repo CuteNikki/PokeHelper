@@ -47,10 +47,17 @@ test("a file's card shows the icon for its kind, its name and its size like Disc
 
 test('files attached to a message without components show under it, pictures in a gallery, unless something uses them', () => {
   const data = 'data:image/png;base64,AAAA';
-  const attachments = { 'a.png': data, 'b.png': data, 'notes.txt': 'data:text/plain;base64,aGk=', 'used.png': data };
+  const attachments = { 'a.png': data, 'b.png': data, 'data.zip': 'data:application/zip;base64,aGk=', 'used.png': data };
   const html = messageComponents({ content: 'hi', embeds: [{ image: { url: 'attachment://used.png' } }] }, names, attachments);
   expect(html).toContain('<div class="gallery plain">');
   expect(html.split('<div class="gallery-item">').length - 1).toBe(2);
-  expect(html).toContain('<div class="file-name">notes.txt</div>');
+  expect(html).toContain('<div class="file-name">data.zip</div>');
   expect(messageComponents({ flags: MessageFlags.IsComponentsV2, components: [] }, names, attachments)).toBe('');
+});
+
+test('an attached text file shows its text, name and size in whole kilobytes like Discord', () => {
+  const notes = `data:text/plain;base64,${Buffer.from('Some <notes>\n').toString('base64')}`;
+  const html = messageComponents({ content: 'hi' }, names, { 'notes.txt': notes });
+  expect(html).toContain('<pre><code>Some &lt;notes&gt;\n</code></pre>');
+  expect(html).toContain('<div class="text-file-name">notes.txt</div><div class="text-file-size">1 KB</div>');
 });

@@ -177,6 +177,33 @@ export const messageText = (body: MessageBody, names: Names) => (body.content ? 
 
 /** A message's embeds and components, under its text, as wide as they need to be: embeds first, like Discord shows them. */
 const PICTURE = /\.(png|jpe?g|gif|webp|avif)$/i;
+const TEXT = /\.(txt|log|md|json|csv|ya?ml|toml|ini|xml|html|css|js|ts|py|sh)$/i;
+
+const TEXT_FILE_ICONS = [
+  [
+    'language',
+    'M9.6 7.8 4 12l5.6 4.2a1 1 0 0 1 .4.8v1.98c0 .21-.24.33-.4.2l-8.1-6.4a1 1 0 0 1 0-1.56l8.1-6.4c.16-.13.4-.01.4.2V7a1 1 0 0 1-.4.8ZM14.4 7.8 20 12l-5.6 4.2a1 1 0 0 0-.4.8v1.98c0 .21.24.33.4.2l8.1-6.4a1 1 0 0 0 0-1.56l-8.1-6.4a.25.25 0 0 0-.4.2V7a1 1 0 0 0 .4.8Z',
+  ],
+  [
+    'open',
+    'M14 3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v6a1 1 0 1 1-2 0V5.41l-5.3 5.3a1 1 0 0 1-1.4-1.42L18.58 4H15a1 1 0 0 1-1-1ZM5.41 20H9a1 1 0 1 1 0 2H3a1 1 0 0 1-1-1v-6a1 1 0 1 1 2 0v3.59l5.3-5.3a1 1 0 0 1 1.4 1.42L5.42 20Z',
+  ],
+  ['more', 'M4 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm10-2a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm8 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z'],
+]
+  .map(
+    ([kind, path]) => `<svg class="text-file-${kind}" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="${path}"/></svg>`,
+  )
+  .join('');
+
+/** A text file's size as its preview gives it, in whole kilobytes rounded up. */
+const textFileSize = (bytes: number) => `${Math.max(1, Math.ceil(bytes / 1024))} KB`;
+
+/** A text file as Discord previews it: its first lines, then its name, size and buttons to change the language, open and more. */
+function textFile(name: string, data: string): string {
+  const bytes = Buffer.from(data.slice(data.indexOf(',') + 1), 'base64');
+  const footer = `<div class="text-file-footer"><div class="text-file-about"><div class="text-file-name">${escapeHtml(name)}</div><div class="text-file-size">${textFileSize(bytes.length)}</div></div><div class="text-file-gap"></div>${TEXT_FILE_ICONS}</div>`;
+  return `<div class="text-file"><div class="text-file-inner"><div class="text-file-body"><pre><code>${escapeHtml(bytes.toString('utf8'))}</code></pre></div>${footer}</div></div>`;
+}
 
 /**
  * The files of a message without components that nothing in it shows, like a picture an embed doesn't use, as Discord
@@ -189,7 +216,9 @@ function plainAttachments(body: MessageBody, attachments: Attachments): string[]
   const pictures = names.filter((name) => PICTURE.test(name)).map((name) => `<img alt="" src="${attachments[name]}">`);
   return [
     ...(pictures.length ? [gallery(pictures, true)] : []),
-    ...names.filter((name) => !PICTURE.test(name)).map((name) => file(`attachment://${name}`, attachments)),
+    ...names
+      .filter((name) => !PICTURE.test(name))
+      .map((name) => (TEXT.test(name) ? textFile(name, attachments[name]!) : file(`attachment://${name}`, attachments))),
   ];
 }
 
