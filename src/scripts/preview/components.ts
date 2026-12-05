@@ -1,5 +1,6 @@
-import { ButtonStyle, ComponentType, SeparatorSpacingSize, type APIMessageComponent, type APIMessageTopLevelComponent } from 'discord.js';
+import { ButtonStyle, ComponentType, SeparatorSpacingSize, type APIEmbed, type APIMessageComponent, type APIMessageTopLevelComponent } from 'discord.js';
 
+import { embed } from './embeds';
 import { escapeHtml, inline, markdown, type Names } from './markdown';
 
 /** A message's components as HTML, Components V2 and the older action rows, like Discord lays them out. */
@@ -101,15 +102,17 @@ export interface MessageBody {
   content?: string;
   flags?: number;
   components?: APIMessageTopLevelComponent[];
-  embeds?: unknown[];
+  embeds?: APIEmbed[];
 }
 
 /** A message's own text, under its author's name and as wide as the message. */
 export const messageText = (body: MessageBody, names: Names) => (body.content ? `<div class="markup">${markdown(body.content, names)}</div>` : '');
 
-/** A message's components and embeds, under its text, as wide as they need to be. */
+/** A message's embeds and components, under its text, as wide as they need to be: embeds first, like Discord shows them. */
 export function messageComponents(body: MessageBody, names: Names, attachments: Attachments): string {
-  const parts = (body.components ?? []).map((child) => component(child, names, attachments));
-  if (body.embeds?.length) parts.push(`<div class="unknown">${body.embeds.length} embed(s), not drawn</div>`);
+  const parts = [
+    ...(body.embeds ?? []).map((value) => embed(value, names, (url) => mediaUrl(url, attachments))),
+    ...(body.components ?? []).map((child) => component(child, names, attachments)),
+  ];
   return parts.length ? `<div class="components">${parts.join('')}</div>` : '';
 }

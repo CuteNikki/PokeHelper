@@ -740,3 +740,135 @@ a-se {
   color: var(--text-code-addition);
   background-color: var(--background-code-addition);
 }
+
+/* Embeds, from Discord's rules: a 4px colour bar, a grid with the thumbnail right of the first rows, 14px text */
+.embed {
+  position: relative;
+  display: grid;
+  box-sizing: border-box;
+  max-width: 432px;
+  background: var(--surface-high);
+  border: 1px solid var(--border-subtle);
+  border-left: 4px solid var(--embed-color, var(--border-normal));
+  border-radius: 4px;
+}
+.embed-grid {
+  display: grid;
+  grid-template-columns: auto;
+  grid-template-rows: auto;
+  overflow: hidden;
+  padding: 0.125rem 1rem 1rem 0.75rem;
+}
+.embed-grid.has-thumbnail {
+  grid-template-columns: minmax(0, 1fr) min-content;
+}
+.embed-grid > * {
+  grid-column: 1 / 1;
+  margin-top: 8px;
+}
+.embed .emoji {
+  width: 18px;
+  height: 18px;
+}
+.embed .link {
+  text-decoration: none;
+}
+.embed-author {
+  display: flex;
+  align-items: center;
+}
+.embed-author-icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-right: 8px;
+  border-radius: 50%;
+  object-fit: contain;
+}
+.embed-author-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+.embed-title {
+  font-size: 1rem;
+  line-height: 1.375rem;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+.embed-title .link {
+  color: var(--text-link);
+}
+.embed .markup {
+  font-size: 0.875rem;
+  line-height: 1.125rem;
+  white-space: pre-line;
+}
+.embed-fields {
+  display: grid;
+  gap: 8px;
+}
+.embed-field {
+  min-width: 0;
+}
+.embed-field-name {
+  min-width: 0;
+  margin-bottom: 2px;
+  font-size: 0.875rem;
+  line-height: 1.125rem;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+.embed-image {
+  width: 100%;
+  margin-top: 16px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.embed-grid.has-thumbnail > .embed-image,
+.embed-grid.has-thumbnail > .embed-footer {
+  grid-column: 1 / 3;
+}
+.embed-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.embed-grid > .embed-thumbnail {
+  grid-column: 2 / 2;
+  grid-row: 1 / 8;
+  justify-self: end;
+  margin-left: 16px;
+}
+.embed-thumbnail img {
+  display: block;
+  border-radius: 4px;
+  object-fit: cover;
+}
+.embed-footer {
+  display: flex;
+  align-items: center;
+}
+.embed-footer-icon {
+  width: 20px;
+  height: 20px;
+  margin-right: 8px;
+  border-radius: 50%;
+  object-fit: contain;
+}
+.embed-footer-text {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+  color: var(--text-default);
+}
+.embed-footer-separator {
+  display: inline-block;
+  margin: 0 4px;
+}
+/* Discord's light theme sets some embed text a little heavier */
+.theme-light :is(.embed-author-name, .embed-description) {
+  font-weight: 500;
+}
