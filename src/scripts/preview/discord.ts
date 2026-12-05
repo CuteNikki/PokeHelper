@@ -342,7 +342,10 @@ function channelRoute(
   const post = /^\/channels\/(\d+)\/messages$/.exec(route);
   if (post && method === RequestMethod.Post) {
     const id = snowflake();
-    chat.set(id, { body, ephemeral: false, authorId: IDS.bot, attachments: dataUrls(options.files), channelId: post[1] });
+    const reference = (body as { message_reference?: { message_id?: string } }).message_reference?.message_id;
+    const replied = reference ? chat.messages.get(reference) : undefined;
+    const replyTo = replied ? { authorId: replied.authorId, content: replied.body.content ?? '' } : undefined;
+    chat.set(id, { body, ephemeral: false, authorId: IDS.bot, attachments: dataUrls(options.files), channelId: post[1], ...(replyTo ? { replyTo } : {}) });
     return Promise.resolve(rawMessage(id, chat.messages.get(id)!));
   }
   const reaction = /^\/channels\/\d+\/messages\/(\d+)\/reactions\/([^/]+)(?:\/(@me|\d+))?$/.exec(route);

@@ -289,6 +289,7 @@ body {
 }
 .reply::before {
   content: '';
+  box-sizing: border-box;
   position: absolute;
   left: -37px;
   top: 8px;
@@ -309,6 +310,24 @@ body {
   font-weight: 500;
   opacity: 0.64;
   color: var(--name-color, var(--text-strong));
+}
+/* A bot's tag before its name, a space from each like the spaces between them on Discord, and 1px lower */
+.reply .app-tag {
+  position: relative;
+  top: 1px;
+  margin: 0 0.25rem 0 0;
+}
+/* The replied message's text, on one line */
+.reply .reply-text {
+  flex: 0 1 auto;
+  max-height: 1.25em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.reply .reply-text .emoji {
+  width: 1.25em;
+  height: 1.25em;
+  vertical-align: text-top;
 }
 .reply .reply-command {
   display: inline-flex;
@@ -1373,7 +1392,7 @@ a-se {
  * Discord's light theme sets text heavier on screens of normal density, which the pictures are: all message text, the
  * ephemeral note and most of an embed's, names a step more. From the same rules in Discord's stylesheets.
  */
-.theme-light :is(.markup, .ephemeral, .embed-author-name, .embed-description, .embed-footer-text, .form-description) {
+.theme-light :is(.markup, .reply-text, .ephemeral, .embed-author-name, .embed-description, .embed-footer-text, .form-description) {
   font-weight: 500;
 }
 .theme-light :is(.username, .reply-name, .embed-field-name) {

@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import type { APIModalInteractionResponseCallbackData } from 'discord.js';
 
 import { messageComponents, messageText, type Attachments, type MessageBody } from './components';
-import { emojiImage, escapeHtml, type Names } from './markdown';
+import { emojiImage, escapeHtml, inline, type Names } from './markdown';
 import { form } from './modal';
 
 /** What a preview step left on screen, from run.ts, which page.ts draws. */
@@ -32,6 +32,8 @@ export interface PreviewMessage {
   channelId?: string;
   /** The reactions on it, each emoji with who reacted, in the order they were added. */
   reactions?: { emoji: string; userIds: string[] }[];
+  /** The message it replies to: who wrote it and its text. */
+  replyTo?: { authorId: string; content: string };
 }
 
 export type Theme = 'dark' | 'light';
@@ -140,6 +142,13 @@ function message(value: PreviewMessage, names: Names, time: string, grouped = fa
     const user = names.users[value.usedBy.userId];
     const userColor = user?.color ? ` style="--name-color:${user.color}"` : '';
     reply = `<div class="reply"><img class="reply-avatar" src="${defaultAvatar(value.usedBy.userId)}" alt=""><span class="reply-name"${userColor}>${escapeHtml(user?.name ?? 'someone')}</span> used <span class="reply-command">${APPS}${escapeHtml(value.usedBy.command)}</span></div>`;
+  } else if (value.replyTo) {
+    const user = names.users[value.replyTo.authorId];
+    const userColor = user?.color ? ` style="--name-color:${user.color}"` : '';
+    const replyAvatar = user?.bot ? botAvatar(value.replyTo.authorId) : defaultAvatar(value.replyTo.authorId);
+    // A bot's tag comes before its name here, unlike in the message's own header
+    const replyTag = user?.bot ? `<span class="app-tag">${CHECK}<span>App</span></span>` : '';
+    reply = `<div class="reply"><img class="reply-avatar" src="${replyAvatar}" alt="">${replyTag}<span class="reply-name"${userColor}>${escapeHtml(user?.name ?? 'someone')}</span><div class="reply-text">${inline(value.replyTo.content, names)}</div></div>`;
   }
   const tag = isBot ? `<span class="app-tag">${CHECK}<span>App</span></span>` : '';
   // Under the components, as Discord shows it for Components V2 messages

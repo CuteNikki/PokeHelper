@@ -75,3 +75,11 @@ test('an edited text message says so at the end of its text, one with only compo
   expect(count(html, '<div class="edited">')).toBe(0);
   expect(count(render([{ ...text('1', ''), body: { components: [] }, edited: true }]), '<div class="edited">')).toBe(1);
 });
+
+test('a reply shows the message it replies to above it, with a bot tag before a bot name', () => {
+  const html = render([text('1', 'A reply to it', { replyTo: { authorId: '1', content: 'The **message** that gets a reply' } })]);
+  expect(html).toContain('<div class="message with-reply"><div class="reply">');
+  expect(html).toMatch(
+    /<span class="app-tag">.*<\/span><span class="reply-name"[^>]*>Poke Helper<\/span><div class="reply-text">The <strong>message<\/strong> that gets a reply<\/div>/,
+  );
+});
