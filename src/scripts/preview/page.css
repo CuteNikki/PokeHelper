@@ -30,6 +30,9 @@
   --input-border: hsl(240 4% 60.784% / 0.2);
   --input-placeholder: hsl(232.5 3.704% 57.647%);
   --input-icon: hsl(231.429 4.348% 68.431%);
+  --divider: hsl(240 4% 60.784% / 0.2);
+  --timestamp-background: hsl(240 4% 60.784% / 0.1608);
+  --brand-05a: hsl(234.935 85.556% 64.706% / 0.05);
 }
 
 .theme-light {
@@ -59,6 +62,9 @@
   --input-border: hsl(240 4% 60.784% / 0.4);
   --input-placeholder: hsl(234 4.545% 43.137%);
   --input-icon: hsl(234 5.319% 36.863%);
+  --divider: hsl(240 4% 60.784% / 0.2392);
+  --timestamp-background: hsl(240 4% 60.784% / 0.1608);
+  --brand-05a: hsl(234.935 85.556% 64.706% / 0.05);
 }
 
 * {
@@ -99,60 +105,80 @@ body {
   padding: 0 0 16px;
 }
 
-/* A message: the avatar on the left, its content 72px in, like in Discord */
+/*
+ * A message, with the values Discord's stylesheets give it, in rem like there, so --font-size works like its chat font scaling.
+ * Checked against a copy of a real message rendered with Discord's own CSS.
+ */
 .message {
   position: relative;
   margin-top: 1.0625rem;
-  padding: 2px 48px 2px 72px;
-  min-height: 44px;
+  padding: 0.125rem 1.5rem 0.125rem 4.5rem;
+  min-height: 2.75rem;
+}
+/* Only its author sees it: a faint brand color with a bar on the left */
+.message.ephemeral-message {
+  background: var(--brand-05a);
+  border-radius: 0 4px 4px 0;
+}
+.message.ephemeral-message::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  background: var(--primary-background);
 }
 .message .avatar {
   position: absolute;
-  left: 16px;
-  top: 2px;
-  width: 40px;
-  height: 40px;
+  left: 1rem;
+  top: calc(0.125rem + 2px);
+  width: 2.5rem;
+  height: 2.5rem;
   border-radius: 50%;
 }
 /* Level with the name, under the line above it */
 .message.with-reply .avatar {
-  top: 28px;
+  top: calc(0.125rem + 18px + 4px + 2px);
 }
 .header {
   display: flex;
   align-items: center;
-  height: 22px;
-  line-height: 22px;
+  height: 1.375rem;
+  font-size: 1rem;
+  line-height: 1.375rem;
 }
-/* The name, time and the line above don't follow the chat font scaling, only the message does */
 .username {
-  font-size: 16px;
   font-weight: 500;
   color: var(--name-color, var(--text-strong));
 }
 .app-tag {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  height: 15px;
-  margin-left: 4px;
-  padding: 0 4px;
+  flex-shrink: 0;
+  height: 0.9375rem;
+  margin-left: 0.25rem;
+  padding: 0 0.275rem;
   border-radius: 4px;
   background: var(--primary-background);
   color: #fff;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 15px;
+  font-size: 0.625rem;
   text-transform: uppercase;
 }
 .app-tag svg {
-  width: 12px;
-  height: 12px;
+  width: 1rem;
+  height: 1rem;
+  margin-left: -0.2rem;
+  margin-top: -0.02rem;
+}
+.app-tag span {
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 0.9375rem;
 }
 .time {
-  margin-left: 6px;
-  font-size: 12px;
+  margin-left: 0.25rem;
+  font-size: 0.75rem;
   font-weight: 500;
+  line-height: 1.375rem;
   color: var(--text-muted);
 }
 
@@ -161,18 +187,18 @@ body {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 4px;
-  height: 22px;
+  height: 18px;
   margin-bottom: 4px;
-  font-size: 14px;
-  color: var(--text-muted);
+  font-size: 0.875rem;
+  line-height: 1.125rem;
+  color: var(--text-default);
   white-space: nowrap;
 }
 .reply::before {
   content: '';
   position: absolute;
-  left: -36px;
-  top: 10px;
+  left: -37px;
+  top: 8px;
   width: 33px;
   height: 12px;
   border-left: 2px solid var(--spine);
@@ -182,47 +208,53 @@ body {
 .reply .reply-avatar {
   width: 16px;
   height: 16px;
+  margin-right: 4px;
   border-radius: 50%;
 }
 .reply .reply-name {
+  margin-right: 4px;
   font-weight: 500;
+  opacity: 0.64;
   color: var(--name-color, var(--text-strong));
 }
 .reply .reply-command {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  margin-left: 4px;
   padding: 0 2px;
   border-radius: 3px;
-  color: var(--mention-foreground);
+  color: var(--text-link);
   background: var(--mention-background);
   font-weight: 500;
-  line-height: 18px;
 }
 .reply .reply-command svg {
-  width: 14px;
-  height: 14px;
+  width: 10px;
+  height: 10px;
+  margin-right: 3px;
 }
 
 .edited {
-  margin-top: 4px;
+  margin-top: 11px;
+  height: 17px;
   font-size: 0.625rem;
-  line-height: 1.375rem;
+  line-height: 1;
   color: var(--text-muted);
 }
 .ephemeral {
   display: flex;
   align-items: center;
-  gap: 4px;
   margin-top: 4px;
-  font-size: 12px;
+  font-size: 0.75rem;
+  line-height: 1rem;
   color: var(--text-muted);
 }
 .ephemeral svg {
   width: 16px;
   height: 16px;
+  margin-right: 4px;
 }
 .ephemeral .dismiss {
+  margin-left: 0.25em;
   color: var(--text-link);
 }
 
@@ -233,7 +265,7 @@ body {
   row-gap: 8px;
   width: fit-content;
   max-width: min(600px, 100%);
-  margin-top: 2px;
+  margin-top: 0.125rem;
 }
 
 .container {
@@ -260,7 +292,7 @@ body {
 .separator {
   flex: none;
 }
-/* On top of the container's 8px gap: 8px (small) or 16px (large) between the line and what's around it, like in Discord */
+/* Discord's large ones have 8px above and below, on top of the container's 8px gap, its small ones none */
 .separator.small {
   padding: 0;
 }
@@ -271,7 +303,7 @@ body {
   content: '';
   display: block;
   height: 1px;
-  background: var(--border-subtle);
+  background: var(--divider);
 }
 
 .section {
@@ -283,6 +315,7 @@ body {
   display: flex;
   flex: 1;
   flex-direction: column;
+  justify-content: center;
   row-gap: 4px;
 }
 .accessory {
@@ -415,13 +448,21 @@ body {
   opacity: 0.5;
 }
 
-/* Discord's markdown. Sizes in rem follow Discord's chat font scaling, headings don't */
+/* Discord's markdown: full size in a message's own text, smaller in its components, but for headings */
 .markup {
   font-size: 1rem;
   line-height: 1.375rem;
   white-space: break-spaces;
   overflow-wrap: break-word;
   color: var(--text-default);
+}
+.container .markup {
+  font-size: 0.875rem;
+  line-height: calc(1.375rem * 0.875);
+}
+.container .markup small {
+  font-size: 0.75rem;
+  line-height: calc(1.375rem * 0.75);
 }
 .markup .line {
   display: block;
@@ -445,13 +486,13 @@ body {
   margin: 16px 0 8px;
 }
 .markup h1 {
-  font-size: 24px;
+  font-size: 1.5rem;
 }
 .markup h2 {
-  font-size: 20px;
+  font-size: 1.25rem;
 }
 .markup h3 {
-  font-size: 16px;
+  font-size: 1rem;
 }
 .markup > :first-child {
   margin-top: 0;
@@ -528,13 +569,14 @@ body {
 .markup .mention .channel-icon {
   width: 1em;
   height: 1em;
-  margin-right: 1px;
-  vertical-align: -0.125em;
+  margin-right: 4px;
+  margin-bottom: 0.2rem;
+  vertical-align: middle;
 }
 .markup .timestamp {
   padding: 0 2px;
   border-radius: 3px;
-  background: var(--background-mod-subtle);
+  background: var(--timestamp-background);
 }
 .markup .spoiler {
   border-radius: 4px;
