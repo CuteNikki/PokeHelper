@@ -574,6 +574,7 @@ body {
 }
 .markup blockquote {
   max-width: 90%;
+  color: var(--text-subtle);
   padding: 0 8px 0 12px;
   text-indent: 0;
 }
