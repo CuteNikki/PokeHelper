@@ -180,7 +180,8 @@ export async function buildHelp(interaction: Interaction, category: string, t: T
 
   const container = new ContainerBuilder().setAccentColor(ThemeColors.info);
   if (shown) {
-    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(`${t('help.title')}\n### ${label(shown[0])}\n${shown[1].join('\n')}`));
+    // The category as the title, with its commands right under it
+    container.addTextDisplayComponents(new TextDisplayBuilder().setContent([t('help.categoryTitle', { category: label(shown[0]) }), ...shown[1]].join('\n')));
   } else {
     const list = categories.map(([key]) => `${bold(label(key))}${descriptions[key] ? ` · ${descriptions[key]}` : ''}`);
     container.addTextDisplayComponents(new TextDisplayBuilder().setContent(`${t('help.title')}\n${t('help.intro')}\n\n${list.join('\n')}`));

@@ -822,6 +822,7 @@
   },
   "help": {
     "title": "## {{icon.book-open}} Commands",
+    "categoryTitle": "### {{icon.book-open}} {{category}}",
     "intro": "Pick a category below to see its commands.",
     "select": "Pick a category",
     "overview": "Overview",

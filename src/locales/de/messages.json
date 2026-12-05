@@ -266,6 +266,7 @@
   },
   "help": {
     "title": "## {{icon.book-open}} Befehle",
+    "categoryTitle": "### {{icon.book-open}} {{category}}",
     "intro": "Wähl unten eine Kategorie, um ihre Befehle zu sehen.",
     "select": "Wähl eine Kategorie",
     "overview": "Übersicht",
