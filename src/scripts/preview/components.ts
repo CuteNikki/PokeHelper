@@ -1,7 +1,15 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { ButtonStyle, ComponentType, SeparatorSpacingSize, type APIEmbed, type APIMessageComponent, type APIMessageTopLevelComponent } from 'discord.js';
+import {
+  ButtonStyle,
+  ComponentType,
+  MessageFlags,
+  SeparatorSpacingSize,
+  type APIEmbed,
+  type APIMessageComponent,
+  type APIMessageTopLevelComponent,
+} from 'discord.js';
 
 import { embed } from './embeds';
 import { escapeHtml, inline, markdown, type Names } from './markdown';
@@ -71,19 +79,20 @@ function file(url: string, attachments: Attachments): string {
  * A media gallery laid out like Discord's: one picture keeps its shape; two sit side by side; three are a big one with two
  * stacked beside it; four are a 2 by 2 grid; more fill rows of three, under one wide picture or a pair for what doesn't fit.
  */
-function gallery(pictures: string[]): string {
+function gallery(pictures: string[], plain = false): string {
+  const kind = plain ? 'gallery plain' : 'gallery';
   // Discord sets one picture inline, so the line around it adds a little room under it
-  if (pictures.length === 1) return `<div class="gallery-line"><div class="gallery single">${pictures[0]}</div></div>`;
+  if (pictures.length === 1) return `<div class="gallery-line"><div class="${kind} single">${pictures[0]}</div></div>`;
   const items = (list: string[]) => list.map((picture) => `<div class="gallery-item"><div class="gallery-frame">${picture}</div></div>`).join('');
   const row = (kind: string, list: string[]) => `<div class="gallery-${kind}">${items(list)}</div>`;
   if (pictures.length === 3) {
-    return `<div class="gallery"><div class="gallery-three">${items(pictures.slice(0, 1))}<div class="gallery-stack">${items(pictures.slice(1))}</div></div></div>`;
+    return `<div class="${kind}"><div class="gallery-three">${items(pictures.slice(0, 1))}<div class="gallery-stack">${items(pictures.slice(1))}</div></div></div>`;
   }
-  if (pictures.length === 4) return `<div class="gallery">${row('four', pictures)}</div>`;
+  if (pictures.length === 4) return `<div class="${kind}">${row('four', pictures)}</div>`;
   const top = pictures.length % 3;
   const first = top === 1 ? row('wide', pictures.slice(0, 1)) : top === 2 ? row('pair', pictures.slice(0, 2)) : '';
   const rest = pictures.slice(top);
-  return `<div class="gallery">${first}${rest.length > 0 ? row('grid', rest) : ''}</div>`;
+  return `<div class="${kind}">${first}${rest.length > 0 ? row('grid', rest) : ''}</div>`;
 }
 
 /** An emoji on a button or select option, which can be a custom one by ID or a unicode one. */
@@ -167,8 +176,26 @@ export interface MessageBody {
 export const messageText = (body: MessageBody, names: Names) => (body.content ? `<div class="markup">${markdown(body.content, names)}</div>` : '');
 
 /** A message's embeds and components, under its text, as wide as they need to be: embeds first, like Discord shows them. */
+const PICTURE = /\.(png|jpe?g|gif|webp|avif)$/i;
+
+/**
+ * The files of a message without components that nothing in it shows, like a picture an embed doesn't use, as Discord
+ * shows them under the text: the pictures in a gallery, the other files as cards.
+ */
+function plainAttachments(body: MessageBody, attachments: Attachments): string[] {
+  if ((body.flags ?? 0) & MessageFlags.IsComponentsV2) return [];
+  const used = JSON.stringify([body.embeds, body.components]);
+  const names = Object.keys(attachments).filter((name) => !used.includes(`attachment://${name}`));
+  const pictures = names.filter((name) => PICTURE.test(name)).map((name) => `<img alt="" src="${attachments[name]}">`);
+  return [
+    ...(pictures.length ? [gallery(pictures, true)] : []),
+    ...names.filter((name) => !PICTURE.test(name)).map((name) => file(`attachment://${name}`, attachments)),
+  ];
+}
+
 export function messageComponents(body: MessageBody, names: Names, attachments: Attachments): string {
   const parts = [
+    ...plainAttachments(body, attachments),
     ...(body.embeds ?? []).map((value) => embed(value, names, (url) => mediaUrl(url, attachments))),
     ...(body.components ?? []).map((child) => component(child, names, attachments)),
   ];

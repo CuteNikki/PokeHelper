@@ -497,10 +497,19 @@ body {
 }
 
 /* Discord's media gallery: at most 600px wide with 8px corners outside, 4px gaps and 2px corners between the pictures */
+/*
+ * Discord works out the pictures' shapes for a gallery as wide as it gets and 350px tall, then scales them to the width
+ * there is, so --gallery-width is that widest width
+ */
 .gallery {
-  max-width: 600px;
+  --gallery-width: 600;
+  max-width: calc(var(--gallery-width) * 1px);
   border-radius: 8px;
   overflow: hidden;
+}
+/* Pictures attached to a message without components are a little narrower */
+.gallery.plain {
+  --gallery-width: 550;
 }
 .gallery > * + * {
   margin-top: 4px;
@@ -537,7 +546,7 @@ body {
 .gallery-wide .gallery-frame {
   flex: none;
   height: auto;
-  aspect-ratio: 600 / 350;
+  aspect-ratio: var(--gallery-width) / 350;
 }
 /* Two side by side, square and cut to 280px, also on top of rows of three */
 .gallery-pair {
@@ -573,7 +582,8 @@ body {
 }
 .gallery-stack .gallery-frame {
   height: auto;
-  aspect-ratio: 1.1474;
+  /* Half as wide as the big picture, which Discord makes two thirds of the room in whole pixels */
+  aspect-ratio: calc(round(down, (var(--gallery-width) - 4) * 2 / 3, 1) / 2) / 173;
 }
 /* Four: two rows that share 350px */
 .gallery-four {
@@ -582,7 +592,7 @@ body {
   gap: 4px;
 }
 .gallery-four .gallery-item {
-  aspect-ratio: 298 / 173;
+  aspect-ratio: calc((var(--gallery-width) - 4) / 2) / 173;
 }
 .gallery-grid {
   display: grid;

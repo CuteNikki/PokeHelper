@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import { ComponentType } from 'discord.js';
+import { ComponentType, MessageFlags } from 'discord.js';
 
-import { component, fileSize } from '../../../src/scripts/preview/components';
+import { component, fileSize, messageComponents } from '../../../src/scripts/preview/components';
 import type { Names } from '../../../src/scripts/preview/markdown';
 
 const names: Names = { users: {}, channels: {}, roles: {}, commands: {}, emojis: {}, locale: 'en-GB', timeZone: 'Europe/Berlin' };
@@ -43,4 +43,14 @@ test("a file's card shows the icon for its kind, its name and its size like Disc
   expect(html).toContain('<div class="file-size">101 bytes</div>');
   expect(fileSize(1536)).toBe('1.50 KB');
   expect(fileSize(5 * 1024 * 1024)).toBe('5.00 MB');
+});
+
+test('files attached to a message without components show under it, pictures in a gallery, unless something uses them', () => {
+  const data = 'data:image/png;base64,AAAA';
+  const attachments = { 'a.png': data, 'b.png': data, 'notes.txt': 'data:text/plain;base64,aGk=', 'used.png': data };
+  const html = messageComponents({ content: 'hi', embeds: [{ image: { url: 'attachment://used.png' } }] }, names, attachments);
+  expect(html).toContain('<div class="gallery plain">');
+  expect(html.split('<div class="gallery-item">').length - 1).toBe(2);
+  expect(html).toContain('<div class="file-name">notes.txt</div>');
+  expect(messageComponents({ flags: MessageFlags.IsComponentsV2, components: [] }, names, attachments)).toBe('');
 });
