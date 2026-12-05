@@ -2604,6 +2604,7 @@
       "setUpBy": "Set up by: {{user}}",
       "winnerCount": "Winners: **{{count, number}}**",
       "participants": "Participants: **{{count, number}}**",
+      "entries": "Entries: **{{count, number}}**",
       "winners_one": "**Winner**",
       "winners_other": "**Winners**",
       "noWinners": "Nobody could be drawn.",

@@ -27,7 +27,7 @@ import { getFeatureSwitches, setFeatureSwitch } from 'database/features';
 import {
   cancelGiveaway,
   countGiveaways,
-  countParticipants,
+  countEntries,
   deleteGiveaway,
   getAllWinners,
   getGiveaway,
@@ -172,7 +172,7 @@ function winnerLine(winner: Awaited<ReturnType<typeof getAllWinners>>[number], p
 
 /** One giveaway with everything about it, and buttons for what can be done with it. */
 export async function renderGiveawayPanel(guild: Guild, giveaway: Giveaway, t: Translate): Promise<ResponsePayload> {
-  const [participants, winners] = await Promise.all([countParticipants(giveaway.id), getAllWinners(giveaway.id)]);
+  const [{ participants, entries }, winners] = await Promise.all([countEntries(giveaway.id), getAllWinners(giveaway.id)]);
   // Also one whose time is up but that wasn't ended yet, which End now ends right away
   const running = giveaway.status === 'active';
   const status =
@@ -193,6 +193,8 @@ export async function renderGiveawayPanel(guild: Guild, giveaway: Giveaway, t: T
     t('giveaway.manage.post', { post }),
     t('giveaway.manage.winnerCount', { count: giveaway.winnerCount }),
     t('giveaway.manage.participants', { count: participants }),
+    // Only when bonus entries make them more than one each
+    ...(entries !== participants ? [t('giveaway.manage.entries', { count: entries })] : []),
     t('giveaway.manage.host', { host: giveaway.host ?? userMention(giveaway.hostId) }),
     // Only when someone else is named as the host, otherwise it's the same person twice
     ...(giveaway.host ? [t('giveaway.manage.setUpBy', { user: userMention(giveaway.hostId) })] : []),

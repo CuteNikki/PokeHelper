@@ -189,6 +189,12 @@ export const leaveGiveaway = async (giveawayId: string, userId: string) => (awai
 /** How many people entered a giveaway. */
 export const countParticipants = (giveawayId: string) => prisma.giveawayEntry.count({ where: { giveawayId } });
 
+/** How many people are in a giveaway, and how many entries they have together, which bonus entries make more. */
+export async function countEntries(giveawayId: string): Promise<{ participants: number; entries: number }> {
+  const totals = await prisma.giveawayEntry.aggregate({ where: { giveawayId }, _count: { _all: true }, _sum: { entries: true } });
+  return { participants: totals._count._all, entries: totals._sum.entries ?? 0 };
+}
+
 /** The winners of a giveaway, without the ones who were replaced, in the order they were drawn. */
 export const getWinners = (giveawayId: string) => prisma.giveawayWinner.findMany({ where: { giveawayId, replacedAt: null }, orderBy: { drawnAt: 'asc' } });
 

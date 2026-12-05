@@ -2525,6 +2525,7 @@
       "setUpBy": "Eingerichtet von: {{user}}",
       "winnerCount": "Gewinner: **{{count, number}}**",
       "participants": "Teilnehmer: **{{count, number}}**",
+      "entries": "Lose: **{{count, number}}**",
       "winners_one": "**Gewinner**",
       "winners_other": "**Gewinner**",
       "noWinners": "Es konnte niemand gezogen werden.",
