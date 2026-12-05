@@ -62,7 +62,9 @@ export const saveCountingProgress = async (guildId: string, previousCheckedMessa
         // Counting 1 starts a new run. Without an ongoing run otherwise, like for games from before tracking, its start is unknown
         if (event.number === 1 || !run) {
           if (run) await tx.countingRun.update({ where: { id: run.id }, data: { endedAt: event.at } });
-          run = await tx.countingRun.create({ data: { guildId, startedAt: event.number === 1 ? event.at : null } });
+          run = await tx.countingRun.create({
+            data: event.number === 1 ? { guildId, startedAt: event.at } : { guildId, trackedFrom: event.number, trackedAt: event.at },
+          });
         }
         // Only milestones are looked back at, so the other numbers aren't kept, as a busy game counts thousands
         if (isMilestone(event.number)) {

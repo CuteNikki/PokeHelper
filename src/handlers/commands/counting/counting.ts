@@ -114,14 +114,20 @@ async function describeCurrentRun(counting: GuildCounting, run: CountingRun, t: 
       : t('counting.info.counted', { number }),
   ];
 
-  if (run.startedAt) {
-    lines.push(
-      t('counting.info.started', { time: time(run.startedAt, TimestampStyles.FullDateShortTime), relative: time(run.startedAt, TimestampStyles.RelativeTime) }),
-    );
+  // A run from before tracking is measured from the first number counted since, as its start is unknown
+  const since = run.startedAt
+    ? { at: run.startedAt, number: 0, key: 'counting.info.started' as const }
+    : run.trackedAt && run.trackedFrom !== null
+      ? { at: run.trackedAt, number: run.trackedFrom, key: 'counting.info.trackedSince' as const }
+      : null;
 
-    const elapsed = Date.now() - run.startedAt.getTime();
-    if (elapsed >= DAY) lines.push(t('counting.info.pacePerDay', { pace: formatNumber(Math.round(counting.lastNumber / (elapsed / DAY)), t) }));
-    else if (elapsed >= HOUR) lines.push(t('counting.info.pacePerHour', { pace: formatNumber(Math.round(counting.lastNumber / (elapsed / HOUR)), t) }));
+  if (since) {
+    lines.push(t(since.key, { time: time(since.at, TimestampStyles.FullDateShortTime), relative: time(since.at, TimestampStyles.RelativeTime) }));
+
+    const counted = Math.max(counting.lastNumber - since.number, 0);
+    const elapsed = Date.now() - since.at.getTime();
+    if (elapsed >= DAY) lines.push(t('counting.info.pacePerDay', { pace: formatNumber(Math.round(counted / (elapsed / DAY)), t) }));
+    else if (elapsed >= HOUR) lines.push(t('counting.info.pacePerHour', { pace: formatNumber(Math.round(counted / (elapsed / HOUR)), t) }));
   } else {
     lines.push(t('counting.info.startedUnknown'));
   }

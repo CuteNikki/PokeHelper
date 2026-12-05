@@ -280,6 +280,8 @@ model CountingRun {
 
   // State
   startedAt     DateTime? // when 1 was counted, null for the run that was ongoing when tracking started
+  trackedFrom   Int? // for the run that was ongoing when tracking started, the first number counted since, to measure its pace from
+  trackedAt     DateTime? // and when that number was counted
   endedAt       DateTime? // null while the run is ongoing
   endedByUserId String? // who sent the wrong number
   finalNumber   Int       @default(0) // the number reached, set when the run ends

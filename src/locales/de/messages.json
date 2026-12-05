@@ -209,6 +209,7 @@
       "counted": "Gezählt: **{{number}}**",
       "countedLink": "Gezählt: [**{{number}}**]({{link}})",
       "started": "Gestartet: {{time}} ({{relative}})",
+      "trackedSince": "Erfasst seit: {{time}} ({{relative}})",
       "startedUnknown": "Gestartet: bevor es Statistiken gab",
       "notStarted": "Hier hat noch niemand gezählt. Schick eine `1` in {{channel}}, um loszulegen!",
       "pacePerDay": "Tempo: ungefähr **{{pace}}** pro Tag",

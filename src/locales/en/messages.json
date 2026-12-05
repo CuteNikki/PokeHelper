@@ -508,6 +508,7 @@
       "counted": "Counted: **{{number}}**",
       "countedLink": "Counted: [**{{number}}**]({{link}})",
       "started": "Started: {{time}} ({{relative}})",
+      "trackedSince": "Tracked since: {{time}} ({{relative}})",
       "startedUnknown": "Started: before stats were tracked",
       "notStarted": "Nobody has counted yet. Send `1` in {{channel}} to start!",
       "pacePerDay": "Pace: about **{{pace}}** per day",
