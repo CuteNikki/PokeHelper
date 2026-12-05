@@ -173,6 +173,18 @@ body {
   padding: 0.125rem 1.5rem 0.125rem 4.5rem;
   min-height: 2.75rem;
 }
+/* The channel's name above its messages, when a step shows messages in more than one */
+.channel-heading {
+  margin: 1.0625rem 1rem 0;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.channel-heading + .message {
+  margin-top: 0.5rem;
+}
 /* Under the one before it by the same author, without avatar and name, so without the room for them */
 .message.grouped {
   margin-top: 0;

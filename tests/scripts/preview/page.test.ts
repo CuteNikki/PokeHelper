@@ -37,3 +37,19 @@ test('a reply to a command and an ephemeral message start a group of their own',
   ]);
   expect(count(html, '<div class="message grouped">')).toBe(0);
 });
+
+test('a frame with messages in more than one channel names each channel above its messages', () => {
+  const channelNames = { ...names, channels: { '10': 'general', '11': 'logs' } };
+  const html = renderPage(
+    [{ frame: { scene: 's', label: 's', messages: [text('2', 'hi', { channelId: '10' }), text('1', 'log', { channelId: '11' })], names: channelNames } }],
+    'dark',
+  );
+  expect(count(html, '<div class="channel-heading">')).toBe(2);
+  expect(html).toContain('#logs');
+});
+
+test('messages in one channel have no channel heading, and the same author in another channel starts a new group', () => {
+  expect(count(render([text('1', 'one'), text('1', 'two')]), 'channel-heading">')).toBe(0);
+  const html = render([text('1', 'one', { channelId: '10' }), text('1', 'two', { channelId: '11' })]);
+  expect(count(html, '<div class="message grouped">')).toBe(0);
+});

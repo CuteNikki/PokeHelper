@@ -28,6 +28,10 @@ export interface PreviewMessage {
   edited?: boolean;
   /** A form the bot opened, drawn over the chat instead of as a message. */
   modal?: APIModalInteractionResponseCallbackData;
+  /** The channel it's in, when not the one the commands are used in. */
+  channelId?: string;
+  /** The reactions on it, each emoji with who reacted, in the order they were added. */
+  reactions?: { emoji: string; userIds: string[] }[];
 }
 
 export type Theme = 'dark' | 'light';
@@ -80,7 +84,30 @@ function botAvatar(id: string): string {
  * after, and neither a reply to a command nor one only its author sees.
  */
 const isGrouped = (value: PreviewMessage, previous: PreviewMessage | undefined) =>
-  previous !== undefined && previous.authorId === value.authorId && !value.usedBy && !value.ephemeral && !previous.ephemeral;
+  previous !== undefined &&
+  previous.authorId === value.authorId &&
+  previous.channelId === value.channelId &&
+  !value.usedBy &&
+  !value.ephemeral &&
+  !previous.ephemeral;
+
+/**
+ * The messages of a step, with the channel's name above each run of them when they're in more than one, like a log entry
+ * and the reply that caused it. Not like Discord shows it, which is one channel at a time.
+ */
+function chatOf(messages: PreviewMessage[], names: Names, time: string): string {
+  const channels = new Set(messages.map((value) => value.channelId));
+  return messages
+    .map((value, i) => {
+      const previous = messages[i - 1];
+      const heading =
+        channels.size > 1 && (i === 0 || previous?.channelId !== value.channelId)
+          ? `<div class="channel-heading">#${escapeHtml(names.channels[value.channelId ?? ''] ?? 'general')}</div>`
+          : '';
+      return heading + message(value, names, time, isGrouped(value, previous));
+    })
+    .join('');
+}
 
 function message(value: PreviewMessage, names: Names, time: string, grouped = false): string {
   const author = names.users[value.authorId];
@@ -110,11 +137,15 @@ export function renderPage(columns: { title?: string; frame: Frame }[], theme: T
     .map(({ title, frame }) => {
       const heading = title ? `<div class="column-title">${escapeHtml(title)}</div>` : '';
       const modal = frame.messages.find((value) => value.modal);
-      const chat = frame.messages.filter((value) => !value.modal).map((value, i, list) => message(value, frame.names, time, isGrouped(value, list[i - 1])));
+      const chat = chatOf(
+        frame.messages.filter((value) => !value.modal),
+        frame.names,
+        time,
+      );
       const overlay = modal?.modal
         ? form(modal.modal, { name: frame.names.users[modal.authorId]?.name ?? 'the app', avatar: botAvatar(modal.authorId) }, frame.names)
         : '';
-      const content = overlay ? `<div class="with-form"><div class="chat">${chat.join('')}</div>${overlay}</div>` : `<div class="chat">${chat.join('')}</div>`;
+      const content = overlay ? `<div class="with-form"><div class="chat">${chat}</div>${overlay}</div>` : `<div class="chat">${chat}</div>`;
       return `<div class="column">${heading}${content}</div>`;
     })
     .join('');
