@@ -25,6 +25,25 @@ const BUTTON_CLASSES: Record<number, string> = {
 /** A file's URL: the picture sent with the message, or the URL itself. */
 const mediaUrl = (url: string, attachments: Attachments) => (url.startsWith('attachment://') ? (attachments[url.slice(13)] ?? '') : url);
 
+/**
+ * A media gallery laid out like Discord's: one picture keeps its shape; two sit side by side; three are a big one with two
+ * stacked beside it; four are a 2 by 2 grid; more fill rows of three, under one wide picture or a pair for what doesn't fit.
+ */
+function gallery(pictures: string[]): string {
+  // Discord sets one picture inline, so the line around it adds a little room under it
+  if (pictures.length === 1) return `<div class="gallery-line"><div class="gallery single">${pictures[0]}</div></div>`;
+  const items = (list: string[]) => list.map((picture) => `<div class="gallery-item"><div class="gallery-frame">${picture}</div></div>`).join('');
+  const row = (kind: string, list: string[]) => `<div class="gallery-${kind}">${items(list)}</div>`;
+  if (pictures.length === 3) {
+    return `<div class="gallery"><div class="gallery-three">${items(pictures.slice(0, 1))}<div class="gallery-stack">${items(pictures.slice(1))}</div></div></div>`;
+  }
+  if (pictures.length === 4) return `<div class="gallery">${row('four', pictures)}</div>`;
+  const top = pictures.length % 3;
+  const first = top === 1 ? row('wide', pictures.slice(0, 1)) : top === 2 ? row('pair', pictures.slice(0, 2)) : '';
+  const rest = pictures.slice(top);
+  return `<div class="gallery">${first}${rest.length > 0 ? row('grid', rest) : ''}</div>`;
+}
+
 /** An emoji on a button or select option, which can be a custom one by ID or a unicode one. */
 function emoji(value: { id?: string | null; name?: string | null; animated?: boolean } | undefined, names: Names): string {
   if (!value) return '';
@@ -72,12 +91,10 @@ export function component(value: APIMessageComponent | APIMessageTopLevelCompone
     case ComponentType.Thumbnail:
       return `<img class="thumbnail" alt="${escapeHtml(value.description ?? '')}" src="${escapeHtml(mediaUrl(value.media.url, attachments))}">`;
     case ComponentType.MediaGallery: {
-      const items = value.items
-        .map((item) => `<img alt="${escapeHtml(item.description ?? '')}" src="${escapeHtml(mediaUrl(item.media.url, attachments))}">`)
-        .join('');
-      const gallery = `<div class="gallery count-${Math.min(value.items.length, 4)}">${items}</div>`;
-      // Discord sets one picture inline, so the line around it adds a little room under it
-      return value.items.length === 1 ? `<div class="gallery-line">${gallery}</div>` : gallery;
+      const pictures = value.items.map(
+        (item) => `<img alt="${escapeHtml(item.description ?? '')}" src="${escapeHtml(mediaUrl(item.media.url, attachments))}">`,
+      );
+      return gallery(pictures);
     }
     case ComponentType.File:
       return `<div class="file">${escapeHtml(value.file.url.replace('attachment://', ''))}</div>`;

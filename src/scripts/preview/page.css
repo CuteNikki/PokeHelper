@@ -392,36 +392,114 @@ body {
   border-radius: 8px;
 }
 
+/* Discord's media gallery: at most 600px wide with 8px corners outside, 4px gaps and 2px corners between the pictures */
 .gallery {
-  display: grid;
-  gap: 4px;
+  max-width: 600px;
   border-radius: 8px;
   overflow: hidden;
-  max-width: 600px;
+}
+.gallery > * + * {
+  margin-top: 4px;
+}
+/*
+ * Each picture keeps its own shape, a pixel wider than its cell, and is cut off at the cell's edges from the top, like
+ * Discord's; in the layouts with a pair or three it fills the height instead.
+ */
+.gallery-item {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.gallery-frame {
+  width: 100%;
+  height: 100%;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.gallery-frame img {
+  display: block;
+  min-width: 100%;
+  min-height: 100%;
+  max-width: calc(100% + 1px);
+  object-fit: cover;
+}
+/* A wide picture over rows of three, in a 600 by 350 frame cut to 280px around its middle */
+.gallery-wide .gallery-item {
+  max-height: 280px;
+}
+.gallery-wide .gallery-frame {
+  flex: none;
+  height: auto;
+  aspect-ratio: 600 / 350;
+}
+/* Two side by side, square and cut to 280px, also on top of rows of three */
+.gallery-pair {
+  display: flex;
+  gap: 4px;
+  max-height: 280px;
+}
+.gallery-pair .gallery-item {
+  flex: 1;
+}
+.gallery-pair .gallery-frame {
+  aspect-ratio: 1;
+}
+.gallery-pair img,
+.gallery-three img {
+  height: 100%;
+}
+/* Three: the first takes two thirds, the other two are stacked beside it in Discord's shape for them, 350px tall at most */
+.gallery-three {
+  display: flex;
+  gap: 4px;
+  max-height: 350px;
+}
+.gallery-three > .gallery-item {
+  flex: 2;
+}
+.gallery-stack {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.gallery-stack .gallery-frame {
+  height: auto;
+  aspect-ratio: 1.1474;
+}
+/* Four: two rows that share 350px */
+.gallery-four {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+.gallery-four .gallery-item {
+  aspect-ratio: 298 / 173;
+}
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+.gallery-grid .gallery-item,
+.gallery-grid img {
+  aspect-ratio: 1;
 }
 /* One picture keeps its shape and fits in 350px of height, like Discord's one-by-one grid, set inline in a 1rem line */
 .gallery-line {
   font-size: 1rem;
   line-height: 1rem;
 }
-.gallery.count-1 {
+.gallery.single {
   display: inline-block;
   vertical-align: baseline;
 }
-.gallery.count-2,
-.gallery.count-4 {
-  grid-template-columns: 1fr 1fr;
-}
-.gallery.count-3 {
-  grid-template-columns: 1fr 1fr 1fr;
-}
-.gallery img {
+.gallery.single img {
   display: block;
-  width: 100%;
-  height: auto;
-}
-.gallery.count-1 img {
-  width: auto;
   max-width: 100%;
   max-height: 350px;
 }
