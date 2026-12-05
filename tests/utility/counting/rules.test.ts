@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
 import {
+  accuracy,
   applyCount,
   checkCount,
   formatLives,
@@ -241,5 +242,17 @@ describe('lives', () => {
   test('hearts show the lives left', () => {
     expect(formatLives(2, 3)).toBe('❤️❤️🖤');
     expect(formatLives(0, 3)).toBe('🖤🖤🖤');
+  });
+});
+
+describe('accuracy', () => {
+  test.each([
+    [2145, 3, 99.8],
+    [29, 71, 29],
+    [10, 0, 100],
+    [0, 0, 0],
+    [1, 1, 50],
+  ])('%p counted and %p mistakes is %p%', (counted, mistakes, expected) => {
+    expect(accuracy(counted, mistakes)).toBe(expected);
   });
 });

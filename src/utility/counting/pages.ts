@@ -90,7 +90,7 @@ export async function buildCountingLeaderboard(guildId: string, requested: numbe
       position: formatNumber(page * COUNTING_PAGE_SIZE + index + 1, t),
       user: userMention(counter.userId),
       counted: formatNumber(counter.counted, t),
-      accuracy: accuracy(counter.counted, counter.mistakes),
+      accuracy: formatNumber(accuracy(counter.counted, counter.mistakes), t, { maximumFractionDigits: 1 }),
     }),
   );
   return buildPage('leaderboard', [t('counting.leaderboard.title'), ...lines], page, pages, t);

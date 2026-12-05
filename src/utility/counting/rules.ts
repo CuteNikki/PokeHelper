@@ -187,8 +187,8 @@ export function replayCounts(
   return result;
 }
 
-/** How often someone counted right, in percent. */
-export const accuracy = (counted: number, mistakes: number) => Math.round((counted / Math.max(1, counted + mistakes)) * 100);
+/** How often someone counted right, in percent with one decimal. Rounded down, so only counting without mistakes shows 100. */
+export const accuracy = (counted: number, mistakes: number) => Math.floor((counted * 1000) / Math.max(1, counted + mistakes)) / 10;
 
 /** Show lives as hearts, like ❤️❤️🖤 for 2 of 3 lives left. */
 export const formatLives = (livesLeft: number, maxLives: number) => '❤️'.repeat(Math.max(0, livesLeft)) + '🖤'.repeat(Math.max(0, maxLives - livesLeft));
