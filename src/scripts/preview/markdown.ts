@@ -92,7 +92,7 @@ const INLINE: InlineRule[] = [
   { pattern: /\*(?=\S)([\s\S]+?)(?<=\S)\*(?!\*)/y, render: (m, names) => `<em>${inline(m[1]!, names)}</em>` },
   { pattern: /(?<![a-zA-Z0-9])_([\s\S]+?)_(?![a-zA-Z0-9_])/y, render: (m, names) => `<em>${inline(m[1]!, names)}</em>` },
   { pattern: /~~([\s\S]+?)~~/y, render: (m, names) => `<s>${inline(m[1]!, names)}</s>` },
-  { pattern: /\|\|([\s\S]+?)\|\|/y, render: (m, names) => `<span class="spoiler">${inline(m[1]!, names)}</span>` },
+  { pattern: /\|\|([\s\S]+?)\|\|/y, render: (m, names) => `<span class="spoiler"><span class="spoiler-text">${inline(m[1]!, names)}</span></span>` },
   {
     pattern: /\[([^\]\n]+)\]\(<?(https?:\/\/[^\s)>]+)>?(?:\s+"[^"]*")?\)/y,
     render: (m, names) => `<a href="${escapeHtml(m[2]!)}">${inline(m[1]!, names)}</a>`,

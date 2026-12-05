@@ -5,6 +5,7 @@
 
 .theme-dark {
   --chat-background: hsl(228 6.849% 14.314%);
+  --spoiler-hidden-background: #666770;
   --surface-high: hsl(240 6.494% 15.098%);
   --border-subtle: hsl(240 4% 60.784% / 0.1216);
   --border-normal: hsl(240 4% 60.784% / 0.2);
@@ -35,6 +36,7 @@
 
 .theme-light {
   --chat-background: hsl(0 0% 100%);
+  --spoiler-hidden-background: #8f9097;
   --surface-high: hsl(0 0% 100%);
   --border-subtle: hsl(240 4% 60.784% / 0.2784);
   --border-normal: hsl(240 4% 60.784% / 0.4);
@@ -606,9 +608,14 @@ body {
   border-radius: 3px;
   background: var(--timestamp-background);
 }
+/* Hidden until clicked, as Discord shows a spoiler at first: a grey box the size of its text */
 .markup .spoiler {
   border-radius: 4px;
-  background: var(--background-mod-subtle);
+  background: var(--spoiler-hidden-background);
+  box-decoration-break: clone;
+}
+.markup .spoiler-text {
+  opacity: 0;
 }
 .emoji {
   width: 1.375em;
