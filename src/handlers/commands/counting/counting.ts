@@ -70,7 +70,8 @@ async function buildInfo(counting: GuildCounting, t: Translate): Promise<string[
 
   const lines = [
     t('counting.info.title'),
-    t('counting.info.overview', { channel: channelMention(counting.channelId), next: formatNumber(counting.lastNumber + 1, t) }),
+    t('counting.info.channel', { channel: channelMention(counting.channelId) }),
+    t('counting.info.next', { next: formatNumber(counting.lastNumber + 1, t) }),
     '',
   ];
 
@@ -103,10 +104,15 @@ async function buildInfo(counting: GuildCounting, t: Translate): Promise<string[
   return lines;
 }
 
-/** When the run started, how fast it's going, its milestones and who counted last. */
+/** How far the run got, when it started, how fast it's going, its milestones and who counted last. */
 async function describeCurrentRun(counting: GuildCounting, run: CountingRun, t: Translate): Promise<string[]> {
-  const lines: string[] = [];
-  const progress = [t('counting.info.progress', { number: formatNumber(counting.lastNumber, t) })];
+  const number = formatNumber(counting.lastNumber, t);
+  // The count links to the message that counted it, so the last counted line needs no link of its own
+  const lines = [
+    counting.lastNumberMessageId
+      ? t('counting.info.countedLink', { number, link: messageLink(counting.channelId, counting.lastNumberMessageId, counting.guildId) })
+      : t('counting.info.counted', { number }),
+  ];
 
   if (run.startedAt) {
     lines.push(
@@ -114,12 +120,11 @@ async function describeCurrentRun(counting: GuildCounting, run: CountingRun, t: 
     );
 
     const elapsed = Date.now() - run.startedAt.getTime();
-    if (elapsed >= DAY) progress.push(t('counting.info.pacePerDay', { pace: formatNumber(Math.round(counting.lastNumber / (elapsed / DAY)), t) }));
-    else if (elapsed >= HOUR) progress.push(t('counting.info.pacePerHour', { pace: formatNumber(Math.round(counting.lastNumber / (elapsed / HOUR)), t) }));
+    if (elapsed >= DAY) lines.push(t('counting.info.pacePerDay', { pace: formatNumber(Math.round(counting.lastNumber / (elapsed / DAY)), t) }));
+    else if (elapsed >= HOUR) lines.push(t('counting.info.pacePerHour', { pace: formatNumber(Math.round(counting.lastNumber / (elapsed / HOUR)), t) }));
   } else {
     lines.push(t('counting.info.startedUnknown'));
   }
-  lines.push(progress.join(' · '));
   // With a single life there's nothing to show, the next mistake simply resets
   if (counting.maxLives !== null && counting.maxLives > 1) lines.push(t('counting.info.lives', { lives: formatLives(counting.livesLeft, counting.maxLives) }));
 
@@ -137,13 +142,9 @@ async function describeCurrentRun(counting: GuildCounting, run: CountingRun, t: 
     lines.push(t('counting.info.milestones', { milestones: milestones.join(' · ') }));
   }
 
-  if (counting.lastNumberByUserId && counting.lastNumberAt && counting.lastNumberMessageId) {
+  if (counting.lastNumberByUserId && counting.lastNumberAt) {
     lines.push(
-      t('counting.info.lastCounted', {
-        user: userMention(counting.lastNumberByUserId),
-        relative: time(counting.lastNumberAt, TimestampStyles.RelativeTime),
-        link: messageLink(counting.channelId, counting.lastNumberMessageId, counting.guildId),
-      }),
+      t('counting.info.lastCounted', { user: userMention(counting.lastNumberByUserId), relative: time(counting.lastNumberAt, TimestampStyles.RelativeTime) }),
     );
   }
 
