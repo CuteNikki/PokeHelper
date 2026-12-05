@@ -63,12 +63,12 @@ export async function buildBerry(itemSlug: string, language: string, t: Translat
   }
 
   const details = [
-    `${bold(t('berries.firmnessLabel'))} ${firmness}`,
-    `${bold(t('berries.size'))} ${formatNumber(berry.size / 10, t, { maximumFractionDigits: 1 })} cm`,
+    t('berries.firmnessLine', { firmness }),
+    t('berries.sizeLine', { size: formatNumber(berry.size / 10, t, { maximumFractionDigits: 1 }) }),
     // The games count the time to grow in stages, which are this many hours each
-    `${bold(t('berries.growth'))} ${t('berries.growthTime', { hours: formatNumber(berry.growth_time, t) })}`,
-    `${bold(t('berries.harvest'))} ${t('berries.harvestCount', { count: formatNumber(berry.max_harvest, t) })}`,
-    `${bold(t('berries.naturalGift'))} ${t('berries.giftPower', { type: withTypeEmoji(giftType, nameOf('types', giftType, language)), power: formatNumber(berry.natural_gift_power, t) })}`,
+    t('berries.growthLine', { hours: formatNumber(berry.growth_time, t) }),
+    t('berries.harvestLine', { count: formatNumber(berry.max_harvest, t) }),
+    t('berries.giftLine', { type: withTypeEmoji(giftType, nameOf('types', giftType, language)), power: formatNumber(berry.natural_gift_power, t) }),
   ];
   container
     .addSeparatorComponents(new SeparatorBuilder())

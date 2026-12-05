@@ -2232,7 +2232,6 @@
       "bitter": "Bitter",
       "sour": "Sour"
     },
-    "firmnessLabel": "Firmness",
     "firmness": {
       "very-soft": "Very soft",
       "soft": "Soft",
@@ -2240,13 +2239,11 @@
       "very-hard": "Very hard",
       "super-hard": "Super hard"
     },
-    "size": "Size",
-    "growth": "Growth",
-    "growthTime": "{{hours}} h per stage",
-    "harvest": "Harvest",
-    "naturalGift": "Natural Gift",
-    "harvestCount": "up to {{count}} a tree",
-    "giftPower": "{{type}}, {{power}} power"
+    "firmnessLine": "Firmness: **{{firmness}}**",
+    "sizeLine": "Size: **{{size}} cm**",
+    "growthLine": "Growth: **{{hours}} h** per stage",
+    "harvestLine": "Harvest: up to **{{count}}** a tree",
+    "giftLine": "Natural Gift: {{type}}, **{{power}}** power"
   },
   "natures": {
     "title": "### {{icon.leaf}} {{name}}",

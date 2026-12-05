@@ -2153,7 +2153,6 @@
       "bitter": "Bitter",
       "sour": "Sauer"
     },
-    "firmnessLabel": "Festigkeit",
     "firmness": {
       "very-soft": "Sehr weich",
       "soft": "Weich",
@@ -2161,13 +2160,11 @@
       "very-hard": "Sehr hart",
       "super-hard": "Steinhart"
     },
-    "size": "Größe",
-    "growth": "Wachstum",
-    "growthTime": "{{hours}} Std. pro Phase",
-    "harvest": "Ernte",
-    "naturalGift": "Beerenkräfte",
-    "harvestCount": "bis zu {{count}} pro Baum",
-    "giftPower": "{{type}}, Stärke {{power}}"
+    "firmnessLine": "Festigkeit: **{{firmness}}**",
+    "sizeLine": "Größe: **{{size}} cm**",
+    "growthLine": "Wachstum: **{{hours}} Std.** pro Phase",
+    "harvestLine": "Ernte: bis zu **{{count}}** pro Baum",
+    "giftLine": "Beerenkräfte: {{type}}, Stärke **{{power}}**"
   },
   "natures": {
     "title": "### {{icon.leaf}} {{name}}",
