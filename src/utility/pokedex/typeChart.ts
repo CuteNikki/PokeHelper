@@ -13,7 +13,7 @@ import {
 import { buttonIcon, typeEmoji, withTypeEmoji } from 'utility/emojis';
 import type { Translate } from 'utility/i18next';
 import { type ApiDamageRelations, getType } from 'utility/pokedex/api';
-import { addBlocks, labeled } from 'utility/pokedex/lookup';
+import { addBlocks, addLinks, labeled } from 'utility/pokedex/lookup';
 import { nameOf } from 'utility/pokedex/names';
 import { linkSelect, type PageContext, pageButton, viewButton } from 'utility/pokedex/pages';
 import { renderTypeChartCard } from 'utility/pokedex/typeChartCard';
@@ -95,7 +95,7 @@ export async function buildTypePage(slug: string, language: string, t: Translate
     related.map((type) => ({ page: { kind: 'type' as const, slug: type }, label: nameOf('types', type, language) })),
     t('pages.links.types'),
   );
-  if (links) container.addActionRowComponents(links);
+  addLinks(container, links);
   const chart = chartButton(context, t);
   if (chart) container.addActionRowComponents(new ActionRowBuilder<ButtonBuilder>().addComponents(chart));
   return messageOf(container);
@@ -154,7 +154,7 @@ export async function buildTypeChart(language: string, t: Translate, context: Pa
     TYPES.map((type) => ({ page: { kind: 'type' as const, slug: type }, label: nameOf('types', type, language) })),
     t('pages.links.types'),
   );
-  if (links) container.addActionRowComponents(links);
+  addLinks(container, links);
   // Between the card and the text, keeping the way back
   container.addActionRowComponents(
     new ActionRowBuilder<ButtonBuilder>().addComponents(

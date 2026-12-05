@@ -3,7 +3,7 @@ import { ContainerBuilder, subtext, TextDisplayBuilder } from 'discord.js';
 import { formatNumber } from 'utility/duration';
 import type { Translate } from 'utility/i18next';
 import { getAbility, idFromUrl } from 'utility/pokedex/api';
-import { addBlocks, apiName, labeled, newestText, textIn } from 'utility/pokedex/lookup';
+import { addBlocks, addLinks, apiName, labeled, newestText, textIn } from 'utility/pokedex/lookup';
 import { listWithMore, pokemonNames } from 'utility/pokedex/lookups/item';
 import { nameOf } from 'utility/pokedex/names';
 import { linkSelect, type PageContext, pokemonLinks } from 'utility/pokedex/pages';
@@ -44,10 +44,7 @@ export async function buildAbility(slug: string, language: string, t: Translate,
   const container = new ContainerBuilder()
     .setAccentColor(ThemeColors.info)
     .addTextDisplayComponents(new TextDisplayBuilder().setContent(header.filter(Boolean).join('\n')));
-  addBlocks(container, [
-    effect && labeled(t('abilities.effect'), effect),
-    [list(t('abilities.pokemon'), usual), list(t('abilities.hidden'), hidden)].filter(Boolean).join('\n\n'),
-  ]);
+  addBlocks(container, [effect && labeled(t('abilities.effect'), effect), list(t('abilities.pokemon'), usual), list(t('abilities.hidden'), hidden)]);
   const hiddenSlugs = new Set(ability.pokemon.filter((entry) => entry.is_hidden).map((entry) => entry.pokemon.name));
   const links = linkSelect(
     context.page,
@@ -58,6 +55,6 @@ export async function buildAbility(slug: string, language: string, t: Translate,
     ),
     t('pages.links.pokemon'),
   );
-  if (links) container.addActionRowComponents(links);
+  addLinks(container, links);
   return messageOf(container);
 }

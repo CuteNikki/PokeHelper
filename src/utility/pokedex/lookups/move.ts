@@ -5,7 +5,7 @@ import { withTypeEmoji } from 'utility/emojis';
 import type { Translate } from 'utility/i18next';
 import { getContestEffect, getMove, idFromUrl } from 'utility/pokedex/api';
 import { CONDITION_TYPES, emojiBar } from 'utility/pokedex/bars';
-import { apiName, newestText, textIn } from 'utility/pokedex/lookup';
+import { addLinks, apiName, newestText, textIn } from 'utility/pokedex/lookup';
 import { nameOf } from 'utility/pokedex/names';
 import { linkSelect, type PageContext, pokemonLinks } from 'utility/pokedex/pages';
 import { TYPE_COLORS } from 'utility/pokedex/types';
@@ -101,6 +101,6 @@ export async function buildMove(slug: string, language: string, t: Translate, co
     ],
     t('pages.links.move'),
   );
-  if (links) container.addActionRowComponents(links);
+  addLinks(container, links);
   return messageOf(container);
 }

@@ -4,7 +4,7 @@ import { formatNumber } from 'utility/duration';
 import { buttonIcon, statChangeIcon } from 'utility/emojis';
 import type { Translate } from 'utility/i18next';
 import { type ApiNature, getNature } from 'utility/pokedex/api';
-import { apiName } from 'utility/pokedex/lookup';
+import { addLinks, apiName } from 'utility/pokedex/lookup';
 import { flavorName } from 'utility/pokedex/lookups/berry';
 import { getPokedexData, nameOf } from 'utility/pokedex/names';
 import { linkSelect, type PageContext, pageButton } from 'utility/pokedex/pages';
@@ -99,6 +99,6 @@ export async function buildNatureList(language: string, t: Translate, context: P
     sorted.map((nature) => ({ page: { kind: 'nature' as const, slug: nature.name }, label: natureName(nature), description: effect(nature) })),
     t('pages.links.natures'),
   );
-  if (links) container.addActionRowComponents(links);
+  addLinks(container, links);
   return messageOf(container);
 }

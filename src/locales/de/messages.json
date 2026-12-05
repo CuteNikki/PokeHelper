@@ -2131,7 +2131,7 @@
     "notFound": "Ich konnte kein Item namens **{{name}}** finden. Wähl einen der Vorschläge.",
     "picture": "Bild von {{name}}",
     "effect": "Effekt",
-    "fling": "Schleuder-Stärke",
+    "flingPower": "Schleuder-Stärke: **{{power}}**",
     "heldBy": "Wilde Pokémon, die es tragen"
   },
   "abilities": {

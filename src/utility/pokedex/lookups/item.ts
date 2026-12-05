@@ -1,9 +1,9 @@
-import { bold, ContainerBuilder, SectionBuilder, subtext, TextDisplayBuilder, ThumbnailBuilder } from 'discord.js';
+import { ContainerBuilder, SectionBuilder, subtext, TextDisplayBuilder, ThumbnailBuilder } from 'discord.js';
 
 import { formatNumber } from 'utility/duration';
 import type { Translate } from 'utility/i18next';
 import { getItem, getItemCategory } from 'utility/pokedex/api';
-import { addBlocks, apiName, labeled, newestText, textIn } from 'utility/pokedex/lookup';
+import { addBlocks, addLinks, apiName, labeled, newestText, textIn } from 'utility/pokedex/lookup';
 import { findBySlug, fromSlug, getPokedexData, matchName, nameOf } from 'utility/pokedex/names';
 import { linkSelect, type PageContext, pokemonLinks } from 'utility/pokedex/pages';
 import { messageOf, type ResponsePayload } from 'utility/response';
@@ -65,12 +65,8 @@ export async function buildItem(slug: string, language: string, t: Translate, co
 
   addBlocks(container, [
     effect && labeled(t('items.effect'), effect),
-    [
-      item.fling_power ? `${bold(t('items.fling'))} ${formatNumber(item.fling_power, t)}` : null,
-      holders.length > 0 ? labeled(t('items.heldBy'), listWithMore(holders, MAX_HOLDERS, t)) : null,
-    ]
-      .filter(Boolean)
-      .join('\n\n'),
+    item.fling_power ? t('items.flingPower', { power: formatNumber(item.fling_power, t) }) : null,
+    holders.length > 0 ? labeled(t('items.heldBy'), listWithMore(holders, MAX_HOLDERS, t)) : null,
   ]);
   // A berry's own page first, then the Pokémon holding it
   const links = linkSelect(
@@ -84,6 +80,6 @@ export async function buildItem(slug: string, language: string, t: Translate, co
     ],
     t('pages.links.item'),
   );
-  if (links) container.addActionRowComponents(links);
+  addLinks(container, links);
   return messageOf(container);
 }

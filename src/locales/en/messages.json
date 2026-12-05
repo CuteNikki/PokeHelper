@@ -2210,7 +2210,7 @@
     "notFound": "I couldn't find an item called **{{name}}**. Pick one of the suggestions.",
     "picture": "Picture of {{name}}",
     "effect": "Effect",
-    "fling": "Fling power",
+    "flingPower": "Fling power: **{{power}}**",
     "heldBy": "Held by wild Pokémon"
   },
   "abilities": {

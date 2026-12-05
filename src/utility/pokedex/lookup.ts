@@ -1,4 +1,12 @@
-import { bold, type ContainerBuilder, SeparatorBuilder, TextDisplayBuilder } from 'discord.js';
+import {
+  type ActionRowBuilder,
+  bold,
+  type ContainerBuilder,
+  SeparatorBuilder,
+  SeparatorSpacingSize,
+  type StringSelectMenuBuilder,
+  TextDisplayBuilder,
+} from 'discord.js';
 
 import { FALLBACK_LANGUAGE } from 'utility/i18next';
 
@@ -33,6 +41,12 @@ export function addBlocks(container: ContainerBuilder, blocks: (string | null | 
   for (const block of blocks) {
     if (block) container.addSeparatorComponents(new SeparatorBuilder()).addTextDisplayComponents(new TextDisplayBuilder().setContent(block));
   }
+  return container;
+}
+
+/** Add the select of pages to go to under an answer, with a large divider above it, like above the controls of the settings panels. */
+export function addLinks(container: ContainerBuilder, links: ActionRowBuilder<StringSelectMenuBuilder> | null): ContainerBuilder {
+  if (links) container.addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Large)).addActionRowComponents(links);
   return container;
 }
 

@@ -3,7 +3,7 @@ import { ContainerBuilder, subtext, TextDisplayBuilder } from 'discord.js';
 import { withTypeEmoji } from 'utility/emojis';
 import type { Translate } from 'utility/i18next';
 import { getPokemon } from 'utility/pokedex/api';
-import { addBlocks, labeled } from 'utility/pokedex/lookup';
+import { addBlocks, addLinks, labeled } from 'utility/pokedex/lookup';
 import { damageTaken } from 'utility/pokedex/matchups';
 import { findBySlug, matchName, nameOf } from 'utility/pokedex/names';
 import { linkSelect, type PageContext, pokemonLinks } from 'utility/pokedex/pages';
@@ -91,6 +91,6 @@ export async function buildTeam(slug: string, language: string, t: Translate, co
     ),
     t('pages.links.pokemon'),
   );
-  if (links) container.addActionRowComponents(links);
+  addLinks(container, links);
   return quietMessageOf(container);
 }

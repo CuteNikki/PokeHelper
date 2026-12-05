@@ -5,7 +5,7 @@ import { withTypeEmoji } from 'utility/emojis';
 import type { Translate } from 'utility/i18next';
 import { type ApiNature, getBerry, getItem, getNature } from 'utility/pokedex/api';
 import { CONDITION_TYPES, emojiBar } from 'utility/pokedex/bars';
-import { apiName, newestText } from 'utility/pokedex/lookup';
+import { addLinks, apiName, newestText } from 'utility/pokedex/lookup';
 import { getPokedexData, nameOf } from 'utility/pokedex/names';
 import { linkSelect, type PageContext } from 'utility/pokedex/pages';
 import { TYPE_COLORS } from 'utility/pokedex/types';
@@ -90,6 +90,6 @@ export async function buildBerry(itemSlug: string, language: string, t: Translat
     ],
     t('pages.links.berry'),
   );
-  if (links) container.addActionRowComponents(links);
+  addLinks(container, links);
   return messageOf(container);
 }

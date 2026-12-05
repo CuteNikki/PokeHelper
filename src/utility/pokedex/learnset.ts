@@ -1,4 +1,4 @@
-import { bold, ContainerBuilder, SeparatorBuilder, subtext, TextDisplayBuilder } from 'discord.js';
+import { bold, ContainerBuilder, SeparatorBuilder, SeparatorSpacingSize, subtext, TextDisplayBuilder } from 'discord.js';
 
 import { formatNumber } from 'utility/duration';
 import type { Translate } from 'utility/i18next';
@@ -116,12 +116,17 @@ export async function buildLearnset(slug: string, language: string, t: Translate
     })),
     t('pages.links.moves'),
   );
+  // A divider between the ways they're learned, like the other parts of an answer. The first one is under the header already
+  sections.forEach((section, index) => {
+    if (index > 0) container.addSeparatorComponents(new SeparatorBuilder());
+    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(section));
+  });
   container
-    .addTextDisplayComponents(new TextDisplayBuilder().setContent(sections.join('\n\n')))
     .addTextDisplayComponents(
       new TextDisplayBuilder().setContent(subtext(t('pokedex.moves.count', { count: new Set(game.moves.map((entry) => entry.move)).size }))),
     )
-    .addSeparatorComponents(new SeparatorBuilder())
+    // Large above the selects, like above the controls of the settings panels
+    .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Large))
     .addActionRowComponents(
       gameSelect(
         gameSelectId(context.page, context.back),
