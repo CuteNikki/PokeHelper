@@ -103,7 +103,8 @@ export async function renderGiveawayList(guild: Guild, tab: GiveawayTab, t: Tran
       number: numberOf(giveaway, t),
       channel: channelMention(giveaway.channelId),
       time: when ? time(when, TimestampStyles.RelativeTime) : '?',
-      people: t('giveaway.participants.people', { count: giveaway._count.entries }),
+      winners: t('giveaway.post.winnerCount', { count: giveaway.winnerCount }),
+      people: t('giveaway.post.participants', { count: giveaway._count.entries }),
     });
   });
   container

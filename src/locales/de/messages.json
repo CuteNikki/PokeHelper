@@ -2504,9 +2504,9 @@
       "countActive": "{{count, number}}/{{max}} laufen",
       "countEnded": "Die neuesten {{shown}} von {{count, number}}",
       "item": {
-        "active": "{{position}}. **{{prize}}** {{number}} · {{channel}} · endet {{time}} · {{people}}",
-        "ended": "{{position}}. **{{prize}}** {{number}} · {{channel}} · beendet {{time}} · {{people}}",
-        "cancelled": "{{position}}. **{{prize}}** {{number}} · {{channel}} · abgesagt {{time}} · {{people}}"
+        "active": "**{{position}}.** **{{prize}}** {{number}}\n{{channel}}\n-# endet {{time}} · {{winners}} · {{people}}",
+        "ended": "**{{position}}.** **{{prize}}** {{number}}\n{{channel}}\n-# beendet {{time}} · {{winners}} · {{people}}",
+        "cancelled": "**{{position}}.** **{{prize}}** {{number}}\n{{channel}}\n-# abgesagt {{time}} · {{winners}} · {{people}}"
       },
       "placeholder": "Wähl eins aus, um es zu verwalten",
       "number": "#{{number}}",
