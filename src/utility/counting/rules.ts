@@ -206,6 +206,14 @@ export function getMilestones(upTo: number): number[] {
   return milestones;
 }
 
+/** The first milestone after a number, like 10000 after 5000. */
+export function nextMilestone(after: number): number {
+  for (let base = FIRST_MILESTONE; ; base *= 10) {
+    const milestone = [base, base * 2.5, base * 5].find((candidate) => candidate > after);
+    if (milestone !== undefined) return milestone;
+  }
+}
+
 /** Whether a number is a milestone, like 100, 250, 500 or 1000. */
 export const isMilestone = (number: number) => getMilestones(number).at(-1) === number;
 

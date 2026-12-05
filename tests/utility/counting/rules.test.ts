@@ -6,6 +6,7 @@ import {
   formatLives,
   getMilestones,
   isMilestone,
+  nextMilestone,
   processCount,
   replayCounts,
   type CountingState,
@@ -176,6 +177,17 @@ describe('milestones', () => {
     [1500, false],
   ])('%p is a milestone: %p', (number, expected) => {
     expect(isMilestone(number)).toBe(expected);
+  });
+
+  test.each([
+    [0, 100],
+    [99, 100],
+    [100, 250],
+    [999, 1000],
+    [6071, 10000],
+    [50000, 100000],
+  ])('the next milestone after %p is %p', (after, expected) => {
+    expect(nextMilestone(after)).toBe(expected);
   });
 });
 

@@ -18,8 +18,8 @@ import { getCountingUser, getCurrentRun, getEntriesForNumbers, getRunCount, getR
 
 import type { CountingRun, GuildCounting } from 'generated/prisma/client';
 import { buildCountingLeaderboard, buildCountingRuns } from 'utility/counting/pages';
-import { accuracy, formatLives, getMilestones } from 'utility/counting/rules';
-import { DAY, formatDuration, formatNumber, HOUR } from 'utility/duration';
+import { accuracy, formatLives, getMilestones, nextMilestone } from 'utility/counting/rules';
+import { DAY, formatNumber, HOUR } from 'utility/duration';
 import { createResponse, sendError, sendResponse } from 'utility/response';
 
 /** How many milestones the info shows, the most recent ones. */
@@ -80,7 +80,9 @@ async function buildInfo(counting: GuildCounting, t: Translate): Promise<string[
   } else {
     lines.push(
       t('counting.info.currentRun', { run: formatNumber(await getRunNumber(counting.guildId, run.id), t) }),
-      ...(await describeCurrentRun(counting, run, t)),
+      ...describeCurrentRun(counting, run, t),
+      '',
+      ...(await describeMilestones(counting, run, t)),
     );
   }
 
@@ -104,8 +106,8 @@ async function buildInfo(counting: GuildCounting, t: Translate): Promise<string[
   return lines;
 }
 
-/** How far the run got, when it started, how fast it's going, its milestones and who counted last. */
-async function describeCurrentRun(counting: GuildCounting, run: CountingRun, t: Translate): Promise<string[]> {
+/** How far the run got, when it started, how fast it's going and who counted last. */
+function describeCurrentRun(counting: GuildCounting, run: CountingRun, t: Translate): string[] {
   const number = formatNumber(counting.lastNumber, t);
   // The count links to the message that counted it, so the last counted line needs no link of its own
   const lines = [
@@ -134,20 +136,6 @@ async function describeCurrentRun(counting: GuildCounting, run: CountingRun, t: 
   // With a single life there's nothing to show, the next mistake simply resets
   if (counting.maxLives !== null && counting.maxLives > 1) lines.push(t('counting.info.lives', { lives: formatLives(counting.livesLeft, counting.maxLives) }));
 
-  // Only milestones counted since tracking started have an entry
-  const entries = await getEntriesForNumbers(run.id, getMilestones(counting.lastNumber).slice(-SHOWN_MILESTONES));
-  if (entries.length > 0) {
-    const milestones = entries.map((entry) =>
-      run.startedAt
-        ? t('counting.info.milestoneAfter', {
-            number: formatNumber(entry.number, t),
-            duration: formatDuration(entry.countedAt.getTime() - run.startedAt.getTime(), t),
-          })
-        : t('counting.info.milestoneOn', { number: formatNumber(entry.number, t), time: time(entry.countedAt, TimestampStyles.ShortDate) }),
-    );
-    lines.push(t('counting.info.milestones', { milestones: milestones.join(' · ') }));
-  }
-
   if (counting.lastNumberByUserId && counting.lastNumberAt) {
     lines.push(
       t('counting.info.lastCounted', { user: userMention(counting.lastNumberByUserId), relative: time(counting.lastNumberAt, TimestampStyles.RelativeTime) }),
@@ -155,6 +143,24 @@ async function describeCurrentRun(counting: GuildCounting, run: CountingRun, t: 
   }
 
   return lines;
+}
+
+/** The most recent milestones of the run, who counted them and when, and the next one. */
+async function describeMilestones(counting: GuildCounting, run: CountingRun, t: Translate): Promise<string[]> {
+  // Only milestones counted since tracking started have an entry
+  const entries = await getEntriesForNumbers(run.id, getMilestones(counting.lastNumber).slice(-SHOWN_MILESTONES));
+  return [
+    t('counting.info.milestones'),
+    ...entries.map((entry) =>
+      t('counting.info.milestone', {
+        number: formatNumber(entry.number, t),
+        link: messageLink(entry.channelId, entry.messageId, counting.guildId),
+        user: userMention(entry.userId),
+        time: time(entry.countedAt, TimestampStyles.ShortDate),
+      }),
+    ),
+    t('counting.info.nextMilestone', { number: formatNumber(nextMilestone(counting.lastNumber), t) }),
+  ];
 }
 
 async function buildUser(guildId: string, userId: string, t: Translate): Promise<string[]> {
