@@ -175,6 +175,7 @@ export interface MessageBody {
   flags?: number;
   components?: APIMessageTopLevelComponent[];
   embeds?: APIEmbed[];
+  sticker_ids?: string[];
 }
 
 /** A message's own text, under its author's name and as wide as the message. */
@@ -232,6 +233,7 @@ function plainAttachments(body: MessageBody, attachments: Attachments): string[]
 
 export function messageComponents(body: MessageBody, names: Names, attachments: Attachments): string {
   const parts = [
+    ...(body.sticker_ids ?? []).map((id) => `<img class="sticker" alt="" src="https://media.discordapp.net/stickers/${escapeHtml(id)}.png?size=160">`),
     ...plainAttachments(body, attachments),
     ...(body.embeds ?? []).map((value) => embed(value, names, (url) => mediaUrl(url, attachments))),
     ...(body.components ?? []).map((child) => component(child, names, attachments)),

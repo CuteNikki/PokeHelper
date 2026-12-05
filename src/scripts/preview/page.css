@@ -595,6 +595,13 @@ body {
 .text-file-more {
   margin: 0 4px 0 16px;
 }
+/* A sticker sent with a message, at Discord's size */
+.sticker {
+  display: block;
+  width: 160px;
+  height: 160px;
+  object-fit: contain;
+}
 /* Something behind a spoiler: blurred under a grey cover, with "Spoiler" in the middle */
 .spoiler-box {
   position: relative;

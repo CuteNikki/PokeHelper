@@ -71,3 +71,9 @@ test('a spoilered container, gallery picture or attached SPOILER_ file is hidden
   const plain = messageComponents({ content: 'hi' }, names, { 'SPOILER_secret.png': data });
   expect(plain).toContain('<div class="spoiler-box">');
 });
+
+test('a sticker sent with a message shows at the size Discord gives stickers', () => {
+  expect(messageComponents({ sticker_ids: ['123'] }, names, {})).toContain(
+    '<img class="sticker" alt="" src="https://media.discordapp.net/stickers/123.png?size=160">',
+  );
+});
