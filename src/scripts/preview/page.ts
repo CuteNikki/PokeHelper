@@ -34,6 +34,8 @@ export interface PreviewMessage {
   reactions?: { emoji: string; userIds: string[] }[];
   /** The message it replies to: who wrote it and its text. */
   replyTo?: { authorId: string; content: string };
+  /** The thread started from it: its name, how many messages it has and the last one. */
+  thread?: { name: string; count: number; last?: { authorId: string; content: string } };
 }
 
 export type Theme = 'dark' | 'light';
@@ -122,6 +124,22 @@ function withEdited(text: string): string {
   return text.endsWith(end) ? `${text.slice(0, -end.length)}${EDITED_INLINE}${end}` : text.replace(/<\/div>$/, `${EDITED_INLINE}</div>`);
 }
 
+/** The card of the thread started from a message: its name and message count, then its last message. */
+function thread(value: PreviewMessage, names: Names): string {
+  if (!value.thread) return '';
+  const { name, count, last } = value.thread;
+  const top = `<div class="thread-top"><span class="thread-name">${escapeHtml(name)}</span><span class="thread-count">${count} ${count === 1 ? 'Message' : 'Messages'} ›</span></div>`;
+  let bottom = '<div class="thread-empty">There are no recent messages in this thread.</div>';
+  if (last) {
+    const author = names.users[last.authorId];
+    const color = author?.color ? ` style="--name-color:${author.color}"` : '';
+    const avatar = author?.bot ? botAvatar(last.authorId) : defaultAvatar(last.authorId);
+    const tag = author?.bot ? `<span class="app-tag">${CHECK}<span>App</span></span>` : '';
+    bottom = `<div class="thread-last"><img class="thread-avatar" src="${avatar}" alt="">${tag}<span class="thread-author"${color}>${escapeHtml(author?.name ?? 'someone')}</span><div class="thread-text">${inline(last.content, names)}</div></div><span class="thread-time">just now</span>`;
+  }
+  return `<div class="thread">${top}<div class="thread-bottom">${bottom}</div></div>`;
+}
+
 /** The reactions under a message, each emoji with how many reacted with it. */
 function reactions(value: PreviewMessage, names: Names): string {
   const shown = (value.reactions ?? []).filter((reaction) => reaction.userIds.length > 0);
@@ -156,7 +174,7 @@ function message(value: PreviewMessage, names: Names, time: string, grouped = fa
   const text = messageText(value.body, names);
   const edited = value.edited && !text ? '<div class="edited">(edited)</div>' : '';
   const ephemeral = value.ephemeral ? `<div class="ephemeral">${EYE}Only you can see this • <span class="dismiss">Dismiss message</span></div>` : '';
-  const content = `${value.edited && text ? withEdited(text) : text}<div class="accessories">${messageComponents(value.body, names, value.attachments)}${edited}${ephemeral}${reactions(value, names)}</div>`;
+  const content = `${value.edited && text ? withEdited(text) : text}<div class="accessories">${messageComponents(value.body, names, value.attachments)}${edited}${ephemeral}${reactions(value, names)}${thread(value, names)}</div>`;
   if (grouped) return `<div class="message grouped">${content}</div>`;
   return `<div class="message${reply ? ' with-reply' : ''}${value.ephemeral ? ' ephemeral-message' : ''}">${reply}<img class="avatar" src="${avatar}" alt=""><div class="header"><span class="username"${color}>${escapeHtml(author?.name ?? 'unknown')}</span>${tag}<span class="time">${time}</span></div>${content}</div>`;
 }

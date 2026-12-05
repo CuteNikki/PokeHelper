@@ -83,3 +83,10 @@ test('a reply shows the message it replies to above it, with a bot tag before a 
     /<span class="app-tag">.*<\/span><span class="reply-name"[^>]*>Poke Helper<\/span><div class="reply-text">The <strong>message<\/strong> that gets a reply<\/div>/,
   );
 });
+
+test('a message with a thread shows its card, with the count and the last message, or that there are none yet', () => {
+  const html = render([text('2', 'idea', { thread: { name: 'Idea', count: 2, last: { authorId: '1', content: 'Discuss it here' } } })]);
+  expect(html).toContain('<span class="thread-name">Idea</span><span class="thread-count">2 Messages ›</span>');
+  expect(html).toContain('<div class="thread-text">Discuss it here</div>');
+  expect(render([text('2', 'idea', { thread: { name: 'Idea', count: 0 } })])).toContain('There are no recent messages in this thread.');
+});

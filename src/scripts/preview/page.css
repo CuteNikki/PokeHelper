@@ -380,6 +380,76 @@ body {
   line-height: 1;
   color: var(--chat-text-muted);
 }
+/* The card of a thread started from a message */
+.thread {
+  justify-self: start;
+  min-width: 0;
+  max-width: min(100%, 480px);
+  margin-top: 8px;
+  padding: 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  background: var(--surface-high);
+  font-size: 0.875rem;
+  line-height: 1.125rem;
+}
+.thread-top {
+  display: flex;
+  font-weight: 600;
+}
+.thread-name {
+  margin-right: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-strong);
+}
+.thread-count {
+  flex-shrink: 0;
+  color: var(--text-link);
+}
+.thread-bottom {
+  display: flex;
+  align-items: center;
+  margin-top: 2px;
+  color: var(--text-default);
+}
+.thread-bottom > :first-child {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+.thread-last {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.thread-avatar {
+  width: 16px;
+  height: 16px;
+  margin-right: 8px;
+  border-radius: 50%;
+}
+.thread-last .app-tag {
+  margin: 2px 4px 0 0;
+}
+.thread-author {
+  flex-shrink: 0;
+  margin-right: 4px;
+  font-weight: 500;
+  opacity: 0.64;
+  color: var(--name-color, var(--text-strong));
+}
+.thread-text {
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.thread-time {
+  flex-shrink: 0;
+  margin-left: 8px;
+  color: var(--text-muted);
+}
 /* The reactions under a message: the background is the same in both themes */
 .reactions {
   display: flex;
@@ -1633,10 +1703,10 @@ a-se {
  * Discord's light theme sets text heavier on screens of normal density, which the pictures are: all message text, the
  * ephemeral note and most of an embed's, names a step more. From the same rules in Discord's stylesheets.
  */
-.theme-light :is(.markup, .reply-text, .ephemeral, .embed-author-name, .embed-description, .embed-footer-text, .form-description) {
+.theme-light :is(.markup, .reply-text, .thread-text, .ephemeral, .embed-author-name, .embed-description, .embed-footer-text, .form-description) {
   font-weight: 500;
 }
-.theme-light :is(.username, .reply-name, .embed-field-name) {
+.theme-light :is(.username, .reply-name, .thread-author, .embed-field-name) {
   font-weight: 600;
 }
 .theme-light .embed-field-value {

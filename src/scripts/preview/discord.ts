@@ -332,6 +332,22 @@ function rawMessage(id: string, message: PreviewMessage) {
  * The part of Discord's API about messages in channels, kept in the scene's chat: sending, editing, deleting and fetching
  * messages, reactions, and an empty audit log. Anything else isn't handled here.
  */
+/** A thread as Discord's API gives it, just started from a message, with the bot in it. */
+const rawThread = (id: string, parentId: string, name: string) => ({
+  id,
+  type: ChannelType.PublicThread,
+  guild_id: IDS.guild,
+  parent_id: parentId,
+  name,
+  owner_id: IDS.bot,
+  last_message_id: null,
+  message_count: 0,
+  member_count: 1,
+  total_message_sent: 0,
+  rate_limit_per_user: 0,
+  thread_metadata: { archived: false, auto_archive_duration: 10_080, archive_timestamp: new Date().toISOString(), locked: false },
+});
+
 function channelRoute(
   chat: Chat,
   method: RequestMethod,
@@ -339,8 +355,22 @@ function channelRoute(
   options: { body?: unknown; files?: { name: string; data: unknown; contentType?: string }[] },
 ) {
   const body = (options.body ?? {}) as MessageBody;
+  // A thread started from a message has the message's id, which is how its posts find the message to count them on
+  const threadStart = /^\/channels\/(\d+)\/messages\/(\d+)\/threads$/.exec(route);
+  if (threadStart && method === RequestMethod.Post) {
+    const [, parentId, id] = threadStart as unknown as [string, string, string];
+    const name = (options.body as { name?: string } | undefined)?.name ?? 'thread';
+    const message = chat.messages.get(id);
+    if (message) chat.set(id, { ...message, thread: { name, count: 0 } });
+    return Promise.resolve(rawThread(id, parentId, name));
+  }
   const post = /^\/channels\/(\d+)\/messages$/.exec(route);
   if (post && method === RequestMethod.Post) {
+    const starter = chat.messages.get(post[1]!);
+    if (starter?.thread) {
+      const thread = { ...starter.thread, count: starter.thread.count + 1, last: { authorId: IDS.bot, content: body.content ?? '' } };
+      chat.set(post[1]!, { ...starter, thread });
+    }
     const id = snowflake();
     const reference = (body as { message_reference?: { message_id?: string } }).message_reference?.message_id;
     const replied = reference ? chat.messages.get(reference) : undefined;
