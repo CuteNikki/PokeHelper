@@ -7,6 +7,7 @@ import {
   MessageFlags,
   SeparatorSpacingSize,
   type APIEmbed,
+  type RESTAPIPoll,
   type APIMessageComponent,
   type APIMessageTopLevelComponent,
 } from 'discord.js';
@@ -176,12 +177,31 @@ export interface MessageBody {
   components?: APIMessageTopLevelComponent[];
   embeds?: APIEmbed[];
   sticker_ids?: string[];
+  poll?: RESTAPIPoll;
 }
 
 /** A message's own text, under its author's name and as wide as the message. */
 export const messageText = (body: MessageBody, names: Names) => (body.content ? `<div class="markup">${markdown(body.content, names)}</div>` : '');
 
 /** A message's embeds and components, under its text, as wide as they need to be: embeds first, like Discord shows them. */
+const RADIO_OUTLINE =
+  '<svg class="poll-radio" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M12 20C16.4183 20 20 16.4183 20 12C20 7.58172 16.4183 4 12 4C7.58172 4 4 7.58172 4 12C4 16.4183 7.58172 20 12 20ZM12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z"/></svg>';
+
+/** A poll as Discord shows it before anyone votes: the question, the answers to pick from, and how long it has left. */
+function poll(value: RESTAPIPoll, names: Names): string {
+  const answers = value.answers
+    .map(
+      ({ poll_media: media }) =>
+        `<div class="poll-answer">${emoji(media.emoji, names)}<div class="poll-label">${inline(media.text ?? '', names)}</div>${RADIO_OUTLINE}</div>`,
+    )
+    .join('');
+  const prompt = value.allow_multiselect ? 'Select one or more answers' : 'Select one answer';
+  // Discord counts down from the hour it was made, so a poll of a day has 23h left right away
+  const hours = (value.duration ?? 24) - 1;
+  const left = hours >= 24 ? `${Math.floor(hours / 24)}d left` : `${hours}h left`;
+  return `<div class="poll"><div class="poll-question">${inline(value.question.text ?? '', names)}</div><div class="poll-prompt">${prompt}</div><div class="poll-answers">${answers}</div><div class="poll-bar"><div class="poll-details"><span class="poll-link">0 votes</span><span class="poll-left">${left}</span></div><span class="poll-link">Show results</span><div class="poll-vote">Vote</div></div></div>`;
+}
+
 const PICTURE = /\.(png|jpe?g|gif|webp|avif)$/i;
 const TEXT = /\.(txt|log|md|json|csv|ya?ml|toml|ini|xml|html|css|js|ts|py|sh)$/i;
 
@@ -238,5 +258,7 @@ export function messageComponents(body: MessageBody, names: Names, attachments: 
     ...(body.embeds ?? []).map((value) => embed(value, names, (url) => mediaUrl(url, attachments))),
     ...(body.components ?? []).map((child) => component(child, names, attachments)),
   ];
-  return parts.length ? `<div class="components">${parts.join('')}</div>` : '';
+  // A poll is as wide as the message allows, so it sits outside the components, which are only as wide as they need
+  const pollBox = body.poll ? poll(body.poll, names) : '';
+  return pollBox + (parts.length ? `<div class="components">${parts.join('')}</div>` : '');
 }

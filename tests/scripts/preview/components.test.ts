@@ -77,3 +77,21 @@ test('a sticker sent with a message shows at the size Discord gives stickers', (
     '<img class="sticker" alt="" src="https://media.discordapp.net/stickers/123.png?size=160">',
   );
 });
+
+test('a poll shows its question, answers and time left, outside the components so it can be as wide as Discord makes it', () => {
+  const html = messageComponents(
+    {
+      poll: {
+        question: { text: 'Which starter?' },
+        answers: [{ poll_media: { text: 'Bulbasaur', emoji: { id: null, name: '🌱' } } }],
+        duration: 48,
+        allow_multiselect: true,
+      },
+    },
+    names,
+    {},
+  );
+  expect(html).toStartWith('<div class="poll"><div class="poll-question">Which starter?</div><div class="poll-prompt">Select one or more answers</div>');
+  expect(html).toContain('<span class="poll-left">1d left</span>');
+  expect(html).not.toContain('class="components"');
+});

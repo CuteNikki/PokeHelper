@@ -595,6 +595,108 @@ body {
 .text-file-more {
   margin: 0 4px 0 16px;
 }
+/* A poll before anyone votes: the question, the answers to pick from, then the votes, time left and the vote button */
+.poll {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 302px;
+  max-width: 472px;
+  margin: 4px 0;
+  padding: 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--surface-high);
+}
+/* Both leave room for the info button Discord keeps beside them */
+.poll-question,
+.poll-prompt {
+  margin-right: 32px;
+  overflow-wrap: break-word;
+}
+.poll-question {
+  font-size: 1rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  color: var(--text-strong);
+}
+.poll-prompt {
+  margin-top: 4px;
+  font-size: 0.875rem;
+  line-height: 1.125rem;
+  color: var(--text-muted);
+}
+.poll-answers {
+  display: grid;
+  grid-auto-rows: 1fr;
+  gap: 8px;
+  margin: 8px 0 16px;
+}
+.poll-answer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 50px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: rgb(151 151 159 / 0.08);
+  color: var(--text-default);
+}
+.poll-answer .emoji {
+  width: 22px;
+  height: 22px;
+  margin-right: 2px;
+}
+.poll-label {
+  margin-right: auto;
+  font-size: 0.875rem;
+  line-height: 1.125rem;
+  font-weight: 600;
+}
+.poll-radio {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+}
+.poll-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  min-height: 38px;
+  font-size: 0.875rem;
+  line-height: 1.125rem;
+}
+.poll-details {
+  display: flex;
+  margin-right: auto;
+  white-space: nowrap;
+}
+.poll-link {
+  font-weight: 500;
+  color: var(--text-strong);
+}
+.poll-left {
+  color: var(--text-muted);
+}
+.poll-left::before {
+  content: '\2219';
+  margin: 0 0.5rem;
+}
+/* Can't be clicked before an answer is picked */
+.poll-vote {
+  min-width: 60px;
+  height: 32px;
+  text-align: center;
+  padding: 0 15px;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 8px;
+  background: var(--primary-background);
+  color: #fff;
+  font-weight: 500;
+  line-height: 30px;
+  opacity: 0.5;
+}
 /* A sticker sent with a message, at Discord's size */
 .sticker {
   display: block;
