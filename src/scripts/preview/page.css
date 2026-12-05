@@ -999,10 +999,6 @@ a-se {
   display: inline-block;
   margin: 0 4px;
 }
-/* Discord's light theme sets some embed text a little heavier */
-.theme-light :is(.embed-author-name, .embed-description) {
-  font-weight: 500;
-}
 
 /*
  * A form (modal) over the dimmed chat, with the values of Discord's stylesheets, checked against a copy of a real one.
@@ -1146,10 +1142,6 @@ a-se {
 .form-placeholder {
   color: var(--text-placeholder);
 }
-/* Discord's light theme sets a form's text a little heavier than a message's */
-.theme-light .form :is(.text-display, .form-description) {
-  font-weight: 500;
-}
 .form .select {
   width: 100%;
 }
@@ -1292,4 +1284,18 @@ a-se {
   border: 1px solid hsl(0 0% 100% / 0.08);
   background: #5865f2;
   color: #fff;
+}
+
+/*
+ * Discord's light theme sets text heavier on screens of normal density, which the pictures are: all message text, the
+ * ephemeral note and most of an embed's, names a step more. From the same rules in Discord's stylesheets.
+ */
+.theme-light :is(.markup, .ephemeral, .embed-author-name, .embed-description, .embed-footer-text, .form-description) {
+  font-weight: 500;
+}
+.theme-light :is(.username, .reply-name, .embed-field-name) {
+  font-weight: 600;
+}
+.theme-light .embed-field-value {
+  font-weight: 400;
 }
