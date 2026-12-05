@@ -75,7 +75,14 @@ function botAvatar(id: string): string {
   return existsSync(path) ? `data:image/png;base64,${readFileSync(path).toString('base64')}` : defaultAvatar(id);
 }
 
-function message(value: PreviewMessage, names: Names, time: string): string {
+/**
+ * Whether Discord groups a message under the one before it, without its avatar and name: by the same author, sent right
+ * after, and neither a reply to a command nor one only its author sees.
+ */
+const isGrouped = (value: PreviewMessage, previous: PreviewMessage | undefined) =>
+  previous !== undefined && previous.authorId === value.authorId && !value.usedBy && !value.ephemeral && !previous.ephemeral;
+
+function message(value: PreviewMessage, names: Names, time: string, grouped = false): string {
   const author = names.users[value.authorId];
   const isBot = author?.bot ?? false;
   const avatar = isBot ? botAvatar(value.authorId) : defaultAvatar(value.authorId);
@@ -90,7 +97,9 @@ function message(value: PreviewMessage, names: Names, time: string): string {
   // Under the components, as Discord shows it for Components V2 messages
   const edited = value.edited ? '<div class="edited">(edited)</div>' : '';
   const ephemeral = value.ephemeral ? `<div class="ephemeral">${EYE}Only you can see this • <span class="dismiss">Dismiss message</span></div>` : '';
-  return `<div class="message${reply ? ' with-reply' : ''}${value.ephemeral ? ' ephemeral-message' : ''}">${reply}<img class="avatar" src="${avatar}" alt=""><div class="header"><span class="username"${color}>${escapeHtml(author?.name ?? 'unknown')}</span>${tag}<span class="time">${time}</span></div>${messageText(value.body, names)}<div class="accessories">${messageComponents(value.body, names, value.attachments)}${edited}${ephemeral}</div></div>`;
+  const content = `${messageText(value.body, names)}<div class="accessories">${messageComponents(value.body, names, value.attachments)}${edited}${ephemeral}</div>`;
+  if (grouped) return `<div class="message grouped">${content}</div>`;
+  return `<div class="message${reply ? ' with-reply' : ''}${value.ephemeral ? ' ephemeral-message' : ''}">${reply}<img class="avatar" src="${avatar}" alt=""><div class="header"><span class="username"${color}>${escapeHtml(author?.name ?? 'unknown')}</span>${tag}<span class="time">${time}</span></div>${content}</div>`;
 }
 
 /** A page with one column per frame, like a before and an after next to each other, in a Discord theme and chat font size. */
@@ -101,7 +110,7 @@ export function renderPage(columns: { title?: string; frame: Frame }[], theme: T
     .map(({ title, frame }) => {
       const heading = title ? `<div class="column-title">${escapeHtml(title)}</div>` : '';
       const modal = frame.messages.find((value) => value.modal);
-      const chat = frame.messages.filter((value) => !value.modal).map((value) => message(value, frame.names, time));
+      const chat = frame.messages.filter((value) => !value.modal).map((value, i, list) => message(value, frame.names, time, isGrouped(value, list[i - 1])));
       const overlay = modal?.modal
         ? form(modal.modal, { name: frame.names.users[modal.authorId]?.name ?? 'the app', avatar: botAvatar(modal.authorId) }, frame.names)
         : '';
