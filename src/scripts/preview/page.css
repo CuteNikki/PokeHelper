@@ -333,6 +333,21 @@ body {
 .accessories:empty {
   display: none;
 }
+/* After a text message's last line, in a box like Discord's timestamps */
+.edited-time {
+  display: inline-block;
+  height: 1.25rem;
+  font-size: 0.75rem;
+  line-height: 1.375rem;
+  font-weight: 500;
+  vertical-align: baseline;
+  color: var(--text-muted);
+}
+.edited-label {
+  font-size: 0.625rem;
+  line-height: 1;
+  font-weight: 400;
+}
 .edited {
   margin-top: 7px;
   height: 13px;

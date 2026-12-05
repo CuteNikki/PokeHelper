@@ -112,6 +112,14 @@ function chatOf(messages: PreviewMessage[], names: Names, time: string): string 
     .join('');
 }
 
+const EDITED_INLINE = ' <span class="edited-time"><span class="edited-label">(edited)</span></span>';
+
+/** A message's text with "(edited)" after its last line, or under it when that is a block like a code block. */
+function withEdited(text: string): string {
+  const end = '</span></div>';
+  return text.endsWith(end) ? `${text.slice(0, -end.length)}${EDITED_INLINE}${end}` : text.replace(/<\/div>$/, `${EDITED_INLINE}</div>`);
+}
+
 /** The reactions under a message, each emoji with how many reacted with it. */
 function reactions(value: PreviewMessage, names: Names): string {
   const shown = (value.reactions ?? []).filter((reaction) => reaction.userIds.length > 0);
@@ -135,9 +143,11 @@ function message(value: PreviewMessage, names: Names, time: string, grouped = fa
   }
   const tag = isBot ? `<span class="app-tag">${CHECK}<span>App</span></span>` : '';
   // Under the components, as Discord shows it for Components V2 messages
-  const edited = value.edited ? '<div class="edited">(edited)</div>' : '';
+  // A text message says it was edited at the end of its text, others under their components
+  const text = messageText(value.body, names);
+  const edited = value.edited && !text ? '<div class="edited">(edited)</div>' : '';
   const ephemeral = value.ephemeral ? `<div class="ephemeral">${EYE}Only you can see this • <span class="dismiss">Dismiss message</span></div>` : '';
-  const content = `${messageText(value.body, names)}<div class="accessories">${messageComponents(value.body, names, value.attachments)}${edited}${ephemeral}${reactions(value, names)}</div>`;
+  const content = `${value.edited && text ? withEdited(text) : text}<div class="accessories">${messageComponents(value.body, names, value.attachments)}${edited}${ephemeral}${reactions(value, names)}</div>`;
   if (grouped) return `<div class="message grouped">${content}</div>`;
   return `<div class="message${reply ? ' with-reply' : ''}${value.ephemeral ? ' ephemeral-message' : ''}">${reply}<img class="avatar" src="${avatar}" alt=""><div class="header"><span class="username"${color}>${escapeHtml(author?.name ?? 'unknown')}</span>${tag}<span class="time">${time}</span></div>${content}</div>`;
 }

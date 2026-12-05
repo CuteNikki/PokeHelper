@@ -68,3 +68,10 @@ test('reactions show under a message with how many reacted, custom emojis by the
   expect(html).toContain('<span class="reaction-count">2</span>');
   expect(html).toContain('cdn.discordapp.com/emojis/847129892771725392.png');
 });
+
+test('an edited text message says so at the end of its text, one with only components under them', () => {
+  const html = render([text('2', 'aaa', { edited: true })]);
+  expect(html).toContain('aaa <span class="edited-time"><span class="edited-label">(edited)</span></span></span></div>');
+  expect(count(html, '<div class="edited">')).toBe(0);
+  expect(count(render([{ ...text('1', ''), body: { components: [] }, edited: true }]), '<div class="edited">')).toBe(1);
+});
