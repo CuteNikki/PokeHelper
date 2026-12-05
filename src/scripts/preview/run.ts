@@ -119,6 +119,9 @@ for (const scene of scenes) {
     } else if ('delete' in step) {
       label = 'Message deleted';
       await dispatch(client, handlers, chat, Events.MessageDelete, discord.memberDeletes(guild, chat, step.delete));
+    } else if ('hover' in step) {
+      label = `${nameOf(as)} points at a message`;
+      chat.hover(step.hover, as);
     } else if ('join' in step) {
       label = `${nameOf(step.join)} joins`;
       await dispatch(client, handlers, chat, Events.GuildMemberAdd, discord.memberJoins(guild, step.join));

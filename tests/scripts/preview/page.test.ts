@@ -98,3 +98,14 @@ test('a forwarded message is quoted with where it came from', () => {
   expect(html).toContain('<span>Forwarded</span></div><div class="markup"><span class="line">Shiny Eevee for trade</span></div>');
   expect(html).toMatch(/<span class="forward-where">#trades {2}• {2}\d\d:\d\d<\/span>/);
 });
+
+test('a hovered message shows the toolbar, with Edit on your own message and Reply on messages by others', () => {
+  const own = render([text('2', 'mine', { hovered: 'own' })]);
+  expect(own).toContain('class="message hovered"');
+  expect(count(own, 'class="toolbar-button"')).toBe(7);
+  expect(own).toContain('m13.96 5.46');
+  const other = render([text('1', 'one'), text('1', 'theirs', { hovered: 'other' })]);
+  expect(other).toContain('<div class="message grouped hovered">');
+  expect(other).toContain('M2.3 7.3');
+  expect(render([text('1', 'plain')])).not.toContain('class="toolbar"');
+});

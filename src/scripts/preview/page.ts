@@ -38,6 +38,8 @@ export interface PreviewMessage {
   thread?: { name: string; count: number; last?: { authorId: string; content: string } };
   /** The message it forwards, from another channel or this one. */
   forward?: { body: MessageBody; attachments: Attachments; channelId: string };
+  /** The mouse is over it, so it shows the toolbar: with Edit when the one looking wrote it, Reply when someone else did. */
+  hovered?: 'own' | 'other';
 }
 
 export type Theme = 'dark' | 'light';
@@ -166,6 +168,29 @@ function reactions(value: PreviewMessage, names: Names): string {
   return `<div class="reactions">${each.join('')}</div>`;
 }
 
+const ADD_REACTION =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 23a11 11 0 1 0 0-22 11 11 0 0 0 0 22ZM6.5 13a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm11 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm-9.8 1.17a1 1 0 0 1 1.39.27 3.5 3.5 0 0 0 5.82 0 1 1 0 0 1 1.66 1.12 5.5 5.5 0 0 1-9.14 0 1 1 0 0 1 .27-1.4Z" clip-rule="evenodd"/></svg>';
+const REPLY =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2.3 7.3a1 1 0 0 0 0 1.4l5 5a1 1 0 0 0 1.4-1.4L5.42 9H11a7 7 0 0 1 7 7v4a1 1 0 1 0 2 0v-4a9 9 0 0 0-9-9H5.41l3.3-3.3a1 1 0 0 0-1.42-1.4l-5 5Z"/></svg>';
+const EDIT =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m13.96 5.46 4.58 4.58a1 1 0 0 0 1.42 0l1.38-1.38a2 2 0 0 0 0-2.82l-3.18-3.18a2 2 0 0 0-2.82 0l-1.38 1.38a1 1 0 0 0 0 1.42ZM2.11 20.16l.73-4.22a3 3 0 0 1 .83-1.61l7.87-7.87a1 1 0 0 1 1.42 0l4.58 4.58a1 1 0 0 1 0 1.42l-7.87 7.87a3 3 0 0 1-1.6.83l-4.23.73a1.5 1.5 0 0 1-1.73-1.73Z"/></svg>';
+const FORWARD =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.7 7.3a1 1 0 0 1 0 1.4l-5 5a1 1 0 0 1-1.4-1.4L18.58 9H13a7 7 0 0 0-7 7v4a1 1 0 1 1-2 0v-4a9 9 0 0 1 9-9h5.59l-3.3-3.3a1 1 0 0 1 1.42-1.4l5 5Z"/></svg>';
+const MORE =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M4 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm10-2a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm8 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z" clip-rule="evenodd"/></svg>';
+
+/** The emojis the toolbar offers first, the ones the one looking used most. */
+const RECENT_EMOJIS = ['👍', '❤️', '😂'];
+
+/** What hovering a message shows above its right end: quick reactions, then reply or edit, forward and more. */
+function toolbar(value: PreviewMessage, names: Names): string {
+  if (!value.hovered) return '';
+  const button = (content: string) => `<div class="toolbar-button">${content}</div>`;
+  const emojis = RECENT_EMOJIS.map((emoji) => button(emojiImage(emoji, names)));
+  const actions = [ADD_REACTION, value.hovered === 'own' ? EDIT : REPLY, FORWARD, MORE].map(button);
+  return `<div class="toolbar">${emojis.join('')}<div class="toolbar-separator"></div>${actions.join('')}</div>`;
+}
+
 function message(value: PreviewMessage, names: Names, time: string, grouped = false): string {
   const author = names.users[value.authorId];
   const isBot = author?.bot ?? false;
@@ -191,8 +216,9 @@ function message(value: PreviewMessage, names: Names, time: string, grouped = fa
   const edited = value.edited && !text ? '<div class="edited">(edited)</div>' : '';
   const ephemeral = value.ephemeral ? `<div class="ephemeral">${EYE}Only you can see this • <span class="dismiss">Dismiss message</span></div>` : '';
   const content = `${value.edited && text ? withEdited(text) : text}<div class="accessories">${forwarded(value, names, time)}${messageComponents(value.body, names, value.attachments)}${edited}${ephemeral}${reactions(value, names)}${thread(value, names)}</div>`;
-  if (grouped) return `<div class="message grouped">${content}</div>`;
-  return `<div class="message${reply ? ' with-reply' : ''}${value.ephemeral ? ' ephemeral-message' : ''}">${reply}<img class="avatar" src="${avatar}" alt=""><div class="header"><span class="username"${color}>${escapeHtml(author?.name ?? 'unknown')}</span>${tag}<span class="time">${time}</span></div>${content}</div>`;
+  const hovered = value.hovered ? ' hovered' : '';
+  if (grouped) return `<div class="message grouped${hovered}">${content}${toolbar(value, names)}</div>`;
+  return `<div class="message${reply ? ' with-reply' : ''}${value.ephemeral ? ' ephemeral-message' : ''}${hovered}">${toolbar(value, names)}${reply}<img class="avatar" src="${avatar}" alt=""><div class="header"><span class="username"${color}>${escapeHtml(author?.name ?? 'unknown')}</span>${tag}<span class="time">${time}</span></div>${content}</div>`;
 }
 
 /** A page with one column per frame, like a before and an after next to each other, in a Discord theme and chat font size. */

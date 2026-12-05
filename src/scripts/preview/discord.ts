@@ -219,6 +219,8 @@ export class Chat {
   touched = new Set<string>();
   /** Counts every change, so a step can wait until the handlers it started are done. */
   version = 0;
+  /** The message the mouse is over in this step, and who is looking, which only this step's picture shows. */
+  hovered?: { id: string; viewerId: string };
 
   set(id: string, message: PreviewMessage) {
     this.messages.set(id, message);
@@ -247,12 +249,24 @@ export class Chat {
   /** Start a step: what it shows is only what it changes. */
   beginStep() {
     this.touched.clear();
+    this.hovered = undefined;
     // A form closes once the next step starts, by being sent or cancelled
     for (const [id, message] of this.messages) if (message.modal) this.messages.delete(id);
   }
 
   shown(): PreviewMessage[] {
-    return [...this.touched].map((id) => this.messages.get(id)!);
+    return [...this.touched].map((id) => {
+      const message = this.messages.get(id)!;
+      if (this.hovered?.id !== id) return message;
+      return { ...message, hovered: message.authorId === this.hovered.viewerId ? 'own' : 'other' };
+    });
+  }
+
+  /** Someone points at the newest message with the given text, which shows it with its toolbar. */
+  hover(match: string, viewerId: string) {
+    const id = this.find(match);
+    this.hovered = { id, viewerId };
+    this.touched.add(id);
   }
 
   /** The newest message whose text or components contain the given text. */

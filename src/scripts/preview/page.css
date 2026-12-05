@@ -28,6 +28,7 @@
   --border-subtle: hsl(240 4% 60.784% / 0.1216);
   --border-normal: hsl(240 4% 60.784% / 0.2);
   --border-muted: hsl(240 4% 60.784% / 0.0392);
+  --background-surface-high: #242429;
   --text-default: hsl(240 6.667% 94.118%);
   --text-strong: hsl(0 0% 98.431%);
   --text-subtle: hsl(231.429 4.348% 68.431%);
@@ -95,6 +96,7 @@
   --border-subtle: hsl(240 4% 60.784% / 0.2784);
   --border-normal: hsl(240 4% 60.784% / 0.4);
   --border-muted: hsl(240 4% 60.784% / 0.2);
+  --background-surface-high: #fff;
   --text-default: hsl(240 6.122% 19.216%);
   --text-strong: hsl(240 5.882% 16.667%);
   --text-subtle: hsl(234 5.319% 36.863%);
@@ -215,6 +217,53 @@ body {
 .message.grouped {
   margin-top: 0;
   min-height: 0;
+}
+/* The mouse is over it: a faint highlight, the same in both themes, and the toolbar above its right end */
+.message.hovered {
+  background: hsl(240 4% 60.784% / 0.1216);
+}
+.toolbar {
+  position: absolute;
+  top: -16px;
+  right: 14px;
+  z-index: 1;
+  display: grid;
+  grid-auto-flow: column;
+  align-items: center;
+  padding: 2px;
+  border: 1px solid var(--border-muted);
+  border-radius: 8px;
+  background: var(--background-surface-high);
+  box-shadow: var(--shadow-low);
+}
+/* Higher over a message that follows on from the one before, or has a reply line */
+.message.grouped .toolbar,
+.message.with-reply .toolbar {
+  top: -25px;
+}
+.toolbar-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 4px;
+  border-radius: 6px;
+  color: var(--interactive-text-default);
+}
+.toolbar-button svg,
+.toolbar-button .emoji {
+  display: block;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+.toolbar-separator {
+  width: 1px;
+  height: 24px;
+  margin: 2px 4px;
+  border-radius: 100px;
+  background: var(--border-subtle);
 }
 /* Only its author sees it: a faint brand color with a bar on the left */
 .message.ephemeral-message {
