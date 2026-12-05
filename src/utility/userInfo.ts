@@ -111,14 +111,14 @@ export async function buildUserInfo(
 
   if (member) {
     const roles = roleList(member, t);
-    const lines = [t('userinfo.roles.title', { count: roles.count }), roles.count > 0 ? `> ${roles.text}` : t('userinfo.roles.none')];
+    const lines = [t('userinfo.roles.title', { count: roles.count }), roles.count > 0 ? roles.text : t('userinfo.roles.none')];
     // Black is what Discord says when no role gives a color
     if (member.displayColor) lines.push(t('userinfo.roles.color', { color: code(member.displayHexColor) }));
     section(lines);
   }
 
   const badges = BADGES.filter((badge) => user.flags?.has(badge));
-  if (badges.length > 0) section([t('userinfo.badges.title'), `> ${badges.map((badge) => t(`userinfo.badges.${badge}`)).join(' · ')}`]);
+  if (badges.length > 0) section([t('userinfo.badges.title'), badges.map((badge) => t(`userinfo.badges.${badge}`)).join(' · ')]);
 
   if (server?.viewer.permissions.has('ModerateMembers')) {
     const { guild } = server;
@@ -127,9 +127,9 @@ export async function buildUserInfo(
       member === null ? fetchBanned(guild, userId) : Promise.resolve(false),
     ]);
     const lines: string[] = [];
-    if (total > 0) lines.push(`> ${caseCountLine(counts, total, t)}`);
-    if (member?.isCommunicationDisabled()) lines.push(`> ${t('moderation.panel.timedOut', { until: formatUntil(member.communicationDisabledUntil) })}`);
-    if (banned) lines.push(`> ${t('moderation.panel.banned')}`);
+    if (total > 0) lines.push(caseCountLine(counts, total, t));
+    if (member?.isCommunicationDisabled()) lines.push(t('moderation.panel.timedOut', { until: formatUntil(member.communicationDisabledUntil) }));
+    if (banned) lines.push(t('moderation.panel.banned'));
     // Left out for someone with a clean record, who'd only have "0 cases" there
     if (lines.length > 0) section([t('userinfo.moderation.title'), ...lines]);
   }

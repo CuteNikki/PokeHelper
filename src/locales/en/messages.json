@@ -306,9 +306,9 @@
       "exp": "XP",
       "text": {
         "title": "### {{icon.chart-column}} Rank of {{user}}",
-        "allTime": "**All-time:** level **{{level}}** · rank **#{{rank}}** · {{xpIntoLevel}}/{{xpRequired}} XP to the next level ({{xp}} XP in total)",
-        "weekly": "**This week:** level **{{level}}** · rank **#{{rank}}** · {{xpIntoLevel}}/{{xpRequired}} XP to the next level ({{xp}} XP in total)",
-        "monthly": "**This month:** level **{{level}}** · rank **#{{rank}}** · {{xpIntoLevel}}/{{xpRequired}} XP to the next level ({{xp}} XP in total)",
+        "allTime": "All-time: level **{{level}}** · rank **#{{rank}}** · {{xpIntoLevel}}/{{xpRequired}} XP to the next level ({{xp}} XP in total)",
+        "weekly": "This week: level **{{level}}** · rank **#{{rank}}** · {{xpIntoLevel}}/{{xpRequired}} XP to the next level ({{xp}} XP in total)",
+        "monthly": "This month: level **{{level}}** · rank **#{{rank}}** · {{xpIntoLevel}}/{{xpRequired}} XP to the next level ({{xp}} XP in total)",
         "allTimePlain": "all-time level {{level}}, rank {{rank}}, {{xpIntoLevel}} of {{xpRequired}} XP to the next level",
         "weeklyPlain": "this week level {{level}}, rank {{rank}}, {{xpIntoLevel}} of {{xpRequired}} XP to the next level",
         "monthlyPlain": "this month level {{level}}, rank {{rank}}, {{xpIntoLevel}} of {{xpRequired}} XP to the next level"
@@ -686,51 +686,51 @@
     "na": "N/A",
     "general": {
       "title": "{{icon.settings}} General",
-      "developer": "> **Developer:** {{developer}}",
-      "created": "> **Created:** {{created}}",
-      "servers": "> **Servers:** {{servers}}",
-      "users": "> **Users:** {{users}}"
+      "developer": "Developer: {{developer}}",
+      "created": "Created: {{created}}",
+      "servers": "Servers: **{{servers}}**",
+      "users": "Users: **{{users}}**"
     },
     "network": {
       "title": "{{icon.activity}} Network",
-      "gateway": "> **Gateway:** {{ping}}",
-      "database": "> **Database:** {{latency}} ms"
+      "gateway": "Gateway: **{{ping}}**",
+      "database": "Database: **{{latency}} ms**"
     },
     "uptime": {
       "title": "{{icon.clock}} Uptime",
-      "process": "> **Process:** {{time}}",
-      "system": "> **System:** {{time}}"
+      "process": "Process: **{{time}}**",
+      "system": "System: **{{time}}**"
     },
     "memory": {
       "title": "{{icon.memory-stick}} Memory",
-      "process": "> **Process:** {{mb}} MB",
-      "system": "> **System:** {{used}}/{{total}}GB ({{percent}}%)"
+      "process": "Process: **{{mb}} MB**",
+      "system": "System: **{{used}}/{{total}}GB** ({{percent}}%)"
     },
     "host": {
       "title": "{{icon.server}} Host Environment",
-      "cpu": "> **CPU:** {{name}} ({{cores}} cores)",
-      "cpuLoad": "> **CPU Load:** {{percent}}% ({{loadAvg}} load avg)",
-      "runtime": "> **Runtime:** {{runtime}} on {{osType}} ({{arch}})",
-      "nodeApi": "> **Node API:** {{version}}",
-      "discordJs": "> **Discord.JS:** v{{version}}"
+      "cpu": "CPU: **{{name}}** ({{cores}} cores)",
+      "cpuLoad": "CPU Load: **{{percent}}%** ({{loadAvg}} load avg)",
+      "runtime": "Runtime: **{{runtime}}** on {{osType}} ({{arch}})",
+      "nodeApi": "Node API: **{{version}}**",
+      "discordJs": "Discord.JS: **v{{version}}**"
     }
   },
   "userinfo": {
     "title": "### {{icon.circle-user}} {{name}}",
-    "username": "> **Username:** {{username}}",
-    "nickname": "> **Nickname:** {{nickname}}",
-    "bot": "> **Account type:** Bot",
-    "id": "> **ID:** {{id}}",
-    "created": "> **Account created:** {{time}}",
-    "joined": "> **Joined:** {{time}}",
-    "boosting": "> **Boosting since:** {{time}}",
-    "notMember": "> Not on this server",
+    "username": "Username: {{username}}",
+    "nickname": "Nickname: {{nickname}}",
+    "bot": "Account type: **Bot**",
+    "id": "ID: {{id}}",
+    "created": "Account created: {{time}}",
+    "joined": "Joined: {{time}}",
+    "boosting": "Boosting since: {{time}}",
+    "notMember": "Not on this server",
     "notFound": "I couldn't find that user on Discord.",
     "roles": {
       "title": "**{{icon.tag}} Roles · {{count, number}}**",
-      "none": "> No roles",
+      "none": "No roles",
       "more": "and {{count, number}} more",
-      "color": "> **Color:** {{color}}"
+      "color": "Color: {{color}}"
     },
     "badges": {
       "title": "**{{icon.sparkles}} Badges**",
@@ -758,33 +758,33 @@
   },
   "serverinfo": {
     "title": "### {{icon.server}} {{name}}",
-    "id": "> **ID:** {{id}}",
-    "owner": "> **Owner:** {{owner}}",
-    "created": "> **Created:** {{time}}",
-    "members": "> **Members:** {{members}}",
-    "membersBots_one": "> **Members:** {{members}}, {{count, number}} of them a bot",
-    "membersBots_other": "> **Members:** {{members}}, {{count, number}} of them bots",
-    "boostLevel": "> **Boost level:** {{level}}",
-    "boosts": "> **Boosts:** {{count}}",
-    "verification": "> **Verification:** {{level}}",
+    "id": "ID: {{id}}",
+    "owner": "Owner: {{owner}}",
+    "created": "Created: {{time}}",
+    "members": "Members: **{{members}}**",
+    "membersBots_one": "Members: **{{members}}**, {{count, number}} of them a bot",
+    "membersBots_other": "Members: **{{members}}**, {{count, number}} of them bots",
+    "boostLevel": "Boost level: **{{level}}**",
+    "boosts": "Boosts: **{{count}}**",
+    "verification": "Verification: {{level}}",
     "verificationLevels": {
-      "none": "None",
-      "low": "Low, a verified email",
-      "medium": "Medium, on Discord for 5 minutes",
-      "high": "High, on the server for 10 minutes",
-      "veryHigh": "Highest, a verified phone number"
+      "none": "**None**",
+      "low": "**Low**, a verified email",
+      "medium": "**Medium**, on Discord for 5 minutes",
+      "high": "**High**, on the server for 10 minutes",
+      "veryHigh": "**Highest**, a verified phone number"
     },
     "counts": {
       "title": "**{{icon.chart-column}} Counts**",
-      "channels": "> **Channels:** {{count}}/{{max}}",
-      "textChannels": "> **Text channels:** {{count}}",
-      "voiceChannels": "> **Voice channels:** {{count}}",
-      "forums": "> **Forums:** {{count}}",
-      "categories": "> **Categories:** {{count}}",
-      "roles": "> **Roles:** {{count}}/{{max}}",
-      "emojis": "> **Emojis:** {{count}}/{{max}}",
-      "animatedEmojis": "> **Animated emojis:** {{count}}/{{max}}",
-      "stickers": "> **Stickers:** {{count}}/{{max}}"
+      "channels": "Channels: **{{count}}**/{{max}}",
+      "textChannels": "Text channels: **{{count}}**",
+      "voiceChannels": "Voice channels: **{{count}}**",
+      "forums": "Forums: **{{count}}**",
+      "categories": "Categories: **{{count}}**",
+      "roles": "Roles: **{{count}}**/{{max}}",
+      "emojis": "Emojis: **{{count}}**/{{max}}",
+      "animatedEmojis": "Animated emojis: **{{count}}**/{{max}}",
+      "stickers": "Stickers: **{{count}}**/{{max}}"
     },
     "features": {
       "title": "**{{icon.settings}} {{bot}} here**",
@@ -2354,8 +2354,8 @@
       "winnerCount_other": "{{count, number}} winners",
       "rules": "**Who can enter**",
       "bonus": "**Bonus entries**",
-      "winners_one": "**Winner:** {{winners}}",
-      "winners_other": "**Winners:** {{winners}}",
+      "winners_one": "Winner: {{winners}}",
+      "winners_other": "Winners: {{winners}}",
       "noWinners": "No winners this time, as nobody could be drawn.",
       "cancelled": "This giveaway was cancelled, so there are no winners.",
       "participants_one": "{{count, number}} person entered",

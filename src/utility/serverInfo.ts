@@ -107,7 +107,7 @@ async function featureLines(guild: Guild, t: Translate): Promise<string[]> {
       t('serverinfo.features.ticketPanels', { count: counts?.ticketPanels ?? 0 }),
     ],
   ];
-  return features.map(([category, on, count]) => `> ${switchIcon(on)} ${t(`help.categories.${category}`)}${count ? ` · ${count}` : ''}`);
+  return features.map(([category, on, count]) => `${switchIcon(on)} ${t(`help.categories.${category}`)}${count ? ` · ${count}` : ''}`);
 }
 
 /** The server: who owns it, since when, how many members and boosts, how many channels, roles, emojis and stickers, and what of the bot it uses. */
