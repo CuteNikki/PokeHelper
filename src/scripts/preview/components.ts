@@ -41,7 +41,6 @@ function button(component: Extract<APIMessageComponent, { type: ComponentType.Bu
 }
 
 export function select(component: APIMessageComponent, names: Names): string {
-  if (!('placeholder' in component) && component.type !== ComponentType.StringSelect) return '';
   const options = component.type === ComponentType.StringSelect ? component.options : [];
   const chosen = options.filter((option) => option.default);
   const text = chosen.length
