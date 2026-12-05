@@ -122,7 +122,7 @@ export async function renderGiveawayList(guild: Guild, tab: GiveawayTab, t: Tran
                 .setLabel(shorten(`${numberOf(giveaway, t)} ${giveaway.prize}`.trim(), DiscordLimits.optionLabelLength))
                 .setDescription(
                   shorten(
-                    `#${guild.channels.cache.get(giveaway.channelId)?.name ?? '?'} · ${t('giveaway.participants.people', { count: giveaway._count.entries })}`,
+                    `#${guild.channels.cache.get(giveaway.channelId)?.name ?? '?'} · ${t('giveaway.post.participants', { count: giveaway._count.entries })}`,
                     DiscordLimits.optionLabelLength,
                   ),
                 ),
@@ -181,22 +181,22 @@ export async function renderGiveawayPanel(guild: Guild, giveaway: Giveaway, t: T
       : giveaway.status === 'ended'
         ? t('giveaway.manage.status.ended', { time: time(giveaway.endedAt ?? new Date(), TimestampStyles.RelativeTime) })
         : t('giveaway.manage.status.running', { time: time(giveaway.endsAt ?? new Date(), TimestampStyles.RelativeTime) });
-  const where = giveaway.messageId
+  const post = giveaway.messageId
     ? hyperlink(t('giveaway.manage.jump'), messageLink(giveaway.channelId, giveaway.messageId, guild.id))
     : t('giveaway.manage.noPost');
 
-  const lines = [
+  const details = [
     t('giveaway.manage.title', { number: numberOf(giveaway, t) }),
-    `## ${giveaway.prize}`,
+    t('giveaway.manage.prize', { prize: giveaway.prize }),
     status,
-    t('giveaway.manage.where', { channel: channelMention(giveaway.channelId), post: where }),
-    t('giveaway.manage.by', { user: userMention(giveaway.hostId), host: giveaway.host ?? userMention(giveaway.hostId) }),
-    t('giveaway.manage.people', { people: t('giveaway.participants.people', { count: participants }) }),
+    t('giveaway.manage.channel', { channel: channelMention(giveaway.channelId) }),
+    t('giveaway.manage.post', { post }),
+    t('giveaway.manage.winnerCount', { count: giveaway.winnerCount }),
+    t('giveaway.manage.entered', { count: participants }),
+    t('giveaway.manage.host', { host: giveaway.host ?? userMention(giveaway.hostId) }),
+    // Only when someone else is named as the host, otherwise it's the same person twice
+    ...(giveaway.host ? [t('giveaway.manage.setUpBy', { user: userMention(giveaway.hostId) })] : []),
   ];
-  if (giveaway.status === 'ended') {
-    lines.push('', t('giveaway.manage.winners', { count: giveaway.winnerCount }));
-    lines.push(...winnerLines(giveaway, winners, t));
-  }
 
   const buttons = running
     ? [
@@ -241,16 +241,19 @@ export async function renderGiveawayPanel(guild: Guild, giveaway: Giveaway, t: T
       .setLabel(t('giveaway.post.participantsButton'))
       .setEmoji(buttonIcon('users'))
       .setStyle(ButtonStyle.Secondary),
-    new ButtonBuilder()
-      .setCustomId(`${MANAGE_PREFIX}list:${running ? 'active' : 'ended'}`)
-      .setLabel(t('giveaway.manage.back'))
-      .setStyle(ButtonStyle.Secondary),
   );
 
-  const container = new ContainerBuilder()
-    .setAccentColor(ThemeColors.info)
-    .addTextDisplayComponents(new TextDisplayBuilder().setContent(lines.join('\n')))
-    .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Large));
+  const divider = () => new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small);
+  const container = new ContainerBuilder().setAccentColor(ThemeColors.info).addTextDisplayComponents(new TextDisplayBuilder().setContent(details.join('\n')));
+  if (giveaway.status === 'ended') {
+    container
+      .addSeparatorComponents(divider())
+      .addTextDisplayComponents(
+        new TextDisplayBuilder().setContent([t('giveaway.manage.winners', { count: giveaway.winnerCount }), ...winnerLines(giveaway, winners, t)].join('\n')),
+      );
+  }
+  // Large before the controls, like in the settings panels
+  container.addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Large));
   if (running && participants > 0) {
     // Like for alts, or someone who broke the rules. They can join again, unless a rule keeps them out
     container.addActionRowComponents(
@@ -259,7 +262,17 @@ export async function renderGiveawayPanel(guild: Guild, giveaway: Giveaway, t: T
       ),
     );
   }
-  container.addActionRowComponents(new ActionRowBuilder<ButtonBuilder>().addComponents(buttons));
+  container.addActionRowComponents(
+    new ActionRowBuilder<ButtonBuilder>().addComponents(buttons),
+    // On a row of its own under everything else, like the way back from a case
+    new ActionRowBuilder<ButtonBuilder>().addComponents(
+      new ButtonBuilder()
+        .setCustomId(`${MANAGE_PREFIX}list:${running ? 'active' : 'ended'}`)
+        .setLabel(t('giveaway.manage.back'))
+        .setEmoji(buttonIcon('chevron-left'))
+        .setStyle(ButtonStyle.Secondary),
+    ),
+  );
   return quietMessageOf(container);
 }
 
