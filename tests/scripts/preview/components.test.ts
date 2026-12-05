@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { ComponentType, MessageFlags } from 'discord.js';
 
-import { component, fileSize, messageComponents } from '../../../src/scripts/preview/components';
+import { component, fileSize, messageComponents, waveformWidth } from '../../../src/scripts/preview/components';
 import type { Names } from '../../../src/scripts/preview/markdown';
 
 const names: Names = { users: {}, channels: {}, roles: {}, commands: {}, emojis: {}, locale: 'en-GB', timeZone: 'Europe/Berlin' };
@@ -94,6 +94,19 @@ test('a poll shows its question, answers and time left, outside the components s
   expect(html).toStartWith('<div class="poll"><div class="poll-question">Which starter?</div><div class="poll-prompt">Select one or more answers</div>');
   expect(html).toContain('<span class="poll-left">1d left</span>');
   expect(html).not.toContain('class="components"');
+});
+
+test('a voice message plays in place, its waveform as long as Discord makes it', () => {
+  // Four loud samples in a message long enough for 11 bars: the rest stay flat
+  const waveform = Buffer.from([255, 255, 255, 255]).toString('base64');
+  const body = { flags: MessageFlags.IsVoiceMessage, attachments: [{ id: 0, filename: 'voice-message.ogg', duration_secs: 5.2, waveform }] };
+  const html = messageComponents(body, names, { 'voice-message.ogg': 'data:audio/ogg;base64,' });
+  expect(html).toContain('<svg class="voice-wave" width="62" height="32"');
+  expect(html.match(/height="24" rx/g)).toHaveLength(4);
+  expect(html.match(/height="2" rx/g)).toHaveLength(7);
+  expect(html).toContain('<div class="voice-length">0:06</div>');
+  expect(waveformWidth(0.2)).toBe(38);
+  expect(waveformWidth(120)).toBe(290);
 });
 
 test('an attached video shows in the gallery with a play button, as an empty box when no frame can be taken from it', () => {

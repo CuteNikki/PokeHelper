@@ -178,6 +178,7 @@ export interface MessageBody {
   embeds?: APIEmbed[];
   sticker_ids?: string[];
   poll?: RESTAPIPoll;
+  attachments?: { id: string | number; filename: string; duration_secs?: number; waveform?: string }[];
 }
 
 /** A message's own text, under its author's name and as wide as the message. */
@@ -228,6 +229,40 @@ function video(data: string): string {
   return `<div class="video">${frame}<div class="video-cover"><div class="video-play">${PLAY}</div></div></div>`;
 }
 
+const VOLUME =
+  '<svg class="voice-volume" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a1 1 0 0 0-1-1h-.06a1 1 0 0 0-.74.32L5.92 7H3a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h2.92l4.28 4.68a1 1 0 0 0 .74.32H11a1 1 0 0 0 1-1V3ZM15.1 20.75c-.58.14-1.1-.33-1.1-.92v-.03c0-.5.37-.92.85-1.05a7 7 0 0 0 0-13.5A1.11 1.11 0 0 1 14 4.2v-.03c0-.6.52-1.06 1.1-.92a9 9 0 0 1 0 17.5Z"/><path fill="currentColor" d="M15.16 16.51c-.57.28-1.16-.2-1.16-.83v-.14c0-.43.28-.8.63-1.02a3 3 0 0 0 0-5.04c-.35-.23-.63-.6-.63-1.02v-.14c0-.63.59-1.1 1.16-.83a5 5 0 0 1 0 9.02Z"/></svg>';
+
+/** Discord's waveform: as wide as the message is long, between 40px at half a second and 294px at 45 seconds. */
+export function waveformWidth(seconds: number): number {
+  const width = seconds <= 0.5 ? 40 : seconds >= 45 ? 294 : ((seconds - 0.5) / 44.5) * 254 + 40;
+  return 6 * Math.floor((width + 4) / 6) - 4;
+}
+
+/** The bars of a voice message's waveform, one every 6px, from its samples (a byte each, base64), padded or averaged to fit. */
+function waveform(samples: string | undefined, seconds: number): string {
+  const width = waveformWidth(seconds);
+  const count = Math.floor((width + 4) / 6);
+  const values = [...Buffer.from(samples ?? '', 'base64')].map((byte) => byte / 255);
+  const bars = Array.from({ length: count }, (_, i) => {
+    if (values.length <= count) return values[i] ?? 0;
+    const bucket = values.slice(Math.floor((i * values.length) / count), Math.floor(((i + 1) * values.length) / count));
+    return bucket.reduce((sum, value) => sum + value, 0) / bucket.length;
+  });
+  const rects = bars.map((value, i) => {
+    const height = 22 * value + 2;
+    return `<rect x="${6 * i}" y="${(32 - height) / 2}" width="2" height="${height}" rx="1"/>`;
+  });
+  return `<svg class="voice-wave" width="${width}" height="32" viewBox="0 0 ${width} 32" aria-hidden="true">${rects.join('')}</svg>`;
+}
+
+/** A voice message, before it plays: the play button, its waveform, how long it is, the speed and the volume. */
+function voice(meta: { duration_secs?: number; waveform?: string }): string {
+  const seconds = meta.duration_secs ?? 0;
+  const shown = Math.ceil(seconds);
+  const length = `${Math.floor(shown / 60)}:${String(shown % 60).padStart(2, '0')}`;
+  return `<div class="voice"><div class="voice-play">${PLAY}</div>${waveform(meta.waveform, seconds)}<div class="voice-length">${length}</div><div class="voice-rate"><div>1X</div></div>${VOLUME}</div>`;
+}
+
 const TEXT = /\.(txt|log|md|json|csv|ya?ml|toml|ini|xml|html|css|js|ts|py|sh)$/i;
 
 const TEXT_FILE_ICONS = [
@@ -270,6 +305,11 @@ function plainAttachments(body: MessageBody, attachments: Attachments): string[]
     const item = VIDEO.test(name) ? video(attachments[name]!) : `<img alt="" src="${attachments[name]}">`;
     return name.startsWith('SPOILER_') ? hidden(item) : item;
   });
+  // A voice message is its one audio file, which Discord plays in place
+  if ((body.flags ?? 0) & MessageFlags.IsVoiceMessage) {
+    const meta = body.attachments?.find((attachment) => names.includes(attachment.filename)) ?? {};
+    return [voice(meta)];
+  }
   return [
     ...(pictures.length ? [gallery(pictures, true)] : []),
     ...names.filter((name) => !isMedia(name)).map((name) => (TEXT.test(name) ? textFile(name, attachments[name]!) : file(`attachment://${name}`, attachments))),

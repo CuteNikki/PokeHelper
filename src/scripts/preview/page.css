@@ -54,6 +54,8 @@
   --icon-muted: #81828a;
   --chat-text-muted: #81828a;
   --background-base-lower: #1a1a1e;
+  --interactive-text-default: #abacb2;
+  --voice-play: linear-gradient(151.11deg, #6374f4 16.55%, #4654c0 104.36%);
   --header-background: transparent;
   --icon-feedback-warning: #ea9800;
   --text-feedback-critical: #f87e7a;
@@ -119,6 +121,8 @@
   --icon-muted: #666770;
   --chat-text-muted: #70717a;
   --background-base-lower: #fbfbfb;
+  --interactive-text-default: #595a63;
+  --voice-play: linear-gradient(151.11deg, #7487f8 0, #5865f2 100%);
   --header-background: hsl(0 0% 98.431%);
   --icon-feedback-warning: #945300;
   --text-feedback-critical: #b92733;
@@ -826,6 +830,66 @@ body {
   width: 160px;
   height: 160px;
   object-fit: contain;
+}
+/* A voice message before it plays */
+.voice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 8px;
+  padding: 12px;
+  border-radius: 24px;
+  background: hsl(240 4% 60.784% / 0.1216);
+  box-shadow: inset 0 0 0 1px var(--border-subtle);
+}
+.voice-play {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: -4px 0 -4px -4px;
+  border-radius: 50%;
+  background: var(--voice-play);
+  color: #fff;
+}
+.voice-play svg {
+  width: 18px;
+  height: 18px;
+}
+.voice-wave {
+  flex-shrink: 0;
+  margin: -4px 0;
+  fill: var(--interactive-text-default);
+}
+.voice-length {
+  flex-shrink: 0;
+  font-size: 0.875rem;
+  line-height: 1.125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--interactive-text-default);
+}
+.voice-rate {
+  padding: 4px 0;
+}
+.voice-rate div {
+  width: 32px;
+  border-radius: 4px;
+  background: hsl(240 4% 60.784% / 0.1216);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--interactive-text-default);
+}
+.voice-volume {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  color: var(--interactive-text-default);
 }
 /* A video before it plays, like a picture in the gallery with a play button over it */
 .video {
