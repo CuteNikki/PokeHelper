@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { messageContent, type Attachments, type MessageBody } from './components';
+import { messageComponents, messageText, type Attachments, type MessageBody } from './components';
 import { escapeHtml, type Names } from './markdown';
 
 /** What a preview step left on screen, from run.ts, which page.ts draws. */
@@ -85,7 +85,7 @@ function message(value: PreviewMessage, names: Names, time: string): string {
   // Under the components, as Discord shows it for Components V2 messages
   const edited = value.edited ? '<div class="edited">(edited)</div>' : '';
   const ephemeral = value.ephemeral ? `<div class="ephemeral">${EYE}Only you can see this • <span class="dismiss">Dismiss message</span></div>` : '';
-  return `<div class="message${reply ? ' with-reply' : ''}${value.ephemeral ? ' ephemeral-message' : ''}">${reply}<img class="avatar" src="${avatar}" alt=""><div class="header"><span class="username"${color}>${escapeHtml(author?.name ?? 'unknown')}</span>${tag}<span class="time">${time}</span></div><div class="accessories">${messageContent(value.body, names, value.attachments)}${edited}${ephemeral}</div></div>`;
+  return `<div class="message${reply ? ' with-reply' : ''}${value.ephemeral ? ' ephemeral-message' : ''}">${reply}<img class="avatar" src="${avatar}" alt=""><div class="header"><span class="username"${color}>${escapeHtml(author?.name ?? 'unknown')}</span>${tag}<span class="time">${time}</span></div>${messageText(value.body, names)}<div class="accessories">${messageComponents(value.body, names, value.attachments)}${edited}${ephemeral}</div></div>`;
 }
 
 /** A page with one column per frame, like a before and an after next to each other, in a Discord theme and chat font size. */

@@ -104,11 +104,12 @@ export interface MessageBody {
   embeds?: unknown[];
 }
 
-/** The part of a message under its author's name. */
-export function messageContent(body: MessageBody, names: Names, attachments: Attachments): string {
-  const parts: string[] = [];
-  if (body.content) parts.push(`<div class="markup">${markdown(body.content, names)}</div>`);
-  for (const child of body.components ?? []) parts.push(component(child, names, attachments));
+/** A message's own text, under its author's name and as wide as the message. */
+export const messageText = (body: MessageBody, names: Names) => (body.content ? `<div class="markup">${markdown(body.content, names)}</div>` : '');
+
+/** A message's components and embeds, under its text, as wide as they need to be. */
+export function messageComponents(body: MessageBody, names: Names, attachments: Attachments): string {
+  const parts = (body.components ?? []).map((child) => component(child, names, attachments));
   if (body.embeds?.length) parts.push(`<div class="unknown">${body.embeds.length} embed(s), not drawn</div>`);
-  return `<div class="components">${parts.join('')}</div>`;
+  return parts.length ? `<div class="components">${parts.join('')}</div>` : '';
 }
