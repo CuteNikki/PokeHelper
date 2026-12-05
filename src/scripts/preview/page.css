@@ -514,10 +514,18 @@ body {
 .markup h3 {
   font-size: 1rem;
 }
-.markup > :first-child {
+/* A heading at the top of a message's own text keeps some room above it; in a text display, none above or below */
+.markup > h1:first-child,
+.markup > h2:first-child {
+  margin-top: 8px;
+}
+.markup > h3:first-child {
+  margin-top: 4px;
+}
+.text-display > :is(h1, h2, h3):first-child {
   margin-top: 0;
 }
-.markup > :last-child {
+.text-display > :is(h1, h2, h3):last-child {
   margin-bottom: 0;
 }
 .markup small {

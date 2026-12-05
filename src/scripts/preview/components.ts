@@ -59,7 +59,7 @@ export function component(value: APIMessageComponent | APIMessageTopLevelCompone
       return `<div class="container${value.accent_color != null ? ' accent' : ''}${value.spoiler ? ' spoiler' : ''}"${accent}>${inner}</div>`;
     }
     case ComponentType.TextDisplay:
-      return `<div class="markup">${markdown(value.content, names)}</div>`;
+      return `<div class="markup text-display">${markdown(value.content, names)}</div>`;
     case ComponentType.Separator: {
       const size = value.spacing === SeparatorSpacingSize.Large ? 'large' : 'small';
       return `<div class="separator ${size}${value.divider === false ? '' : ' divider'}"></div>`;
