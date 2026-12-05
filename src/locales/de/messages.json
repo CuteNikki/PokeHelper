@@ -1909,6 +1909,7 @@
   "moderation": {
     "reason": "Grund",
     "noReason": "Kein Grund angegeben.",
+    "member": "Mitglied: {{user}}",
     "failed": "Das hat nicht geklappt, Discord hat mich nicht gelassen. Vielleicht haben sich meine Rolle oder Berechtigungen inzwischen geändert. Gespeichert wurde nichts.",
     "problems": {
       "self": "Das kannst du nicht mit dir selbst machen.",
@@ -1960,7 +1961,7 @@
       "unban": "Entbannung"
     },
     "panel": {
-      "title": "### {{icon.shield}} Moderation von {{user}}",
+      "title": "### {{icon.shield}} Moderation",
       "timedOut": "Im Timeout bis {{until}}",
       "banned": "Gebannt",
       "notMember": "Nicht auf dem Server",
@@ -2002,21 +2003,16 @@
       "unknown": "Ich konnte Discord gerade nicht fragen, wie es um die Person steht, darum sind die Buttons aus. Öffne das Panel gleich nochmal."
     },
     "cases": {
-      "title": "### {{icon.gavel}} Fälle von {{user}}",
+      "title": "### {{icon.gavel}} Fälle",
       "none": "Noch keine Fälle. Sie tauchen hier auf, sobald die Person verwarnt, gekickt oder gebannt wird oder einen Timeout bekommt.",
       "counts": {
-        "warn_one": "{{count, number}} Verwarnung",
-        "warn_other": "{{count, number}} Verwarnungen",
-        "timeout_one": "{{count, number}} Timeout",
-        "timeout_other": "{{count, number}} Timeouts",
-        "untimeout_one": "{{count, number}} Timeout aufgehoben",
-        "untimeout_other": "{{count, number}} Timeouts aufgehoben",
-        "kick_one": "{{count, number}} Kick",
-        "kick_other": "{{count, number}} Kicks",
-        "ban_one": "{{count, number}} Bann",
-        "ban_other": "{{count, number}} Banns",
-        "unban_one": "{{count, number}} Entbannung",
-        "unban_other": "{{count, number}} Entbannungen"
+        "total": "Fälle: **{{count, number}}**",
+        "warn": "Verwarnungen: **{{count, number}}**",
+        "timeout": "Timeouts: **{{count, number}}**",
+        "untimeout": "Aufgehobene Timeouts: **{{count, number}}**",
+        "kick": "Kicks: **{{count, number}}**",
+        "ban": "Banns: **{{count, number}}**",
+        "unban": "Entbannungen: **{{count, number}}**"
       },
       "entry": "**{{number}}** {{type}}",
       "entryReason": "Grund: {{reason}}",
@@ -2065,8 +2061,6 @@
         "placeholder": "Lass es leer, um den Grund zu entfernen",
         "done": "Der Grund ist geändert."
       },
-      "count_one": "{{count, number}} Fall",
-      "count_other": "{{count, number}} Fälle",
       "endModal": {
         "title": "Ende von Fall {{number}}",
         "label": "Wann es endet",

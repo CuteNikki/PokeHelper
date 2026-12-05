@@ -170,12 +170,11 @@ function caseStatus(modCase: ModCase, t: Translate, now = new Date()): string | 
 const moderatorOf = (guild: Guild, modCase: ModCase, t: Translate) =>
   modCase.moderatorId ? userRef(guild, modCase.moderatorId) : t('moderation.cases.unknown');
 
-/** How many cases someone has, and how many of each type they have any of, like `3 cases · 2 warns · 1 ban`. */
-export const caseCountLine = (counts: Record<ModCaseType, number>, total: number, t: Translate) =>
-  [
-    t('moderation.cases.count', { count: total }),
-    ...CASE_TYPES.filter((type) => counts[type] > 0).map((type) => t(`moderation.cases.counts.${type}`, { count: counts[type] })),
-  ].join(' · ');
+/** How many cases someone has, then a line for each type they have any of, like `Warns: **2**`. */
+export const caseCountLines = (counts: Record<ModCaseType, number>, total: number, t: Translate) => [
+  t('moderation.cases.counts.total', { count: total }),
+  ...CASE_TYPES.filter((type) => counts[type] > 0).map((type) => t(`moderation.cases.counts.${type}`, { count: counts[type] })),
+];
 
 /** A page of someone's cases, with how many of each type they have above them. */
 export async function renderCaseList(guild: Guild, requested: CasesState, t: Translate): Promise<ResponsePayload> {
@@ -186,11 +185,10 @@ export async function renderCaseList(guild: Guild, requested: CasesState, t: Tra
     page === requested.page ? first : await getUserCases(guild.id, requested.userId, requested.sort, page * CASES_PAGE_SIZE, CASES_PAGE_SIZE);
   const state: CasesState = { ...requested, page };
 
-  const count = caseCountLine(counts, total, t);
-  const title = t('moderation.cases.title', { user: userRef(guild, requested.userId) });
+  const title = [t('moderation.cases.title'), t('moderation.member', { user: userRef(guild, requested.userId) })];
   const container = new ContainerBuilder()
     .setAccentColor(ThemeColors.info)
-    .addTextDisplayComponents(new TextDisplayBuilder().setContent(total > 0 ? `${title}\n${subtext(count)}` : title))
+    .addTextDisplayComponents(new TextDisplayBuilder().setContent((total > 0 ? [...title, ...caseCountLines(counts, total, t)] : title).join('\n')))
     .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Large));
   // Under everything else, like the user info's way back to the panel
   const backRow = () =>

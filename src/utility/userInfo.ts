@@ -23,7 +23,7 @@ import { buttonIcon } from 'utility/emojis';
 import type { Translate } from 'utility/i18next';
 import { when } from 'utility/logs/format';
 import { code } from 'utility/text';
-import { caseCountLine } from 'utility/moderation/cases';
+import { caseCountLines } from 'utility/moderation/cases';
 import { fetchBanned, formatUntil } from 'utility/moderation/run';
 import { createResponse, quietMessageOf, type ResponsePayload } from 'utility/response';
 import { ThemeColors } from 'utility/theme';
@@ -127,7 +127,7 @@ export async function buildUserInfo(
       member === null ? fetchBanned(guild, userId) : Promise.resolve(false),
     ]);
     const lines: string[] = [];
-    if (total > 0) lines.push(caseCountLine(counts, total, t));
+    if (total > 0) lines.push(...caseCountLines(counts, total, t));
     if (member?.isCommunicationDisabled()) lines.push(t('moderation.panel.timedOut', { until: formatUntil(member.communicationDisabledUntil) }));
     if (banned) lines.push(t('moderation.panel.banned'));
     // Left out for someone with a clean record, who'd only have "0 cases" there

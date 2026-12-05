@@ -1988,6 +1988,7 @@
   "moderation": {
     "reason": "Reason",
     "noReason": "No reason given.",
+    "member": "Member: {{user}}",
     "failed": "That didn't work, Discord didn't let me. Maybe my role or permissions changed meanwhile. Nothing was saved.",
     "problems": {
       "self": "You can't do that to yourself.",
@@ -2039,7 +2040,7 @@
       "unban": "Unban"
     },
     "panel": {
-      "title": "### {{icon.shield}} Moderation of {{user}}",
+      "title": "### {{icon.shield}} Moderation",
       "timedOut": "Timed out until {{until}}",
       "banned": "Banned",
       "notMember": "Not on the server",
@@ -2081,21 +2082,16 @@
       "unknown": "I couldn't ask Discord how they're doing right now, so the buttons are off. Open the panel again in a moment."
     },
     "cases": {
-      "title": "### {{icon.gavel}} Cases of {{user}}",
+      "title": "### {{icon.gavel}} Cases",
       "none": "No cases yet. They show up here once someone warns, times out, kicks or bans them.",
       "counts": {
-        "warn_one": "{{count, number}} warn",
-        "warn_other": "{{count, number}} warns",
-        "timeout_one": "{{count, number}} timeout",
-        "timeout_other": "{{count, number}} timeouts",
-        "untimeout_one": "{{count, number}} timeout removed",
-        "untimeout_other": "{{count, number}} timeouts removed",
-        "kick_one": "{{count, number}} kick",
-        "kick_other": "{{count, number}} kicks",
-        "ban_one": "{{count, number}} ban",
-        "ban_other": "{{count, number}} bans",
-        "unban_one": "{{count, number}} unban",
-        "unban_other": "{{count, number}} unbans"
+        "total": "Cases: **{{count, number}}**",
+        "warn": "Warns: **{{count, number}}**",
+        "timeout": "Timeouts: **{{count, number}}**",
+        "untimeout": "Timeouts removed: **{{count, number}}**",
+        "kick": "Kicks: **{{count, number}}**",
+        "ban": "Bans: **{{count, number}}**",
+        "unban": "Unbans: **{{count, number}}**"
       },
       "entry": "**{{number}}** {{type}}",
       "entryReason": "Reason: {{reason}}",
@@ -2144,8 +2140,6 @@
         "placeholder": "Leave it empty to take the reason away",
         "done": "Changed the reason."
       },
-      "count_one": "{{count, number}} case",
-      "count_other": "{{count, number}} cases",
       "endModal": {
         "title": "End of case {{number}}",
         "label": "When it ends",

@@ -30,7 +30,7 @@ import { buttonIcon } from 'utility/emojis';
 import type { IconName } from 'utility/icons';
 import { getTranslate, type Translate } from 'utility/i18next';
 import { userRef } from 'utility/logs/format';
-import { caseCountLine, renderCasesFor } from 'utility/moderation/cases';
+import { caseCountLines, renderCasesFor } from 'utility/moderation/cases';
 import {
   CASE_ICONS,
   fetchBanned,
@@ -89,7 +89,6 @@ export async function renderModerationPanel(guild: Guild, userId: string, modera
   else if (timedOut) status.push(t('moderation.panel.timedOut', { until: formatUntil(timedOut) }));
   else if (banned) status.push(t('moderation.panel.banned'));
   else if (!member) status.push(t('moderation.panel.notMember'));
-  status.push(caseCountLine(counts, total, t));
   // Warn has no rules of its own, so what's wrong with it is wrong with everything
   const problem = user && !unknown ? moderationProblem(guild, moderator, user, member ?? null, 'warn', t) : null;
   // Not said for themselves or the bot, which the buttons being off already says plainly enough
@@ -119,7 +118,14 @@ export async function renderModerationPanel(guild: Guild, userId: string, modera
   const container = new ContainerBuilder()
     .setAccentColor(ThemeColors.info)
     .addTextDisplayComponents(
-      new TextDisplayBuilder().setContent([t('moderation.panel.title', { user: userRef(guild, userId) }), ...status.map((line) => subtext(line))].join('\n')),
+      new TextDisplayBuilder().setContent(
+        [
+          t('moderation.panel.title'),
+          t('moderation.member', { user: userRef(guild, userId) }),
+          ...caseCountLines(counts, total, t),
+          ...status.map((line) => subtext(line)),
+        ].join('\n'),
+      ),
     )
     .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Large))
     .addActionRowComponents(
