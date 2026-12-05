@@ -7,10 +7,21 @@ import { IDS, USERS, snowflake } from './discord';
  * on its reply. Each step is a picture. Add one for a message that's being worked on, with data that shows all of its parts.
  */
 
+/**
+ * What a member does in a step: use a command, press a button or pick in a select on the bot's messages, or something the bot
+ * hears about from Discord's events, like writing a message (in the general channel unless another is given), reacting to,
+ * editing or deleting the newest message with some text, or joining or leaving. As the first member unless `as` says who.
+ */
 export type Step =
   | { command: string; options?: Record<string, string | number | boolean>; locale?: string }
   | { click: string; locale?: string }
-  | { select: string; values: string[]; locale?: string };
+  | { select: string; values: string[]; locale?: string }
+  | { say: string; as?: string; channel?: string }
+  | { react: string; on: string; as?: string }
+  | { edit: string; to: string }
+  | { delete: string }
+  | { join: string }
+  | { leave: string };
 
 export interface Scene {
   name: string;

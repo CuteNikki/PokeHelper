@@ -3,7 +3,7 @@
  * Runs on its own, as for a before and after it runs in an older checkout too, with that version's code.
  * Usage: `DATABASE_URL=... bun run src/scripts/preview/run.ts <out.json> [scene...]`, started by index.ts.
  */
-import { formatEmoji } from 'discord.js';
+import { Events, formatEmoji } from 'discord.js';
 
 import type { Frame } from './page';
 
@@ -26,6 +26,10 @@ const [{ prisma }, { loadButtons }, { loadCommands }, { loadSelectMenus }, { loa
     import('./discord'),
     import('./scenes'),
   ]);
+const { loadEventHandlers, dispatch } = await import('./events');
+const { forgetLogConfig } = await import('utility/logs/send');
+const { forgetUser } = await import('database/user');
+const { forgetAfk } = await import('utility/afk');
 const events = {
   command: (await import('../../handlers/events/interaction/command')).default,
   button: (await import('../../handlers/events/interaction/button')).default,
@@ -36,6 +40,8 @@ await i18n.initI18Next();
 loadFonts();
 const { client, guild } = discord.createClient();
 await Promise.all([loadCommands(client), loadButtons(client), loadSelectMenus(client)]);
+const handlers = await loadEventHandlers();
+const nameOf = (userId: string) => discord.USERS.find((user) => user.id === userId)?.name ?? 'Someone';
 
 // Made-up IDs for the commands, so mentions of them work like in Discord
 const commandIds = new Map([...client.commands.keys()].map((name) => [name, discord.snowflake()]));
@@ -62,6 +68,12 @@ async function emptyDatabase() {
   >`SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> '_prisma_migrations'`;
   if (tables.length) await prisma.$executeRawUnsafe(`TRUNCATE ${tables.map(({ tablename }) => `"${tablename}"`).join(', ')} RESTART IDENTITY CASCADE`);
   await prisma.guild.create({ data: { guildId: guild.id } });
+  // What the bot keeps in memory about the rows that were just emptied, which the next scene would otherwise still see
+  forgetLogConfig(guild.id);
+  for (const user of discord.USERS) {
+    forgetUser(user.id);
+    forgetAfk(user.id);
+  }
 }
 
 const scenes = wanted.length ? SCENES.filter((scene) => wanted.includes(scene.name)) : SCENES;
@@ -73,22 +85,46 @@ for (const scene of scenes) {
   await emptyDatabase();
   await scene.seed?.();
   const chat = new discord.Chat();
+  discord.useChat(chat);
+  discord.resetMembers(guild);
   for (const step of scene.steps) {
     chat.beginStep();
     if ('resetCooldowns' in rateLimit) rateLimit.resetCooldowns();
     rateLimit.resetBursts();
+    const as = 'as' in step && step.as ? step.as : discord.USERS[0]!.id;
     let label: string;
     if ('command' in step) {
       label = step.command;
       const interaction = discord.runCommand(client, guild, chat, step.command, step.options, { locale: step.locale });
       await events.command.options.execute(client, interaction);
-    } else {
+    } else if ('click' in step || 'select' in step) {
       const isButton = 'click' in step;
       const found = discord.findComponent(chat, isButton ? step.click : step.select, isButton ? 'button' : 'select');
       const name = found.component.label ?? (isButton ? step.click : step.select);
       label = isButton ? name : `${name}: ${step.values.join(', ')}`;
       const interaction = discord.useComponent(client, guild, chat, found, { values: isButton ? [] : step.values, locale: step.locale });
       await (isButton ? events.button : events.select).options.execute(client, interaction);
+    } else if ('say' in step) {
+      label = `${nameOf(as)}: ${step.say}`;
+      await dispatch(client, handlers, chat, Events.MessageCreate, discord.memberSays(guild, chat, step.say, as, step.channel));
+    } else if ('react' in step) {
+      label = `${nameOf(as)} reacts ${step.react}`;
+      await dispatch(client, handlers, chat, Events.MessageReactionAdd, ...discord.memberReacts(client, guild, chat, step.react, step.on, as), {
+        type: 0,
+        burst: false,
+      });
+    } else if ('edit' in step) {
+      label = 'Message edited';
+      await dispatch(client, handlers, chat, Events.MessageUpdate, ...discord.memberEdits(guild, chat, step.edit, step.to));
+    } else if ('delete' in step) {
+      label = 'Message deleted';
+      await dispatch(client, handlers, chat, Events.MessageDelete, discord.memberDeletes(guild, chat, step.delete));
+    } else if ('join' in step) {
+      label = `${nameOf(step.join)} joins`;
+      await dispatch(client, handlers, chat, Events.GuildMemberAdd, discord.memberJoins(guild, step.join));
+    } else {
+      label = `${nameOf(step.leave)} leaves`;
+      await dispatch(client, handlers, chat, Events.GuildMemberRemove, discord.memberLeaves(guild, step.leave));
     }
     const messages = chat.shown();
     // Only the emoji pictures these messages use, as there are hundreds

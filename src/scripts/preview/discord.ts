@@ -19,8 +19,14 @@ import {
   type APIApplicationCommandOption,
   type APIModalInteractionResponseCallbackData,
   type Guild,
+  type GuildMember,
   type Interaction,
+  type Message,
+  type MessageReaction,
+  type TextChannel,
+  type User,
   type RESTPostAPIChatInputApplicationCommandsJSONBody,
+  SnowflakeUtil,
 } from 'discord.js';
 
 import { ExtendedClient } from 'classes/base/client';
@@ -44,6 +50,7 @@ export const IDS = {
   giveaways: '1240000000000000201',
   counting: '1240000000000000202',
   logs: '1240000000000000203',
+  starboard: '1240000000000000204',
 } as const;
 
 export interface FixtureUser {
@@ -67,6 +74,7 @@ const CHANNELS = [
   { id: IDS.giveaways, name: 'giveaways' },
   { id: IDS.counting, name: 'counting' },
   { id: IDS.logs, name: 'logs' },
+  { id: IDS.starboard, name: 'starboard' },
 ];
 
 const BOT_NAME = 'Poke Helper';
@@ -75,9 +83,8 @@ const BOT_COLOR = '#1abc9c';
 
 const ALL = PermissionsBitField.All.toString();
 
-let nextId = 1250000000000000000n;
-/** A new made-up snowflake for messages and interactions. */
-export const snowflake = () => (nextId++).toString();
+/** A new made-up snowflake for messages and interactions, made now, as handlers read the time from it (like "3 seconds ago"). */
+export const snowflake = () => SnowflakeUtil.generate().toString();
 
 /** discord.js keeps its constructors to itself, as only it builds these from Discord's data, which is what this does too. */
 const construct = <T>(type: unknown, ...args: unknown[]): T => Reflect.construct(type as new (...args: unknown[]) => T, args);
@@ -125,6 +132,8 @@ export function createClient(): { client: ExtendedClient; guild: Guild } {
     const user = /^\/users\/(\d+)$/.exec(options.fullRoute)?.[1];
     const fixture = USERS.find((candidate) => candidate.id === (member ?? user));
     if (method === RequestMethod.Get && fixture) return Promise.resolve(member ? rawMember(fixture, []) : rawUser(fixture));
+    const handled = activeChat && channelRoute(activeChat, method, options.fullRoute, options);
+    if (handled) return handled;
     return Promise.reject(new Error(`The preview doesn't talk to Discord (${options.method ?? 'GET'} ${options.fullRoute})`));
   };
 
@@ -207,10 +216,31 @@ export class Chat {
   messages = new Map<string, PreviewMessage>();
   /** The messages the current step sent or changed, which its picture shows. */
   touched = new Set<string>();
+  /** Counts every change, so a step can wait until the handlers it started are done. */
+  version = 0;
 
   set(id: string, message: PreviewMessage) {
     this.messages.set(id, message);
     this.touched.add(id);
+    this.version++;
+  }
+
+  remove(id: string) {
+    this.messages.delete(id);
+    this.touched.delete(id);
+    this.version++;
+  }
+
+  /** Add or take back someone's reaction on a message. */
+  react(id: string, emoji: string, userId: string, add = true) {
+    const message = this.messages.get(id);
+    if (!message) return;
+    const reactions = (message.reactions ?? []).map((reaction) => ({ ...reaction, userIds: [...reaction.userIds] }));
+    let reaction = reactions.find((candidate) => candidate.emoji === emoji);
+    if (!reaction && add) reactions.push((reaction = { emoji, userIds: [] }));
+    if (reaction && add && !reaction.userIds.includes(userId)) reaction.userIds.push(userId);
+    if (reaction && !add) reaction.userIds = reaction.userIds.filter((candidate) => candidate !== userId);
+    this.set(id, { ...message, reactions: reactions.filter((candidate) => candidate.userIds.length > 0) });
   }
 
   /** Start a step: what it shows is only what it changes. */
@@ -223,20 +253,222 @@ export class Chat {
   shown(): PreviewMessage[] {
     return [...this.touched].map((id) => this.messages.get(id)!);
   }
+
+  /** The newest message whose text or components contain the given text. */
+  find(match: string): string {
+    const id = [...this.messages.keys()].reverse().find((key) => JSON.stringify(this.messages.get(key)!.body).includes(match));
+    if (!id) throw new Error(`No message with "${match}" in it`);
+    return id;
+  }
 }
+
+/** The chat of the scene being played, where messages the bot sends to channels go. */
+let activeChat: Chat | undefined;
+export const useChat = (chat: Chat) => {
+  activeChat = chat;
+};
+
+/** Files sent with a message, by name, as data URLs. */
+function dataUrls(files: { name: string; data: unknown; contentType?: string }[] = []): Record<string, string> {
+  const attachments: Record<string, string> = {};
+  for (const file of files) {
+    const type = file.contentType ?? (file.name.endsWith('.gif') ? 'image/gif' : 'image/png');
+    attachments[file.name] = `data:${type};base64,${Buffer.from(file.data as Uint8Array).toString('base64')}`;
+  }
+  return attachments;
+}
+
+const authorOf = (userId: string) =>
+  userId === IDS.bot ? rawUser({ id: IDS.bot, name: BOT_NAME }, true) : rawUser(USERS.find((user) => user.id === userId) ?? { id: userId, name: 'Someone' });
+
+/** A kept message as Discord sends it, for handlers that fetch it or use what sending it returned. */
+function rawMessage(id: string, message: PreviewMessage) {
+  const channelId = message.channelId ?? IDS.general;
+  const body = message.body as MessageBody & { message_reference?: unknown };
+  const member: Partial<ReturnType<typeof rawMember>> = rawMember({ id: message.authorId, name: '' }, []);
+  delete member.user;
+  return {
+    id,
+    channel_id: channelId,
+    guild_id: IDS.guild,
+    author: authorOf(message.authorId),
+    member,
+    content: body.content ?? '',
+    components: body.components ?? [],
+    embeds: body.embeds ?? [],
+    attachments: Object.entries(message.attachments).map(([name, data]) => ({
+      id: snowflake(),
+      filename: name,
+      size: Buffer.from(data.slice(data.indexOf(',') + 1), 'base64').length,
+      url: `https://cdn.discordapp.com/attachments/${channelId}/${id}/${name}`,
+      proxy_url: `https://media.discordapp.net/attachments/${channelId}/${id}/${name}`,
+    })),
+    flags: body.flags ?? 0,
+    timestamp: new Date().toISOString(),
+    edited_timestamp: message.edited ? new Date().toISOString() : null,
+    tts: false,
+    mention_everyone: false,
+    mentions: [],
+    mention_roles: [],
+    pinned: false,
+    type: message.usedBy ? 20 : body.message_reference ? 19 : 0,
+    // discord.js checks whether these keys exist, so they're left out rather than undefined
+    ...(body.message_reference ? { message_reference: body.message_reference } : {}),
+    ...(message.usedBy
+      ? { interaction_metadata: { id: snowflake(), type: 2, user: authorOf(message.usedBy.userId), authorizing_integration_owners: {} } }
+      : {}),
+    reactions: (message.reactions ?? []).map((reaction) => ({
+      emoji: { id: null, name: reaction.emoji },
+      count: reaction.userIds.length,
+      count_details: { burst: 0, normal: reaction.userIds.length },
+      me: reaction.userIds.includes(IDS.bot),
+      me_burst: false,
+      burst_colors: [],
+    })),
+  };
+}
+
+/**
+ * The part of Discord's API about messages in channels, kept in the scene's chat: sending, editing, deleting and fetching
+ * messages, reactions, and an empty audit log. Anything else isn't handled here.
+ */
+function channelRoute(
+  chat: Chat,
+  method: RequestMethod,
+  route: string,
+  options: { body?: unknown; files?: { name: string; data: unknown; contentType?: string }[] },
+) {
+  const body = (options.body ?? {}) as MessageBody;
+  const post = /^\/channels\/(\d+)\/messages$/.exec(route);
+  if (post && method === RequestMethod.Post) {
+    const id = snowflake();
+    chat.set(id, { body, ephemeral: false, authorId: IDS.bot, attachments: dataUrls(options.files), channelId: post[1] });
+    return Promise.resolve(rawMessage(id, chat.messages.get(id)!));
+  }
+  const reaction = /^\/channels\/\d+\/messages\/(\d+)\/reactions\/([^/]+)(?:\/(@me|\d+))?$/.exec(route);
+  if (reaction) {
+    const [, id, emoji, who] = reaction as unknown as [string, string, string, string | undefined];
+    const name = decodeURIComponent(emoji);
+    if (method === RequestMethod.Get) {
+      const users = chat.messages.get(id)?.reactions?.find((candidate) => candidate.emoji === name)?.userIds ?? [];
+      return Promise.resolve(users.map(authorOf));
+    }
+    chat.react(id, name, who === '@me' || !who ? IDS.bot : who, method === RequestMethod.Put);
+    return Promise.resolve(undefined);
+  }
+  const single = /^\/channels\/\d+\/messages\/(\d+)$/.exec(route);
+  if (single) {
+    const id = single[1]!;
+    const message = chat.messages.get(id);
+    if (!message) return Promise.reject(new Error(`Unknown message ${id}`));
+    if (method === RequestMethod.Get) return Promise.resolve(rawMessage(id, message));
+    if (method === RequestMethod.Patch) {
+      chat.set(id, { ...message, body: { ...message.body, ...body }, attachments: { ...message.attachments, ...dataUrls(options.files) }, edited: true });
+      return Promise.resolve(rawMessage(id, chat.messages.get(id)!));
+    }
+    if (method === RequestMethod.Delete) {
+      chat.remove(id);
+      return Promise.resolve(undefined);
+    }
+  }
+  if (/^\/guilds\/\d+\/audit-logs$/.test(route) && method === RequestMethod.Get) {
+    return Promise.resolve({
+      audit_log_entries: [],
+      users: [],
+      integrations: [],
+      webhooks: [],
+      guild_scheduled_events: [],
+      threads: [],
+      application_commands: [],
+      auto_moderation_rules: [],
+    });
+  }
+  return undefined;
+}
+
+type MessageCache = { messages: { _add: (data: unknown, cache?: boolean) => Message<true>; cache: Collection<string, Message<true>> } };
+
+/** The discord.js message for a kept one, cached like a message the bot has seen. */
+function messageFor(guild: Guild, id: string, message: PreviewMessage): Message<true> {
+  const channel = guild.channels.cache.get(message.channelId ?? IDS.general) as unknown as MessageCache;
+  return channel.messages.cache.get(id) ?? channel.messages._add(rawMessage(id, message), true);
+}
+
+const fixture = (userId: string) => USERS.find((user) => user.id === userId) ?? USERS[0]!;
+
+/** A member writes a message in a channel, the general one unless another is given. */
+export function memberSays(guild: Guild, chat: Chat, content: string, userId: string, channelId: string = IDS.general): Message<true> {
+  const id = snowflake();
+  chat.set(id, { body: { content }, ephemeral: false, authorId: userId, attachments: {}, channelId });
+  return messageFor(guild, id, chat.messages.get(id)!);
+}
+
+/** A member edits their message, the newest with the given text: the message before and after, for the event. */
+export function memberEdits(guild: Guild, chat: Chat, match: string, content: string): [Message<true>, Message<true>] {
+  const id = chat.find(match);
+  const message = messageFor(guild, id, chat.messages.get(id)!);
+  // discord.js keeps these two to itself, as it updates messages from Discord's events, which is what this stands in for
+  const internals = message as unknown as { _clone: () => Message<true>; _patch: (data: unknown) => void };
+  const before = internals._clone();
+  internals._patch({ id, content, edited_timestamp: new Date().toISOString() });
+  const kept = chat.messages.get(id)!;
+  chat.set(id, { ...kept, body: { ...kept.body, content }, edited: true });
+  return [before, message];
+}
+
+/** A member deletes a message, the newest with the given text, which then is gone from the chat. */
+export function memberDeletes(guild: Guild, chat: Chat, match: string): Message<true> {
+  const id = chat.find(match);
+  const message = messageFor(guild, id, chat.messages.get(id)!);
+  chat.remove(id);
+  return message;
+}
+
+/** A member reacts with an emoji to the newest message with the given text. */
+export function memberReacts(client: ExtendedClient, guild: Guild, chat: Chat, emoji: string, match: string, userId: string): [MessageReaction, User] {
+  const id = chat.find(match);
+  chat.react(id, emoji, userId);
+  const kept = chat.messages.get(id)!;
+  const reactions = messageFor(guild, id, kept).reactions as unknown as { _add: (data: unknown) => MessageReaction };
+  const userIds = kept.reactions!.find((reaction) => reaction.emoji === emoji)!.userIds;
+  const reaction = reactions._add({
+    emoji: { id: null, name: emoji },
+    count: userIds.length,
+    count_details: { burst: 0, normal: userIds.length },
+    me: userIds.includes(IDS.bot),
+    me_burst: false,
+    burst_colors: [],
+  });
+  const user = (client.users as unknown as { _add: (data: unknown) => User })._add(rawUser(fixture(userId)));
+  for (const reactor of userIds) reaction.users.cache.set(reactor, (client.users as unknown as { _add: (data: unknown) => User })._add(authorOf(reactor)));
+  return [reaction, user];
+}
+
+/** A member joins the server. */
+export const memberJoins = (guild: Guild, userId: string): GuildMember =>
+  (guild.members as unknown as { _add: (data: unknown) => GuildMember })._add(rawMember(fixture(userId), []));
+
+/** A member leaves the server, and is gone from it until the next scene. */
+export function memberLeaves(guild: Guild, userId: string): GuildMember {
+  const member = guild.members.cache.get(userId) ?? memberJoins(guild, userId);
+  guild.members.cache.delete(userId);
+  return member;
+}
+
+/** Everyone back on the server, as each scene starts the same. */
+export function resetMembers(guild: Guild) {
+  for (const user of USERS) memberJoins(guild, user.id);
+}
+
+/** The channel a message is in, for handlers given one. */
+export const channelOf = (guild: Guild, id: string) => guild.channels.cache.get(id) as TextChannel;
 
 /** A reply's options as the body discord.js would send, with its files as data URLs. */
 async function resolve(interaction: Interaction, options: unknown): Promise<{ body: MessageBody; attachments: Record<string, string> }> {
   const payload = MessagePayload.create(interaction, (typeof options === 'string' ? { content: options } : options) as never);
   payload.resolveBody();
   await payload.resolveFiles();
-  const attachments: Record<string, string> = {};
-  for (const file of payload.files ?? []) {
-    const data = file.data as Buffer | Uint8Array | string;
-    const type = file.contentType ?? (file.name.endsWith('.gif') ? 'image/gif' : 'image/png');
-    attachments[file.name] = `data:${type};base64,${Buffer.from(data as Uint8Array).toString('base64')}`;
-  }
-  return { body: payload.body as MessageBody, attachments };
+  return { body: payload.body as MessageBody, attachments: dataUrls(payload.files ?? []) };
 }
 
 const isEphemeral = (options: unknown) => {
@@ -248,30 +480,9 @@ const isEphemeral = (options: unknown) => {
 };
 
 /** A message object for a kept message, for handlers that use what a reply returns, like its ID. */
-function messageObject(client: ExtendedClient, guild: Guild, id: string, message: PreviewMessage) {
-  const channel = guild.channels.cache.get(IDS.general)!;
-  return (channel as unknown as { messages: { _add: (data: unknown, cache?: boolean) => unknown } }).messages._add(
-    {
-      id,
-      channel_id: channel.id,
-      guild_id: guild.id,
-      author: rawUser({ id: message.authorId, name: BOT_NAME }, true),
-      content: message.body.content ?? '',
-      components: message.body.components ?? [],
-      embeds: [],
-      attachments: [],
-      flags: message.body.flags ?? 0,
-      timestamp: new Date().toISOString(),
-      edited_timestamp: null,
-      tts: false,
-      mention_everyone: false,
-      mentions: [],
-      mention_roles: [],
-      pinned: false,
-      type: 0,
-    },
-    false,
-  );
+function messageObject(_client: ExtendedClient, guild: Guild, id: string, message: PreviewMessage) {
+  const channel = guild.channels.cache.get(message.channelId ?? IDS.general) as unknown as MessageCache;
+  return channel.messages._add(rawMessage(id, message), false);
 }
 
 interface Responder {
