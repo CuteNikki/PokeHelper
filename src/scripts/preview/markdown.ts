@@ -168,7 +168,8 @@ export function markdown(text: string, names: Names): string {
   const out: string[] = [];
   let paragraph: string[] = [];
   const flush = () => {
-    if (paragraph.length) out.push(`<span class="line">${inline(paragraph.join('\n'), names)}</span>`);
+    // An empty line still takes a line's height, like the newline Discord keeps after a code block
+    if (paragraph.length) out.push(`<span class="line">${inline(paragraph.join('\n') || '\n', names)}</span>`);
     paragraph = [];
   };
 
@@ -183,6 +184,8 @@ export function markdown(text: string, names: Names): string {
         flush();
         out.push(inline(lines.slice(i, last + 1).join('\n'), names));
         i = last;
+        // Discord keeps the newline after the closing fence as text, so whatever follows starts with an empty line
+        if (i + 1 < lines.length) paragraph.push('');
         continue;
       }
     }

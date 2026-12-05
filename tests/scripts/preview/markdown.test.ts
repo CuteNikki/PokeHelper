@@ -61,3 +61,10 @@ test('timestamps are relative or in the locale', () => {
   expect(formatTimestamp(now / 1000, 'f', names)).toBe('5 December 2026 at 13:00');
   expect(formatTimestamp(now / 1000, 'd', names)).toBe('05/12/2026');
 });
+
+test('a code block keeps the newline after it, and spoilers start hidden', () => {
+  expect(markdown('```\nx\n```\n> q', names)).toBe(
+    '<pre><code class="block">x</code></pre><span class="line">\n</span><div class="quote"><div class="quote-bar"></div><blockquote><span class="line">q</span></blockquote></div>',
+  );
+  expect(markdown('a ||b||', names)).toBe('<span class="line">a <span class="spoiler"><span class="spoiler-text">b</span></span></span>');
+});
