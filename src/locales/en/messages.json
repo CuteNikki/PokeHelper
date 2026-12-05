@@ -1080,7 +1080,8 @@
       "copyTitle": "Friend codes",
       "yours": "Your codes",
       "gone": "These friend codes aren't there anymore.",
-      "slow": "Loading the friend codes took too long. Press it again."
+      "slow": "Loading the friend codes took too long. Press it again.",
+      "line": "{{game}}: {{code}}"
     }
   },
   "privacy": {
@@ -2527,8 +2528,8 @@
       "joined": "joined {{time}}",
       "none": "Nobody has entered yet.",
       "notIn": "You're not in this giveaway.",
-      "winners_one": "{{icon.trophy}} **Winner:** {{winners}}",
-      "winners_other": "{{icon.trophy}} **Winners:** {{winners}}",
+      "winners_one": "{{icon.trophy}} Winner: {{winners}}",
+      "winners_other": "{{icon.trophy}} Winners: {{winners}}",
       "noWinners": "{{icon.trophy}} No winners, as nobody could be drawn.",
       "deletedUser": "Someone who deleted their data",
       "sort": {

@@ -1,6 +1,5 @@
 import {
   ActionRowBuilder,
-  bold,
   ButtonBuilder,
   type ButtonInteraction,
   ButtonStyle,
@@ -51,7 +50,9 @@ export async function buildFriendCodes(user: User, member: GuildMember | null, s
     return messageOf(container);
   }
 
-  const lines = codes.map(({ game, code }) => `${bold(t(`friendCodes.games.${game}`))} · \`${formatFriendCode(game, code)}\``);
+  const lines = codes.map(({ game, code }) =>
+    t('friendCodes.view.line', { game: t(`friendCodes.games.${game}`), code: `\`${formatFriendCode(game, code)}\`` }),
+  );
   const avatar = (member ?? user).displayAvatarURL({ extension: 'png', size: 128 });
   const container = new ContainerBuilder()
     .setAccentColor(ThemeColors.info)
