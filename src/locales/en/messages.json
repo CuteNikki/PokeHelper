@@ -2580,13 +2580,13 @@
         "active": "No giveaways are running. Set one up with {{command.giveaway start}}.",
         "ended": "No giveaways have ended yet."
       },
-      "countActive": "{{count, number}}/{{max}} running",
-      "countEnded": "The newest {{shown}} of {{count, number}}",
       "item": {
         "active": "**{{prize}}** {{number}}\n{{channel}}\n-# ends {{time}} · {{winners}} · {{people}}",
         "ended": "**{{prize}}** {{number}}\n{{channel}}\n-# ended {{time}} · {{winners}} · {{people}}",
         "cancelled": "**{{prize}}** {{number}}\n{{channel}}\n-# cancelled {{time}} · {{winners}} · {{people}}"
       },
+      "participantCount_one": "{{count, number}} participant",
+      "participantCount_other": "{{count, number}} participants",
       "open": "Manage",
       "number": "#{{number}}",
       "title": "### {{icon.gift}} Giveaway {{number}}",

@@ -2501,13 +2501,13 @@
         "active": "Gerade läuft kein Giveaway. Richte mit {{command.giveaway start}} eins ein.",
         "ended": "Bisher ist noch kein Giveaway zu Ende."
       },
-      "countActive": "{{count, number}}/{{max}} laufen",
-      "countEnded": "Die neuesten {{shown}} von {{count, number}}",
       "item": {
         "active": "**{{prize}}** {{number}}\n{{channel}}\n-# endet {{time}} · {{winners}} · {{people}}",
         "ended": "**{{prize}}** {{number}}\n{{channel}}\n-# beendet {{time}} · {{winners}} · {{people}}",
         "cancelled": "**{{prize}}** {{number}}\n{{channel}}\n-# abgesagt {{time}} · {{winners}} · {{people}}"
       },
+      "participantCount_one": "{{count, number}} Teilnehmer",
+      "participantCount_other": "{{count, number}} Teilnehmer",
       "open": "Verwalten",
       "number": "#{{number}}",
       "title": "### {{icon.gift}} Giveaway {{number}}",

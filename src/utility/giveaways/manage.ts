@@ -36,7 +36,6 @@ import {
   type Giveaway,
   type GiveawayTab,
   listGiveaways,
-  MAX_ACTIVE_GIVEAWAYS,
 } from 'database/giveaways';
 
 import { getGiveawaySettings } from 'settings/giveaway';
@@ -65,8 +64,8 @@ const TABS: GiveawayTab[] = ['active', 'ended'];
 const numberOf = (giveaway: Giveaway, t: Translate) => (giveaway.number ? t('giveaway.manage.number', { number: formatNumber(giveaway.number, t) }) : '');
 
 /**
- * How many giveaways a page of the list shows. Each takes three of the 40 components a message can have, and with the rest of the
- * list and a notice above it, like after deleting one, five still fit.
+ * How many giveaways a page of the list shows. Each takes three of the 40 components a message can have and one for the space
+ * above it, and with the rest of the list and a notice above it, like after deleting one, five still fit.
  */
 const LIST_PAGE_SIZE = 5;
 
@@ -102,14 +101,11 @@ export async function renderGiveawayList(guild: Guild, tab: GiveawayTab, t: Tran
     return quietMessageOf(container);
   }
 
-  const count =
-    tab === 'active'
-      ? t('giveaway.manage.countActive', { count: giveaways.length, max: formatNumber(MAX_ACTIVE_GIVEAWAYS, t) })
-      : t('giveaway.manage.countEnded', { count: counts.ended, shown: formatNumber(giveaways.length, t) });
-  container.addTextDisplayComponents(new TextDisplayBuilder().setContent(subtext(count)));
-
+  container.addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Large));
   const { page, pages } = clampPage(requestedPage, giveaways.length, LIST_PAGE_SIZE);
-  for (const giveaway of giveaways.slice(page * LIST_PAGE_SIZE, (page + 1) * LIST_PAGE_SIZE)) {
+  for (const [index, giveaway] of giveaways.slice(page * LIST_PAGE_SIZE, (page + 1) * LIST_PAGE_SIZE).entries()) {
+    // Space between them, without a line
+    if (index > 0) container.addSeparatorComponents(new SeparatorBuilder().setDivider(false).setSpacing(SeparatorSpacingSize.Small));
     const when = tab === 'active' ? giveaway.endsAt : giveaway.endedAt;
     const text = t(`giveaway.manage.item.${giveaway.status === 'cancelled' ? 'cancelled' : tab}`, {
       prize: shorten(giveaway.prize, 60),
@@ -117,7 +113,7 @@ export async function renderGiveawayList(guild: Guild, tab: GiveawayTab, t: Tran
       channel: channelMention(giveaway.channelId),
       time: when ? time(when, TimestampStyles.RelativeTime) : '?',
       winners: t('giveaway.post.winnerCount', { count: giveaway.winnerCount }),
-      people: t('giveaway.post.participants', { count: giveaway._count.entries }),
+      people: t('giveaway.manage.participantCount', { count: giveaway._count.entries }),
     });
     container.addSectionComponents(
       new SectionBuilder()
