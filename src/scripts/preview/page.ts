@@ -5,6 +5,7 @@ import type { APIModalInteractionResponseCallbackData } from 'discord.js';
 
 import { messageComponents, messageText, type Attachments, type MessageBody } from './components';
 import { emojiImage, escapeHtml, inline, type Names } from './markdown';
+import { chatInput } from './input';
 import { form } from './modal';
 
 /** What a preview step left on screen, from run.ts, which page.ts draws. */
@@ -14,6 +15,8 @@ export interface Frame {
   label: string;
   messages: PreviewMessage[];
   names: Names;
+  /** What a member is typing in the chat input, and in which channel, with the commands that match after a slash. */
+  input?: { text: string; channelId: string; commands?: { name: string; description: string }[] };
 }
 
 export interface PreviewMessage {
@@ -223,6 +226,17 @@ function message(value: PreviewMessage, names: Names, time: string, grouped = fa
   return `<div class="message${reply ? ' with-reply' : ''}${value.ephemeral ? ' ephemeral-message' : ''}${hovered}">${toolbar(value, names)}${reply}<img class="avatar" src="${avatar}" alt=""><div class="header"><span class="username"${color}>${escapeHtml(author?.name ?? 'unknown')}</span>${tag}<span class="time">${time}</span></div>${content}</div>`;
 }
 
+/** The chat input with what's being typed, the app being this bot, the member using it. */
+function typing(input: NonNullable<Frame['input']>, names: Names): string {
+  const [botId, bot] = Object.entries(names.users).find(([, user]) => user.bot) ?? ['', undefined];
+  return chatInput({
+    text: input.text,
+    channel: names.channels[input.channelId] ?? 'general',
+    app: { name: bot?.name ?? 'the app', avatar: botAvatar(botId) },
+    commands: input.commands,
+  });
+}
+
 /** A page with one column per frame, like a before and an after next to each other, in a Discord theme and chat font size. */
 export function renderPage(columns: { title?: string; frame: Frame }[], theme: Theme, fontSize = 16): string {
   const css = readFileSync(join(import.meta.dir, 'page.css'), 'utf8');
@@ -239,7 +253,8 @@ export function renderPage(columns: { title?: string; frame: Frame }[], theme: T
       const overlay = modal?.modal
         ? form(modal.modal, { name: frame.names.users[modal.authorId]?.name ?? 'the app', avatar: botAvatar(modal.authorId) }, frame.names)
         : '';
-      const content = overlay ? `<div class="with-form"><div class="chat">${chat}</div>${overlay}</div>` : `<div class="chat">${chat}</div>`;
+      const input = frame.input ? typing(frame.input, frame.names) : '';
+      const content = overlay ? `<div class="with-form"><div class="chat">${chat}</div>${overlay}</div>` : `<div class="chat">${chat}</div>${input}`;
       return `<div class="column">${heading}${content}</div>`;
     })
     .join('');

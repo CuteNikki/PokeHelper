@@ -30,6 +30,12 @@
   --border-muted: hsl(240 4% 60.784% / 0.0392);
   --background-surface-high: #242429;
   --background-surface-higher: #28282d;
+  --background-base-lowest: #121214;
+  --interactive-text-active: #fbfbfb;
+  --chat-input-background: #222327;
+  --input-placeholder: #6c6d76;
+  --shadow-border: 0 0 0 1px hsl(0 0% 100% / 0.08);
+  --shadow-high: 0 12px 24px 0 hsl(0 0% 0% / 0.24);
   --interactive-background-selected: hsl(240 4% 60.784% / 0.2);
   --text-default: hsl(240 6.667% 94.118%);
   --text-strong: hsl(0 0% 98.431%);
@@ -101,6 +107,12 @@
   --border-muted: hsl(240 4% 60.784% / 0.2);
   --background-surface-high: #fff;
   --background-surface-higher: #fff;
+  --background-base-lowest: #f3f3f4;
+  --interactive-text-active: #28282d;
+  --chat-input-background: #fff;
+  --input-placeholder: #84858d;
+  --shadow-border: 0 0 0 1px hsl(0 0% 0% / 0.08);
+  --shadow-high: 0 12px 36px 0 hsl(0 0% 0% / 0.12);
   --interactive-background-selected: hsl(240 4% 60.784% / 0.2392);
   --text-default: hsl(240 6.122% 19.216%);
   --text-strong: hsl(240 5.882% 16.667%);
@@ -183,6 +195,166 @@ body {
 }
 .chat {
   padding: 0 0 16px;
+}
+
+/*
+ * The chat input: Discord ends the chat with 24px of room and pulls the input 16px up into it, so it sits 8px under the
+ * last message, here past the chat's own 16px at its end
+ */
+.chat-input {
+  margin-top: calc(24px - 16px - 16px);
+  padding: 0 8px 8px;
+}
+.chat-input-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 58px;
+  border: 1px solid var(--border-muted);
+  border-radius: 8px;
+  background: var(--chat-input-background);
+}
+.chat-input-button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: var(--interactive-text-default);
+}
+.chat-input-button svg {
+  width: 20px;
+  height: 20px;
+}
+.chat-input-button.attach {
+  margin-left: 11px;
+}
+.chat-input-text {
+  flex: 1;
+  min-width: 0;
+  margin-left: 20px;
+  padding: 17px 10px 17px 0;
+  font-size: 1rem;
+  line-height: 1.375rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--text-default);
+}
+.chat-input-text.placeholder {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--input-placeholder);
+}
+.chat-input-buttons {
+  display: flex;
+  gap: 8px;
+}
+/* A grey face from Discord's sheet of 20 by 4, each 18px here */
+.chat-input-emoji {
+  width: 18px;
+  height: 18px;
+  background: var(--interactive-text-default);
+  mask: var(--sprite) calc(-6 * 18px) 0 / calc(20 * 18px) calc(4 * 18px);
+}
+/* The command picker, 8px over the input and as wide as it but 8px at its end, with its list 420px tall */
+.command-picker {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  right: 8px;
+  z-index: 3;
+  display: flex;
+  height: calc(420px + 8px);
+  overflow: hidden;
+  border-radius: 5px 5px 0 0;
+  background: var(--background-surface-high);
+  box-shadow: var(--shadow-border), var(--shadow-high);
+}
+/* Room above the input for it */
+.column:has(.command-picker) {
+  padding-top: calc(420px + 8px + 8px);
+}
+.command-rail {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 8px;
+  width: 48px;
+  padding: 16px 8px;
+  background: var(--background-base-lowest);
+}
+.command-rail-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+/* With the 8px Discord keeps free at its right end for a thin scrollbar */
+.command-list {
+  flex: 1;
+  min-width: 0;
+  height: 420px;
+  padding: 8px calc(8px + 8px) 0 8px;
+  overflow: hidden;
+}
+.command-heading {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 4px 0 8px;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--text-default);
+}
+.command-heading img {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+.command-heading span {
+  margin: 0 4px;
+}
+.command-row {
+  display: flex;
+  align-items: center;
+  height: 56px;
+  margin: 0 8px;
+  padding: 8px;
+}
+.command-info {
+  flex: 1;
+  min-width: 0;
+}
+.command-name,
+.command-description,
+.command-app {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.command-name {
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--interactive-text-active);
+}
+.command-description {
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--interactive-text-default);
+}
+.command-app {
+  flex: none;
+  max-width: 40%;
+  margin-left: 16px;
+  font-size: 12px;
+  line-height: 16px;
+  text-align: right;
+  color: var(--interactive-text-default);
 }
 
 /*
@@ -2006,7 +2178,18 @@ a-se {
  * ephemeral note and most of an embed's, names a step more. From the same rules in Discord's stylesheets.
  */
 .theme-light
-  :is(.markup, .reply-text, .thread-text, .embed-provider, .ephemeral, .embed-author-name, .embed-description, .embed-footer-text, .form-description) {
+  :is(
+    .markup,
+    .reply-text,
+    .thread-text,
+    .embed-provider,
+    .ephemeral,
+    .embed-author-name,
+    .embed-description,
+    .embed-footer-text,
+    .form-description,
+    .chat-input-text
+  ) {
   font-weight: 500;
 }
 .theme-light :is(.username, .reply-name, .thread-author, .embed-field-name) {

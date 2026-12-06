@@ -12,7 +12,8 @@ import { IDS, USERS, snowflake } from './discord';
  * hears about from Discord's events, like writing a message (in the general channel unless another is given), reacting to,
  * editing or deleting the newest message with some text, or joining or leaving. As the first member unless `as` says who.
  * `hover` only points at the newest message with some text, to show the toolbar Discord shows over it then, and `open`
- * opens a select (by placeholder or custom ID) to show its choices.
+ * opens a select (by placeholder or custom ID) to show its choices. `type` shows text in the chat input, and after a slash
+ * the command picker with the commands that match.
  */
 export type Step =
   | { command: string; options?: Record<string, string | number | boolean>; locale?: string }
@@ -24,6 +25,7 @@ export type Step =
   | { delete: string }
   | { hover: string; as?: string }
   | { open: string; as?: string }
+  | { type: string; as?: string; channel?: string }
   | { join: string }
   | { leave: string };
 

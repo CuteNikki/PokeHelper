@@ -93,6 +93,7 @@ for (const scene of scenes) {
     rateLimit.resetBursts();
     const as = 'as' in step && step.as ? step.as : discord.USERS[0]!.id;
     let label: string;
+    let input: Frame['input'];
     if ('command' in step) {
       label = step.command;
       const interaction = discord.runCommand(client, guild, chat, step.command, step.options, { locale: step.locale });
@@ -119,6 +120,10 @@ for (const scene of scenes) {
     } else if ('delete' in step) {
       label = 'Message deleted';
       await dispatch(client, handlers, chat, Events.MessageDelete, discord.memberDeletes(guild, chat, step.delete));
+    } else if ('type' in step) {
+      label = `${nameOf(as)} types ${step.type}`;
+      const commands = step.type.startsWith('/') ? discord.commandList(client, step.type.slice(1)) : undefined;
+      input = { text: step.type, channelId: step.channel ?? discord.IDS.general, commands };
     } else if ('open' in step) {
       const found = discord.findComponent(chat, step.open, 'select');
       label = `${(found.component as { placeholder?: string }).placeholder ?? step.open} opened`;
@@ -137,7 +142,7 @@ for (const scene of scenes) {
     // Only the emoji pictures these messages use, as there are hundreds
     const used = JSON.stringify(messages);
     const names = discord.namesOf(guild, commandIds, Object.fromEntries(Object.entries(pictures).filter(([id]) => used.includes(id))));
-    frames.push({ scene: scene.name, label, messages, names });
+    frames.push({ scene: scene.name, label, messages, names, input });
   }
 }
 

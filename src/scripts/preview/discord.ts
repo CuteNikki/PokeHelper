@@ -1,6 +1,7 @@
 import { RequestMethod } from '@discordjs/rest';
 import {
   ApplicationCommandOptionType,
+  ApplicationCommandType,
   ButtonInteraction,
   ChannelSelectMenuInteraction,
   ChannelType,
@@ -210,6 +211,29 @@ export function namesOf(guild: Guild, commands: Map<string, string>, emojis: Rec
     locale: 'en-GB',
     timeZone: 'Europe/Berlin',
   };
+}
+
+/**
+ * The bot's commands as the command picker lists them after a slash: subcommands each as their own line, like `giveaway list`,
+ * in order, only the ones starting with what was typed.
+ */
+export function commandList(client: ExtendedClient, typed: string): { name: string; description: string }[] {
+  const rows: { name: string; description: string }[] = [];
+  for (const command of client.commands.values()) {
+    const definition = command.options.data.toJSON() as RESTPostAPIChatInputApplicationCommandsJSONBody;
+    // Commands from a member's or message's menu aren't slash commands
+    if (definition.type !== undefined && definition.type !== ApplicationCommandType.ChatInput) continue;
+    const walk = (prefix: string, description: string, options: APIApplicationCommandOption[] = []) => {
+      const nested = options.filter(
+        (option) => option.type === ApplicationCommandOptionType.Subcommand || option.type === ApplicationCommandOptionType.SubcommandGroup,
+      );
+      if (!nested.length) rows.push({ name: prefix, description });
+      for (const option of nested) walk(`${prefix} ${option.name}`, option.description, 'options' in option ? option.options : []);
+    };
+    walk(definition.name, definition.description, definition.options);
+  }
+  const wanted = typed.toLowerCase();
+  return rows.filter((row) => row.name.startsWith(wanted)).sort((a, b) => a.name.localeCompare(b.name));
 }
 
 /** The messages a run of steps left, in order, by ID, as Discord would show them. */

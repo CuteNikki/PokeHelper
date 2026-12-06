@@ -109,3 +109,8 @@ test('a hovered message shows the toolbar, with Edit on your own message and Rep
   expect(other).toContain('M2.3 7.3');
   expect(render([text('1', 'plain')])).not.toContain('class="toolbar"');
 });
+
+test('typing in a step shows the chat input under the chat', () => {
+  const html = renderPage([{ frame: { scene: 's', label: 's', messages: [], names, input: { text: 'hi', channelId: 'x' } } }], 'dark');
+  expect(html).toContain('<div class="chat-input-text">hi</div>');
+});
