@@ -2190,9 +2190,15 @@ a-se {
   align-items: stretch;
 }
 .column-main {
+  display: flex;
+  flex-direction: column;
   flex: 1 1 0;
   min-width: 0;
   container-type: inline-size;
+}
+/* The input at the bottom of the window and the messages just above it, the bar staying on top */
+.column-main > .chat {
+  margin-top: auto;
 }
 .sidebar {
   flex: 0 0 calc(268px - 72px - 1px);
