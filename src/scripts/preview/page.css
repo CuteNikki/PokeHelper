@@ -53,6 +53,7 @@
   --divider: hsl(240 4% 60.784% / 0.2);
   --timestamp-background: hsl(240 4% 60.784% / 0.1608);
   --brand-05a: hsl(234.935 85.556% 64.706% / 0.05);
+  --brand-10a: hsl(234.935 85.556% 64.706% / 0.1);
   --icon-subtle: #abacb2;
   --icon-muted: #81828a;
   --chat-text-muted: #81828a;
@@ -123,6 +124,7 @@
   --divider: hsl(240 4% 60.784% / 0.2392);
   --timestamp-background: hsl(240 4% 60.784% / 0.1608);
   --brand-05a: hsl(234.935 85.556% 64.706% / 0.05);
+  --brand-10a: hsl(234.935 85.556% 64.706% / 0.1);
   --icon-subtle: #595a63;
   --icon-muted: #666770;
   --chat-text-muted: #70717a;
@@ -225,6 +227,14 @@ body {
 /* The mouse is over it: a faint highlight, the same in both themes, and the toolbar above its right end */
 .message.hovered {
   background: hsl(240 4% 60.784% / 0.1216);
+}
+/* One only its author sees keeps its brand color, a step stronger */
+.message.ephemeral-message.hovered {
+  background: var(--brand-10a);
+}
+/* Room above the first message for its toolbar, which reaches up to 25px over it, past its own margin */
+.chat:has(> .message.hovered:first-child) {
+  padding-top: calc(25px - 1.0625rem);
 }
 .toolbar {
   position: absolute;
