@@ -4,7 +4,7 @@ import { ApplicationCommandType, ContextMenuCommandBuilder, SlashCommandBuilder 
 
 import type { ExtendedClient } from 'classes/base/client';
 
-import { Chat, commandList } from '../../../src/scripts/preview/discord';
+import { Chat, autocomplete, commandList, createClient } from '../../../src/scripts/preview/discord';
 
 test('pointing at a message shows it hovered in that step only, as your own or another member message', () => {
   const chat = new Chat();
@@ -44,4 +44,26 @@ test('the command picker lists subcommands on their own lines, in order, leaves 
     { name: 'giveaway list', description: 'See them' },
     { name: 'giveaway start', description: 'Start one' },
   ]);
+});
+
+test("typing in an option with suggestions sends the handler what's typed there, keeps what it answers and counts the other options", async () => {
+  const data = new SlashCommandBuilder()
+    .setName('team')
+    .setDescription('Teams')
+    .addSubcommand((sub) =>
+      sub
+        .setName('add')
+        .setDescription('Add one')
+        .addStringOption((option) => option.setName('pokemon').setDescription('Which one').setAutocomplete(true).setRequired(true))
+        .addIntegerOption((option) => option.setName('level').setDescription('Its level'))
+        .addBooleanOption((option) => option.setName('shiny').setDescription('Shiny or not')),
+    );
+  const { client } = createClient();
+  client.commands.set('team', { options: { data } } as never);
+  const suggestions = autocomplete(client, '/team add', 'pokemon', 'char');
+  expect(suggestions.interaction.options.getSubcommand()).toBe('add');
+  expect(suggestions.interaction.options.getFocused()).toBe('char');
+  await suggestions.interaction.respond([{ name: 'Charmander', value: 'charmander' }]);
+  expect(suggestions).toMatchObject({ description: 'Which one', more: 2, choices: ['Charmander'] });
+  expect(() => autocomplete(client, '/team add', 'level', '')).toThrow('has no option level with suggestions');
 });

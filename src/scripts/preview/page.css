@@ -30,6 +30,7 @@
   --border-muted: hsl(240 4% 60.784% / 0.0392);
   --background-surface-high: #242429;
   --background-surface-higher: #28282d;
+  --background-mod-normal: hsl(240 4% 60.784% / 0.1608);
   --background-base-lowest: #121214;
   --interactive-text-active: #fbfbfb;
   --chat-input-background: #222327;
@@ -123,6 +124,7 @@
   --border-muted: hsl(240 4% 60.784% / 0.2);
   --background-surface-high: #fff;
   --background-surface-higher: #fff;
+  --background-mod-normal: hsl(240 4% 60.784% / 0.1608);
   --background-base-lowest: #f3f3f4;
   --interactive-text-active: #28282d;
   --chat-input-background: #fff;
@@ -234,16 +236,20 @@ body {
   margin-top: calc(24px - 16px - 16px);
   padding: 0 8px 8px;
 }
-/* Its right end keeps the 12px of the scrollbar track Discord always shows in it, empty and invisible */
 .chat-input-box {
   position: relative;
   display: flex;
-  align-items: center;
-  min-height: 58px;
-  padding-right: 12px;
+  flex-direction: column;
   border: 1px solid var(--border-muted);
   border-radius: 8px;
   background: var(--chat-input-background);
+}
+/* Its right end keeps the 12px of the scrollbar track Discord always shows in it, empty and invisible */
+.chat-input-row {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  padding-right: 12px;
 }
 .chat-input-button {
   display: flex;
@@ -289,6 +295,137 @@ body {
   height: 18px;
   background: var(--interactive-text-default);
   mask: var(--sprite) calc(-10 * 18px) calc(-2 * 18px) / calc(20 * 18px) calc(4 * 18px);
+}
+/* The bar on the input while a command's option is filled in: the option, what it's for, and a button to close it */
+.chat-input-bar {
+  display: flex;
+  align-items: center;
+  padding: 2px 0 2px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  border-radius: 8px 8px 0 0;
+  background: var(--background-surface-higher);
+}
+.chat-input-bar-info {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 16px;
+  font-weight: 500;
+}
+.chat-input-bar-option {
+  flex: none;
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--interactive-text-active);
+}
+.chat-input-bar-description {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--interactive-text-default);
+}
+.chat-input-bar-close {
+  display: flex;
+  flex: none;
+  padding: 8px 12px;
+  color: var(--interactive-text-default);
+}
+.chat-input-bar-close svg {
+  width: 16px;
+  height: 16px;
+}
+/*
+ * The app's avatar where the plus was, 17px in and 15px down like Discord's, with the text after it where it starts next to
+ * the plus (its 11px, the 32px button and the text's own 20px)
+ */
+.chat-input-app {
+  flex: none;
+  align-self: flex-start;
+  margin: 15px calc(11px + 32px - 17px - 24px) 0 17px;
+}
+.chat-input-app img {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+}
+.chat-input-text.command {
+  display: flex;
+  align-items: flex-start;
+  white-space: nowrap;
+}
+.chat-input-command {
+  font-weight: 600;
+}
+/*
+ * The option as a pill, 2px over and under the line so it doesn't make it taller, its border the system's highlight color
+ * as the value is where the text cursor is
+ */
+.option-pill {
+  display: flex;
+  margin: -2px 0 -2px 4px;
+  border: 1px solid Highlight;
+  border-radius: 4px;
+  background: var(--background-mod-normal);
+}
+.option-pill-key {
+  padding: 1px 8px;
+  border-radius: 4px 0 0 4px;
+  background: var(--background-surface-high);
+}
+.option-pill-value {
+  padding: 1px 8px;
+  white-space: pre-wrap;
+}
+.theme-light .option-pill {
+  background: var(--background-base-lower);
+}
+.theme-light .option-pill-key {
+  background: var(--background-base-lowest);
+}
+/* How many options are left, after the 2px and the 4px wide empty text Discord keeps after the pill, then 4px */
+.chat-input-more {
+  padding-left: calc(2px + 4px + 4px);
+  color: var(--text-muted);
+}
+/* What the app suggests, 8px over the input, 8px in from its start and 16px from its end, at most 490px tall like Discord's */
+.option-list {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 8px;
+  right: 16px;
+  z-index: 3;
+  max-height: 490px;
+  overflow: hidden;
+  padding: 0 8px 8px 0;
+  border-radius: 5px;
+  background: var(--background-surface-high);
+  box-shadow: var(--shadow-border), var(--shadow-high);
+}
+.column:has(.option-list) {
+  padding-top: calc(490px + 8px);
+}
+.option-list-title {
+  margin: 0;
+  padding: calc(8px + 4px) 8px;
+  font-size: 14px;
+  line-height: calc(4 / 3);
+  font-weight: 500;
+  color: var(--interactive-text-default);
+}
+.option-choice {
+  margin: 0 8px;
+  padding: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 16px;
+  line-height: 20px;
+  color: var(--interactive-text-active);
 }
 /* The command picker, 8px over the input and as wide as it but 8px at its end, with its list 420px tall */
 .command-picker {

@@ -5,7 +5,7 @@ import type { APIModalInteractionResponseCallbackData } from 'discord.js';
 
 import { messageComponents, messageText, type Attachments, type MessageBody } from './components';
 import { emojiImage, escapeHtml, inline, type Names } from './markdown';
-import { chatInput } from './input';
+import { chatInput, type TypedOption } from './input';
 import { form } from './modal';
 import { MEMBER_MASKS, memberList, type Member } from './members';
 import { userPanel } from './panel';
@@ -21,8 +21,11 @@ export interface Frame {
   label: string;
   messages: PreviewMessage[];
   names: Names;
-  /** What a member is typing in the chat input, and in which channel, with the commands that match after a slash. */
-  input?: { text: string; channelId: string; commands?: { name: string; description: string }[] };
+  /**
+   * What a member is typing in the chat input, and in which channel, with the commands that match after a slash, or the
+   * command's option they're filling in with what the bot suggests for it.
+   */
+  input?: { text: string; channelId: string; commands?: { name: string; description: string }[]; option?: TypedOption };
   /** The server's channel list as the member sees it, drawn beside the chat for scenes that ask for it, with the channel they're in and those with messages they haven't seen. */
   /** With a member's profile popped out of the member list. */
   sidebar?: { list: Sidebar; channelId: string; unread: string[]; profile?: Profile };
@@ -255,6 +258,7 @@ function typing(input: NonNullable<Frame['input']>, names: Names): string {
     channel: names.channels[input.channelId] ?? 'general',
     app: { name: bot?.name ?? 'the app', avatar: botAvatar(botId) },
     commands: input.commands,
+    option: input.option,
   });
 }
 

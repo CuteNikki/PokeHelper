@@ -2,6 +2,7 @@ import { RequestMethod } from '@discordjs/rest';
 import {
   ApplicationCommandOptionType,
   ApplicationCommandType,
+  AutocompleteInteraction,
   ButtonInteraction,
   ChannelSelectMenuInteraction,
   ChannelType,
@@ -820,6 +821,52 @@ export function runCommand(
   const state: Responder = { ephemeral: false, usedBy: { userId, command: [name, ...path].join(' ') } };
   capture(interaction, chat, client, guild, state);
   return interaction;
+}
+
+/** What a command's option suggests while it's being typed, and what the chat input shows about it. */
+export interface Suggestions {
+  interaction: AutocompleteInteraction;
+  description: string;
+  /** How many of the command's other options aren't in the input, which Discord shows after it as "+N more". */
+  more: number;
+  /** The suggestions the handler answered with, by name, once it has. */
+  choices: string[];
+}
+
+/**
+ * Type into an option with suggestions, like `/pokedex`'s `pokemon`, as the first member unless another is given: an interaction
+ * like the one Discord sends then, whose answer is kept in the returned choices instead of being sent.
+ */
+export function autocomplete(
+  client: ExtendedClient,
+  input: string,
+  name: string,
+  value: string,
+  { userId = USERS[0]!.id, locale = 'en-US' }: { userId?: string; locale?: string } = {},
+): Suggestions {
+  const [commandName, ...path] = input.replace(/^\//, '').split(' ');
+  const command = client.commands.get(commandName!);
+  if (!command) throw new Error(`There's no command /${commandName}`);
+  const definition = command.options.data.toJSON() as RESTPostAPIChatInputApplicationCommandsJSONBody;
+  const options = optionTypes(definition, path);
+  const option = options.find((candidate) => candidate.name === name);
+  if (!option || !('autocomplete' in option) || !option.autocomplete) throw new Error(`/${input.replace(/^\//, '')} has no option ${name} with suggestions`);
+
+  let wrapped: unknown[] = [{ name, type: option.type, value, focused: true }];
+  for (const [index, part] of [...path.entries()].reverse()) {
+    const type = index === path.length - 1 ? ApplicationCommandOptionType.Subcommand : ApplicationCommandOptionType.SubcommandGroup;
+    wrapped = [{ name: part, type, options: wrapped }];
+  }
+  const interaction = construct<AutocompleteInteraction>(AutocompleteInteraction, client, {
+    ...baseInteraction(InteractionType.ApplicationCommandAutocomplete, userId, locale),
+    data: { id: snowflake(), name: commandName, type: ApplicationCommandType.ChatInput, guild_id: IDS.guild, options: wrapped },
+  });
+  const suggestions: Suggestions = { interaction, description: option.description, more: options.length - 1, choices: [] };
+  interaction.respond = (choices) => {
+    suggestions.choices = choices.map((choice) => choice.name);
+    return Promise.resolve();
+  };
+  return suggestions;
 }
 
 const SELECT_KINDS = new Set<number>([

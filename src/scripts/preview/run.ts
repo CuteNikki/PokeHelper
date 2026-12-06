@@ -35,7 +35,9 @@ const events = {
   command: (await import('../../handlers/events/interaction/command')).default,
   button: (await import('../../handlers/events/interaction/button')).default,
   select: (await import('../../handlers/events/interaction/select')).default,
+  autocomplete: (await import('../../handlers/events/interaction/autocomplete')).default,
 };
+const { loadPokedexData } = await import('utility/pokedex/names');
 
 await i18n.initI18Next();
 loadFonts();
@@ -124,8 +126,19 @@ for (const scene of scenes) {
       await dispatch(client, handlers, chat, Events.MessageDelete, discord.memberDeletes(guild, chat, step.delete));
     } else if ('type' in step) {
       label = `${nameOf(as)} types ${step.type}`;
-      const commands = step.type.startsWith('/') ? discord.commandList(client, step.type.slice(1)) : undefined;
-      input = { text: step.type, channelId: step.channel ?? discord.IDS.general, commands };
+      const channelId = step.channel ?? discord.IDS.general;
+      if (step.option) {
+        // The Pokédex's suggestions wait at most 2 seconds for the names, which their first load from PokéAPI can take longer than
+        await loadPokedexData().catch(() => undefined);
+        const value = step.value ?? '';
+        const suggestions = discord.autocomplete(client, step.type, step.option, value, { userId: as });
+        await events.autocomplete.options.execute(client, suggestions.interaction);
+        const { description, more, choices } = suggestions;
+        input = { text: step.type, channelId, option: { name: step.option, value, description, more, choices } };
+      } else {
+        const commands = step.type.startsWith('/') ? discord.commandList(client, step.type.slice(1)) : undefined;
+        input = { text: step.type, channelId, commands };
+      }
     } else if ('open' in step) {
       const found = discord.findComponent(chat, step.open, 'select');
       label = `${(found.component as { placeholder?: string }).placeholder ?? step.open} opened`;

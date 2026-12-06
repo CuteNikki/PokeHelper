@@ -13,7 +13,8 @@ import { IDS, USERS, snowflake } from './discord';
  * editing or deleting the newest message with some text, or joining or leaving. As the first member unless `as` says who.
  * `hover` only points at the newest message with some text, to show the toolbar Discord shows over it then, and `open`
  * opens a select (by placeholder or custom ID) to show its choices. `type` shows text in the chat input, and after a slash
- * the command picker with the commands that match.
+ * the command picker with the commands that match. With `option`, a command's option with suggestions is being filled in,
+ * with `value` typed so far, which shows what the bot suggests for it.
  */
 export type Step =
   | { command: string; options?: Record<string, string | number | boolean>; locale?: string }
@@ -27,7 +28,7 @@ export type Step =
   | { open: string; as?: string }
   /** Clicks a member in the member list, by ID, which pops out their profile. Only apps so far, in scenes with the sidebar. */
   | { profile: string; as?: string }
-  | { type: string; as?: string; channel?: string }
+  | { type: string; option?: string; value?: string; as?: string; channel?: string }
   | { join: string }
   | { leave: string };
 
@@ -203,8 +204,11 @@ export const SCENES: Scene[] = [
   },
   {
     name: 'pokedex',
-    description: 'A Pokémon in the Pokédex, from PokeAPI',
-    steps: [{ command: '/pokedex', options: { pokemon: 'charizard' } }],
+    description: 'The suggestions while typing a Pokémon, and a Pokémon in the Pokédex, from PokeAPI',
+    steps: [
+      { type: '/pokedex', option: 'pokemon' },
+      { command: '/pokedex', options: { pokemon: 'charizard' } },
+    ],
   },
   {
     name: 'leveling',
