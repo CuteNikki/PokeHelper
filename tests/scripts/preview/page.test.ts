@@ -122,6 +122,7 @@ test('a window of a set size has the member list beside the chat and is as tall 
     canInvite: false,
     channels: [{ id: '10', name: 'general', type: 0 }],
     members: [{ id: '1', name: 'Alex', bot: false, online: true }],
+    viewerId: '1',
   };
   const frame = { scene: 's', label: 's', messages: [], names, sidebar: { list, channelId: '10', unread: [] } };
   const html = renderPage([{ frame }], 'dark', 16, 1080);

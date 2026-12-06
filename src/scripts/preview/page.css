@@ -43,6 +43,9 @@
   --white: hsl(0 0% 100%);
   /* The online dot in the member list, a color Discord sets from its code, not its CSS */
   --status-online: #45a366;
+  --background-base-low: hsl(240 5.882% 13.333%);
+  /* The user panel's icons, Discord's animated ones, which it colors itself */
+  --icon-foreground: hsl(0 0% 100% / 0.9);
   --badge-inverted-background: hsl(0 0% 100%);
   --badge-inverted-text: hsl(0 0% 0%);
   --input-border-default: hsl(240 4% 60.784% / 0.2);
@@ -130,6 +133,8 @@
   --background-brand: hsl(234.935 85.556% 64.706%);
   --white: hsl(0 0% 100%);
   --status-online: #01783e;
+  --background-base-low: hsl(0 0% 98.431%);
+  --icon-foreground: hsl(0 0% 0% / 0.9);
   --badge-inverted-background: hsl(0 0% 0%);
   --badge-inverted-text: hsl(0 0% 100%);
   --input-border-default: hsl(240 4% 60.784% / 0.4);
@@ -2282,6 +2287,7 @@ a-se {
  */
 .sidebar {
   --sidebar-width: 375px;
+  position: relative;
   display: flex;
   flex: 0 0 var(--sidebar-width);
   min-width: 0;
@@ -2734,4 +2740,91 @@ a-se {
   line-height: 16px;
   font-weight: 500;
   text-overflow: ellipsis;
+}
+
+/*
+ * The user panel along the bottom of the sidebar, 8px in from its edges over both lists: the avatar, name and status, then
+ * the microphone and headphones with their menu arrows and the settings, 32px buttons 8px apart
+ */
+.user-panel {
+  position: absolute;
+  inset-inline-start: 8px;
+  bottom: 8px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: calc(100% - 16px);
+  height: calc(56px + 2px);
+  padding: 0 12px 0 calc(12px - 1px - 4px);
+  border: 1px solid var(--border-muted);
+  border-radius: 8px;
+  background: var(--background-base-low);
+}
+.user-panel-account {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 5px 4px;
+}
+.user-panel-avatar {
+  display: flex;
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+.user-panel-names {
+  flex-grow: 1;
+  min-width: 0;
+  margin-inline-end: 4px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.user-panel-name {
+  margin: -1px 0 2px;
+  overflow: hidden;
+  color: var(--text-strong);
+  font-size: 16px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+}
+.user-panel-status {
+  overflow: hidden;
+  color: var(--text-subtle);
+  font-size: 12px;
+  line-height: 13px;
+  text-overflow: ellipsis;
+}
+.user-panel-buttons {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  color: var(--icon-subtle);
+}
+.user-panel-pair {
+  display: flex;
+  gap: 1px;
+}
+.user-panel-button,
+.user-panel-menu {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+}
+.user-panel-menu {
+  width: 16px;
+}
+.user-panel-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--icon-foreground);
+}
+.user-panel-chevron {
+  width: 16px;
+  height: 16px;
 }

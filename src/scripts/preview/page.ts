@@ -7,7 +7,8 @@ import { messageComponents, messageText, type Attachments, type MessageBody } fr
 import { emojiImage, escapeHtml, inline, type Names } from './markdown';
 import { chatInput } from './input';
 import { form } from './modal';
-import { MEMBER_MASKS, memberList } from './members';
+import { MEMBER_MASKS, memberList, type Member } from './members';
+import { userPanel } from './panel';
 import { channelHeader, sidebar, titleBar, type Sidebar } from './sidebar';
 
 export type { Sidebar } from './sidebar';
@@ -268,10 +269,13 @@ export function renderPage(columns: { title?: string; frame: Frame }[], theme: T
       const content = overlay ? `<div class="with-form"><div class="chat">${chat}</div>${overlay}</div>` : `<div class="chat">${chat}</div>${input}`;
       if (!frame.sidebar) return `<div class="column">${heading}${content}</div>`;
       const { list, channelId, unread } = frame.sidebar;
-      const members = memberList(list.members, (member) => (member.bot ? botAvatar(member.id) : defaultAvatar(member.id)));
+      const avatarOf = (member: Member) => (member.bot ? botAvatar(member.id) : defaultAvatar(member.id));
+      const members = memberList(list.members, avatarOf);
+      const viewer = list.members.find((member) => member.id === list.viewerId);
+      const panel = viewer ? userPanel(viewer, avatarOf(viewer)) : '';
       const main = `<div class="column-main">${channelHeader(list, channelId)}<div class="channel-body"><div class="channel-chat">${content}</div>${members}</div></div>`;
       const size = windowHeight ? ` window" style="height:${windowHeight}px` : '';
-      return `<div class="column${size}">${heading}${titleBar(list.server)}<div class="with-sidebar">${sidebar(list, channelId, unread)}${main}</div></div>`;
+      return `<div class="column${size}">${heading}${titleBar(list.server)}<div class="with-sidebar">${sidebar(list, channelId, unread, panel)}${main}</div></div>`;
     })
     .join('');
   return `<!DOCTYPE html><html style="font-size:${fontSize}px"><head><meta charset="utf-8"><style>${fontFaces()}\n${css}</style></head><body class="theme-${theme}">${MEMBER_MASKS}<div class="columns">${body}</div></body></html>`;

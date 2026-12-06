@@ -234,10 +234,12 @@ export function sidebarOf(guild: Guild, viewerId: string): Sidebar {
     channels: [...childrenOf(null), ...categories.flatMap((category) => [category, ...childrenOf(category.id)])].map(entry),
     canManage: permissions?.has(PermissionFlagsBits.ManageChannels) ?? false,
     canInvite: permissions?.has(PermissionFlagsBits.CreateInstantInvite) ?? false,
-    // The bot online with the custom status it has outside the holidays, the made-up members some online and some not
+    viewerId,
+    // The bot online with the custom status it has outside the holidays, the made-up members some online and some not, and the
+    // one looking always online
     members: [
       { id: IDS.bot, name: BOT_NAME, color: BOT_COLOR, bot: true, online: true, status: STATUSES.standard[0] },
-      ...USERS.map((user) => ({ id: user.id, name: user.name, color: user.color, bot: false, online: user.online ?? false })),
+      ...USERS.map((user) => ({ id: user.id, name: user.name, color: user.color, bot: false, online: user.online === true || user.id === viewerId })),
     ],
   };
 }

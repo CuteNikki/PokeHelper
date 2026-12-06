@@ -33,7 +33,8 @@ export const MEMBER_MASKS =
   '<mask id="mask-avatar-status" maskContentUnits="objectBoundingBox" viewBox="0 0 1 1"><circle fill="white" cx="0.5" cy="0.5" r="0.5"/><circle fill="black" cx="0.84375" cy="0.84375" r="0.25"/></mask>' +
   '</defs></svg>';
 
-function avatar(member: Member, src: string): string {
+/** A 32px avatar, with the status dot while the member is online. */
+export function memberAvatar(member: Member, src: string): string {
   const picture = (mask: string) => `<foreignObject x="0" y="0" width="32" height="32" mask="url(#${mask})"><img src="${src}" alt=""></foreignObject>`;
   if (!member.online) return `<svg class="member-avatar" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">${picture('mask-avatar')}</svg>`;
   return `<svg class="member-avatar" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">${picture('mask-avatar-status')}<circle class="member-online" cx="27" cy="27" r="5"/></svg>`;
@@ -43,7 +44,7 @@ function row(member: Member, src: string): string {
   const color = member.color ? ` style="color:${member.color}"` : '';
   const tag = member.bot ? `<span class="member-tag">${CHECK}<span>App</span></span>` : '';
   const status = member.online && member.status ? `<div class="member-status">${escapeHtml(member.status)}</div>` : '';
-  return `<div class="member${member.online ? '' : ' offline'}"><div class="member-avatar-box">${avatar(member, src)}</div><div class="member-text"><div class="member-name-line"><span class="member-name"${color}>${escapeHtml(member.name)}</span>${tag}</div>${status}</div></div>`;
+  return `<div class="member${member.online ? '' : ' offline'}"><div class="member-avatar-box">${memberAvatar(member, src)}</div><div class="member-text"><div class="member-name-line"><span class="member-name"${color}>${escapeHtml(member.name)}</span>${tag}</div>${status}</div></div>`;
 }
 
 const group = (title: string, members: Member[], avatarOf: (member: Member) => string) =>

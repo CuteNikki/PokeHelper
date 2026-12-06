@@ -20,6 +20,8 @@ export interface Sidebar {
   canInvite: boolean;
   /** Everyone in the server, for the member list right of the chat. */
   members: Member[];
+  /** Who is looking, whose panel is at the bottom of the sidebar. */
+  viewerId: string;
 }
 
 /** How wide the server and channel lists are together: Discord's sidebar, as in page.css. */
@@ -129,7 +131,7 @@ function channelIcon(type: ChannelType): string {
  * The list, with `current` the channel being looked at and `unread` those with new messages. Discord shows a channel's buttons
  * only on the one being looked at (and on the one under the mouse): invite, and the gear for those who may edit it.
  */
-export function sidebar(list: Sidebar, current: string, unread: string[]): string {
+export function sidebar(list: Sidebar, current: string, unread: string[], panel = ''): string {
   const rows = list.channels.map((channel) => {
     const name = `<span class="sidebar-name">${escapeHtml(channel.name)}</span>`;
     if (channel.type === ChannelType.GuildCategory) {
@@ -144,7 +146,7 @@ export function sidebar(list: Sidebar, current: string, unread: string[]): strin
   });
   const invite = list.canInvite ? `<div class="header-button">${SERVER_INVITE}</div>` : '';
   const header = `<div class="sidebar-header"><div class="sidebar-server"><span class="sidebar-server-name">${escapeHtml(list.server)}</span><div class="sidebar-server-chevron">${CHEVRON}</div></div>${invite}</div>`;
-  return `<nav class="sidebar">${serverList(list.server)}<div class="sidebar-list">${header}<div class="sidebar-channels">${rows.join('')}</div></div></nav>`;
+  return `<nav class="sidebar">${serverList(list.server)}<div class="sidebar-list">${header}<div class="sidebar-channels">${rows.join('')}</div></div>${panel}</nav>`;
 }
 
 /** The bar over the chat: the channel's icon and name, then threads, notifications, pins, members and the search. */

@@ -39,6 +39,7 @@ const list: Sidebar = {
     { id: '3', name: 'General', type: ChannelType.GuildVoice },
   ],
   members: [],
+  viewerId: '',
 };
 const count = (html: string, text: string) => html.split(text).length - 1;
 
