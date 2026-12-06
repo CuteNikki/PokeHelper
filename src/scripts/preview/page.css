@@ -41,6 +41,8 @@
   --icon-strong: hsl(0 0% 98.431%);
   --background-brand: hsl(234.935 85.556% 64.706%);
   --white: hsl(0 0% 100%);
+  /* The online dot in the member list, a color Discord sets from its code, not its CSS */
+  --status-online: #45a366;
   --badge-inverted-background: hsl(0 0% 100%);
   --badge-inverted-text: hsl(0 0% 0%);
   --input-border-default: hsl(240 4% 60.784% / 0.2);
@@ -127,6 +129,7 @@
   --icon-strong: hsl(240 5.882% 16.667%);
   --background-brand: hsl(234.935 85.556% 64.706%);
   --white: hsl(0 0% 100%);
+  --status-online: #01783e;
   --badge-inverted-background: hsl(0 0% 0%);
   --badge-inverted-text: hsl(0 0% 100%);
   --input-border-default: hsl(240 4% 60.784% / 0.4);
@@ -2263,7 +2266,7 @@ a-se {
   container-type: inline-size;
 }
 /* The input at the bottom of the window and the messages just above it, the bar staying on top */
-.column-main > .chat {
+.channel-chat > .chat {
   margin-top: auto;
 }
 /* The window's frame line along the top, which the channel list has as well, over the app's background as in Discord */
@@ -2446,6 +2449,10 @@ a-se {
   padding-inline-start: 8px;
   color: var(--text-muted);
 }
+/* The members button while the member list is open */
+.channel-header-toolbar .selected {
+  color: var(--icon-strong);
+}
 .channel-header-search {
   display: flex;
   flex: 0 1 244px;
@@ -2591,4 +2598,120 @@ a-se {
 }
 .theme-light .embed-field-value {
   font-weight: 400;
+}
+
+/* Under the channel's bar: the chat, and the member list on its right */
+.channel-body {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.channel-chat {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-width: 0;
+}
+/*
+ * The member list, Discord's 264px column with a line on its left and an 8px gutter kept for the scrollbar: a heading per
+ * group, then 44px rows with the avatar, the name and the status under it, offline members faded
+ */
+.member-masks {
+  position: absolute;
+}
+.members {
+  flex: none;
+  box-sizing: border-box;
+  width: calc(264px + 1px);
+  padding: 0 8px 10px 0;
+  border-inline-start: 1px solid var(--border-subtle);
+  background: var(--background-base-lower);
+}
+.members-group {
+  margin: 0;
+  padding: 20px 4px 4px 16px;
+  overflow: hidden;
+  color: var(--channels-default);
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.member {
+  display: flex;
+  align-items: center;
+  height: 42px;
+  margin: 1px 0 1px 8px;
+  padding: 0 8px;
+  color: var(--channels-default);
+}
+.member.offline {
+  opacity: 0.3;
+}
+.member-avatar-box {
+  display: flex;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin-inline-end: 12px;
+}
+.member-avatar {
+  flex: none;
+  overflow: visible;
+}
+.member-avatar img {
+  display: block;
+  width: 32px;
+  height: 32px;
+}
+.member-online {
+  fill: var(--status-online);
+}
+.member-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+}
+.member-name-line {
+  display: flex;
+  align-items: center;
+}
+.member-name {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+.member-tag {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 16px;
+  margin-inline-start: 4px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--background-brand);
+  color: var(--white);
+  text-transform: uppercase;
+}
+.member-tag svg {
+  width: 16px;
+  height: 16px;
+  margin-inline-start: -2px;
+}
+.member-tag span {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+}
+.member-status {
+  margin-top: -2px;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  text-overflow: ellipsis;
 }

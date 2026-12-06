@@ -33,6 +33,7 @@ import {
   SnowflakeUtil,
 } from 'discord.js';
 
+import { STATUSES } from 'art/statuses';
 import { ExtendedClient } from 'classes/base/client';
 
 import type { MessageBody } from './components';
@@ -66,14 +67,16 @@ export interface FixtureUser {
   name: string;
   /** The color of their highest role, for their name. */
   color?: string;
+  /** Whether the member list shows them online. */
+  online?: boolean;
 }
 
 /** The members of the made-up server. The first one uses the commands. */
 export const USERS: FixtureUser[] = [
-  { id: '1240000000000001001', name: 'Alex', color: '#e91e63' },
-  { id: '1240000000000001002', name: 'Sam', color: '#3498db' },
+  { id: '1240000000000001001', name: 'Alex', color: '#e91e63', online: true },
+  { id: '1240000000000001002', name: 'Sam', color: '#3498db', online: true },
   { id: '1240000000000001003', name: 'Robin' },
-  { id: '1240000000000001004', name: 'Kim' },
+  { id: '1240000000000001004', name: 'Kim', online: true },
   { id: '1240000000000001005', name: 'Jo' },
 ];
 
@@ -231,6 +234,11 @@ export function sidebarOf(guild: Guild, viewerId: string): Sidebar {
     channels: [...childrenOf(null), ...categories.flatMap((category) => [category, ...childrenOf(category.id)])].map(entry),
     canManage: permissions?.has(PermissionFlagsBits.ManageChannels) ?? false,
     canInvite: permissions?.has(PermissionFlagsBits.CreateInstantInvite) ?? false,
+    // The bot online with the custom status it has outside the holidays, the made-up members some online and some not
+    members: [
+      { id: IDS.bot, name: BOT_NAME, color: BOT_COLOR, bot: true, online: true, status: STATUSES.standard[0] },
+      ...USERS.map((user) => ({ id: user.id, name: user.name, color: user.color, bot: false, online: user.online ?? false })),
+    ],
   };
 }
 

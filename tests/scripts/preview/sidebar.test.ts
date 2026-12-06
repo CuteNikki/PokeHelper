@@ -38,6 +38,7 @@ const list: Sidebar = {
     { id: '2', name: 'logs', type: ChannelType.GuildText },
     { id: '3', name: 'General', type: ChannelType.GuildVoice },
   ],
+  members: [],
 };
 const count = (html: string, text: string) => html.split(text).length - 1;
 
@@ -66,7 +67,9 @@ test('the bar over the chat names the channel with its icon and searches the ser
   expect(html).toContain('<span>General</span>');
   expect(html).toContain('M12 3a1 1 0 0 0-1-1');
   expect(html).toContain('<span>Search Preview Server</span>');
-  expect(count(html, 'class="header-button"')).toBe(4);
+  expect(count(html, 'class="header-button')).toBe(4);
+  // The member list is open beside the chat, so its button is lit
+  expect(count(html, 'class="header-button selected"')).toBe(1);
 });
 
 test('a server without an icon shows its initials in the server list, like Discord makes them', () => {

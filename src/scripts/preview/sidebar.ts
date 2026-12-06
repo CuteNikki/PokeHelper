@@ -1,6 +1,7 @@
 import { ChannelType } from 'discord.js';
 
 import { escapeHtml } from './markdown';
+import type { Member } from './members';
 
 /**
  * The server's channel list beside the chat, like Discord's: categories with their channels, the one being looked at
@@ -17,6 +18,8 @@ export interface Sidebar {
   canManage: boolean;
   /** Whether the member may invite people, which shows the invite button on a channel. */
   canInvite: boolean;
+  /** Everyone in the server, for the member list right of the chat. */
+  members: Member[];
 }
 
 /** How wide the server and channel lists are together: Discord's sidebar, as in page.css. */
@@ -148,7 +151,8 @@ export function sidebar(list: Sidebar, current: string, unread: string[]): strin
 export function channelHeader(list: Sidebar, current: string): string {
   const channel = list.channels.find((candidate) => candidate.id === current);
   const name = `<div class="channel-header-name">${channelIcon(channel?.type ?? ChannelType.GuildText).replace(' class="sidebar-icon"', '')}<span>${escapeHtml(channel?.name ?? '')}</span></div>`;
-  const buttons = [THREADS, BELL, PIN, MEMBERS].map((icon) => `<div class="header-button">${icon}</div>`).join('');
+  // The member list is open, which Discord shows by its button in the brighter color
+  const buttons = [THREADS, BELL, PIN, MEMBERS].map((icon) => `<div class="header-button${icon === MEMBERS ? ' selected' : ''}">${icon}</div>`).join('');
   const search = `<div class="channel-header-search"><span>Search ${escapeHtml(list.server)}</span>${SEARCH}</div>`;
   return `<section class="channel-header">${name}<div class="channel-header-toolbar">${buttons}${search}</div></section>`;
 }
