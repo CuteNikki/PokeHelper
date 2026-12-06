@@ -26,8 +26,10 @@ export interface Frame {
    * command's option they're filling in with what the bot suggests for it.
    */
   input?: { text: string; channelId: string; commands?: { name: string; description: string }[]; option?: TypedOption };
-  /** The server's channel list as the member sees it, drawn beside the chat for scenes that ask for it, with the channel they're in and those with messages they haven't seen. */
-  /** With a member's profile popped out of the member list. */
+  /**
+   * The server's channel list as the member sees it, drawn beside the chat for scenes that ask for it, with the channel they're
+   * in and those with messages they haven't seen, and a member's profile when one is popped out of the member list.
+   */
   sidebar?: { list: Sidebar; channelId: string; unread: string[]; profile?: Profile };
 }
 
