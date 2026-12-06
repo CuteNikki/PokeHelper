@@ -37,6 +37,9 @@
   --shadow-border: 0 0 0 1px hsl(0 0% 100% / 0.08);
   --shadow-high: 0 12px 24px 0 hsl(0 0% 0% / 0.24);
   --interactive-background-selected: hsl(240 4% 60.784% / 0.2);
+  --channels-default: hsl(233.333 3.704% 52.353%);
+  --icon-strong: hsl(0 0% 98.431%);
+  --icon-subtle: hsl(231.429 4.348% 68.431%);
   --text-default: hsl(240 6.667% 94.118%);
   --text-strong: hsl(0 0% 98.431%);
   --text-subtle: hsl(231.429 4.348% 68.431%);
@@ -114,6 +117,9 @@
   --shadow-border: 0 0 0 1px hsl(0 0% 0% / 0.08);
   --shadow-high: 0 12px 36px 0 hsl(0 0% 0% / 0.12);
   --interactive-background-selected: hsl(240 4% 60.784% / 0.2392);
+  --channels-default: hsl(234 4.673% 41.961%);
+  --icon-strong: hsl(240 5.882% 16.667%);
+  --icon-subtle: hsl(234 5.319% 36.863%);
   --text-default: hsl(240 6.122% 19.216%);
   --text-strong: hsl(240 5.882% 16.667%);
   --text-subtle: hsl(234 5.319% 36.863%);
@@ -2169,6 +2175,116 @@ a-se {
   border: 1px solid hsl(0 0% 100% / 0.08);
   background: #5865f2;
   color: #fff;
+}
+
+/*
+ * The channel list beside the chat, for scenes that ask for it: as wide as Discord's (its 268px sidebar less the 72px server
+ * list and a 1px border), on the app's background, keeping room on the right for its thin scrollbar
+ */
+.with-sidebar {
+  display: flex;
+  align-items: stretch;
+}
+.column-main {
+  flex: 1 1 0;
+  min-width: 0;
+  container-type: inline-size;
+}
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 calc(268px - 72px - 1px);
+  min-width: 0;
+  padding: 12px calc(1px + 8px) 16px 0;
+  background: var(--background-base-lowest);
+}
+.sidebar-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sidebar-category {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 24px;
+  margin-top: 16px;
+  padding-inline: 16px 8px;
+  color: var(--channels-default);
+}
+.sidebar-category-name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 500;
+}
+.sidebar-category .sidebar-name {
+  flex: 0 1 auto;
+}
+.sidebar-chevron {
+  flex: none;
+  width: 12px;
+  height: 12px;
+}
+.sidebar-action {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.sidebar-channel {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  margin: 1px 0 1px 8px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  color: var(--channels-default);
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 500;
+}
+.sidebar-icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+.sidebar-actions {
+  display: flex;
+  color: var(--icon-strong);
+}
+.sidebar-actions .sidebar-action {
+  margin-inline-start: 4px;
+}
+.sidebar-channel.selected {
+  background: var(--interactive-background-selected);
+  color: var(--icon-strong);
+}
+.sidebar-channel.selected .sidebar-name {
+  color: var(--interactive-text-active);
+}
+.sidebar-channel.unread {
+  color: var(--icon-subtle);
+}
+.sidebar-channel.unread .sidebar-name {
+  color: var(--text-strong);
+}
+/* The pill at the list's left edge for a channel with new messages */
+.sidebar-unread {
+  position: absolute;
+  top: 50%;
+  left: calc(-8px + 1px);
+  width: 4px;
+  height: 8px;
+  margin-top: -4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--interactive-text-active);
 }
 
 /*

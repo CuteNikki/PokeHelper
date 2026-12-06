@@ -142,7 +142,11 @@ for (const scene of scenes) {
     // Only the emoji pictures these messages use, as there are hundreds
     const used = JSON.stringify(messages);
     const names = discord.namesOf(guild, commandIds, Object.fromEntries(Object.entries(pictures).filter(([id]) => used.includes(id))));
-    frames.push({ scene: scene.name, label, messages, names, input });
+    const channelId = 'channel' in step && step.channel ? step.channel : discord.IDS.general;
+    // Channels with messages in them other than the one being looked at, which Discord shows as unread
+    const unread = [...new Set(messages.map((value) => value.channelId ?? discord.IDS.general))].filter((id) => id !== channelId);
+    const sidebar = scene.sidebar ? { list: discord.sidebarOf(guild, as), channelId, unread } : undefined;
+    frames.push({ scene: scene.name, label, messages, names, input, sidebar });
   }
 }
 

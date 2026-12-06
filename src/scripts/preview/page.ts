@@ -7,6 +7,9 @@ import { messageComponents, messageText, type Attachments, type MessageBody } fr
 import { emojiImage, escapeHtml, inline, type Names } from './markdown';
 import { chatInput } from './input';
 import { form } from './modal';
+import { sidebar, type Sidebar } from './sidebar';
+
+export type { Sidebar } from './sidebar';
 
 /** What a preview step left on screen, from run.ts, which page.ts draws. */
 export interface Frame {
@@ -17,6 +20,8 @@ export interface Frame {
   names: Names;
   /** What a member is typing in the chat input, and in which channel, with the commands that match after a slash. */
   input?: { text: string; channelId: string; commands?: { name: string; description: string }[] };
+  /** The server's channel list as the member sees it, drawn beside the chat for scenes that ask for it, with the channel they're in and those with messages they haven't seen. */
+  sidebar?: { list: Sidebar; channelId: string; unread: string[] };
 }
 
 export interface PreviewMessage {
@@ -255,7 +260,9 @@ export function renderPage(columns: { title?: string; frame: Frame }[], theme: T
         : '';
       const input = frame.input ? typing(frame.input, frame.names) : '';
       const content = overlay ? `<div class="with-form"><div class="chat">${chat}</div>${overlay}</div>` : `<div class="chat">${chat}</div>${input}`;
-      return `<div class="column">${heading}${content}</div>`;
+      if (!frame.sidebar) return `<div class="column">${heading}${content}</div>`;
+      const { list, channelId, unread } = frame.sidebar;
+      return `<div class="column">${heading}<div class="with-sidebar">${sidebar(list, channelId, unread)}<div class="column-main">${content}</div></div></div>`;
     })
     .join('');
   return `<!DOCTYPE html><html style="font-size:${fontSize}px"><head><meta charset="utf-8"><style>${fontFaces()}\n${css}</style></head><body class="theme-${theme}"><div class="columns">${body}</div></body></html>`;

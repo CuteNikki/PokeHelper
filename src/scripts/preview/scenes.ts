@@ -33,6 +33,8 @@ export interface Scene {
   name: string;
   description: string;
   seed?: () => Promise<void>;
+  /** Draw the server's channel list beside the chat, as the member taking each step sees it. */
+  sidebar?: boolean;
   steps: Step[];
 }
 
@@ -227,6 +229,7 @@ export const SCENES: Scene[] = [
     name: 'message-logs',
     description: 'The logs of a message being edited and deleted',
     seed: seedLogs,
+    sidebar: true,
     steps: [
       { say: 'Does anyone want to trade a shiny Eevee?', as: sam },
       { edit: 'shiny Eevee', to: 'Does anyone want to trade a shiny Vulpix?' },

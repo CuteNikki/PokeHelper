@@ -14,6 +14,7 @@ import {
   InteractionType,
   MessageFlags,
   MessagePayload,
+  PermissionFlagsBits,
   PermissionsBitField,
   RoleSelectMenuInteraction,
   StringSelectMenuInteraction,
@@ -21,6 +22,7 @@ import {
   type APIApplicationCommandOption,
   type APIModalInteractionResponseCallbackData,
   type Guild,
+  type GuildBasedChannel,
   type GuildMember,
   type Interaction,
   type Message,
@@ -35,7 +37,7 @@ import { ExtendedClient } from 'classes/base/client';
 
 import type { MessageBody } from './components';
 import type { Names } from './markdown';
-import type { PreviewMessage } from './page';
+import type { PreviewMessage, Sidebar } from './page';
 
 /**
  * A Discord without Discord, for the message previews: a client that never logs in, a made-up server, and interactions built
@@ -53,6 +55,10 @@ export const IDS = {
   counting: '1240000000000000202',
   logs: '1240000000000000203',
   starboard: '1240000000000000204',
+  voice: '1240000000000000205',
+  textCategory: '1240000000000000300',
+  staffCategory: '1240000000000000301',
+  voiceCategory: '1240000000000000302',
 } as const;
 
 export interface FixtureUser {
@@ -71,12 +77,17 @@ export const USERS: FixtureUser[] = [
   { id: '1240000000000001005', name: 'Jo' },
 ];
 
-const CHANNELS = [
-  { id: IDS.general, name: 'general' },
-  { id: IDS.giveaways, name: 'giveaways' },
-  { id: IDS.counting, name: 'counting' },
-  { id: IDS.logs, name: 'logs' },
-  { id: IDS.starboard, name: 'starboard' },
+/** The server's channels, in categories like a new server's, with the logs on their own for the staff. */
+const CHANNELS: { id: string; name: string; type: ChannelType; parent?: string }[] = [
+  { id: IDS.textCategory, name: 'Text Channels', type: ChannelType.GuildCategory },
+  { id: IDS.general, name: 'general', type: ChannelType.GuildText, parent: IDS.textCategory },
+  { id: IDS.giveaways, name: 'giveaways', type: ChannelType.GuildText, parent: IDS.textCategory },
+  { id: IDS.counting, name: 'counting', type: ChannelType.GuildText, parent: IDS.textCategory },
+  { id: IDS.starboard, name: 'starboard', type: ChannelType.GuildText, parent: IDS.textCategory },
+  { id: IDS.staffCategory, name: 'Staff', type: ChannelType.GuildCategory },
+  { id: IDS.logs, name: 'logs', type: ChannelType.GuildText, parent: IDS.staffCategory },
+  { id: IDS.voiceCategory, name: 'Voice Channels', type: ChannelType.GuildCategory },
+  { id: IDS.voice, name: 'General', type: ChannelType.GuildVoice, parent: IDS.voiceCategory },
 ];
 
 const BOT_NAME = 'Poke Helper';
@@ -185,9 +196,10 @@ export function createClient(): { client: ExtendedClient; guild: Guild } {
     ],
     channels: CHANNELS.map((channel, position) => ({
       id: channel.id,
-      type: ChannelType.GuildText,
+      type: channel.type,
       name: channel.name,
       position,
+      parent_id: channel.parent ?? null,
       permission_overwrites: [],
       guild_id: IDS.guild,
       nsfw: false,
@@ -196,6 +208,29 @@ export function createClient(): { client: ExtendedClient; guild: Guild } {
   });
 
   return { client, guild };
+}
+
+/** Voice channels come after the others in their category, as in Discord's channel list. */
+const isVoiceLike = (type: ChannelType) => type === ChannelType.GuildVoice || type === ChannelType.GuildStageVoice;
+
+/**
+ * The channel list as Discord shows it to a member: the channels outside a category first, then each category with its
+ * channels, by position with voice channels last. With whether the member may create channels and edit them, or invite.
+ */
+export function sidebarOf(guild: Guild, viewerId: string): Sidebar {
+  const byPosition = (a: GuildBasedChannel, b: GuildBasedChannel) =>
+    Number(isVoiceLike(a.type)) - Number(isVoiceLike(b.type)) || ('position' in a ? a.position : 0) - ('position' in b ? b.position : 0);
+  const all = [...guild.channels.cache.values()].filter((channel) => !channel.isThread());
+  const childrenOf = (parentId: string | null) =>
+    all.filter((channel) => channel.parentId === parentId && channel.type !== ChannelType.GuildCategory).sort(byPosition);
+  const categories = all.filter((channel) => channel.type === ChannelType.GuildCategory).sort(byPosition);
+  const entry = (channel: GuildBasedChannel) => ({ id: channel.id, name: channel.name, type: channel.type });
+  const permissions = guild.members.cache.get(viewerId)?.permissions;
+  return {
+    channels: [...childrenOf(null), ...categories.flatMap((category) => [category, ...childrenOf(category.id)])].map(entry),
+    canManage: permissions?.has(PermissionFlagsBits.ManageChannels) ?? false,
+    canInvite: permissions?.has(PermissionFlagsBits.CreateInstantInvite) ?? false,
+  };
 }
 
 /** What mentions in the messages stand for: the server's members, channels and roles, and the command IDs. */
