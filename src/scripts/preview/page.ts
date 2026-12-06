@@ -243,8 +243,11 @@ function typing(input: NonNullable<Frame['input']>, names: Names): string {
   });
 }
 
-/** A page with one column per frame, like a before and an after next to each other, in a Discord theme and chat font size. */
-export function renderPage(columns: { title?: string; frame: Frame }[], theme: Theme, fontSize = 16): string {
+/**
+ * A page with one column per frame, like a before and an after next to each other, in a Discord theme and chat font size. With
+ * a window height, the frames with the window parts are that tall, the chat cut at the top like Discord scrolled to the end.
+ */
+export function renderPage(columns: { title?: string; frame: Frame }[], theme: Theme, fontSize = 16, windowHeight?: number): string {
   const css = readFileSync(join(import.meta.dir, 'page.css'), 'utf8');
   const time = new Intl.DateTimeFormat('en-GB', { timeStyle: 'short' }).format(new Date());
   const body = columns
@@ -267,7 +270,8 @@ export function renderPage(columns: { title?: string; frame: Frame }[], theme: T
       const { list, channelId, unread } = frame.sidebar;
       const members = memberList(list.members, (member) => (member.bot ? botAvatar(member.id) : defaultAvatar(member.id)));
       const main = `<div class="column-main">${channelHeader(list, channelId)}<div class="channel-body"><div class="channel-chat">${content}</div>${members}</div></div>`;
-      return `<div class="column">${heading}${titleBar(list.server)}<div class="with-sidebar">${sidebar(list, channelId, unread)}${main}</div></div>`;
+      const size = windowHeight ? ` window" style="height:${windowHeight}px` : '';
+      return `<div class="column${size}">${heading}${titleBar(list.server)}<div class="with-sidebar">${sidebar(list, channelId, unread)}${main}</div></div>`;
     })
     .join('');
   return `<!DOCTYPE html><html style="font-size:${fontSize}px"><head><meta charset="utf-8"><style>${fontFaces()}\n${css}</style></head><body class="theme-${theme}">${MEMBER_MASKS}<div class="columns">${body}</div></body></html>`;

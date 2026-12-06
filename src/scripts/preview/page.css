@@ -2612,6 +2612,25 @@ a-se {
   flex: 1 1 0;
   min-width: 0;
 }
+/* A window of a set size: the parts fill it, the chat ends at the input and is cut at the top when it's longer */
+.column.window {
+  display: flex;
+  flex-direction: column;
+}
+.window .with-sidebar {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.window .channel-chat {
+  justify-content: flex-end;
+  overflow: hidden;
+}
+.window .channel-chat > .chat {
+  margin-top: 0;
+}
+.window .members {
+  overflow: hidden;
+}
 /*
  * The member list, Discord's 264px column with a line on its left and an 8px gutter kept for the scrollbar: a heading per
  * group, then 44px rows with the avatar, the name and the status under it, offline members faded

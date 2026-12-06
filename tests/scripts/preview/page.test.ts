@@ -114,3 +114,19 @@ test('typing in a step shows the chat input under the chat', () => {
   const html = renderPage([{ frame: { scene: 's', label: 's', messages: [], names, input: { text: 'hi', channelId: 'x' } } }], 'dark');
   expect(html).toContain('<div class="chat-input-text">hi</div>');
 });
+
+test('a window of a set size has the member list beside the chat and is as tall as asked', () => {
+  const list = {
+    server: 'Preview Server',
+    canManage: false,
+    canInvite: false,
+    channels: [{ id: '10', name: 'general', type: 0 }],
+    members: [{ id: '1', name: 'Alex', bot: false, online: true }],
+  };
+  const frame = { scene: 's', label: 's', messages: [], names, sidebar: { list, channelId: '10', unread: [] } };
+  const html = renderPage([{ frame }], 'dark', 16, 1080);
+  expect(html).toContain('class="column window" style="height:1080px"');
+  expect(html.indexOf('class="channel-chat"')).toBeLessThan(html.indexOf('class="members"'));
+  // Without a size the window is as tall as what's in it
+  expect(renderPage([{ frame }], 'dark')).not.toContain('class="column window"');
+});
