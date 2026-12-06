@@ -44,6 +44,8 @@
   /* The online dot in the member list, a color Discord sets from its code, not its CSS */
   --status-online: #45a366;
   --background-base-low: hsl(240 5.882% 13.333%);
+  /* Popouts like a profile */
+  --background-surface-high: hsl(240 6.494% 15.098%);
   /* The user panel's icons, Discord's animated ones, which it colors itself */
   --icon-foreground: hsl(0 0% 100% / 0.9);
   --badge-inverted-background: hsl(0 0% 100%);
@@ -134,6 +136,7 @@
   --white: hsl(0 0% 100%);
   --status-online: #01783e;
   --background-base-low: hsl(0 0% 98.431%);
+  --background-surface-high: hsl(0 0% 100%);
   --icon-foreground: hsl(0 0% 0% / 0.9);
   --badge-inverted-background: hsl(0 0% 0%);
   --badge-inverted-text: hsl(0 0% 100%);
@@ -2596,19 +2599,21 @@ a-se {
     .embed-description,
     .embed-footer-text,
     .form-description,
-    .chat-input-text
+    .chat-input-text,
+    .profile-message
   ) {
   font-weight: 500;
 }
 .theme-light :is(.username, .reply-name, .thread-author, .embed-field-name) {
   font-weight: 600;
 }
-.theme-light .embed-field-value {
+.theme-light :is(.embed-field-value, .profile-bio) {
   font-weight: 400;
 }
 
 /* Under the channel's bar: the chat, and the member list on its right */
 .channel-body {
+  position: relative;
   display: flex;
   flex: 1 1 auto;
   min-height: 0;
@@ -2827,4 +2832,264 @@ a-se {
 .user-panel-chevron {
   width: 16px;
   height: 16px;
+}
+
+/* The member whose profile is open */
+.member.selected {
+  border-radius: 8px;
+  background: var(--interactive-background-selected);
+  color: var(--interactive-text-active);
+  anchor-name: --profile-member;
+}
+/*
+ * A member's profile, popped out 8px left of the member list at the height of the member clicked, moved up when it would
+ * run out of the window: 300px wide, the banner 105px tall with the 80px avatar over its edge in a ring cut out of it
+ */
+.profile {
+  position: absolute;
+  position-anchor: --profile-member;
+  top: calc(anchor(top) - 1px);
+  right: calc(anchor(left) + 8px + 8px);
+  position-try-fallbacks: --profile-up;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  width: 300px;
+  padding-bottom: 4px;
+  border-radius: 8px;
+  background: var(--background-surface-high);
+  box-shadow:
+    0 0 0 1px hsl(0 0% 100% / 0.08),
+    0 12px 24px hsl(0 0% 0% / 0.24);
+}
+@position-try --profile-up {
+  top: auto;
+  bottom: 8px;
+}
+.profile-header {
+  position: relative;
+  flex: none;
+  height: 140px;
+}
+.profile-banner {
+  height: 105px;
+  border-radius: 8px 8px 0 0;
+  background: var(--background-brand) center / cover no-repeat;
+  mask: radial-gradient(46px at 56px calc(100% - 4px), transparent 45.5px, #000 46px);
+}
+.profile-avatar {
+  position: absolute;
+  top: 61px;
+  left: 16px;
+  width: 80px;
+  height: 80px;
+}
+.profile-avatar svg {
+  display: block;
+  overflow: visible;
+}
+.profile-avatar img {
+  display: block;
+  width: 80px;
+  height: 80px;
+}
+.profile-more {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  border: 1px solid hsl(0 0% 100% / 0.08);
+  border-radius: 50%;
+  background: hsl(0 0% 0% / 0.56);
+  color: #fff;
+}
+.profile-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: calc(4px + 8px) 8px 8px 16px;
+}
+.profile-names {
+  padding-inline-end: 8px;
+}
+.profile-name-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+}
+.profile-name {
+  color: var(--text-default);
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 600;
+}
+.profile-app {
+  display: inline-flex;
+  align-items: center;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--background-brand);
+  color: var(--white);
+  font-size: 10px;
+  line-height: 12px;
+  text-transform: uppercase;
+  vertical-align: top;
+  margin-top: 3px;
+}
+.profile-app svg {
+  width: 16px;
+  height: 16px;
+  margin-inline-start: -2px;
+}
+.profile-app span {
+  font-size: 12px;
+  line-height: 16px;
+}
+.profile-tag {
+  display: flex;
+  margin-top: calc(8px + 3px);
+  color: var(--text-strong);
+  font-size: 14px;
+  line-height: 18px;
+  padding-bottom: 3px;
+}
+.profile-mutuals {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 27px;
+  color: var(--text-subtle);
+  font-size: 14px;
+  line-height: 18px;
+}
+.profile-servers {
+  display: flex;
+}
+/* A server without an icon: its initials on Discord's squircle */
+.profile-server {
+  width: 16px;
+  height: 16px;
+  background: var(--background-base-lower);
+  color: var(--text-default);
+  font-size: 8px;
+  line-height: 16px;
+  text-align: center;
+  white-space: nowrap;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3Cpath d='M0 0.464C0 0.301585 0 0.220377 0.0316081 0.158343C0.0594114 0.103776 0.103776 0.0594114 0.158343 0.0316081C0.220377 0 0.301585 0 0.464 0H0.536C0.698415 0 0.779623 0 0.841657 0.0316081C0.896224 0.0594114 0.940589 0.103776 0.968392 0.158343C1 0.220377 1 0.301585 1 0.464V0.536C1 0.698415 1 0.779623 0.968392 0.841657C0.940589 0.896224 0.896224 0.940589 0.841657 0.968392C0.779623 1 0.698415 1 0.536 1H0.464C0.301585 1 0.220377 1 0.158343 0.968392C0.103776 0.940589 0.0594114 0.896224 0.0316081 0.841657C0 0.779623 0 0.698415 0 0.536V0.464Z'/%3E%3C/svg%3E")
+    0 0 / 100% 100%;
+}
+.profile-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  box-sizing: border-box;
+  height: 32px;
+  margin-inline-end: 8px;
+  border: 1px solid var(--border-muted);
+  border-radius: 8px;
+  background: var(--background-mod-subtle);
+  color: var(--interactive-text-active);
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 500;
+}
+/* The bio, at most 3 lines */
+.profile-bio {
+  display: -webkit-box;
+  margin-inline-end: 8px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  color: var(--text-strong);
+  font-size: 14px;
+  line-height: 18px;
+  white-space: break-spaces;
+}
+.profile-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-inline-end: 8px;
+}
+.profile-heading {
+  margin: 0;
+  color: var(--text-default);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+}
+.profile-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
+}
+.profile-role {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 24px;
+  padding: 0 8px 0 2px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+}
+.profile-role-dot {
+  width: 12px;
+  height: 12px;
+  margin: 0 4px;
+  border-radius: 50%;
+  background: var(--text-default);
+}
+.profile-role-name {
+  color: var(--text-default);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.profile-role-remove {
+  display: flex;
+  margin-inline-start: 4px;
+  color: var(--text-subtle);
+}
+.profile-role-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  color: var(--text-subtle);
+}
+/* The box to message them, 46px tall like a chat input with only room for one line */
+.profile-footer {
+  margin-top: 8px;
+  padding: 0 16px 12px;
+}
+.profile-message {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  height: 46px;
+  padding: 0 0 0 15px;
+  border: 1px solid var(--input-border-default);
+  border-radius: 8px;
+  background: var(--input-background-default);
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 22px;
+}
+.profile-emoji {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
 }

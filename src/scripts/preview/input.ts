@@ -36,7 +36,7 @@ const SMILE =
  * emoji-sprite.png (discord.com/assets/decf85f79e02d276.png). Without it, the smiley of Add Reaction.
  */
 const SPRITE = join(process.cwd(), 'assets', 'discord', 'emoji-sprite.png');
-function emojiButton(): string {
+export function emojiButton(): string {
   if (!existsSync(SPRITE)) return SMILE;
   const url = `data:image/png;base64,${readFileSync(SPRITE).toString('base64')}`;
   return `<span class="chat-input-emoji" style="--sprite:url('${url}')"></span>`;

@@ -25,6 +25,8 @@ export type Step =
   | { delete: string }
   | { hover: string; as?: string }
   | { open: string; as?: string }
+  /** Clicks a member in the member list, by ID, which pops out their profile. Only apps so far, in scenes with the sidebar. */
+  | { profile: string; as?: string }
   | { type: string; as?: string; channel?: string }
   | { join: string }
   | { leave: string };
@@ -224,6 +226,12 @@ export const SCENES: Scene[] = [
     description: 'A welcome message when someone joins, and a leave message when they go',
     seed: seedWelcome,
     steps: [{ join: kim }, { leave: kim }],
+  },
+  {
+    name: 'bot-profile',
+    description: "The bot's profile from the member list, with its description from listing/description.txt",
+    sidebar: true,
+    steps: [{ profile: IDS.bot }],
   },
   {
     name: 'message-logs',

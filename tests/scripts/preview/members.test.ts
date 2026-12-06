@@ -41,3 +41,9 @@ test('the made-up server lists the bot and every member', () => {
   expect(list).toHaveLength(USERS.length + 1);
   expect(list[0]).toMatchObject({ name: 'Poke Helper', bot: true, online: true });
 });
+
+test('the member whose profile is open is selected', () => {
+  const selected = memberList(members, () => '', '2');
+  expect(selected.match(/ selected"/g)).toHaveLength(1);
+  expect(selected).toMatch(/<div class="member selected">.*?Poke Helper/);
+});

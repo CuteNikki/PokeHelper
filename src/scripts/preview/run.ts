@@ -6,6 +6,7 @@
 import { Events, formatEmoji } from 'discord.js';
 
 import type { Frame } from './page';
+import type { Profile } from './popout';
 
 const [out, ...wanted] = process.argv.slice(2);
 if (!out) throw new Error('Usage: run.ts <out.json> [scene...]');
@@ -94,6 +95,7 @@ for (const scene of scenes) {
     const as = 'as' in step && step.as ? step.as : discord.USERS[0]!.id;
     let label: string;
     let input: Frame['input'];
+    let profile: Profile | undefined;
     if ('command' in step) {
       label = step.command;
       const interaction = discord.runCommand(client, guild, chat, step.command, step.options, { locale: step.locale });
@@ -128,6 +130,10 @@ for (const scene of scenes) {
       const found = discord.findComponent(chat, step.open, 'select');
       label = `${(found.component as { placeholder?: string }).placeholder ?? step.open} opened`;
       chat.openSelect(found.messageId, found.component.custom_id!, as);
+    } else if ('profile' in step) {
+      if (!scene.sidebar) throw new Error(`${scene.name}: a profile opens from the member list, which needs sidebar: true`);
+      label = `${nameOf(as)} opens a profile`;
+      profile = await discord.profileOf(guild, step.profile, as);
     } else if ('hover' in step) {
       label = `${nameOf(as)} points at a message`;
       chat.hover(step.hover, as);
@@ -149,7 +155,7 @@ for (const scene of scenes) {
       // Channels with new messages in them, not only edited ones, which Discord shows as unread
       const unread = [...new Set(messages.filter((value) => !value.edited).map(channelOf))].filter((id) => id !== channelId);
       messages = messages.filter((value) => channelOf(value) === channelId);
-      sidebar = { list: discord.sidebarOf(guild, as), channelId, unread };
+      sidebar = { list: discord.sidebarOf(guild, as), channelId, unread, profile };
     }
     // Only the emoji pictures these messages use, as there are hundreds
     const used = JSON.stringify(messages);

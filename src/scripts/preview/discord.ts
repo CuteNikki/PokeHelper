@@ -34,10 +34,12 @@ import {
 } from 'discord.js';
 
 import { STATUSES } from 'art/statuses';
+import { readDescription } from 'utility/description';
 import { ExtendedClient } from 'classes/base/client';
 
 import type { MessageBody } from './components';
 import type { Names } from './markdown';
+import type { Profile } from './popout';
 import type { PreviewMessage, Sidebar } from './page';
 
 /**
@@ -96,6 +98,8 @@ const CHANNELS: { id: string; name: string; type: ChannelType; parent?: string }
 const BOT_NAME = 'Poke Helper';
 /** The role color the bot's name has in Discord. */
 const BOT_COLOR = '#1abc9c';
+/** Apps keep a discriminator after their username, the bot's is this. */
+const BOT_TAG = 'Poke Helper#4987';
 
 const ALL = PermissionsBitField.All.toString();
 
@@ -241,6 +245,25 @@ export function sidebarOf(guild: Guild, viewerId: string): Sidebar {
       { id: IDS.bot, name: BOT_NAME, color: BOT_COLOR, bot: true, online: true, status: STATUSES.standard[0] },
       ...USERS.map((user) => ({ id: user.id, name: user.name, color: user.color, bot: false, online: user.online === true || user.id === viewerId })),
     ],
+  };
+}
+
+/**
+ * A member's profile as the viewer sees it when they click them in the member list. Only the bot's so far, which has its
+ * description from the repository as its bio; Discord shows members' profiles differently, which needs a copy of one first.
+ */
+export async function profileOf(guild: Guild, memberId: string, viewerId: string): Promise<Profile> {
+  if (memberId !== IDS.bot) throw new Error("Only the bot's profile can be shown so far");
+  const member = guild.members.cache.get(memberId);
+  const roles = [...(member?.roles.cache.values() ?? [])].filter((role) => role.id !== guild.id).sort((a, b) => b.position - a.position);
+  return {
+    memberId,
+    name: BOT_NAME,
+    tag: BOT_TAG,
+    bio: await readDescription(),
+    roles: roles.map((role) => ({ name: role.name, color: role.colors.primaryColor ? role.hexColor : undefined, managed: role.managed })),
+    canManageRoles: guild.members.cache.get(viewerId)?.permissions.has(PermissionFlagsBits.ManageRoles) ?? false,
+    servers: [guild.name],
   };
 }
 

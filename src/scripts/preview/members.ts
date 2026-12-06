@@ -31,6 +31,8 @@ export const MEMBER_MASKS =
   '<svg class="member-masks" width="0" height="0" aria-hidden="true"><defs>' +
   '<mask id="mask-avatar" maskContentUnits="objectBoundingBox" viewBox="0 0 1 1"><circle fill="white" cx="0.5" cy="0.5" r="0.5"/></mask>' +
   '<mask id="mask-avatar-status" maskContentUnits="objectBoundingBox" viewBox="0 0 1 1"><circle fill="white" cx="0.5" cy="0.5" r="0.5"/><circle fill="black" cx="0.84375" cy="0.84375" r="0.25"/></mask>' +
+  // The same for an 80px avatar, like a profile's (16px dot, 6px gap, 4px in from the edge)
+  '<mask id="mask-avatar-status-80" maskContentUnits="objectBoundingBox" viewBox="0 0 1 1"><circle fill="white" cx="0.5" cy="0.5" r="0.5"/><circle fill="black" cx="0.85" cy="0.85" r="0.175"/></mask>' +
   '</defs></svg>';
 
 /** A 32px avatar, with the status dot while the member is online. */
@@ -40,22 +42,25 @@ export function memberAvatar(member: Member, src: string): string {
   return `<svg class="member-avatar" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">${picture('mask-avatar-status')}<circle class="member-online" cx="27" cy="27" r="5"/></svg>`;
 }
 
-function row(member: Member, src: string): string {
+function row(member: Member, src: string, selected: boolean): string {
   const color = member.color ? ` style="color:${member.color}"` : '';
   const tag = member.bot ? `<span class="member-tag">${CHECK}<span>App</span></span>` : '';
   const status = member.online && member.status ? `<div class="member-status">${escapeHtml(member.status)}</div>` : '';
-  return `<div class="member${member.online ? '' : ' offline'}"><div class="member-avatar-box">${memberAvatar(member, src)}</div><div class="member-text"><div class="member-name-line"><span class="member-name"${color}>${escapeHtml(member.name)}</span>${tag}</div>${status}</div></div>`;
+  return `<div class="member${member.online ? '' : ' offline'}${selected ? ' selected' : ''}"><div class="member-avatar-box">${memberAvatar(member, src)}</div><div class="member-text"><div class="member-name-line"><span class="member-name"${color}>${escapeHtml(member.name)}</span>${tag}</div>${status}</div></div>`;
 }
 
-const group = (title: string, members: Member[], avatarOf: (member: Member) => string) =>
+const group = (title: string, members: Member[], avatarOf: (member: Member) => string, selectedId?: string) =>
   members.length
-    ? `<h3 class="members-group">${escapeHtml(title)} — ${members.length}</h3>${members.map((member) => row(member, avatarOf(member))).join('')}`
+    ? `<h3 class="members-group">${escapeHtml(title)} — ${members.length}</h3>${members.map((member) => row(member, avatarOf(member), member.id === selectedId)).join('')}`
     : '';
 
-/** The whole list, online members first, each group sorted by name like Discord does without roles shown on their own. */
-export function memberList(members: Member[], avatarOf: (member: Member) => string): string {
+/**
+ * The whole list, online members first, each group sorted by name like Discord does without roles shown on their own, with
+ * the member whose profile is open selected.
+ */
+export function memberList(members: Member[], avatarOf: (member: Member) => string, selectedId?: string): string {
   const byName = (a: Member, b: Member) => a.name.localeCompare(b.name, 'en');
   const online = members.filter((member) => member.online).sort(byName);
   const offline = members.filter((member) => !member.online).sort(byName);
-  return `<aside class="members">${group('Online', online, avatarOf)}${group('Offline', offline, avatarOf)}</aside>`;
+  return `<aside class="members">${group('Online', online, avatarOf, selectedId)}${group('Offline', offline, avatarOf, selectedId)}</aside>`;
 }
