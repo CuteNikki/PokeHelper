@@ -3,7 +3,7 @@ import { expect, test } from 'bun:test';
 import { ChannelType } from 'discord.js';
 
 import { USERS, createClient, sidebarOf } from '../../../src/scripts/preview/discord';
-import { channelHeader, sidebar, type Sidebar } from '../../../src/scripts/preview/sidebar';
+import { acronym, channelHeader, sidebar, type Sidebar } from '../../../src/scripts/preview/sidebar';
 
 test('the channel list has each category followed by its channels, voice channels last', () => {
   const { guild } = createClient();
@@ -67,4 +67,12 @@ test('the bar over the chat names the channel with its icon and searches the ser
   expect(html).toContain('M12 3a1 1 0 0 0-1-1');
   expect(html).toContain('<span>Search Preview Server</span>');
   expect(count(html, 'class="header-button"')).toBe(4);
+});
+
+test('a server without an icon shows its initials in the server list, like Discord makes them', () => {
+  expect(acronym('Preview Server')).toBe('PS');
+  expect(acronym("Nikki's Cozy Corner")).toBe('NCC');
+  expect(sidebar(list, '1', [])).toContain(
+    '<span class="server-pill"></span><div class="server-icon selected"><span class="server-acronym" style="font-size:14px">PS</span>',
+  );
 });

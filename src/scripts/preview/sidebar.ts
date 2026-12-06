@@ -19,8 +19,8 @@ export interface Sidebar {
   canInvite: boolean;
 }
 
-/** How wide the list is: Discord's 268px sidebar less its 72px server list and a 1px border, as in page.css. */
-export const SIDEBAR_WIDTH = 268 - 72 - 1;
+/** How wide the server and channel lists are together: Discord's sidebar, as in page.css. */
+export const SIDEBAR_WIDTH = 268;
 
 const icon = (paths: string) => `<svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
 
@@ -59,6 +59,46 @@ const MEMBERS =
 const SEARCH =
   '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M15.62 17.03a9 9 0 1 1 1.41-1.41l4.68 4.67a1 1 0 0 1-1.42 1.42l-4.67-4.68ZM17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z" clip-rule="evenodd"/></svg>';
 
+const HOME =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.73 4.87a18.2 18.2 0 0 0-4.6-1.44c-.21.4-.4.8-.58 1.21-1.69-.25-3.4-.25-5.1 0-.18-.41-.37-.82-.59-1.2-1.6.27-3.14.75-4.6 1.43A19.04 19.04 0 0 0 .96 17.7a18.43 18.43 0 0 0 5.63 2.87c.46-.62.86-1.28 1.2-1.98-.65-.25-1.29-.55-1.9-.92.17-.12.32-.24.47-.37 3.58 1.7 7.7 1.7 11.28 0l.46.37c-.6.36-1.25.67-1.9.92.35.7.75 1.35 1.2 1.98 2.03-.63 3.94-1.6 5.64-2.87.47-4.87-.78-9.09-3.3-12.83ZM8.3 15.12c-1.1 0-2-1.02-2-2.27 0-1.24.88-2.26 2-2.26s2.02 1.02 2 2.26c0 1.25-.89 2.27-2 2.27Zm7.4 0c-1.1 0-2-1.02-2-2.27 0-1.24.88-2.26 2-2.26s2.02 1.02 2 2.26c0 1.25-.88 2.27-2 2.27Z"/></svg>';
+const ADD_SERVER =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 23a11 11 0 1 0 0-22 11 11 0 0 0 0 22Zm0-17a1 1 0 0 1 1 1v4h4a1 1 0 1 1 0 2h-4v4a1 1 0 1 1-2 0v-4H7a1 1 0 1 1 0-2h4V7a1 1 0 0 1 1-1Z" clip-rule="evenodd"/></svg>';
+const DISCOVER =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/><path fill="currentColor" fill-rule="evenodd" d="M23 12a11 11 0 1 1-22 0 11 11 0 0 1 22 0ZM7.74 9.3A2 2 0 0 1 9.3 7.75l7.22-1.45a1 1 0 0 1 1.18 1.18l-1.45 7.22a2 2 0 0 1-1.57 1.57l-7.22 1.45a1 1 0 0 1-1.18-1.18L7.74 9.3Z" clip-rule="evenodd"/></svg>';
+const DOWNLOAD =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a1 1 0 0 1 1 1v10.59l3.3-3.3a1 1 0 1 1 1.4 1.42l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.42l3.3 3.3V3a1 1 0 0 1 1-1ZM3 20a1 1 0 1 0 0 2h18a1 1 0 1 0 0-2H3Z"/></svg>';
+
+/** A server's initials, as Discord shows a server without an icon: the first letter of each word. */
+export const acronym = (name: string) =>
+  name
+    .replace(/'s /g, ' ')
+    .replace(/\w+/g, (word) => word[0]!)
+    .replace(/\s/g, '');
+
+/** How big Discord sets a 40px icon's initials, by how many there are. */
+const ACRONYM_SIZES = [16, 16, 14, 14, 12, 10, 8];
+
+/**
+ * The server list left of the channels: Direct Messages, the server (selected, with the pill), then adding a server, discovering
+ * and downloading the apps.
+ */
+function serverList(server: string): string {
+  const initials = acronym(server);
+  const size = ACRONYM_SIZES[initials.length] ?? ACRONYM_SIZES.at(-1)!;
+  const item = (content: string, extra = '') => `<div class="server-item">${extra}<div class="server-icon">${content}</div></div>`;
+  return `<div class="server-list">${[
+    item(HOME),
+    '<div class="server-separator"></div>',
+    item(`<span class="server-acronym" style="font-size:${size}px">${escapeHtml(initials)}</span>`, '<span class="server-pill"></span>').replace(
+      'class="server-icon"',
+      'class="server-icon selected"',
+    ),
+    item(ADD_SERVER),
+    item(DISCOVER),
+    item(DOWNLOAD),
+  ].join('')}</div>`;
+}
+
 function channelIcon(type: ChannelType): string {
   if (type === ChannelType.GuildVoice) return VOICE;
   if (type === ChannelType.GuildStageVoice) return STAGE;
@@ -85,7 +125,7 @@ export function sidebar(list: Sidebar, current: string, unread: string[]): strin
   });
   const invite = list.canInvite ? `<div class="header-button">${SERVER_INVITE}</div>` : '';
   const header = `<div class="sidebar-header"><div class="sidebar-server"><span class="sidebar-server-name">${escapeHtml(list.server)}</span><div class="sidebar-server-chevron">${CHEVRON}</div></div>${invite}</div>`;
-  return `<nav class="sidebar">${header}<div class="sidebar-channels">${rows.join('')}</div></nav>`;
+  return `<nav class="sidebar">${serverList(list.server)}<div class="sidebar-list">${header}<div class="sidebar-channels">${rows.join('')}</div></div></nav>`;
 }
 
 /** The bar over the chat: the channel's icon and name, then threads, notifications, pins, members and the search. */

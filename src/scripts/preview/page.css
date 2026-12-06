@@ -39,6 +39,10 @@
   --interactive-background-selected: hsl(240 4% 60.784% / 0.2);
   --channels-default: hsl(233.333 3.704% 52.353%);
   --icon-strong: hsl(0 0% 98.431%);
+  --background-brand: hsl(234.935 85.556% 64.706%);
+  --white: hsl(0 0% 100%);
+  --badge-inverted-background: hsl(0 0% 100%);
+  --badge-inverted-text: hsl(0 0% 0%);
   --input-border-default: hsl(240 4% 60.784% / 0.2);
   --input-background-default: hsl(0 0% 0% / 0.1216);
   --input-placeholder-text-default: hsl(232.5 3.704% 57.647%);
@@ -121,6 +125,10 @@
   --interactive-background-selected: hsl(240 4% 60.784% / 0.2392);
   --channels-default: hsl(234 4.673% 41.961%);
   --icon-strong: hsl(240 5.882% 16.667%);
+  --background-brand: hsl(234.935 85.556% 64.706%);
+  --white: hsl(0 0% 100%);
+  --badge-inverted-background: hsl(0 0% 0%);
+  --badge-inverted-text: hsl(0 0% 100%);
   --input-border-default: hsl(240 4% 60.784% / 0.4);
   --input-background-default: hsl(0 0% 0% / 0.0196);
   --input-placeholder-text-default: hsl(234 4.545% 43.137%);
@@ -2182,8 +2190,8 @@ a-se {
 }
 
 /*
- * The channel list beside the chat, for scenes that ask for it: as wide as Discord's (its 268px sidebar less the 72px server
- * list and a 1px border), on the app's background, keeping room on the right for its thin scrollbar
+ * The server and channel lists beside the chat, for scenes that ask for it, as wide as Discord's 268px sidebar, on the app's
+ * background
  */
 .with-sidebar {
   display: flex;
@@ -2200,12 +2208,87 @@ a-se {
 .column-main > .chat {
   margin-top: auto;
 }
+/* The window's frame line along the top, which the channel list has as well, over the app's background as in Discord */
+.with-sidebar .column-main {
+  border-top: 1px solid var(--border-subtle);
+  background:
+    linear-gradient(var(--background-base-lowest), var(--background-base-lowest)) top / 100% 1px no-repeat border-box,
+    var(--chat-background);
+}
+/*
+ * The server list left of the channels, Discord's 72px column: 40px icons cut to its rounded square, 8px apart, the selected
+ * server marked by a pill on the left edge
+ */
 .sidebar {
-  flex: 0 0 calc(268px - 72px - 1px);
+  display: flex;
+  flex: 0 0 268px;
   min-width: 0;
   background: var(--background-base-lowest);
 }
-/* The first category's own 16px above it; the copy's 12px more were for the Boost Goal bar, not drawn here */
+.server-list {
+  display: flex;
+  flex: 0 0 72px;
+  flex-direction: column;
+  gap: 8px;
+}
+.server-item {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+.server-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: var(--background-mod-subtle);
+  color: var(--text-default);
+  clip-path: path(
+    'M0 17.4545C0 11.3449 0 8.29005 1.18902 5.95647C2.23491 3.90379 3.90379 2.23491 5.95647 1.18902C8.29005 0 11.3449 0 17.4545 0H22.5455C28.6551 0 31.71 0 34.0435 1.18902C36.0962 2.23491 37.7651 3.90379 38.811 5.95647C40 8.29005 40 11.3449 40 17.4545V22.5455C40 28.6551 40 31.71 38.811 34.0435C37.7651 36.0962 36.0962 37.7651 34.0435 38.811C31.71 40 28.6551 40 22.5455 40H17.4545C11.3449 40 8.29005 40 5.95647 38.811C3.90379 37.7651 2.23491 36.0962 1.18902 34.0435C0 31.71 0 28.6551 0 22.5455V17.4545Z'
+  );
+}
+.server-icon svg {
+  width: 20px;
+  height: 20px;
+}
+.server-item:first-child svg {
+  width: 24px;
+  height: 24px;
+}
+.server-icon.selected {
+  background: var(--background-brand);
+  color: var(--white);
+}
+.server-acronym {
+  font-weight: 500;
+  line-height: 1.2em;
+  white-space: nowrap;
+}
+.server-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 40px;
+  border-radius: 0 4px 4px 0;
+  background: var(--text-strong);
+}
+.server-separator {
+  width: 32px;
+  height: 1px;
+  margin-inline: auto;
+  border-radius: 1px;
+  background: var(--border-subtle);
+}
+/* The channel list beside it, framed on the left and top with a rounded corner where they meet */
+.sidebar-list {
+  flex: 0 0 calc(268px - 72px);
+  min-width: 0;
+  border-top: 1px solid var(--border-subtle);
+  border-left: 1px solid var(--border-subtle);
+  border-top-left-radius: 12px;
+}
 .sidebar-channels {
   display: flex;
   flex-direction: column;
@@ -2221,7 +2304,7 @@ a-se {
   padding: 8px;
   border-bottom: 1px solid var(--border-subtle);
 }
-/* Over the list's left border in Discord, which isn't drawn here as there's no server list beside it */
+/* Over the list's left border, as in Discord */
 .sidebar-header {
   margin-inline-start: -1px;
   justify-content: space-between;
