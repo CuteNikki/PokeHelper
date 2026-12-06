@@ -2205,10 +2205,11 @@ a-se {
   min-width: 0;
   background: var(--background-base-lowest);
 }
+/* The first category's own 16px above it; the copy's 12px more were for the Boost Goal bar, not drawn here */
 .sidebar-channels {
   display: flex;
   flex-direction: column;
-  padding: 12px calc(1px + 8px) 16px 0;
+  padding: 0 calc(1px + 8px) 16px 0;
 }
 
 /* The server's name over the list, with the invite button, as tall as the channel's bar beside it */
