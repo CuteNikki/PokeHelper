@@ -23,7 +23,7 @@ export interface Sidebar {
 }
 
 /** How wide the server and channel lists are together: Discord's sidebar, as in page.css. */
-export const SIDEBAR_WIDTH = 268;
+export const SIDEBAR_WIDTH = 375;
 
 const icon = (paths: string) => `<svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
 
