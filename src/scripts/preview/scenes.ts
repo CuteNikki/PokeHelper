@@ -194,8 +194,8 @@ export const SCENES: Scene[] = [
   },
   {
     name: 'help',
-    description: 'The help menu and a category from it',
-    steps: [{ command: '/help' }, { select: 'Pick a category', values: ['pokemon'] }],
+    description: 'The command picker, the help menu, its categories and one of them',
+    steps: [{ type: '/' }, { command: '/help' }, { open: 'Pick a category' }, { select: 'Pick a category', values: ['pokemon'] }],
   },
   {
     name: 'pokedex',
