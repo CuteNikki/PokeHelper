@@ -19,6 +19,7 @@ import { chromium } from 'playwright-core';
 import { prepareDatabase, removeDatabase, startDatabase } from './database';
 import { highlightCode } from './highlight';
 import { hasDiscordFont, renderPage, type Frame, type Theme } from './page';
+import { SIDEBAR_WIDTH } from './sidebar';
 
 const args = process.argv.slice(2);
 if (args.includes('--stop')) {
@@ -85,7 +86,7 @@ if (before) {
 }
 
 const browser = await chromium.launch({ channel: 'chromium' });
-const page = await browser.newPage({ viewport: { width: earlier ? width * 2 : width, height: 1 } });
+const page = await browser.newPage({ viewport: { width, height: 1 } });
 const counts = new Map<string, number>();
 const written: string[] = [];
 for (const [index, frame] of after.entries()) {
@@ -98,6 +99,9 @@ for (const [index, frame] of after.entries()) {
         { title: 'After', frame },
       ]
     : [{ frame }];
+  // The chat keeps the width asked for, the channel list beside it comes on top
+  const columnWidth = width + (frame.sidebar ? SIDEBAR_WIDTH : 0);
+  await page.setViewportSize({ width: earlier ? columnWidth * 2 : columnWidth, height: 1 });
   for (const theme of themes) {
     const name = `${frame.scene}-${step}${themes.length > 1 ? `-${theme}` : ''}`;
     const html = join(outDir, `${name}.html`);

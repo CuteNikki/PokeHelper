@@ -19,6 +19,9 @@ export interface Sidebar {
   canInvite: boolean;
 }
 
+/** How wide the list is: Discord's 268px sidebar less its 72px server list and a 1px border, as in page.css. */
+export const SIDEBAR_WIDTH = 268 - 72 - 1;
+
 const icon = (paths: string) => `<svg class="sidebar-icon" viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
 
 const TEXT = icon(
