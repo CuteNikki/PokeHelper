@@ -254,12 +254,12 @@ body {
   display: flex;
   gap: 8px;
 }
-/* A grey face from Discord's sheet of 20 by 4, each 18px here */
+/* Discord's resting smile from its sheet of 20 by 4 faces (row 2, column 10), each 18px here; the hover faces aren't drawn */
 .chat-input-emoji {
   width: 18px;
   height: 18px;
   background: var(--interactive-text-default);
-  mask: var(--sprite) calc(-6 * 18px) 0 / calc(20 * 18px) calc(4 * 18px);
+  mask: var(--sprite) calc(-10 * 18px) calc(-2 * 18px) / calc(20 * 18px) calc(4 * 18px);
 }
 /* The command picker, 8px over the input and as wide as it but 8px at its end, with its list 420px tall */
 .command-picker {
