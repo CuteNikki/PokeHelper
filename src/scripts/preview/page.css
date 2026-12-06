@@ -205,11 +205,13 @@ body {
   margin-top: calc(24px - 16px - 16px);
   padding: 0 8px 8px;
 }
+/* Its right end keeps the 12px of the scrollbar track Discord always shows in it, empty and invisible */
 .chat-input-box {
   position: relative;
   display: flex;
   align-items: center;
   min-height: 58px;
+  padding-right: 12px;
   border: 1px solid var(--border-muted);
   border-radius: 8px;
   background: var(--chat-input-background);
