@@ -64,7 +64,10 @@ export function profilePopout(profile: Profile, avatarSrc: string, names: Names,
   const [username, discriminator] = profile.tag.split('#');
   const name = `<div class="profile-names"><div class="profile-name-row"><div class="profile-name">${escapeHtml(profile.name)} <span class="profile-app">${CHECK}<span>App</span></span></div></div><div class="profile-tag">${escapeHtml(username ?? '')}${discriminator ? `<span>#${escapeHtml(discriminator)}</span>` : ''}</div></div>`;
   const button = `<div class="profile-button">${ADD_APP}<span>Add App</span></div>`;
-  const bio = profile.bio ? `<div class="profile-bio markup">${markdown(profile.bio, names)}</div>` : '';
+  // The page shows the button for the whole bio when it's cut off, as that depends on how the text wraps
+  const bio = profile.bio
+    ? `<section class="profile-section"><div class="profile-bio markup">${markdown(profile.bio, names)}</div><div class="profile-full-bio" hidden>View Full Bio</div></section>`
+    : '';
   const body = `<div class="profile-body">${name}${mutuals(profile.servers, acronymOf)}${button}${bio}${roles(profile)}</div>`;
   const footer = `<div class="profile-footer"><div class="profile-message"><span>Message @${escapeHtml(profile.name)}</span><span class="profile-emoji">${emojiButton()}</span></div></div>`;
   return `<div class="profile">${header}${body}${footer}</div>`;

@@ -131,3 +131,20 @@ test('a window of a set size has the member list beside the chat and is as tall 
   // Without a size the window is as tall as what's in it
   expect(renderPage([{ frame }], 'dark')).not.toContain('class="column window"');
 });
+
+test('a page with a profile cuts off long bios and fits the popout in its window, others leave that out', () => {
+  const list = {
+    server: 'Preview Server',
+    canManage: false,
+    canInvite: false,
+    channels: [{ id: '10', name: 'general', type: 0 }],
+    members: [{ id: '1', name: 'Poke Helper', bot: true, online: true }],
+    viewerId: '1',
+  };
+  const profile = { memberId: '1', name: 'Poke Helper', tag: 'Poke Helper#4987', bio: 'A Pokémon bot', roles: [], canManageRoles: false, servers: [] };
+  const frame = { scene: 's', label: 's', messages: [], names, sidebar: { list, channelId: '10', unread: [] } };
+  const html = renderPage([{ frame: { ...frame, sidebar: { ...frame.sidebar, profile } } }], 'dark');
+  expect(html).toContain("document.querySelectorAll('.profile-bio')");
+  expect(html.indexOf("querySelectorAll('.profile-bio')")).toBeLessThan(html.indexOf("querySelectorAll('.profile')"));
+  expect(renderPage([{ frame }], 'dark')).not.toContain("querySelectorAll('.profile-bio')");
+});

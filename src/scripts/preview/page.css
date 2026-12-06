@@ -3141,7 +3141,6 @@ a-se {
 /* The bio, at most 3 lines */
 .profile-bio {
   display: -webkit-box;
-  margin-inline-end: 8px;
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
@@ -3149,6 +3148,21 @@ a-se {
   font-size: 14px;
   line-height: 18px;
   white-space: break-spaces;
+}
+/* Cut off, Discord hides the last pixel row, which can show the top of the next line, and keeps a tall one to 55px */
+.profile-bio.truncated {
+  clip-path: inset(0 0 1px 0);
+}
+.profile-bio.tall {
+  max-height: 55px;
+}
+/* Its button's text sits 1px down in a 17px line */
+.profile-full-bio {
+  margin-top: 8px;
+  padding-top: 1px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-strong);
 }
 .profile-section {
   display: flex;

@@ -28,6 +28,12 @@ test("an app's profile has its name with the APP tag, its tag, the Add App butto
   expect(html).toContain('Message @Poke Helper');
 });
 
+test('the button for the whole bio waits under it for the page to show it if the bio is cut off, and without a bio neither is there', () => {
+  expect(popout()).toContain('A Pokémon bot</span></div><div class="profile-full-bio" hidden>View Full Bio</div></section>');
+  expect(popout({ bio: undefined })).not.toContain('profile-bio');
+  expect(popout({ bio: undefined })).not.toContain('View Full Bio');
+});
+
 test('mutual servers are counted, one in the singular', () => {
   expect(popout()).toContain('1 Mutual Server<');
   expect(popout({ servers: ['A', 'B'] })).toContain('2 Mutual Servers');

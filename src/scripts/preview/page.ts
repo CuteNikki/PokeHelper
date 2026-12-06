@@ -113,10 +113,16 @@ function botBanner(): string | undefined {
 }
 
 /**
- * A popout taller than the window it's in makes the window taller, as Discord's window would have room for it: run once the
- * fonts are in, before the picture is taken.
+ * Like Discord, a bio is cut off when its 3 lines don't hold all of it, or when they're taller than 57.75px, like with big
+ * emoji, and then shows the button for the whole bio.
  */
-const FIT_POPOUTS = `<script>document.fonts.ready.then(() => { for (const popout of document.querySelectorAll('.profile')) { const column = popout.closest('.column'); const needed = popout.getBoundingClientRect().bottom + 8 - column.getBoundingClientRect().top; if (column.getBoundingClientRect().height < needed) { column.classList.add('window'); column.style.height = needed + 'px'; } } });</script>`;
+const TRUNCATE_BIOS = `for (const bio of document.querySelectorAll('.profile-bio')) { const tall = bio.getBoundingClientRect().height > 57.75; if (tall || bio.scrollHeight - bio.clientHeight > 1) { bio.classList.add('truncated'); bio.classList.toggle('tall', tall); bio.nextElementSibling.hidden = false; } }`;
+
+/**
+ * Bios are cut off first, then a popout taller than the window it's in makes the window taller, as Discord's window would
+ * have room for it: run once the fonts are in, before the picture is taken.
+ */
+const FIT_POPOUTS = `<script>document.fonts.ready.then(() => { ${TRUNCATE_BIOS} for (const popout of document.querySelectorAll('.profile')) { const column = popout.closest('.column'); const needed = popout.getBoundingClientRect().bottom + 8 - column.getBoundingClientRect().top; if (column.getBoundingClientRect().height < needed) { column.classList.add('window'); column.style.height = needed + 'px'; } } });</script>`;
 
 /**
  * Whether Discord groups a message under the one before it, without its avatar and name: by the same author, sent right
