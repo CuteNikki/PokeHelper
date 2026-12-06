@@ -19,7 +19,7 @@ export interface Profile {
   banner?: string;
   /** Without a banner picture, the color the banner is. */
   bannerColor?: string;
-  /** Whether the one looking may moderate members, which puts the button for Mod View on the banner. */
+  /** Whether the one looking may moderate members, which puts the button for Mod View on a member's banner (not an app's). */
   canModerate: boolean;
   roles: { name: string; color?: string; managed: boolean }[];
   /** Whether the one looking may hand out roles: Discord shows a plus to add one and a cross on the roles they could take away. */
@@ -89,8 +89,8 @@ export function profilePopout(profile: Profile, avatarSrc: string, names: Names,
     : profile.bannerColor
       ? ` style="background-color:${profile.bannerColor}"`
       : '';
-  // Mod View for those who may moderate, a button to add members as a friend (apps can't be), then More
-  const buttons = [...(profile.canModerate ? [MOD_VIEW] : []), ...(profile.app ? [] : [ADD_FRIEND]), MORE];
+  // On a member's banner, Mod View for those who may moderate and a button to add them as a friend, then More on every one
+  const buttons = [...(profile.app ? [] : [...(profile.canModerate ? [MOD_VIEW] : []), ADD_FRIEND]), MORE];
   const header = `<div class="profile-header"><div class="profile-banner"${banner}></div>${avatar(avatarSrc, profile.online)}<div class="profile-banner-buttons">${buttons.map((button) => `<div class="profile-banner-button">${button}</div>`).join('')}</div></div>`;
   const [username, discriminator] = profile.tag.split('#');
   const tag = profile.app ? ` <span class="profile-app">${CHECK}<span>App</span></span>` : '';

@@ -90,7 +90,8 @@ test("a member's profile has no APP tag or Add App button, their banner color, t
   expect(html).toContain('<rect class="member-offline" x="60" y="60" width="16" height="16" mask="url(#mask-status-offline)"/>');
   expect(html.match(/class="profile-banner-button"/g)).toHaveLength(3);
   expect(member({ canModerate: false }).match(/class="profile-banner-button"/g)).toHaveLength(2);
-  expect(popout().match(/class="profile-banner-button"/g)).toHaveLength(2);
+  // Apps have only More, even for those who may moderate
+  expect(popout().match(/class="profile-banner-button"/g)).toHaveLength(1);
 });
 
 test('without roles, someone who may hand them out sees only the labelled button to add one, others no roles at all', () => {

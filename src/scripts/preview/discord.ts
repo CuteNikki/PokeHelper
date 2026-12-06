@@ -251,7 +251,7 @@ export function sidebarOf(guild: Guild, viewerId: string): Sidebar {
   };
 }
 
-/** With any of these, Discord puts the button for Mod View on others' profiles, from its code. */
+/** With any of these, Discord puts the button for Mod View on other members' profiles, from its code; never on apps'. */
 const MOD_VIEW = [
   PermissionFlagsBits.Administrator,
   PermissionFlagsBits.ManageGuild,
