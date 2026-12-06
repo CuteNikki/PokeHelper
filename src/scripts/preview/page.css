@@ -2189,7 +2189,10 @@ a-se {
   color: #fff;
 }
 
-/* The window's title bar over everything: the server in the middle of the window, the inbox and help on the right */
+/*
+ * The window's title bar over everything: the server in the middle of the window, the inbox and help on the right, 12px from
+ * the edge (Discord drops those on Linux for its window buttons, which the copy didn't have)
+ */
 .title-bar {
   position: relative;
   display: flex;
@@ -2197,6 +2200,7 @@ a-se {
   justify-content: flex-end;
   gap: 12px;
   height: 32px;
+  padding-inline-end: 12px;
   background: var(--background-base-lowest);
 }
 .title-bar-title {
