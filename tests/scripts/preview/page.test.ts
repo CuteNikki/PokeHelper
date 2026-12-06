@@ -141,7 +141,18 @@ test('a page with a profile cuts off long bios and fits the popout in its window
     members: [{ id: '1', name: 'Poke Helper', bot: true, online: true }],
     viewerId: '1',
   };
-  const profile = { memberId: '1', name: 'Poke Helper', tag: 'Poke Helper#4987', bio: 'A Pokémon bot', roles: [], canManageRoles: false, servers: [] };
+  const profile = {
+    memberId: '1',
+    name: 'Poke Helper',
+    tag: 'Poke Helper#4987',
+    app: true,
+    online: true,
+    bio: 'A Pokémon bot',
+    roles: [],
+    canManageRoles: false,
+    canModerate: false,
+    servers: [],
+  };
   const frame = { scene: 's', label: 's', messages: [], names, sidebar: { list, channelId: '10', unread: [] } };
   const html = renderPage([{ frame: { ...frame, sidebar: { ...frame.sidebar, profile } } }], 'dark');
   expect(html).toContain("document.querySelectorAll('.profile-bio')");

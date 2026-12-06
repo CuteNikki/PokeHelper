@@ -26,7 +26,7 @@ export type Step =
   | { delete: string }
   | { hover: string; as?: string }
   | { open: string; as?: string }
-  /** Clicks a member in the member list, by ID, which pops out their profile. Only apps so far, in scenes with the sidebar. */
+  /** Clicks a member in the member list, by ID, which pops out their profile, in scenes with the sidebar. Not their own. */
   | { profile: string; as?: string }
   | { type: string; option?: string; value?: string; as?: string; channel?: string }
   | { join: string }
@@ -236,6 +236,12 @@ export const SCENES: Scene[] = [
     description: "The bot's profile from the member list, with its description from listing/description.txt",
     sidebar: true,
     steps: [{ profile: IDS.bot }],
+  },
+  {
+    name: 'member-profile',
+    description: "A member's profile from the member list, as the owner sees it and as a member who may not moderate",
+    sidebar: true,
+    steps: [{ profile: robin }, { profile: robin, as: sam }],
   },
   {
     name: 'message-logs',

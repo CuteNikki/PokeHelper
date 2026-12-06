@@ -40,6 +40,8 @@ import { ExtendedClient } from 'classes/base/client';
 
 import type { MessageBody } from './components';
 import type { Names } from './markdown';
+import { bannerColor } from './banner';
+import { defaultAvatar } from './members';
 import type { Profile } from './popout';
 import type { PreviewMessage, Sidebar } from './page';
 
@@ -249,22 +251,44 @@ export function sidebarOf(guild: Guild, viewerId: string): Sidebar {
   };
 }
 
+/** With any of these, Discord puts the button for Mod View on others' profiles, from its code. */
+const MOD_VIEW = [
+  PermissionFlagsBits.Administrator,
+  PermissionFlagsBits.ManageGuild,
+  PermissionFlagsBits.BanMembers,
+  PermissionFlagsBits.KickMembers,
+  PermissionFlagsBits.ModerateMembers,
+  PermissionFlagsBits.ManageRoles,
+  PermissionFlagsBits.ManageNicknames,
+];
+
 /**
- * A member's profile as the viewer sees it when they click them in the member list. Only the bot's so far, which has its
- * description from the repository as its bio; Discord shows members' profiles differently, which needs a copy of one first.
+ * A member's profile as the viewer sees it when they click them in the member list: the bot's, with its description from the
+ * repository as its bio, or a made-up member's, whose banner is colored from their avatar like Discord does without a banner.
+ * Not the viewer's own, which Discord shows with buttons to edit it.
  */
 export async function profileOf(guild: Guild, memberId: string, viewerId: string): Promise<Profile> {
-  if (memberId !== IDS.bot) throw new Error("Only the bot's profile can be shown so far");
+  if (memberId === viewerId) throw new Error("The viewer's own profile isn't drawn");
   const member = guild.members.cache.get(memberId);
+  const user = USERS.find((candidate) => candidate.id === memberId);
+  if (memberId !== IDS.bot && !user) throw new Error(`There's no member ${memberId}`);
   const roles = [...(member?.roles.cache.values() ?? [])].filter((role) => role.id !== guild.id).sort((a, b) => b.position - a.position);
-  return {
+  const permissions = guild.members.cache.get(viewerId)?.permissions;
+  const shared = {
     memberId,
-    name: BOT_NAME,
-    tag: BOT_TAG,
-    bio: await readDescription(),
     roles: roles.map((role) => ({ name: role.name, color: role.colors.primaryColor ? role.hexColor : undefined, managed: role.managed })),
-    canManageRoles: guild.members.cache.get(viewerId)?.permissions.has(PermissionFlagsBits.ManageRoles) ?? false,
+    canManageRoles: permissions?.has(PermissionFlagsBits.ManageRoles) ?? false,
+    canModerate: MOD_VIEW.some((permission) => permissions?.has(permission)),
     servers: [guild.name],
+  };
+  if (!user) return { ...shared, name: BOT_NAME, tag: BOT_TAG, app: true, online: true, bio: await readDescription() };
+  return {
+    ...shared,
+    name: user.name,
+    tag: user.name.toLowerCase(),
+    app: false,
+    online: user.online === true,
+    bannerColor: await bannerColor(defaultAvatar(user.id)),
   };
 }
 

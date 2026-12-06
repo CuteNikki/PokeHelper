@@ -17,6 +17,9 @@ export interface Member {
   status?: string;
 }
 
+/** Discord's default avatar for an account without its own, one of 6 picked by when the account was made. */
+export const defaultAvatar = (id: string) => `https://cdn.discordapp.com/embed/avatars/${Number(BigInt(id) >> 22n) % 6}.png`;
+
 /** How wide the member list is: Discord's default, as in page.css. */
 export const MEMBER_LIST_WIDTH = 264;
 
@@ -33,6 +36,8 @@ export const MEMBER_MASKS =
   '<mask id="mask-avatar-status" maskContentUnits="objectBoundingBox" viewBox="0 0 1 1"><circle fill="white" cx="0.5" cy="0.5" r="0.5"/><circle fill="black" cx="0.84375" cy="0.84375" r="0.25"/></mask>' +
   // The same for an 80px avatar, like a profile's (16px dot, 6px gap, 4px in from the edge)
   '<mask id="mask-avatar-status-80" maskContentUnits="objectBoundingBox" viewBox="0 0 1 1"><circle fill="white" cx="0.5" cy="0.5" r="0.5"/><circle fill="black" cx="0.85" cy="0.85" r="0.175"/></mask>' +
+  // The offline status, a ring
+  '<mask id="mask-status-offline" maskContentUnits="objectBoundingBox" viewBox="0 0 1 1"><circle fill="white" cx="0.5" cy="0.5" r="0.5"/><circle fill="black" cx="0.5" cy="0.5" r="0.25"/></mask>' +
   '</defs></svg>';
 
 /** A 32px avatar, with the status dot while the member is online. */

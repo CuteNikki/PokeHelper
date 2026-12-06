@@ -44,6 +44,7 @@
   --white: hsl(0 0% 100%);
   /* The online dot in the member list, a color Discord sets from its code, not its CSS */
   --status-online: #45a366;
+  --status-offline: #84858d;
   --background-base-low: hsl(240 5.882% 13.333%);
   /* Popouts like a profile */
   --background-surface-high: hsl(240 6.494% 15.098%);
@@ -137,6 +138,7 @@
   --background-brand: hsl(234.935 85.556% 64.706%);
   --white: hsl(0 0% 100%);
   --status-online: #01783e;
+  --status-offline: #5f606a;
   --background-base-low: hsl(0 0% 98.431%);
   --background-surface-high: hsl(0 0% 100%);
   --icon-foreground: hsl(0 0% 0% / 0.9);
@@ -2836,6 +2838,9 @@ a-se {
 .member-online {
   fill: var(--status-online);
 }
+.member-offline {
+  fill: var(--status-offline);
+}
 .member-text {
   flex: 1 1 auto;
   min-width: 0;
@@ -3030,10 +3035,14 @@ a-se {
   width: 80px;
   height: 80px;
 }
-.profile-more {
+.profile-banner-buttons {
   position: absolute;
   top: 8px;
   right: 12px;
+  display: flex;
+  gap: 8px;
+}
+.profile-banner-button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3089,13 +3098,16 @@ a-se {
   font-size: 12px;
   line-height: 16px;
 }
+/* The username in a 24px row, 8px further down for apps */
 .profile-tag {
   display: flex;
-  margin-top: calc(8px + 3px);
+  padding: 3px 0;
   color: var(--text-strong);
   font-size: 14px;
   line-height: 18px;
-  padding-bottom: 3px;
+}
+.profile-names.app .profile-tag {
+  margin-top: 8px;
 }
 .profile-mutuals {
   display: flex;
@@ -3217,6 +3229,13 @@ a-se {
   width: 24px;
   height: 24px;
   color: var(--text-subtle);
+}
+.profile-role-add.labelled {
+  gap: 2px;
+  width: auto;
+  padding-right: 4px;
+  font-size: 12px;
+  line-height: 16px;
 }
 /* The box to message them, 46px tall like a chat input with only room for one line */
 .profile-footer {

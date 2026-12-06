@@ -7,7 +7,7 @@ import { messageComponents, messageText, type Attachments, type MessageBody } fr
 import { emojiImage, escapeHtml, inline, type Names } from './markdown';
 import { chatInput, type TypedOption } from './input';
 import { form } from './modal';
-import { MEMBER_MASKS, memberList, type Member } from './members';
+import { MEMBER_MASKS, defaultAvatar, memberList, type Member } from './members';
 import { userPanel } from './panel';
 import { profilePopout, type Profile } from './popout';
 import { acronym, channelHeader, sidebar, titleBar, type Sidebar } from './sidebar';
@@ -98,7 +98,6 @@ const EYE =
   '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M15.56 11.77c.2-.1.44.02.44.23a4 4 0 1 1-4-4c.21 0 .33.25.23.44a2.5 2.5 0 0 0 3.32 3.32Z"/><path fill="currentColor" fill-rule="evenodd" d="M22.89 11.7c.07.2.07.4 0 .6C22.27 13.9 19.1 21 12 21c-7.11 0-10.27-7.11-10.89-8.7a.83.83 0 0 1 0-.6C1.73 10.1 4.9 3 12 3c7.11 0 10.27 7.11 10.89 8.7Zm-4.5-3.62A15.11 15.11 0 0 1 20.85 12c-.38.88-1.18 2.47-2.46 3.92C16.87 17.62 14.8 19 12 19c-2.8 0-4.87-1.38-6.39-3.08A15.11 15.11 0 0 1 3.15 12c.38-.88 1.18-2.47 2.46-3.92C7.13 6.38 9.2 5 12 5c2.8 0 4.87 1.38 6.39 3.08Z" clip-rule="evenodd"/></svg>';
 
 /** Discord's default avatars, one of six by ID, for members without a picture. */
-const defaultAvatar = (id: string) => `https://cdn.discordapp.com/embed/avatars/${Number(BigInt(id) >> 22n) % 6}.png`;
 
 /** The bot's avatar, the icon from art/out if it was rendered there, else Discord's default. */
 function botAvatar(id: string): string {
@@ -297,7 +296,15 @@ export function renderPage(columns: { title?: string; frame: Frame }[], theme: T
       const { list, channelId, unread, profile } = frame.sidebar;
       const avatarOf = (member: Member) => (member.bot ? botAvatar(member.id) : defaultAvatar(member.id));
       const members = memberList(list.members, avatarOf, profile?.memberId);
-      const popout = profile ? profilePopout({ ...profile, banner: profile.banner ?? botBanner() }, botAvatar(profile.memberId), frame.names, acronym) : '';
+      // The bot's banner and avatar are its art, members have Discord's default avatar
+      const popout = profile
+        ? profilePopout(
+            profile.app ? { ...profile, banner: profile.banner ?? botBanner() } : profile,
+            profile.app ? botAvatar(profile.memberId) : defaultAvatar(profile.memberId),
+            frame.names,
+            acronym,
+          )
+        : '';
       const viewer = list.members.find((member) => member.id === list.viewerId);
       const panel = viewer ? userPanel(viewer, avatarOf(viewer)) : '';
       const main = `<div class="column-main">${channelHeader(list, channelId)}<div class="channel-body"><div class="channel-chat">${content}</div>${members}${popout}</div></div>`;
