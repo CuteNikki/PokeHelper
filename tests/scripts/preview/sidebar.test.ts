@@ -3,7 +3,7 @@ import { expect, test } from 'bun:test';
 import { ChannelType } from 'discord.js';
 
 import { USERS, createClient, sidebarOf } from '../../../src/scripts/preview/discord';
-import { sidebar, type Sidebar } from '../../../src/scripts/preview/sidebar';
+import { channelHeader, sidebar, type Sidebar } from '../../../src/scripts/preview/sidebar';
 
 test('the channel list has each category followed by its channels, voice channels last', () => {
   const { guild } = createClient();
@@ -29,6 +29,7 @@ test('only members who may manage channels get the buttons for it', () => {
 });
 
 const list: Sidebar = {
+  server: 'Preview Server',
   canManage: false,
   canInvite: true,
   channels: [
@@ -52,4 +53,18 @@ test('without the permission to manage channels there is no plus on categories a
   const managing = sidebar({ ...list, canManage: true }, '1', []);
   expect(count(plain, 'class="sidebar-action"')).toBe(1);
   expect(count(managing, 'class="sidebar-action"')).toBe(3);
+});
+
+test('the server name heads the list, with the invite button only for members who may invite', () => {
+  expect(sidebar(list, '1', [])).toContain('<span class="sidebar-server-name">Preview Server</span>');
+  expect(count(sidebar(list, '1', []), 'class="header-button"')).toBe(1);
+  expect(count(sidebar({ ...list, canInvite: false }, '1', []), 'class="header-button"')).toBe(0);
+});
+
+test('the bar over the chat names the channel with its icon and searches the server', () => {
+  const html = channelHeader(list, '3');
+  expect(html).toContain('<span>General</span>');
+  expect(html).toContain('M12 3a1 1 0 0 0-1-1');
+  expect(html).toContain('<span>Search Preview Server</span>');
+  expect(count(html, 'class="header-button"')).toBe(4);
 });

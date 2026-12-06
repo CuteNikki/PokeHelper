@@ -39,7 +39,9 @@
   --interactive-background-selected: hsl(240 4% 60.784% / 0.2);
   --channels-default: hsl(233.333 3.704% 52.353%);
   --icon-strong: hsl(0 0% 98.431%);
-  --icon-subtle: hsl(231.429 4.348% 68.431%);
+  --input-border-default: hsl(240 4% 60.784% / 0.2);
+  --input-background-default: hsl(0 0% 0% / 0.1216);
+  --input-placeholder-text-default: hsl(232.5 3.704% 57.647%);
   --text-default: hsl(240 6.667% 94.118%);
   --text-strong: hsl(0 0% 98.431%);
   --text-subtle: hsl(231.429 4.348% 68.431%);
@@ -119,7 +121,9 @@
   --interactive-background-selected: hsl(240 4% 60.784% / 0.2392);
   --channels-default: hsl(234 4.673% 41.961%);
   --icon-strong: hsl(240 5.882% 16.667%);
-  --icon-subtle: hsl(234 5.319% 36.863%);
+  --input-border-default: hsl(240 4% 60.784% / 0.4);
+  --input-background-default: hsl(0 0% 0% / 0.0196);
+  --input-placeholder-text-default: hsl(234 4.545% 43.137%);
   --text-default: hsl(240 6.122% 19.216%);
   --text-strong: hsl(240 5.882% 16.667%);
   --text-subtle: hsl(234 5.319% 36.863%);
@@ -2191,13 +2195,141 @@ a-se {
   container-type: inline-size;
 }
 .sidebar {
-  display: flex;
-  flex-direction: column;
   flex: 0 0 calc(268px - 72px - 1px);
   min-width: 0;
-  padding: 12px calc(1px + 8px) 16px 0;
   background: var(--background-base-lowest);
 }
+.sidebar-channels {
+  display: flex;
+  flex-direction: column;
+  padding: 12px calc(1px + 8px) 16px 0;
+}
+
+/* The server's name over the list, with the invite button, as tall as the channel's bar beside it */
+.sidebar-header,
+.channel-header {
+  display: flex;
+  align-items: center;
+  height: 49px;
+  padding: 8px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+/* Over the list's left border in Discord, which isn't drawn here as there's no server list beside it */
+.sidebar-header {
+  margin-inline-start: -1px;
+  justify-content: space-between;
+  gap: 4px;
+  color: var(--text-strong);
+}
+.sidebar-server {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  height: 32px;
+  padding: 0 8px;
+}
+.sidebar-server-name {
+  min-width: 0;
+  margin-inline-end: auto;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.sidebar-server-chevron {
+  font-size: 16px;
+  line-height: 16px;
+}
+/* On the text's baseline, as Discord has it */
+.sidebar-server-chevron .sidebar-chevron {
+  display: inline;
+  width: 16px;
+  height: 16px;
+}
+.header-button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+}
+.header-button svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* The channel's bar over the chat: its name, then the buttons and the search on the right */
+.channel-header {
+  padding-inline-start: 16px;
+  background: var(--chat-background);
+  container-type: inline-size;
+}
+.channel-header-name {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+}
+.channel-header-name svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-inline: -1px calc(16px / 2 + 1px);
+  color: var(--channels-default);
+}
+.channel-header-name span {
+  margin-inline-end: 8px;
+  white-space: nowrap;
+  color: var(--text-strong);
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 500;
+}
+.channel-header-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding-inline-start: 8px;
+  color: var(--text-muted);
+}
+.channel-header-search {
+  display: flex;
+  flex: 0 1 244px;
+  align-items: center;
+  width: clamp(64px, 100cqi - 320px, 244px);
+  max-width: 244px;
+  height: 32px;
+  margin-inline-start: 4px;
+  padding-inline: calc(4px + 2px) 4px;
+  border: 1px solid var(--input-border-default);
+  border-radius: 8px;
+  background: var(--input-background-default);
+}
+.channel-header-search span {
+  flex: 1;
+  min-width: 0;
+  padding-inline-start: 2px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--input-placeholder-text-default);
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 500;
+}
+.channel-header-search svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--interactive-text-default);
+}
+
 .sidebar-name {
   flex: 1 1 auto;
   min-width: 0;

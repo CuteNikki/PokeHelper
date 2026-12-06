@@ -227,6 +227,7 @@ export function sidebarOf(guild: Guild, viewerId: string): Sidebar {
   const entry = (channel: GuildBasedChannel) => ({ id: channel.id, name: channel.name, type: channel.type });
   const permissions = guild.members.cache.get(viewerId)?.permissions;
   return {
+    server: guild.name,
     channels: [...childrenOf(null), ...categories.flatMap((category) => [category, ...childrenOf(category.id)])].map(entry),
     canManage: permissions?.has(PermissionFlagsBits.ManageChannels) ?? false,
     canInvite: permissions?.has(PermissionFlagsBits.CreateInstantInvite) ?? false,
