@@ -258,7 +258,9 @@ export function renderPage(columns: { title?: string; frame: Frame }[], theme: T
       const overlay = modal?.modal
         ? form(modal.modal, { name: frame.names.users[modal.authorId]?.name ?? 'the app', avatar: botAvatar(modal.authorId) }, frame.names)
         : '';
-      const input = frame.input ? typing(frame.input, frame.names) : '';
+      // With the channel list, the whole window, so the chat input too, empty unless someone is typing
+      const typed = frame.input ?? (frame.sidebar ? { text: '', channelId: frame.sidebar.channelId } : undefined);
+      const input = typed ? typing(typed, frame.names) : '';
       const content = overlay ? `<div class="with-form"><div class="chat">${chat}</div>${overlay}</div>` : `<div class="chat">${chat}</div>${input}`;
       if (!frame.sidebar) return `<div class="column">${heading}${content}</div>`;
       const { list, channelId, unread } = frame.sidebar;

@@ -138,14 +138,22 @@ for (const scene of scenes) {
       label = `${nameOf(step.leave)} leaves`;
       await dispatch(client, handlers, chat, Events.GuildMemberRemove, discord.memberLeaves(guild, step.leave));
     }
-    const messages = chat.shown();
+    let messages = chat.shown();
+    let sidebar: Frame['sidebar'];
+    if (scene.sidebar) {
+      // Like Discord, one channel at a time: where the bot's newest message went, else where the member is
+      const channelOf = (value: (typeof messages)[number]) => value.channelId ?? discord.IDS.general;
+      const stepChannel = 'channel' in step && step.channel ? step.channel : discord.IDS.general;
+      const newest = messages.findLast((value) => value.authorId === discord.IDS.bot);
+      const channelId = input || !newest ? stepChannel : channelOf(newest);
+      // Channels with new messages in them, not only edited ones, which Discord shows as unread
+      const unread = [...new Set(messages.filter((value) => !value.edited).map(channelOf))].filter((id) => id !== channelId);
+      messages = messages.filter((value) => channelOf(value) === channelId);
+      sidebar = { list: discord.sidebarOf(guild, as), channelId, unread };
+    }
     // Only the emoji pictures these messages use, as there are hundreds
     const used = JSON.stringify(messages);
     const names = discord.namesOf(guild, commandIds, Object.fromEntries(Object.entries(pictures).filter(([id]) => used.includes(id))));
-    const channelId = 'channel' in step && step.channel ? step.channel : discord.IDS.general;
-    // Channels with messages in them other than the one being looked at, which Discord shows as unread
-    const unread = [...new Set(messages.map((value) => value.channelId ?? discord.IDS.general))].filter((id) => id !== channelId);
-    const sidebar = scene.sidebar ? { list: discord.sidebarOf(guild, as), channelId, unread } : undefined;
     frames.push({ scene: scene.name, label, messages, names, input, sidebar });
   }
 }
