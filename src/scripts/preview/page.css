@@ -2189,6 +2189,60 @@ a-se {
   color: #fff;
 }
 
+/* The window's title bar over everything: the server in the middle of the window, the inbox and help on the right */
+.title-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  height: 32px;
+  background: var(--background-base-lowest);
+}
+.title-bar-title {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--text-default);
+}
+.title-bar-title span {
+  max-width: 50%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 500;
+}
+/* A server without an icon shows its initials on a tile */
+.title-bar-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--chat-background);
+  line-height: 16px;
+  text-align: center;
+  white-space: nowrap;
+}
+.title-bar-button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  color: var(--text-muted);
+}
+.title-bar-button svg {
+  width: 18px;
+  height: 18px;
+}
+
 /*
  * The server and channel lists beside the chat, for scenes that ask for it, as wide as Discord's 268px sidebar, on the app's
  * background
