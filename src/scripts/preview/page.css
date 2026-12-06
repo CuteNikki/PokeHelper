@@ -1450,7 +1450,7 @@ body {
 .select.disabled {
   opacity: 0.5;
 }
-/* An open select, with its choices 8px under it, over what comes after */
+/* An open select, with its choices 8px over it, over what comes before, as Discord opens it when the chat input is below */
 .select-holder {
   position: relative;
   width: 400px;
@@ -1458,7 +1458,7 @@ body {
 }
 .select-list {
   position: absolute;
-  top: calc(100% + 8px);
+  bottom: calc(100% + 8px);
   left: 0;
   z-index: 2;
   width: 100%;
@@ -1467,10 +1467,6 @@ body {
   border: 1px solid var(--border-subtle);
   border-radius: 8px;
   background: var(--background-surface-higher);
-}
-/* Room at the end of the chat for the longest list Discord shows before it scrolls */
-.chat:has(.select-list) {
-  padding-bottom: calc(190px + 8px);
 }
 .select-option {
   display: flex;
