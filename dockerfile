@@ -1,9 +1,15 @@
 FROM oven/bun:1-alpine AS base
 WORKDIR /app
 
-COPY package.json bun.lock* ./
+# Not as root. Its own user installs everything too, so Prisma can still fetch
+# its migrations engine into node_modules when a migration is run. The logs
+# folder mounted from the host has to belong to the same user, 1000
+RUN chown bun:bun /app
+USER bun
 
-COPY prisma ./prisma/
+COPY --chown=bun:bun package.json bun.lock* ./
+
+COPY --chown=bun:bun prisma ./prisma/
 
 # Prisma's migrations engine isn't needed to generate its client, nor by the
 # bot. Saying it's there keeps Prisma from downloading it as it installs and
@@ -11,10 +17,12 @@ COPY prisma ./prisma/
 # the build, so a migration run by hand in the container gets the real engine
 ARG PRISMA_SCHEMA_ENGINE_BINARY=/bin/true
 
-RUN bun install --frozen-lockfile
+# Only what the bot runs with. The Prisma CLI is among it, for migrations run
+# in the container, and so is pino-pretty, which the logs are written with
+RUN bun install --frozen-lockfile --production
 
 RUN bunx prisma generate
 
-COPY . .
+COPY --chown=bun:bun . .
 
 CMD ["bun", "run", "src/index.ts"]

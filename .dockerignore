@@ -1,6 +1,11 @@
 node_modules
 .git
 .env
+.env.*
 dist
 generated/
 art/out/
+logs
+out
+tests
+coverage
