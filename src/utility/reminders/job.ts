@@ -3,10 +3,11 @@ import type { Client } from 'discord.js';
 import { deleteReminder, getDueReminders, rescheduleReminder } from 'database/reminders';
 
 import type { Reminder } from 'generated/prisma/client';
+import { fetchMember } from 'utility/discord';
 import { getTranslate } from 'utility/i18next';
 import { logger } from 'utility/logger';
 import { nextOccurrence } from 'utility/reminders/time';
-import { buildReminderMessage } from 'utility/reminders/view';
+import { buildReminderMessage, postPermissions } from 'utility/reminders/view';
 
 /** Send a reminder by DM. Returns whether it arrived, which it doesn't when someone's DMs are closed. */
 async function sendDm(client: Client, reminder: Reminder, next: Date | null, now: Date): Promise<boolean> {
@@ -19,12 +20,20 @@ async function sendDm(client: Client, reminder: Reminder, next: Date | null, now
   }
 }
 
-/** Send a reminder in the channel it was set in. Returns whether it arrived, which it doesn't when the channel is gone or the bot can't post there. */
+/**
+ * Send a reminder in the channel it was set in. Returns whether it arrived, which it doesn't when the channel is gone or the bot can't
+ * post there. On a server, only while who it's for is still on it and may still write there, so a reminder of someone who left, was
+ * banned or lost access stops showing up there.
+ */
 async function sendInChannel(client: Client, reminder: Reminder, next: Date | null, now: Date): Promise<boolean> {
   if (!reminder.channelId) return false;
   try {
     const channel = await client.channels.fetch(reminder.channelId);
     if (!channel?.isSendable()) return false;
+    if (!channel.isDMBased()) {
+      const member = await fetchMember(channel.guild, reminder.userId);
+      if (!member || !channel.permissionsFor(member).has(postPermissions(channel.isThread()))) return false;
+    }
     await channel.send(buildReminderMessage(reminder, !channel.isDMBased(), next, now, getTranslate(reminder.locale)));
     return true;
   } catch {

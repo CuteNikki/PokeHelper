@@ -8,18 +8,18 @@ import { formatNumber } from 'utility/duration';
 import { DiscordLimits } from 'utility/discordLimits';
 import { getTranslate } from 'utility/i18next';
 import { MAX_YEARS_AHEAD, parseDuration, parseWhen, type ReminderRepeat } from 'utility/reminders/time';
-import { buildReminderList, formatDue } from 'utility/reminders/view';
+import { buildReminderList, formatDue, postPermissions } from 'utility/reminders/view';
 import { createResponse, sendError, sendResponse } from 'utility/response';
 import { getWallTime, resolveTimezone } from 'utility/timezone';
 
 const MAX_TEXT = 1000;
 
-/** Whether the bot is on the server and can post in the channel the command was used in. */
+/** Whether the bot is on the server, and it and whoever used the command can post in the channel it was used in. */
 function canPostInChannel(interaction: ChatInputCommandInteraction): boolean {
   if (!interaction.inCachedGuild()) return false;
   // A channel that isn't cached is a thread the bot hasn't seen since it started, as the others always are
-  const thread = interaction.channel?.isThread() ?? true;
-  return interaction.appPermissions.has(['ViewChannel', thread ? 'SendMessagesInThreads' : 'SendMessages']);
+  const needed = postPermissions(interaction.channel?.isThread() ?? true);
+  return interaction.appPermissions.has(needed) && interaction.memberPermissions.has(needed);
 }
 
 export default new Command({
@@ -114,7 +114,7 @@ async function handleSet(interaction: ChatInputCommandInteraction): Promise<unkn
 
   const repeatInput = interaction.options.getString('repeat') ?? 'once';
   const repeat = repeatInput === 'once' ? null : (repeatInput as ReminderRepeat);
-  // The bot can only post where it's on the server and allowed to, or in its own DMs. Anywhere else, like a group DM, it goes by DM
+  // The bot can only post where it's on the server and it and they are allowed to, or in its own DMs. Anywhere else, like a group DM, it goes by DM
   const wantsChannel = interaction.options.getString('send-to') === 'channel';
   const canPostHere = interaction.context === InteractionContextType.BotDM || canPostInChannel(interaction);
   const delivery = wantsChannel && canPostHere ? 'channel' : 'dm';

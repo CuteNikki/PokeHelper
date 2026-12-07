@@ -4,6 +4,7 @@ import {
   ButtonStyle,
   ContainerBuilder,
   MessageFlags,
+  type PermissionsString,
   SeparatorBuilder,
   SeparatorSpacingSize,
   StringSelectMenuBuilder,
@@ -36,6 +37,12 @@ const LATE_AFTER = 2 * MINUTE;
 const MAX_LIST_TEXT = 200;
 /** Room left under Discord's text limit, for anything a translation adds. */
 const TEXT_MARGIN = 100;
+
+/**
+ * What posting in a channel needs, of the bot and of who a reminder is for. Theirs too, as it's their text: a channel they can't write
+ * in can't get it from the bot instead.
+ */
+export const postPermissions = (thread: boolean): PermissionsString[] => ['ViewChannel', thread ? 'SendMessagesInThreads' : 'SendMessages'];
 
 /** When a reminder goes off, as a date Discord shows in everyone's own time, and how long until then. */
 export const formatDue = (dueAt: Date) => `${time(dueAt, TimestampStyles.LongDateShortTime)} (${time(dueAt, TimestampStyles.RelativeTime)})`;
