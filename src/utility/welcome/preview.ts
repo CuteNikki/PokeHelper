@@ -141,6 +141,6 @@ export async function runWelcomeTest(interaction: ChatInputCommandInteraction<'c
 
   const message = await postWelcomeMessage(target.channel, interaction.member, kind, settings, { parse: [] });
   if (!message) return sendError(interaction, t('welcome.test.failed'));
-  const lines = [t(`welcome.test.posted.${kind}`, { link: message.url }), ...(settings.enabled ? [] : [t(`welcome.test.off.${kind}`)])];
+  const lines = [t(`welcome.test.posted.${kind}`, { url: message.url }), ...(settings.enabled ? [] : [t(`welcome.test.off.${kind}`)])];
   return sendResponse(interaction, createResponse(lines.join('\n'), 'success'));
 }

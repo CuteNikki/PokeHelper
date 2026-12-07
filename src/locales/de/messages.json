@@ -207,7 +207,7 @@
       "next": "Nächste Zahl: **{{next}}**",
       "currentRun": "**Aktuelle Runde #{{run}}**",
       "counted": "Gezählt: **{{number}}**",
-      "countedLink": "Gezählt: [**{{number}}**]({{link}})",
+      "countedLink": "Gezählt: [**{{number}}**]({{url}})",
       "started": "Gestartet: {{time}} ({{relative}})",
       "trackedSince": "Erfasst seit: {{time}} ({{relative}})",
       "startedUnknown": "Gestartet: bevor es Statistiken gab",
@@ -216,11 +216,11 @@
       "pacePerHour": "Tempo: ungefähr **{{pace}}** pro Stunde",
       "lives": "Leben: {{lives}}",
       "milestones": "**Meilensteine**",
-      "milestone": "[**{{number}}**]({{link}}) von {{user}}, {{time}}",
+      "milestone": "[**{{number}}**]({{url}}) von {{user}}, {{time}}",
       "nextMilestone": "Nächster: **{{number}}**",
       "lastCounted": "Zuletzt gezählt: {{user}}, {{relative}}",
       "records": "**Rekorde**",
-      "highest": "Höchste Zahl: [**{{number}}**]({{link}}) von {{user}}, {{time}}",
+      "highest": "Höchste Zahl: [**{{number}}**]({{url}}) von {{user}}, {{time}}",
       "highestNoLink": "Höchste Zahl: **{{number}}** von {{user}}, {{time}}",
       "runs": "Runden: bisher **{{count, number}}**"
     },
@@ -1320,8 +1320,8 @@
       "missingChannel": "Den Kanal gibt es nicht mehr. Wähl einen anderen in {{command.welcome-config settings}}.",
       "failed": "Discord hat mich die Nachricht nicht posten lassen. Versuch es gleich nochmal.",
       "posted": {
-        "welcome": "Willkommensnachricht mit dir als Mitglied gepostet: {{link}}\n-# Niemand wurde gepingt.",
-        "leave": "Abschiedsnachricht mit dir als Mitglied gepostet: {{link}}\n-# Niemand wurde gepingt."
+        "welcome": "Willkommensnachricht mit dir als Mitglied gepostet: {{url}}\n-# Niemand wurde gepingt.",
+        "leave": "Abschiedsnachricht mit dir als Mitglied gepostet: {{url}}\n-# Niemand wurde gepingt."
       },
       "off": {
         "welcome": "-# Willkommensnachrichten sind aus, also bekommen neue Mitglieder keine, bis du sie anschaltest.",
@@ -1558,7 +1558,7 @@
       },
       "status": {
         "noRoles": "-# Füg eine Rolle hinzu, dann wird das Menü in {{channel}} gepostet.",
-        "posted": "-# Hier gepostet: {{link}}",
+        "posted": "-# Hier gepostet: {{url}}",
         "missingChannel": "Den Kanal des Menüs gibt es nicht mehr. Wähl unter Allgemein einen neuen aus.",
         "missingPermissions": "Ich kann das Menü nicht in {{channel}} posten, weil mir dort diese Berechtigungen fehlen: {{permissions}}.",
         "notPosted": "Das Menü ist gerade nicht in {{channel}} gepostet. Versuch, es nochmal zu posten."
@@ -1899,7 +1899,7 @@
       "count": "{{count, number}}/{{max}} Sticky-Nachrichten",
       "none": "Dieser Server hat noch keine Sticky-Nachrichten. Füg eine mit {{command.sticky set}} hinzu.",
       "entry": "{{position}}. {{channel}}",
-      "entryPosted": "{{position}}. {{channel}} · [Hinspringen]({{link}})",
+      "entryPosted": "{{position}}. {{channel}} · [Hinspringen]({{url}})",
       "placeholder": "Such dir eine aus, um sie zu ändern",
       "gone": "Diese Sticky-Nachricht wurde inzwischen entfernt. Mit {{command.sticky list}} siehst du die Liste nochmal.",
       "tips": [
@@ -2305,7 +2305,7 @@
       "preview": "-# Vorschau",
       "full": "Auf diesem Server laufen schon {{max}} Giveaways, mehr geht nicht. Beende eins, bevor du ein neues startest.",
       "postFailed": "Ich konnte es nicht posten. Schau, dass ich in dem Kanal Nachrichten senden kann, und versuch es nochmal. Der Entwurf ist noch da.",
-      "started": "Es ist online in {{channel}}! [Zum Giveaway]({{link}})",
+      "started": "Es ist online in {{channel}}! [Zum Giveaway]({{url}})",
       "discarded": "Hab den Entwurf weggeworfen.",
       "tooMany": "Dieser Server hat schon {{max}} Entwürfe. Starte oder wirf erst einen weg, oder warte einen Tag, dann werden nicht gestartete Entwürfe gelöscht.",
       "off": "Giveaways sind auf diesem Server gerade ausgeschaltet. Schalte sie erst in {{command.giveaway list}} an, dann starte es.",
@@ -2809,7 +2809,7 @@
       "maximum": "Dieser Server hat schon {{max}} Ticket-Panels, mehr geht nicht. Lösch eins, bevor du ein neues erstellst.",
       "status": {
         "noTypes": "-# Füg eine Ticket-Art hinzu, dann wird das Panel in {{channel}} gepostet.",
-        "posted": "-# Hier gepostet: {{link}}",
+        "posted": "-# Hier gepostet: {{url}}",
         "missingChannel": "Den Kanal des Panels gibt es nicht mehr. Wähl unten einen neuen.",
         "missingPermissions": "Ich kann das Panel nicht in {{channel}} posten, mir fehlen dort diese Berechtigungen: {{permissions}}.",
         "notPosted": "Das Panel ist gerade nicht in {{channel}} gepostet. Versuch, es nochmal zu posten."
@@ -3241,7 +3241,7 @@
       "mentionsNotSent_other": "Du wurdest {{count, number}}-mal erwähnt, aber ich kann dir keine DMs schicken, um zu sagen wo.",
       "listTitle_one": "### {{icon.moon}} Einmal erwähnt, während du weg warst",
       "listTitle_other": "### {{icon.moon}} {{count, number}}-mal erwähnt, während du weg warst",
-      "mention": "{{user}} {{when}} · {{link}}",
+      "mention": "{{user}} {{when}} · {{url}}",
       "listLimit": "Nur die letzten {{max}} werden behalten."
     }
   }

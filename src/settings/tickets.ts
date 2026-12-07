@@ -90,7 +90,7 @@ const MAX_OPEN_CHOICES = [1, 2, 3, 5];
 function panelStatus(panel: TicketPanel, guild: Guild, t: Translate): string {
   const channel = channelMention(panel.channelId);
   if (panel.types.length === 0) return t('tickets.config.status.noTypes', { channel });
-  if (panel.messageId) return t('tickets.config.status.posted', { link: messageLink(panel.channelId, panel.messageId, guild.id) });
+  if (panel.messageId) return t('tickets.config.status.posted', { url: messageLink(panel.channelId, panel.messageId, guild.id) });
   if (!guild.channels.cache.has(panel.channelId)) return t('settings.warning', { warning: t('tickets.config.status.missingChannel') });
   const missing = missingBotPermissions(guild, panel.channelId, TICKET_PANEL_PERMISSIONS);
   if (missing.length > 0) {

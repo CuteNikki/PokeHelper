@@ -66,7 +66,7 @@ export function roleMenuName(menu: RoleMenu, guild: Guild, t: Translate): string
 function status(menu: RoleMenu, guild: Guild, t: Translate): string {
   const channel = channelMention(menu.channelId);
   if (menu.roles.length === 0) return t('roleMenu.settings.status.noRoles', { channel });
-  if (menu.messageId) return t('roleMenu.settings.status.posted', { link: messageLink(menu.channelId, menu.messageId, guild.id) });
+  if (menu.messageId) return t('roleMenu.settings.status.posted', { url: messageLink(menu.channelId, menu.messageId, guild.id) });
   if (!guild.channels.cache.has(menu.channelId)) return t('settings.warning', { warning: t('roleMenu.settings.status.missingChannel') });
   const missing = missingBotPermissions(guild, menu.channelId, ROLE_MENU_CHANNEL_PERMISSIONS);
   if (missing.length > 0) {

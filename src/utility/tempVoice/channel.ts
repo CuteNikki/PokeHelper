@@ -527,7 +527,7 @@ function listChanges(before: Described, after: Described): ChangeText[] {
 
 /** What changed about a channel, as things someone did to it, each a line of a list. */
 export const describeChanges = (before: Described, after: Described, t: Translate): string[] =>
-  listChanges(before, after).map(([key, params]) => t(`tempVoice.announce.${key}`, params));
+  listChanges(before, after).map(([key, params = {}]) => t(`tempVoice.announce.${key}`, params));
 
 /**
  * What everyone in a channel is told about a change to it, or null when nothing changed. One change, like most clicks on the panel,
@@ -543,7 +543,7 @@ export function announceChanges(before: Described, after: Described, user: strin
     const [key, params] = changes[0]!;
     return `${title}\n${t(`tempVoice.announce.single.${key}`, { ...params, user })}`;
   }
-  const lines = changes.map(([key, params]) => `- ${t(`tempVoice.announce.${key}`, params)}`);
+  const lines = changes.map(([key, params = {}]) => `- ${t(`tempVoice.announce.${key}`, params)}`);
   return [title, t('tempVoice.announce.changed', { user }), ...lines].join('\n');
 }
 

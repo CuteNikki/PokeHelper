@@ -75,7 +75,7 @@ export async function renderStickyList(guild: Guild, t: Translate): Promise<Resp
     const position = index + 1;
     // Only while it's posted, which it isn't while they're turned off
     const line = sticky.messageId
-      ? t('sticky.list.entryPosted', { position, channel, link: messageLink(sticky.channelId, sticky.messageId, guild.id) })
+      ? t('sticky.list.entryPosted', { position, channel, url: messageLink(sticky.channelId, sticky.messageId, guild.id) })
       : t('sticky.list.entry', { position, channel });
     // Small, under its channel, with a dot like the tips have. Not as an item of a list, where Discord shows small text as is
     return `${line}\n${subtext(`• ${preview(sticky.text)}`)}`;

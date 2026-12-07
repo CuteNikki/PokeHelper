@@ -76,7 +76,7 @@ export function buildMentionList(mentions: AfkMention[], t: Translate): Response
   const lines = mentions.map((mention) =>
     t('afk.back.mention', {
       user: userMention(mention.authorId),
-      link: messageLink(mention.channelId, mention.messageId, mention.guildId),
+      url: messageLink(mention.channelId, mention.messageId, mention.guildId),
       when: time(mention.createdAt, TimestampStyles.RelativeTime),
     }),
   );

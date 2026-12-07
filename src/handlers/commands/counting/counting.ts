@@ -111,7 +111,7 @@ async function buildInfo(counting: GuildCounting, t: Translate): Promise<string[
       t('counting.info.records'),
       // Without a link once the game moved to another channel, as the message is in the old one
       counting.highestNumberMessageId
-        ? t('counting.info.highest', { ...highest, link: messageLink(counting.channelId, counting.highestNumberMessageId, counting.guildId) })
+        ? t('counting.info.highest', { ...highest, url: messageLink(counting.channelId, counting.highestNumberMessageId, counting.guildId) })
         : t('counting.info.highestNoLink', highest),
       t('counting.info.runs', { count: runCount }),
     ]);
@@ -126,7 +126,7 @@ function describeCurrentRun(counting: GuildCounting, run: CountingRun, t: Transl
   // The count links to the message that counted it, so the last counted line needs no link of its own
   const lines = [
     counting.lastNumberMessageId
-      ? t('counting.info.countedLink', { number, link: messageLink(counting.channelId, counting.lastNumberMessageId, counting.guildId) })
+      ? t('counting.info.countedLink', { number, url: messageLink(counting.channelId, counting.lastNumberMessageId, counting.guildId) })
       : t('counting.info.counted', { number }),
   ];
 
@@ -168,7 +168,7 @@ async function describeMilestones(counting: GuildCounting, run: CountingRun, t: 
     ...entries.map((entry) =>
       t('counting.info.milestone', {
         number: formatNumber(entry.number, t),
-        link: messageLink(entry.channelId, entry.messageId, counting.guildId),
+        url: messageLink(entry.channelId, entry.messageId, counting.guildId),
         user: userMention(entry.userId),
         time: time(entry.countedAt, TimestampStyles.ShortDate),
       }),
