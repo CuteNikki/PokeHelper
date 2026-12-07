@@ -1,4 +1,4 @@
-import type { AnySelectMenuInteraction, ButtonInteraction, PermissionsBitField, PermissionsString } from 'discord.js';
+import type { AnySelectMenuInteraction, ButtonInteraction, PermissionsString } from 'discord.js';
 import { t } from 'i18next';
 
 import { formatPermissions } from 'utility/discord';
@@ -49,7 +49,10 @@ export async function handleComponent<I extends ButtonInteraction | AnySelectMen
     }
   }
 
-  if (options.permissions && interaction.member && !(interaction.member.permissions as PermissionsBitField).has(options.permissions)) {
+  // Server-wide, as some of these change the whole server's settings, which a permission given in one channel mustn't allow. Only a
+  // cached server's member has them, elsewhere they're a string, so there it's the ones Discord sent, which count the channel's too
+  const memberPermissions = interaction.inCachedGuild() ? interaction.member.permissions : interaction.memberPermissions;
+  if (options.permissions && memberPermissions && !memberPermissions.has(options.permissions)) {
     const permissions = formatPermissions(options.permissions, translate);
     return sendError(interaction, translate(texts.permissions, { permissions }));
   }
