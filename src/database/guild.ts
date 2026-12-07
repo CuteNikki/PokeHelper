@@ -1,3 +1,4 @@
+import { forgetCountingChannels } from 'database/counting';
 import { prisma } from 'database/index';
 
 import { RecentCache } from 'utility/cache';
@@ -45,6 +46,9 @@ export async function deleteGuildsLeftBefore(cutoff: Date) {
     prisma.guild.deleteMany({ where: { guildId: { in: guildIds }, leftAt: { lt: cutoff } } }),
   ]);
   // Which ones isn't known, and it's rare, so all are checked again
-  if (deleted.count > 0) known.clear();
+  if (deleted.count > 0) {
+    known.clear();
+    forgetCountingChannels();
+  }
   return deleted;
 }

@@ -2,7 +2,7 @@ import { Events } from 'discord.js';
 
 import { Event } from 'classes/base/event';
 
-import { getCounting } from 'database/counting';
+import { getCountingChannelId } from 'database/counting';
 
 import { handleChangedCount, runCountingTask } from 'utility/counting/game';
 
@@ -14,8 +14,7 @@ export default new Event({
     if (!guildId) return;
 
     // Filtered before queueing, so edits and deletes elsewhere, like link previews loading, don't wait behind the counting game
-    const counting = await getCounting(guildId);
-    if (!counting?.enabled || message.channelId !== counting.channelId) return;
+    if (message.channelId !== (await getCountingChannelId(guildId))) return;
 
     await runCountingTask(guildId, () => handleChangedCount(message, true));
   },

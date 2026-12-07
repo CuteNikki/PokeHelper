@@ -1,3 +1,4 @@
+import { forgetCountingChannel } from 'database/counting';
 import { prisma } from 'database/index';
 import { forgetGuild } from 'database/guild';
 import { forgetUser } from 'database/user';
@@ -329,6 +330,7 @@ export async function deleteGuildData(guildId: string) {
   // Mentions of people who are away belong to them, not the server, so they don't go with it by themselves
   await prisma.$transaction([prisma.afkMention.deleteMany({ where: { guildId } }), prisma.guild.deleteMany({ where: { guildId } })]);
   forgetGuild(guildId);
+  forgetCountingChannel(guildId);
 }
 
 /** A role the bot gave someone and takes away again later, like a birthday or winner role. */

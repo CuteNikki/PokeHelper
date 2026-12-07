@@ -1,3 +1,4 @@
+import { forgetCountingChannel } from 'database/counting';
 import { prisma } from 'database/index';
 
 const LOG_CHANNELS = [
@@ -51,4 +52,5 @@ export async function forgetDeletedChannel(guildId: string, channelId: string) {
       data: { starboardMessageId: null, starboardChannelId: null, postImages: [] },
     }),
   ]);
+  forgetCountingChannel(guildId);
 }

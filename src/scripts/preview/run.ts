@@ -30,6 +30,7 @@ const [{ prisma }, { loadButtons }, { loadCommands }, { loadSelectMenus }, { loa
 const { loadEventHandlers, dispatch } = await import('./events');
 const { forgetLogConfig } = await import('utility/logs/send');
 const { forgetUser } = await import('database/user');
+const { forgetCountingChannels } = await import('database/counting');
 const { forgetAfk } = await import('utility/afk');
 const events = {
   command: (await import('../../handlers/events/interaction/command')).default,
@@ -73,6 +74,7 @@ async function emptyDatabase() {
   await prisma.guild.create({ data: { guildId: guild.id } });
   // What the bot keeps in memory about the rows that were just emptied, which the next scene would otherwise still see
   forgetLogConfig(guild.id);
+  forgetCountingChannels();
   for (const user of discord.USERS) {
     forgetUser(user.id);
     forgetAfk(user.id);
