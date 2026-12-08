@@ -29,8 +29,18 @@ export const getJoinRoles = async (guildId: string): Promise<JoinRoleIds> =>
 
 export async function updateJoinRoles(guildId: string, data: Partial<JoinRoleIds>) {
   await ensureGuild(guildId);
-  return prisma.joinRoles.upsert({ where: { guildId }, update: data, create: { guildId, ...data } });
+  // Members who join while they're off don't get them later, when they're turned back on
+  const update = data.enabled ? { ...data, handledUntil: new Date() } : data;
+  return prisma.joinRoles.upsert({ where: { guildId }, update, create: { guildId, ...data } });
 }
+
+/** The servers' join roles that are on, with when they were last handled, to catch up on members who joined since. */
+export const getJoinRolesToCatchUp = async (guildIds: string[]) =>
+  prisma.joinRoles.findMany({ where: { guildId: { in: guildIds }, enabled: true }, select: { guildId: true, handledUntil: true } });
+
+/** Note that everyone who joined until then was handled. Never goes back, as joins can be handled while catching up. */
+export const markJoinRolesHandled = async (guildId: string, until: Date) =>
+  prisma.joinRoles.updateMany({ where: { guildId, enabled: true, handledUntil: { lt: until } }, data: { handledUntil: until } });
 
 /** Both messages of a server, made without channels if they aren't there yet, so nothing is posted until one is picked. */
 export async function getOrCreateWelcomeMessages(guildId: string): Promise<WelcomeMessages> {

@@ -918,6 +918,8 @@ model JoinRoles {
   memberRoleIds String[] @default([])
   // Bots get their own, like a Bots role, and not the members' ones
   botRoleIds    String[] @default([])
+  // Everyone who joined until then was handled. Who joined after, like while the bot was offline, gets their roles when it's back
+  handledUntil  DateTime @default(now())
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
