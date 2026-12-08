@@ -424,7 +424,8 @@ const authorOf = (userId: string) =>
 function rawMessage(id: string, message: PreviewMessage) {
   const channelId = message.channelId ?? IDS.general;
   const body = message.body as MessageBody & { message_reference?: unknown };
-  const member: Partial<ReturnType<typeof rawMember>> = rawMember({ id: message.authorId, name: '' }, []);
+  // discord.js updates the author's member from it, so the bot keeps its role, which settings giving roles check
+  const member: Partial<ReturnType<typeof rawMember>> = rawMember({ id: message.authorId, name: '' }, message.authorId === IDS.bot ? [IDS.botRole] : []);
   delete member.user;
   return {
     id,
