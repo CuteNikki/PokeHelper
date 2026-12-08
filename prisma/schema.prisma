@@ -183,6 +183,7 @@ model Guild {
   suggestionConfig  GuildSuggestions?   @relation("GuildSuggestions")
   suggestions       Suggestion[]
   welcomeMessages   WelcomeMessage[]
+  joinRoles         JoinRoles?          @relation("JoinRoles")
   starboardEntries  StarboardEntry[]
   reactionRoleMenus ReactionRoleMenu[]
   tempVoiceCreators TempVoiceCreator[]
@@ -906,6 +907,20 @@ model WelcomeMessage {
   updatedAt DateTime @updatedAt
 
   @@id([guildId, kind])
+}
+
+// The roles everyone gets when they join. In servers with rules screening, members get theirs once they accept the rules
+model JoinRoles {
+  guildId String @id
+  guild   Guild  @relation("JoinRoles", fields: [guildId], references: [guildId], onDelete: Cascade)
+
+  enabled       Boolean  @default(true)
+  memberRoleIds String[] @default([])
+  // Bots get their own, like a Bots role, and not the members' ones
+  botRoleIds    String[] @default([])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 enum TicketMode {

@@ -297,11 +297,11 @@
   },
   "welcome-config": {
     "name": "willkommen-einstellungen",
-    "description": "Richte die Nachrichten ein, die gepostet werden, wenn Mitglieder kommen und gehen",
+    "description": "Richte die Nachrichten ein, wenn Mitglieder kommen und gehen, und Rollen für neue Mitglieder",
     "options": {
       "settings": {
         "name": "einstellungen",
-        "description": "Ändere Kanäle, Texte und Aussehen der Willkommens- und Abschiedsnachrichten"
+        "description": "Ändere die Willkommens- und Abschiedsnachrichten und die Rollen für neue Mitglieder"
       },
       "test": {
         "name": "testen",

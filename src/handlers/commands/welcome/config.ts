@@ -2,7 +2,7 @@ import { ApplicationIntegrationType, InteractionContextType, PermissionFlagsBits
 
 import { Command } from 'classes/base/command';
 
-import { hasWelcomeMessages } from 'database/welcome';
+import { hasWelcomeConfig } from 'database/welcome';
 
 import { welcomeSettings } from 'settings/welcome';
 
@@ -15,8 +15,8 @@ export default new Command({
     .setIntegrationTypes(ApplicationIntegrationType.GuildInstall)
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .setName('welcome-config')
-    .setDescription('Set up the messages posted when members join and leave')
-    .addSubcommand((cmd) => cmd.setName('settings').setDescription('Change the channels, texts and looks of welcome and leave messages'))
+    .setDescription('Set up the messages posted when members join and leave, and roles for new members')
+    .addSubcommand((cmd) => cmd.setName('settings').setDescription('Change the welcome and leave messages, and the roles new members get'))
     .addSubcommand((cmd) =>
       cmd
         .setName('test')
@@ -39,7 +39,7 @@ export default new Command({
       case 'test':
         return runWelcomeTest(interaction, interaction.options.getString('message', true) === 'leave' ? 'leave' : 'welcome');
       case 'reset':
-        return askToReset(interaction, 'welcome', () => hasWelcomeMessages(interaction.guildId));
+        return askToReset(interaction, 'welcome', () => hasWelcomeConfig(interaction.guildId));
     }
   },
 });

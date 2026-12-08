@@ -837,7 +837,7 @@
       "temp-voice": "Voice channels of your own",
       "starboard": "Messages with the most reactions, collected",
       "suggestions": "Ideas for the server, voted on by everyone",
-      "welcome": "Messages when members join and leave",
+      "welcome": "Messages when members join and leave, and roles for new members",
       "sticky": "Messages that stay at the bottom of a channel",
       "giveaway": "Give things away, with rules for who can enter",
       "tickets": "Private tickets with the team, from a panel",
@@ -1749,7 +1749,8 @@
       "noChannel": "Pick a channel on the Welcome and Leave pages, and members joining and leaving get a message there.",
       "categories": {
         "welcome": "Welcome messages",
-        "leave": "Leave messages"
+        "leave": "Leave messages",
+        "roles": "Join roles"
       },
       "welcome": {
         "enabled": {
@@ -1804,7 +1805,21 @@
         "invalid": "That's not a color. Type a hex code like #3B4CCA."
       },
       "preview": "Preview",
-      "placeholders": "Placeholders"
+      "placeholders": "Placeholders",
+      "roles": {
+        "enabled": {
+          "label": "Join Roles",
+          "description": "Give roles to members and bots when they join."
+        },
+        "members": {
+          "label": "Member Roles",
+          "description": "Given to everyone who joins. In servers with rules screening, once they accept the rules."
+        },
+        "bots": {
+          "label": "Bot Roles",
+          "description": "Given to bots that are added, instead of the member roles."
+        }
+      }
     },
     "tips": {
       "welcome": [
@@ -1817,6 +1832,11 @@
         "Placeholders lists every placeholder with what it says for you, and Preview shows you the message.",
         "{user.joinedAt:duration} says how long they were here, and {user.roles} which roles they had.",
         "Nobody is pinged by leave messages, also not the member who left."
+      ],
+      "roles": [
+        "I can only give roles below my own highest role, and none with moderator or admin permissions.",
+        "In servers with rules screening, members get their roles once they accept the rules, so the roles can't be used to skip them.",
+        "To let members pick roles themselves, use {{command.role-menu-config create}}."
       ]
     },
     "preview": {
@@ -1889,7 +1909,7 @@
       }
     },
     "resetConfiguration": {
-      "confirm": "### {{icon.triangle-alert}} Reset the welcome and leave settings?\nThis forgets the channels, texts, images, colors and the rest, so no messages are posted until they are set up again.",
+      "confirm": "### {{icon.triangle-alert}} Reset the welcome and leave settings?\nThis forgets the channels, texts, images, colors, join roles and the rest, so nothing happens when members join or leave until it's set up again.",
       "confirmButton": "Reset",
       "cancelButton": "Cancel",
       "cancelled": "Nothing was reset.",

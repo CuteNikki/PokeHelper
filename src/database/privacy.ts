@@ -311,6 +311,7 @@ export const getGuildData = (guildId: string) =>
       starboard: true,
       starboardEntries: true,
       welcomeMessages: true,
+      joinRoles: true,
       stickyMessages: true,
       modCases: true,
       giveaways: { include: { roles: true, entries: true, winners: true } },

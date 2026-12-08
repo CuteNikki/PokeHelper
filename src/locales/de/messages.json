@@ -281,7 +281,7 @@
       "temp-voice": "Eigene Sprachkanäle",
       "starboard": "Nachrichten mit den meisten Reaktionen, gesammelt",
       "suggestions": "Ideen für den Server, über die alle abstimmen",
-      "welcome": "Nachrichten, wenn Mitglieder kommen und gehen",
+      "welcome": "Nachrichten, wenn Mitglieder kommen und gehen, und Rollen für neue Mitglieder",
       "sticky": "Nachrichten, die unten im Kanal bleiben",
       "giveaway": "Verlos Sachen, mit Regeln, wer mitmachen kann",
       "tickets": "Private Tickets mit dem Team, über ein Panel",
@@ -1190,7 +1190,8 @@
       "noChannel": "Wähl auf den Seiten Willkommen und Abschied einen Kanal, dann bekommen Mitglieder, die kommen und gehen, dort eine Nachricht.",
       "categories": {
         "welcome": "Willkommensnachrichten",
-        "leave": "Abschiedsnachrichten"
+        "leave": "Abschiedsnachrichten",
+        "roles": "Beitrittsrollen"
       },
       "welcome": {
         "enabled": {
@@ -1245,7 +1246,21 @@
         "invalid": "Das ist keine Farbe. Gib einen Hex-Code wie #3B4CCA ein."
       },
       "preview": "Vorschau",
-      "placeholders": "Platzhalter"
+      "placeholders": "Platzhalter",
+      "roles": {
+        "enabled": {
+          "label": "Beitrittsrollen",
+          "description": "Vergib Rollen an Mitglieder und Bots, wenn sie beitreten."
+        },
+        "members": {
+          "label": "Mitgliederrollen",
+          "description": "Bekommt jeder, der beitritt. Auf Servern mit Regel-Screening, sobald die Regeln akzeptiert sind."
+        },
+        "bots": {
+          "label": "Bot-Rollen",
+          "description": "Bekommen Bots, die hinzugefügt werden, statt der Mitgliederrollen."
+        }
+      }
     },
     "tips": {
       "welcome": [
@@ -1258,6 +1273,11 @@
         "Platzhalter zeigt dir alle Platzhalter mit dem, was sie für dich sagen, und Vorschau zeigt dir die Nachricht.",
         "{user.joinedAt:duration} sagt, wie lange die Person hier war, und {user.roles}, welche Rollen sie hatte.",
         "Abschiedsnachrichten pingen niemanden, auch nicht die Person, die gegangen ist."
+      ],
+      "roles": [
+        "Ich kann nur Rollen unter meiner höchsten Rolle vergeben, und keine mit Moderations- oder Admin-Berechtigungen.",
+        "Auf Servern mit Regel-Screening bekommen Mitglieder ihre Rollen erst, wenn sie die Regeln akzeptieren, also kann man die Regeln damit nicht überspringen.",
+        "Damit sich Mitglieder selbst Rollen aussuchen können, nimm {{command.role-menu-config create}}."
       ]
     },
     "preview": {
@@ -1330,7 +1350,7 @@
       }
     },
     "resetConfiguration": {
-      "confirm": "### {{icon.triangle-alert}} Willkommens- und Abschiedseinstellungen zurücksetzen?\nDas vergisst Kanäle, Texte, Bilder, Farben und den Rest, sodass keine Nachrichten gepostet werden, bis sie neu eingerichtet sind.",
+      "confirm": "### {{icon.triangle-alert}} Willkommens- und Abschiedseinstellungen zurücksetzen?\nDas vergisst Kanäle, Texte, Bilder, Farben, Beitrittsrollen und den Rest, sodass nichts passiert, wenn Mitglieder kommen oder gehen, bis es neu eingerichtet ist.",
       "confirmButton": "Zurücksetzen",
       "cancelButton": "Abbrechen",
       "cancelled": "Nichts wurde zurückgesetzt.",

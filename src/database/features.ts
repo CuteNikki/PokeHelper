@@ -39,6 +39,7 @@ export const getFeatureOverview = (guildId: string) =>
       birthday: { select: { enabled: true, channelId: true } },
       starboard: { select: { enabled: true, channelId: true } },
       suggestionConfig: { select: { enabled: true, channelId: true } },
+      joinRoles: { select: { enabled: true, memberRoleIds: true, botRoleIds: true } },
       logs: {
         select: {
           enabled: true,

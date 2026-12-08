@@ -83,7 +83,11 @@ async function featureLines(guild: Guild, t: Translate): Promise<string[]> {
     ['birthday', Boolean(overview?.birthday?.enabled && overview.birthday.channelId)],
     ['starboard', Boolean(overview?.starboard?.enabled && overview.starboard.channelId)],
     ['suggestions', Boolean(overview?.suggestionConfig?.enabled && overview.suggestionConfig.channelId)],
-    ['welcome', (counts?.welcomeMessages ?? 0) > 0],
+    [
+      'welcome',
+      (counts?.welcomeMessages ?? 0) > 0 ||
+        Boolean(overview?.joinRoles?.enabled && (overview.joinRoles.memberRoleIds.length || overview.joinRoles.botRoleIds.length)),
+    ],
     ['logs', Boolean(logs?.enabled && logChannel)],
     [
       'role-menu',

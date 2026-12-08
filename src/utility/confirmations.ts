@@ -6,7 +6,7 @@ import { deleteGuildLevelingConfiguration, getGuildLevelingConfiguration } from 
 import { deleteGuildLogs } from 'database/logs';
 import { deleteGuildStarboard } from 'database/starboard';
 import { deleteGuildSuggestions } from 'database/suggestions';
-import { deleteWelcomeMessages } from 'database/welcome';
+import { deleteWelcomeConfig } from 'database/welcome';
 
 import { myBirthdaySettings } from 'settings/myBirthday';
 
@@ -101,7 +101,7 @@ export const confirmations: Record<string, Confirmation> = {
     permissions: ['ManageGuild'],
     cancel: nothingReset('welcome'),
     async run(context, t) {
-      await deleteWelcomeMessages(guildOf(context).id);
+      await deleteWelcomeConfig(guildOf(context).id);
       return createResponse(t('welcome.resetConfiguration.success'), 'warning');
     },
   },

@@ -1,6 +1,6 @@
 import { ButtonBuilder, ButtonStyle, ChannelType, inlineCode } from 'discord.js';
 
-import { getOrCreateWelcomeMessages, updateWelcomeMessage, type WelcomeKind, type WelcomeMessage, type WelcomeMessages } from 'database/welcome';
+import { getOrCreateWelcomeConfig, updateJoinRoles, updateWelcomeMessage, type WelcomeConfig, type WelcomeKind, type WelcomeMessage } from 'database/welcome';
 
 import { DiscordLimits } from 'utility/discordLimits';
 import { buttonIcon } from 'utility/emojis';
@@ -29,8 +29,8 @@ export function parseColor(text: string): number | null {
 export const formatColor = (color: number) => `#${color.toString(16).padStart(6, '0').toUpperCase()}`;
 
 /** The settings of one kind of message, all on its own page. */
-function kindSettings(kind: WelcomeKind): Setting<WelcomeMessages>[] {
-  const of = (config: WelcomeMessages) => config[kind];
+function kindSettings(kind: WelcomeKind): Setting<WelcomeConfig>[] {
+  const of = (config: WelcomeConfig) => config[kind];
   const update = (guildId: string, data: Partial<WelcomeMessage>) => updateWelcomeMessage(guildId, kind, data);
 
   return [
@@ -121,30 +121,71 @@ function kindSettings(kind: WelcomeKind): Setting<WelcomeMessages>[] {
   ];
 }
 
-export const welcomeSettings = createSettingsPanel<WelcomeMessages>({
+/** The roles members and bots get when they join, on their own page. */
+const joinRoleSettings: Setting<WelcomeConfig>[] = [
+  {
+    type: 'boolean',
+    key: 'joinRolesEnabled',
+    category: 'roles',
+    defaultValue: true,
+    label: (t) => t('welcome.settings.roles.enabled.label'),
+    description: (t) => t('welcome.settings.roles.enabled.description'),
+    get: (config) => config.joinRoles.enabled,
+    set: (guildId, enabled) => updateJoinRoles(guildId, { enabled }),
+  },
+  {
+    type: 'roles',
+    key: 'joinMemberRoles',
+    category: 'roles',
+    max: DiscordLimits.selectOptions,
+    assignable: true,
+    label: (t) => t('welcome.settings.roles.members.label'),
+    description: (t) => t('welcome.settings.roles.members.description'),
+    get: (config) => config.joinRoles.memberRoleIds,
+    set: (guildId, memberRoleIds) => updateJoinRoles(guildId, { memberRoleIds }),
+  },
+  {
+    type: 'roles',
+    key: 'joinBotRoles',
+    category: 'roles',
+    max: DiscordLimits.selectOptions,
+    assignable: true,
+    label: (t) => t('welcome.settings.roles.bots.label'),
+    description: (t) => t('welcome.settings.roles.bots.description'),
+    get: (config) => config.joinRoles.botRoleIds,
+    set: (guildId, botRoleIds) => updateJoinRoles(guildId, { botRoleIds }),
+  },
+];
+
+export const welcomeSettings = createSettingsPanel<WelcomeConfig>({
   id: 'welcome',
   title: (t) => t('welcome.settings.title'),
   permissions: ['ManageGuild'],
   categories: [
     { id: 'welcome', label: (t) => t('welcome.settings.categories.welcome'), icon: 'user-plus' },
     { id: 'leave', label: (t) => t('welcome.settings.categories.leave'), icon: 'user-minus' },
+    { id: 'roles', label: (t) => t('welcome.settings.categories.roles'), icon: 'tag' },
   ],
   // Made without channels, so there's always something to show and nothing is posted until one is picked
-  load: getOrCreateWelcomeMessages,
+  load: getOrCreateWelcomeConfig,
   notConfigured: (t) => t('welcome.settings.title'),
   header: (config, _context, t) => (config.welcome.channelId || config.leave.channelId ? null : t('welcome.settings.noChannel')),
   tips: (t) => t('welcome.tips', { returnObjects: true }),
-  footer: (_config, t, page) => [
-    new ButtonBuilder()
-      .setCustomId(`${WELCOME_CUSTOM_ID.preview}${page}`)
-      .setLabel(t('welcome.settings.preview'))
-      .setEmoji(buttonIcon('eye'))
-      .setStyle(ButtonStyle.Primary),
-    new ButtonBuilder()
-      .setCustomId(WELCOME_CUSTOM_ID.placeholders)
-      .setLabel(t('welcome.settings.placeholders'))
-      .setEmoji(buttonIcon('file-text'))
-      .setStyle(ButtonStyle.Secondary),
-  ],
-  settings: WELCOME_KINDS.flatMap(kindSettings),
+  // Only the message pages have a message to preview and placeholders to look up
+  footer: (_config, t, page) =>
+    WELCOME_KINDS.some((kind) => kind === page)
+      ? [
+          new ButtonBuilder()
+            .setCustomId(`${WELCOME_CUSTOM_ID.preview}${page}`)
+            .setLabel(t('welcome.settings.preview'))
+            .setEmoji(buttonIcon('eye'))
+            .setStyle(ButtonStyle.Primary),
+          new ButtonBuilder()
+            .setCustomId(WELCOME_CUSTOM_ID.placeholders)
+            .setLabel(t('welcome.settings.placeholders'))
+            .setEmoji(buttonIcon('file-text'))
+            .setStyle(ButtonStyle.Secondary),
+        ]
+      : [],
+  settings: [...WELCOME_KINDS.flatMap(kindSettings), ...joinRoleSettings],
 });
