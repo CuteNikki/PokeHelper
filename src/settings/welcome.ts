@@ -3,6 +3,7 @@ import { ButtonBuilder, ButtonStyle, ChannelType, inlineCode } from 'discord.js'
 import { getOrCreateWelcomeConfig, updateJoinRoles, updateWelcomeMessage, type WelcomeConfig, type WelcomeKind, type WelcomeMessage } from 'database/welcome';
 
 import { DiscordLimits } from 'utility/discordLimits';
+import type { Translate } from 'utility/i18next';
 import { buttonIcon } from 'utility/emojis';
 import { createSettingsPanel, type Setting } from 'utility/settings';
 import { mentionsToNames, mentionTargets, namesToMentions } from 'utility/welcome/mentions';
@@ -13,6 +14,7 @@ import { isImageInput } from 'utility/welcome/placeholders';
 export const WELCOME_CUSTOM_ID = {
   preview: 'welcome:preview:',
   placeholders: 'welcome:placeholders',
+  giveRoles: 'welcome:give-roles',
 } as const;
 
 /** The longest link or picture placeholder for the pictures. */
@@ -157,6 +159,31 @@ const joinRoleSettings: Setting<WelcomeConfig>[] = [
   },
 ];
 
+/** The message pages have a message to preview and placeholders to look up, the roles page members who were there before. */
+function footerButtons(t: Translate, page: string): ButtonBuilder[] {
+  if (page === 'roles') {
+    return [
+      new ButtonBuilder()
+        .setCustomId(WELCOME_CUSTOM_ID.giveRoles)
+        .setLabel(t('welcome.giveRoles.button'))
+        .setEmoji(buttonIcon('users'))
+        .setStyle(ButtonStyle.Secondary),
+    ];
+  }
+  return [
+    new ButtonBuilder()
+      .setCustomId(`${WELCOME_CUSTOM_ID.preview}${page}`)
+      .setLabel(t('welcome.settings.preview'))
+      .setEmoji(buttonIcon('eye'))
+      .setStyle(ButtonStyle.Primary),
+    new ButtonBuilder()
+      .setCustomId(WELCOME_CUSTOM_ID.placeholders)
+      .setLabel(t('welcome.settings.placeholders'))
+      .setEmoji(buttonIcon('file-text'))
+      .setStyle(ButtonStyle.Secondary),
+  ];
+}
+
 export const welcomeSettings = createSettingsPanel<WelcomeConfig>({
   id: 'welcome',
   title: (t) => t('welcome.settings.title'),
@@ -171,21 +198,6 @@ export const welcomeSettings = createSettingsPanel<WelcomeConfig>({
   notConfigured: (t) => t('welcome.settings.title'),
   header: (config, _context, t) => (config.welcome.channelId || config.leave.channelId ? null : t('welcome.settings.noChannel')),
   tips: (t) => t('welcome.tips', { returnObjects: true }),
-  // Only the message pages have a message to preview and placeholders to look up
-  footer: (_config, t, page) =>
-    WELCOME_KINDS.some((kind) => kind === page)
-      ? [
-          new ButtonBuilder()
-            .setCustomId(`${WELCOME_CUSTOM_ID.preview}${page}`)
-            .setLabel(t('welcome.settings.preview'))
-            .setEmoji(buttonIcon('eye'))
-            .setStyle(ButtonStyle.Primary),
-          new ButtonBuilder()
-            .setCustomId(WELCOME_CUSTOM_ID.placeholders)
-            .setLabel(t('welcome.settings.placeholders'))
-            .setEmoji(buttonIcon('file-text'))
-            .setStyle(ButtonStyle.Secondary),
-        ]
-      : [],
+  footer: (_config, t, page) => footerButtons(t, page),
   settings: [...WELCOME_KINDS.flatMap(kindSettings), ...joinRoleSettings],
 });

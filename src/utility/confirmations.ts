@@ -16,6 +16,7 @@ import { takeWinnerRoles } from 'utility/leveling/reset';
 import { forgetLogConfig } from 'utility/logs/send';
 import { buildPrivacyPanel, deleteOwnData, deleteServerData, GUILD_DATA_PERMISSIONS } from 'utility/privacy';
 import { createResponse, type ResponsePayload } from 'utility/response';
+import { findMissingJoinRoles, giveJoinRolesToEveryone, isGivingJoinRolesToEveryone } from 'utility/welcome/joinRoles';
 import type { SettingsContext } from 'utility/settings';
 
 /** What happens when a confirmation is answered. */
@@ -103,6 +104,20 @@ export const confirmations: Record<string, Confirmation> = {
     async run(context, t) {
       await deleteWelcomeConfig(guildOf(context).id);
       return createResponse(t('welcome.resetConfiguration.success'), 'warning');
+    },
+  },
+  'welcome-give-roles': {
+    scope: 'guild',
+    permissions: ['ManageGuild', 'ManageRoles'],
+    cancel: (_context, t) => Promise.resolve(createResponse(t('welcome.giveRoles.cancelled'), 'info')),
+    async run(context, t) {
+      const guild = guildOf(context);
+      if (isGivingJoinRolesToEveryone(guild.id)) return createResponse(t('welcome.giveRoles.running'), 'info');
+      // Worked out again, as members and settings can change while the question is open
+      const missing = await findMissingJoinRoles(guild);
+      if (missing.length === 0) return createResponse(t('welcome.giveRoles.nobody'), 'info');
+      giveJoinRolesToEveryone(guild, missing);
+      return createResponse(t('welcome.giveRoles.started', { count: missing.length }), 'success');
     },
   },
   'birthday-reset': {

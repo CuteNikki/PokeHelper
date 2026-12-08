@@ -1915,6 +1915,21 @@
       "cancelled": "Nothing was reset.",
       "nothing": "There's nothing to reset, welcome and leave messages haven't been set up here yet.",
       "success": "The welcome and leave settings are reset. Use {{command.welcome-config settings}} to set them up again."
+    },
+    "giveRoles": {
+      "button": "Give to Members Already Here",
+      "confirm_one": "### {{icon.triangle-alert}} Give the join roles to **{{count, number}}** member?\nThey were here before, or joined while join roles were off, and don't have all their join roles. Members who still have to accept the rules are left out.",
+      "confirm_other": "### {{icon.triangle-alert}} Give the join roles to **{{count, number}}** members?\nThey were here before, or joined while join roles were off, and don't have all their join roles. Members who still have to accept the rules are left out.",
+      "confirmButton": "Give Roles",
+      "cancelButton": "Cancel",
+      "cancelled": "No roles were given.",
+      "started_one": "Giving the join roles to **{{count, number}}** member.",
+      "started_other": "Giving the join roles to **{{count, number}}** members. This runs in the background and can take a while in big servers.",
+      "running": "I'm already giving the join roles to members here. Try again once it's done.",
+      "off": "Join roles are turned off. Turn them on first.",
+      "noRoles": "There are no join roles yet. Pick some first.",
+      "nobody": "Everyone already has their join roles.",
+      "cantGive": "I can't give any of the join roles. The Join roles page says why."
     }
   },
   "locale": "en-US",

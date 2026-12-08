@@ -1356,6 +1356,21 @@
       "cancelled": "Nichts wurde zurückgesetzt.",
       "nothing": "Es gibt nichts zurückzusetzen, Willkommens- und Abschiedsnachrichten wurden hier noch nicht eingerichtet.",
       "success": "Die Willkommens- und Abschiedseinstellungen sind zurückgesetzt. Nutz {{command.welcome-config settings}}, um sie neu einzurichten."
+    },
+    "giveRoles": {
+      "button": "An Mitglieder vergeben, die schon da sind",
+      "confirm_one": "### {{icon.triangle-alert}} Beitrittsrollen an **{{count, number}}** Mitglied vergeben?\nEs war schon vorher da oder ist beigetreten, während Beitrittsrollen aus waren, und hat noch nicht alle. Mitglieder, die die Regeln noch akzeptieren müssen, werden ausgelassen.",
+      "confirm_other": "### {{icon.triangle-alert}} Beitrittsrollen an **{{count, number}}** Mitglieder vergeben?\nSie waren schon vorher da oder sind beigetreten, während Beitrittsrollen aus waren, und haben noch nicht alle. Mitglieder, die die Regeln noch akzeptieren müssen, werden ausgelassen.",
+      "confirmButton": "Rollen vergeben",
+      "cancelButton": "Abbrechen",
+      "cancelled": "Es wurden keine Rollen vergeben.",
+      "started_one": "Ich vergebe die Beitrittsrollen an **{{count, number}}** Mitglied.",
+      "started_other": "Ich vergebe die Beitrittsrollen an **{{count, number}}** Mitglieder. Das läuft im Hintergrund und kann auf großen Servern eine Weile dauern.",
+      "running": "Ich vergebe hier schon Beitrittsrollen. Versuch es nochmal, wenn das fertig ist.",
+      "off": "Beitrittsrollen sind ausgeschaltet. Schalte sie zuerst ein.",
+      "noRoles": "Es gibt noch keine Beitrittsrollen. Wähl zuerst welche aus.",
+      "nobody": "Alle haben ihre Beitrittsrollen schon.",
+      "cantGive": "Ich kann keine der Beitrittsrollen vergeben. Auf der Seite Beitrittsrollen steht, warum."
     }
   },
   "locale": "de-DE",
