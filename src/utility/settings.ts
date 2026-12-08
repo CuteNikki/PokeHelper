@@ -117,7 +117,12 @@ export type RoleSetting<C> = BaseSetting<C, string | null> & {
 /** Several channels, picked at once with a channel select. */
 export type ChannelsSetting<C> = BaseSetting<C, string[]> & { type: 'channels'; channelTypes: ChannelType[]; max: number };
 /** Several roles, picked at once with a role select. */
-export type RolesSetting<C> = BaseSetting<C, string[]> & { type: 'roles'; max: number };
+export type RolesSetting<C> = BaseSetting<C, string[]> & {
+  type: 'roles';
+  max: number;
+  /** Whether the bot has to be able to give the roles to members, which refuses new roles it can't and warns about saved ones. */
+  assignable?: boolean;
+};
 /** A text, typed into a popup with a button. Submitting it empty clears it, which uses the default instead. */
 export type TextSetting<C> = Omit<BaseSetting<C, string | null>, 'defaultValue'> & {
   type: 'text';
@@ -488,9 +493,16 @@ function addSetting<C>(container: ContainerBuilder, context: SettingsContext, pa
         existing.length < saved.length
           ? [t('settings.warning', { warning: t(setting.type === 'role' ? 'settings.role.missing' : 'settings.roles.missing') })]
           : [];
-      // The role or the bot's own roles can change after the role was picked
-      const reason = setting.type === 'role' && setting.assignable && existing[0] ? unassignableReason(guild, existing[0], t) : null;
-      if (reason) warning.push(t('settings.warning', { warning: t('settings.role.cantAssign', { reason }) }));
+      // The roles or the bot's own roles can change after they were picked
+      if (setting.assignable) {
+        for (const roleId of existing) {
+          const reason = unassignableReason(guild, roleId, t);
+          if (!reason) continue;
+          const cantAssign =
+            setting.type === 'role' ? t('settings.role.cantAssign', { reason }) : t('settings.roles.cantAssign', { role: roleMention(roleId), reason });
+          warning.push(t('settings.warning', { warning: cantAssign }));
+        }
+      }
       container
         .addTextDisplayComponents(new TextDisplayBuilder().setContent(describe(setting, t, warning)))
         .addActionRowComponents(new ActionRowBuilder<RoleSelectMenuBuilder>().addComponents(select));
@@ -822,6 +834,14 @@ export function createSettingsPanel<C>(definition: SettingsPanelDefinition<C>): 
         case 'roles': {
           if (input.type !== 'select') return { page };
           const values = input.values.slice(0, setting.max);
+          if (setting.type === 'roles' && setting.assignable) {
+            // Only new roles are checked, so roles picked before can be kept or taken away by anyone who can change the setting
+            const saved = new Set(setting.get(config));
+            for (const roleId of values.filter((value) => !saved.has(value))) {
+              const refusal = roleRefusal(requireGuild(context), roleId, context.member, t);
+              if (refusal) return { page, error: refusal };
+            }
+          }
           return { page, save: () => setting.set(scopeId, values, context) };
         }
         case 'multiChoice': {

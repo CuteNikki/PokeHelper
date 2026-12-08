@@ -90,7 +90,8 @@
     },
     "roles": {
       "placeholder": "Select roles",
-      "missing": "Some of these roles don't exist anymore. They're removed the next time you change this."
+      "missing": "Some of these roles don't exist anymore. They're removed the next time you change this.",
+      "cantAssign": "I can't give {{role}} to members: {{reason}}."
     },
     "entries": {
       "count": "{{count, number}}/{{max}}",

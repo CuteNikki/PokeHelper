@@ -90,7 +90,8 @@
     },
     "roles": {
       "placeholder": "Rollen auswählen",
-      "missing": "Ein paar dieser Rollen gibt's nicht mehr. Sie fliegen raus, wenn du das hier das nächste Mal änderst."
+      "missing": "Ein paar dieser Rollen gibt's nicht mehr. Sie fliegen raus, wenn du das hier das nächste Mal änderst.",
+      "cantAssign": "Ich kann {{role}} nicht an Mitglieder vergeben: {{reason}}."
     },
     "entries": {
       "count": "{{count, number}}/{{max}}",
