@@ -5,6 +5,7 @@ import {
   ButtonStyle,
   ComponentType,
   MessageFlags,
+  SelectMenuDefaultValueType,
   SeparatorSpacingSize,
   type APIEmbed,
   type APISelectMenuOption,
@@ -130,12 +131,25 @@ function selectList(options: APISelectMenuOption[], names: Names): string {
   return `<div class="select-list">${rows.join('')}</div>`;
 }
 
+/** The names of a user, role or channel select's chosen values. Not checked against Discord, which may draw them differently. */
+function chosenEntities(component: APIMessageComponent, names: Names): string[] {
+  if (!('default_values' in component) || !component.default_values) return [];
+  return component.default_values.map((value) => {
+    if (value.type === SelectMenuDefaultValueType.Role) return `@${names.roles[value.id]?.name ?? 'role'}`;
+    if (value.type === SelectMenuDefaultValueType.Channel) return `#${names.channels[value.id] ?? 'channel'}`;
+    return names.users[value.id]?.name ?? 'user';
+  });
+}
+
 export function select(component: APIMessageComponent, names: Names, open = false): string {
   const options = component.type === ComponentType.StringSelect ? component.options : [];
   const chosen = options.filter((option) => option.default);
+  const entities = chosenEntities(component, names);
   const text = chosen.length
     ? `<span class="value">${chosen.map((option) => `${emoji(option.emoji, names)}${escapeHtml(option.label)}`).join(', ')}</span>`
-    : `<span class="placeholder">${escapeHtml(('placeholder' in component && component.placeholder) || 'Make a selection')}</span>`;
+    : entities.length
+      ? `<span class="value">${escapeHtml(entities.join(', '))}</span>`
+      : `<span class="placeholder">${escapeHtml(('placeholder' in component && component.placeholder) || 'Make a selection')}</span>`;
   const disabled = 'disabled' in component && component.disabled ? ' disabled' : '';
   if (!open) return `<div class="select${disabled}">${text}${CHEVRON_DOWN}</div>`;
   return `<div class="select-holder"><div class="select open">${text}${CHEVRON_UP}</div>${selectList(options, names)}</div>`;
