@@ -56,6 +56,8 @@ export const IDS = {
   guild: '1240000000000000100',
   everyone: '1240000000000000100',
   botRole: '1240000000000000101',
+  trainerRole: '1240000000000000102',
+  botsRole: '1240000000000000103',
   general: '1240000000000000200',
   giveaways: '1240000000000000201',
   counting: '1240000000000000202',
@@ -155,6 +157,11 @@ export function createClient(): { client: ExtendedClient; guild: Guild } {
     const user = /^\/users\/(\d+)$/.exec(options.fullRoute)?.[1];
     const fixture = USERS.find((candidate) => candidate.id === (member ?? user));
     if (method === RequestMethod.Get && fixture) return Promise.resolve(member ? rawMember(fixture, []) : rawUser(fixture));
+    // Roles given to a member, which Discord answers with the member as they are now
+    if (method === RequestMethod.Patch && member && fixture) {
+      const { roles } = (options.body ?? {}) as { roles?: string[] };
+      return Promise.resolve(rawMember(fixture, roles ?? []));
+    }
     const handled = activeChat && channelRoute(activeChat, method, options.fullRoute, options);
     if (handled) return handled;
     return Promise.reject(new Error(`The preview doesn't talk to Discord (${options.method ?? 'GET'} ${options.fullRoute})`));
@@ -193,10 +200,32 @@ export function createClient(): { client: ExtendedClient; guild: Guild } {
         flags: 0,
       },
       {
+        id: IDS.trainerRole,
+        name: 'Trainer',
+        permissions: '0',
+        position: 1,
+        colors: { primary_color: 0xe67e22, secondary_color: null, tertiary_color: null },
+        hoist: false,
+        managed: false,
+        mentionable: false,
+        flags: 0,
+      },
+      {
+        id: IDS.botsRole,
+        name: 'Bots',
+        permissions: '0',
+        position: 2,
+        colors: { primary_color: 0x95a5a6, secondary_color: null, tertiary_color: null },
+        hoist: false,
+        managed: false,
+        mentionable: false,
+        flags: 0,
+      },
+      {
         id: IDS.botRole,
         name: BOT_NAME,
         permissions: ALL,
-        position: 1,
+        position: 3,
         colors: { primary_color: 0x1abc9c, secondary_color: null, tertiary_color: null },
         hoist: false,
         managed: true,
@@ -216,6 +245,11 @@ export function createClient(): { client: ExtendedClient; guild: Guild } {
     })),
     members: [rawMember({ id: IDS.bot, name: BOT_NAME }, [IDS.botRole], true), ...USERS.map((user) => rawMember(user, []))],
   });
+
+  // Everyone is in the cache already, and asking Discord for all members goes through the gateway, which the preview doesn't have
+  const fetchMembers = guild.members.fetch.bind(guild.members);
+  guild.members.fetch = ((options?: Parameters<typeof fetchMembers>[0]) =>
+    options === undefined ? Promise.resolve(guild.members.cache.clone()) : fetchMembers(options)) as typeof guild.members.fetch;
 
   return { client, guild };
 }

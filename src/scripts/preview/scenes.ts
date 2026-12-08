@@ -174,6 +174,11 @@ async function seedWelcome() {
   });
 }
 
+/** Trainer for new members and Bots for bots. */
+async function seedJoinRoles() {
+  await prisma.joinRoles.create({ data: { guildId: IDS.guild, memberRoleIds: [IDS.trainerRole], botRoleIds: [IDS.botsRole] } });
+}
+
 /** Every log in the logs channel. */
 async function seedLogs() {
   await prisma.guildLogs.create({ data: { guildId: IDS.guild, defaultChannelId: IDS.logs } });
@@ -230,6 +235,17 @@ export const SCENES: Scene[] = [
     description: 'A welcome message when someone joins, and a leave message when they go',
     seed: seedWelcome,
     steps: [{ join: kim }, { leave: kim }],
+  },
+  {
+    name: 'join-roles',
+    description: 'The join roles page of /welcome-config, and giving them to members who were already there',
+    seed: seedJoinRoles,
+    steps: [
+      { command: '/welcome-config settings' },
+      { select: 'settings:welcome:welcome:_page', values: ['roles'] },
+      { click: 'Give to Members Already Here' },
+      { click: 'Give Roles' },
+    ],
   },
   {
     name: 'bot-profile',
