@@ -37,6 +37,7 @@ const events = {
   button: (await import('../../handlers/events/interaction/button')).default,
   select: (await import('../../handlers/events/interaction/select')).default,
   autocomplete: (await import('../../handlers/events/interaction/autocomplete')).default,
+  modal: (await import('../../handlers/events/interaction/modal')).default,
 };
 const { loadPokedexData } = await import('utility/pokedex/names');
 
@@ -93,6 +94,8 @@ for (const scene of scenes) {
   discord.useChat(chat);
   discord.resetMembers(guild);
   for (const step of scene.steps) {
+    // Read before the step begins, which closes it
+    const form = chat.openForm();
     chat.beginStep();
     if ('resetCooldowns' in rateLimit) rateLimit.resetCooldowns();
     rateLimit.resetBursts();
@@ -102,8 +105,21 @@ for (const scene of scenes) {
     let profile: Profile | undefined;
     if ('command' in step) {
       label = step.command;
-      const interaction = discord.runCommand(client, guild, chat, step.command, step.options, { locale: step.locale });
+      // A message's link by some of its text, as its ID is only made up while the scene plays
+      const options =
+        step.options &&
+        Object.fromEntries(
+          Object.entries(step.options).map(([name, value]) => [
+            name,
+            typeof value === 'string' ? value.replace(/\{\{link:(.+?)\}\}/g, (_, text: string) => chat.linkTo(text)) : value,
+          ]),
+        );
+      const interaction = discord.runCommand(client, guild, chat, step.command, options, { locale: step.locale });
       await events.command.options.execute(client, interaction);
+    } else if ('submit' in step) {
+      if (!form?.modal) throw new Error(`${scene.name}: there's no form open to send`);
+      label = `${form.modal.title} sent`;
+      await events.modal.options.execute(client, discord.submitForm(client, guild, chat, form, step.submit, { userId: as, locale: step.locale }));
     } else if ('click' in step || 'select' in step) {
       const isButton = 'click' in step;
       const found = discord.findComponent(chat, isButton ? step.click : step.select, isButton ? 'button' : 'select');

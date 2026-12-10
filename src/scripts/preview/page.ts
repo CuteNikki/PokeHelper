@@ -45,6 +45,8 @@ export interface PreviewMessage {
   edited?: boolean;
   /** A form the bot opened, drawn over the chat instead of as a message. */
   modal?: APIModalInteractionResponseCallbackData;
+  /** For a form opened from a button or select: the message that was on, which sending the form can update. */
+  modalFrom?: string;
   /** The channel it's in, when not the one the commands are used in. */
   channelId?: string;
   /** The reactions on it, each emoji with who reacted, in the order they were added. */

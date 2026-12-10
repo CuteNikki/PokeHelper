@@ -14,11 +14,14 @@ import { IDS, USERS, snowflake } from './discord';
  * `hover` only points at the newest message with some text, to show the toolbar Discord shows over it then, and `open`
  * opens a select (by placeholder or custom ID) to show its choices. `type` shows text in the chat input, and after a slash
  * the command picker with the commands that match. With `option`, a command's option with suggestions is being filled in,
- * with `value` typed so far, which shows what the bot suggests for it.
+ * with `value` typed so far, which shows what the bot suggests for it. `submit` sends the form the step before opened, with
+ * what's typed into its fields by custom ID. In a command's options, `{{link:text}}` is the link of the newest message with
+ * that text, for options asking for one.
  */
 export type Step =
   | { command: string; options?: Record<string, string | number | boolean>; locale?: string }
   | { click: string; locale?: string }
+  | { submit: Record<string, string>; as?: string; locale?: string }
   | { select: string; values: string[]; locale?: string }
   | { say: string; as?: string; channel?: string }
   | { react: string; on: string; as?: string }

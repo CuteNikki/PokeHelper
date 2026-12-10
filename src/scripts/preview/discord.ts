@@ -15,6 +15,7 @@ import {
   InteractionType,
   MessageFlags,
   MessagePayload,
+  ModalSubmitInteraction,
   PermissionFlagsBits,
   PermissionsBitField,
   RoleSelectMenuInteraction,
@@ -161,6 +162,10 @@ export function createClient(): { client: ExtendedClient; guild: Guild } {
     if (method === RequestMethod.Patch && member && fixture) {
       const { roles } = (options.body ?? {}) as { roles?: string[] };
       return Promise.resolve(rawMember(fixture, roles ?? []));
+    }
+    // A role given to or taken from a member, like by a role menu
+    if ((method === RequestMethod.Put || method === RequestMethod.Delete) && /^\/guilds\/\d+\/members\/\d+\/roles\/\d+$/.test(options.fullRoute)) {
+      return Promise.resolve(undefined);
     }
     const handled = activeChat && channelRoute(activeChat, method, options.fullRoute, options);
     if (handled) return handled;
@@ -396,6 +401,17 @@ export class Chat {
     if (reaction && add && !reaction.userIds.includes(userId)) reaction.userIds.push(userId);
     if (reaction && !add) reaction.userIds = reaction.userIds.filter((candidate) => candidate !== userId);
     this.set(id, { ...message, reactions: reactions.filter((candidate) => candidate.userIds.length > 0) });
+  }
+
+  /** The form the last step opened, if it did. Read it before the next step begins, which closes it. */
+  openForm(): PreviewMessage | undefined {
+    return [...this.messages.values()].findLast((message) => message.modal);
+  }
+
+  /** The link of the newest message with the given text in it, like for a command option asking for one. */
+  linkTo(match: string): string {
+    const id = this.find(match);
+    return `https://discord.com/channels/${IDS.guild}/${this.messages.get(id)!.channelId ?? IDS.general}/${id}`;
   }
 
   /** Start a step: what it shows is only what it changes. */
@@ -776,7 +792,7 @@ function capture(interaction: Interaction, chat: Chat, client: ExtendedClient, g
   };
   target.showModal = (modal: { toJSON?: () => unknown }) => {
     const data = (modal.toJSON?.() ?? modal) as APIModalInteractionResponseCallbackData;
-    chat.set(snowflake(), { body: {}, modal: data, ephemeral: false, authorId: IDS.bot, attachments: {} });
+    chat.set(snowflake(), { body: {}, modal: data, modalFrom: state.messageId, ephemeral: false, authorId: IDS.bot, attachments: {} });
     return Promise.resolve();
   };
 }
@@ -1015,6 +1031,58 @@ export function useComponent(
   const type = found.component.type === Number(ComponentType.Button) ? ButtonInteraction : SELECT_TYPES[found.component.type];
   const interaction = construct<ButtonInteraction | StringSelectMenuInteraction>(type, client, raw);
   capture(interaction, chat, client, guild, { messageId: found.messageId, ephemeral: message.ephemeral });
+  return interaction;
+}
+
+/**
+ * Send the form a step opened, with what's typed into its fields by custom ID, as the first member unless another is given. A form
+ * opened from a button or select comes from that message, which it can update, like Discord does.
+ */
+export function submitForm(
+  client: ExtendedClient,
+  guild: Guild,
+  chat: Chat,
+  form: PreviewMessage,
+  fields: Record<string, string>,
+  { userId = USERS[0]!.id, locale = 'en-US' }: { userId?: string; locale?: string } = {},
+) {
+  const modal = form.modal!;
+  const from = form.modalFrom ? chat.messages.get(form.modalFrom) : undefined;
+  const raw = {
+    ...baseInteraction(InteractionType.ModalSubmit, userId, locale),
+    message:
+      form.modalFrom && from
+        ? {
+            id: form.modalFrom,
+            channel_id: IDS.general,
+            guild_id: IDS.guild,
+            author: rawUser({ id: IDS.bot, name: BOT_NAME }, true),
+            content: from.body.content ?? '',
+            components: from.body.components ?? [],
+            embeds: [],
+            attachments: [],
+            flags: from.body.flags ?? 0,
+            timestamp: new Date().toISOString(),
+            edited_timestamp: null,
+            tts: false,
+            mention_everyone: false,
+            mentions: [],
+            mention_roles: [],
+            pinned: false,
+            type: 0,
+          }
+        : undefined,
+    data: {
+      custom_id: modal.custom_id,
+      // Each field in its label, as Discord sends them
+      components: Object.entries(fields).map(([customId, value]) => ({
+        type: ComponentType.Label,
+        component: { type: ComponentType.TextInput, custom_id: customId, value },
+      })),
+    },
+  };
+  const interaction = construct<ModalSubmitInteraction>(ModalSubmitInteraction, client, raw);
+  capture(interaction, chat, client, guild, { messageId: form.modalFrom, ephemeral: from?.ephemeral ?? false });
   return interaction;
 }
 
