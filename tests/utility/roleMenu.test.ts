@@ -85,6 +85,30 @@ describe('buildRoleMenuMessage', () => {
     expect(text).not.toContain('Pick your roles');
   });
 
+  test('a long description, like rules, fits with all roles, and gives way only when long emoji need the room', () => {
+    const textOf = (changes: Partial<RoleMenu>) => {
+      const [container] = render(menu(changes));
+      return (container!.components.find((component) => component.type === ComponentType.TextDisplay) as { content: string }).content;
+    };
+    const rules = 'Be kind. '.repeat(333);
+    expect(textOf({ description: rules })).toContain(rules);
+
+    // The longest emoji there can be, on every role of a full menu, while the menu is off and says so
+    const emoji = `<a:${'x'.repeat(32)}:12345678901234567890>`;
+    const roles = Array.from({ length: 20 }, (_, i) => ({
+      id: String(i),
+      menuId: 'menu',
+      roleId: `1234567890123456789${i}`,
+      emoji,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    }));
+    const text = textOf({ title: 'T'.repeat(100), description: rules, roles, enabled: false });
+    expect(text.length).toBeLessThanOrEqual(4000);
+    expect(text).toContain('…');
+    expect(text).toContain(emoji);
+  });
+
   test("a menu that's off says so and disables its buttons", () => {
     const [container] = render(menu({ enabled: false }));
     expect(JSON.stringify(container)).toContain('turned off');

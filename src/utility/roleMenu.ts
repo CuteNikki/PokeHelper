@@ -33,6 +33,7 @@ import { logger } from 'utility/logger';
 import { KeyedQueue } from 'utility/queue';
 import { quietMessageOf, type ResponsePayload } from 'utility/response';
 import { missingBotPermissions } from 'utility/settings';
+import { shorten } from 'utility/text';
 import { ThemeColors } from 'utility/theme';
 
 /** The most role menus a server can have. */
@@ -63,10 +64,13 @@ export const reactionKey = (emoji: { id: string | null; name: string | null }) =
 
 /** Build the message members pick their roles from. It's public, so pass the server's language. */
 export function buildRoleMenuMessage(menu: RoleMenu, t: Translate): ResponsePayload {
-  const lines = [heading(menu.title ?? t('roleMenu.message.title'), HeadingLevel.Three), menu.description ?? t('roleMenu.message.description'), ''];
+  const title = heading(menu.title ?? t('roleMenu.message.title'), HeadingLevel.Three);
   // Mentions always show the role's current name, so the list never goes out of date
-  lines.push(...menu.roles.map((role) => t('roleMenu.message.item', { emoji: role.emoji, role: roleMention(role.roleId) })));
-  if (!menu.enabled) lines.push('', subtext(t('roleMenu.message.disabled')));
+  const rest = ['', ...menu.roles.map((role) => t('roleMenu.message.item', { emoji: role.emoji, role: roleMention(role.roleId) }))];
+  if (!menu.enabled) rest.push('', subtext(t('roleMenu.message.disabled')));
+  // A long description with many roles of long emoji could go past what Discord takes, so it gives way to the roles. The 2 are its line breaks
+  const room = DiscordLimits.messageTextLength - title.length - rest.join('\n').length - 2;
+  const lines = [title, shorten(menu.description ?? t('roleMenu.message.description'), room), ...rest];
 
   const container = new ContainerBuilder().setAccentColor(ThemeColors.info).addTextDisplayComponents(new TextDisplayBuilder().setContent(lines.join('\n')));
   for (let i = 0; i < menu.roles.length; i += DiscordLimits.buttonsPerRow) {

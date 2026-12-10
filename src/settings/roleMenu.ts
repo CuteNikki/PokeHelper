@@ -50,7 +50,8 @@ export const ROLE_MENU_CUSTOM_ID = {
 
 export const MAX_NAME_LENGTH = 50;
 const MAX_TITLE_LENGTH = 100;
-const MAX_DESCRIPTION_LENGTH = 1000;
+/** Room for rules, say. The posted menu shortens it if its roles need the room, as a message takes 4000 characters of text. */
+const MAX_DESCRIPTION_LENGTH = 3000;
 /** How many roles name a menu that has no name or title. */
 const ROLES_IN_NAME = 3;
 const SINGLE = 'single';
