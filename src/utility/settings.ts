@@ -228,6 +228,12 @@ export interface SettingsCategory {
   icon?: IconName;
 }
 
+/** A page of a panel, which can be left out for some configurations, like one whose settings all don't apply to it. */
+export interface PanelCategory<C> extends SettingsCategory {
+  /** Whether the page is left out right now. Its settings should be hidden then too, as an out-of-date panel may still show them. */
+  hidden?: (config: C) => boolean;
+}
+
 export interface SettingsPanelDefinition<C> {
   /** Identifies the panel, used in the custom IDs. */
   id: string;
@@ -235,7 +241,7 @@ export interface SettingsPanelDefinition<C> {
   /** Permissions needed to change the settings. */
   permissions: PermissionsString[];
   /** Pages the settings are split into, switched with a select. Without categories, all settings are on one page. */
-  categories?: SettingsCategory[];
+  categories?: PanelCategory<C>[];
   /** Whose settings these are: a server's, which is the default, or the user's own, which can also be used in DMs. */
   scope?: 'guild' | 'user';
   /** Load the configuration, or null if the feature isn't set up. scopeId is the server's ID, or the user's for personal settings. */
@@ -705,9 +711,12 @@ export function buildSwitchSection(label: string, description: string, on: boole
  */
 export function createSettingsPanel<C>(definition: SettingsPanelDefinition<C>): SettingsPanel {
   const findSetting = (key: string) => definition.settings.find((setting) => setting.key === key);
-  const resolvePage = (page?: string) => {
-    if (!definition.categories?.length) return SINGLE_PAGE;
-    return definition.categories.some((category) => category.id === page) ? page! : definition.categories[0]!.id;
+  /** The pages shown for a configuration, or all of them while it isn't loaded. */
+  const categoriesFor = (config?: C) => definition.categories?.filter((category) => !config || !category.hidden?.(config)) ?? [];
+  const resolvePage = (page?: string, config?: C) => {
+    const categories = categoriesFor(config);
+    if (categories.length === 0) return SINGLE_PAGE;
+    return categories.some((category) => category.id === page) ? page! : categories[0]!.id;
   };
 
   const scope = definition.scope ?? 'guild';
@@ -723,18 +732,19 @@ export function createSettingsPanel<C>(definition: SettingsPanelDefinition<C>): 
       const config = await definition.load(scopeIdOf(context), context);
       if (!config) return createResponse(definition.notConfigured(t), 'error');
 
-      const page = resolvePage(requestedPage);
+      const page = resolvePage(requestedPage, config);
       const container = new ContainerBuilder()
         .setAccentColor(ThemeColors.info)
         .addTextDisplayComponents(new TextDisplayBuilder().setContent(definition.title(t)));
       const header = definition.header?.(config, context, t);
       if (header) container.addTextDisplayComponents(new TextDisplayBuilder().setContent(header));
 
-      if (definition.categories?.length) {
+      const categories = categoriesFor(config);
+      if (categories.length > 0) {
         container.addActionRowComponents(
           new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(
             new StringSelectMenuBuilder().setCustomId(customId(definition.id, page, PAGE_KEY)).addOptions(
-              definition.categories.map((category) => {
+              categories.map((category) => {
                 const option = new StringSelectMenuOptionBuilder()
                   .setLabel(category.label(t))
                   .setValue(category.id)

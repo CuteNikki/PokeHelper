@@ -69,7 +69,8 @@ function createTestPanel(initial: Config | null) {
       { id: 'general', label: () => 'General' },
       { id: 'lists', label: () => 'Lists' },
       { id: 'multipliers', label: () => 'Multipliers' },
-      { id: 'text', label: () => 'Text' },
+      // Left out in a mode only the tests of hidden pages use
+      { id: 'text', label: () => 'Text', hidden: (config) => config.mode === 'no-text' },
     ],
     load: () => Promise.resolve(config),
     notConfigured: () => 'Not set up',
@@ -292,6 +293,16 @@ describe('settings panel', () => {
 
     expect(await use(panel, 'settings:test:general:_page', { type: 'select', values: ['lists'] })).toEqual({ page: 'lists' });
     expect(JSON.stringify(await renderJson(panel, 'nope'))).toContain('settings:test:general:enabled');
+  });
+
+  test('a hidden page is left out of the select, and asking for it shows the first page', async () => {
+    const { panel } = createTestPanel({ ...baseConfig, mode: 'no-text' });
+
+    const [page] = await renderJson(panel, 'text');
+    expect(JSON.stringify(page)).toContain('settings:test:general:enabled');
+    expect(JSON.stringify(page)).not.toContain('"value":"text"');
+    // Shown again once it applies
+    expect(JSON.stringify((await renderJson(createTestPanel(baseConfig).panel, 'text'))[0])).toContain('"value":"text"');
   });
 
   test('a full page stays within the 40 components a message can have', async () => {
