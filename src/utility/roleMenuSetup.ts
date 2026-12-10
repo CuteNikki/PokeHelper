@@ -1,6 +1,6 @@
 import { type Guild, MessageFlags, type ModalSubmitInteraction } from 'discord.js';
 
-import { countRoleMenus, createRoleMenu, getRoleMenu, type RoleMenu } from 'database/roleMenu';
+import { countRoleMenus, createRoleMenu, getRoleMenu, isMessageTaken, type RoleMenu } from 'database/roleMenu';
 
 import { getRoleMenuSettings, MAX_NAME_LENGTH, ROLE_MENU_CUSTOM_ID } from 'settings/roleMenu';
 
@@ -32,7 +32,13 @@ export async function createReactionMenu(
 ): Promise<{ error: string } | { menu: RoleMenu }> {
   const problem = (await menuLimitProblem(guild.id, t)) ?? (await reactionTargetProblem(guild, channelId, messageId, t));
   if (problem) return { error: problem };
-  return { menu: await createRoleMenu(guild.id, name, { channelId, messageId }) };
+  try {
+    return { menu: await createRoleMenu(guild.id, name, { channelId, messageId }) };
+  } catch (error) {
+    // Someone set up a menu on it after it was checked
+    if (isMessageTaken(error)) return { error: t('roleMenu.target.taken') };
+    throw error;
+  }
 }
 
 /** Create a reaction menu on a message link, like from {@link createReactionMenu}, or say why it can't. */
@@ -98,7 +104,13 @@ export async function handleMoveReactionMenuModal(interaction: ModalSubmitIntera
   const problem = await reactionTargetProblem(interaction.guild, target.channelId, target.messageId, t, menu.id);
   if (problem) return sendError(interaction, problem);
 
-  if (target.messageId === menu.messageId) await syncRoleMenuMessage(interaction.guild, menu.id);
-  else await moveReactionMenu(interaction.guild, menu.id, target.channelId, target.messageId);
+  try {
+    if (target.messageId === menu.messageId) await syncRoleMenuMessage(interaction.guild, menu.id);
+    else await moveReactionMenu(interaction.guild, menu.id, target.channelId, target.messageId);
+  } catch (error) {
+    // Someone set up a menu on it after it was checked
+    if (isMessageTaken(error)) return sendError(interaction, t('roleMenu.target.taken'));
+    throw error;
+  }
   return interaction.editReply(await getRoleMenuSettings(menu.id).render(settingsContext(interaction), t));
 }

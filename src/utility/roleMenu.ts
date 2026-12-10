@@ -208,13 +208,17 @@ export async function moveRoleMenu(guild: Guild, menuId: string, channelId: stri
   });
 }
 
-/** Move a reaction menu to another message, checked with {@link reactionTargetProblem}: the bot's reactions go from the old one to it. */
+/**
+ * Move a reaction menu to another message, checked with {@link reactionTargetProblem}: the bot's reactions go from the old one to it. The
+ * new message is taken first, so a menu set up on it meanwhile, which throws (see `isMessageTaken`), leaves this one where it was.
+ */
 export async function moveReactionMenu(guild: Guild, menuId: string, channelId: string, messageId: string) {
   return queue.run(menuId, async () => {
     const menu = await getRoleMenu(menuId);
     if (!menu || menu.guildId !== guild.id || menu.messageId === messageId) return;
+    await updateRoleMenu(menuId, { channelId, messageId });
     await takeDownMenu(guild, menu);
-    await syncNow(guild, (await updateRoleMenu(menuId, { channelId, messageId })).id, false);
+    await syncNow(guild, menuId, false);
   });
 }
 

@@ -338,7 +338,8 @@ model ReactionRoleMenu {
   // Configuration
   channelId       String
   // Null until a button menu has roles and its message is posted, or when the message of a reaction menu was deleted
-  messageId       String?
+  // One menu per message, also when two are set up on it at once
+  messageId       String?       @unique
   // Only shown to admins, to tell menus apart. Menus from before names fall back to their title or roles
   name            String?
   // Null to use the default text
@@ -363,8 +364,6 @@ model ReactionRoleMenu {
 
   // Indexes
   @@index([guildId])
-  // Looked up with every press of a role button
-  @@index([messageId])
 }
 
 enum RoleMenuStyle {
