@@ -1567,7 +1567,10 @@
       "disabled": "Dieses Menü ist gerade ausgeschaltet."
     },
     "create": {
-      "maximum": "Dieser Server hat schon {{max}} Rollenmenüs, mehr gehen nicht. Lösch eins, bevor du ein neues erstellst."
+      "maximum": "Dieser Server hat schon {{max}} Rollenmenüs, mehr gehen nicht. Lösch eins, bevor du ein neues erstellst.",
+      "channelOrMessage": "Wähl einen Kanal für ein Menü mit Buttons oder füg einen Nachrichtenlink für ein Menü mit Reaktionen ein. Nur eins von beiden.",
+      "modalTitle": "Rollenmenü hinzufügen",
+      "namePlaceholder": "Nur Admins sehen ihn, z. B. Regeln"
     },
     "list": {
       "title": "### {{icon.drama}} Rollenmenüs",
@@ -1583,7 +1586,9 @@
       "placeholder": "Wähl ein Menü aus, um es zu ändern",
       "unnamed": "Menü ohne Namen",
       "moreRoles": "{{roles}} +{{count, number}}",
-      "optionDescription": "{{channel}} · {{roles}}"
+      "optionDescription": "{{channel}} · {{roles}}",
+      "itemReactions": "{{position}}. **{{name}}** auf einer Nachricht in {{channel}} · {{roles}}",
+      "optionDescriptionReactions": "Reaktionen in {{channel}} · {{roles}}"
     },
     "settings": {
       "title": "### {{icon.drama}} Rollenmenü",
@@ -1597,11 +1602,15 @@
         "posted": "-# Hier gepostet: {{url}}",
         "missingChannel": "Den Kanal des Menüs gibt es nicht mehr. Wähl unter Allgemein einen neuen aus.",
         "missingPermissions": "Ich kann das Menü nicht in {{channel}} posten, weil mir dort diese Berechtigungen fehlen: {{permissions}}.",
-        "notPosted": "Das Menü ist gerade nicht in {{channel}} gepostet. Versuch, es nochmal zu posten."
+        "notPosted": "Das Menü ist gerade nicht in {{channel}} gepostet. Versuch, es nochmal zu posten.",
+        "messageGone": "Die Nachricht des Menüs wurde gelöscht. Verschieb das Menü mit dem Button unten zu einer anderen Nachricht.",
+        "missingReactionPermissions": "Ich kann die Reaktionen des Menüs in {{channel}} nicht nutzen, weil mir dort diese Berechtigungen fehlen: {{permissions}}.",
+        "reactions": "-# Hier wird reagiert: {{url}}",
+        "reactionsNoRoles": "-# Füg eine Rolle hinzu, dann reagiere ich mit ihrem Emoji auf diese Nachricht: {{url}}"
       },
       "roles": {
         "label": "Rollen",
-        "description": "Die Rollen, die man sich aussuchen kann, jede mit dem Emoji ihres Buttons. Wähl eine Rolle nochmal aus, um ihr Emoji zu ändern.",
+        "description": "Die Rollen, die man sich aussuchen kann, jede mit ihrem Emoji, als Button oder als Reaktion. Wähl eine Rolle nochmal aus, um ihr Emoji zu ändern.",
         "input": "Emoji",
         "placeholder": "🔴 oder :emoji_name:",
         "invalid": "Das ist kein Emoji, das ich benutzen kann. Gib ein normales Emoji ein oder den Namen von einem Emoji dieses Servers, wie `:valor:`."
@@ -1628,7 +1637,7 @@
       },
       "enabled": {
         "label": "Eingeschaltet",
-        "description": "Ausgeschaltet bleibt das Menü gepostet, aber seine Buttons geben keine Rollen mehr."
+        "description": "Ausgeschaltet bleibt das Menü, wo es ist, gibt aber keine Rollen mehr."
       },
       "requiredRoles": {
         "label": "Benötigte Rollen",
@@ -1636,13 +1645,20 @@
       },
       "repost": "Nochmal posten",
       "delete": "Löschen",
-      "back": "Alle Menüs"
+      "back": "Alle Menüs",
+      "move": "Andere Nachricht wählen",
+      "removeOnUnreact": {
+        "label": "Rolle beim Entfernen wegnehmen",
+        "description": "Ob man die Rolle wieder verliert, wenn man seine Reaktion entfernt. Schalt es aus für eine Nachricht wie deine Regeln, bei der eine Reaktion nur eine Rolle geben soll."
+      }
     },
     "delete": {
       "question": "### **{{name}}** löschen?\nSeine Nachricht wird auch gelöscht. Rollen, die sich schon jemand ausgesucht hat, bleiben.",
       "confirm": "Menü löschen",
       "cancel": "Behalten",
-      "success": "Das Rollenmenü und seine Nachricht sind gelöscht."
+      "success": "Das Rollenmenü und seine Nachricht sind gelöscht.",
+      "questionReactions": "### **{{name}}** löschen?\nSeine Nachricht bleibt, ich nehme nur meine Reaktionen davon runter. Rollen, die sich schon jemand ausgesucht hat, bleiben.",
+      "successReactions": "Das Rollenmenü ist gelöscht und meine Reaktionen sind von seiner Nachricht runter."
     },
     "select": {
       "requirements": "Dir fehlt die Rolle, die man für dieses Menü braucht.",
@@ -1656,7 +1672,31 @@
     "tips": {
       "roles": ["Der Bot kann nur Rollen unter seiner eigenen höchsten Rolle vergeben.", "Gelöschte Rollen werden von selbst aus dem Menü genommen."],
       "text": ["Jede Änderung ist sofort im geposteten Menü zu sehen."],
-      "general": ["Alle Rollenmenüs kannst du auch auf einmal ausschalten, in der Liste unter /rollenmenü-einstellungen einstellungen."]
+      "general": [
+        "Alle Rollenmenüs kannst du auch auf einmal ausschalten, in der Liste unter /rollenmenü-einstellungen einstellungen.",
+        "Reaktionsmenüs brauchen in ihrem Kanal Nachrichten verwalten, um Reaktionen zurückzunehmen, die keine Rolle geben konnten."
+      ]
+    },
+    "target": {
+      "invalidLink": "Das ist kein Link zu einer Nachricht auf diesem Server. Klick mit rechts auf die Nachricht und wähl Nachrichtenlink kopieren.",
+      "notFound": "Ich finde diese Nachricht nicht. Vielleicht wurde sie gelöscht.",
+      "permissions": "Ich kann auf dieser Nachricht keine Reaktionen nutzen, weil mir in {{channel}} diese Berechtigungen fehlen: {{permissions}}.",
+      "taken": "Diese Nachricht hat schon ein Rollenmenü. Wähl darauf Apps > Rollenmenü hinzufügen, um seine Einstellungen zu öffnen."
+    },
+    "move": {
+      "modalTitle": "Zu einer anderen Nachricht verschieben",
+      "label": "Nachrichtenlink",
+      "placeholder": "https://discord.com/channels/..."
+    },
+    "reaction": {
+      "notGiven": "Ich konnte dir die Rolle {{role}} auf {{server}} nicht geben. {{reason}}\n-# {{jump}}",
+      "notRemoved": "Ich konnte dir die Rolle {{role}} auf {{server}} nicht wegnehmen. {{reason}}\n-# {{jump}}",
+      "disabled": "Dieses Rollenmenü ist gerade ausgeschaltet.",
+      "cantAssign": "Ich kann diese Rolle gerade weder vergeben noch wegnehmen. Sag den Admins des Servers Bescheid.",
+      "requirements": "Dafür brauchst du erst eine dieser Rollen: {{roles}}.",
+      "error": "Da ist was schiefgelaufen. Versuch es gleich nochmal.",
+      "jump": "Zum Menü",
+      "unknownRole": "unbekannte Rolle"
     }
   },
   "birthday": {

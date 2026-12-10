@@ -182,6 +182,13 @@ async function seedJoinRoles() {
   await prisma.joinRoles.create({ data: { guildId: IDS.guild, memberRoleIds: [IDS.trainerRole], botRoleIds: [IDS.botsRole] } });
 }
 
+/** A role menu with buttons, not posted yet, under a known ID so the steps can pick it. */
+async function seedRoleMenu() {
+  await prisma.reactionRoleMenu.create({
+    data: { id: 'preview-menu', guildId: IDS.guild, channelId: IDS.general, name: 'Trainers', roles: { create: [{ emoji: '🔴', roleId: IDS.trainerRole }] } },
+  });
+}
+
 /** Every log in the logs channel. */
 async function seedLogs() {
   await prisma.guildLogs.create({ data: { guildId: IDS.guild, defaultChannelId: IDS.logs } });
@@ -248,6 +255,31 @@ export const SCENES: Scene[] = [
       { select: 'settings:welcome:welcome:_page', values: ['roles'] },
       { click: 'Give to Members Already Here' },
       { click: 'Give Roles' },
+    ],
+  },
+  {
+    name: 'role-menus',
+    description: 'The list of role menus, a menu with buttons, its general settings, and posting it',
+    seed: seedRoleMenu,
+    steps: [
+      { command: '/role-menu-config settings' },
+      { select: 'Pick a menu to change it', values: ['preview-menu'] },
+      { select: 'settings:rolemenu-preview-menu:roles:_page', values: ['general'] },
+      { click: 'Post again' },
+    ],
+  },
+  {
+    name: 'reaction-menu',
+    description: 'A role menu with reactions on an existing message: creating it, adding a role, a member reacting, and the list',
+    seed: seedRoleMenu,
+    steps: [
+      { say: 'Welcome! Read the rules in the pins, then react below to get your roles.' },
+      { command: '/role-menu-config create', options: { name: 'Rules', message: '{{link:Read the rules}}' } },
+      { select: 'Add a role, or pick one to change it', values: [IDS.trainerRole] },
+      { submit: { value: '✅' } },
+      { select: 'settings:rolemenu-', values: ['general'] },
+      { react: '✅', on: 'Read the rules', as: sam },
+      { command: '/role-menu-config settings' },
     ],
   },
   {

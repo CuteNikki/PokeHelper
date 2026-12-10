@@ -573,7 +573,10 @@
       "disabled": "This menu is turned off right now."
     },
     "create": {
-      "maximum": "This server already has {{max}} role menus, the most there can be. Delete one before creating a new one."
+      "maximum": "This server already has {{max}} role menus, the most there can be. Delete one before creating a new one.",
+      "channelOrMessage": "Pick a channel for a menu with buttons, or paste a message link for a menu with reactions. Just one of them.",
+      "modalTitle": "Add a role menu",
+      "namePlaceholder": "Only admins see it, like Rules"
     },
     "list": {
       "title": "### {{icon.drama}} Role Menus",
@@ -589,7 +592,9 @@
       "placeholder": "Pick a menu to change it",
       "unnamed": "Unnamed menu",
       "moreRoles": "{{roles}} +{{count, number}}",
-      "optionDescription": "{{channel}} · {{roles}}"
+      "optionDescription": "{{channel}} · {{roles}}",
+      "itemReactions": "{{position}}. **{{name}}** on a message in {{channel}} · {{roles}}",
+      "optionDescriptionReactions": "Reactions in {{channel}} · {{roles}}"
     },
     "settings": {
       "title": "### {{icon.drama}} Role Menu",
@@ -603,11 +608,15 @@
         "posted": "-# Posted here: {{url}}",
         "missingChannel": "The menu's channel doesn't exist anymore. Pick a new one under General.",
         "missingPermissions": "I can't post the menu in {{channel}}, as I'm missing these permissions there: {{permissions}}.",
-        "notPosted": "The menu isn't posted in {{channel}} right now. Try posting it again."
+        "notPosted": "The menu isn't posted in {{channel}} right now. Try posting it again.",
+        "messageGone": "The menu's message was deleted. Move the menu to another message with the button below.",
+        "missingReactionPermissions": "I can't use the menu's reactions in {{channel}}, as I'm missing these permissions there: {{permissions}}.",
+        "reactions": "-# Members react here: {{url}}",
+        "reactionsNoRoles": "-# Add a role, and I'll react to this message with its emoji: {{url}}"
       },
       "roles": {
         "label": "Roles",
-        "description": "The roles members can pick, each with the emoji of its button. Pick a role again to change its emoji.",
+        "description": "The roles members can pick, each with its emoji, on a button or as a reaction. Pick a role again to change its emoji.",
         "input": "Emoji",
         "placeholder": "🔴 or :emoji_name:",
         "invalid": "That's not an emoji I can use. Type a normal emoji, or the name of one of this server's emoji, like `:valor:`."
@@ -634,7 +643,7 @@
       },
       "enabled": {
         "label": "Turned on",
-        "description": "When off, the menu stays posted, but its buttons don't give out roles."
+        "description": "When off, the menu stays where it is, but doesn't give out roles."
       },
       "requiredRoles": {
         "label": "Required roles",
@@ -642,13 +651,20 @@
       },
       "repost": "Post again",
       "delete": "Delete",
-      "back": "All menus"
+      "back": "All menus",
+      "move": "Move to another message",
+      "removeOnUnreact": {
+        "label": "Remove role on unreact",
+        "description": "Whether taking a reaction back also takes its role away. Turn it off for a message like your rules, where reacting should only give a role."
+      }
     },
     "delete": {
       "question": "### Delete **{{name}}**?\nIts message is deleted too. Members keep the roles they already picked.",
       "confirm": "Delete menu",
       "cancel": "Keep it",
-      "success": "The role menu and its message are deleted."
+      "success": "The role menu and its message are deleted.",
+      "questionReactions": "### Delete **{{name}}**?\nIts message stays, I only take my reactions off it. Members keep the roles they already picked.",
+      "successReactions": "The role menu is deleted, and my reactions are off its message."
     },
     "select": {
       "requirements": "You don't have the role you need to use this menu.",
@@ -662,7 +678,31 @@
     "tips": {
       "roles": ["The bot can only give roles below its own highest role.", "Deleted roles are taken out of the menu by themselves."],
       "text": ["Every change shows up in the posted menu right away."],
-      "general": ["All role menus can also be turned off at once, from the list in /role-menu-config settings."]
+      "general": [
+        "All role menus can also be turned off at once, from the list in /role-menu-config settings.",
+        "Reaction menus need Manage Messages in their channel, to take back reactions that couldn't give a role."
+      ]
+    },
+    "target": {
+      "invalidLink": "That's not a link to a message on this server. Right-click the message and pick Copy Message Link.",
+      "notFound": "I can't find that message. It may have been deleted.",
+      "permissions": "I can't use reactions on that message, as I'm missing these permissions in {{channel}}: {{permissions}}.",
+      "taken": "That message already has a role menu. Pick Apps > Add role menu on it to open its settings."
+    },
+    "move": {
+      "modalTitle": "Move to another message",
+      "label": "Message link",
+      "placeholder": "https://discord.com/channels/..."
+    },
+    "reaction": {
+      "notGiven": "Couldn't give you the {{role}} role on {{server}}. {{reason}}\n-# {{jump}}",
+      "notRemoved": "Couldn't take the {{role}} role away on {{server}}. {{reason}}\n-# {{jump}}",
+      "disabled": "That role menu is turned off right now.",
+      "cantAssign": "I can't hand out or take away that role right now. Let the server's admins know.",
+      "requirements": "You need one of these roles first: {{roles}}.",
+      "error": "Something went wrong. Try again in a moment.",
+      "jump": "Go to the menu",
+      "unknownRole": "unknown role"
     }
   },
   "dev": {

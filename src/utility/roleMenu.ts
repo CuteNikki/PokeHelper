@@ -6,6 +6,7 @@ import {
   type Guild,
   heading,
   HeadingLevel,
+  channelMention,
   type Message,
   type PermissionsString,
   roleMention,
@@ -17,19 +18,21 @@ import { getFeatureSwitches } from 'database/features';
 import {
   deleteRoleMenu as deleteRoleMenuFromDatabase,
   getRoleMenu,
+  getRoleMenuByMessageId,
   removeRoleFromMenus,
   replaceRoleMenuEmoji,
   updateRoleMenu,
   type RoleMenu,
 } from 'database/roleMenu';
 
-import { isMessageGone } from 'utility/discord';
+import { formatPermissions, isMessageGone } from 'utility/discord';
 import { DiscordLimits } from 'utility/discordLimits';
 import { customEmojiId } from 'utility/emoji';
 import { guildTranslate, type Translate } from 'utility/i18next';
 import { logger } from 'utility/logger';
 import { KeyedQueue } from 'utility/queue';
 import { quietMessageOf, type ResponsePayload } from 'utility/response';
+import { missingBotPermissions } from 'utility/settings';
 import { ThemeColors } from 'utility/theme';
 
 /** The most role menus a server can have. */
@@ -38,11 +41,25 @@ export const MAX_ROLE_MENUS = 20;
 export const MAX_MENU_ROLES = 20;
 /** What the bot needs in the channel a menu is posted in. */
 export const ROLE_MENU_CHANNEL_PERMISSIONS: PermissionsString[] = ['ViewChannel', 'SendMessages'];
+/** What the bot needs in the channel of a reaction menu: to read the message, react to it, and take members' reactions back. */
+export const REACTION_MENU_PERMISSIONS: PermissionsString[] = ['ViewChannel', 'ReadMessageHistory', 'AddReactions', 'ManageMessages'];
 /** Custom IDs of the buttons members pick their roles with, followed by the role ID. Kept from the first role menus, so their buttons keep working. */
 export const ROLE_BUTTON_PREFIX = 'rr_sel_';
 
 /** Changes to a menu's message run one after another per menu, so two quick changes can't post it twice. */
 const queue = new KeyedQueue();
+
+/**
+ * Picks of the same member one at a time, by button or reaction, each with their roles as they are after the one before. Otherwise two
+ * quick picks in a single-choice menu would each see none of the other's role, and both roles would be given.
+ */
+export const rolePicks = new KeyedQueue();
+
+/** How an emoji is told apart in reactions: a server emoji by its ID, a normal one without the variation selector, which Discord may drop. */
+export const emojiKey = (emoji: string) => customEmojiId(emoji) ?? emoji.replaceAll('\uFE0F', '');
+
+/** The {@link emojiKey} of a reaction's emoji. */
+export const reactionKey = (emoji: { id: string | null; name: string | null }) => emoji.id ?? emoji.name?.replaceAll('\uFE0F', '') ?? '';
 
 /** Build the message members pick their roles from. It's public, so pass the server's language. */
 export function buildRoleMenuMessage(menu: RoleMenu, t: Translate): ResponsePayload {
@@ -84,11 +101,22 @@ async function fetchMenuMessage(guild: Guild, channelId: string, messageId: stri
   }
 }
 
-/** Delete the posted message of a menu, if there is one. A message that's already gone, or can't be deleted, is left as it is. */
-async function deleteMenuMessage(guild: Guild, channelId: string, messageId: string | null) {
-  if (!messageId) return;
-  const message = await fetchMenuMessage(guild, channelId, messageId).catch(() => null);
-  await message?.delete().catch((error: unknown) => logger.warn(error, `Failed to delete the role menu message ${messageId}`));
+/**
+ * Take a menu off its message: delete the bot's own post of a button menu, or take the bot's reactions off the message of a reaction menu,
+ * which isn't the bot's to delete. A message that's already gone, or can't be changed, is left as it is.
+ */
+async function takeDownMenu(guild: Guild, menu: Pick<RoleMenu, 'style' | 'channelId' | 'messageId'>) {
+  if (!menu.messageId) return;
+  const message = await fetchMenuMessage(guild, menu.channelId, menu.messageId).catch(() => null);
+  if (!message) return;
+
+  if (menu.style === 'buttons') {
+    await message.delete().catch((error: unknown) => logger.warn(error, `Failed to delete the role menu message ${message.id}`));
+    return;
+  }
+  for (const reaction of message.reactions.cache.filter((reaction) => reaction.me).values()) {
+    await reaction.users.remove().catch((error: unknown) => logger.warn(error, `Failed to take a reaction off the role menu message ${message.id}`));
+  }
 }
 
 /**
@@ -103,9 +131,10 @@ async function syncNow(guild: Guild, menuId: string, force: boolean) {
   try {
     const menu = await getRoleMenu(menuId);
     if (!menu || menu.guildId !== guild.id) return;
+    if (menu.style === 'reactions') return await syncReactions(guild, menu);
 
     if (menu.roles.length === 0 || force) {
-      await deleteMenuMessage(guild, menu.channelId, menu.messageId);
+      await takeDownMenu(guild, menu);
       if (menu.messageId) await updateRoleMenu(menu.id, { messageId: null });
       if (menu.roles.length === 0) return;
     }
@@ -128,19 +157,66 @@ async function syncNow(guild: Guild, menuId: string, force: boolean) {
   }
 }
 
+/**
+ * Make the bot's reactions on the message of a reaction menu match its roles. The reactions of roles taken out go first, which makes room
+ * for new ones, as a message can only have 20 different reactions. A message that's gone is forgotten, so the panel says so.
+ */
+async function syncReactions(guild: Guild, menu: RoleMenu) {
+  if (!menu.messageId) return;
+  const message = await fetchMenuMessage(guild, menu.channelId, menu.messageId);
+  if (!message) {
+    await updateRoleMenu(menu.id, { messageId: null });
+    return;
+  }
+
+  const wanted = new Set(menu.roles.map((role) => emojiKey(role.emoji)));
+  const own = message.reactions.cache.filter((reaction) => reaction.me);
+  for (const reaction of own.filter((reaction) => !wanted.has(reactionKey(reaction.emoji))).values()) await reaction.users.remove();
+
+  const present = new Set(own.map((reaction) => reactionKey(reaction.emoji)));
+  for (const role of menu.roles) if (!present.has(emojiKey(role.emoji))) await message.react(role.emoji);
+}
+
+/**
+ * Why a message can't get a reaction menu, ready to show, or null if it can. `menuId` is the menu that's moved there, if one is.
+ * Problems asking Discord are thrown, so a message isn't called deleted when it's not.
+ */
+export async function reactionTargetProblem(guild: Guild, channelId: string, messageId: string, t: Translate, menuId?: string): Promise<string | null> {
+  const channel = guild.channels.cache.get(channelId);
+  if (!channel?.isTextBased()) return t('roleMenu.target.notFound');
+
+  const missing = missingBotPermissions(guild, channelId, REACTION_MENU_PERMISSIONS);
+  if (missing.length > 0) return t('roleMenu.target.permissions', { channel: channelMention(channelId), permissions: formatPermissions(missing, t) });
+
+  if (!(await fetchMenuMessage(guild, channelId, messageId))) return t('roleMenu.target.notFound');
+  const existing = await getRoleMenuByMessageId(messageId);
+  if (existing && existing.id !== menuId) return t('roleMenu.target.taken');
+  return null;
+}
+
 /** Move a menu to another channel: its message there is posted by {@link syncRoleMenuMessage}, and the old one is deleted. */
 export async function moveRoleMenu(guild: Guild, menuId: string, channelId: string) {
   return queue.run(menuId, async () => {
     const menu = await getRoleMenu(menuId);
     if (!menu || menu.guildId !== guild.id || menu.channelId === channelId) return;
-    await deleteMenuMessage(guild, menu.channelId, menu.messageId);
+    await takeDownMenu(guild, menu);
     await updateRoleMenu(menuId, { channelId, messageId: null });
+  });
+}
+
+/** Move a reaction menu to another message, checked with {@link reactionTargetProblem}: the bot's reactions go from the old one to it. */
+export async function moveReactionMenu(guild: Guild, menuId: string, channelId: string, messageId: string) {
+  return queue.run(menuId, async () => {
+    const menu = await getRoleMenu(menuId);
+    if (!menu || menu.guildId !== guild.id || menu.messageId === messageId) return;
+    await takeDownMenu(guild, menu);
+    await syncNow(guild, (await updateRoleMenu(menuId, { channelId, messageId })).id, false);
   });
 }
 
 export async function deleteRoleMenu(guild: Guild, menu: RoleMenu) {
   return queue.run(menu.id, async () => {
-    await deleteMenuMessage(guild, menu.channelId, menu.messageId);
+    await takeDownMenu(guild, menu);
     await deleteRoleMenuFromDatabase(menu.id);
   });
 }

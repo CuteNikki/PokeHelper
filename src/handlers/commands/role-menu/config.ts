@@ -21,6 +21,7 @@ import { DiscordLimits } from 'utility/discordLimits';
 import { getTranslate } from 'utility/i18next';
 import { createResponse, sendResponse } from 'utility/response';
 import { MAX_ROLE_MENUS, ROLE_MENU_CHANNEL_PERMISSIONS } from 'utility/roleMenu';
+import { createReactionMenuFromLink } from 'utility/roleMenuSetup';
 import { missingBotPermissions, settingsContext } from 'utility/settings';
 
 export default new Command({
@@ -33,20 +34,22 @@ export default new Command({
     .addSubcommand((cmd) =>
       cmd
         .setName('create')
-        .setDescription('Create a role menu')
-        .addChannelOption((option) =>
-          option
-            .setName('channel')
-            .setDescription('The channel the menu is posted in')
-            .addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement)
-            .setRequired(true),
-        )
+        .setDescription('Create a role menu with buttons in a channel, or with reactions on a message')
         .addStringOption((option) =>
           option
             .setName('name')
             .setDescription('What the menu is called in your list of menus, only shown to admins')
             .setMaxLength(MAX_NAME_LENGTH)
             .setRequired(true),
+        )
+        .addChannelOption((option) =>
+          option
+            .setName('channel')
+            .setDescription('The channel the bot posts the menu in, with a button for each role')
+            .addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement),
+        )
+        .addStringOption((option) =>
+          option.setName('message').setDescription('Or a link to a message, like your rules, that members react to for their roles'),
         ),
     )
     .addSubcommand((cmd) =>
@@ -80,12 +83,22 @@ export default new Command({
   },
 });
 
-/** Create a menu and show its settings, where its roles are added. It's posted once it has a role. */
+/** Create a menu and show its settings, where its roles are added. It's posted, or reacted with, once it has a role. */
 async function handleCreate(interaction: ChatInputCommandInteraction<'cached'>): Promise<unknown> {
   // Creating the menu and showing its panel takes a few database queries
   await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
   const t = getTranslate(interaction.locale);
-  const channel = interaction.options.getChannel('channel', true, [ChannelType.GuildText, ChannelType.GuildAnnouncement]);
+  const name = interaction.options.getString('name', true).trim();
+  const channel = interaction.options.getChannel('channel', false, [ChannelType.GuildText, ChannelType.GuildAnnouncement]);
+  const link = interaction.options.getString('message');
+
+  if (link && !channel) {
+    const result = await createReactionMenuFromLink(interaction.guild, name, link, t);
+    if ('error' in result) return sendResponse(interaction, createResponse(result.error, 'error'), { ephemeral: true });
+    return sendResponse(interaction, await getRoleMenuSettings(result.menu.id).render(settingsContext(interaction), t), { ephemeral: true });
+  }
+  // Both or neither
+  if (!channel || link) return sendResponse(interaction, createResponse(t('roleMenu.create.channelOrMessage'), 'error'), { ephemeral: true });
 
   if ((await countRoleMenus(interaction.guildId)) >= MAX_ROLE_MENUS) {
     return sendResponse(interaction, createResponse(t('roleMenu.create.maximum', { max: formatNumber(MAX_ROLE_MENUS, t) }), 'error'), { ephemeral: true });
@@ -101,7 +114,7 @@ async function handleCreate(interaction: ChatInputCommandInteraction<'cached'>):
     );
   }
 
-  const menu = await createRoleMenu(interaction.guildId, channel.id, interaction.options.getString('name', true).trim());
+  const menu = await createRoleMenu(interaction.guildId, name, { channelId: channel.id });
   return sendResponse(interaction, await getRoleMenuSettings(menu.id).render(settingsContext(interaction), t), { ephemeral: true });
 }
 

@@ -8,16 +8,9 @@ import { getRoleMenuByMessageId } from 'database/roleMenu';
 import { fetchMember } from 'utility/discord';
 import { getTranslate } from 'utility/i18next';
 import { logger } from 'utility/logger';
-import { KeyedQueue } from 'utility/queue';
 import { createResponse } from 'utility/response';
-import { ROLE_BUTTON_PREFIX } from 'utility/roleMenu';
+import { ROLE_BUTTON_PREFIX, rolePicks } from 'utility/roleMenu';
 import { canGiveRole } from 'utility/roles';
-
-/**
- * Picks of the same member one at a time, each with their roles as they are after the one before. Otherwise two quick clicks in a
- * single-choice menu would each see none of the other's role, and both roles would be given.
- */
-const picks = new KeyedQueue();
 
 export default new Button({
   customId: ROLE_BUTTON_PREFIX,
@@ -53,7 +46,7 @@ export default new Button({
       return reply(t('roleMenu.select.cantAssign', { role: roleMention(roleId) }), 'error');
     }
 
-    return picks.run(`${interaction.guildId}:${interaction.user.id}`, async () => {
+    return rolePicks.run(`${interaction.guildId}:${interaction.user.id}`, async () => {
       try {
         // As they are now, which the pick before may have changed
         const member = await fetchMember(interaction.guild, interaction.user.id);

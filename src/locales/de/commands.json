@@ -23,15 +23,19 @@
     "options": {
       "create": {
         "name": "erstellen",
-        "description": "Erstell ein Rollenmenü",
+        "description": "Erstell ein Rollenmenü mit Buttons in einem Kanal oder mit Reaktionen auf einer Nachricht",
         "options": {
-          "channel": {
-            "name": "kanal",
-            "description": "Der Kanal, in dem das Menü gepostet wird"
-          },
           "name": {
             "name": "name",
             "description": "Wie das Menü in deiner Liste der Menüs heißt, nur für Admins sichtbar"
+          },
+          "channel": {
+            "name": "kanal",
+            "description": "Der Kanal, in dem der Bot das Menü postet, mit einem Button für jede Rolle"
+          },
+          "message": {
+            "name": "nachricht",
+            "description": "Oder ein Link zu einer Nachricht, wie deinen Regeln, auf die man für Rollen reagiert"
           }
         }
       },
@@ -46,6 +50,9 @@
         }
       }
     }
+  },
+  "Add role menu": {
+    "name": "Rollenmenü hinzufügen"
   },
   "botinfo": {
     "name": "botinfo",

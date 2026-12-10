@@ -9,6 +9,7 @@ import { buildQuestion } from 'utility/confirm';
 import { getTranslate } from 'utility/i18next';
 import { createResponse, sendError, withNotice } from 'utility/response';
 import { deleteRoleMenu, syncRoleMenuMessage } from 'utility/roleMenu';
+import { buildMoveReactionMenuModal } from 'utility/roleMenuSetup';
 import { settingsContext } from 'utility/settings';
 
 /** The buttons that act on one menu, followed by its ID. */
@@ -24,7 +25,12 @@ export default new Button({
     const t = getTranslate(interaction.locale);
     const { customId } = interaction;
 
-    // Answered first, as Discord gives up after 3 seconds. None of them opens a popup
+    // Opening a popup has to be the first answer, so the menu is checked once the popup is sent
+    if (customId.startsWith(ROLE_MENU_CUSTOM_ID.move)) {
+      return interaction.showModal(buildMoveReactionMenuModal(customId.slice(ROLE_MENU_CUSTOM_ID.move.length), t));
+    }
+
+    // Answered first, as Discord gives up after 3 seconds. None of the others opens a popup
     await interaction.deferUpdate();
 
     if (customId === ROLE_MENU_CUSTOM_ID.list) {
@@ -46,7 +52,8 @@ export default new Button({
 
     switch (action) {
       case ROLE_MENU_CUSTOM_ID.repost: {
-        await syncRoleMenuMessage(interaction.guild, menu.id, true);
+        // Only button menus have the button, but an out-of-date panel may still show it
+        if (menu.style === 'buttons') await syncRoleMenuMessage(interaction.guild, menu.id, true);
         return interaction.editReply(await getRoleMenuSettings(menu.id).render(settingsContext(interaction), t));
       }
 
@@ -54,7 +61,9 @@ export default new Button({
         return interaction.editReply(
           buildQuestion(
             {
-              question: t('roleMenu.delete.question', { name: roleMenuName(menu, interaction.guild, t) }),
+              question: t(menu.style === 'reactions' ? 'roleMenu.delete.questionReactions' : 'roleMenu.delete.question', {
+                name: roleMenuName(menu, interaction.guild, t),
+              }),
               confirm: t('roleMenu.delete.confirm'),
               cancel: t('roleMenu.delete.cancel'),
             },
@@ -64,7 +73,8 @@ export default new Button({
 
       case ROLE_MENU_CUSTOM_ID.confirmDelete: {
         await deleteRoleMenu(interaction.guild, menu);
-        return interaction.editReply(withNotice(t('roleMenu.delete.success'), 'success', await renderRoleMenuList(interaction.guild, t)));
+        const success = t(menu.style === 'reactions' ? 'roleMenu.delete.successReactions' : 'roleMenu.delete.success');
+        return interaction.editReply(withNotice(success, 'success', await renderRoleMenuList(interaction.guild, t)));
       }
 
       case ROLE_MENU_CUSTOM_ID.back:

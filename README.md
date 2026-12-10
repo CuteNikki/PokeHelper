@@ -34,6 +34,7 @@ _A Pokémon themed Discord bot_
 ### 🎭 Role Menus
 
 - Menus where members pick their own roles with a button, one or as many as they like
+- Or reactions on a message that's already there, like your rules, set up by right-clicking it, under Apps, or with its link. Reactions that can't give a role are taken back, with a DM saying why
 - Your own title and description, and roles members need to use a menu
 - Every change shows up in the posted menu right away, and deleted roles are taken out by themselves
 

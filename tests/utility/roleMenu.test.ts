@@ -5,7 +5,8 @@ import type { RoleMenu } from 'database/roleMenu';
 
 import { getTranslate, initI18Next } from 'utility/i18next';
 import { parseEmoji } from 'utility/emoji';
-import { buildRoleMenuMessage, ROLE_BUTTON_PREFIX } from 'utility/roleMenu';
+import { buildRoleMenuMessage, emojiKey, reactionKey, ROLE_BUTTON_PREFIX } from 'utility/roleMenu';
+import { parseMessageLink } from 'utility/discord';
 
 beforeAll(() => initI18Next());
 
@@ -88,5 +89,42 @@ describe('buildRoleMenuMessage', () => {
     const [container] = render(menu({ enabled: false }));
     expect(JSON.stringify(container)).toContain('turned off');
     expect(buttons(container!).every((button) => button.disabled)).toBe(true);
+  });
+});
+
+describe('parseMessageLink', () => {
+  const ids = { guildId: '111111111111111111', channelId: '222222222222222222', messageId: '333333333333333333' };
+
+  test('reads links from Copy Message Link, also of the test versions of Discord and its old domain', () => {
+    for (const host of ['discord.com', 'ptb.discord.com', 'canary.discord.com', 'discordapp.com']) {
+      expect(parseMessageLink(`https://${host}/channels/${ids.guildId}/${ids.channelId}/${ids.messageId}`)).toEqual(ids);
+    }
+    expect(parseMessageLink(`  https://discord.com/channels/${ids.guildId}/${ids.channelId}/${ids.messageId}/ `)).toEqual(ids);
+  });
+
+  test('refuses channel links, other sites and text', () => {
+    for (const input of [
+      `https://discord.com/channels/${ids.guildId}/${ids.channelId}`,
+      `https://example.com/channels/${ids.guildId}/${ids.channelId}/${ids.messageId}`,
+      `https://discord.com.example.com/channels/${ids.guildId}/${ids.channelId}/${ids.messageId}`,
+      'rules',
+      '',
+    ]) {
+      expect(parseMessageLink(input)).toBeNull();
+    }
+  });
+});
+
+describe('emoji of reactions', () => {
+  test("a server emoji matches its reaction by ID, whatever it's called now", () => {
+    expect(emojiKey('<:valor:111111111111111111>')).toBe(reactionKey({ id: '111111111111111111', name: 'renamed' }));
+    expect(emojiKey('<a:dance:222222222222222222>')).toBe(reactionKey({ id: '222222222222222222', name: 'dance' }));
+  });
+
+  test('a normal emoji matches its reaction with or without the variation selector', () => {
+    expect(emojiKey('❤️')).toBe(reactionKey({ id: null, name: '❤' }));
+    expect(emojiKey('❤')).toBe(reactionKey({ id: null, name: '❤️' }));
+    expect(emojiKey('🔴')).toBe(reactionKey({ id: null, name: '🔴' }));
+    expect(emojiKey('🔴')).not.toBe(reactionKey({ id: null, name: '🔵' }));
   });
 });

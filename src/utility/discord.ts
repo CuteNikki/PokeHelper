@@ -37,3 +37,12 @@ export async function fetchChannel(client: Client, channelId: string): Promise<C
 
 /** Permissions by their names in a language, in a line, like `View Channel, Send Messages`. */
 export const formatPermissions = (permissions: PermissionsString[], t: Translate) => permissions.map((permission) => t(`permission.${permission}`)).join(', ');
+
+// A link from Copy Message Link, also of the test versions of Discord and its old domain
+const MESSAGE_LINK = /^https:\/\/(?:(?:ptb|canary)\.)?discord(?:app)?\.com\/channels\/(\d{17,20})\/(\d{17,20})\/(\d{17,20})\/?$/;
+
+/** The server, channel and message of a message link, or null if the text isn't one. */
+export function parseMessageLink(text: string): { guildId: string; channelId: string; messageId: string } | null {
+  const match = MESSAGE_LINK.exec(text.trim());
+  return match ? { guildId: match[1]!, channelId: match[2]!, messageId: match[3]! } : null;
+}

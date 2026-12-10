@@ -2,6 +2,8 @@ import { prisma } from 'database/index';
 
 import type { ReactionRoleMenu } from 'generated/prisma/client';
 
+import { RecentCache } from 'utility/cache';
+
 // Roles are listed in the order they were added, which is the order of their buttons
 const withRoles = { roles: { orderBy: { createdAt: 'asc' } } } as const;
 
@@ -16,11 +18,36 @@ export const getRoleMenus = async (guildId: string) =>
 
 export const countRoleMenus = async (guildId: string) => prisma.reactionRoleMenu.count({ where: { guildId } });
 
-export const createRoleMenu = async (guildId: string, channelId: string, name: string) =>
-  prisma.reactionRoleMenu.create({ data: { guildId, channelId, name }, include: withRoles });
+/**
+ * The messages with reaction menus, by server, so reactions on any other message are skipped without asking the database. Forgotten when a
+ * menu is created or changed. A message a menu has left may stay in it a while, which only costs a lookup that finds nothing.
+ */
+const reactionMenuMessages = new RecentCache<Set<string>>(1000);
 
-export const updateRoleMenu = async (id: string, data: Partial<Omit<ReactionRoleMenu, 'id' | 'guildId'>>) =>
-  prisma.reactionRoleMenu.update({ where: { id }, data, include: withRoles });
+/** Whether a message may have a reaction menu, to look it up with {@link getRoleMenuByMessageId}. */
+export const mayHaveReactionMenu = async (guildId: string, messageId: string) =>
+  (
+    await reactionMenuMessages.get(guildId, async () => {
+      const menus = await prisma.reactionRoleMenu.findMany({ where: { guildId, style: 'reactions', messageId: { not: null } }, select: { messageId: true } });
+      return new Set(menus.map((menu) => menu.messageId!));
+    })
+  ).has(messageId);
+
+/** Create a menu. A reaction menu starts on its message right away, a button menu once it has roles to post. */
+export async function createRoleMenu(guildId: string, name: string, at: { channelId: string } | { channelId: string; messageId: string }) {
+  const menu = await prisma.reactionRoleMenu.create({
+    data: { guildId, name, ...at, ...('messageId' in at && { style: 'reactions' }) },
+    include: withRoles,
+  });
+  reactionMenuMessages.forget(guildId);
+  return menu;
+}
+
+export async function updateRoleMenu(id: string, data: Partial<Omit<ReactionRoleMenu, 'id' | 'guildId' | 'style'>>) {
+  const menu = await prisma.reactionRoleMenu.update({ where: { id }, data, include: withRoles });
+  reactionMenuMessages.forget(menu.guildId);
+  return menu;
+}
 
 export const deleteRoleMenu = async (id: string) => prisma.reactionRoleMenu.delete({ where: { id } });
 

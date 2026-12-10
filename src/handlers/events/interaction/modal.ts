@@ -3,6 +3,7 @@ import { Events } from 'discord.js';
 import { Event } from 'classes/base/event';
 
 import { handleSettingsModal } from 'settings/index';
+import { ROLE_MENU_CUSTOM_ID } from 'settings/roleMenu';
 import { TICKET_CONFIG_ID } from 'settings/tickets';
 
 import { COUNTING_PAGE_MODAL_PREFIX, handleCountingPageModal } from 'utility/counting/pages';
@@ -20,6 +21,7 @@ import { POKEDEX_SEARCH_MODAL_PREFIX } from 'utility/pokedex/entry';
 import { GUESS_MODAL_PREFIX, handleGuessModal } from 'utility/pokedex/guess';
 import { handlePokedexSearchModal } from 'utility/pokedex/pageRender';
 import { sendError } from 'utility/response';
+import { handleMoveReactionMenuModal, handleNewReactionMenuModal } from 'utility/roleMenuSetup';
 import { SETTINGS_CUSTOM_ID_PREFIX } from 'utility/settings';
 import { handleServerInfoModal, SERVER_INFO_PAGE_MODAL_PREFIX } from 'utility/serverInfo';
 import { STICKY_MODAL_PREFIX } from 'utility/sticky';
@@ -52,6 +54,8 @@ export default new Event({
       else if (interaction.customId.startsWith(TICKET_FORM_PREFIX)) await handleTicketForm(interaction);
       else if (interaction.customId === TICKET_CLOSE_MODAL_ID) await handleCloseModal(interaction);
       else if (interaction.customId === SUGGESTION_FORM_ID) await handleSuggestionForm(interaction);
+      else if (interaction.customId.startsWith(ROLE_MENU_CUSTOM_ID.newOnMessage)) await handleNewReactionMenuModal(interaction);
+      else if (interaction.customId.startsWith(ROLE_MENU_CUSTOM_ID.moveTo)) await handleMoveReactionMenuModal(interaction);
       else if (interaction.customId.startsWith(SUGGESTION_STATUS_PREFIX)) await handleStatusModal(interaction);
       else if (interaction.customId.startsWith(PARTICIPANTS_PREFIX)) {
         if (interaction.inCachedGuild()) await handleParticipantsModal(interaction);

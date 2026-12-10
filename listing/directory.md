@@ -30,7 +30,7 @@ Poke Helper brings the games and tools a community server needs, in a look that 
 
 • **Birthdays:** announcements and a birthday role, in everyone's own timezone
 
-• **Role menus:** members pick their own roles with a button
+• **Role menus:** members pick their own roles with a button, or by reacting to any message, like your rules
 
 • **Tickets:** private channels or threads with your team, with questions first, claiming, transcripts, ratings and stats
 
