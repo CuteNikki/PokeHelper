@@ -1606,7 +1606,8 @@
         "messageGone": "Die Nachricht des Menüs wurde gelöscht. Verschieb das Menü mit dem Button unten zu einer anderen Nachricht.",
         "missingReactionPermissions": "Ich kann die Reaktionen des Menüs in {{channel}} nicht nutzen, weil mir dort diese Berechtigungen fehlen: {{permissions}}.",
         "reactions": "-# Hier wird reagiert: {{url}}",
-        "reactionsNoRoles": "-# Füg eine Rolle hinzu, dann reagiere ich mit ihrem Emoji auf diese Nachricht: {{url}}"
+        "reactionsNoRoles": "-# Füg eine Rolle hinzu, dann reagiere ich mit ihrem Emoji auf diese Nachricht: {{url}}",
+        "missingReactions": "Ich konnte auf [die Nachricht]({{url}}) nicht mit {{emojis}} reagieren. Eine Nachricht hat höchstens {{max}} verschiedene Reaktionen, also nimm ein paar andere davon runter und öffne diese Einstellungen dann nochmal."
       },
       "roles": {
         "label": "Rollen",
@@ -1681,7 +1682,9 @@
       "invalidLink": "Das ist kein Link zu einer Nachricht auf diesem Server. Klick mit rechts auf die Nachricht und wähl Nachrichtenlink kopieren.",
       "notFound": "Ich finde diese Nachricht nicht. Vielleicht wurde sie gelöscht.",
       "permissions": "Ich kann auf dieser Nachricht keine Reaktionen nutzen, weil mir in {{channel}} diese Berechtigungen fehlen: {{permissions}}.",
-      "taken": "Diese Nachricht hat schon ein Rollenmenü. Wähl darauf Apps > Rollenmenü hinzufügen, um seine Einstellungen zu öffnen."
+      "taken": "Diese Nachricht hat schon ein Rollenmenü. Wähl darauf Apps > Rollenmenü hinzufügen, um seine Einstellungen zu öffnen.",
+      "full": "Auf dieser Nachricht ist noch Platz für {{room, number}} Reaktionen, das Menü braucht aber {{count, number}}, weil eine Nachricht nur {{max}} verschiedene hat. Nimm zuerst ein paar Reaktionen davon runter.",
+      "noRoom": "Diese Nachricht hat schon {{max}} verschiedene Reaktionen, mehr gehen nicht, also ist kein Platz für die des Menüs. Nimm zuerst ein paar Reaktionen davon runter."
     },
     "move": {
       "modalTitle": "Zu einer anderen Nachricht verschieben",

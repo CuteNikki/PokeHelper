@@ -25,7 +25,15 @@ import { formatNumber } from 'utility/duration';
 import { messageOf, quietMessageOf, type ResponsePayload } from 'utility/response';
 import { DiscordLimits } from 'utility/discordLimits';
 import { MAX_EMOJI_LENGTH, parseEmoji } from 'utility/emoji';
-import { MAX_MENU_ROLES, MAX_ROLE_MENUS, moveRoleMenu, REACTION_MENU_PERMISSIONS, ROLE_MENU_CHANNEL_PERMISSIONS, syncRoleMenuMessage } from 'utility/roleMenu';
+import {
+  MAX_MENU_ROLES,
+  MAX_ROLE_MENUS,
+  missingMenuReactions,
+  moveRoleMenu,
+  REACTION_MENU_PERMISSIONS,
+  ROLE_MENU_CHANNEL_PERMISSIONS,
+  syncRoleMenuMessage,
+} from 'utility/roleMenu';
 import { buildSwitchSection, createSettingsPanel, missingBotPermissions, type SettingsPanel } from 'utility/settings';
 import { ThemeColors } from 'utility/theme';
 
@@ -68,11 +76,14 @@ export function roleMenuName(menu: RoleMenu, guild: Guild, t: Translate): string
   return roles.length > ROLES_IN_NAME ? t('roleMenu.list.moreRoles', { roles: shown, count: roles.length - ROLES_IN_NAME }) : shown;
 }
 
+/** A menu as its panel shows it: with the emoji of a reaction menu that aren't on its message, like when there was no room. */
+type MenuSettings = RoleMenu & { missingReactions: string[] };
+
 /** Whether a menu is reactions on an existing message, rather than buttons on a message the bot posts. */
 const isReactionMenu = (menu: RoleMenu) => menu.style === 'reactions';
 
 /** Which message a reaction menu is on, or why it isn't working. */
-function reactionStatus(menu: RoleMenu, guild: Guild, t: Translate): string {
+function reactionStatus(menu: MenuSettings, guild: Guild, t: Translate): string {
   if (!menu.messageId) return t('settings.warning', { warning: t('roleMenu.settings.status.messageGone') });
   const url = messageLink(menu.channelId, menu.messageId, guild.id);
   const missing = missingBotPermissions(guild, menu.channelId, REACTION_MENU_PERMISSIONS);
@@ -82,11 +93,33 @@ function reactionStatus(menu: RoleMenu, guild: Guild, t: Translate): string {
       warning: t('roleMenu.settings.status.missingReactionPermissions', { channel, permissions: formatPermissions(missing, t) }),
     });
   }
+  if (menu.missingReactions.length > 0) {
+    const emojis = menu.missingReactions.join(' ');
+    return t('settings.warning', { warning: t('roleMenu.settings.status.missingReactions', { emojis, url, max: DiscordLimits.reactionsPerMessage }) });
+  }
   return t(menu.roles.length === 0 ? 'roleMenu.settings.status.reactionsNoRoles' : 'roleMenu.settings.status.reactions', { url });
 }
 
+/**
+ * Load a menu for its panel. Emoji that couldn't be added to a reaction menu's message are tried again first, so opening the panel after
+ * making room on the message adds them.
+ */
+async function loadMenuSettings(menuId: string, guildId: string, guild: Guild | null): Promise<MenuSettings | null> {
+  let menu = await getRoleMenu(menuId);
+  if (menu?.guildId !== guildId) return null;
+  if (!guild) return { ...menu, missingReactions: [] };
+
+  let missingReactions = await missingMenuReactions(guild, menu);
+  if (missingReactions.length > 0) {
+    await syncRoleMenuMessage(guild, menu.id);
+    menu = (await getRoleMenu(menuId)) ?? menu;
+    missingReactions = await missingMenuReactions(guild, menu);
+  }
+  return { ...menu, missingReactions };
+}
+
 /** Where the menu is posted, or why it isn't. */
-function status(menu: RoleMenu, guild: Guild, t: Translate): string {
+function status(menu: MenuSettings, guild: Guild, t: Translate): string {
   if (isReactionMenu(menu)) return reactionStatus(menu, guild, t);
   const channel = channelMention(menu.channelId);
   if (menu.roles.length === 0) return t('roleMenu.settings.status.noRoles', { channel });
@@ -101,7 +134,7 @@ function status(menu: RoleMenu, guild: Guild, t: Translate): string {
 
 /** The settings panel of one role menu. Every change is also made to the posted message right away. */
 export function getRoleMenuSettings(menuId: string): SettingsPanel {
-  return createSettingsPanel<RoleMenu>({
+  return createSettingsPanel<MenuSettings>({
     id: `${ROLE_MENU_PANEL_PREFIX}${menuId}`,
     title: (t) => t('roleMenu.settings.title'),
     permissions: ['ManageGuild'],
@@ -112,10 +145,7 @@ export function getRoleMenuSettings(menuId: string): SettingsPanel {
       { id: 'general', label: (t) => t('roleMenu.settings.categories.general'), icon: 'settings' },
     ],
     // The panel's custom IDs carry the menu's ID, so make sure it's a menu of this server
-    load: async (guildId) => {
-      const menu = await getRoleMenu(menuId);
-      return menu?.guildId === guildId ? menu : null;
-    },
+    load: (guildId, { guild }) => loadMenuSettings(menuId, guildId, guild),
     notConfigured: (t) => t('roleMenu.notFound'),
     // Role menus are server settings, so there's always a server
     header: (menu, { guild }, t) => (guild ? status(menu, guild, t) : null),

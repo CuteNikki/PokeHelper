@@ -101,7 +101,7 @@ export async function handleMoveReactionMenuModal(interaction: ModalSubmitIntera
 
   const target = parseMessageLink(interaction.fields.getTextInputValue(LINK_INPUT_ID));
   if (target?.guildId !== interaction.guildId) return sendError(interaction, t('roleMenu.target.invalidLink'));
-  const problem = await reactionTargetProblem(interaction.guild, target.channelId, target.messageId, t, menu.id);
+  const problem = await reactionTargetProblem(interaction.guild, target.channelId, target.messageId, t, menu);
   if (problem) return sendError(interaction, problem);
 
   try {

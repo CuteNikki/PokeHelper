@@ -612,7 +612,8 @@
         "messageGone": "The menu's message was deleted. Move the menu to another message with the button below.",
         "missingReactionPermissions": "I can't use the menu's reactions in {{channel}}, as I'm missing these permissions there: {{permissions}}.",
         "reactions": "-# Members react here: {{url}}",
-        "reactionsNoRoles": "-# Add a role, and I'll react to this message with its emoji: {{url}}"
+        "reactionsNoRoles": "-# Add a role, and I'll react to this message with its emoji: {{url}}",
+        "missingReactions": "I couldn't react to [the message]({{url}}) with {{emojis}}. A message takes {{max}} different reactions, so take some others off it, then open these settings again."
       },
       "roles": {
         "label": "Roles",
@@ -687,7 +688,9 @@
       "invalidLink": "That's not a link to a message on this server. Right-click the message and pick Copy Message Link.",
       "notFound": "I can't find that message. It may have been deleted.",
       "permissions": "I can't use reactions on that message, as I'm missing these permissions in {{channel}}: {{permissions}}.",
-      "taken": "That message already has a role menu. Pick Apps > Add role menu on it to open its settings."
+      "taken": "That message already has a role menu. Pick Apps > Add role menu on it to open its settings.",
+      "full": "That message has room for {{room, number}} more reactions, but the menu needs {{count, number}}, as a message takes {{max}} different ones. Take some reactions off it first.",
+      "noRoom": "That message already has {{max}} different reactions, the most a message can have, so there's no room for the menu's. Take some reactions off it first."
     },
     "move": {
       "modalTitle": "Move to another message",
