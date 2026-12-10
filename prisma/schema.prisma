@@ -337,16 +337,20 @@ model ReactionRoleMenu {
 
   // Configuration
   channelId       String
-  // Null until the menu has roles and its message is posted
+  // Null until a button menu has roles and its message is posted, or when the message of a reaction menu was deleted
   messageId       String?
   // Only shown to admins, to tell menus apart. Menus from before names fall back to their title or roles
   name            String?
   // Null to use the default text
   title           String?
   description     String?
-  enabled         Boolean  @default(true)
-  singleChoice    Boolean  @default(false)
-  requiredRoleIds String[] @default([])
+  enabled         Boolean       @default(true)
+  singleChoice    Boolean       @default(false)
+  requiredRoleIds String[]      @default([])
+  // Buttons on a message the bot posts, or reactions on an existing message, like a rules post
+  style           RoleMenuStyle @default(buttons)
+  // For reaction menus: whether taking a reaction back also takes the role back
+  removeOnUnreact Boolean       @default(true)
 
   // Timestamps
   createdAt DateTime @default(now())
@@ -361,6 +365,11 @@ model ReactionRoleMenu {
   @@index([guildId])
   // Looked up with every press of a role button
   @@index([messageId])
+}
+
+enum RoleMenuStyle {
+  buttons
+  reactions
 }
 
 model ReactionRole {
