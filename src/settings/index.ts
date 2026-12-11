@@ -4,6 +4,7 @@ import { buildTextModal } from 'utility/modal';
 
 import { birthdaySettings } from 'settings/birthday';
 import { countingSettings } from 'settings/counting';
+import { CUSTOM_MESSAGE_PANEL_PREFIX, getCustomMessageSettings } from 'settings/customMessages';
 import { levelingSettings } from 'settings/leveling';
 import { logSettings } from 'settings/logs';
 import { friendCodeSettings } from 'settings/friendCodes';
@@ -19,7 +20,7 @@ import { welcomeSettings } from 'settings/welcome';
 import { createResponse, sendError } from 'utility/response';
 import { parseSettingsCustomId, settingsContext, type SettingsInput, type SettingsModal, type SettingsPanel } from 'utility/settings';
 
-/** Every settings panel, so their buttons and selects can find them by ID. Role menus, join channels, giveaways, ticket panels and ticket types have one per item. */
+/** Every settings panel, so their buttons and selects can find them by ID. Role menus, join channels, giveaways, ticket panels, ticket types and custom messages have one per item. */
 const panels: SettingsPanel[] = [
   countingSettings,
   levelingSettings,
@@ -42,6 +43,7 @@ function getSettingsPanel(id: string) {
   if (id.startsWith(GIVEAWAY_PANEL_PREFIX)) return getGiveawaySettings(id.slice(GIVEAWAY_PANEL_PREFIX.length));
   if (id.startsWith(TICKET_PANEL_PREFIX)) return getTicketPanelSettings(id.slice(TICKET_PANEL_PREFIX.length));
   if (id.startsWith(TICKET_TYPE_PREFIX)) return getTicketTypeSettings(id.slice(TICKET_TYPE_PREFIX.length));
+  if (id.startsWith(CUSTOM_MESSAGE_PANEL_PREFIX)) return getCustomMessageSettings(id.slice(CUSTOM_MESSAGE_PANEL_PREFIX.length));
   return panels.find((panel) => panel.id === id);
 }
 

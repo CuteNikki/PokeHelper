@@ -54,6 +54,39 @@
   "Add role menu": {
     "name": "Rollenmenü hinzufügen"
   },
+  "message-config": {
+    "name": "nachrichten-einstellungen",
+    "description": "Bau Nachrichten, die der Bot postet, wie Ankündigungen oder Info-Kanäle, und bearbeite sie später",
+    "options": {
+      "create": {
+        "name": "erstellen",
+        "description": "Erstell eine Nachricht und füg dann Texte, Bilder und Buttons hinzu",
+        "options": {
+          "name": {
+            "name": "name",
+            "description": "Wie die Nachricht in deiner Liste der Nachrichten heißt, nur für Admins sichtbar"
+          },
+          "channel": {
+            "name": "kanal",
+            "description": "Wo sie gepostet wird. Lass es weg für eine Nachricht, die nur Buttons anderer zeigen"
+          }
+        }
+      },
+      "edit": {
+        "name": "bearbeiten",
+        "description": "Bearbeite eine Nachricht oder sieh dir alle an",
+        "options": {
+          "message": {
+            "name": "nachricht",
+            "description": "Die Nachricht, die du bearbeiten willst. Lass es weg, um alle zu sehen"
+          }
+        }
+      }
+    }
+  },
+  "Edit message": {
+    "name": "Nachricht bearbeiten"
+  },
   "botinfo": {
     "name": "botinfo",
     "description": "Status, Host-Infos und Statistiken des Bots"

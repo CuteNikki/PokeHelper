@@ -298,6 +298,7 @@
       "birthday": "Geburtstage",
       "counting": "Zählen",
       "role-menu": "Rollenmenüs",
+      "messages": "Nachrichten",
       "temp-voice": "Sprachkanäle",
       "starboard": "Starboard",
       "suggestions": "Vorschläge",
@@ -1700,6 +1701,258 @@
       "error": "Da ist was schiefgelaufen. Versuch es gleich nochmal.",
       "jump": "Zum Menü",
       "unknownRole": "unbekannte Rolle"
+    }
+  },
+  "customMessages": {
+    "notFound": "Ich konnte diese Nachricht nicht finden. Vielleicht wurde sie gelöscht.",
+    "notCustom": "Diese Nachricht wurde nicht mit {{command.message-config create}} erstellt, also kann ich sie nicht bearbeiten.",
+    "outdated": "Jemand hat diese Nachricht geändert, seit du sie geöffnet hast, also ist nichts passiert. Öffne sie nochmal, um zu sehen, wie sie jetzt aussieht.",
+    "discarded": "Die Änderungen wurden verworfen. Der Entwurf ist wieder das, was Mitglieder sehen.",
+    "deleteQuestion": "**{{name}}** löschen? Das kann nicht rückgängig gemacht werden.",
+    "deleteQuestionPosted": "**{{name}}** löschen? Der Post wird auch gelöscht. Das kann nicht rückgängig gemacht werden.",
+    "deleteConfirm": "Löschen",
+    "keep": "Behalten",
+    "deleted": "**{{name}}** wurde gelöscht.",
+    "list": {
+      "title": "### {{icon.megaphone}} Nachrichten",
+      "count": "Nachrichten: **{{count}}/{{max}}**",
+      "none": "Es gibt noch keine Nachrichten. Erstell eine mit dem Button unten.",
+      "details": "{{where}} · {{status}}",
+      "buttonsOnly": "Nur über Buttons sichtbar",
+      "create": "Neue Nachricht"
+    },
+    "create": {
+      "title": "Neue Nachricht",
+      "name": "Name",
+      "nameDescription": "Wie sie in deiner Liste der Nachrichten heißt, nur für Admins sichtbar",
+      "channel": "Kanal",
+      "channelDescription": "Wo sie gepostet wird. Leer lassen für eine Nachricht, die nur Buttons zeigen",
+      "maximum": "Ein Server kann {{max}} Nachrichten haben. Lösch eine, um Platz zu machen."
+    },
+    "editor": {
+      "title": "### {{icon.megaphone}} {{name}}",
+      "channel": "Kanal: {{channel}}",
+      "noChannel": "Kanal: **Keiner**, nur über Buttons sichtbar",
+      "missingChannel": "Der Kanal der Nachricht existiert nicht mehr. Such in ihren Einstellungen einen neuen aus.",
+      "missingPermissions": "Ich kann in diesem Kanal nicht posten, da mir dort diese Berechtigungen fehlen: {{permissions}}.",
+      "statusLine": "Status: **{{status}}**",
+      "statusLinked": "Status: [**{{status}}**]({{url}})",
+      "status": {
+        "notPosted": "Nur Entwurf",
+        "upToDate": "Live",
+        "changes": "Live, mit noch nicht geposteten Änderungen",
+        "postGone": "Post wurde gelöscht"
+      },
+      "components": "Komponenten: **{{count}}/{{max}}**",
+      "text": "Text: **{{count}}/{{max}}** Zeichen",
+      "uploads": "Uploads: **{{size}}/{{max}} MB**",
+      "empty": "Noch keine Blöcke. Füg mit dem Menü unten einen Text, Bilder, eine Trennlinie oder Buttons hinzu.",
+      "block": "**{{icon}} {{position}}. {{type}}**",
+      "open": "Bearbeiten",
+      "edit": "Bearbeiten",
+      "add": "Block hinzufügen",
+      "post": "Posten",
+      "update": "Nachricht aktualisieren",
+      "publish": "Veröffentlichen",
+      "preview": "Vorschau",
+      "discard": "Änderungen verwerfen",
+      "settings": "Einstellungen",
+      "delete": "Löschen",
+      "back": "Alle Nachrichten"
+    },
+    "blockTypes": {
+      "text": "Text",
+      "textDescription": "Text mit Discord-Formatierung, mit einem Bild oder Button daneben",
+      "pictures": "Bilder",
+      "picturesDescription": "Bis zu 10 Bilder, hochgeladen oder verlinkt",
+      "divider": "Trennlinie",
+      "dividerDescription": "Eine Linie oder etwas Abstand zwischen Blöcken",
+      "buttons": "Buttons"
+    },
+    "buttonTypes": {
+      "link": "Link-Button",
+      "linkDescription": "Öffnet eine Website oder einen Discord-Link",
+      "message": "Nachrichten-Button",
+      "messageDescription": "Zeigt eine andere deiner Nachrichten, nur für die Person, die klickt",
+      "role": "Rollen-Button",
+      "roleDescription": "Gibt oder nimmt eine Rolle"
+    },
+    "block": {
+      "title": "### {{icon}} {{type}}",
+      "position": "-# Block {{position}} von {{count}} in **{{name}}**",
+      "text": "**Text**",
+      "beside": "**Daneben**",
+      "besideDescription": "Ein kleines Bild oder ein Button neben dem Text.",
+      "besideNothing": "Nichts",
+      "besidePictureOption": "Bild",
+      "besidePicture": "Mit einem Bild daneben",
+      "besideButton": "Mit {{button}} daneben",
+      "emptyText": "Leer",
+      "pictures_one": "{{count, number}} Bild",
+      "pictures_other": "{{count, number}} Bilder",
+      "divider": {
+        "line": {
+          "small": "Linie, kleiner Abstand",
+          "large": "Linie, großer Abstand"
+        },
+        "space": {
+          "small": "Kleiner Abstand",
+          "large": "Großer Abstand"
+        }
+      },
+      "noButtons": "Keine Buttons",
+      "buttonProblems": "Ein Button hat ein Problem. Öffne den Block, um es zu sehen.",
+      "picturesCount": "Bilder: **{{count, number}}/{{max}}**",
+      "buttonsCount": "Buttons: **{{count, number}}/{{max}}**",
+      "addButton": "Button hinzufügen",
+      "removeButton": "Button rausnehmen",
+      "removePicture": "Bild rausnehmen",
+      "addPictures": "Bilder hinzufügen",
+      "moveUp": "Nach oben",
+      "moveDown": "Nach unten",
+      "remove": "Entfernen",
+      "back": "Zurück",
+      "rowFull": "Diese Reihe ist voll, sie hat Platz für {{max}} Buttons."
+    },
+    "text": {
+      "title": "Text",
+      "label": "Text",
+      "description": "Formatierung geht, wie # Überschriften und **fett**. Schreib @Rolle, #Kanal und :emoji: beim Namen",
+      "placeholder": "## Willkommen!",
+      "empty": "Der Text darf nicht leer sein."
+    },
+    "picture": {
+      "title": "**Bild {{position}}**",
+      "link": "Link: {{url}}",
+      "upload": "Upload: **{{name}}**",
+      "description": "Beschreibung: {{description}}",
+      "spoiler": "Spoiler",
+      "missing": "Dieses hochgeladene Bild ist weg. Lad es nochmal hoch.",
+      "modalTitle": "Bild",
+      "uploadLabel": "Hochladen",
+      "uploadDescription": "Lad ein Bild hoch oder füg unten einen Link ein",
+      "uploadKeep": "Leer lassen, um das hochgeladene Bild zu behalten",
+      "linkLabel": "Oder ein Link",
+      "linkDescription": "Ein Link zu einem Bild, der mit https:// anfängt",
+      "descriptionLabel": "Beschreibung",
+      "descriptionDescription": "Was auf dem Bild ist, für Screenreader",
+      "spoilerLabel": "Spoiler",
+      "spoilerDescription": "Das Bild verschwimmt, bis man draufklickt",
+      "invalidLink": "Das ist kein Link zu einem Bild. Nimm einen vollständigen Link, der mit https:// anfängt.",
+      "none": "Lad ein Bild hoch oder füg einen Link zu einem ein."
+    },
+    "pictures": {
+      "title": "Bilder hinzufügen",
+      "uploadLabel": "Hochladen",
+      "uploadDescription_one": "Bis zu {{count, number}} Bild",
+      "uploadDescription_other": "Bis zu {{count, number}} Bilder",
+      "linksLabel": "Oder Links",
+      "linksDescription": "Links zu Bildern, einer pro Zeile",
+      "tooMany": "Ein Block hat Platz für höchstens {{max}} Bilder."
+    },
+    "divider": {
+      "line": "**Linie**",
+      "lineDescription": "Ob eine Linie gezeichnet wird oder es nur Abstand ist.",
+      "spacing": "**Abstand**",
+      "spacingDescription": "Wie viel Abstand sie macht.",
+      "small": "Klein",
+      "large": "Groß"
+    },
+    "button": {
+      "target": {
+        "link": "Öffnet {{url}}",
+        "message": "Zeigt **{{name}}**",
+        "messageGone": "Zeigt eine Nachricht, die gelöscht wurde",
+        "role": {
+          "toggle": "Gibt oder nimmt {{role}}",
+          "give": "Gibt {{role}}",
+          "take": "Nimmt {{role}}"
+        }
+      },
+      "warning": {
+        "messageGone": "Die Nachricht, die er zeigt, wurde gelöscht. Such eine andere aus.",
+        "messageNotPosted": "Die Nachricht, die er zeigt, ist noch nicht gepostet, also bekommen Mitglieder einen Fehler, bis sie es ist.",
+        "roleGone": "Seine Rolle wurde gelöscht. Such eine andere aus."
+      },
+      "label": "Beschriftung",
+      "labelDescription": "Der Text auf dem Button. Er braucht eine Beschriftung, ein Emoji oder beides",
+      "emoji": "Emoji",
+      "emojiDescription": "Ein normales Emoji oder eins von diesem Server beim Namen",
+      "emojiPlaceholder": "📢 oder :emoji_name:",
+      "empty": "Ein Button braucht eine Beschriftung, ein Emoji oder beides.",
+      "invalidEmoji": "Das ist kein Emoji, das ich benutzen kann. Gib ein normales Emoji ein oder den Namen eines Emojis von diesem Server, wie `:valor:`.",
+      "link": "Link",
+      "linkDescription": "Eine Website oder ein Link zu einem Discord-Kanal oder einer Nachricht",
+      "invalidLink": "Das ist kein Link, den ein Button öffnen kann. Nimm einen vollständigen Link, der mit https:// anfängt.",
+      "message": "Nachricht",
+      "messageDescription": "Was er zeigt, nur für die Person, die klickt",
+      "messagePosted": "Live",
+      "messageNotPosted": "Noch nicht gepostet",
+      "role": "Rolle",
+      "roleDescription": "Die Rolle, die er gibt oder nimmt",
+      "mode": "Was er macht",
+      "modes": {
+        "toggle": "Geben oder nehmen",
+        "toggleDescription": "Gibt die Rolle oder nimmt sie wieder, wenn man sie hat",
+        "give": "Nur geben",
+        "giveDescription": "Gibt die Rolle und nimmt sie nie",
+        "take": "Nur nehmen",
+        "takeDescription": "Nimmt die Rolle und gibt sie nie"
+      },
+      "color": "Farbe",
+      "colors": {
+        "primary": "Blurple",
+        "secondary": "Grau",
+        "success": "Grün",
+        "danger": "Rot"
+      },
+      "noOtherMessages": "Es gibt noch keine andere Nachricht zum Zeigen. Erstell eine mit {{command.message-config create}}, ohne Kanal, wenn nur Buttons sie zeigen sollen."
+    },
+    "settings": {
+      "title": "### {{icon.settings}} Nachrichten-Einstellungen",
+      "back": "Zurück",
+      "name": {
+        "label": "Name",
+        "description": "Wie sie in deiner Liste der Nachrichten heißt. Nur Admins sehen ihn."
+      },
+      "channel": {
+        "label": "Kanal",
+        "description": "Wo sie gepostet ist. Ein anderer Kanal verschiebt sie sofort dorthin. Leer lassen für eine Nachricht, die nur Buttons zeigen."
+      },
+      "color": {
+        "label": "Farbe",
+        "description": "Der Balken an der Seite der Nachricht, als Hex-Code wie `#3B4CCA`. Leer lassen für keinen. Wie die Blöcke ändert er sich, sobald du postest."
+      },
+      "tips": [
+        "Änderungen an den Blöcken und der Farbe sehen Mitglieder, sobald du sie postest. Name und Kanal ändern sich sofort.",
+        "Eine Nachricht ohne Kanal zeigen nur Nachrichten-Buttons, zum Beispiel Regeln in einer anderen Sprache."
+      ]
+    },
+    "post": {
+      "posted": "Gepostet! Mitglieder sehen die Nachricht jetzt so, wie sie ist.",
+      "published": "Veröffentlicht! Buttons zeigen die Nachricht jetzt so, wie sie ist.",
+      "failed": "Discord hat die Nachricht nicht angenommen. Versuch es gleich nochmal.",
+      "missingChannel": "Der Kanal der Nachricht existiert nicht mehr. Such in ihren Einstellungen einen neuen aus.",
+      "permissions": "Ich kann in {{channel}} nicht posten, da mir dort diese Berechtigungen fehlen: {{permissions}}."
+    },
+    "problems": {
+      "empty": "Füg zuerst einen Block hinzu.",
+      "components": "Das ist mehr, als in eine Nachricht passt: höchstens 40 Komponenten, siehe die Zahl oben.",
+      "text": "Das ist mehr Text, als in eine Nachricht passt: 4.000 Zeichen für alle Texte zusammen.",
+      "missingFiles": "Ein hochgeladenes Bild ist weg. Lad es zuerst nochmal hoch.",
+      "files": "Eine Nachricht hat Platz für höchstens 10 hochgeladene Bilder. Verlink stattdessen ein paar.",
+      "fileSize": "Die hochgeladenen Bilder sind zusammen größer als 10 MB, und mehr nimmt eine Nachricht nicht. Nimm kleinere oder verlink ein paar."
+    },
+    "press": {
+      "outdated": "Dieser Button funktioniert nicht mehr. Vielleicht wurde er geändert oder rausgenommen.",
+      "messageGone": "Was dieser Button zeigt, ist gerade nicht da.",
+      "alreadyHas": "Du hast {{role}} schon.",
+      "doesntHave": "Du hast {{role}} nicht."
+    },
+    "upload": {
+      "notPicture": "**{{name}}** ist kein Bild. Lad ein PNG, JPEG, GIF oder WebP hoch.",
+      "tooBig": "**{{name}}** ist größer als 10 MB, und mehr nimmt eine Nachricht nicht.",
+      "failed": "Ich konnte **{{name}}** nicht von Discord holen. Lad es nochmal hoch."
     }
   },
   "birthday": {

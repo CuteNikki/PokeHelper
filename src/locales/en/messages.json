@@ -708,6 +708,258 @@
       "unknownRole": "unknown role"
     }
   },
+  "customMessages": {
+    "notFound": "Couldn't find that message. It may have been deleted.",
+    "notCustom": "This message wasn't made with {{command.message-config create}}, so I can't edit it.",
+    "outdated": "Someone changed this message since you opened it, so nothing happened. Open it again to see how it looks now.",
+    "discarded": "Threw the changes away. The draft is what members see again.",
+    "deleteQuestion": "Delete **{{name}}**? This can't be undone.",
+    "deleteQuestionPosted": "Delete **{{name}}**? Its post is deleted too. This can't be undone.",
+    "deleteConfirm": "Delete",
+    "keep": "Keep it",
+    "deleted": "Deleted **{{name}}**.",
+    "list": {
+      "title": "### {{icon.megaphone}} Messages",
+      "count": "Messages: **{{count}}/{{max}}**",
+      "none": "There are no messages yet. Create one with the button below.",
+      "details": "{{where}} · {{status}}",
+      "buttonsOnly": "Only shown by buttons",
+      "create": "New message"
+    },
+    "create": {
+      "title": "New message",
+      "name": "Name",
+      "nameDescription": "What it's called in your list of messages, only admins see it",
+      "channel": "Channel",
+      "channelDescription": "Where it gets posted. Leave it empty for a message only buttons show",
+      "maximum": "A server can have {{max}} messages. Delete one to make room."
+    },
+    "editor": {
+      "title": "### {{icon.megaphone}} {{name}}",
+      "channel": "Channel: {{channel}}",
+      "noChannel": "Channel: **None**, only shown by buttons",
+      "missingChannel": "The message's channel doesn't exist anymore. Pick a new one in its settings.",
+      "missingPermissions": "I can't post in this channel, as I'm missing these permissions there: {{permissions}}.",
+      "statusLine": "Status: **{{status}}**",
+      "statusLinked": "Status: [**{{status}}**]({{url}})",
+      "status": {
+        "notPosted": "Draft only",
+        "upToDate": "Live",
+        "changes": "Live, with changes not posted yet",
+        "postGone": "Post was deleted"
+      },
+      "components": "Components: **{{count}}/{{max}}**",
+      "text": "Text: **{{count}}/{{max}}** characters",
+      "uploads": "Uploads: **{{size}}/{{max}} MB**",
+      "empty": "No blocks yet. Add a text, pictures, a divider or buttons with the menu below.",
+      "block": "**{{icon}} {{position}}. {{type}}**",
+      "open": "Edit",
+      "edit": "Edit",
+      "add": "Add a block",
+      "post": "Post",
+      "update": "Update message",
+      "publish": "Publish",
+      "preview": "Preview",
+      "discard": "Discard changes",
+      "settings": "Settings",
+      "delete": "Delete",
+      "back": "All messages"
+    },
+    "blockTypes": {
+      "text": "Text",
+      "textDescription": "Text with Discord formatting, with a picture or button beside it",
+      "pictures": "Pictures",
+      "picturesDescription": "Up to 10 pictures, uploaded or linked",
+      "divider": "Divider",
+      "dividerDescription": "A line or some space between blocks",
+      "buttons": "Buttons"
+    },
+    "buttonTypes": {
+      "link": "Link button",
+      "linkDescription": "Opens a website or a Discord link",
+      "message": "Message button",
+      "messageDescription": "Shows another of your messages, only to whoever clicks",
+      "role": "Role button",
+      "roleDescription": "Gives or takes a role"
+    },
+    "block": {
+      "title": "### {{icon}} {{type}}",
+      "position": "-# Block {{position}} of {{count}} in **{{name}}**",
+      "text": "**Text**",
+      "beside": "**Beside it**",
+      "besideDescription": "A small picture or a button next to the text.",
+      "besideNothing": "Nothing",
+      "besidePictureOption": "Picture",
+      "besidePicture": "With a picture beside it",
+      "besideButton": "With {{button}} beside it",
+      "emptyText": "Empty",
+      "pictures_one": "{{count, number}} picture",
+      "pictures_other": "{{count, number}} pictures",
+      "divider": {
+        "line": {
+          "small": "Line, small space",
+          "large": "Line, large space"
+        },
+        "space": {
+          "small": "Small space",
+          "large": "Large space"
+        }
+      },
+      "noButtons": "No buttons",
+      "buttonProblems": "A button has a problem. Open the block to see.",
+      "picturesCount": "Pictures: **{{count, number}}/{{max}}**",
+      "buttonsCount": "Buttons: **{{count, number}}/{{max}}**",
+      "addButton": "Add a button",
+      "removeButton": "Take a button out",
+      "removePicture": "Take a picture out",
+      "addPictures": "Add pictures",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "remove": "Remove",
+      "back": "Back",
+      "rowFull": "This row is full, it takes {{max}} buttons."
+    },
+    "text": {
+      "title": "Text",
+      "label": "Text",
+      "description": "Formatting works, like # headings and **bold**. Write @role, #channel and :emoji: by name",
+      "placeholder": "## Welcome!",
+      "empty": "The text can't be empty."
+    },
+    "picture": {
+      "title": "**Picture {{position}}**",
+      "link": "Link: {{url}}",
+      "upload": "Upload: **{{name}}**",
+      "description": "Description: {{description}}",
+      "spoiler": "Spoiler",
+      "missing": "This uploaded picture is gone. Upload it again.",
+      "modalTitle": "Picture",
+      "uploadLabel": "Upload",
+      "uploadDescription": "Upload a picture, or paste a link below",
+      "uploadKeep": "Leave it empty to keep the uploaded picture",
+      "linkLabel": "Or a link",
+      "linkDescription": "A link to a picture, starting with https://",
+      "descriptionLabel": "Description",
+      "descriptionDescription": "What's in the picture, for screen readers",
+      "spoilerLabel": "Spoiler",
+      "spoilerDescription": "Blur the picture until it's clicked",
+      "invalidLink": "That's not a link to a picture. Use a full link starting with https://.",
+      "none": "Upload a picture or paste a link to one."
+    },
+    "pictures": {
+      "title": "Add pictures",
+      "uploadLabel": "Upload",
+      "uploadDescription_one": "Up to {{count, number}} picture",
+      "uploadDescription_other": "Up to {{count, number}} pictures",
+      "linksLabel": "Or links",
+      "linksDescription": "Links to pictures, one per line",
+      "tooMany": "A block takes {{max}} pictures at most."
+    },
+    "divider": {
+      "line": "**Line**",
+      "lineDescription": "Whether a line is drawn, or it's only space.",
+      "spacing": "**Space**",
+      "spacingDescription": "How much space it makes.",
+      "small": "Small",
+      "large": "Large"
+    },
+    "button": {
+      "target": {
+        "link": "Opens {{url}}",
+        "message": "Shows **{{name}}**",
+        "messageGone": "Shows a message that was deleted",
+        "role": {
+          "toggle": "Gives or takes {{role}}",
+          "give": "Gives {{role}}",
+          "take": "Takes {{role}}"
+        }
+      },
+      "warning": {
+        "messageGone": "The message it shows was deleted. Pick another one.",
+        "messageNotPosted": "The message it shows isn't posted yet, so members get an error until it is.",
+        "roleGone": "Its role was deleted. Pick another one."
+      },
+      "label": "Label",
+      "labelDescription": "The text on the button. It needs a label, an emoji, or both",
+      "emoji": "Emoji",
+      "emojiDescription": "A normal emoji, or one of this server's by name",
+      "emojiPlaceholder": "📢 or :emoji_name:",
+      "empty": "A button needs a label, an emoji, or both.",
+      "invalidEmoji": "That's not an emoji I can use. Type a normal emoji, or the name of one of this server's emoji, like `:valor:`.",
+      "link": "Link",
+      "linkDescription": "A website, or a link to a Discord channel or message",
+      "invalidLink": "That's not a link a button can open. Use a full link starting with https://.",
+      "message": "Message",
+      "messageDescription": "What it shows, only to whoever clicks it",
+      "messagePosted": "Live",
+      "messageNotPosted": "Not posted yet",
+      "role": "Role",
+      "roleDescription": "The role it gives or takes",
+      "mode": "What it does",
+      "modes": {
+        "toggle": "Give or take",
+        "toggleDescription": "Gives the role, or takes it back if they have it",
+        "give": "Only give",
+        "giveDescription": "Gives the role, and never takes it",
+        "take": "Only take",
+        "takeDescription": "Takes the role, and never gives it"
+      },
+      "color": "Color",
+      "colors": {
+        "primary": "Blurple",
+        "secondary": "Grey",
+        "success": "Green",
+        "danger": "Red"
+      },
+      "noOtherMessages": "There's no other message to show yet. Create one with {{command.message-config create}}, without a channel if only buttons should show it."
+    },
+    "settings": {
+      "title": "### {{icon.settings}} Message Settings",
+      "back": "Back",
+      "name": {
+        "label": "Name",
+        "description": "What it's called in your list of messages. Only admins see it."
+      },
+      "channel": {
+        "label": "Channel",
+        "description": "Where it's posted. Picking another one moves it there right away. Leave it empty for a message only buttons show."
+      },
+      "color": {
+        "label": "Color",
+        "description": "The bar at the side of the message, as a hex code like `#3B4CCA`. Leave it empty for none. Like the blocks, it changes once you post."
+      },
+      "tips": [
+        "Changes to the blocks and the color reach members once you post them. The name and channel change right away.",
+        "A message without a channel is only shown by message buttons, like rules in another language."
+      ]
+    },
+    "post": {
+      "posted": "Posted! Members see the message as it is now.",
+      "published": "Published! Buttons show the message as it is now.",
+      "failed": "Discord didn't take the message. Try again in a moment.",
+      "missingChannel": "The message's channel doesn't exist anymore. Pick a new one in its settings.",
+      "permissions": "I can't post in {{channel}}, as I'm missing these permissions there: {{permissions}}."
+    },
+    "problems": {
+      "empty": "Add a block first.",
+      "components": "That's more than a message can hold: 40 components at most, see the count at the top.",
+      "text": "That's more text than a message can hold: 4,000 characters for all texts together.",
+      "missingFiles": "An uploaded picture is gone. Upload it again first.",
+      "files": "A message takes 10 uploaded pictures at most. Link some instead.",
+      "fileSize": "The uploaded pictures are bigger than 10 MB together, which is all a message takes. Use smaller ones, or link some."
+    },
+    "press": {
+      "outdated": "This button doesn't work anymore. It may have been changed or taken out.",
+      "messageGone": "What this button shows isn't there right now.",
+      "alreadyHas": "You already have {{role}}.",
+      "doesntHave": "You don't have {{role}}."
+    },
+    "upload": {
+      "notPicture": "**{{name}}** isn't a picture. Upload a PNG, JPEG, GIF or WebP.",
+      "tooBig": "**{{name}}** is bigger than 10 MB, which is the most a message takes.",
+      "failed": "Couldn't get **{{name}}** from Discord. Try uploading it again."
+    }
+  },
   "dev": {
     "reload": {
       "title": "### {{icon.refresh-cw}} Reloaded",
@@ -897,6 +1149,7 @@
       "birthday": "Birthdays",
       "counting": "Counting",
       "role-menu": "Role menus",
+      "messages": "Messages",
       "temp-voice": "Voice channels",
       "starboard": "Starboard",
       "suggestions": "Suggestions",

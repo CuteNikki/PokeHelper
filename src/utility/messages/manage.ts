@@ -1,0 +1,253 @@
+import {
+  type Attachment,
+  type Guild,
+  type GuildMember,
+  type Message,
+  type MessageMentionOptions,
+  type PermissionsString,
+  type SendableChannels,
+  channelMention,
+} from 'discord.js';
+
+import {
+  createMessageFile,
+  deleteCustomMessage,
+  deleteUnusedFiles,
+  discardDraft,
+  getCustomMessage,
+  getMessageFileInfo,
+  getMessageFiles,
+  publishDraft,
+  saveDraft,
+  updateCustomMessage,
+  type CustomMessage,
+} from 'database/customMessages';
+
+import { formatPermissions, isMessageGone } from 'utility/discord';
+import { DiscordLimits } from 'utility/discordLimits';
+import type { Translate } from 'utility/i18next';
+import { logger } from 'utility/logger';
+import { buildCustomMessage, type LoadedFile } from 'utility/messages/build';
+import { contentProblem, PICTURE_TYPES, uploadsOf, type ContentProblem, type MessageContent } from 'utility/messages/content';
+import { KeyedQueue } from 'utility/queue';
+import type { ResponsePayload } from 'utility/response';
+import { missingBotPermissions } from 'utility/settings';
+
+/** What the bot needs in the channel a message is posted in. Attaching files only matters for uploaded pictures. */
+export const CUSTOM_MESSAGE_CHANNEL_PERMISSIONS: PermissionsString[] = ['ViewChannel', 'SendMessages'];
+const UPLOAD_PERMISSIONS: PermissionsString[] = ['AttachFiles'];
+
+/**
+ * Changes to a server's messages one after another: two quick edits of a draft can't undo each other, and unused uploads are only cleaned up
+ * between changes, never while a new upload is on its way into a draft.
+ */
+const queue = new KeyedQueue();
+
+type Outcome = { message: CustomMessage } | { error: string };
+
+/** Load the uploaded pictures a message uses, to attach them. */
+async function loadFiles(guildId: string, content: MessageContent): Promise<Map<string, LoadedFile>> {
+  const ids = uploadsOf(content);
+  if (ids.length === 0) return new Map();
+  return new Map((await getMessageFiles(guildId, ids)).map((file) => [file.id, file]));
+}
+
+/** Build a version of a message with its uploads, like the posted one for a button that shows it, or the draft for a preview. */
+export async function buildVersion(message: CustomMessage, content: MessageContent, draft: boolean): Promise<ResponsePayload> {
+  return buildCustomMessage(message.id, content, await loadFiles(message.guildId, content), draft);
+}
+
+/**
+ * What a change makes the draft go past, which it didn't before, or null if nothing. Problems it had already don't keep a change that takes
+ * something out from being saved. Emptiness and missing uploads are only checked when it's posted.
+ */
+async function newLimitProblem(guildId: string, before: MessageContent, after: MessageContent): Promise<ContentProblem | null> {
+  const files = await getMessageFileInfo(guildId);
+  const sizes = new Map([...files].map(([id, file]) => [id, file.size]));
+  const problem = contentProblem(after, sizes);
+  if (!problem || problem === 'empty' || problem === 'missingFiles') return null;
+  return problem === contentProblem(before, sizes) ? null : problem;
+}
+
+/**
+ * Change a message's draft. The change gets the draft as it is right now, and returns the new one, or why it can't be made. It's refused
+ * when it makes the message go past what Discord takes. Uploads that no message uses anymore are deleted afterwards.
+ */
+export async function editDraft(
+  guildId: string,
+  messageId: string,
+  change: (draft: MessageContent, message: CustomMessage) => Promise<MessageContent | { error: string }> | MessageContent | { error: string },
+  t: Translate,
+): Promise<Outcome> {
+  return queue.run(guildId, async () => {
+    const message = await getCustomMessage(messageId);
+    if (message?.guildId !== guildId) return { error: t('customMessages.notFound') };
+    const result = await change(structuredClone(message.draft), message);
+    const problem = 'error' in result ? null : await newLimitProblem(guildId, message.draft, result);
+    // A refused change may have kept uploads already, which nothing uses then
+    if ('error' in result || problem) {
+      await deleteUnusedFiles(guildId);
+      return 'error' in result ? result : { error: t(`customMessages.problems.${problem!}`) };
+    }
+    const saved = await saveDraft(message.id, result);
+    await deleteUnusedFiles(guildId);
+    return { message: saved };
+  });
+}
+
+/**
+ * Keep uploaded pictures, for a change in {@link editDraft} to use, which keeps them from being cleaned up before they're in the draft.
+ * @returns Their IDs, or why one can't be kept, like a file that isn't a picture.
+ */
+export async function storeUploads(guildId: string, attachments: Attachment[], t: Translate): Promise<string[] | { error: string }> {
+  for (const attachment of attachments) {
+    if (!attachment.contentType || !PICTURE_TYPES.includes(attachment.contentType.split(';')[0]!)) {
+      return { error: t('customMessages.upload.notPicture', { name: attachment.name }) };
+    }
+    if (attachment.size > DiscordLimits.uploadSize) return { error: t('customMessages.upload.tooBig', { name: attachment.name }) };
+  }
+
+  const ids: string[] = [];
+  for (const attachment of attachments) {
+    const response = await fetch(attachment.url);
+    if (!response.ok) return { error: t('customMessages.upload.failed', { name: attachment.name }) };
+    const data = new Uint8Array(await response.arrayBuffer());
+    const file = await createMessageFile(guildId, { name: attachment.name, contentType: attachment.contentType!.split(';')[0]!, data });
+    ids.push(file.id);
+  }
+  return ids;
+}
+
+/** The posted message, or null if it was deleted. Other problems, like Discord being down, are thrown, so it isn't posted twice. */
+async function fetchPost(guild: Guild, channelId: string, messageId: string): Promise<Message | null> {
+  const channel = guild.channels.cache.get(channelId);
+  if (!channel?.isTextBased()) return null;
+  try {
+    return await channel.messages.fetch(messageId);
+  } catch (error) {
+    if (isMessageGone(error)) return null;
+    throw error;
+  }
+}
+
+/** Delete the posted message, if it's still there. */
+async function takeDown(guild: Guild, message: CustomMessage) {
+  if (!message.channelId || !message.messageId) return;
+  const post = await fetchPost(guild, message.channelId, message.messageId).catch(() => null);
+  await post?.delete().catch((error: unknown) => logger.warn(error, `Failed to delete the custom message ${post.id}`));
+}
+
+/** The role mentions of a message's texts. */
+const mentionedRoles = (content: MessageContent) => [
+  ...new Set(content.blocks.flatMap((block) => (block.type === 'text' ? [...block.text.matchAll(/<@&(\d+)>/g)].map((match) => match[1]!) : []))),
+];
+
+/**
+ * Who a newly posted message pings: like when the person posting it wrote it themselves, members always, and @everyone, @here and any
+ * role only with Mention @everyone, @here and All Roles, otherwise only roles anyone may mention.
+ */
+function pingsFor(member: GuildMember, channelId: string, content: MessageContent): MessageMentionOptions {
+  if (member.permissionsIn(channelId).has('MentionEveryone')) return { parse: ['everyone', 'roles', 'users'] };
+  const roles = mentionedRoles(content).filter((roleId) => member.guild.roles.cache.get(roleId)?.mentionable);
+  return { parse: ['users'], roles };
+}
+
+/** The permissions the bot is missing to post a message in a channel. */
+const missingPostPermissions = (guild: Guild, channelId: string, content: MessageContent) =>
+  missingBotPermissions(guild, channelId, [...CUSTOM_MESSAGE_CHANNEL_PERMISSIONS, ...(uploadsOf(content).length > 0 ? UPLOAD_PERMISSIONS : [])]);
+
+/** Why the bot can't post in a channel, or the channel if it can. */
+function channelProblem(guild: Guild, channelId: string, content: MessageContent, t: Translate): { error: string } | SendableChannels {
+  const channel = guild.channels.cache.get(channelId);
+  if (!channel?.isSendable()) return { error: t('customMessages.post.missingChannel') };
+  const missing = missingPostPermissions(guild, channelId, content);
+  if (missing.length > 0) {
+    return { error: t('customMessages.post.permissions', { channel: channelMention(channelId), permissions: formatPermissions(missing, t) }) };
+  }
+  return channel;
+}
+
+/**
+ * Post the draft, so members see it: as a new message, or by editing the one that's posted. A message without a channel, which only buttons
+ * show, just has its draft made the version they show. Pings follow what the member posting it may ping, and editing never pings.
+ */
+export async function postCustomMessage(guild: Guild, messageId: string, member: GuildMember, t: Translate): Promise<Outcome> {
+  return queue.run(guild.id, async () => {
+    const message = await getCustomMessage(messageId);
+    if (message?.guildId !== guild.id) return { error: t('customMessages.notFound') };
+    const fileInfo = await getMessageFileInfo(guild.id);
+    const problem = contentProblem(message.draft, new Map([...fileInfo].map(([id, file]) => [id, file.size])));
+    if (problem) return { error: t(`customMessages.problems.${problem}`) };
+
+    if (!message.channelId) return { message: await publishDraft(message.id, message.draft, null) };
+    const channel = channelProblem(guild, message.channelId, message.draft, t);
+    if ('error' in channel) return channel;
+
+    try {
+      const payload = await buildVersion(message, message.draft, false);
+      const post = message.messageId ? await fetchPost(guild, message.channelId, message.messageId) : null;
+      // The files are attached again, in place of the old ones, as pictures may have been added or taken out
+      const posted = post
+        ? await post.edit({ ...payload, attachments: [] })
+        : await channel.send({ ...payload, allowedMentions: pingsFor(member, channel.id, message.draft) });
+      const published = await publishDraft(message.id, message.draft, posted.id);
+      await deleteUnusedFiles(guild.id);
+      return { message: published };
+    } catch (error) {
+      logger.error(error, `Failed to post the custom message ${message.id} in guild ${guild.id}`);
+      return { error: t('customMessages.post.failed') };
+    }
+  });
+}
+
+/** Throw away the draft's changes, back to the posted version. */
+export async function discardChanges(guildId: string, messageId: string, t: Translate): Promise<Outcome> {
+  return queue.run(guildId, async () => {
+    const message = await getCustomMessage(messageId);
+    if (message?.guildId !== guildId) return { error: t('customMessages.notFound') };
+    const discarded = await discardDraft(message);
+    await deleteUnusedFiles(guildId);
+    return { message: discarded };
+  });
+}
+
+/**
+ * Move a message to another channel, or to none, so only buttons show it. A posted one moves right away: the posted version is posted there,
+ * without pinging anyone again, and the old one is deleted. Problems are logged, as the channel is saved either way and the editor says it
+ * isn't posted.
+ */
+export async function moveCustomMessage(guild: Guild, messageId: string, channelId: string | null) {
+  return queue.run(guild.id, async () => {
+    const message = await getCustomMessage(messageId);
+    if (message?.guildId !== guild.id || message.channelId === channelId) return;
+    await takeDown(guild, message);
+    const moved = await updateCustomMessage(message.id, { channelId, messageId: null });
+    if (!channelId || !moved.published) return;
+
+    try {
+      const channel = guild.channels.cache.get(channelId);
+      if (!channel?.isSendable() || missingPostPermissions(guild, channelId, moved.published).length > 0) return;
+      const posted = await channel.send({ ...(await buildVersion(moved, moved.published, false)), allowedMentions: { parse: [] } });
+      await updateCustomMessage(message.id, { messageId: posted.id });
+    } catch (error) {
+      logger.error(error, `Failed to move the custom message ${message.id} in guild ${guild.id}`);
+    }
+  });
+}
+
+/** Delete a message, with its post and the uploads nothing else uses. */
+export async function deleteCustomMessageAndPost(guild: Guild, message: CustomMessage) {
+  return queue.run(guild.id, async () => {
+    await takeDown(guild, message);
+    await deleteCustomMessage(message.id);
+    await deleteUnusedFiles(guild.id);
+  });
+}
+
+/** Set the color bar of a message's draft, or take it away with null. */
+export async function setDraftColor(guildId: string, messageId: string, color: number | null) {
+  return queue.run(guildId, async () => {
+    const message = await getCustomMessage(messageId);
+    if (message?.guildId === guildId) await saveDraft(message.id, { ...message.draft, color });
+  });
+}

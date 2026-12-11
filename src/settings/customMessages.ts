@@ -1,0 +1,75 @@
+import { ButtonBuilder, ButtonStyle, ChannelType, inlineCode } from 'discord.js';
+
+import { getCustomMessage, updateCustomMessage, type CustomMessage } from 'database/customMessages';
+
+import { buttonIcon } from 'utility/emojis';
+import { CUSTOM_MESSAGE_CONFIG_ID } from 'utility/messages/editor';
+import { MAX_NAME_LENGTH } from 'utility/messages/content';
+import { CUSTOM_MESSAGE_CHANNEL_PERMISSIONS, moveCustomMessage, setDraftColor } from 'utility/messages/manage';
+import { createSettingsPanel, type SettingsPanel } from 'utility/settings';
+
+import { formatColor, parseColor } from 'settings/welcome';
+
+/** Each message has its own panel, with the message's ID after this. */
+export const CUSTOM_MESSAGE_PANEL_PREFIX = 'cmsg-';
+
+/** The settings of a message besides its blocks: its name, where it's posted, and its color. */
+export function getCustomMessageSettings(messageId: string): SettingsPanel {
+  return createSettingsPanel<CustomMessage>({
+    id: `${CUSTOM_MESSAGE_PANEL_PREFIX}${messageId}`,
+    title: (t) => t('customMessages.settings.title'),
+    permissions: ['ManageGuild'],
+    // The custom IDs carry the message's ID, so make sure it's one of this server
+    load: async (guildId) => {
+      const message = await getCustomMessage(messageId);
+      return message?.guildId === guildId ? message : null;
+    },
+    notConfigured: (t) => t('customMessages.notFound'),
+    footer: (message, t) => [
+      new ButtonBuilder()
+        .setCustomId(`${CUSTOM_MESSAGE_CONFIG_ID.open}${message.id}:0`)
+        .setLabel(t('customMessages.settings.back'))
+        .setEmoji(buttonIcon('chevron-left'))
+        .setStyle(ButtonStyle.Secondary),
+    ],
+    tips: (t) => t('customMessages.settings.tips', { returnObjects: true }),
+    settings: [
+      {
+        type: 'text',
+        key: 'name',
+        maxLength: MAX_NAME_LENGTH,
+        required: true,
+        label: (t) => t('customMessages.settings.name.label'),
+        description: (t) => t('customMessages.settings.name.description'),
+        get: (message) => message.name,
+        set: async (_guildId, name) => {
+          if (name) await updateCustomMessage(messageId, { name });
+        },
+      },
+      {
+        type: 'channel',
+        key: 'channel',
+        channelTypes: [ChannelType.GuildText, ChannelType.GuildAnnouncement],
+        botPermissions: CUSTOM_MESSAGE_CHANNEL_PERMISSIONS,
+        label: (t) => t('customMessages.settings.channel.label'),
+        description: (t) => t('customMessages.settings.channel.description'),
+        get: (message) => message.channelId,
+        set: async (_guildId, channelId, { guild }) => {
+          if (guild) await moveCustomMessage(guild, messageId, channelId);
+        },
+      },
+      {
+        type: 'text',
+        key: 'color',
+        maxLength: 7,
+        label: (t) => t('customMessages.settings.color.label'),
+        description: (t) => t('customMessages.settings.color.description'),
+        placeholder: () => '#3B4CCA',
+        formatValue: (value) => inlineCode(value),
+        validate: (text, t) => (parseColor(text) === null ? t('welcome.settings.color.invalid') : null),
+        get: (message) => (message.draft.color === null ? null : formatColor(message.draft.color)),
+        set: (guildId, text) => setDraftColor(guildId, messageId, text ? parseColor(text) : null),
+      },
+    ],
+  });
+}

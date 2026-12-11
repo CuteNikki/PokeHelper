@@ -13,6 +13,8 @@ import { getTranslate } from 'utility/i18next';
 import { handleLeaderboardPageModal } from 'utility/leveling/leaderboardPageModal';
 import { LEADERBOARD_PAGE_MODAL_PREFIX } from 'utility/leveling/leaderboardView';
 import { logger } from 'utility/logger';
+import { CUSTOM_MESSAGE_CONFIG_ID } from 'utility/messages/editor';
+import { handleCustomMessageModal } from 'utility/messages/modals';
 import { COPY_IDS_MODAL_ID } from 'utility/logs/copyIds';
 import { closeCopyModal } from 'utility/modal';
 import { CASES_PREFIX, handleCasesModal } from 'utility/moderation/cases';
@@ -57,6 +59,7 @@ export default new Event({
       else if (interaction.customId.startsWith(ROLE_MENU_CUSTOM_ID.newOnMessage)) await handleNewReactionMenuModal(interaction);
       else if (interaction.customId.startsWith(ROLE_MENU_CUSTOM_ID.moveTo)) await handleMoveReactionMenuModal(interaction);
       else if (interaction.customId.startsWith(SUGGESTION_STATUS_PREFIX)) await handleStatusModal(interaction);
+      else if (interaction.customId.startsWith(CUSTOM_MESSAGE_CONFIG_ID.modal)) await handleCustomMessageModal(interaction);
       else if (interaction.customId.startsWith(PARTICIPANTS_PREFIX)) {
         if (interaction.inCachedGuild()) await handleParticipantsModal(interaction);
       } else if (interaction.customId.startsWith(MOD_PANEL_PREFIX)) {
