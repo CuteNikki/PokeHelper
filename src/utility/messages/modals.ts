@@ -321,7 +321,8 @@ function readButton(
     action = { type, roleId, mode: mode && ROLE_MODES.includes(mode) ? mode : 'toggle' };
   }
 
-  const color = interaction.fields.getRadioGroup(FIELD.color) as ButtonColor | null;
+  // Link buttons are always grey, so their popup doesn't ask
+  const color = type === 'link' ? null : (interaction.fields.getRadioGroup(FIELD.color) as ButtonColor | null);
   return { id: current?.id ?? newId(), label, emoji, color: color && BUTTON_COLORS.includes(color) ? color : 'secondary', action };
 }
 
