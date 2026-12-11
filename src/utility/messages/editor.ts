@@ -83,6 +83,8 @@ export const CUSTOM_MESSAGE_CONFIG_ID = {
 /** How many blocks a page of the editor shows, and messages a page of the list, so each fits in a message's 40 components. */
 const BLOCKS_PER_PAGE = 6;
 const MESSAGES_PER_PAGE = 8;
+/** How many pictures a page of a block of them shows, each with a button to edit it. */
+const PICTURES_PER_PAGE = 5;
 /** How much of a text shows in the editor's list of blocks, and on its own page. */
 const SUMMARY_LENGTH = 80;
 const TEXT_PREVIEW_LENGTH = 1000;
@@ -406,8 +408,8 @@ function removeSelect(message: CustomMessage, block: Block, items: { id: string;
   );
 }
 
-/** The page of one block: what's in it, editing it, moving it and taking it out. */
-export function renderBlock(message: CustomMessage, block: Block, context: EditorContext, t: Translate): ResponsePayload {
+/** The page of one block: what's in it, editing it, moving it and taking it out. A block of pictures has pages of its own. */
+export function renderBlock(message: CustomMessage, block: Block, context: EditorContext, t: Translate, requestedPage = 0): ResponsePayload {
   const index = message.draft.blocks.findIndex((candidate) => candidate.id === block.id);
   const container = new ContainerBuilder()
     .setAccentColor(ThemeColors.info)
@@ -431,15 +433,29 @@ export function renderBlock(message: CustomMessage, block: Block, context: Edito
           t('customMessages.block.picturesCount', { count: block.pictures.length, max: formatNumber(MAX_GALLERY_PICTURES, t) }),
         ),
       );
-      block.pictures.forEach((picture, position) =>
-        container.addSectionComponents(pictureSection(message, block, picture, picture.id, position + 1, context, t)),
-      );
+      {
+        // Paged, as each picture takes three components, and a block can have more than fit
+        const { page, pages } = clampPage(requestedPage, block.pictures.length, PICTURES_PER_PAGE);
+        block.pictures
+          .slice(page * PICTURES_PER_PAGE, (page + 1) * PICTURES_PER_PAGE)
+          .forEach((picture, index) =>
+            container.addSectionComponents(pictureSection(message, block, picture, picture.id, page * PICTURES_PER_PAGE + index + 1, context, t)),
+          );
+        if (pages > 1) {
+          container.addActionRowComponents(
+            buildPageRow(page, pages, (kind, target) => id(CUSTOM_MESSAGE_CONFIG_ID.block, message.id, block.id, target, kind), t, {
+              goto: false,
+              short: true,
+            }),
+          );
+        }
+      }
       if (block.pictures.length > 1) {
         container.addActionRowComponents(
           removeSelect(
             message,
             block,
-            block.pictures.map((picture, position) => ({ id: picture.id, label: t('customMessages.picture.title', { position: position + 1 }) })),
+            block.pictures.map((picture, position) => ({ id: picture.id, label: t('customMessages.picture.option', { position: position + 1 }) })),
             t('customMessages.block.removePicture'),
           ),
         );
@@ -555,6 +571,13 @@ export const pageOfBlock = (message: CustomMessage, blockId: string) =>
       message.draft.blocks.findIndex((block) => block.id === blockId),
     ) / BLOCKS_PER_PAGE,
   );
+
+/** The page of a block of pictures that a picture is on, or the last one for none, where new ones show up. */
+export function picturePage(block: Block, pictureId?: string): number {
+  if (block.type !== 'pictures') return 0;
+  const index = pictureId ? block.pictures.findIndex((picture) => picture.id === pictureId) : -1;
+  return Math.floor((index < 0 ? Math.max(0, block.pictures.length - 1) : index) / PICTURES_PER_PAGE);
+}
 
 /** The last page of the editor, where a new block shows up. */
 export const lastPage = (message: CustomMessage) => Math.max(0, Math.ceil(message.draft.blocks.length / BLOCKS_PER_PAGE) - 1);

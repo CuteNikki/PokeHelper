@@ -1822,6 +1822,7 @@
     },
     "picture": {
       "title": "**Bild {{position}}**",
+      "option": "Bild {{position}}",
       "link": "Link: {{url}}",
       "upload": "Upload: **{{name}}**",
       "description": "Beschreibung: {{description}}",

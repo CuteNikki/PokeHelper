@@ -93,7 +93,7 @@ export default new Button({
     // The longest that fits, so one action's name starting like another's can't be mistaken for it
     const action = ACTIONS.find((prefix) => customId.startsWith(prefix));
     if (!action) return sendError(interaction, t('system.outdated'));
-    const [messageId, second] = customId.slice(action.length).split(':');
+    const [messageId, second, third] = customId.slice(action.length).split(':');
     const message = messageId ? await findCustomMessage(guild.id, messageId) : null;
     if (!message) return interaction.editReply(createResponse(t('customMessages.notFound'), 'error'));
     const blockId = second ?? '';
@@ -106,7 +106,7 @@ export default new Button({
         const block = message.draft.blocks.find((candidate) => candidate.id === blockId);
         const context = await loadEditorContext(guild);
         if (!block) return interaction.editReply(renderEditor(message, context, t));
-        return interaction.editReply(renderBlock(message, block, context, t));
+        return interaction.editReply(renderBlock(message, block, context, t, Number(third) || 0));
       }
 
       case ID.moveUp:

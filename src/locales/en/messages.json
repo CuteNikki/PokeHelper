@@ -827,6 +827,7 @@
     },
     "picture": {
       "title": "**Picture {{position}}**",
+      "option": "Picture {{position}}",
       "link": "Link: {{url}}",
       "upload": "Upload: **{{name}}**",
       "description": "Description: {{description}}",

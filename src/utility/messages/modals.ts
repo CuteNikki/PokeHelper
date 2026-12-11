@@ -25,7 +25,17 @@ import { DiscordLimits } from 'utility/discordLimits';
 import { formatNumber } from 'utility/duration';
 import { MAX_EMOJI_LENGTH, parseEmoji } from 'utility/emoji';
 import { getTranslate, type Translate } from 'utility/i18next';
-import { BESIDE, lastPage, loadEditorContext, NEW, pageOfBlock, renderBlock, renderEditor, CUSTOM_MESSAGE_CONFIG_ID } from 'utility/messages/editor';
+import {
+  BESIDE,
+  lastPage,
+  loadEditorContext,
+  NEW,
+  pageOfBlock,
+  picturePage,
+  renderBlock,
+  renderEditor,
+  CUSTOM_MESSAGE_CONFIG_ID,
+} from 'utility/messages/editor';
 import {
   BUTTON_COLORS,
   isButtonLink,
@@ -505,7 +515,10 @@ export async function handleCustomMessageModal(interaction: ModalSubmitInteracti
   const context = await loadEditorContext(interaction.guild);
   const block = blockId === NEW ? null : findBlock(message.draft, blockId);
   return interaction.editReply(
-    block ? renderBlock(message, block, context, t) : renderEditor(message, context, t, blockId === NEW ? lastPage(message) : pageOfBlock(message, blockId)),
+    block
+      ? // On the page of the picture that was changed, or of the last picture for added ones
+        renderBlock(message, block, context, t, picturePage(block, kind === KIND.picture ? itemId : undefined))
+      : renderEditor(message, context, t, blockId === NEW ? lastPage(message) : pageOfBlock(message, blockId)),
   );
 }
 
