@@ -8,7 +8,7 @@ import { getCustomMessageSettings } from 'settings/customMessages';
 
 import { buildQuestion } from 'utility/confirm';
 import { getTranslate, type Translate } from 'utility/i18next';
-import { MAX_GALLERY_PICTURES, type MessageContent } from 'utility/messages/content';
+import { isEmptyContent, MAX_GALLERY_PICTURES, type MessageContent } from 'utility/messages/content';
 import { BESIDE, CUSTOM_MESSAGE_CONFIG_ID as ID, loadEditorContext, pageOfBlock, renderBlock, renderEditor, renderMessageList } from 'utility/messages/editor';
 import { buildVersion, deleteCustomMessageAndPost, discardChanges, editDraft, postCustomMessage } from 'utility/messages/manage';
 import { buildAddPicturesModal, buildButtonModal, buildCreateModal, buildPictureModal, buildTextModal, findCustomMessage } from 'utility/messages/modals';
@@ -144,6 +144,8 @@ export default new Button({
       }
 
       case ID.preview:
+        // Discord refuses a message that shows nothing
+        if (isEmptyContent(message.draft)) return sendError(interaction, t('customMessages.problems.empty'));
         // Only for whoever pressed it, with buttons that do what the draft says
         return sendResponse(interaction, await buildVersion(message, message.draft, true), { ephemeral: true });
 

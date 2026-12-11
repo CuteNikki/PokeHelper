@@ -68,6 +68,15 @@ describe('contentProblem', () => {
     expect(contentProblem(content, new Map([['f1', DiscordLimits.uploadSize + 1]]))).toBe('fileSize');
   });
 
+  test('counts a message of only empty picture and button blocks as empty', () => {
+    const empty: Block[] = [
+      { id: 'p', type: 'pictures', pictures: [] },
+      { id: 'b', type: 'buttons', buttons: [] },
+    ];
+    expect(contentProblem({ color: null, blocks: empty }, new Map())).toBe('empty');
+    expect(contentProblem({ color: null, blocks: [...empty, { id: 'd', type: 'divider', line: true, spacing: 'small' }] }, new Map())).toBeNull();
+  });
+
   test('refuses more than 40 components', () => {
     const many: Block[] = Array.from({ length: 40 }, (_, index) => ({ id: `d${index}`, type: 'divider', line: false, spacing: 'small' }));
     expect(contentProblem({ color: null, blocks: many }, new Map())).toBe('components');

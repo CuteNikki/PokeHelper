@@ -8,7 +8,7 @@ import { fetchMember } from 'utility/discord';
 import { getTranslate } from 'utility/i18next';
 import { logger } from 'utility/logger';
 import { CUSTOM_BUTTON_PREFIX, parseCustomButtonId } from 'utility/messages/build';
-import { buttonsOf } from 'utility/messages/content';
+import { buttonsOf, isEmptyContent } from 'utility/messages/content';
 import { buildVersion } from 'utility/messages/manage';
 import { createResponse } from 'utility/response';
 import { rolePicks } from 'utility/roleMenu';
@@ -38,7 +38,7 @@ export default new Button({
     if (action.type === 'message') {
       const target = await getCustomMessage(action.messageId);
       const version = target?.guildId === interaction.guildId ? (parsed!.draft ? target.draft : target.published) : null;
-      if (!target || !version || version.blocks.length === 0) return reply(t('customMessages.press.messageGone'), 'error');
+      if (!target || !version || isEmptyContent(version)) return reply(t('customMessages.press.messageGone'), 'error');
       return interaction.editReply(await buildVersion(target, version, parsed!.draft));
     }
     if (action.type !== 'role') return reply(t('customMessages.press.outdated'), 'error');

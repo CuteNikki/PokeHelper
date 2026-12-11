@@ -128,6 +128,10 @@ export const uploadsOf = (content: MessageContent) => [
   ...new Set(picturesOf(content).flatMap((picture) => ('upload' in picture.source ? [picture.source.upload] : []))),
 ];
 
+/** Whether the message shows nothing, as it has no blocks, or only blocks of pictures or buttons with none left in them, which aren't shown. */
+export const isEmptyContent = (content: MessageContent) =>
+  content.blocks.every((block) => (block.type === 'pictures' && block.pictures.length === 0) || (block.type === 'buttons' && block.buttons.length === 0));
+
 export type ContentProblem = 'empty' | 'components' | 'text' | 'missingFiles' | 'files' | 'fileSize';
 
 /**
@@ -135,7 +139,7 @@ export type ContentProblem = 'empty' | 'components' | 'text' | 'missingFiles' | 
  * @param fileSizes The sizes of the server's uploaded files, by ID.
  */
 export function contentProblem(content: MessageContent, fileSizes: Map<string, number>): ContentProblem | null {
-  if (content.blocks.length === 0) return 'empty';
+  if (isEmptyContent(content)) return 'empty';
   if (countComponents(content) > MAX_MESSAGE_COMPONENTS) return 'components';
   if (countText(content) > DiscordLimits.messageTextLength) return 'text';
   const uploads = uploadsOf(content);
