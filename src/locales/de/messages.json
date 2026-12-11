@@ -1752,12 +1752,11 @@
       "edit": "Bearbeiten",
       "add": "Block hinzufügen",
       "post": "Posten",
-      "update": "Nachricht aktualisieren",
+      "update": "Aktualisieren",
       "publish": "Veröffentlichen",
       "preview": "Vorschau",
-      "discard": "Änderungen verwerfen",
+      "discard": "Verwerfen",
       "settings": "Einstellungen",
-      "delete": "Löschen",
       "back": "Alle Nachrichten"
     },
     "blockTypes": {
@@ -1911,6 +1910,7 @@
     "settings": {
       "title": "### {{icon.settings}} Nachrichten-Einstellungen",
       "back": "Zurück",
+      "delete": "Nachricht löschen",
       "name": {
         "label": "Name",
         "description": "Wie sie in deiner Liste der Nachrichten heißt. Nur Admins sehen ihn."

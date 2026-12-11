@@ -321,11 +321,6 @@ export function renderEditor(message: CustomMessage, context: EditorContext, t: 
           .setLabel(t('customMessages.editor.settings'))
           .setEmoji(buttonIcon('settings'))
           .setStyle(ButtonStyle.Secondary),
-        new ButtonBuilder()
-          .setCustomId(id(CUSTOM_MESSAGE_CONFIG_ID.delete, message.id))
-          .setLabel(t('customMessages.editor.delete'))
-          .setEmoji(buttonIcon('trash-2'))
-          .setStyle(ButtonStyle.Danger),
       ),
     )
     .addActionRowComponents(

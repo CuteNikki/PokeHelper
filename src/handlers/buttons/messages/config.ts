@@ -164,7 +164,7 @@ export default new Button({
               confirm: t('customMessages.deleteConfirm'),
               cancel: t('customMessages.keep'),
             },
-            { confirm: `${ID.confirmDelete}${message.id}`, cancel: `${ID.open}${message.id}:0` },
+            { confirm: `${ID.confirmDelete}${message.id}`, cancel: `${ID.settings}${message.id}` },
           ),
         );
 

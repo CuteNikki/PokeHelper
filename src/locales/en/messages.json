@@ -757,12 +757,11 @@
       "edit": "Edit",
       "add": "Add a block",
       "post": "Post",
-      "update": "Update message",
+      "update": "Update",
       "publish": "Publish",
       "preview": "Preview",
-      "discard": "Discard changes",
+      "discard": "Discard",
       "settings": "Settings",
-      "delete": "Delete",
       "back": "All messages"
     },
     "blockTypes": {
@@ -916,6 +915,7 @@
     "settings": {
       "title": "### {{icon.settings}} Message Settings",
       "back": "Back",
+      "delete": "Delete message",
       "name": {
         "label": "Name",
         "description": "What it's called in your list of messages. Only admins see it."

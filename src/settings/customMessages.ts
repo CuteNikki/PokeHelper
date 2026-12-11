@@ -25,7 +25,13 @@ export function getCustomMessageSettings(messageId: string): SettingsPanel {
       return message?.guildId === guildId ? message : null;
     },
     notConfigured: (t) => t('customMessages.notFound'),
+    // Deleting is here rather than in the editor, as it's rare and the editor's buttons fit in one row that way
     footer: (message, t) => [
+      new ButtonBuilder()
+        .setCustomId(`${CUSTOM_MESSAGE_CONFIG_ID.delete}${message.id}`)
+        .setLabel(t('customMessages.settings.delete'))
+        .setEmoji(buttonIcon('trash-2'))
+        .setStyle(ButtonStyle.Danger),
       new ButtonBuilder()
         .setCustomId(`${CUSTOM_MESSAGE_CONFIG_ID.open}${message.id}:0`)
         .setLabel(t('customMessages.settings.back'))
