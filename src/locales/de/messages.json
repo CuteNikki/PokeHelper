@@ -1676,6 +1676,7 @@
       "roles": ["Der Bot kann nur Rollen unter seiner eigenen höchsten Rolle vergeben.", "Gelöschte Rollen werden von selbst aus dem Menü genommen."],
       "text": ["Jede Änderung ist sofort im geposteten Menü zu sehen."],
       "general": [
+        "Klick mit rechts auf eine beliebige Nachricht, zum Beispiel einen Regel-Post, und wähl Apps > Rollenmenü hinzufügen, um ein Reaktionsmenü daraufzusetzen oder ihr vorhandenes zu öffnen.",
         "Alle Rollenmenüs kannst du auch auf einmal ausschalten, in der Liste unter /rollenmenü-einstellungen einstellungen.",
         "Reaktionsmenüs brauchen in ihrem Kanal Nachrichten verwalten, um Reaktionen zurückzunehmen, die keine Rolle geben konnten."
       ]
@@ -1927,6 +1928,7 @@
         "description": "Der Balken an der Seite der Nachricht, als Hex-Code wie `#3B4CCA`. Leer lassen für keinen. Wie die Blöcke ändert er sich, sobald du postest."
       },
       "tips": [
+        "Klick mit rechts auf eine gepostete Nachricht und wähl Apps > Nachricht bearbeiten, um gleich ihren Editor zu öffnen.",
         "Änderungen an den Blöcken und der Farbe sehen Mitglieder, sobald du sie postest. Name und Kanal ändern sich sofort.",
         "Eine Nachricht ohne Kanal zeigen nur Nachrichten-Buttons, zum Beispiel Regeln in einer anderen Sprache."
       ]
@@ -2656,7 +2658,10 @@
         "winners": "Gewinner"
       },
       "tips": {
-        "basics": ["Die Vorschau unten zeigt, was Starten postet."],
+        "basics": [
+          "Die Vorschau unten zeigt, was Starten postet.",
+          "Klick mit rechts auf den Post eines Giveaways und wähl Apps > Giveaway verwalten, um sein Panel zu öffnen, ohne es in der Liste zu suchen."
+        ],
         "when": ["Wie lange es läuft, zählt ab dem Start, und bei einem, das schon läuft, ab jetzt."],
         "rules": [
           "Die Regeln werden geprüft, wenn jemand mitmacht, und nochmal, wenn die Gewinner gezogen werden. So gewinnt niemand, der sie nicht mehr erfüllt.",

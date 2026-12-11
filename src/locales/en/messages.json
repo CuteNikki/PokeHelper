@@ -680,6 +680,7 @@
       "roles": ["The bot can only give roles below its own highest role.", "Deleted roles are taken out of the menu by themselves."],
       "text": ["Every change shows up in the posted menu right away."],
       "general": [
+        "Right-click any message, like a rules post, and pick Apps > Add role menu to put a reaction menu on it, or to open the one it has.",
         "All role menus can also be turned off at once, from the list in /role-menu-config settings.",
         "Reaction menus need Manage Messages in their channel, to take back reactions that couldn't give a role."
       ]
@@ -931,6 +932,7 @@
         "description": "The bar at the side of the message, as a hex code like `#3B4CCA`. Leave it empty for none. Like the blocks, it changes once you post."
       },
       "tips": [
+        "Right-click a posted message and pick Apps > Edit message to open its editor right away.",
         "Changes to the blocks and the color reach members once you post them. The name and channel change right away.",
         "A message without a channel is only shown by message buttons, like rules in another language."
       ]
@@ -2735,7 +2737,10 @@
         "winners": "Winners"
       },
       "tips": {
-        "basics": ["The preview below shows what Start posts."],
+        "basics": [
+          "The preview below shows what Start posts.",
+          "Right-click a giveaway's post and pick Apps > Manage giveaway to open its panel without looking for it in the list."
+        ],
         "when": ["How long it runs counts from when it starts, and for one that's running already, from now."],
         "rules": [
           "The rules are checked when someone joins, and again when the winners are drawn, so nobody wins who no longer meets them.",
