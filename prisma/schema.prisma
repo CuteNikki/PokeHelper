@@ -194,6 +194,8 @@ model Guild {
   giveaways         Giveaway[]
   ticketPanels      TicketPanel[]
   tickets           Ticket[]
+  customMessages    CustomMessage[]
+  messageFiles      MessageFile[]
   birthdayRoles     BirthdayRole[]
   levels            Level[]
   levelsWeekly      WeeklyLevel[]
@@ -1160,4 +1162,47 @@ model SuggestionVote {
 
   @@id([suggestionId, userId])
   @@index([userId])
+}
+
+// A message staff build from blocks (text, pictures, dividers, buttons) for the bot to post, like an announcement or an info channel.
+// Changes are made to the draft and reach members once they're posted, so a half-done change is never seen
+model CustomMessage {
+  id      String @id @default(cuid())
+  guildId String
+  guild   Guild  @relation(fields: [guildId], references: [guildId], onDelete: Cascade)
+
+  // Only shown to staff, to tell messages apart
+  name      String
+  // Where it's posted. Null for a message only shown privately by the buttons of others, like rules in another language
+  channelId String?
+  // The posted message, null until it's posted or once it was deleted
+  messageId String?  @unique
+  // The blocks being edited, and the ones members see, which posting copies the draft to. Null until it's posted the first time
+  draft     Json
+  published Json?
+  // When the draft was last changed and last posted, which tells whether there are changes members don't see yet
+  editedAt  DateTime @default(now())
+  postedAt  DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([guildId])
+}
+
+// A picture uploaded for a custom message, kept by the bot so it's attached whenever the message is posted and never expires.
+// Deleted once neither the draft nor the posted version of any message uses it
+model MessageFile {
+  id          String @id @default(cuid())
+  guildId     String
+  guild       Guild  @relation(fields: [guildId], references: [guildId], onDelete: Cascade)
+  // As it was uploaded, like banner.png
+  name        String
+  contentType String
+  size        Int
+  data        Bytes
+
+  createdAt DateTime @default(now())
+
+  @@index([guildId])
 }
