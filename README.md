@@ -38,6 +38,14 @@ _A Pokémon themed Discord bot_
 - Your own title and description, and roles members need to use a menu
 - Every change shows up in the posted menu right away, and deleted roles are taken out by themselves
 
+### 📣 Message Builder
+
+- Messages the bot posts, like announcements or info channels, built from blocks: texts, pictures, dividers and rows of buttons, with a picture or a button beside a text
+- Pictures uploaded right in the form or linked, kept by the bot so they never expire
+- Buttons that open a link, give or take a role, or show another of your messages only to whoever clicks, like the rules in another language
+- Changes stay a draft with a preview until you post them, and can be thrown away. Posted messages are edited in place, also from right-clicking them, under Apps
+- Works with role menus: right-click a posted message to add reactions for roles
+
 ### 📖 Pokédex
 
 - Look up any Pokémon by name or number, with suggestions while typing
@@ -258,6 +266,7 @@ Days change at midnight UTC, and the bot puts the new look on within 15 minutes.
 | `/leveling-config`   | Change leveling settings, rewards and multipliers                 |
 | `/birthday-config`   | Set the birthday channel and role                                 |
 | `/role-menu-config`  | Create role menus and change them                                 |
+| `/message-config`    | Build messages for the bot to post, and edit them later           |
 | `/voice-config`      | Set up join channels for temporary voice channels                 |
 | `/starboard-config`  | Set up the starboard and change its settings                      |
 | `/logs-config`       | Set up the log channels and which events are logged               |
