@@ -353,6 +353,7 @@ export async function createAndOpen(
   channelId: string | null,
   t: Translate,
 ) {
+  if (!name) return sendError(interaction, t('customMessages.create.blankName'));
   if ((await countCustomMessages(interaction.guildId)) >= MAX_CUSTOM_MESSAGES) {
     return sendError(interaction, t('customMessages.create.maximum', { max: formatNumber(MAX_CUSTOM_MESSAGES, t) }));
   }

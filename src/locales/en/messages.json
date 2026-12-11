@@ -732,7 +732,8 @@
       "nameDescription": "What it's called in your list of messages, only admins see it",
       "channel": "Channel",
       "channelDescription": "Where it gets posted. Leave it empty for a message only buttons show",
-      "maximum": "A server can have {{max}} messages. Delete one to make room."
+      "maximum": "A server can have {{max}} messages. Delete one to make room.",
+      "blankName": "Give the message a name, not only spaces."
     },
     "editor": {
       "title": "### {{icon.megaphone}} {{name}}",

@@ -1727,7 +1727,8 @@
       "nameDescription": "Wie sie in deiner Liste der Nachrichten heißt, nur für Admins sichtbar",
       "channel": "Kanal",
       "channelDescription": "Wo sie gepostet wird. Leer lassen für eine Nachricht, die nur Buttons zeigen",
-      "maximum": "Ein Server kann {{max}} Nachrichten haben. Lösch eine, um Platz zu machen."
+      "maximum": "Ein Server kann {{max}} Nachrichten haben. Lösch eine, um Platz zu machen.",
+      "blankName": "Gib der Nachricht einen Namen, nicht nur Leerzeichen."
     },
     "editor": {
       "title": "### {{icon.megaphone}} {{name}}",
