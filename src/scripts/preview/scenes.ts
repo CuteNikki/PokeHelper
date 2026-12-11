@@ -1,4 +1,8 @@
+import { createCanvas } from '@napi-rs/canvas';
+
 import { prisma } from 'database/index';
+
+import type { MessageContent } from 'utility/messages/content';
 
 import { IDS, USERS, snowflake } from './discord';
 
@@ -199,6 +203,88 @@ async function seedStarboard() {
   await prisma.guildStarboard.create({ data: { guildId: IDS.guild, channelId: IDS.starboard, threshold: 1 } });
 }
 
+/** A made-up picture for a custom message, as uploads can't be made in previews: a soft gradient with a few circles. */
+function drawPicture(width: number, height: number, colors: [string, string]): Uint8Array<ArrayBuffer> {
+  const canvas = createCanvas(width, height);
+  const ctx = canvas.getContext('2d');
+  const gradient = ctx.createLinearGradient(0, 0, width, height);
+  gradient.addColorStop(0, colors[0]);
+  gradient.addColorStop(1, colors[1]);
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+  for (const [x, y, r] of [
+    [0.2, 0.35, 0.18],
+    [0.55, 0.7, 0.12],
+    [0.8, 0.3, 0.22],
+  ] as const) {
+    ctx.beginPath();
+    ctx.arc(x * width, y * height, r * Math.min(width, height) * 1.6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  return new Uint8Array(canvas.toBuffer('image/png'));
+}
+
+/**
+ * Two custom messages, not posted yet, under known IDs so the steps can pick them: rules with a picture, a button that shows the German
+ * rules, a banner and a row of buttons, and the German rules, only shown by that button, which are published already.
+ */
+async function seedCustomMessages() {
+  const files = [
+    { id: 'preview-logo', name: 'logo.png', data: drawPicture(256, 256, ['#f9a8d4', '#a5b4fc']) },
+    { id: 'preview-banner', name: 'banner.png', data: drawPicture(1200, 400, ['#a5f3fc', '#c4b5fd']) },
+  ];
+  for (const file of files) await prisma.messageFile.create({ data: { ...file, guildId: IDS.guild, contentType: 'image/png', size: file.data.byteLength } });
+
+  const rules: MessageContent = {
+    color: 0x3b4cca,
+    blocks: [
+      {
+        id: 'intro',
+        type: 'text',
+        text: '## Welcome to Poké Trainers!\nWe trade, battle and raid together. Read the rules below, then grab your roles.',
+        accessory: { type: 'picture', picture: { id: 'logo', source: { upload: 'preview-logo' }, description: 'The server logo', spoiler: false } },
+      },
+      { id: 'line', type: 'divider', line: true, spacing: 'small' },
+      {
+        id: 'rules',
+        type: 'text',
+        text: '### Rules\n1. Be kind to everyone.\n2. No scams: trade in the game only.\n3. Put spoilers in spoiler tags.',
+        accessory: {
+          type: 'button',
+          button: { id: 'german', label: 'Deutsch', emoji: '🇩🇪', color: 'secondary', action: { type: 'message', messageId: 'preview-rules-de' } },
+        },
+      },
+      { id: 'banner', type: 'pictures', pictures: [{ id: 'banner', source: { upload: 'preview-banner' }, description: null, spoiler: false }] },
+      {
+        id: 'links',
+        type: 'buttons',
+        buttons: [
+          { id: 'site', label: 'Website', emoji: null, color: 'secondary', action: { type: 'link', url: 'https://example.com' } },
+          { id: 'raid', label: 'Raid pings', emoji: '🔔', color: 'success', action: { type: 'role', roleId: IDS.trainerRole, mode: 'toggle' } },
+        ],
+      },
+    ],
+  };
+  const german: MessageContent = {
+    color: 0x3b4cca,
+    blocks: [
+      {
+        id: 'regeln',
+        type: 'text',
+        text: '### Regeln\n1. Sei nett zu allen.\n2. Kein Betrug: getauscht wird nur im Spiel.\n3. Spoiler gehören in Spoiler-Tags.',
+        accessory: null,
+      },
+    ],
+  };
+  const json = (content: MessageContent) => content as unknown as object;
+  const posted = new Date();
+  await prisma.customMessage.create({ data: { id: 'preview-rules', guildId: IDS.guild, name: 'Rules', channelId: IDS.general, draft: json(rules) } });
+  await prisma.customMessage.create({
+    data: { id: 'preview-rules-de', guildId: IDS.guild, name: 'Regeln (DE)', draft: json(german), published: json(german), editedAt: posted, postedAt: posted },
+  });
+}
+
 export const SCENES: Scene[] = [
   {
     name: 'giveaway-list',
@@ -312,6 +398,52 @@ export const SCENES: Scene[] = [
     steps: [
       { say: 'I finally caught a shiny Rayquaza!', as: sam },
       { react: '⭐', on: 'shiny Rayquaza' },
+    ],
+  },
+  {
+    name: 'message-builder',
+    description: 'The list of custom messages, a message with all kinds of blocks, its preview, posting it, and changing a text before updating it',
+    seed: seedCustomMessages,
+    steps: [
+      { command: '/message-config edit' },
+      { click: 'cmsgcfg:open:preview-rules' },
+      { click: 'Preview' },
+      { click: 'Post' },
+      { click: 'cmsgcfg:block:preview-rules:rules' },
+      { click: 'cmsgcfg:edit:preview-rules:rules' },
+      { submit: { text: '### Rules\n1. Be kind to everyone.\n2. No scams: trade in the game only.\n3. Put spoilers in spoiler tags.\n4. Have fun!' } },
+      { click: 'cmsgcfg:open:preview-rules' },
+      { click: 'Update' },
+    ],
+  },
+  {
+    name: 'message-builder-buttons',
+    description: "A block of buttons, a role button's form, and members pressing the buttons of a posted message",
+    seed: seedCustomMessages,
+    steps: [
+      { command: '/message-config edit', options: { message: 'preview-rules' } },
+      { click: 'Post' },
+      { click: 'cmsgcfg:block:preview-rules:links' },
+      { click: 'cmsgcfg:item:preview-rules:links:raid' },
+      { submit: { mode: 'give' } },
+      { click: 'Deutsch' },
+      { click: 'Raid pings' },
+    ],
+  },
+  {
+    name: 'message-builder-create',
+    description: 'Creating a message: adding a text, a divider and a link button, posting it, its settings, and deleting it',
+    steps: [
+      { command: '/message-config create', options: { name: 'Event night', channel: IDS.general } },
+      { select: 'Add a block', values: ['text'] },
+      { submit: { text: '## Event night\nJoin us on Friday at 8 pm for a community raid hour!' } },
+      { select: 'Add a block', values: ['divider'] },
+      { select: 'Add a block', values: ['button-link'] },
+      { submit: { label: 'Add to calendar', emoji: '📅', link: 'https://example.com/event' } },
+      { click: 'Post' },
+      { click: 'Settings' },
+      { click: 'Delete message' },
+      { click: 'cmsgcfg:confirm-delete:' },
     ],
   },
 ];
