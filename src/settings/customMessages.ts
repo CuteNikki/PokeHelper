@@ -5,7 +5,7 @@ import { getCustomMessage, updateCustomMessage, type CustomMessage } from 'datab
 import { buttonIcon } from 'utility/emojis';
 import { CUSTOM_MESSAGE_CONFIG_ID } from 'utility/messages/editor';
 import { MAX_NAME_LENGTH } from 'utility/messages/content';
-import { CUSTOM_MESSAGE_CHANNEL_PERMISSIONS, moveCustomMessage, setDraftColor } from 'utility/messages/manage';
+import { CUSTOM_MESSAGE_CHANNEL_PERMISSIONS, moveCustomMessage, moveRefusal, setDraftColor } from 'utility/messages/manage';
 import { createSettingsPanel, type SettingsPanel } from 'utility/settings';
 
 import { formatColor, parseColor } from 'settings/welcome';
@@ -59,6 +59,8 @@ export function getCustomMessageSettings(messageId: string): SettingsPanel {
         botPermissions: CUSTOM_MESSAGE_CHANNEL_PERMISSIONS,
         label: (t) => t('customMessages.settings.channel.label'),
         description: (t) => t('customMessages.settings.channel.description'),
+        // A posted message moves right away, so the bot needs what its posted version needs there, like attaching its uploads
+        refusal: (channelId, t, guild) => moveRefusal(guild, messageId, channelId, t),
         get: (message) => message.channelId,
         set: async (_guildId, channelId, { guild }) => {
           if (guild) await moveCustomMessage(guild, messageId, channelId);

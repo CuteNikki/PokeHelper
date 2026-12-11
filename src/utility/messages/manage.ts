@@ -227,26 +227,37 @@ export async function discardChanges(guildId: string, messageId: string, t: Tran
 
 /**
  * Move a message to another channel, or to none, so only buttons show it. A posted one moves right away: the posted version is posted there,
- * without pinging anyone again, and the old one is deleted. Problems are logged, as the channel is saved either way and the editor says it
- * isn't posted.
+ * without pinging anyone again, and only then is the old one deleted. If it can't be posted there, nothing changes, which is logged.
  */
 export async function moveCustomMessage(guild: Guild, messageId: string, channelId: string | null) {
   return queue.run(guild.id, async () => {
     const message = await getCustomMessage(messageId);
     if (message?.guildId !== guild.id || message.channelId === channelId) return;
-    await takeDown(guild, message);
-    const moved = await updateCustomMessage(message.id, { channelId, messageId: null });
-    if (!channelId || !moved.published) return;
 
-    try {
-      const channel = guild.channels.cache.get(channelId);
-      if (!channel?.isSendable() || missingPostPermissions(guild, channelId, moved.published).length > 0) return;
-      const posted = await channel.send({ ...(await buildVersion(moved, moved.published, false)), allowedMentions: { parse: [] } });
-      await updateCustomMessage(message.id, { messageId: posted.id });
-    } catch (error) {
-      logger.error(error, `Failed to move the custom message ${message.id} in guild ${guild.id}`);
+    let postId: string | null = null;
+    if (channelId && message.published && message.messageId) {
+      try {
+        const channel = guild.channels.cache.get(channelId);
+        if (!channel?.isSendable() || missingPostPermissions(guild, channelId, message.published).length > 0) {
+          throw new Error(`Can't post in the channel ${channelId}`);
+        }
+        postId = (await channel.send({ ...(await buildVersion(message, message.published, false)), allowedMentions: { parse: [] } })).id;
+      } catch (error) {
+        logger.error(error, `Failed to move the custom message ${message.id} in guild ${guild.id}`);
+        return;
+      }
     }
+    await takeDown(guild, message);
+    await updateCustomMessage(message.id, { channelId, messageId: postId });
   });
+}
+
+/** Why a message can't move to a channel, or null if it can: the bot has to be able to attach the uploads of the posted version there. */
+export async function moveRefusal(guild: Guild, messageId: string, channelId: string, t: Translate) {
+  const message = await getCustomMessage(messageId);
+  if (!message?.published || !message.messageId) return null;
+  const missing = missingPostPermissions(guild, channelId, message.published);
+  return missing.length > 0 ? t('customMessages.post.permissions', { channel: channelMention(channelId), permissions: formatPermissions(missing, t) }) : null;
 }
 
 /** Delete a message, with its post and the uploads nothing else uses. */

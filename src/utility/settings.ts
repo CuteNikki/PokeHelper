@@ -105,7 +105,7 @@ export type ChannelSetting<C> = BaseSetting<C, string | null> & {
   /** Permissions the bot needs in the channel. The select shows what the user can see, not the bot, so channels missing them are refused. */
   botPermissions?: PermissionsString[];
   /** Why a channel can't be picked, like one that's already used for something else, or null if it can. */
-  refusal?: (channelId: string, t: Translate) => Promise<string | null>;
+  refusal?: (channelId: string, t: Translate, guild: Guild) => Promise<string | null>;
 };
 /** A role, picked with a role select. Without `required`, the selection can be cleared. */
 export type RoleSetting<C> = BaseSetting<C, string | null> & {
@@ -831,7 +831,7 @@ export function createSettingsPanel<C>(definition: SettingsPanelDefinition<C>): 
             }
           }
           if (value !== null && setting.type === 'channel' && setting.refusal) {
-            const refusal = await setting.refusal(value, t);
+            const refusal = await setting.refusal(value, t, guild);
             if (refusal) return { page, error: refusal };
           }
           if (value !== null && setting.type === 'role' && setting.assignable) {
