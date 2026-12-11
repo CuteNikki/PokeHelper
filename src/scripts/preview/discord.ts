@@ -1038,6 +1038,73 @@ export function useComponent(
  * Send the form a step opened, with what's typed into its fields by custom ID, as the first member unless another is given. A form
  * opened from a button or select comes from that message, which it can update, like Discord does.
  */
+/**
+ * The fields of a form as Discord sends them, each in its label, with what a step typed or picked, by custom ID. A field the step leaves out
+ * keeps what the form showed, like a select's default, as if it was left as it was. Text and lists of values are given as text, values
+ * separated by commas, and a checkbox as `true` or `false`. Nothing is uploaded, so pictures in previews are links.
+ */
+function formFields(guild: Guild, modal: APIModalInteractionResponseCallbackData, fields: Record<string, string>) {
+  const resolved: { roles: Record<string, unknown>; channels: Record<string, unknown> } = { roles: {}, channels: {} };
+  const list = (given: string | undefined, defaults: string[]) => (given === undefined ? defaults : given.split(',').filter(Boolean));
+  /** A field of the form as it's sent, in its label. */
+  type SentField = { type: ComponentType.Label; component: { type: ComponentType; custom_id: string; value?: string | boolean | null; values?: string[] } };
+  const components = modal.components.flatMap((row): SentField[] => {
+    if (row.type !== ComponentType.Label) return [];
+    const field = row.component;
+    const given = fields[field.custom_id];
+    switch (field.type) {
+      case ComponentType.TextInput:
+        return [{ type: row.type, component: { type: field.type, custom_id: field.custom_id, value: given ?? field.value ?? '' } }];
+      case ComponentType.Checkbox:
+        return [
+          {
+            type: row.type,
+            component: { type: field.type, custom_id: field.custom_id, value: given === undefined ? (field.default ?? false) : given === 'true' },
+          },
+        ];
+      case ComponentType.RadioGroup: {
+        const value = given ?? field.options.find((option) => option.default)?.value ?? null;
+        return [{ type: row.type, component: { type: field.type, custom_id: field.custom_id, value } }];
+      }
+      case ComponentType.StringSelect:
+      case ComponentType.CheckboxGroup: {
+        const values = list(
+          given,
+          field.options.filter((option) => option.default).map((option) => option.value),
+        );
+        return [{ type: row.type, component: { type: field.type, custom_id: field.custom_id, values } }];
+      }
+      case ComponentType.RoleSelect:
+      case ComponentType.ChannelSelect: {
+        const values = list(given, field.default_values?.map((value) => value.id) ?? []);
+        for (const id of values) {
+          if (field.type === ComponentType.ChannelSelect) {
+            resolved.channels[id] = { id, type: ChannelType.GuildText, name: guild.channels.cache.get(id)?.name ?? 'channel', permissions: ALL };
+          } else {
+            const role = guild.roles.cache.get(id);
+            resolved.roles[id] = {
+              id,
+              name: role?.name ?? 'role',
+              permissions: '0',
+              position: 1,
+              colors: { primary_color: role?.colors.primaryColor ?? 0, secondary_color: null, tertiary_color: null },
+              hoist: false,
+              managed: false,
+              mentionable: true,
+              flags: 0,
+            };
+          }
+        }
+        return [{ type: row.type, component: { type: field.type, custom_id: field.custom_id, values } }];
+      }
+      default:
+        // Uploads and the selects of members, which previews don't fill in
+        return [{ type: row.type, component: { type: field.type, custom_id: field.custom_id, values: [] } }];
+    }
+  });
+  return { components, resolved };
+}
+
 export function submitForm(
   client: ExtendedClient,
   guild: Guild,
@@ -1072,14 +1139,7 @@ export function submitForm(
             type: 0,
           }
         : undefined,
-    data: {
-      custom_id: modal.custom_id,
-      // Each field in its label, as Discord sends them
-      components: Object.entries(fields).map(([customId, value]) => ({
-        type: ComponentType.Label,
-        component: { type: ComponentType.TextInput, custom_id: customId, value },
-      })),
-    },
+    data: { custom_id: modal.custom_id, ...formFields(guild, modal, fields) },
   };
   const interaction = construct<ModalSubmitInteraction>(ModalSubmitInteraction, client, raw);
   capture(interaction, chat, client, guild, { messageId: form.modalFrom, ephemeral: from?.ephemeral ?? false });
