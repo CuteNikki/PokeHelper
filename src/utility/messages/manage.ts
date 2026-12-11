@@ -36,6 +36,8 @@ import { missingBotPermissions } from 'utility/settings';
 /** What the bot needs in the channel a message is posted in. Attaching files only matters for uploaded pictures. */
 export const CUSTOM_MESSAGE_CHANNEL_PERMISSIONS: PermissionsString[] = ['ViewChannel', 'SendMessages'];
 const UPLOAD_PERMISSIONS: PermissionsString[] = ['AttachFiles'];
+/** How long getting an upload from Discord may take, as changes to the server's messages wait for it. */
+const UPLOAD_FETCH_TIMEOUT = 30_000;
 
 /**
  * Changes to a server's messages one after another: two quick edits of a draft can't undo each other, and unused uploads are only cleaned up
@@ -95,6 +97,17 @@ export async function editDraft(
   });
 }
 
+/** Get an upload from Discord, or null if that fails or takes too long. */
+async function download(url: string): Promise<Uint8Array<ArrayBuffer> | null> {
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(UPLOAD_FETCH_TIMEOUT) });
+    return response.ok ? new Uint8Array(await response.arrayBuffer()) : null;
+  } catch (error) {
+    logger.warn(error, 'Failed to get an upload for a custom message');
+    return null;
+  }
+}
+
 /**
  * Keep uploaded pictures, for a change in {@link editDraft} to use, which keeps them from being cleaned up before they're in the draft.
  * @returns Their IDs, or why one can't be kept, like a file that isn't a picture.
@@ -106,12 +119,13 @@ export async function storeUploads(guildId: string, attachments: Attachment[], t
     }
     if (attachment.size > DiscordLimits.uploadSize) return { error: t('customMessages.upload.tooBig', { name: attachment.name }) };
   }
+  // Together they have to fit in one message, too, which is checked before getting any of them
+  if (attachments.reduce((sum, attachment) => sum + attachment.size, 0) > DiscordLimits.uploadSize) return { error: t('customMessages.problems.fileSize') };
 
   const ids: string[] = [];
   for (const attachment of attachments) {
-    const response = await fetch(attachment.url);
-    if (!response.ok) return { error: t('customMessages.upload.failed', { name: attachment.name }) };
-    const data = new Uint8Array(await response.arrayBuffer());
+    const data = await download(attachment.url);
+    if (!data) return { error: t('customMessages.upload.failed', { name: attachment.name }) };
     const file = await createMessageFile(guildId, { name: attachment.name, contentType: attachment.contentType!.split(';')[0]!, data });
     ids.push(file.id);
   }
