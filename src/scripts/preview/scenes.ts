@@ -431,6 +431,19 @@ export const SCENES: Scene[] = [
     ],
   },
   {
+    name: 'message-builder-pictures',
+    description: 'A block of pictures getting more than fit on a page, with its pages, and the form of one picture',
+    seed: seedCustomMessages,
+    steps: [
+      { command: '/message-config edit', options: { message: 'preview-rules' } },
+      { click: 'cmsgcfg:block:preview-rules:banner' },
+      { click: 'Add pictures' },
+      { submit: { links: [1, 2, 3, 4, 5, 6].map((n) => `https://example.com/raid-${n}.png`).join('\n') } },
+      { click: 'cmsgcfg:block:preview-rules:banner:0:' },
+      { click: 'cmsgcfg:item:preview-rules:banner:banner' },
+    ],
+  },
+  {
     name: 'message-builder-create',
     description: 'Creating a message: adding a text, a divider and a link button, posting it, its settings, and deleting it',
     steps: [
