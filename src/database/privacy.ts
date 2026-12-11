@@ -295,7 +295,11 @@ export async function deleteUserData(userId: string) {
   forgetUser(userId);
 }
 
-/** Everything stored about a server: its settings, its members' levels and counting stats, its moderation cases, its giveaways, its tickets and its suggestions. The numbers of each counting run are left out, as there can be many. */
+/**
+ * Everything stored about a server: its settings, its members' levels and counting stats, its moderation cases, its giveaways, its tickets,
+ * its suggestions and its custom messages. The numbers of each counting run are left out, as there can be many, and so are the uploaded
+ * pictures' data, only named.
+ */
 export const getGuildData = (guildId: string) =>
   prisma.guild.findUnique({
     where: { guildId },
@@ -323,6 +327,9 @@ export const getGuildData = (guildId: string) =>
       tempVoiceCreators: true,
       tempVoiceChannels: true,
       tempVoiceSettings: true,
+      customMessages: true,
+      // The pictures' data would make the file huge, and they're in the posted messages
+      messageFiles: { select: { id: true, name: true, contentType: true, size: true, createdAt: true } },
     },
   });
 
