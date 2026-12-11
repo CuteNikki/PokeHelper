@@ -169,7 +169,7 @@ export default new Button({
         );
 
       case ID.confirmDelete:
-        await deleteCustomMessageAndPost(guild, message);
+        await deleteCustomMessageAndPost(guild, message.id);
         return interaction.editReply(withNotice(t('customMessages.deleted', { name: message.name }), 'success', await renderMessageList(guild, t)));
     }
     return sendError(interaction, t('system.outdated'));

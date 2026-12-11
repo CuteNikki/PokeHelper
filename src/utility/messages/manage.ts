@@ -260,9 +260,11 @@ export async function moveRefusal(guild: Guild, messageId: string, channelId: st
   return missing.length > 0 ? t('customMessages.post.permissions', { channel: channelMention(channelId), permissions: formatPermissions(missing, t) }) : null;
 }
 
-/** Delete a message, with its post and the uploads nothing else uses. */
-export async function deleteCustomMessageAndPost(guild: Guild, message: CustomMessage) {
+/** Delete a message, with its post and the uploads nothing else uses. Read again first, as a post or move may have finished meanwhile. */
+export async function deleteCustomMessageAndPost(guild: Guild, messageId: string) {
   return queue.run(guild.id, async () => {
+    const message = await getCustomMessage(messageId);
+    if (message?.guildId !== guild.id) return;
     await takeDown(guild, message);
     await deleteCustomMessage(message.id);
     await deleteUnusedFiles(guild.id);
