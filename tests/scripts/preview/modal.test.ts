@@ -27,20 +27,6 @@ test('a field is marked required unless it says otherwise', () => {
   expect(html).toContain('submitted to <strong>Poke Helper</strong>');
 });
 
-test('the older text field in an action row shows its own label', () => {
-  const html = form(
-    {
-      custom_id: 'f',
-      title: 'Old',
-      components: [{ type: ComponentType.ActionRow, components: [input({ label: 'Reason', style: TextInputStyle.Paragraph })] }],
-    },
-    app,
-    names,
-  );
-  expect(html).toContain('<div class="form-label">Reason<span class="form-required">*</span></div>');
-  expect(html).toContain('class="form-input paragraph"');
-});
-
 test('a checked checkbox and a description', () => {
   const html = form(
     {

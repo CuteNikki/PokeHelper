@@ -92,10 +92,8 @@ function field(value: APIModalInteractionResponseCallbackComponent, names: Names
     if (value.component.type === ComponentType.Checkbox) return checkbox(value.label, value.description, value.component.default ?? false);
     return labelled(value.label, value.description, isRequired(value.component), isShortText(value.component), control(value.component, names));
   }
-  // The older way, a text field in an action row, which carries its own label
-  const input = value.components[0];
-  if (!input) return '';
-  return labelled(input.label ?? '', undefined, input.required !== false, input.style !== TextInputStyle.Paragraph, textInput(input));
+  // The older way, a text field in an action row, is deprecated and the bot never sends it
+  return '';
 }
 
 /** The whole form, centred over the dimmed chat. */
