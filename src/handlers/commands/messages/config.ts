@@ -14,7 +14,7 @@ import { getCustomMessages } from 'database/customMessages';
 
 import { DiscordLimits } from 'utility/discordLimits';
 import { getTranslate } from 'utility/i18next';
-import { MAX_NAME_LENGTH } from 'utility/messages/content';
+import { MAX_LINK_LENGTH, MAX_NAME_LENGTH } from 'utility/messages/content';
 import { loadEditorContext, renderEditor, renderMessageList } from 'utility/messages/editor';
 import { createAndOpen, findCustomMessage } from 'utility/messages/modals';
 import { createResponse, sendResponse } from 'utility/response';
@@ -42,6 +42,9 @@ export default new Command({
             .setName('channel')
             .setDescription('Where it gets posted. Leave it out for a message only shown by the buttons of others')
             .addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement),
+        )
+        .addStringOption((option) =>
+          option.setName('copy').setDescription("A link to a message to start from, like another bot's embed").setMaxLength(MAX_LINK_LENGTH),
         ),
     )
     .addSubcommand((cmd) =>
@@ -79,7 +82,7 @@ export default new Command({
 function handleCreate(interaction: ChatInputCommandInteraction<'cached'>, t: ReturnType<typeof getTranslate>) {
   const name = interaction.options.getString('name', true).trim();
   const channel = interaction.options.getChannel('channel', false, [ChannelType.GuildText, ChannelType.GuildAnnouncement]);
-  return createAndOpen(interaction, name, channel?.id ?? null, t);
+  return createAndOpen(interaction, name, channel?.id ?? null, t, interaction.options.getString('copy'));
 }
 
 async function handleEdit(interaction: ChatInputCommandInteraction<'cached'>, t: ReturnType<typeof getTranslate>) {

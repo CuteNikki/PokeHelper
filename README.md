@@ -44,6 +44,7 @@ _A Pokémon themed Discord bot_
 - Pictures uploaded right in the form or linked, kept by the bot so they never expire
 - Buttons that open a link, give or take a role, or show another of your messages only to whoever clicks, like the rules in another language
 - Changes stay a draft with a preview until you post them, and can be thrown away. Posted messages are edited in place, also from right-clicking them, under Apps
+- Copy any message into a new one, like another bot's embed, by right-clicking it, under Apps, or with its link. Texts, pictures and link buttons come along, and it says what couldn't
 - Works with role menus: right-click a posted message to add reactions for roles
 
 ### 📖 Pokédex

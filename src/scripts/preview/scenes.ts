@@ -1,4 +1,5 @@
 import { createCanvas } from '@napi-rs/canvas';
+import { ButtonStyle, ComponentType } from 'discord.js';
 
 import { prisma } from 'database/index';
 
@@ -290,6 +291,36 @@ async function seedCustomMessages() {
   });
 }
 
+/** An embed with all of its parts, a link button, and a button only its own bot can answer. */
+const OTHER_BOT_MESSAGE: MessageBody = {
+  content: `Please read this, <@&${IDS.trainerRole}>!`,
+  embeds: [
+    {
+      color: 0x57f287,
+      author: { name: 'Staff team' },
+      title: 'Server rules',
+      url: 'https://example.com/rules',
+      description: 'Welcome! Keep these in mind so everyone has a good time here.',
+      fields: [
+        { name: 'Be kind', value: 'No insults, no harassment.', inline: true },
+        { name: 'No scams', value: 'Trade in the game only.', inline: true },
+      ],
+      thumbnail: { url: 'https://example.com/logo.png' },
+      image: { url: 'https://example.com/banner.png' },
+      footer: { text: 'Last changed by the staff team', icon_url: 'https://example.com/icon.png' },
+    },
+  ],
+  components: [
+    {
+      type: ComponentType.ActionRow,
+      components: [
+        { type: ComponentType.Button, style: ButtonStyle.Link, label: 'Website', url: 'https://example.com' },
+        { type: ComponentType.Button, style: ButtonStyle.Success, label: 'Accept', custom_id: 'accept' },
+      ],
+    },
+  ],
+};
+
 export const SCENES: Scene[] = [
   {
     name: 'giveaway-list',
@@ -462,6 +493,22 @@ export const SCENES: Scene[] = [
       { click: 'Settings' },
       { click: 'Delete message' },
       { click: 'cmsgcfg:confirm-delete:' },
+    ],
+  },
+  {
+    name: 'message-builder-copy',
+    description: "Copying another bot's message: its Apps menu, the copy with what's missing from it, its preview, and copying by link",
+    steps: [
+      { post: OTHER_BOT_MESSAGE },
+      { app: 'Edit message', on: 'icon.png' },
+      { submit: {} },
+      { click: 'Preview' },
+      { app: 'Edit message', on: 'icon.png', locale: 'de' },
+      { submit: {}, locale: 'de' },
+      { command: '/message-config create', options: { name: 'Rules', copy: 'https://example.com' } },
+      { command: '/message-config create', options: { name: 'Rules', copy: '{{link:icon.png}}' } },
+      { click: 'All messages' },
+      { click: 'New message' },
     ],
   },
 ];

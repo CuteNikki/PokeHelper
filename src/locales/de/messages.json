@@ -1707,7 +1707,6 @@
   },
   "customMessages": {
     "notFound": "Ich konnte diese Nachricht nicht finden. Vielleicht wurde sie gelöscht.",
-    "notCustom": "Diese Nachricht wurde nicht mit {{command.message-config create}} erstellt, also kann ich sie nicht bearbeiten.",
     "outdated": "Jemand hat diese Nachricht geändert, seit du sie geöffnet hast, also ist nichts passiert. Öffne sie nochmal, um zu sehen, wie sie jetzt aussieht.",
     "discarded": "Die Änderungen wurden verworfen. Der Entwurf ist wieder das, was Mitglieder sehen.",
     "deleteQuestion": "**{{name}}** löschen? Das kann nicht rückgängig gemacht werden.",
@@ -1730,7 +1729,27 @@
       "channel": "Kanal",
       "channelDescription": "Wo sie gepostet wird. Leer lassen für eine Nachricht, die nur Buttons zeigen",
       "maximum": "Ein Server kann {{max}} Nachrichten haben. Lösch eine, um Platz zu machen.",
-      "blankName": "Gib der Nachricht einen Namen, nicht nur Leerzeichen."
+      "blankName": "Gib der Nachricht einen Namen, nicht nur Leerzeichen.",
+      "copy": "Nachricht zum Kopieren",
+      "copyDescription": "Ein Link zu einer Nachricht als Vorlage, wie das Embed eines anderen Bots"
+    },
+    "copy": {
+      "title": "Nachricht kopieren",
+      "explanation": "Diese Nachricht wurde nicht mit mir gebaut, also kann ich sie nicht bearbeiten. Ich kann sie aber in eine neue kopieren, die du bearbeiten und posten kannst.",
+      "done": "Nachricht kopiert. Das Original bleibt, wie es ist, also lösch es, sobald deine gepostet ist.",
+      "lost": "Diese Teile konnte ich nicht kopieren:",
+      "losses": {
+        "controls": "Buttons und Menüs, die nur beim Bot funktionieren, der sie gepostet hat",
+        "files": "Videos und Dateien, die keine Bilder sind",
+        "pictures": "Bilder, die nicht geladen werden konnten oder mit den anderen nicht in eine Nachricht passen",
+        "icons": "Die kleinen Icons neben Autor und Fußzeile eines Embeds",
+        "extras": "Sticker und Umfragen"
+      },
+      "pings": "Beim Posten werden alle gepingt, die in den Texten erwähnt sind. Nimm die Erwähnungen raus, wenn du das nicht willst.",
+      "notFound": "Ich konnte diese Nachricht nicht finden. Vielleicht wurde sie gelöscht oder ist in einem Kanal, den du nicht siehst.",
+      "permissions": "Um diese Nachricht zu kopieren, brauche ich diese Berechtigungen in {{channel}}: {{permissions}}",
+      "nothing": "In dieser Nachricht ist nichts, was ich kopieren kann.",
+      "invalidLink": "Das ist kein Link zu einer Nachricht auf diesem Server. Klick mit rechts auf die Nachricht und wähl Nachrichtenlink kopieren."
     },
     "editor": {
       "title": "### {{icon.megaphone}} {{name}}",
@@ -1929,6 +1948,7 @@
       },
       "tips": [
         "Klick mit rechts auf eine gepostete Nachricht und wähl Apps > Nachricht bearbeiten, um gleich ihren Editor zu öffnen.",
+        "Klick mit rechts auf irgendeine andere Nachricht und wähl Apps > Nachricht bearbeiten, um sie in eine neue zu kopieren.",
         "Änderungen an den Blöcken und der Farbe sehen Mitglieder, sobald du sie postest. Name und Kanal ändern sich sofort.",
         "Eine Nachricht ohne Kanal zeigen nur Nachrichten-Buttons, zum Beispiel Regeln in einer anderen Sprache."
       ]

@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { ButtonStyle, ComponentType, SeparatorSpacingSize, type APIEmbed } from 'discord.js';
 
 import type { Block } from 'utility/messages/content';
-import { convertMessage, isDiscordFile, splitText, type MessageSource } from 'utility/messages/convert';
+import { convertMessage, isDiscordFile, splitText, suggestName, type MessageSource } from 'utility/messages/convert';
 
 const source = (parts: Partial<MessageSource>): MessageSource => ({
   content: '',
@@ -185,4 +185,14 @@ test('has no blocks when nothing can be copied', () => {
 test('splits a text without lines where it has to', () => {
   expect(splitText('abcdef', 4)).toEqual(['abcd', 'ef']);
   expect(splitText('ab\ncdef', 4)).toEqual(['ab', 'cdef']);
+});
+
+test('suggests the heading as the name of a copy, or else the first line, in plain text', () => {
+  const name = (parts: Partial<MessageSource>) => suggestName(convert(parts).content);
+  expect(name({ content: 'Read this, <@&1>!', embeds: [{ author: { name: 'Staff' }, title: 'Server **rules**', url: 'https://example.com' }] })).toBe(
+    'Server rules',
+  );
+  expect(name({ content: '<@&1>\n**Hello**   there\nMore' })).toBe('Hello there');
+  expect(name({ embeds: [{ image: { url: CDN } }] })).toBe('');
+  expect(name({ content: 'a'.repeat(80) }).length).toBeLessThanOrEqual(50);
 });

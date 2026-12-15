@@ -1,3 +1,5 @@
+import { extname, posix } from 'node:path';
+
 import {
   type Attachment,
   type Guild,
@@ -10,6 +12,7 @@ import {
 } from 'discord.js';
 
 import {
+  createCustomMessage,
   createMessageFile,
   deleteCustomMessage,
   deleteUnusedFiles,
@@ -28,7 +31,18 @@ import { DiscordLimits } from 'utility/discordLimits';
 import type { Translate } from 'utility/i18next';
 import { logger } from 'utility/logger';
 import { buildCustomMessage, type LoadedFile } from 'utility/messages/build';
-import { contentProblem, PICTURE_TYPES, uploadsOf, type ContentProblem, type MessageContent } from 'utility/messages/content';
+import {
+  contentProblem,
+  MAX_MESSAGE_FILES,
+  PICTURE_TYPES,
+  picturesOf,
+  uploadsOf,
+  type Block,
+  type ContentProblem,
+  type MessageContent,
+  type Picture,
+} from 'utility/messages/content';
+import { isDiscordFile } from 'utility/messages/convert';
 import { KeyedQueue } from 'utility/queue';
 import type { ResponsePayload } from 'utility/response';
 import { missingBotPermissions } from 'utility/settings';
@@ -103,11 +117,16 @@ export async function editDraft(
   });
 }
 
-/** Get an upload from Discord, or null if that fails or takes too long. */
-async function download(url: string): Promise<Uint8Array<ArrayBuffer> | null> {
+/** Get a file from Discord with its type, or null if that fails, takes too long, or it's bigger than a message takes. */
+async function download(url: string): Promise<{ data: Uint8Array<ArrayBuffer>; contentType: string } | null> {
   try {
     const response = await fetch(url, { signal: AbortSignal.timeout(UPLOAD_FETCH_TIMEOUT) });
-    return response.ok ? new Uint8Array(await response.arrayBuffer()) : null;
+    if (!response.ok || Number(response.headers.get('content-length')) > DiscordLimits.uploadSize) {
+      await response.body?.cancel();
+      return null;
+    }
+    const data = new Uint8Array(await response.arrayBuffer());
+    return { data, contentType: response.headers.get('content-type')?.split(';')[0] ?? '' };
   } catch (error) {
     logger.warn(error, 'Failed to get an upload for a custom message');
     return null;
@@ -130,12 +149,66 @@ export async function storeUploads(guildId: string, attachments: Attachment[], t
 
   const ids: string[] = [];
   for (const attachment of attachments) {
-    const data = await download(attachment.url);
-    if (!data) return { error: t('customMessages.upload.failed', { name: attachment.name }) };
-    const file = await createMessageFile(guildId, { name: attachment.name, contentType: attachment.contentType!.split(';')[0]!, data });
+    const downloaded = await download(attachment.url);
+    if (!downloaded) return { error: t('customMessages.upload.failed', { name: attachment.name }) };
+    const file = await createMessageFile(guildId, {
+      name: attachment.name,
+      contentType: attachment.contentType!.split(';')[0]!,
+      data: downloaded.data,
+    });
     ids.push(file.id);
   }
   return ids;
+}
+
+/** The name of a file from its link, with an ending that fits its type, as Discord goes by that. */
+function nameFromLink(url: string, contentType: string): string {
+  const name = posix.basename(new URL(url).pathname);
+  return /^\.(?:png|jpe?g|gif|webp)$/i.test(extname(name)) ? name : `${name || 'picture'}.${contentType.slice('image/'.length)}`;
+}
+
+/**
+ * Keep the pictures of a copied message that are on Discord, as links to those stop working. As many as fit in one message.
+ * @returns The content with them as uploads, and whether any had to be left out.
+ */
+async function keepDiscordPictures(guildId: string, content: MessageContent): Promise<{ content: MessageContent; complete: boolean }> {
+  const links = new Set(picturesOf(content).flatMap(({ source }) => ('url' in source && isDiscordFile(source.url) ? [source.url] : [])));
+  const kept = new Map<string, string>();
+  let size = 0;
+  for (const url of links) {
+    if (kept.size >= MAX_MESSAGE_FILES) break;
+    const file = await download(url);
+    if (!file || !PICTURE_TYPES.includes(file.contentType) || size + file.data.byteLength > DiscordLimits.uploadSize) continue;
+    size += file.data.byteLength;
+    kept.set(url, (await createMessageFile(guildId, { name: nameFromLink(url, file.contentType), ...file })).id);
+  }
+
+  const keep = (picture: Picture): Picture[] => {
+    if (!('url' in picture.source) || !links.has(picture.source.url)) return [picture];
+    const upload = kept.get(picture.source.url);
+    return upload ? [{ ...picture, source: { upload } }] : [];
+  };
+  const blocks = content.blocks.flatMap((block): Block[] => {
+    if (block.type === 'text' && block.accessory?.type === 'picture') {
+      const [picture] = keep(block.accessory.picture);
+      return [{ ...block, accessory: picture ? { type: 'picture', picture } : null }];
+    }
+    if (block.type !== 'pictures') return [block];
+    const pictures = block.pictures.flatMap(keep);
+    return pictures.length > 0 ? [{ ...block, pictures }] : [];
+  });
+  return { content: { ...content, blocks }, complete: kept.size === links.size };
+}
+
+/**
+ * Create a message with the content of a copied one as its draft. The draft may go past what a message takes, as embeds hold more text, so
+ * nothing is cut: posting it says what to shorten.
+ */
+export async function createFilledMessage(guildId: string, name: string, channelId: string | null, content: MessageContent) {
+  return queue.run(guildId, async () => {
+    const kept = await keepDiscordPictures(guildId, content);
+    return { message: await createCustomMessage(guildId, name, channelId, kept.content), complete: kept.complete };
+  });
 }
 
 /** The posted message, or null if it was deleted. Other problems, like Discord being down, are thrown, so it isn't posted twice. */

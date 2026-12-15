@@ -34,8 +34,8 @@ export async function getCustomMessages(guildId: string) {
 
 export const countCustomMessages = async (guildId: string) => prisma.customMessage.count({ where: { guildId } });
 
-export async function createCustomMessage(guildId: string, name: string, channelId: string | null) {
-  return read(await prisma.customMessage.create({ data: { guildId, name, channelId, draft: json(emptyContent()) } }));
+export async function createCustomMessage(guildId: string, name: string, channelId: string | null, draft = emptyContent()) {
+  return read(await prisma.customMessage.create({ data: { guildId, name, channelId, draft: json(draft) } }));
 }
 
 export async function updateCustomMessage(id: string, data: Partial<Pick<CustomMessageRow, 'name' | 'channelId' | 'messageId'>>) {

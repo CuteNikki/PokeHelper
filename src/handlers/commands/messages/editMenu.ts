@@ -13,9 +13,10 @@ import { getCustomMessageByMessageId } from 'database/customMessages';
 
 import { getTranslate } from 'utility/i18next';
 import { loadEditorContext, renderEditor } from 'utility/messages/editor';
-import { createResponse, sendResponse } from 'utility/response';
+import { buildCopyModal } from 'utility/messages/modals';
+import { sendResponse } from 'utility/response';
 
-/** The editor of a posted custom message, from its Apps menu. */
+/** The editor of a posted custom message, from its Apps menu. On any other message, it offers to copy it into a new one that can be edited. */
 export default new Command<ApplicationCommandType.Message>({
   data: new ContextMenuCommandBuilder()
     .setType(ApplicationCommandType.Message)
@@ -26,13 +27,12 @@ export default new Command<ApplicationCommandType.Message>({
 
   async execute(interaction) {
     if (!interaction.inCachedGuild()) return;
-    await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
     const t = getTranslate(interaction.locale);
 
+    // One quick lookup before the popup, which has to be the first answer within 3 seconds
     const message = await getCustomMessageByMessageId(interaction.targetId);
-    if (message?.guildId !== interaction.guildId) {
-      return sendResponse(interaction, createResponse(t('customMessages.notCustom'), 'error'), { ephemeral: true });
-    }
+    if (message?.guildId !== interaction.guildId) return interaction.showModal(buildCopyModal(interaction.targetMessage, t));
+    await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
     return sendResponse(interaction, renderEditor(message, await loadEditorContext(interaction.guild), t), { ephemeral: true });
   },
 });

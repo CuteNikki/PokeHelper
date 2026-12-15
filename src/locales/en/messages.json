@@ -711,7 +711,6 @@
   },
   "customMessages": {
     "notFound": "Couldn't find that message. It may have been deleted.",
-    "notCustom": "This message wasn't made with {{command.message-config create}}, so I can't edit it.",
     "outdated": "Someone changed this message since you opened it, so nothing happened. Open it again to see how it looks now.",
     "discarded": "Threw the changes away. The draft is what members see again.",
     "deleteQuestion": "Delete **{{name}}**? This can't be undone.",
@@ -734,7 +733,27 @@
       "channel": "Channel",
       "channelDescription": "Where it gets posted. Leave it empty for a message only buttons show",
       "maximum": "A server can have {{max}} messages. Delete one to make room.",
-      "blankName": "Give the message a name, not only spaces."
+      "blankName": "Give the message a name, not only spaces.",
+      "copy": "Message to copy",
+      "copyDescription": "A link to a message to start from, like another bot's embed"
+    },
+    "copy": {
+      "title": "Copy message",
+      "explanation": "I didn't build this message, so I can't edit it. I can copy it into a new one that you can edit and post.",
+      "done": "Message copied. The original stays as it is, so delete it once yours is posted.",
+      "lost": "These parts couldn't be copied:",
+      "losses": {
+        "controls": "Buttons and menus that only work for the bot that posted them",
+        "files": "Videos and files that aren't pictures",
+        "pictures": "Pictures that couldn't be loaded, or don't fit in one message with the others",
+        "icons": "The small icons beside the author and footer of an embed",
+        "extras": "Stickers and polls"
+      },
+      "pings": "Posting it pings who its texts mention. Take those mentions out if you don't want that.",
+      "notFound": "Couldn't find that message. It may have been deleted, or be in a channel you can't see.",
+      "permissions": "To copy that message, I need these permissions in {{channel}}: {{permissions}}",
+      "nothing": "There's nothing in that message that can be copied.",
+      "invalidLink": "That isn't a link to a message on this server. Right-click the message and pick Copy Message Link."
     },
     "editor": {
       "title": "### {{icon.megaphone}} {{name}}",
@@ -933,6 +952,7 @@
       },
       "tips": [
         "Right-click a posted message and pick Apps > Edit message to open its editor right away.",
+        "Right-click any other message and pick Apps > Edit message to copy it into a new one.",
         "Changes to the blocks and the color reach members once you post them. The name and channel change right away.",
         "A message without a channel is only shown by message buttons, like rules in another language."
       ]

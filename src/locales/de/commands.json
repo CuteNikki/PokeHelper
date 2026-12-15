@@ -69,6 +69,10 @@
           "channel": {
             "name": "kanal",
             "description": "Wo sie gepostet wird. Lass es weg für eine Nachricht, die nur Buttons anderer zeigen"
+          },
+          "copy": {
+            "name": "kopieren",
+            "description": "Ein Link zu einer Nachricht als Vorlage, wie das Embed eines anderen Bots"
           }
         }
       },

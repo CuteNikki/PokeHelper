@@ -15,6 +15,7 @@ import {
   isButtonLink,
   MAX_GALLERY_PICTURES,
   MAX_LINK_LENGTH,
+  MAX_NAME_LENGTH,
   MAX_PICTURE_DESCRIPTION_LENGTH,
   newId,
   PICTURE_TYPES,
@@ -23,6 +24,7 @@ import {
   type MessageContent,
   type Picture,
 } from 'utility/messages/content';
+import { shorten } from 'utility/text';
 import { isHttpsLink } from 'utility/welcome/placeholders';
 
 /**
@@ -235,4 +237,19 @@ export function convertMessage(source: MessageSource, emojis: Iterable<CustomEmo
 
   // Dividers alone aren't worth a copy, like around buttons that were left out
   return { content: { color, blocks: blocks.some((block) => block.type !== 'divider') ? blocks : [] }, lost };
+}
+
+/** A name for a copy in the list of messages: its first heading, or else its first line, without formatting, links and mentions. Empty if it has no text. */
+export function suggestName(content: MessageContent): string {
+  const lines = content.blocks.flatMap((block) => (block.type === 'text' ? block.text.split('\n') : []));
+  const plain = (line = '') =>
+    line
+      .replace(/^#{1,3}\s+/, '')
+      .replace(/\[(.+?)\]\(\S+\)/g, '$1')
+      .replace(/<[^>\s]+>|@everyone|@here|[*~`|]|__/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  const isHeading = (line: string) => /^#{1,3}\s/.test(line) && plain(line) !== '';
+  const name = plain(lines.find(isHeading) ?? lines.find((line) => !line.startsWith('-# ') && plain(line) !== ''));
+  return shorten(name, MAX_NAME_LENGTH);
 }

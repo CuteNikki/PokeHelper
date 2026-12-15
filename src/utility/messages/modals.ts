@@ -6,6 +6,8 @@ import {
   FileUploadBuilder,
   type Guild,
   LabelBuilder,
+  type Message,
+  MessageFlags,
   ModalBuilder,
   type ModalSubmitInteraction,
   RadioGroupBuilder,
@@ -13,6 +15,7 @@ import {
   RoleSelectMenuBuilder,
   StringSelectMenuBuilder,
   StringSelectMenuOptionBuilder,
+  TextDisplayBuilder,
   TextInputBuilder,
   TextInputStyle,
   channelMention,
@@ -20,7 +23,7 @@ import {
 
 import { countCustomMessages, createCustomMessage, getCustomMessage, getCustomMessages, type CustomMessage } from 'database/customMessages';
 
-import { formatPermissions } from 'utility/discord';
+import { formatPermissions, parseMessageLink } from 'utility/discord';
 import { DiscordLimits } from 'utility/discordLimits';
 import { formatNumber } from 'utility/duration';
 import { MAX_EMOJI_LENGTH, parseEmoji } from 'utility/emoji';
@@ -55,15 +58,17 @@ import {
   type Picture,
   type RoleMode,
 } from 'utility/messages/content';
-import { CUSTOM_MESSAGE_CHANNEL_PERMISSIONS, editDraft, storeUploads } from 'utility/messages/manage';
-import { sendError } from 'utility/response';
+import { convertMessage, suggestName } from 'utility/messages/convert';
+import { copyContent, copyNotice, messageSource, type CopyTarget } from 'utility/messages/copy';
+import { createFilledMessage, CUSTOM_MESSAGE_CHANNEL_PERMISSIONS, editDraft, storeUploads } from 'utility/messages/manage';
+import { sendError, withNotice } from 'utility/response';
 import { missingBotPermissions, roleRefusal } from 'utility/settings';
 import { isHttpsLink } from 'utility/welcome/placeholders';
 import { mentionsToNames, mentionTargets, namesToMentions } from 'utility/welcome/mentions';
 
 const MODAL = CUSTOM_MESSAGE_CONFIG_ID.modal;
-/** The popups: creating a message, a text, a picture, adding pictures, and a button, each followed by what it's for. */
-const KIND = { create: 'new', text: 'text', picture: 'pic', pictures: 'pics', button: 'btn' } as const;
+/** The popups: creating a message, copying one, a text, a picture, adding pictures, and a button, each followed by what it's for. */
+const KIND = { create: 'new', copy: 'copy', text: 'text', picture: 'pic', pictures: 'pics', button: 'btn' } as const;
 const FIELD = {
   name: 'name',
   channel: 'channel',
@@ -104,19 +109,38 @@ interface TextOptions {
   placeholder?: string;
 }
 
-/** The popup that creates a message, with its name and where it's posted. */
-export function buildCreateModal(t: Translate): ModalBuilder {
-  return modal(`${MODAL}${KIND.create}`, t('customMessages.create.title')).addLabelComponents(
+/** The fields of a new message: its name and where it's posted. */
+function createFields(t: Translate, name?: string, channelId?: string): LabelBuilder[] {
+  const channel = new ChannelSelectMenuBuilder()
+    .setCustomId(FIELD.channel)
+    .setChannelTypes(...CHANNEL_TYPES)
+    .setRequired(false);
+  if (channelId) channel.setDefaultChannels(channelId);
+  return [
     label(t('customMessages.create.name'), t('customMessages.create.nameDescription')).setTextInputComponent(
-      textInput(FIELD.name, MAX_NAME_LENGTH, { required: true }),
+      textInput(FIELD.name, MAX_NAME_LENGTH, { required: true, value: name }),
     ),
-    label(t('customMessages.create.channel'), t('customMessages.create.channelDescription')).setChannelSelectMenuComponent(
-      new ChannelSelectMenuBuilder()
-        .setCustomId(FIELD.channel)
-        .setChannelTypes(...CHANNEL_TYPES)
-        .setRequired(false),
+    label(t('customMessages.create.channel'), t('customMessages.create.channelDescription')).setChannelSelectMenuComponent(channel),
+  ];
+}
+
+/** The popup that creates a message, with its name, where it's posted, and the link of one to copy. */
+export const buildCreateModal = (t: Translate): ModalBuilder =>
+  modal(`${MODAL}${KIND.create}`, t('customMessages.create.title')).addLabelComponents(
+    ...createFields(t),
+    label(t('customMessages.create.copy'), t('customMessages.create.copyDescription')).setTextInputComponent(
+      textInput(FIELD.link, MAX_LINK_LENGTH, { placeholder: 'https://discord.com/channels/' }),
     ),
   );
+
+/** The popup that copies a message the bot didn't build into a new one, named after its heading and for the same channel. */
+export function buildCopyModal(message: Message<true>, t: Translate): ModalBuilder {
+  const name = suggestName(convertMessage(messageSource(message), []).content);
+  const channel = message.guild.channels.cache.get(message.channelId);
+  const isPostable = channel && CHANNEL_TYPES.some((type) => type === channel.type);
+  return modal(`${MODAL}${KIND.copy}:${message.channelId}:${message.id}`, t('customMessages.copy.title'))
+    .addTextDisplayComponents(new TextDisplayBuilder().setContent(t('customMessages.copy.explanation')))
+    .addLabelComponents(...createFields(t, name, isPostable ? channel.id : undefined));
 }
 
 /** The popup with a text block's text, mentions turned into names, as they're typed. */
@@ -336,22 +360,27 @@ function readButton(
   return { id: current?.id ?? newId(), label, emoji, color: color && BUTTON_COLORS.includes(color) ? color : 'secondary', action };
 }
 
-/** Create a message from its popup, and show its editor. */
-async function submitCreate(interaction: ModalSubmitInteraction<'cached'>, t: Translate) {
+/** Create a message from its popup, or a copy of the message the popup was opened for, and show its editor. */
+async function submitCreate(interaction: ModalSubmitInteraction<'cached'>, t: Translate, copy?: CopyTarget) {
   const name = interaction.fields.getTextInputValue(FIELD.name).trim();
   const channelId = interaction.fields.getSelectedChannels(FIELD.channel, false, [...CHANNEL_TYPES])?.first()?.id ?? null;
-  return createAndOpen(interaction, name, channelId, t);
+  if (copy) return createAndOpen(interaction, name, channelId, t, copy);
+
+  const link = interaction.fields.getTextInputValue(FIELD.link).trim();
+  return createAndOpen(interaction, name, channelId, t, link || null);
 }
 
 /**
  * Create a message and show its editor in place of what the command or button was on. Refused when the server has as many as it can, or the
  * bot can't post in the channel.
+ * @param copy A message to copy into it, or its link, as it was typed. Refused when that can't be read or has nothing to copy.
  */
 export async function createAndOpen(
   interaction: ModalSubmitInteraction<'cached'> | ChatInputCommandInteraction<'cached'>,
   name: string,
   channelId: string | null,
   t: Translate,
+  copy: CopyTarget | string | null = null,
 ) {
   if (!name) return sendError(interaction, t('customMessages.create.blankName'));
   if ((await countCustomMessages(interaction.guildId)) >= MAX_CUSTOM_MESSAGES) {
@@ -364,8 +393,20 @@ export async function createAndOpen(
       t('settings.channel.botPermissionsRefused', { channel: channelMention(channelId), permissions: formatPermissions(missing, t) }),
     );
   }
-  const message = await createCustomMessage(interaction.guildId, name, channelId);
-  return interaction.editReply(renderEditor(message, await loadEditorContext(interaction.guild), t));
+  if (!copy) {
+    const message = await createCustomMessage(interaction.guildId, name, channelId);
+    return interaction.editReply(renderEditor(message, await loadEditorContext(interaction.guild), t));
+  }
+
+  const target = typeof copy === 'string' ? parseMessageLink(copy) : copy;
+  if (!target || ('guildId' in target && target.guildId !== interaction.guildId)) return sendError(interaction, t('customMessages.copy.invalidLink'));
+  const copied = await copyContent(interaction.guild, interaction.member, target, t);
+  if ('error' in copied) return sendError(interaction, copied.error);
+  const { message, complete } = await createFilledMessage(interaction.guildId, name, channelId, copied.content);
+  const lost = complete ? copied.lost : copied.lost.add('pictures');
+  const notice = await copyNotice(message, lost, t);
+  const editor = renderEditor(message, await loadEditorContext(interaction.guild), t);
+  return interaction.editReply(withNotice(notice, lost.size > 0 ? 'warning' : 'success', editor));
 }
 
 /** Save a text block's popup, as a new block at the end or in place of the block's text. */
@@ -480,15 +521,23 @@ function submitButton(
 /** Handle a submitted popup of the editor. Everything it's for is in its custom ID, so it works however long it was open. */
 export async function handleCustomMessageModal(interaction: ModalSubmitInteraction) {
   const t = getTranslate(interaction.locale);
-  if (!interaction.inCachedGuild() || !interaction.isFromMessage()) return sendError(interaction, t('system.outdated'));
+  const [kind, ...parts] = interaction.customId.slice(MODAL.length).split(':');
+  // All others are opened from the editor or the list, which they change
+  const isCopy = kind === KIND.copy;
+  if (!interaction.inCachedGuild() || (!isCopy && !interaction.isFromMessage())) return sendError(interaction, t('system.outdated'));
   // Checked again, as the popup may have been open while permissions changed
   if (!interaction.memberPermissions.has('ManageGuild')) {
     return sendError(interaction, t('system.modal.permissions', { permissions: t('permission.ManageGuild') }));
   }
 
   // Answered first, as uploads take a moment to be fetched
+  if (isCopy) {
+    await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
+    const [channelId = '', messageId = ''] = parts;
+    return submitCreate(interaction, t, { channelId, messageId });
+  }
+  if (!interaction.isFromMessage()) return;
   await interaction.deferUpdate();
-  const [kind, ...parts] = interaction.customId.slice(MODAL.length).split(':');
   if (kind === KIND.create) return submitCreate(interaction, t);
 
   const type = kind === KIND.button ? (parts.shift() as ButtonActionType) : null;
