@@ -190,12 +190,6 @@
   --radio-background: hsl(240 4% 60.784% / 0.04);
   --choice-border: #84858d;
 }
-
-.discord-view * {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
 .discord-view {
   font-family: 'gg sans', 'Noto Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   background: var(--chat-background);
@@ -993,13 +987,14 @@
   background: var(--accent);
 }
 /*
- * An open select's choices reach out of the container, so it can't clip: its accent bar then rounds itself, spanning the
- * container with the corners the clip gave it (its 8px less the 1px border) and painting only its first 4px
+ * An open select's choices reach out of the container, so it can't clip, and neither can the website's message editor, whose
+ * toolbars sit above its parts: its accent bar then rounds itself, spanning the container with the corners the clip gave it
+ * (its 8px less the 1px border) and painting only its first 4px
  */
-.discord-view .container:has(.select-list) {
+.discord-view .container:is(:has(.select-list), .unclipped) {
   overflow: visible;
 }
-.discord-view .container.accent:has(.select-list)::before {
+.discord-view .container.accent:is(:has(.select-list), .unclipped)::before {
   width: 100%;
   border-radius: 7px;
   background: linear-gradient(to right, var(--accent) 4px, transparent 4px);
@@ -3269,15 +3264,18 @@
 
 
 /* The preview has its own small reset, so what the site's (Tailwind's) adds is undone inside messages: emojis stay inline,
-   controls keep their fonts. Not all: revert, which would also undo SVG attributes like fill. */
-:where(.discord-view) :where(*) { border: revert; }
-:where(.discord-view) :where(img, svg, video, canvas) { display: revert; vertical-align: revert; }
-:where(.discord-view) :where(button, input, select, textarea) { font: revert; color: revert; background: revert; border-radius: revert; letter-spacing: revert; }
-:where(.discord-view) :where(h1, h2, h3, h4, h5, h6) { font-size: revert; font-weight: revert; }
-:where(.discord-view) :where(a) { color: revert; text-decoration: revert; }
-:where(.discord-view) :where(ol, ul, menu) { list-style: revert; }
-:where(.discord-view) :where(table) { border-collapse: revert; border-color: revert; text-indent: revert; }
-:where(.discord-view) :where(hr) { height: revert; color: revert; border-top-width: revert; }
+   controls keep their fonts. Not all: revert, which would also undo SVG attributes like fill. In Tailwind's base layer, after
+   its reset and above it by the scope's class, so the site's own classes still style controls put inside, like the editor's. */
+@layer base {
+  .discord-view :where(*) { border: revert; }
+  .discord-view :where(img, svg, video, canvas) { display: revert; vertical-align: revert; }
+  .discord-view :where(button, input, select, textarea) { font: revert; color: revert; background: revert; border-radius: revert; letter-spacing: revert; }
+  .discord-view :where(h1, h2, h3, h4, h5, h6) { font-size: revert; font-weight: revert; }
+  .discord-view :where(a) { color: revert; text-decoration: revert; }
+  .discord-view :where(ol, ul, menu) { list-style: revert; }
+  .discord-view :where(table) { border-collapse: revert; border-color: revert; text-indent: revert; }
+  .discord-view :where(hr) { height: revert; color: revert; border-top-width: revert; }
+}
 /* Even room above the first message and below the last one */
 .discord-view .chat { padding: 16px 0; }
 .discord-view .chat > :first-child, .discord-view .chat > :first-child .message { margin-top: 0; }

@@ -93,6 +93,7 @@ const NARROW: readonly [string, number] = ['40rem', 0.875];
 interface CssRule {
   selectors: string[];
   parent?: { type: string; name?: string };
+  remove: () => void;
 }
 interface Postcss {
   parse: (css: string) => { walkRules: (visit: (rule: CssRule) => void) => void; toString: () => string };
@@ -104,6 +105,9 @@ async function scopedStyles(): Promise<string> {
   const tree = postcss.parse(readFileSync(join(root, 'src', 'scripts', 'preview', 'page.css'), 'utf8'));
   tree.walkRules((rule) => {
     if (rule.parent?.type === 'atrule' && rule.parent.name?.endsWith('keyframes')) return;
+    // The preview's reset, which Tailwind's already does on the site. Unlayered it would beat the site's own classes on
+    // controls put inside, like the editor's margins and paddings
+    if (rule.selectors.join() === '*') return rule.remove();
     rule.selectors = rule.selectors.map((selector) => {
       if (selector.startsWith('.theme-dark')) return selector.replace('.theme-dark', `:root.dark ${SCOPE}`);
       if (selector.startsWith('.theme-light')) return selector.replace('.theme-light', `:root:not(.dark) ${SCOPE}`);
@@ -117,15 +121,18 @@ async function scopedStyles(): Promise<string> {
   // gg sans is Discord's own and can't be shipped, so the site uses Discord's fallback, Noto Sans, which it loads itself
   const site = `
 /* The preview has its own small reset, so what the site's (Tailwind's) adds is undone inside messages: emojis stay inline,
-   controls keep their fonts. Not all: revert, which would also undo SVG attributes like fill. */
-:where(${SCOPE}) :where(*) { border: revert; }
-:where(${SCOPE}) :where(img, svg, video, canvas) { display: revert; vertical-align: revert; }
-:where(${SCOPE}) :where(button, input, select, textarea) { font: revert; color: revert; background: revert; border-radius: revert; letter-spacing: revert; }
-:where(${SCOPE}) :where(h1, h2, h3, h4, h5, h6) { font-size: revert; font-weight: revert; }
-:where(${SCOPE}) :where(a) { color: revert; text-decoration: revert; }
-:where(${SCOPE}) :where(ol, ul, menu) { list-style: revert; }
-:where(${SCOPE}) :where(table) { border-collapse: revert; border-color: revert; text-indent: revert; }
-:where(${SCOPE}) :where(hr) { height: revert; color: revert; border-top-width: revert; }
+   controls keep their fonts. Not all: revert, which would also undo SVG attributes like fill. In Tailwind's base layer, after
+   its reset and above it by the scope's class, so the site's own classes still style controls put inside, like the editor's. */
+@layer base {
+  ${SCOPE} :where(*) { border: revert; }
+  ${SCOPE} :where(img, svg, video, canvas) { display: revert; vertical-align: revert; }
+  ${SCOPE} :where(button, input, select, textarea) { font: revert; color: revert; background: revert; border-radius: revert; letter-spacing: revert; }
+  ${SCOPE} :where(h1, h2, h3, h4, h5, h6) { font-size: revert; font-weight: revert; }
+  ${SCOPE} :where(a) { color: revert; text-decoration: revert; }
+  ${SCOPE} :where(ol, ul, menu) { list-style: revert; }
+  ${SCOPE} :where(table) { border-collapse: revert; border-color: revert; text-indent: revert; }
+  ${SCOPE} :where(hr) { height: revert; color: revert; border-top-width: revert; }
+}
 /* Even room above the first message and below the last one */
 ${SCOPE} .chat { padding: ${DISCORD_ROOT_PX}px 0; }
 ${SCOPE} .chat > :first-child, ${SCOPE} .chat > :first-child .message { margin-top: 0; }
