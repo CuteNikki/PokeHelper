@@ -162,35 +162,35 @@ export function TextField({ ref, text, data, autoFocus = false, onChange }: Text
           <PopoverContent
             align='start'
             sideOffset={24}
-            className='max-h-64 w-72 gap-0 overflow-y-auto p-1'
-            id={listId}
-            role='listbox'
-            aria-label={t('placeholders')}
+            className='max-h-64 w-72 gap-0 p-0'
             onOpenAutoFocus={(event) => event.preventDefault()}
             onCloseAutoFocus={(event) => event.preventDefault()}
           >
-            {suggestions.map((entry, index) => (
-              <button
-                key={entry.value}
-                type='button'
-                id={`${listId}-${index}`}
-                role='option'
-                aria-selected={index === active}
-                tabIndex={-1}
-                ref={index === active ? (element) => element?.scrollIntoView({ block: 'nearest' }) : undefined}
-                className='rounded-md px-2 py-1.5 text-left hover:bg-muted aria-selected:bg-muted'
-                onPointerDown={(event) => event.preventDefault()}
-                onClick={() => accept(entry.value)}
-              >
-                <span className='block font-mono text-xs'>{`{${entry.value}}`}</span>
-                <span className='block text-xs text-muted-foreground'>
-                  {entry.description}
-                  {entry.example && <span className='text-foreground'> · {entry.example}</span>}
-                </span>
-              </button>
-            ))}
+            {/* Only the list scrolls, so the hint under it covers none of it */}
+            <div id={listId} role='listbox' aria-label={t('placeholders')} className='flex min-h-0 flex-col overflow-y-auto p-1'>
+              {suggestions.map((entry, index) => (
+                <button
+                  key={entry.value}
+                  type='button'
+                  id={`${listId}-${index}`}
+                  role='option'
+                  aria-selected={index === active}
+                  tabIndex={-1}
+                  ref={index === active ? (element) => element?.scrollIntoView({ block: 'nearest' }) : undefined}
+                  className='rounded-md px-2 py-1.5 text-left hover:bg-muted aria-selected:bg-muted'
+                  onPointerDown={(event) => event.preventDefault()}
+                  onClick={() => accept(entry.value)}
+                >
+                  <span className='block font-mono text-xs'>{`{${entry.value}}`}</span>
+                  <span className='block text-xs text-muted-foreground'>
+                    {entry.description}
+                    {entry.example && <span className='text-foreground'> · {entry.example}</span>}
+                  </span>
+                </button>
+              ))}
+            </div>
             {takesStyles && (
-              <p className='sticky bottom-0 border-t bg-popover px-2 pt-1.5 pb-1 text-xs text-muted-foreground'>
+              <p className='border-t px-3 py-2 text-xs text-muted-foreground'>
                 {t.rich('styles', { code: (chunks) => <code className='font-mono'>{chunks}</code> })}
               </p>
             )}
