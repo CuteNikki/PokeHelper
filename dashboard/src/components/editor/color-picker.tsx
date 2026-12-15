@@ -84,7 +84,7 @@ export function ColorPicker({ color, defaultColor, isCompact = false, onChange }
           />
         </Field>
         <Button variant='ghost' disabled={color === null} onClick={() => pick(null)}>
-          Use the default
+          {t('default')}
         </Button>
       </PopoverContent>
     </Popover>

@@ -528,7 +528,8 @@
         "lightBlue": "Light blue",
         "purple": "Purple",
         "pink": "Pink"
-      }
+      },
+      "default": "Use the default"
     },
     "preview": {
       "showSpoiler": "Show the box hidden behind a spoiler",
@@ -538,7 +539,8 @@
       "emptyText": "Empty text",
       "noLabel": "No label",
       "noPictures": "No pictures",
-      "noButtons": "No buttons"
+      "noButtons": "No buttons",
+      "noPicture": "No picture"
     },
     "problems": {
       "empty": "The message is empty.",

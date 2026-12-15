@@ -126,6 +126,7 @@ const EMPTY_SIZES: Record<PictureLayout, string> = {
 };
 
 function PictureView({ picture, data, layout }: { picture: Picture; data: MessageData; layout: PictureLayout }) {
+  const t = useTranslations('editor.preview');
   const url = pictureUrl(sourceOf(picture), data);
   if (url) {
     // eslint-disable-next-line @next/next/no-img-element -- Any link someone gives, which Next can't resize
@@ -139,7 +140,7 @@ function PictureView({ picture, data, layout }: { picture: Picture; data: Messag
       )}
     >
       <ImageIcon className='size-5' />
-      No picture
+      {t('noPicture')}
     </span>
   );
 }

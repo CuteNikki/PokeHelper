@@ -528,7 +528,8 @@
         "lightBlue": "Hellblau",
         "purple": "Lila",
         "pink": "Pink"
-      }
+      },
+      "default": "Standard verwenden"
     },
     "preview": {
       "showSpoiler": "Die hinter einem Spoiler verborgene Box zeigen",
@@ -538,7 +539,8 @@
       "emptyText": "Leerer Text",
       "noLabel": "Ohne Beschriftung",
       "noPictures": "Keine Bilder",
-      "noButtons": "Keine Buttons"
+      "noButtons": "Keine Buttons",
+      "noPicture": "Kein Bild"
     },
     "problems": {
       "empty": "Die Nachricht ist leer.",
