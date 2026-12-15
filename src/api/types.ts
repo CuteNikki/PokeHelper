@@ -47,6 +47,10 @@ export interface ServerChannel {
   isText: boolean;
   /** Whether the bot is allowed to post there. */
   canPost: boolean;
+  /** Whether the bot can see it at all, which pickers leave it out without. */
+  canView: boolean;
+  /** The name of the category it's in, or null for one that's in none, which Discord shows on top. */
+  category: string | null;
 }
 
 export interface ServerRole {

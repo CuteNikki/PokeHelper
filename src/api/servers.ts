@@ -76,6 +76,8 @@ export function describeServer({ guild, member }: Access): ServerAnswer {
         name: channel.name,
         isText: TEXT_CHANNELS.includes(channel.type),
         canPost: missingBotPermissions(guild, channel.id, WELCOME_CHANNEL_PERMISSIONS).length === 0,
+        canView: missingBotPermissions(guild, channel.id, ['ViewChannel']).length === 0,
+        category: channel.isThread() ? null : (channel.parent?.name ?? null),
       })),
     roles: guild.roles.cache
       .filter((role) => role.id !== guild.id)
