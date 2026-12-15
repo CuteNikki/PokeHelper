@@ -326,4 +326,29 @@
       font-size: 131.25%;
     }
   }
+
+  /* Slim scrollbars in the theme's colors, instead of the system's with arrows. Chromium ignores these styles wherever
+     scrollbar-width or scrollbar-color is set, so those are only for other browsers, like Firefox. */
+  ::-webkit-scrollbar {
+    width: 0.625rem;
+    height: 0.625rem;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    border: 0.125rem solid transparent;
+    border-radius: 9999px;
+    background: color-mix(in oklab, var(--muted-foreground) 55%, transparent) padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in oklab, var(--muted-foreground) 80%, transparent);
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in oklab, var(--muted-foreground) 55%, transparent) transparent;
+    }
+  }
 }
