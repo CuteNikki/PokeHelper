@@ -15,6 +15,7 @@ export function SiteFooter() {
         { href: '/invite', label: t('common.addToDiscord') },
         { href: '/dashboard', label: t('common.dashboard') },
         { href: '/changelog', label: t('site.footer.changelog') },
+        { href: '/status', label: t('site.footer.status') },
         { href: LINKS.github, label: 'GitHub' },
       ],
     },

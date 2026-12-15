@@ -42,6 +42,7 @@
       "imprint": "Impressum",
       "disclaimer": "Poke Helper ist ein Fanprojekt und steht in keiner Verbindung zu Nintendo, Game Freak, The Pokémon Company oder Discord.",
       "changelog": "Changelog",
+      "status": "Status",
       "faq": "FAQ"
     }
   },
@@ -387,6 +388,19 @@
     "faq": {
       "title": "Häufige Fragen",
       "about": "Kurze Antworten auf das, was am häufigsten zu Poke Helper gefragt wird."
+    },
+    "status": {
+      "title": "Status",
+      "about": "Ob Poke Helper gerade online ist.",
+      "intro": "Ob Poke Helper gerade online ist. Diese Seite prüft alle {seconds} Sekunden neu.",
+      "online": "Online",
+      "offline": "Offline",
+      "offlineText": "Der Bot antwortet nicht. Vielleicht startet er gerade neu, das dauert etwa eine Minute.",
+      "ping": "Ping",
+      "pingValue": "{ms} ms",
+      "pingUnknown": "Wird gemessen",
+      "since": "Verbunden",
+      "servers": "Server"
     }
   }
 }

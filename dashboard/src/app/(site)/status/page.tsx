@@ -1,0 +1,54 @@
+import type { Metadata } from 'next';
+import { connection } from 'next/server';
+import { getFormatter, getTranslations } from 'next-intl/server';
+
+import { Refresh } from '@/components/site/refresh';
+import { fetchStatus } from '@/lib/bot';
+import { pageMetadata } from '@/lib/metadata';
+import { cn } from 'cn';
+
+const REFRESH_SECONDS = 30;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('pages.status');
+  return pageMetadata({ title: t('title'), description: t('about'), path: '/status' });
+}
+
+export default async function Page() {
+  // Asked on every visit, never while building
+  await connection();
+  const t = await getTranslations('pages.status');
+  const format = await getFormatter();
+  // Offline, restarting or not connected to Discord yet all look the same from here
+  const status = await fetchStatus().catch(() => null);
+  const facts = status && [
+    { label: t('ping'), value: status.ping === null ? t('pingUnknown') : t('pingValue', { ms: status.ping }) },
+    { label: t('since'), value: format.relativeTime(new Date(status.since)) },
+    { label: t('servers'), value: format.number(status.servers) },
+  ];
+  return (
+    <div className='shell py-12 sm:py-20'>
+      <Refresh seconds={REFRESH_SECONDS} />
+      <h1 className='font-heading text-4xl leading-tight font-black tracking-tight sm:text-5xl'>{t('title')}</h1>
+      <p className='mt-3 max-w-2xl text-lg text-pretty text-muted-foreground'>{t('intro', { seconds: REFRESH_SECONDS })}</p>
+      <section className='mt-10 max-w-3xl rounded-2xl border bg-muted/40 p-5 sm:p-6'>
+        <h2 className='flex items-center gap-3 font-heading text-2xl font-extrabold'>
+          <span aria-hidden className={cn('size-3 rounded-full', status ? 'bg-discord-green' : 'bg-destructive')} />
+          {status ? t('online') : t('offline')}
+        </h2>
+        {facts ? (
+          <dl className='mt-5 grid gap-4 sm:grid-cols-3'>
+            {facts.map(({ label, value }) => (
+              <div key={label}>
+                <dt className='text-sm text-muted-foreground'>{label}</dt>
+                <dd className='mt-1 font-medium tabular-nums'>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : (
+          <p className='mt-3 text-pretty text-muted-foreground'>{t('offlineText')}</p>
+        )}
+      </section>
+    </div>
+  );
+}

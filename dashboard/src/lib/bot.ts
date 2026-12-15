@@ -7,6 +7,7 @@ import type {
   FeaturesAnswer,
   ServerAnswer,
   ServersAnswer,
+  StatusAnswer,
   WelcomeAnswer,
   WelcomeSaveInput,
   WelcomeTestAnswer,
@@ -44,6 +45,7 @@ async function ask<T>(userId: string | null, path: string, method = 'GET', body?
 const serverPath = (serverId: string) => `/servers/${encodeURIComponent(serverId)}`;
 
 export const fetchBot = () => ask<BotAnswer>(null, '/bot');
+export const fetchStatus = () => ask<StatusAnswer>(null, '/status');
 export const fetchBotServers = (userId: string, ids: string[]) => ask<ServersAnswer>(userId, `/servers?ids=${ids.join(',')}`);
 export const fetchServer = (userId: string, serverId: string) => ask<ServerAnswer>(userId, serverPath(serverId));
 export const fetchFeatures = (userId: string, serverId: string) => ask<FeaturesAnswer>(userId, `${serverPath(serverId)}/features`);
