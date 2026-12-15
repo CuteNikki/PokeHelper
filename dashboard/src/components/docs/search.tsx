@@ -5,6 +5,7 @@ import { Search } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
+import { Shortcut } from '@/components/shortcut';
 import { Button } from '@/components/ui/button';
 import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 
@@ -73,7 +74,7 @@ export function DocsSearch({ groups, className }: { groups: SearchGroup[]; class
       <Button variant='outline' onClick={() => setOpen(true)} className={className}>
         <Search />
         {t('button')}
-        <kbd className='ml-auto font-sans text-xs text-muted-foreground max-sm:hidden'>Ctrl K</kbd>
+        <Shortcut letter='k' className='ml-auto max-sm:hidden' />
       </Button>
       <CommandDialog open={open} onOpenChange={setOpen} title={t('button')} description={t('about')} className='sm:max-w-xl'>
         <Command shouldFilter={false}>
