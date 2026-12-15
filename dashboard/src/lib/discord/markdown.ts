@@ -34,13 +34,16 @@ export function emojiImage(emoji: string, names: Names): string {
 /** Where Twemoji's pictures are, by file name. The website's copy of this file serves its own. */
 const TWEMOJI = '/emoji/';
 
-/** A unicode emoji as Twemoji, the pictures Discord shows them as. */
-function twemoji(emoji: string): string {
+/** Where the Twemoji picture of a unicode emoji is, the picture Discord shows it as. */
+export function twemojiUrl(emoji: string): string {
   const points = [...emoji].map((char) => char.codePointAt(0)!.toString(16));
   // Twemoji's file names leave out the variation selector, unless the emoji has a zero width joiner
   const name = (emoji.includes('‍') ? points : points.filter((point) => point !== 'fe0f')).join('-');
-  return `<img class="emoji" alt="${escapeHtml(emoji)}" src="${TWEMOJI}${name}.svg">`;
+  return `${TWEMOJI}${name}.svg`;
 }
+
+/** A unicode emoji as Twemoji. */
+const twemoji = (emoji: string) => `<img class="emoji" alt="${escapeHtml(emoji)}" src="${twemojiUrl(emoji)}">`;
 
 const EMOJI = /\p{Extended_Pictographic}(?:️|\p{Emoji_Modifier})?(?:‍\p{Extended_Pictographic}(?:️|\p{Emoji_Modifier})?)*|[\u{1F1E6}-\u{1F1FF}]{2}|[#*0-9]️⃣/uy;
 
