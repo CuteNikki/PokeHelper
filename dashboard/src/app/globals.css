@@ -28,7 +28,7 @@
   --animate-rise: rise 9s ease-in-out infinite;
   --animate-arrive: arrive 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   --animate-peek: peek 0.9s cubic-bezier(0.34, 1.4, 0.64, 1) 0.9s backwards;
-  --animate-hop: hop 0.6s ease-out;
+  --animate-hop: hop 0.5s ease-in-out;
   --animate-fade: fade 0.5s ease-out;
 
   /* A cloud's way over the whole sky */
@@ -64,12 +64,17 @@
       translate: 0 100%;
     }
   }
+  /* A bounce where it sits: it crouches, stretches up and settles. It never leaves the edge it peeks over, which would
+     show where it's cut off below */
   @keyframes hop {
-    40% {
-      translate: 0 -22%;
+    25% {
+      scale: 1.05 0.93;
     }
-    70% {
-      translate: 0 4%;
+    55% {
+      scale: 0.97 1.05;
+    }
+    80% {
+      scale: 1.02 0.98;
     }
   }
   @keyframes fade {
@@ -269,6 +274,11 @@
   @media (prefers-reduced-motion: reduce) {
     animation: none;
   }
+}
+
+/* Cuts off only what's below its box, so what peeks over an edge hides behind it but can still move up out of it */
+@utility clip-below {
+  clip-path: inset(-100% -100% 0 -100%);
 }
 
 /* A card that leads somewhere, which rises a little under the pointer */

@@ -9,12 +9,17 @@ const LAG = 90;
 /** Closer than this it has caught up, where the whole way to a side is 1. */
 const CLOSE = 0.001;
 
-/** The mascot, which looks at the pointer and hops when it's clicked. */
+/** The mascot, which looks at the pointer once it has come in, and hops when it's clicked. */
 export function LivelyMascot({ className }: { className?: string }) {
   const ref = useRef<HTMLButtonElement>(null);
   const [hops, setHops] = useState(0);
 
   useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    // It only starts looking around once it has come in: right away when it doesn't move in
+    let ready = getComputedStyle(element).animationName === 'none';
+    let pointed = false;
     const pointer = { x: 0, y: 0 };
     const look = { x: 0, y: 0 };
     let frame = 0;
@@ -22,8 +27,6 @@ export function LivelyMascot({ className }: { className?: string }) {
 
     // Moves a bit closer with every frame. A transition would start over with every move of the pointer, which stutters.
     const follow = (now: number) => {
-      const element = ref.current;
-      if (!element) return;
       const box = element.getBoundingClientRect();
       const x = pointer.x - (box.left + box.width / 2);
       const y = pointer.y - (box.top + box.height / 2);
@@ -39,23 +42,35 @@ export function LivelyMascot({ className }: { className?: string }) {
       frame = Math.hypot(way.x, way.y) > CLOSE ? requestAnimationFrame(follow) : 0;
     };
 
-    const onMove = (event: PointerEvent) => {
-      pointer.x = event.clientX;
-      pointer.y = event.clientY;
-      if (frame) return;
+    const start = () => {
+      if (frame || !ready || !pointed) return;
       before = performance.now();
       frame = requestAnimationFrame(follow);
     };
+    const onMove = (event: PointerEvent) => {
+      pointer.x = event.clientX;
+      pointer.y = event.clientY;
+      pointed = true;
+      start();
+    };
+    // Its own coming in, not a hop inside it
+    const onArrived = (event: AnimationEvent) => {
+      if (event.target !== element) return;
+      ready = true;
+      start();
+    };
     window.addEventListener('pointermove', onMove, { passive: true });
+    element.addEventListener('animationend', onArrived);
     return () => {
       window.removeEventListener('pointermove', onMove);
+      element.removeEventListener('animationend', onArrived);
       cancelAnimationFrame(frame);
     };
   }, []);
 
   return (
     <button ref={ref} type='button' tabIndex={-1} aria-hidden onClick={() => setHops(hops + 1)} className={className}>
-      <span key={hops} className={hops > 0 ? 'block animate-hop motion-reduce:animate-none' : 'block'}>
+      <span key={hops} className={hops > 0 ? 'block origin-bottom animate-hop motion-reduce:animate-none' : 'block'}>
         <Mascot className='w-full' />
       </span>
     </button>
