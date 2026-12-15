@@ -5,8 +5,7 @@ import { type KeyboardEvent, type Ref, useId, useImperativeHandle, useRef, useSt
 import { flushSync } from 'react-dom';
 
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
-import { isKnownPlaceholder, PLACEHOLDER_PATTERN, PLACEHOLDERS } from '@/lib/placeholders';
-import type { Server } from '@/lib/sample';
+import { isKnownPlaceholder, type MessageData, PLACEHOLDER_PATTERN, PLACEHOLDERS } from '@/lib/placeholders';
 
 /** What the toolbar does to the text that's being written. */
 export interface TextActions {
@@ -19,7 +18,7 @@ export interface TextActions {
 interface TextFieldProps {
   ref: Ref<TextActions>;
   text: string;
-  server: Server;
+  data: MessageData;
   onChange: (text: string) => void;
 }
 
@@ -34,11 +33,13 @@ function suggestionsFor(query: string) {
 }
 
 /** The text with its placeholders marked, the ones that don't exist in red. */
-function highlighted(text: string, server: Server) {
+function highlighted(text: string, data: MessageData) {
   const parts: React.ReactNode[] = [];
   let end = 0;
   for (const match of text.matchAll(PLACEHOLDER_PATTERN)) {
-    const isKnown = isKnownPlaceholder(match[1], match[2], server);
+    // \{ is only a brace
+    if (match[1] === undefined) continue;
+    const isKnown = isKnownPlaceholder(match, data);
     parts.push(
       text.slice(end, match.index),
       <span key={match.index} className={cn('rounded-sm', isKnown ? 'bg-discord-mention text-discord-mention-text' : 'bg-destructive/20 text-destructive')}>
@@ -51,7 +52,7 @@ function highlighted(text: string, server: Server) {
 }
 
 /** A text as it's typed, in the message itself. The field is see-through, over the same text with its placeholders marked. */
-export function TextField({ ref, text, server, onChange }: TextFieldProps) {
+export function TextField({ ref, text, data, onChange }: TextFieldProps) {
   const field = useRef<HTMLTextAreaElement>(null);
   const listId = useId();
   const [caret, setCaret] = useState(text.length);
@@ -109,7 +110,7 @@ export function TextField({ ref, text, server, onChange }: TextFieldProps) {
   return (
     <div className='grid *:col-start-1 *:row-start-1 *:min-w-0 *:wrap-break-word *:whitespace-pre-wrap'>
       <div aria-hidden>
-        {highlighted(text.slice(0, start), server)}
+        {highlighted(text.slice(0, start), data)}
         <Popover open={isOpen}>
           <PopoverAnchor asChild>
             <span />
@@ -143,7 +144,7 @@ export function TextField({ ref, text, server, onChange }: TextFieldProps) {
             ))}
           </PopoverContent>
         </Popover>
-        {highlighted(text.slice(start), server)}
+        {highlighted(text.slice(start), data)}
         {/* Keeps the height of a last line that's still empty */}
         {'​'}
       </div>

@@ -1,66 +1,47 @@
-/** What a message is made of: blocks one under the other in a box, the same ones the bot's message builder has. */
-export interface MessageContent {
-  /** The color of the bar at the box's side as a hex code, or null for the default one. */
-  color: string | null;
-  blocks: Block[];
-}
+import type {
+  MessageButton,
+  Picture,
+  WelcomeAnswer,
+  WelcomeBlock as Block,
+  WelcomeContent as MessageContent,
+  WelcomeKind as MessageKind,
+  WelcomeMessageInput as MessageSettings,
+  WelcomeMessages as ServerSettings,
+} from 'bot/api';
 
-export interface Picture {
-  id: string;
-  /** An https link, or a placeholder that's a picture, like {user.avatar}. */
-  source: string;
-}
+import { isPictureSource } from '@/lib/placeholders';
 
-export type ButtonColor = 'primary' | 'secondary' | 'success' | 'danger';
-export type ButtonAction = { type: 'link'; url: string } | { type: 'role'; roleId: string | null };
-
-export interface MessageButton {
-  id: string;
-  label: string;
-  /** Link buttons are always grey, which Discord decides. */
-  color: ButtonColor;
-  action: ButtonAction;
-}
-
-export type Block =
-  | { id: string; type: 'text'; text: string; picture: Picture | null }
-  | { id: string; type: 'pictures'; pictures: Picture[] }
-  | { id: string; type: 'divider'; line: boolean; spacing: 'small' | 'large' }
-  | { id: string; type: 'buttons'; buttons: MessageButton[] };
+export type { Block, MessageButton, MessageContent, MessageKind, MessageSettings, Picture, ServerSettings };
+export type { ButtonAction, ButtonColor } from 'bot/api';
 export type BlockType = Block['type'];
-
-export type MessageKind = 'welcome' | 'leave';
-
-export interface MessageSettings {
-  enabled: boolean;
-  channelId: string | null;
-  /** Whether bots get one too. */
-  bots: boolean;
-  content: MessageContent;
-}
 
 export const KIND_NAMES: MessageKind[] = ['welcome', 'leave'];
 export const TAB_NAMES: Record<MessageKind, string> = { welcome: 'Welcome', leave: 'Leave' };
 
-export type ServerSettings = Record<MessageKind, MessageSettings>;
-
-export const DEFAULT_COLORS: Record<MessageKind, string> = { welcome: '#57f287', leave: '#ed4245' };
-/** Discord's limits: the text of a whole message, the pictures in one gallery and the buttons in one row. */
+/** Discord's limits: the text of a whole message, its parts, the pictures in one gallery and the buttons in one row. */
 export const MAX_TEXT = 4000;
+export const MAX_PARTS = 40;
 export const MAX_PICTURES = 10;
 export const MAX_BUTTONS = 5;
 export const MAX_BUTTON_LABEL = 80;
+/** The bot's limit for links. */
+export const MAX_LINK = 512;
 
-export const newId = () => crypto.randomUUID().slice(0, 8);
+const ID_LENGTH = 8;
+/** An ID for a part. Not crypto.randomUUID, which browsers only have on https. */
+export const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(ID_LENGTH / 2)), (byte) => byte.toString(16).padStart(2, '0')).join('');
 
-export const newPicture = (source: string): Picture => ({ id: newId(), source });
-export const newButton = (): MessageButton => ({ id: newId(), label: 'New button', color: 'secondary', action: { type: 'link', url: '' } });
+export const newPicture = (url: string, id = newId()): Picture => ({ id, source: { url }, description: null, spoiler: false });
+export const newButton = (): MessageButton => ({ id: newId(), label: 'New button', emoji: null, color: 'secondary', action: { type: 'link', url: '' } });
+
+/** The link or placeholder of a picture. Uploads aren't possible here yet. */
+export const sourceOf = (picture: Picture) => ('url' in picture.source ? picture.source.url : '');
 
 export function newBlock(type: BlockType): Block {
   const id = newId();
   switch (type) {
     case 'text':
-      return { id, type, text: '', picture: null };
+      return { id, type, text: '', accessory: null };
     case 'pictures':
       return { id, type, pictures: [newPicture('{server.banner}')] };
     case 'divider':
@@ -70,32 +51,49 @@ export function newBlock(type: BlockType): Block {
   }
 }
 
-/** How long all texts are together. */
-export const countText = (content: MessageContent) => content.blocks.reduce((sum, block) => sum + (block.type === 'text' ? block.text.length : 0), 0);
-
-/** Every text and picture that can have placeholders. */
-export const textsOf = (content: MessageContent) =>
+const picturesOf = (content: MessageContent) =>
   content.blocks.flatMap((block) => {
-    if (block.type === 'text') return block.picture ? [block.text, block.picture.source] : [block.text];
-    return block.type === 'pictures' ? block.pictures.map((picture) => picture.source) : [];
+    if (block.type === 'pictures') return block.pictures;
+    return block.type === 'text' && block.accessory?.type === 'picture' ? [block.accessory.picture] : [];
   });
 
-/** Why a message can't be saved yet, or null if it can. */
-function messageProblem(settings: MessageSettings) {
-  const { content } = settings;
-  if (content.blocks.length === 0) return 'The message is empty.';
-  if (countText(content) > MAX_TEXT) return `The text is longer than ${MAX_TEXT.toLocaleString('en')} characters.`;
-  const buttons = content.blocks.flatMap((block) => (block.type === 'buttons' ? block.buttons : []));
-  if (buttons.some((button) => !button.label.trim())) return 'A button has no label.';
-  if (buttons.some((button) => button.action.type === 'link' && !URL.canParse(button.action.url))) return 'A button has no link yet.';
-  if (buttons.some((button) => button.action.type === 'role' && !button.action.roleId)) return 'A button has no role yet.';
+const buttonsOf = (content: MessageContent) =>
+  content.blocks.flatMap((block) => {
+    if (block.type === 'buttons') return block.buttons;
+    return block.type === 'text' && block.accessory?.type === 'button' ? [block.accessory.button] : [];
+  });
+
+/** Every text that was written, which can have placeholders. */
+export const textsOf = (content: MessageContent) => content.blocks.flatMap((block) => (block.type === 'text' && block.text !== null ? [block.text] : []));
+
+/** How many of Discord's parts a block takes: a text beside something is three, and a row counts with its buttons. */
+function partsOf(block: Block) {
+  if (block.type === 'text') return block.accessory ? 3 : 1;
+  return block.type === 'buttons' ? 1 + block.buttons.length : 1;
+}
+
+/** Links a button can open, like the bot takes them. */
+const isButtonLink = (link: string) => !/\s/.test(link.trim()) && URL.canParse(link) && ['https:', 'http:', 'discord:'].includes(new URL(link).protocol);
+
+/** Why a message can't be saved or posted yet, or null if it can. The bot checks it again. */
+export function messageProblem(content: MessageContent) {
+  const isEmpty = content.blocks.every((block) => block.type === 'text' && block.text?.trim() === '');
+  if (isEmpty) return 'The message is empty.';
+  if (textsOf(content).reduce((sum, text) => sum + text.length, 0) > MAX_TEXT) return `The text is longer than ${MAX_TEXT.toLocaleString('en')} characters.`;
+  // The box around them is one too
+  if (content.blocks.reduce((sum, block) => sum + partsOf(block), 1) > MAX_PARTS) return 'It has more parts than Discord allows.';
+  if (picturesOf(content).some((picture) => !isPictureSource(sourceOf(picture)))) return 'A picture needs a link that starts with https://.';
+  const buttons = buttonsOf(content);
+  if (buttons.some((button) => !button.label?.trim() && !button.emoji)) return 'A button has no label.';
+  if (buttons.some(({ action }) => action.type === 'link' && !isButtonLink(action.url))) return 'A button needs a link, like https://example.com.';
+  if (buttons.some(({ action }) => action.type === 'role' && !action.roleId)) return 'A button has no role yet.';
   return null;
 }
 
 /** Why the settings can't be saved yet, or null if they can. */
 export function problemOf(settings: ServerSettings) {
   for (const kind of KIND_NAMES) {
-    const problem = messageProblem(settings[kind]);
+    const problem = messageProblem(settings[kind].content);
     if (problem) return `${TAB_NAMES[kind]}: ${problem}`;
   }
   return null;
@@ -107,69 +105,35 @@ export interface Example {
   content: MessageContent;
 }
 
-const text = (id: string, value: string, picture?: string): Block => ({
-  id,
-  type: 'text',
-  text: value,
-  picture: picture ? { id: `${id}-picture`, source: picture } : null,
-});
+const text = (id: string, value: string): Block => ({ id, type: 'text', text: value, accessory: null });
 
-/** Messages to start from, so nobody begins with an empty box. The first is what a new server has. */
-export const EXAMPLES: Record<MessageKind, Example[]> = {
+const EXAMPLES: Record<MessageKind, Example[]> = {
   welcome: [
-    {
-      name: 'Wild trainer',
-      description: 'The default, with their avatar beside it',
-      content: {
-        color: null,
-        blocks: [
-          text(
-            'default',
-            "## A wild {user.name} appeared!\nWelcome to **{server}**, {user}!\nYou're trainer **#{memberCount}** here, have a look around and say hi.",
-            '{user.avatar}',
-          ),
-        ],
-      },
-    },
     { name: 'One line', description: 'Short, for busy servers', content: { color: null, blocks: [text('line', 'Welcome to **{server}**, {user}!')] } },
     {
       name: 'First steps',
       description: 'A picture, where to go first and a button',
       content: {
-        color: '#3b4cca',
+        color: 0x3b4cca,
         blocks: [
-          { id: 'steps-banner', type: 'pictures', pictures: [{ id: 'steps-picture', source: '{server.banner}' }] },
+          { id: 'steps-banner', type: 'pictures', pictures: [newPicture('{server.banner}', 'steps-picture')] },
           text('steps-title', '# Welcome to {server}!\nGood to have you here, {user}.'),
           { id: 'steps-divider', type: 'divider', line: true, spacing: 'small' },
           text('steps-list', '**Your first steps**\n- Read the rules in {server.rules}\n- Pick your starter\n- Say hi to the other trainers'),
           {
             id: 'steps-buttons',
             type: 'buttons',
-            buttons: [{ id: 'steps-button', label: 'Our website', color: 'secondary', action: { type: 'link', url: 'https://example.com' } }],
+            buttons: [{ id: 'steps-button', label: 'Our website', emoji: null, color: 'secondary', action: { type: 'link', url: 'https://example.com' } }],
           },
         ],
       },
     },
   ],
-  leave: [
-    {
-      name: 'Fled',
-      description: 'The default, with how long they were here',
-      content: {
-        color: null,
-        blocks: [
-          text('default', "## {user.name} fled!\n{user} was with us for {user.joinedAt:duration}.\nWe're **{memberCount}** trainers now.", '{user.avatar}'),
-        ],
-      },
-    },
-    { name: 'One line', description: 'Short, for busy servers', content: { color: null, blocks: [text('line', '**{user.name}** left the server.')] } },
-  ],
+  leave: [{ name: 'One line', description: 'Short, for busy servers', content: { color: null, blocks: [text('line', '**{user.name}** left the server.')] } }],
 };
 
-export const defaultSettings = (kind: MessageKind, changes: Partial<MessageSettings> = {}): MessageSettings => ({
-  enabled: true,
-  channelId: null,
-  bots: false,
-  content: EXAMPLES[kind][0].content,
-  ...changes,
-});
+/** Messages to start from, so nobody begins with an empty box. The first is the one every server has until it's changed. */
+export const examplesFor = (kind: MessageKind, defaults: WelcomeAnswer['defaults']): Example[] => [
+  { name: 'Default', description: 'With their avatar beside it', content: defaults.content },
+  ...EXAMPLES[kind],
+];

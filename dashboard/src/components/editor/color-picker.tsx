@@ -8,25 +8,28 @@ import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
 const SWATCHES = [
-  { name: 'Green', color: '#57f287' },
-  { name: 'Red', color: '#ed4245' },
-  { name: 'Orange', color: '#f0883e' },
-  { name: 'Yellow', color: '#fee75c' },
-  { name: 'Blue', color: '#3b4cca' },
-  { name: 'Light blue', color: '#4fb3f6' },
-  { name: 'Purple', color: '#9b59b6' },
-  { name: 'Pink', color: '#eb6fbd' },
+  { name: 'Green', color: 0x57f287 },
+  { name: 'Red', color: 0xed4245 },
+  { name: 'Orange', color: 0xf0883e },
+  { name: 'Yellow', color: 0xfee75c },
+  { name: 'Blue', color: 0x3b4cca },
+  { name: 'Light blue', color: 0x4fb3f6 },
+  { name: 'Purple', color: 0x9b59b6 },
+  { name: 'Pink', color: 0xeb6fbd },
 ];
+const HEX_DIGITS = 6;
+/** A color as Discord has it, as a hex code. */
+export const toHex = (color: number) => `#${color.toString(16).padStart(HEX_DIGITS, '0')}`;
 const HEX_COLOR = /^#?([0-9a-f]{6})$/i;
 
 /** The color of the bar at the message's side. */
-export function ColorPicker({ color, defaultColor, onChange }: { color: string | null; defaultColor: string; onChange: (color: string | null) => void }) {
+export function ColorPicker({ color, defaultColor, onChange }: { color: number | null; defaultColor: number; onChange: (color: number | null) => void }) {
   const id = useId();
   const shown = color ?? defaultColor;
   // What's typed, which is only a color once it's complete
   const [typed, setTyped] = useState<string | null>(null);
 
-  function pick(next: string | null) {
+  function pick(next: number | null) {
     setTyped(null);
     onChange(next);
   }
@@ -35,7 +38,7 @@ export function ColorPicker({ color, defaultColor, onChange }: { color: string |
     <Popover onOpenChange={() => setTyped(null)}>
       <PopoverTrigger asChild>
         <Button variant='outline'>
-          <span className='size-4 rounded-full' style={{ backgroundColor: shown }} />
+          <span className='size-4 rounded-full' style={{ backgroundColor: toHex(shown) }} />
           Color
         </Button>
       </PopoverTrigger>
@@ -48,7 +51,7 @@ export function ColorPicker({ color, defaultColor, onChange }: { color: string |
               aria-label={swatch.name}
               aria-pressed={swatch.color === shown}
               className='size-8 rounded-full ring-offset-2 ring-offset-popover outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:ring-2 aria-pressed:ring-foreground'
-              style={{ backgroundColor: swatch.color }}
+              style={{ backgroundColor: toHex(swatch.color) }}
               onClick={() => pick(swatch.color)}
             />
           ))}
@@ -57,14 +60,14 @@ export function ColorPicker({ color, defaultColor, onChange }: { color: string |
           <FieldLabel htmlFor={id}>Hex code</FieldLabel>
           <Input
             id={id}
-            value={typed ?? shown}
+            value={typed ?? toHex(shown)}
             maxLength={7}
             spellCheck={false}
             className='font-mono'
             onChange={(event) => {
               setTyped(event.target.value);
               const hex = HEX_COLOR.exec(event.target.value.trim())?.[1];
-              if (hex) onChange(`#${hex.toLowerCase()}`);
+              if (hex) onChange(parseInt(hex, 16));
             }}
           />
         </Field>

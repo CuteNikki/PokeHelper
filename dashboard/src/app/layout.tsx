@@ -8,7 +8,7 @@ import './globals.css';
 const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] });
 const geistMono = Geist_Mono({ variable: '--font-geist-mono', subsets: ['latin'] });
 
-export const metadata: Metadata = { title: 'Poke Helper', icons: '/poke-helper.png' };
+export const metadata: Metadata = { title: { default: 'Poke Helper', template: '%s - Poke Helper' }, icons: '/poke-helper.png' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

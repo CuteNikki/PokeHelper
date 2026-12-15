@@ -20,7 +20,8 @@
       }
     ],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "bot/api": ["../src/api/types"]
     },
     "allowJs": true
   },

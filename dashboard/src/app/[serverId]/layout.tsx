@@ -1,17 +1,18 @@
-import { notFound } from 'next/navigation';
-
 import { AppSidebar } from '@/components/app-sidebar';
-import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
-import { findServer } from '@/lib/sample';
+import { ServerArea } from '@/components/server-area';
+import { SidebarProvider } from '@/components/ui/sidebar';
+import { getServer, getServerList } from '@/lib/servers';
+import { requireSession } from '@/lib/session';
 
 export default async function ServerLayout({ children, params }: LayoutProps<'/[serverId]'>) {
-  const server = findServer((await params).serverId);
-  if (!server) notFound();
+  const { serverId } = await params;
+  const { user } = await requireSession();
+  const [server, list] = await Promise.all([getServer(serverId), getServerList()]);
 
   return (
     <SidebarProvider>
-      <AppSidebar server={server} />
-      <SidebarInset className='min-w-0'>{children}</SidebarInset>
+      <AppSidebar server={server} list={list} user={user} />
+      <ServerArea>{children}</ServerArea>
     </SidebarProvider>
   );
 }

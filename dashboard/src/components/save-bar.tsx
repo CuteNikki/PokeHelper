@@ -6,12 +6,13 @@ interface SaveBarProps {
   isOpen: boolean;
   /** Why it can't be saved yet. */
   problem: string | null;
+  isSaving: boolean;
   onDiscard: () => void;
   onSave: () => void;
 }
 
 /** Slides up once something changed. Its room is always kept, so nothing on the page moves when it comes and goes. */
-export function SaveBar({ isOpen, problem, onDiscard, onSave }: SaveBarProps) {
+export function SaveBar({ isOpen, problem, isSaving, onDiscard, onSave }: SaveBarProps) {
   return (
     <div className='pointer-events-none sticky bottom-0 z-20 overflow-clip p-4'>
       <div
@@ -24,10 +25,10 @@ export function SaveBar({ isOpen, problem, onDiscard, onSave }: SaveBarProps) {
         <p role='status' className={cn('min-w-0 flex-1 text-sm', problem && 'text-destructive')}>
           {problem ?? 'Unsaved changes'}
         </p>
-        <Button variant='ghost' onClick={onDiscard}>
+        <Button variant='ghost' disabled={isSaving} onClick={onDiscard}>
           Discard
         </Button>
-        <Button disabled={problem !== null} onClick={onSave}>
+        <Button disabled={isSaving || problem !== null} onClick={onSave}>
           Save
         </Button>
       </div>

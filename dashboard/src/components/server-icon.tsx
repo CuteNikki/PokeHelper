@@ -1,14 +1,22 @@
 import { cn } from 'cn';
 
-/** A server's icon, which is its first letter on a color until the bot's real ones are there. */
-export function ServerIcon({ name, hue, className }: { name: string; hue: number; className?: string }) {
+/** The first letters of up to two words, like Discord shows a server without an icon. */
+const initialsOf = (name: string) =>
+  name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => [...word][0])
+    .join('');
+
+/** A server's icon, or its initials if it has none. */
+export function ServerIcon({ name, icon, className }: { name: string; icon: string | null; className?: string }) {
   return (
     <span
       aria-hidden
-      className={cn('grid size-8 shrink-0 place-items-center rounded-lg text-sm font-medium text-white', className)}
-      style={{ backgroundColor: `hsl(${hue} 55% 38%)` }}
+      className={cn('grid size-8 shrink-0 place-items-center overflow-hidden rounded-lg bg-primary text-xs font-medium text-primary-foreground', className)}
     >
-      {name[0]}
+      {/* eslint-disable-next-line @next/next/no-img-element -- Discord already has it in this size */}
+      {icon ? <img src={icon} alt='' className='size-full bg-sidebar object-cover' /> : initialsOf(name)}
     </span>
   );
 }

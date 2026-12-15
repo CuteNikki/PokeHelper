@@ -5,12 +5,12 @@ import { ExternalLink, Trash2 } from 'lucide-react';
 import { useId } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { Field, FieldLabel } from '@/components/ui/field';
+import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { type ButtonAction, type ButtonColor, MAX_BUTTON_LABEL, type MessageButton } from '@/lib/message';
-import type { Server } from '@/lib/sample';
+import { type ButtonAction, type ButtonColor, MAX_BUTTON_LABEL, MAX_LINK, type MessageButton } from '@/lib/message';
+import type { MessageData } from '@/lib/placeholders';
 
 const COLORS: Record<ButtonColor, { label: string; className: string }> = {
   secondary: { label: 'Grey', className: 'bg-discord-grey text-discord-heading' },
@@ -19,12 +19,12 @@ const COLORS: Record<ButtonColor, { label: string; className: string }> = {
   danger: { label: 'Red', className: 'bg-discord-red text-white' },
 };
 
-const ACTIONS: Record<ButtonAction['type'], string> = { link: 'Opens a link', role: 'Gives or takes a role' };
-const newAction = (type: ButtonAction['type']): ButtonAction => (type === 'link' ? { type, url: '' } : { type, roleId: null });
+const ACTIONS = { link: 'Opens a link', role: 'Gives or takes a role' };
+const newAction = (type: string): ButtonAction => (type === 'role' ? { type, roleId: '', mode: 'toggle' } : { type: 'link', url: '' });
 
 interface MessageButtonEditorProps {
   button: MessageButton;
-  server: Server;
+  data: MessageData;
   onChange: (button: MessageButton) => void;
   onRemove: () => void;
 }
@@ -59,9 +59,11 @@ function Option({
 }
 
 /** A button in the message. Clicking it asks what it says and does. */
-export function MessageButtonEditor({ button, server, onChange, onRemove }: MessageButtonEditorProps) {
+export function MessageButtonEditor({ button, data, onChange, onRemove }: MessageButtonEditorProps) {
   const id = useId();
   const { action } = button;
+  // One that's already picked stays in the list, even if it can't be given anymore
+  const roles = data.server.roles.filter((role) => role.canGive || (action.type === 'role' && role.id === action.roleId));
   const color = action.type === 'link' ? COLORS.secondary : COLORS[button.color];
 
   return (
@@ -74,7 +76,7 @@ export function MessageButtonEditor({ button, server, onChange, onRemove }: Mess
             color.className,
           )}
         >
-          <span className='truncate'>{button.label || 'No label'}</span>
+          <span className='truncate'>{[button.emoji, button.label].filter(Boolean).join(' ') || 'No label'}</span>
           {action.type === 'link' && <ExternalLink className='size-4 shrink-0' />}
         </button>
       </PopoverTrigger>
@@ -83,7 +85,7 @@ export function MessageButtonEditor({ button, server, onChange, onRemove }: Mess
           <FieldLabel htmlFor={`${id}-label`}>Label</FieldLabel>
           <Input
             id={`${id}-label`}
-            value={button.label}
+            value={button.label ?? ''}
             maxLength={MAX_BUTTON_LABEL}
             onChange={(event) => onChange({ ...button, label: event.target.value })}
           />
@@ -94,31 +96,34 @@ export function MessageButtonEditor({ button, server, onChange, onRemove }: Mess
             id={`${id}-action`}
             value={action.type}
             options={Object.entries(ACTIONS)}
-            onChange={(type) => onChange({ ...button, action: newAction(type as ButtonAction['type']) })}
+            onChange={(type) => onChange({ ...button, action: newAction(type) })}
           />
         </Field>
-        {action.type === 'link' ? (
+        {action.type === 'link' && (
           <Field className='gap-1.5'>
             <FieldLabel htmlFor={`${id}-link`}>Link</FieldLabel>
             <Input
               id={`${id}-link`}
               type='url'
               value={action.url}
+              maxLength={MAX_LINK}
               placeholder='https://example.com'
               onChange={(event) => onChange({ ...button, action: { type: 'link', url: event.target.value } })}
             />
           </Field>
-        ) : (
+        )}
+        {action.type === 'role' && (
           <>
             <Field className='gap-1.5'>
               <FieldLabel htmlFor={`${id}-role`}>Role</FieldLabel>
               <Option
                 id={`${id}-role`}
-                value={action.roleId ?? ''}
+                value={action.roleId}
                 placeholder='Pick a role'
-                options={server.roles.map((role) => [role.id, role.name])}
-                onChange={(roleId) => onChange({ ...button, action: { type: 'role', roleId } })}
+                options={roles.map((role) => [role.id, role.name])}
+                onChange={(roleId) => onChange({ ...button, action: { ...action, roleId } })}
               />
+              <FieldDescription>Only roles below the bot&apos;s and yours can be given.</FieldDescription>
             </Field>
             <Field className='gap-1.5'>
               <FieldLabel htmlFor={`${id}-color`}>Color</FieldLabel>

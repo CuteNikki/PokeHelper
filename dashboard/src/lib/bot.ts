@@ -1,0 +1,41 @@
+import 'server-only';
+
+import type { ApiErrorAnswer, ApiErrorCode, ServerAnswer, ServersAnswer, WelcomeAnswer, WelcomeSaveInput, WelcomeTestAnswer, WelcomeTestInput } from 'bot/api';
+
+import { env } from '@/lib/env';
+
+/** The bot's API. It's told who asks, and checks what they may do by itself. */
+
+const TIMEOUT = 10_000;
+
+export class BotError extends Error {
+  constructor(readonly code: ApiErrorCode) {
+    super(`The bot answered with ${code}`);
+  }
+}
+
+async function ask<T>(userId: string, path: string, method = 'GET', body?: unknown): Promise<T> {
+  const response = await fetch(`${env.botApiUrl}${path}`, {
+    method,
+    headers: { Authorization: `Bearer ${env.botApiSecret}`, 'X-User-Id': userId },
+    body: body === undefined ? undefined : JSON.stringify(body),
+    cache: 'no-store',
+    signal: AbortSignal.timeout(TIMEOUT),
+  }).catch(() => {
+    // It's restarting or offline
+    throw new BotError('unavailable');
+  });
+  if (response.ok) return response.json();
+  const answer = (await response.json().catch(() => null)) as ApiErrorAnswer | null;
+  throw new BotError(answer?.error ?? 'failed');
+}
+
+const serverPath = (serverId: string) => `/servers/${encodeURIComponent(serverId)}`;
+
+export const fetchBotServers = (userId: string, ids: string[]) => ask<ServersAnswer>(userId, `/servers?ids=${ids.join(',')}`);
+export const fetchServer = (userId: string, serverId: string) => ask<ServerAnswer>(userId, serverPath(serverId));
+export const fetchWelcome = (userId: string, serverId: string) => ask<WelcomeAnswer>(userId, `${serverPath(serverId)}/welcome`);
+export const putWelcome = (userId: string, serverId: string, input: WelcomeSaveInput) =>
+  ask<WelcomeAnswer>(userId, `${serverPath(serverId)}/welcome`, 'PUT', input);
+export const postWelcomeTest = (userId: string, serverId: string, input: WelcomeTestInput) =>
+  ask<WelcomeTestAnswer>(userId, `${serverPath(serverId)}/welcome/test`, 'POST', input);

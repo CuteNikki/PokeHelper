@@ -8,30 +8,24 @@ import { Button } from '@/components/ui/button';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import type { Picture } from '@/lib/message';
-import { fillPlaceholders, PICTURE_SOURCES } from '@/lib/placeholders';
-import type { Server } from '@/lib/sample';
+import { MAX_LINK, type Picture, sourceOf } from '@/lib/message';
+import { type MessageData, PICTURE_SOURCES, pictureSource, pictureUrl } from '@/lib/placeholders';
 
 interface PictureButtonProps {
   picture: Picture;
-  server: Server;
+  data: MessageData;
   onChange: (picture: Picture) => void;
   onRemove: () => void;
   className?: string;
 }
 
-/** A picture's link, or null when it gives none, like the banner of a server without one. */
-function pictureUrl(source: string, server: Server) {
-  const url = fillPlaceholders(source, server).trim();
-  return /^(https:|data:image\/)/.test(url) ? url : null;
-}
-
 /** A picture in the message. Clicking it asks which picture it should be. */
-export function PictureButton({ picture, server, onChange, onRemove, className }: PictureButtonProps) {
+export function PictureButton({ picture, data, onChange, onRemove, className }: PictureButtonProps) {
   const linkId = useId();
-  const url = pictureUrl(picture.source, server);
-  const chosen = PICTURE_SOURCES.find((entry) => entry.value === picture.source);
-  const setSource = (source: string) => onChange({ ...picture, source });
+  const source = sourceOf(picture);
+  const url = pictureUrl(source, data);
+  const chosen = pictureSource(source);
+  const setSource = (url: string) => onChange({ ...picture, source: { url } });
 
   return (
     <Popover>
@@ -43,11 +37,11 @@ export function PictureButton({ picture, server, onChange, onRemove, className }
         >
           {url ? (
             // eslint-disable-next-line @next/next/no-img-element -- Any link someone gives, which Next can't resize
-            <img src={url} alt='' className='size-full object-cover' />
+            <img src={url} alt='' referrerPolicy='no-referrer' className='size-full object-cover' />
           ) : (
             <span className='grid size-full min-h-20 place-content-center justify-items-center gap-1 rounded-lg border border-dashed border-discord-muted p-2 text-center text-xs text-discord-muted'>
               <ImageIcon className='size-5' />
-              {chosen ? `${chosen.label}: this server has none, so it's left out` : 'Click to pick a picture'}
+              {chosen ? `${chosen.label}: none` : 'Click to pick a picture'}
             </span>
           )}
         </button>
@@ -55,21 +49,15 @@ export function PictureButton({ picture, server, onChange, onRemove, className }
       <PopoverContent className='w-64'>
         <div className='grid gap-1'>
           {PICTURE_SOURCES.map((entry) => {
-            const preview = pictureUrl(entry.value, server);
+            const preview = pictureUrl(entry.value, data);
             return (
-              <Button
-                key={entry.value}
-                variant='ghost'
-                className='justify-start px-2'
-                aria-pressed={entry.value === picture.source}
-                onClick={() => setSource(entry.value)}
-              >
+              <Button key={entry.value} variant='ghost' className='justify-start px-2' aria-pressed={entry === chosen} onClick={() => setSource(entry.value)}>
                 <span className='size-5 overflow-hidden rounded-sm bg-muted'>
                   {/* eslint-disable-next-line @next/next/no-img-element -- As above */}
-                  {preview && <img src={preview} alt='' className='size-full object-cover' />}
+                  {preview && <img src={preview} alt='' referrerPolicy='no-referrer' className='size-full object-cover' />}
                 </span>
                 {entry.label}
-                <Check className={cn('ml-auto', entry.value !== picture.source && 'invisible')} />
+                <Check className={cn('ml-auto', entry !== chosen && 'invisible')} />
               </Button>
             );
           })}
@@ -79,7 +67,8 @@ export function PictureButton({ picture, server, onChange, onRemove, className }
           <Input
             id={linkId}
             type='url'
-            value={chosen ? '' : picture.source}
+            value={chosen ? '' : source}
+            maxLength={MAX_LINK}
             placeholder='https://example.com/picture.png'
             onChange={(event) => setSource(event.target.value)}
           />

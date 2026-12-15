@@ -1,5 +1,6 @@
 'use client';
 
+import type { ServerSummary } from 'bot/api';
 import {
   Cake,
   Gift,
@@ -8,7 +9,6 @@ import {
   ListChecks,
   type LucideIcon,
   MessageSquareText,
-  Palette,
   ScrollText,
   Star,
   Ticket,
@@ -16,10 +16,8 @@ import {
   UserPlus,
   Volume2,
 } from 'lucide-react';
-import { useTheme } from 'next-themes';
 
 import { ServerSwitcher } from '@/components/server-switcher';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import {
   Sidebar,
   SidebarContent,
@@ -32,9 +30,11 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import type { Server } from '@/lib/sample';
+import { UserMenu } from '@/components/user-menu';
+import type { DiscordUser } from '@/lib/discord';
+import type { ServerList } from '@/lib/servers';
 
-// Only the welcome page exists in the prototype. The others are the bot's features that get a page later
+// Only the welcome page exists yet. The others are the bot's features that get a page later
 const GROUPS: { label: string; pages: { name: string; icon: LucideIcon; isReady?: boolean }[] }[] = [
   {
     label: 'Messages',
@@ -65,36 +65,17 @@ const GROUPS: { label: string; pages: { name: string; icon: LucideIcon; isReady?
   },
 ];
 
-function ThemeMenu() {
-  const { theme, setTheme } = useTheme();
-  return (
-    <SidebarMenu>
-      <SidebarMenuItem>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <SidebarMenuButton>
-              <Palette />
-              <span>Appearance</span>
-            </SidebarMenuButton>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent side='top' align='start'>
-            <DropdownMenuRadioGroup value={theme} onValueChange={setTheme}>
-              <DropdownMenuRadioItem value='system'>System</DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value='light'>Light</DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value='dark'>Dark</DropdownMenuRadioItem>
-            </DropdownMenuRadioGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </SidebarMenuItem>
-    </SidebarMenu>
-  );
+interface AppSidebarProps {
+  server: ServerSummary;
+  list: ServerList;
+  user: DiscordUser;
 }
 
-export function AppSidebar({ server }: { server: Server }) {
+export function AppSidebar({ server, list, user }: AppSidebarProps) {
   return (
     <Sidebar>
       <SidebarHeader>
-        <ServerSwitcher server={server} />
+        <ServerSwitcher server={server} {...list} />
       </SidebarHeader>
       <SidebarContent>
         {GROUPS.map((group) => (
@@ -116,7 +97,7 @@ export function AppSidebar({ server }: { server: Server }) {
         ))}
       </SidebarContent>
       <SidebarFooter>
-        <ThemeMenu />
+        <UserMenu user={user} />
       </SidebarFooter>
     </Sidebar>
   );

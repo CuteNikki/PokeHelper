@@ -2,25 +2,25 @@
 
 import { cn } from 'cn';
 import { ArrowDown, ArrowUp, Bold, Braces, ImagePlus, Italic, LayoutTemplate, Minus, Plus, SquareMousePointer, Trash2, UnfoldVertical } from 'lucide-react';
-import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
+import type { WelcomeAnswer } from 'bot/api';
 import { toast } from 'sonner';
 
 import { AddMenu } from '@/components/editor/add-menu';
-import { ColorPicker } from '@/components/editor/color-picker';
+import { ColorPicker, toHex } from '@/components/editor/color-picker';
 import { IconButton } from '@/components/editor/icon-button';
 import { Markdown } from '@/components/editor/markdown';
 import { MessageButtonEditor } from '@/components/editor/message-button';
 import { PictureButton } from '@/components/editor/picture-button';
 import { type TextActions, TextField } from '@/components/editor/text-field';
+import { LocalTime } from '@/components/local-time';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Separator } from '@/components/ui/separator';
 import {
   type Block,
   type BlockType,
-  DEFAULT_COLORS,
-  EXAMPLES,
+  examplesFor,
   MAX_BUTTONS,
   MAX_PICTURES,
   type MessageContent,
@@ -29,13 +29,15 @@ import {
   newButton,
   newPicture,
 } from '@/lib/message';
-import { fillPlaceholders } from '@/lib/placeholders';
-import type { Server } from '@/lib/sample';
+import { namesToMentions } from '@/lib/mentions';
+import { fillPlaceholders, type MessageData } from '@/lib/placeholders';
 
 interface MessageEditorProps {
-  server: Server;
+  data: MessageData;
   kind: MessageKind;
   content: MessageContent;
+  /** What the bot uses where nothing was picked. */
+  defaults: WelcomeAnswer['defaults'];
   caption: string;
   onChange: (content: MessageContent) => void;
   /** Shown under the message. */
@@ -52,7 +54,7 @@ const withoutId = <T extends { id: string }>(list: T[], id: string) => list.filt
  * The message as Discord shows it, which is also where it's changed: clicking a part selects it and shows what can be done with it.
  * A text is shown filled in, and as it was written while it's selected.
  */
-export function MessageEditor({ server, kind, content, caption, onChange, children }: MessageEditorProps) {
+export function MessageEditor({ data, kind, content, defaults, caption, onChange, children }: MessageEditorProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const textActions = useRef<TextActions>(null);
   const { blocks } = content;
@@ -109,7 +111,7 @@ export function MessageEditor({ server, kind, content, caption, onChange, childr
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align='end' className='w-64'>
-              {EXAMPLES[kind].map((example) => (
+              {examplesFor(kind, defaults).map((example) => (
                 <DropdownMenuItem key={example.name} className='flex-col items-start gap-0' onSelect={() => startFrom(example.content)}>
                   {example.name}
                   <span className='text-xs text-muted-foreground'>{example.description}</span>
@@ -117,21 +119,24 @@ export function MessageEditor({ server, kind, content, caption, onChange, childr
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
-          <ColorPicker color={content.color} defaultColor={DEFAULT_COLORS[kind]} onChange={(color) => onChange({ ...content, color })} />
+          <ColorPicker color={content.color} defaultColor={defaults.color[kind]} onChange={(color) => onChange({ ...content, color })} />
         </div>
       </div>
 
       <div className='flex gap-4 rounded-xl border bg-discord p-4 text-base leading-snug text-discord-text'>
-        <Image src='/poke-helper.png' alt='' width={40} height={40} className='size-10 rounded-full max-sm:hidden' />
+        {/* eslint-disable-next-line @next/next/no-img-element -- Discord already has it in this size */}
+        <img src={data.bot.avatar} alt='' className='size-10 rounded-full max-sm:hidden' />
         <div className='min-w-0 flex-1'>
           <p className='flex items-center gap-1.5'>
-            <span className='font-medium text-discord-heading'>Poke Helper</span>
+            <span className='font-medium text-discord-heading'>{data.bot.name}</span>
             <span className='rounded-sm bg-discord-blurple px-1 text-xs font-medium text-white'>APP</span>
-            <span className='text-xs text-discord-muted'>12:00</span>
+            <span className='text-xs text-discord-muted'>
+              <LocalTime time={data.now} format={{ timeStyle: 'short' }} />
+            </span>
           </p>
           <div
             className='mt-1 flex max-w-xl flex-col rounded-lg border border-l-4 border-discord-border bg-discord-box p-3'
-            style={{ borderLeftColor: content.color ?? DEFAULT_COLORS[kind] }}
+            style={{ borderLeftColor: toHex(content.color ?? defaults.color[kind]) }}
           >
             {blocks.map((block, index) => (
               <div
@@ -169,7 +174,8 @@ export function MessageEditor({ server, kind, content, caption, onChange, childr
                 )}
                 <BlockView
                   block={block}
-                  server={server}
+                  data={data}
+                  defaultText={defaults.text[kind]}
                   isSelected={block.id === selectedId}
                   textActions={textActions}
                   onChange={(changed) => setBlocks(replaceById(blocks, changed))}
@@ -207,9 +213,9 @@ function BlockActions({ block, textActions, onChange }: { block: Block; textActi
           <IconButton
             icon={ImagePlus}
             label='Picture beside the text'
-            disabled={block.picture !== null}
+            disabled={block.accessory !== null}
             onMouseDown={keepFocus}
-            onClick={() => onChange({ ...block, picture: newPicture('{user.avatar}') })}
+            onClick={() => onChange({ ...block, accessory: { type: 'picture', picture: newPicture('{user.avatar}') } })}
           />
         </>
       );
@@ -255,7 +261,9 @@ function BlockActions({ block, textActions, onChange }: { block: Block; textActi
 
 interface BlockViewProps {
   block: Block;
-  server: Server;
+  data: MessageData;
+  /** What a text says that wasn't changed. */
+  defaultText: string;
   isSelected: boolean;
   textActions: React.RefObject<TextActions | null>;
   onChange: (block: Block) => void;
@@ -263,19 +271,26 @@ interface BlockViewProps {
   onRemove: () => void;
 }
 
-function BlockView({ block, server, isSelected, textActions, onChange, onRemove }: BlockViewProps) {
+function BlockView({ block, data, defaultText, isSelected, textActions, onChange, onRemove }: BlockViewProps) {
   switch (block.type) {
-    case 'text':
+    case 'text': {
+      const { accessory } = block;
+      const text = block.text ?? defaultText;
       return (
         <div className='flex gap-3'>
           <div className='relative min-w-0 flex-1'>
             {isSelected ? (
-              <TextField ref={textActions} text={block.text} server={server} onChange={(text) => onChange({ ...block, text })} />
+              <TextField
+                ref={textActions}
+                text={text}
+                data={data}
+                onChange={(changed) => onChange({ ...block, text: changed === defaultText ? null : changed })}
+              />
             ) : (
               <>
                 <div className='wrap-break-word'>
-                  {block.text.trim() ? (
-                    <Markdown text={fillPlaceholders(block.text, server)} server={server} />
+                  {text.trim() ? (
+                    <Markdown text={fillPlaceholders(namesToMentions(text, data.server), data)} data={data} />
                   ) : (
                     <span className='text-discord-muted'>Empty text</span>
                   )}
@@ -288,17 +303,26 @@ function BlockView({ block, server, isSelected, textActions, onChange, onRemove 
               </>
             )}
           </div>
-          {block.picture && (
+          {accessory?.type === 'picture' && (
             <PictureButton
-              picture={block.picture}
-              server={server}
-              onChange={(picture) => onChange({ ...block, picture })}
-              onRemove={() => onChange({ ...block, picture: null })}
+              picture={accessory.picture}
+              data={data}
+              onChange={(picture) => onChange({ ...block, accessory: { type: 'picture', picture } })}
+              onRemove={() => onChange({ ...block, accessory: null })}
               className='size-20 shrink-0'
+            />
+          )}
+          {accessory?.type === 'button' && (
+            <MessageButtonEditor
+              button={accessory.button}
+              data={data}
+              onChange={(button) => onChange({ ...block, accessory: { type: 'button', button } })}
+              onRemove={() => onChange({ ...block, accessory: null })}
             />
           )}
         </div>
       );
+    }
     case 'pictures':
       return (
         <div className={cn('grid gap-1', block.pictures.length > 1 && 'grid-cols-2')}>
@@ -306,7 +330,7 @@ function BlockView({ block, server, isSelected, textActions, onChange, onRemove 
             <PictureButton
               key={picture.id}
               picture={picture}
-              server={server}
+              data={data}
               onChange={(changed) => onChange({ ...block, pictures: replaceById(block.pictures, changed) })}
               onRemove={() => (block.pictures.length > 1 ? onChange({ ...block, pictures: withoutId(block.pictures, picture.id) }) : onRemove())}
               className={cn(block.pictures.length > 1 && 'aspect-video')}
@@ -334,7 +358,7 @@ function BlockView({ block, server, isSelected, textActions, onChange, onRemove 
             <MessageButtonEditor
               key={button.id}
               button={button}
-              server={server}
+              data={data}
               onChange={(changed) => onChange({ ...block, buttons: replaceById(block.buttons, changed) })}
               onRemove={() => (block.buttons.length > 1 ? onChange({ ...block, buttons: withoutId(block.buttons, button.id) }) : onRemove())}
             />
