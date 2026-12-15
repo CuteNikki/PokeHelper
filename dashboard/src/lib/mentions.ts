@@ -50,3 +50,29 @@ export function namesToMentions(text: string, { channels, roles, emojis }: Serve
     text,
   );
 }
+
+/**
+ * Where the text has channels and roles written by name that the server has, which become mentions when it's saved. Like namesToMentions,
+ * code and placeholders are left alone.
+ */
+export function mentionRanges(text: string, { channels, roles }: ServerAnswer): [start: number, end: number][] {
+  if (!/[#@]/.test(text)) return [];
+  const finders = [
+    [nameFinder('#', channels), channels],
+    [nameFinder('@', roles), roles],
+  ] as const;
+  const ranges: [number, number][] = [];
+  let offset = 0;
+  text.split(PROTECTED).forEach((part, index) => {
+    if (index % 2 === 0) {
+      for (const [finder, items] of finders) {
+        if (!finder) continue;
+        for (const match of part.matchAll(finder)) {
+          if (byName<Named>(items, match[1]!)) ranges.push([offset + match.index, offset + match.index + match[0].length]);
+        }
+      }
+    }
+    offset += part.length;
+  });
+  return ranges.toSorted(([a], [b]) => a - b);
+}

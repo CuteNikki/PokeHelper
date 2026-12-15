@@ -1,6 +1,5 @@
 'use client';
 
-import { cn } from 'cn';
 import { Hash } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { type KeyboardEvent, type ReactNode, type Ref, useId, useImperativeHandle, useRef, useState } from 'react';
@@ -10,6 +9,7 @@ import { RoleName } from '@/components/editor/role-name';
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
 import { useTimeZone } from '@/components/local-time';
 import { formatTimestamp } from '@/lib/discord/markdown';
+import { mentionRanges } from '@/lib/mentions';
 import { isKnownPlaceholder, type MessageData, PLACEHOLDER_NAMES, PLACEHOLDER_PATTERN } from '@/lib/placeholders';
 
 /** What the toolbar does to the text that's being written. */
@@ -130,26 +130,45 @@ function typingAt(before: string, data: MessageData, example: (filled: string) =
   return { start: mention.index, rest: MENTION_REST, kind: 'roles', suggestions };
 }
 
-/** The text with its placeholders marked, the ones that don't exist in red. */
-function highlighted(text: string, data: MessageData) {
-  const parts: React.ReactNode[] = [];
-  let end = 0;
+const MARK = 'rounded-sm bg-discord-mention text-discord-mention-text';
+
+interface Mark {
+  start: number;
+  end: number;
+  className: string;
+}
+
+/** Where the text's placeholders and mentions are, placeholders that don't exist in red. Found in the whole text, so code around them counts. */
+function marksOf(text: string, data: MessageData): Mark[] {
+  const marks: Mark[] = [];
   for (const match of text.matchAll(PLACEHOLDER_PATTERN)) {
     // \{ is only a brace
     if (match[1] === undefined) continue;
-    const isKnown = isKnownPlaceholder(match, data);
+    const className = isKnownPlaceholder(match, data) ? MARK : 'rounded-sm bg-destructive/20 text-destructive underline decoration-wavy';
+    marks.push({ start: match.index, end: match.index + match[0].length, className });
+  }
+  // Like the preview, which shows them as mentions right away
+  for (const [start, end] of mentionRanges(text, data.server)) marks.push({ start, end, className: MARK });
+  return marks.toSorted((a, b) => a.start - b.start);
+}
+
+/** A piece of the text, from one place to another, with its marks. */
+function highlighted(text: string, marks: Mark[], from: number, to: number) {
+  const parts: React.ReactNode[] = [];
+  let end = from;
+  for (const mark of marks) {
+    const start = Math.max(mark.start, from);
+    const stop = Math.min(mark.end, to);
+    if (start >= stop) continue;
     parts.push(
-      text.slice(end, match.index),
-      <span
-        key={match.index}
-        className={cn('rounded-sm', isKnown ? 'bg-discord-mention text-discord-mention-text' : 'bg-destructive/20 text-destructive underline decoration-wavy')}
-      >
-        {match[0]}
+      text.slice(end, start),
+      <span key={start} className={mark.className}>
+        {text.slice(start, stop)}
       </span>,
     );
-    end = match.index + match[0].length;
+    end = stop;
   }
-  return [...parts, text.slice(end)];
+  return [...parts, text.slice(end, to)];
 }
 
 /** A text as it's typed. The field is see-through, over the same text with its placeholders marked. */
@@ -174,6 +193,7 @@ export function TextField({ ref, text, data, autoFocus = false, onChange }: Text
   const takesStyles = suggestions[active]?.takesStyles ?? false;
   const isOpen = suggestions.length > 0;
   const start = typing?.start ?? caret;
+  const marks = marksOf(text, data);
 
   function replace(from: number, to: number, value: string, selectFrom: number, selectTo = selectFrom) {
     // Shown right away, as the cursor can only be put into text that's there
@@ -219,7 +239,7 @@ export function TextField({ ref, text, data, autoFocus = false, onChange }: Text
   return (
     <div className='grid *:col-start-1 *:row-start-1 *:min-w-0 *:wrap-break-word *:whitespace-pre-wrap'>
       <div aria-hidden>
-        {highlighted(text.slice(0, start), data)}
+        {highlighted(text, marks, 0, start)}
         <Popover open={isOpen}>
           <PopoverAnchor asChild>
             <span />
@@ -268,7 +288,7 @@ export function TextField({ ref, text, data, autoFocus = false, onChange }: Text
             )}
           </PopoverContent>
         </Popover>
-        {highlighted(text.slice(start), data)}
+        {highlighted(text, marks, start, text.length)}
         {/* Keeps the height of a last line that's still empty */}
         {'​'}
       </div>
