@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 
 import { AccountMenu } from '@/components/site/account-menu';
@@ -8,9 +9,10 @@ import { getSession } from '@/lib/session';
 export async function Account() {
   const session = await getSession();
   if (session) return <AccountMenu user={session.user} />;
+  const t = await getTranslations('site');
   return (
     <Button asChild variant='outline'>
-      <Link href='/login'>Log in</Link>
+      <Link href='/login'>{t('logIn')}</Link>
     </Button>
   );
 }

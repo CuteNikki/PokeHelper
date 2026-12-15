@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { Search } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -49,11 +50,12 @@ const find = (groups: SearchGroup[], search: string) =>
 
 /** Searches the guides, their parts and the commands, also with Ctrl+K. */
 export function DocsSearch({ groups, className }: { groups: SearchGroup[]; className?: string }) {
+  const t = useTranslations('docs.search');
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
   const router = useRouter();
   const entries = find(groups, search);
-  const results = entries.length > 0 ? [{ label: 'Results', entries }] : [];
+  const results = entries.length > 0 ? [{ label: t('results'), entries }] : [];
   const shown = search.trim() ? results : groups;
 
   useEffect(() => {
@@ -70,14 +72,14 @@ export function DocsSearch({ groups, className }: { groups: SearchGroup[]; class
     <>
       <Button variant='outline' onClick={() => setOpen(true)} className={className}>
         <Search />
-        Search the docs
+        {t('button')}
         <kbd className='ml-auto font-sans text-xs text-muted-foreground max-sm:hidden'>Ctrl K</kbd>
       </Button>
-      <CommandDialog open={open} onOpenChange={setOpen} title='Search the docs' description='Guides, their parts and commands' className='sm:max-w-xl'>
+      <CommandDialog open={open} onOpenChange={setOpen} title={t('button')} description={t('about')} className='sm:max-w-xl'>
         <Command shouldFilter={false}>
-          <CommandInput value={search} onValueChange={setSearch} placeholder='What are you looking for?' />
+          <CommandInput value={search} onValueChange={setSearch} placeholder={t('placeholder')} />
           <CommandList>
-            <CommandEmpty>Nothing found.</CommandEmpty>
+            <CommandEmpty>{t('none')}</CommandEmpty>
             {shown.map(({ label, entries }) => (
               <CommandGroup key={label} heading={label}>
                 {entries.map(({ title, about, href }) => (

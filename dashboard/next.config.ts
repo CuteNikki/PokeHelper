@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import createNextIntlPlugin from 'next-intl/plugin';
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -9,7 +10,7 @@ const nextConfig: NextConfig = {
   turbopack: { root: import.meta.dirname },
   outputFileTracingRoot: import.meta.dirname,
   // Read while the site runs
-  outputFileTracingIncludes: { '/*': ['./docs/*.md', './legal/*.md'] },
+  outputFileTracingIncludes: { '/*': ['./docs/**/*', './legal/**/*'] },
   headers: () =>
     Promise.resolve([
       {
@@ -23,4 +24,4 @@ const nextConfig: NextConfig = {
     ]),
 };
 
-export default nextConfig;
+export default createNextIntlPlugin()(nextConfig);

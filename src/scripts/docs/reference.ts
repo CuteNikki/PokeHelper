@@ -1,8 +1,16 @@
-import { ApplicationCommandOptionType, ApplicationCommandType, InteractionContextType, PermissionsBitField } from 'discord.js';
+import {
+  ApplicationCommandOptionType,
+  ApplicationCommandType,
+  InteractionContextType,
+  type Locale,
+  type LocalizationMap,
+  PermissionsBitField,
+} from 'discord.js';
 import i18next from 'i18next';
 
 import { isValidCommand } from 'loading/commands';
 
+import { loadCommandTranslations, localizeCommand } from 'utility/commandLocalization';
 import { formatPermissions } from 'utility/discord';
 import { getFilesFrom } from 'utility/files';
 import { MAX_WINNERS } from 'database/giveaways';
@@ -21,12 +29,16 @@ export interface CommandOption {
 }
 
 export interface Subcommand {
+  /** Its name in English, which the guides are written with. */
+  id: string;
   name: string;
   description: string;
   options: CommandOption[];
 }
 
 export interface CommandEntry {
+  /** Its name in English, as with subcommands. */
+  id: string;
   name: string;
   /** The folder its file is in, like `pokemon`. */
   category: string;
@@ -83,7 +95,12 @@ const KINDS: Partial<Record<ApplicationCommandType, CommandEntry['kind']>> = {
   [ApplicationCommandType.Message]: 'message',
 };
 
-interface RawOption {
+interface Localized {
+  name_localizations?: LocalizationMap | null;
+  description_localizations?: LocalizationMap | null;
+}
+
+interface RawOption extends Localized {
   type: ApplicationCommandOptionType;
   name: string;
   description: string;
@@ -91,7 +108,7 @@ interface RawOption {
   options?: RawOption[];
 }
 
-interface RawCommand {
+interface RawCommand extends Localized {
   type?: ApplicationCommandType;
   name: string;
   description?: string;
@@ -109,33 +126,47 @@ const asPlain = (text: string) =>
 
 const isSubcommand = (option: RawOption) => option.type === ApplicationCommandOptionType.Subcommand;
 
-const describeOptions = (options: RawOption[] = []): CommandOption[] =>
-  options.filter((option) => !isSubcommand(option)).map(({ name, description, required = false }) => ({ name, description, required }));
+/** The texts of a language, which the languages' own codes are used for as Discord locales. English ones aren't translations. */
+const nameIn = ({ name, name_localizations }: RawOption | RawCommand, language: string) => name_localizations?.[language as Locale] ?? name;
+const aboutIn = ({ description, description_localizations }: RawOption | RawCommand, language: string) =>
+  description_localizations?.[language as Locale] ?? description ?? '';
 
-async function describeCommands(): Promise<CommandEntry[]> {
-  const t = getTranslate('en-US');
+const describeOptions = (options: RawOption[] = [], language: string): CommandOption[] =>
+  options
+    .filter((option) => !isSubcommand(option))
+    .map((option) => ({ name: nameIn(option, language), description: aboutIn(option, language), required: option.required ?? false }));
+
+async function describeCommands(language: string): Promise<CommandEntry[]> {
+  const t = getTranslate(language);
+  const translations = loadCommandTranslations();
   const entries: CommandEntry[] = [];
   for (const file of await getFilesFrom('src/handlers/commands')) {
     const command = ((await import(file)) as { default: unknown }).default;
     const category = file.split('/').at(-2) ?? '';
     if (!isValidCommand(command) || category === HIDDEN_CATEGORY) continue;
 
-    const raw = command.options.data.toJSON() as RawCommand;
+    const raw = localizeCommand(command.options.data.toJSON() as RawCommand, translations);
     const kind = (raw.type && KINDS[raw.type]) || 'slash';
     const permissions = raw.default_member_permissions ? new PermissionsBitField(BigInt(raw.default_member_permissions)).toArray() : [];
     entries.push({
-      name: raw.name,
+      id: raw.name,
+      name: nameIn(raw, language),
       category,
       kind,
-      description: raw.description || null,
+      description: aboutIn(raw, language) || null,
       permissions: permissions.length > 0 ? formatPermissions(permissions, t) : null,
       // Without contexts, Discord allows all of them
       everywhere: raw.contexts?.includes(InteractionContextType.BotDM) ?? true,
-      options: describeOptions(raw.options),
-      subcommands: (raw.options ?? []).filter(isSubcommand).map(({ name, description, options }) => ({ name, description, options: describeOptions(options) })),
+      options: describeOptions(raw.options, language),
+      subcommands: (raw.options ?? []).filter(isSubcommand).map((option) => ({
+        id: option.name,
+        name: nameIn(option, language),
+        description: aboutIn(option, language),
+        options: describeOptions(option.options, language),
+      })),
     });
   }
-  return entries.sort((a, b) => a.category.localeCompare(b.category) || a.kind.localeCompare(b.kind) * -1 || a.name.localeCompare(b.name));
+  return entries.sort((a, b) => a.category.localeCompare(b.category) || a.kind.localeCompare(b.kind) * -1 || a.id.localeCompare(b.id));
 }
 
 const isDescribed = (value: unknown): value is Described =>
@@ -146,8 +177,8 @@ const isDescribed = (value: unknown): value is Described =>
   typeof value.label === 'string' &&
   typeof value.description === 'string';
 
-function describeSettings(path: string): Described[] {
-  const texts: unknown = i18next.getResource('en', 'messages', path);
+function describeSettings(path: string, language: string): Described[] {
+  const texts: unknown = i18next.getResource(language, 'messages', path);
   if (typeof texts !== 'object' || texts === null) throw new Error(`There are no settings at ${path}`);
   return Object.values(texts)
     .filter(isDescribed)
@@ -158,17 +189,18 @@ function describeSettings(path: string): Described[] {
 const aboutKey = (name: string) => name.replaceAll('.', '-');
 
 /** Needs i18next to be ready. */
-export async function buildReference(): Promise<Reference> {
-  const about = i18next.getResource('en', 'messages', 'welcome.list.about') as Record<string, string>;
-  const styles = i18next.getResource('en', 'messages', 'welcome.list.styleNames') as Record<string, string>;
+export async function buildReference(language: string): Promise<Reference> {
+  const about = i18next.getResource(language, 'messages', 'welcome.list.about') as Record<string, string>;
+  const styles = i18next.getResource(language, 'messages', 'welcome.list.styleNames') as Record<string, string>;
   return {
-    commands: await describeCommands(),
-    settings: Object.fromEntries(SETTINGS.map((path) => [path, describeSettings(path)])),
+    commands: await describeCommands(language),
+    settings: Object.fromEntries(SETTINGS.map((path) => [path, describeSettings(path, language)])),
     placeholders: PLACEHOLDER_NAMES.map((name) => ({ label: `{${name}}`, description: about[aboutKey(name)] ?? '' })),
     dateStyles: Object.keys(DATE_STYLES).map((style) => ({ label: style, description: styles[style] ?? '' })),
   };
 }
 
-export const REFERENCE_FILE = 'dashboard/docs/reference.json';
+/** Next to the guides in that language. */
+export const referenceFile = (language: string) => `dashboard/docs/${language}/reference.json`;
 
 export const writeReference = (reference: Reference) => `${JSON.stringify(reference, null, 2)}\n`;

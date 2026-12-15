@@ -1,0 +1,34 @@
+Deine Mitglieder zählen zusammen in einem Kanal hoch, jede Zahl von jemand anderem. Klingt leicht, bis nach 150 jemand 152 schreibt.
+
+## Einrichten
+
+1. Schreib `/counting-config setup` und wähl einen Kanal. Am besten einen, der für nichts anderes da ist.
+2. Schick dort eine `1`, um die erste Runde zu starten.
+3. Wie streng das Spiel ist, änderst du mit `/counting-config settings`.
+
+```settings
+counting.settings
+```
+
+## So wird gespielt
+
+- Man schickt immer nur eine Zahl. Wer zweimal hintereinander zählt, dessen Zahl wird entfernt, aber das kostet nie ein Leben.
+- Ist **Mathe** an, zählt `6*7` als 42.
+- Eine falsche Zahl kostet ein Leben. Ist das letzte weg, geht es wieder bei 0 los, und die Runde kommt in den Verlauf.
+- Bei Meilensteinen wie 100, 250, 500 und 1000 kann der Bot mit 🎉 reagieren und ein Leben zurückgeben.
+
+`/counting info` zeigt die aktuelle Runde und die Rekorde, `/counting leaderboard`, wer am meisten gezählt hat.
+
+> Löscht oder bearbeitet jemand die letzte Zahl, postet der Bot sie nochmal. So kann niemand heimlich die Runde sabotieren.
+
+## Gut zu wissen
+
+- Zahlen, die geschickt wurden, während der Bot offline war, zählen trotzdem, sobald er zurück ist.
+- Ist das Zählen ausgeschaltet, lässt der Bot den Kanal in Ruhe.
+- `/counting-config reset` löscht das Spiel mit allen Statistiken. Das lässt sich nicht rückgängig machen.
+
+## Befehle
+
+```commands
+counting
+```

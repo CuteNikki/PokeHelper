@@ -1,7 +1,8 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import type { ServerSummary } from 'bot/api';
-import { LayoutDashboard } from 'lucide-react';
+import { LayoutDashboard, type LucideIcon } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 
 import { Logo } from '@/components/site/logo';
@@ -22,10 +23,9 @@ import {
 import { useLeaving } from '@/components/unsaved-provider';
 import { UserMenu } from '@/components/user-menu';
 import type { DiscordUser } from '@/lib/discord';
+import { guideFor } from '@/lib/docs';
 import { FEATURE_GROUPS, serverPath } from '@/lib/pages';
 import type { ServerList } from '@/lib/servers';
-
-const OVERVIEW = { name: 'Overview', icon: LayoutDashboard };
 
 interface AppSidebarProps {
   server: ServerSummary;
@@ -34,11 +34,12 @@ interface AppSidebarProps {
 }
 
 export function AppSidebar({ server, list, user }: AppSidebarProps) {
+  const t = useTranslations();
   const pathname = usePathname();
   const { leaveLink } = useLeaving();
   const { setOpenMobile } = useSidebar();
 
-  const item = ({ name, icon: Icon }: typeof OVERVIEW, href: string | null) => (
+  const item = (name: string, Icon: LucideIcon, href: string | null) => (
     <SidebarMenuItem key={name}>
       {href ? (
         <SidebarMenuButton asChild isActive={pathname === href}>
@@ -73,14 +74,19 @@ export function AppSidebar({ server, list, user }: AppSidebarProps) {
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupContent>
-            <SidebarMenu>{item(OVERVIEW, serverPath(server.id))}</SidebarMenu>
+            <SidebarMenu>{item(t('dashboard.overview'), LayoutDashboard, serverPath(server.id))}</SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
         {FEATURE_GROUPS.map((group) => (
           <SidebarGroup key={group.label}>
-            <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+            <SidebarGroupLabel>{t(`dashboard.groups.${group.label}`)}</SidebarGroupLabel>
             <SidebarGroupContent>
-              <SidebarMenu>{group.pages.map((page) => item(page, page.path ? serverPath(server.id, page.path) : null))}</SidebarMenu>
+              <SidebarMenu>
+                {group.pages.map((page) => {
+                  const { slug, icon } = guideFor(page.feature);
+                  return item(t(`guides.${slug}.title`), icon, page.path ? serverPath(server.id, page.path) : null);
+                })}
+              </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
         ))}

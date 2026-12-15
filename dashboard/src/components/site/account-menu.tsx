@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { BookOpen, LayoutDashboard, LogOut, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { startTransition } from 'react';
@@ -17,9 +18,10 @@ import type { DiscordUser } from '@/lib/discord';
 
 /** Who's logged in, with where they can go from anywhere on the site. */
 export function AccountMenu({ user }: { user: DiscordUser }) {
+  const t = useTranslations();
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger aria-label='Your account' className='rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50'>
+      <DropdownMenuTrigger aria-label={t('site.account')} className='rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50'>
         {/* eslint-disable-next-line @next/next/no-img-element -- Discord already has it in this size */}
         <img src={user.avatar} alt='' className='size-8 rounded-full' />
       </DropdownMenuTrigger>
@@ -29,25 +31,25 @@ export function AccountMenu({ user }: { user: DiscordUser }) {
         <DropdownMenuItem asChild>
           <Link href='/dashboard' prefetch={false}>
             <LayoutDashboard />
-            Your servers
+            {t('site.servers')}
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <a href='/invite'>
             <Plus />
-            Add to a server
+            {t('site.addToServer')}
           </a>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link href='/docs'>
             <BookOpen />
-            Documentation
+            {t('common.documentation')}
           </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => startTransition(logOut)}>
           <LogOut />
-          Log out
+          {t('site.logOut')}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

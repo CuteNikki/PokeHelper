@@ -1,0 +1,33 @@
+Verlos etwas, mit Regeln dafür, wer mitmachen darf. Der Bot zieht die Gewinner und sagt ihnen Bescheid.
+
+## Eins starten
+
+1. Schreib `/giveaway start` mit dem Preis und wie lange es läuft.
+2. Du bekommst einen Entwurf mit Vorschau, den nur du siehst. Füg eine Beschreibung, Regeln, Extra-Lose oder mehr Gewinner hinzu.
+3. Klick auf **Starten**, und es wird gepostet.
+
+```settings
+giveaway.settings
+```
+
+## Wer mitmachen kann
+
+Mitglieder klicken auf **Mitmachen**. Passt eine Regel nicht, erfahren sie welche, und ab wann es geht, wenn es nur Zeit braucht. Beim Ziehen werden die Regeln nochmal geprüft, damit niemand gewinnt, der sie nicht mehr erfüllt.
+
+**Extra-Lose** erhöhen die Chance für bestimmte Rollen, zum Beispiel deine Booster. Sie werden zusammengezählt: Wer zwei solche Rollen hat, bekommt beide, zusätzlich zum eigenen Los.
+
+## Die Gewinner
+
+Sie werden gezogen, wenn die Zeit um ist, unter dem Post gepingt und können eine DM und eine Rolle bekommen. Mit **Zeit zum Abholen** geht ein Preis, den niemand abholt, von selbst an jemand anderen.
+
+## Währenddessen und danach
+
+`/giveaway list` zeigt alle, um eins jetzt zu beenden, zu ändern, abzubrechen, nochmal zu ziehen oder zu löschen. Schneller geht es, wenn du den Post rechtsklickst und **Apps > Giveaway verwalten** wählst.
+
+> Mit einem **Account-Alter** hältst du Accounts raus, die nur für das Giveaway erstellt wurden.
+
+## Befehle
+
+```commands
+giveaway
+```

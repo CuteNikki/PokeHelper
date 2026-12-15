@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { ChevronsUpDown, LogOut } from 'lucide-react';
 
 import { logOut } from '@/app/login/actions';
@@ -11,6 +12,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { LanguageItems } from '@/components/language-menu';
 import { ThemeItems } from '@/components/theme-menu';
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { useLeaving } from '@/components/unsaved-provider';
@@ -18,6 +20,7 @@ import type { DiscordUser } from '@/lib/discord';
 
 /** Who's logged in, with how the dashboard looks and logging out. */
 export function UserMenu({ user }: { user: DiscordUser }) {
+  const t = useTranslations('site');
   const { leave } = useLeaving();
   return (
     <SidebarMenu>
@@ -32,12 +35,15 @@ export function UserMenu({ user }: { user: DiscordUser }) {
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent side='top' align='start' className='w-(--radix-dropdown-menu-trigger-width)'>
-            <DropdownMenuLabel>Appearance</DropdownMenuLabel>
+            <DropdownMenuLabel>{t('appearance')}</DropdownMenuLabel>
             <ThemeItems />
+            <DropdownMenuSeparator />
+            <DropdownMenuLabel>{t('language')}</DropdownMenuLabel>
+            <LanguageItems />
             <DropdownMenuSeparator />
             <DropdownMenuItem onSelect={() => leave(logOut)}>
               <LogOut />
-              Log out
+              {t('logOut')}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

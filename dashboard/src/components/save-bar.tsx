@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { cn } from 'cn';
 
 import { Button } from '@/components/ui/button';
@@ -13,6 +14,7 @@ interface SaveBarProps {
 
 /** Slides up once something changed. Its room is always kept, so nothing on the page moves when it comes and goes. */
 export function SaveBar({ isOpen, problem, isSaving, onDiscard, onSave }: SaveBarProps) {
+  const t = useTranslations();
   return (
     <div className='pointer-events-none sticky bottom-0 z-20 overflow-clip p-4'>
       <div
@@ -23,13 +25,13 @@ export function SaveBar({ isOpen, problem, isSaving, onDiscard, onSave }: SaveBa
         )}
       >
         <p role='status' className={cn('min-w-0 flex-1 text-sm', problem && 'text-destructive')}>
-          {problem ?? 'Unsaved changes'}
+          {problem ?? t('dashboard.unsaved.bar')}
         </p>
         <Button variant='ghost' disabled={isSaving} onClick={onDiscard}>
-          Discard
+          {t('common.discard')}
         </Button>
         <Button disabled={isSaving || problem !== null} onClick={onSave}>
-          Save
+          {t('common.save')}
         </Button>
       </div>
     </div>

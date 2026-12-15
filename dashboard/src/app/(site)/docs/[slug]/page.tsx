@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { cn } from 'cn';
 import type { Metadata } from 'next';
@@ -18,12 +20,14 @@ const guideOf = async (params: PageProps<'/docs/[slug]'>['params']) => {
 };
 
 export async function generateMetadata({ params }: PageProps<'/docs/[slug]'>): Promise<Metadata> {
-  const { title, description } = await guideOf(params);
-  return { title, description: `${description}.` };
+  const { slug } = await guideOf(params);
+  const t = await getTranslations('guides');
+  return { title: t(`${slug}.title`), description: `${t(`${slug}.about`)}.` };
 }
 
 /** The guide before or after this one. */
 function Neighbor({ guide, next = false }: { guide: Guide; next?: boolean }) {
+  const t = useTranslations();
   const Arrow = next ? ArrowRight : ArrowLeft;
   return (
     <Link
@@ -35,8 +39,8 @@ function Neighbor({ guide, next = false }: { guide: Guide; next?: boolean }) {
     >
       <Arrow className='size-4 shrink-0 text-muted-foreground' />
       <span className='min-w-0'>
-        <span className='block text-sm text-muted-foreground'>{next ? 'Next' : 'Back'}</span>
-        <span className='block font-heading font-extrabold'>{guide.title}</span>
+        <span className='block text-sm text-muted-foreground'>{next ? t('docs.next') : t('docs.back')}</span>
+        <span className='block font-heading font-extrabold'>{t(`guides.${guide.slug}.title`)}</span>
       </span>
     </Link>
   );
@@ -44,18 +48,19 @@ function Neighbor({ guide, next = false }: { guide: Guide; next?: boolean }) {
 
 export default async function Page({ params }: PageProps<'/docs/[slug]'>) {
   const guide = await guideOf(params);
-  const text = await readText('docs', guide.slug);
+  const t = await getTranslations();
+  const text = await readText('docs', guide.slug, await getLocale());
   const index = GUIDES.indexOf(guide);
   const [before, after] = [GUIDES[index - 1], GUIDES[index + 1]];
   // The page with all commands is made of them rather than written
-  const categories = guide.slug === 'commands' ? Object.entries(CATEGORIES) : [];
+  const categories = guide.slug === 'commands' ? Object.entries(CATEGORIES).map(([category, key]) => ({ category, name: t(key) })) : [];
 
   return (
     <div className='grid gap-12 xl:grid-cols-[minmax(0,1fr)_12rem]'>
       <article className='min-w-0'>
-        <h1 className='font-heading text-4xl leading-tight font-black tracking-tight sm:text-5xl'>{guide.title}</h1>
+        <h1 className='font-heading text-4xl leading-tight font-black tracking-tight sm:text-5xl'>{t(`guides.${guide.slug}.title`)}</h1>
         <GuideText text={text} />
-        {categories.map(([category, name]) => (
+        {categories.map(({ category, name }) => (
           <section key={category} className='text-foreground/80'>
             <h2 id={idOf(name)} className='mt-12 scroll-mt-24 font-heading text-2xl font-extrabold text-foreground'>
               {name}
@@ -63,12 +68,12 @@ export default async function Page({ params }: PageProps<'/docs/[slug]'>) {
             <Commands category={category} linked />
           </section>
         ))}
-        <nav aria-label='More guides' className='mt-16 grid gap-4 border-t pt-8 sm:grid-cols-2'>
+        <nav aria-label={t('docs.moreGuides')} className='mt-16 grid gap-4 border-t pt-8 sm:grid-cols-2'>
           {before && <Neighbor guide={before} />}
           {after && <Neighbor guide={after} next />}
         </nav>
       </article>
-      <Contents titles={categories.length > 0 ? categories.map(([, name]) => name) : titlesOf(text)} className='max-xl:hidden' />
+      <Contents titles={categories.length > 0 ? categories.map(({ name }) => name) : titlesOf(text)} className='max-xl:hidden' />
     </div>
   );
 }

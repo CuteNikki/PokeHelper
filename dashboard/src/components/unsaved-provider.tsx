@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, useTransition } from 'react';
 
@@ -40,6 +41,7 @@ const UnsavedContext = createContext<UnsavedStore | null>(null);
 
 /** Knows whether the page has unsaved changes, and asks before they're lost. */
 export function UnsavedProvider({ children }: { children: React.ReactNode }) {
+  const t = useTranslations();
   const router = useRouter();
   const unsaved = useRef<Unsaved | null>(null);
   const next = useRef<Leave>(null);
@@ -92,18 +94,18 @@ export function UnsavedProvider({ children }: { children: React.ReactNode }) {
       <AlertDialog open={dialog.open} onOpenChange={(open) => !isSaving && setDialog({ ...dialog, open })}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Save your changes?</AlertDialogTitle>
+            <AlertDialogTitle>{t('dashboard.unsaved.title')}</AlertDialogTitle>
             <AlertDialogDescription>
-              They&apos;re lost if you leave without saving.{dialog.problem && ` They can't be saved yet. ${dialog.problem}`}
+              {t('dashboard.unsaved.text')} {dialog.problem && t('dashboard.unsaved.problem', { problem: dialog.problem })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isSaving}>Stay here</AlertDialogCancel>
+            <AlertDialogCancel disabled={isSaving}>{t('dashboard.unsaved.stay')}</AlertDialogCancel>
             <Button variant='outline' disabled={isSaving} onClick={goOn}>
-              Discard
+              {t('common.discard')}
             </Button>
             <Button disabled={isSaving || dialog.problem !== null} onClick={saveAndGoOn}>
-              Save and go on
+              {t('dashboard.unsaved.saveAndGo')}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>

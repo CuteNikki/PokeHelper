@@ -1,37 +1,46 @@
 import 'server-only';
 
+import { getLocale, getTranslations } from 'next-intl/server';
+
 import type { SearchGroup } from '@/components/docs/search';
 import { GROUPS, GUIDES, guidePath } from '@/lib/docs';
 import { idOf, titlesOf } from '@/lib/headings';
-import { commandId, COMMANDS, MENU_ABOUT, stepsOf } from '@/lib/reference';
+import { commandId, type MenuCommand, referenceIn } from '@/lib/reference';
 import { readText } from '@/lib/texts';
 
-/** Every guide has this part, so it says nothing in a search. */
-const COMMANDS_TITLE = 'Commands';
-
 export async function searchGroups(): Promise<SearchGroup[]> {
+  const t = await getTranslations();
+  const locale = await getLocale();
+  const commandsTitle = t('docs.search.commands');
+
   const parts = await Promise.all(
-    GUIDES.map(async ({ slug, title }) =>
-      titlesOf(await readText('docs', slug))
-        .filter((part) => part !== COMMANDS_TITLE)
-        .map((part) => ({ title: part, about: title, href: `${guidePath(slug)}#${idOf(part)}` })),
+    GUIDES.map(async ({ slug }) =>
+      titlesOf(await readText('docs', slug, locale))
+        // Every guide has that one, so it says nothing in a search
+        .filter((part) => part !== commandsTitle)
+        .map((part) => ({ title: part, about: t(`guides.${slug}.title`), href: `${guidePath(slug)}#${idOf(part)}` })),
     ),
   );
   return [
     {
-      label: 'Guides',
+      label: t('docs.search.guides'),
       entries: GROUPS.flatMap(({ label, guides }) =>
-        guides.map(({ slug, title, description }) => ({ title, about: description, topic: label, href: guidePath(slug) })),
+        guides.map(({ slug }) => ({
+          title: t(`guides.${slug}.title`),
+          about: t(`guides.${slug}.about`),
+          topic: t(`docs.groups.${label}`),
+          href: guidePath(slug),
+        })),
       ),
     },
     {
-      label: 'Commands',
-      entries: COMMANDS.map((command) => ({
-        title: stepsOf(command).join(' > '),
-        about: command.description ?? MENU_ABOUT[command.name] ?? '',
+      label: commandsTitle,
+      entries: referenceIn(locale).commands.map((command) => ({
+        title: command.kind === 'slash' ? `/${command.name}` : [t(`docs.targets.${command.kind}`), 'Apps', command.name].join(' > '),
+        about: command.kind === 'slash' ? (command.description ?? '') : t(`docs.menus.${command.id as MenuCommand}`),
         href: `${guidePath('commands')}#${commandId(command)}`,
       })),
     },
-    { label: 'In the guides', entries: parts.flat() },
+    { label: t('docs.search.parts'), entries: parts.flat() },
   ];
 }

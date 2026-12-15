@@ -1,5 +1,6 @@
 'use client';
 
+import { useLocale, useTranslations } from 'next-intl';
 import { cn } from 'cn';
 import Image from 'next/image';
 import { useState } from 'react';
@@ -7,13 +8,13 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
-/** The Pokémon to guess, with their names in English and German, as the bot takes any language. */
+/** The Pokémon to guess. Their name counts in any of the languages, like in the bot. */
 const POKEMON = [
-  { name: 'Gengar', picture: 'gengar', names: ['gengar'] },
-  { name: 'Snorlax', picture: 'snorlax', names: ['snorlax', 'relaxo'] },
-  { name: 'Eevee', picture: 'eevee', names: ['eevee', 'evoli'] },
-  { name: 'Lapras', picture: 'lapras', names: ['lapras'] },
-  { name: 'Lucario', picture: 'lucario', names: ['lucario'] },
+  { picture: 'gengar', names: { en: 'Gengar', de: 'Gengar' } },
+  { picture: 'snorlax', names: { en: 'Snorlax', de: 'Relaxo' } },
+  { picture: 'eevee', names: { en: 'Eevee', de: 'Evoli' } },
+  { picture: 'lapras', names: { en: 'Lapras', de: 'Lapras' } },
+  { picture: 'lucario', names: { en: 'Lucario', de: 'Lucario' } },
 ];
 
 /** How a game is going: still guessing, or over, with or without the answer. */
@@ -21,11 +22,14 @@ type State = 'open' | 'solved' | 'gaveUp';
 
 /** The bot's guessing game, to play right here. */
 export function GuessGame() {
+  const t = useTranslations('demos.guess');
+  const locale = useLocale();
   const [index, setIndex] = useState(0);
   const [state, setState] = useState<State>('open');
   const [guess, setGuess] = useState('');
   const [wrong, setWrong] = useState<string>();
-  const { name, names, picture } = POKEMON[index];
+  const { names, picture } = POKEMON[index];
+  const name = names[locale];
   const over = state !== 'open';
 
   const submit = (event: React.SubmitEvent) => {
@@ -39,7 +43,7 @@ export function GuessGame() {
     }
     const answer = guess.trim();
     if (!answer) return;
-    if (names.includes(answer.toLowerCase())) setState('solved');
+    if (Object.values(names).some((accepted) => accepted.toLowerCase() === answer.toLowerCase())) setState('solved');
     else setWrong(answer);
     setGuess('');
   };
@@ -47,7 +51,7 @@ export function GuessGame() {
   return (
     <form onSubmit={submit} className='mx-auto grid w-full max-w-sm gap-4'>
       <div className='relative mx-auto aspect-square w-full max-w-72 overflow-hidden rounded-2xl shadow-xl shadow-primary/10'>
-        <Image src={`/pictures/guess-${picture}-hidden.webp`} fill sizes='24rem' alt='The silhouette of a Pokémon to guess' />
+        <Image src={`/pictures/guess-${picture}-hidden.webp`} fill sizes='24rem' alt={t('silhouette')} />
         <Image
           key={picture}
           src={`/pictures/guess-${picture}.webp`}
@@ -58,28 +62,28 @@ export function GuessGame() {
         />
       </div>
       <p role='status' className='text-center text-sm text-muted-foreground'>
-        {state === 'solved' && <strong className='text-foreground'>It&apos;s {name}! 🎉</strong>}
-        {state === 'gaveUp' && <strong className='text-foreground'>It was {name}</strong>}
-        {!over && (wrong ? <>It&apos;s not {wrong.slice(0, 20)}.</> : 'Guess its name')}
+        {state === 'solved' && <strong className='text-foreground'>{t('solved', { name })}</strong>}
+        {state === 'gaveUp' && <strong className='text-foreground'>{t('gaveUp', { name })}</strong>}
+        {!over && (wrong ? t('wrong', { name: wrong.slice(0, 20) }) : t('ask'))}
       </p>
       <div className='flex gap-2'>
         {over ? (
           <Button size='lg' className='flex-1'>
-            Play again
+            {t('again')}
           </Button>
         ) : (
           <>
             <Input
               value={guess}
               onChange={(event) => setGuess(event.target.value)}
-              aria-label='Your guess'
-              placeholder='Name'
+              aria-label={t('label')}
+              placeholder={t('name')}
               maxLength={20}
               className='h-9 bg-background'
             />
-            <Button size='lg'>Guess</Button>
+            <Button size='lg'>{t('guess')}</Button>
             <Button type='button' size='lg' variant='outline' onClick={() => setState('gaveUp')}>
-              Give up
+              {t('giveUp')}
             </Button>
           </>
         )}

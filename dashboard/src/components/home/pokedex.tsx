@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { cn } from 'cn';
 import { Search } from 'lucide-react';
 import Image from 'next/image';
@@ -23,6 +24,7 @@ const DURATIONS = FRAMES.map(({ time }) => time);
 
 /** Looks up one Pokémon after another, with the pictures the bot really sends. */
 export function Pokedex() {
+  const t = useTranslations('demos.pokedex');
   const { ref, step, round } = useSteps<HTMLDivElement>(DURATIONS);
   const { entry, typed, done } = FRAMES[step];
   // The one before stays until the new name is written
@@ -44,7 +46,7 @@ export function Pokedex() {
             src={`/pictures/pokedex-${name.toLowerCase()}.webp`}
             width={880}
             height={802}
-            alt={`${name}'s entry in the Pokédex, with its types, stats and evolutions`}
+            alt={t('picture', { name })}
             aria-hidden={index !== shown}
             className={cn(
               'w-full rounded-2xl shadow-xl shadow-primary/10 transition duration-500 [grid-area:1/1] motion-reduce:transition-none',

@@ -1,0 +1,406 @@
+{
+  "meta": {
+    "description": "Die Spiele und Werkzeuge, die eine Pokémon-Community braucht, in einem Discord-Bot."
+  },
+  "common": {
+    "close": "Schließen",
+    "members": "{count, plural, one {# Mitglied} other {# Mitglieder}}",
+    "channels": "{count, plural, one {# Kanal} other {# Kanäle}}",
+    "roles": "{count, plural, one {# Rolle} other {# Rollen}}",
+    "addToDiscord": "Zu Discord hinzufügen",
+    "readGuides": "Anleitungen lesen",
+    "readGuide": "Zur Anleitung",
+    "dashboard": "Dashboard",
+    "documentation": "Dokumentation",
+    "save": "Speichern",
+    "discard": "Verwerfen"
+  },
+  "site": {
+    "features": "Funktionen",
+    "docs": "Doku",
+    "allGuides": "Alle Anleitungen",
+    "menu": "Menü",
+    "guides": "Anleitungen",
+    "logIn": "Anmelden",
+    "logOut": "Abmelden",
+    "account": "Dein Konto",
+    "servers": "Deine Server",
+    "addToServer": "Zu einem Server hinzufügen",
+    "appearance": "Aussehen",
+    "themes": {
+      "system": "System",
+      "light": "Hell",
+      "dark": "Dunkel"
+    },
+    "language": "Sprache",
+    "footer": {
+      "about": "Die Spiele und Werkzeuge, die eine Pokémon-Community braucht, in einem Bot.",
+      "bot": "Bot",
+      "legal": "Rechtliches",
+      "privacy": "Datenschutz",
+      "terms": "Nutzungsbedingungen",
+      "imprint": "Impressum",
+      "disclaimer": "Poke Helper ist ein Fanprojekt und steht in keiner Verbindung zu Nintendo, Game Freak, The Pokémon Company oder Discord."
+    }
+  },
+  "notFound": {
+    "title": "Hier ist nichts",
+    "text": "Diese Seite gibt es nicht, der Bot ist nicht auf dem Server, oder du darfst ihn nicht verwalten.",
+    "button": "Zu deinen Servern"
+  },
+  "crash": {
+    "title": "Das hat nicht geladen",
+    "text": "Vielleicht startet der Bot gerade neu, oder Discord hat Probleme. Was du gespeichert hast, ist noch da.",
+    "button": "Nochmal versuchen"
+  },
+  "login": {
+    "title": "Anmelden",
+    "text": "Melde dich mit Discord an, um den Bot auf den Servern einzustellen, die du verwaltest.",
+    "button": "Mit Discord anmelden",
+    "sees": "Die Website sieht nur deinen Namen, dein Bild und auf welchen Servern du bist.",
+    "errors": {
+      "failed": "Das hat nicht geklappt. Bitte versuch es nochmal.",
+      "expired": "Deine Anmeldung ist abgelaufen. Bitte melde dich nochmal an."
+    }
+  },
+  "home": {
+    "title": "Alles, was deine Pokémon-Community braucht. <mark>In einem Bot.</mark>",
+    "subtitle": "Spiele für alle und die Werkzeuge für deinen Server. Kostenlos und mit ein paar Klicks eingerichtet.",
+    "features": {
+      "title": "Spiele zum Mitmachen.",
+      "highlight": "Werkzeuge für den Rest."
+    },
+    "guide": "Anleitung: {title}",
+    "cards": {
+      "guess": {
+        "title": "Wer ist dieses Pokémon?",
+        "text": "Errate es an seinem Umriss, in jeder Sprache und mit Tipps, wenn du feststeckst. Probier es aus."
+      },
+      "counting": {
+        "title": "Zählt zusammen",
+        "text": "Mit Leben, Mathe und Rekorden. Nur nicht zweimal hintereinander."
+      },
+      "leveling": {
+        "title": "Level-Ups fürs Chatten",
+        "text": "XP für Nachrichten und Voice, mit Rangkarten, Rollen als Belohnung und Bestenlisten."
+      },
+      "pokedex": {
+        "title": "Schlag jedes Pokémon nach",
+        "text": "Typen, Werte, Schwächen, Attacken und Fundorte, direkt im Chat, auf Deutsch und Englisch."
+      },
+      "tickets": {
+        "title": "Hilfe unter vier Augen",
+        "text": "Tickets mit Fragen vorab, Zuständigkeit, Protokollen und Bewertungen."
+      },
+      "roles": {
+        "title": "Rollen per Klick",
+        "text": "Mitglieder suchen sie sich selbst aus. Dieses Menü hier geht auch."
+      }
+    },
+    "setup": {
+      "title": "Nichts zum Auswendiglernen.",
+      "highlight": "Klick an, was du willst.",
+      "add": {
+        "title": "Hol ihn auf deinen Server",
+        "text": "Ein paar Klicks, und du siehst, welche Berechtigungen er möchte."
+      },
+      "turnOn": {
+        "title": "Schalte ein, was dir gefällt",
+        "text": "Jede Funktion hat ihren eigenen Schalter. Ausgeschaltet behält sie ihre Einstellungen."
+      },
+      "change": {
+        "title": "Mach ihn zu deinem",
+        "text": "Ändere eine Nachricht und sieh sie so, wie deine Mitglieder sie sehen."
+      },
+      "addTo": "Poke Helper hinzufügen zu",
+      "addButton": "Hinzufügen",
+      "field": "Titel",
+      "greeting": "Sagt Hallo zu '{user.name}'!"
+    },
+    "end": {
+      "title": "Einer passt noch rein.",
+      "text": "Hol dir Poke Helper und such aus, was dein Server braucht."
+    }
+  },
+  "demos": {
+    "professor": "Professor",
+    "general": {
+      "label": "Ein Chat, in dem der Bot jemanden begrüßt und einem Mitglied zum neuen Level gratuliert",
+      "title": "Ein wildes Mira erscheint!",
+      "welcome": "Willkommen auf <b>Alabastia</b>, <m>Mira</m>! Du bist <b>#1.284</b> in unserem Team, schau dich um und sag Hallo.",
+      "short": "Willkommen auf <b>Alabastia</b>, <m>Mira</m>! Du bist <b>#1.284</b> in unserem Team.",
+      "hello": "Hey Mira, willkommen! Welches Spiel spielst du?",
+      "answer": "Karmesin! Ich suche immer noch ein Shiny-Evoli",
+      "levelUp": "Level-Up! 🎉",
+      "level": "<m>Professor</m> ist jetzt <b>Level 27</b>!",
+      "envy": "Oh, das will ich auch"
+    },
+    "counting": {
+      "channel": "zählen",
+      "label": "Leute zählen zusammen, und eine falsche Zahl kostet ein Leben",
+      "wrong": "Falsche Zahl! Das kostet ein Leben, aber wir bleiben bei <b>150</b>.",
+      "lives": "Noch <b>2</b> Leben."
+    },
+    "ticket": {
+      "label": "Ein Ticket, in dem das Team einem Mitglied hilft",
+      "title": "Danke, dass du dich meldest, Mira!",
+      "question": "Wobei brauchst du Hilfe?",
+      "problem": "Mein Tausch für ein Shiny-Evoli hat geklappt, aber es ist nie in meiner Box angekommen.",
+      "claimed": "<m>Professor</m> kümmert sich darum und hilft dir ab jetzt weiter.",
+      "advice": "Die Boxen brauchen manchmal etwas. Startest du das Spiel mal neu und schaust in Box 1?",
+      "thanks": "Jetzt ist es da! Vielen, vielen Dank"
+    },
+    "roles": {
+      "channel": "rollen",
+      "title": "Such dir deine Rollen aus",
+      "text": "Klick auf einen Button, um seine Rolle zu bekommen, und nochmal, um sie wieder loszuwerden.",
+      "of": "Miras Rollen",
+      "scarlet": "Karmesin",
+      "violet": "Purpur",
+      "shiny": "Shiny-Jagd",
+      "raids": "Raids",
+      "trading": "Tauschen"
+    },
+    "rank": {
+      "label": "Eine Rangkarte, auf der ein Mitglied ein neues Level erreicht",
+      "allTime": "GESAMT",
+      "level": "LEVEL"
+    },
+    "pokedex": {
+      "picture": "Der Pokédex-Eintrag von {name}, mit Typen, Werten und Entwicklungen"
+    },
+    "guess": {
+      "silhouette": "Der Umriss eines Pokémon zum Erraten",
+      "solved": "Es ist {name}! 🎉",
+      "gaveUp": "Es war {name}",
+      "wrong": "Es ist nicht {name}.",
+      "ask": "Rate seinen Namen",
+      "again": "Nochmal",
+      "label": "Dein Tipp",
+      "name": "Name",
+      "guess": "Raten",
+      "giveUp": "Aufgeben"
+    }
+  },
+  "docs": {
+    "title": "Dokumentation",
+    "about": "Wie du jede Funktion von Poke Helper einrichtest und benutzt.",
+    "intro": "Wie du jede Funktion einrichtest und benutzt. Neu hier? Fang mit den <start>ersten Schritten</start> an.",
+    "groups": {
+      "basics": "Grundlagen",
+      "games": "Spiele und Spaß",
+      "community": "Community",
+      "messages": "Nachrichten",
+      "server": "Server und Werkzeuge"
+    },
+    "onThisPage": "Auf dieser Seite",
+    "moreGuides": "Weitere Anleitungen",
+    "next": "Weiter",
+    "back": "Zurück",
+    "optional": "(optional)",
+    "anywhere": "Überall",
+    "all": "Alle {count}",
+    "then": "dann",
+    "targets": {
+      "user": "Rechtsklick auf ein Mitglied",
+      "message": "Rechtsklick auf eine Nachricht"
+    },
+    "menus": {
+      "Add role menu": "Mitglieder bekommen Rollen, wenn sie auf die Nachricht reagieren",
+      "Edit message": "Eine Nachricht vom Bot ändern oder jede andere in eine neue kopieren",
+      "Friend codes": "Die Freundescodes ansehen",
+      "Interact": "Mit einem GIF umarmen, streicheln oder anstupsen",
+      "Manage giveaway": "Das Giveaway beenden, ändern, abbrechen oder neu ziehen",
+      "Moderation": "Fälle ansehen, verwarnen, stummschalten, kicken oder bannen",
+      "Rank": "Level und XP ansehen",
+      "React": "Mit einem GIF auf die Nachricht antworten",
+      "User info": "Account, Beitritt und Rollen ansehen"
+    },
+    "categories": {
+      "pokemon": "Pokémon",
+      "fun": "Aktionen",
+      "general": "Allgemein",
+      "reminders": "Erinnerungen",
+      "afk": "Abwesend"
+    },
+    "search": {
+      "button": "Doku durchsuchen",
+      "about": "Anleitungen, ihre Abschnitte und Befehle",
+      "placeholder": "Was suchst du?",
+      "none": "Nichts gefunden.",
+      "results": "Ergebnisse",
+      "guides": "Anleitungen",
+      "commands": "Befehle",
+      "parts": "In den Anleitungen"
+    }
+  },
+  "guides": {
+    "getting-started": {
+      "title": "Erste Schritte",
+      "about": "Bot hinzufügen und die erste Funktion einrichten"
+    },
+    "dashboard": {
+      "title": "Dashboard",
+      "about": "Einstellungen im Browser ändern"
+    },
+    "commands": {
+      "title": "Alle Befehle",
+      "about": "Was sie tun und wer sie benutzen darf"
+    },
+    "troubleshooting": {
+      "title": "Problemlösung",
+      "about": "Wenn etwas nicht klappt"
+    },
+    "counting": {
+      "title": "Zählen",
+      "about": "Zusammen hochzählen, ohne Fehler"
+    },
+    "guess": {
+      "title": "Wer ist dieses Pokémon?",
+      "about": "Errate es an seinem Umriss"
+    },
+    "pokedex": {
+      "title": "Pokédex",
+      "about": "Jedes Pokémon, jede Attacke, jedes Item, jeder Ort"
+    },
+    "friend-codes": {
+      "title": "Freundescodes",
+      "about": "Alle Codes an einem Ort"
+    },
+    "actions": {
+      "title": "Aktionen",
+      "about": "GIFs zum Umarmen, Streicheln und Anstupsen"
+    },
+    "leveling": {
+      "title": "Leveling",
+      "about": "XP fürs Chatten und für Voice"
+    },
+    "birthdays": {
+      "title": "Geburtstage",
+      "about": "Ankündigungen und eine Rolle für den Tag"
+    },
+    "giveaways": {
+      "title": "Giveaways",
+      "about": "Preise, Teilnahmen und faire Ziehungen"
+    },
+    "starboard": {
+      "title": "Starboard",
+      "about": "Die beliebtesten Nachrichten"
+    },
+    "suggestions": {
+      "title": "Vorschläge",
+      "about": "Ideen, über die alle abstimmen"
+    },
+    "welcome": {
+      "title": "Willkommen und Abschied",
+      "about": "Neue begrüßen und Tschüss sagen"
+    },
+    "custom-messages": {
+      "title": "Eigene Nachrichten",
+      "about": "Posts mit Bildern und Buttons"
+    },
+    "role-menus": {
+      "title": "Rollenmenüs",
+      "about": "Mitglieder wählen ihre Rollen selbst"
+    },
+    "sticky-messages": {
+      "title": "Sticky-Nachrichten",
+      "about": "Bleiben ganz unten im Kanal"
+    },
+    "tickets": {
+      "title": "Tickets",
+      "about": "Private Gespräche mit deinem Team"
+    },
+    "moderation": {
+      "title": "Moderation",
+      "about": "Verwarnungen, Timeouts und Banns mit Verlauf"
+    },
+    "logs": {
+      "title": "Server-Logs",
+      "about": "Was auf dem Server passiert ist"
+    },
+    "temporary-voice": {
+      "title": "Temporäre Sprachkanäle",
+      "about": "Ein eigener Sprachkanal für alle, die einen wollen"
+    },
+    "reminders": {
+      "title": "Erinnerungen",
+      "about": "Einmal oder wiederholt, in deiner Zeitzone"
+    },
+    "away": {
+      "title": "Abwesend",
+      "about": "Sag anderen, dass du kurz weg bist"
+    }
+  },
+  "dashboard": {
+    "overview": "Übersicht",
+    "toggleSidebar": "Menü öffnen oder schließen",
+    "groups": {
+      "messages": "Nachrichten",
+      "community": "Community",
+      "server": "Server"
+    },
+    "servers": {
+      "pick": "Such dir aus, welchen du einrichten willst.",
+      "none": "{bot} ist noch auf keinem Server, den du verwaltest.",
+      "add": "{bot} zu einem weiteren Server hinzufügen",
+      "addFirst": "{bot} zu einem Server hinzufügen"
+    },
+    "switcher": {
+      "label": "{name}, Server wechseln",
+      "find": "Server suchen",
+      "none": "Kein Server gefunden.",
+      "servers": "Deine Server",
+      "add": "{bot} hinzufügen zu",
+      "all": "Alle Server"
+    },
+    "state": {
+      "on": "An",
+      "off": "Aus",
+      "count": "An ({count})"
+    },
+    "change": "Ändern",
+    "inDiscord": "In Discord einrichten:",
+    "unsaved": {
+      "bar": "Nicht gespeicherte Änderungen",
+      "saved": "Gespeichert",
+      "title": "Änderungen speichern?",
+      "text": "Sie gehen verloren, wenn du die Seite ohne Speichern verlässt.",
+      "problem": "Sie können noch nicht gespeichert werden. {problem}",
+      "stay": "Hier bleiben",
+      "saveAndGo": "Speichern und weiter"
+    }
+  },
+  "errors": {
+    "unauthorized": "Du bist nicht mehr angemeldet. Lade die Seite neu, um dich wieder anzumelden.",
+    "notFound": "Der Bot ist nicht mehr auf diesem Server.",
+    "forbidden": "Du darfst diesen Server nicht mehr verwalten.",
+    "unavailable": "Der Bot ist gerade nicht erreichbar. Versuch es gleich nochmal.",
+    "invalid": "Das hat der Bot nicht verstanden. Lade die Seite neu und versuch es nochmal.",
+    "outdated": "Jemand anderes hat das inzwischen geändert. Lade die Seite neu, um den neuen Stand zu sehen.",
+    "tooFast": "Das war viel auf einmal. Versuch es in einer halben Minute nochmal.",
+    "noChannel": "Wähl zuerst einen Kanal.",
+    "channel": "Der Bot kann in dem Kanal nicht posten, oder du darfst dort nicht schreiben.",
+    "role": "Ein Button hat eine Rolle, die der Bot oder du nicht vergeben kannst.",
+    "link": "Ein Link oder Bild ist kein vollständiger Link.",
+    "empty": "Die Nachricht ist leer.",
+    "tooLong": "Der Text ist länger, als Discord erlaubt.",
+    "tooMany": "Die Nachricht hat mehr Teile, als Discord erlaubt.",
+    "postFailed": "Discord hat die Nachricht nicht angenommen. Prüf ihre Links und Bilder.",
+    "failed": "Da ist etwas schiefgelaufen. Versuch es gleich nochmal."
+  },
+  "legal": {
+    "imprint": {
+      "title": "Impressum",
+      "about": "Wer Poke Helper betreibt, mit Kontakt."
+    },
+    "privacy": {
+      "title": "Datenschutzerklärung",
+      "about": "Welche Daten Poke Helper speichert, warum und wie lange."
+    },
+    "terms": {
+      "title": "Nutzungsbedingungen",
+      "about": "Die Bedingungen für die Nutzung von Poke Helper."
+    }
+  }
+}

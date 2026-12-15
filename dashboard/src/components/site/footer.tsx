@@ -1,42 +1,44 @@
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 
+import { LanguageLinks } from '@/components/language-menu';
 import { Logo } from '@/components/site/logo';
 import { BASICS, guidePath } from '@/lib/docs';
 import { LINKS } from '@/lib/site';
 
-const COLUMNS = [
-  {
-    title: 'Bot',
-    links: [
-      { href: '/invite', label: 'Add to Discord' },
-      { href: '/dashboard', label: 'Dashboard' },
-      { href: LINKS.github, label: 'GitHub' },
-    ],
-  },
-  {
-    title: 'Docs',
-    links: [...BASICS.guides.map(({ slug, title }) => ({ href: guidePath(slug), label: title })), { href: '/docs', label: 'All guides' }],
-  },
-  {
-    title: 'Legal',
-    links: [
-      { href: LINKS.privacy, label: 'Privacy' },
-      { href: LINKS.terms, label: 'Terms' },
-      { href: LINKS.imprint, label: 'Imprint' },
-    ],
-  },
-];
-
 export function SiteFooter() {
+  const t = useTranslations();
+  const columns = [
+    {
+      title: t('site.footer.bot'),
+      links: [
+        { href: '/invite', label: t('common.addToDiscord') },
+        { href: '/dashboard', label: t('common.dashboard') },
+        { href: LINKS.github, label: 'GitHub' },
+      ],
+    },
+    {
+      title: t('site.docs'),
+      links: [...BASICS.guides.map(({ slug }) => ({ href: guidePath(slug), label: t(`guides.${slug}.title`) })), { href: '/docs', label: t('site.allGuides') }],
+    },
+    {
+      title: t('site.footer.legal'),
+      links: [
+        { href: LINKS.privacy, label: t('site.footer.privacy') },
+        { href: LINKS.terms, label: t('site.footer.terms') },
+        { href: LINKS.imprint, label: t('site.footer.imprint') },
+      ],
+    },
+  ];
   return (
     <footer className='border-t'>
       <div className='shell py-14'>
         <div className='grid grid-cols-2 gap-8 sm:grid-cols-[2fr_1fr_1fr_1fr]'>
           <div className='max-sm:col-span-2'>
             <Logo className='w-fit' />
-            <p className='mt-3 max-w-56 text-sm text-muted-foreground'>The games and tools a Pokémon community needs, in one bot.</p>
+            <p className='mt-3 max-w-56 text-sm text-muted-foreground'>{t('site.footer.about')}</p>
           </div>
-          {COLUMNS.map((column) => (
+          {columns.map((column) => (
             <div key={column.title}>
               <h2 className='text-sm font-medium'>{column.title}</h2>
               <ul className='mt-3 grid justify-items-start gap-2 text-sm text-muted-foreground'>
@@ -52,9 +54,10 @@ export function SiteFooter() {
             </div>
           ))}
         </div>
-        <p className='mt-10 border-t pt-6 text-xs text-muted-foreground'>
-          Poke Helper is a fan project. It isn&apos;t affiliated with Nintendo, Game Freak, The Pokémon Company or Discord.
-        </p>
+        <div className='mt-12 flex flex-wrap items-start justify-between gap-x-10 gap-y-4 border-t pt-6 text-sm text-muted-foreground'>
+          <p className='max-w-2xl'>{t('site.footer.disclaimer')}</p>
+          <LanguageLinks />
+        </div>
       </div>
     </footer>
   );

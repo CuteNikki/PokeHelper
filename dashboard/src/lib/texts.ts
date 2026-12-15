@@ -3,5 +3,7 @@ import 'server-only';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-/** The site's long texts, as Markdown in folders next to the code. */
-export const readText = (folder: 'docs' | 'legal', name: string) => readFile(path.join(process.cwd(), folder, `${name}.md`), 'utf8');
+import type { Locale } from '@/i18n/locales';
+
+/** The site's long texts, as Markdown in folders next to the code, with one for each language. */
+export const readText = (folder: 'docs' | 'legal', name: string, locale: Locale) => readFile(path.join(process.cwd(), folder, locale, `${name}.md`), 'utf8');

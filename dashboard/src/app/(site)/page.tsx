@@ -1,4 +1,5 @@
-import { AlarmClock, ArrowRight, Cake, Gavel, Gift, Lightbulb, type LucideIcon, ScrollText, Star, Volume2 } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import { type Messages, useTranslations } from 'next-intl';
 import { cn } from 'cn';
 import Link from 'next/link';
 
@@ -12,30 +13,22 @@ import { RoleMenu } from '@/components/home/role-menu';
 import { Setup } from '@/components/home/setup';
 import { Reveal } from '@/components/motion';
 import { Button } from '@/components/ui/button';
-import { guidePath } from '@/lib/docs';
+import { guideOf, guidePath, type GuideSlug } from '@/lib/docs';
 import { order } from '@/lib/order';
 
-const MORE: { name: string; guide: string; text: string; icon: LucideIcon }[] = [
-  { name: 'Moderation', guide: 'moderation', text: 'Warns, timeouts and bans, with a case history.', icon: Gavel },
-  { name: 'Server logs', guide: 'logs', text: 'Who changed, deleted or joined what, and when.', icon: ScrollText },
-  { name: 'Giveaways', guide: 'giveaways', text: 'Prizes, entries and draws, with a way to claim.', icon: Gift },
-  { name: 'Birthdays', guide: 'birthdays', text: 'Announcements and a role for the day.', icon: Cake },
-  { name: 'Starboard', guide: 'starboard', text: 'The messages everyone liked most, in one place.', icon: Star },
-  { name: 'Suggestions', guide: 'suggestions', text: 'Ideas your members vote on, with an answer.', icon: Lightbulb },
-  { name: 'Temporary voice', guide: 'temporary-voice', text: 'A voice channel for whoever wants one.', icon: Volume2 },
-  { name: 'Reminders', guide: 'reminders', text: 'Once or repeating, in your own timezone.', icon: AlarmClock },
-];
+const MORE = (['moderation', 'logs', 'giveaways', 'birthdays', 'starboard', 'suggestions', 'temporary-voice', 'reminders'] as const).map(guideOf);
 
 const BIG = 'h-12 rounded-xl px-6 text-base';
 
 function Buttons({ outline }: { outline: string }) {
+  const t = useTranslations('common');
   return (
     <div className='flex flex-wrap gap-3'>
       <Button asChild className={BIG}>
-        <a href='/invite'>Add to Discord</a>
+        <a href='/invite'>{t('addToDiscord')}</a>
       </Button>
       <Button asChild variant='outline' className={cn(BIG, outline)}>
-        <Link href='/docs'>Read the guides</Link>
+        <Link href='/docs'>{t('readGuides')}</Link>
       </Button>
     </div>
   );
@@ -51,20 +44,21 @@ function Title({ children, highlight }: { children: React.ReactNode; highlight: 
 
 /** A feature with a demo of it, beside its text where the card is wide enough for both. */
 function Feature({
-  title,
+  demo,
   guide,
-  text,
   wide = false,
   className,
   children,
 }: {
-  title: string;
-  guide: string;
-  text: string;
+  /** Where its texts are, in the messages under `home.cards`. */
+  demo: keyof Messages['home']['cards'];
+  guide: GuideSlug;
   wide?: boolean;
   className?: string;
   children: React.ReactNode;
 }) {
+  const t = useTranslations();
+  const title = t(`home.cards.${demo}.title`);
   return (
     <Reveal className={className}>
       <section
@@ -75,13 +69,13 @@ function Feature({
       >
         <div>
           <h3 className='font-heading text-2xl leading-tight font-extrabold sm:text-3xl'>{title}</h3>
-          <p className='mt-2 text-pretty text-muted-foreground'>{text}</p>
+          <p className='mt-2 text-pretty text-muted-foreground'>{t(`home.cards.${demo}.text`)}</p>
           <Link
             href={guidePath(guide)}
-            aria-label={`Guide: ${title}`}
+            aria-label={t('home.guide', { title })}
             className='mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline dark:text-ring'
           >
-            Read the guide <ArrowRight className='size-3.5' />
+            {t('common.readGuide')} <ArrowRight className='size-3.5' />
           </Link>
         </div>
         <div className='my-auto min-w-0'>{children}</div>
@@ -91,6 +85,7 @@ function Feature({
 }
 
 export default function Page() {
+  const t = useTranslations();
   return (
     <>
       {/* Up to the top, under the header, which lets it through */}
@@ -99,10 +94,10 @@ export default function Page() {
         <div className='shell grid items-center gap-x-16 gap-y-40 py-16 pb-32 lg:grid-cols-[6fr_5fr] lg:py-10'>
           <div>
             <h1 className='reveal-load font-heading text-5xl leading-[1.02] font-black tracking-tight text-balance sm:text-6xl xl:text-7xl' style={order(0)}>
-              Everything your Pokémon community needs. <span className='text-primary dark:text-ring'>In one bot.</span>
+              {t.rich('home.title', { mark: (text) => <span className='text-primary dark:text-ring'>{text}</span> })}
             </h1>
             <p className='mt-6 max-w-lg reveal-load text-lg text-pretty text-foreground/75 sm:text-xl' style={order(1)}>
-              Games to play together, and the tools to run your server. Free, and set up in a few clicks.
+              {t('home.subtitle')}
             </p>
             <div className='mt-8 reveal-load' style={order(2)}>
               <Buttons outline='bg-background/60 backdrop-blur-sm' />
@@ -117,57 +112,40 @@ export default function Page() {
 
       <div id='features' className='shell scroll-mt-14 py-20 sm:py-28'>
         <Reveal>
-          <Title highlight='Tools to run it all.'>Games to play.</Title>
+          <Title highlight={t('home.features.highlight')}>{t('home.features.title')}</Title>
         </Reveal>
         <div className='mt-12 grid gap-5 lg:grid-cols-12'>
-          <Feature
-            title="Who's that Pokémon?"
-            guide='guess'
-            text="Guess it from its silhouette, in any language, with hints when you're stuck. Go on, try it."
-            wide
-            className='lg:col-span-7'
-          >
+          <Feature demo='guess' guide='guess' wide className='lg:col-span-7'>
             <GuessGame />
           </Feature>
-          <Feature title='Count up together' guide='counting' text='With lives, math and records. Just not twice in a row.' className='lg:col-span-5'>
+          <Feature demo='counting' guide='counting' className='lg:col-span-5'>
             <CountingChat />
           </Feature>
-          <Feature
-            title='Level up by chatting'
-            guide='leveling'
-            text='XP for messages and voice, with rank cards, role rewards and leaderboards.'
-            className='lg:col-span-5'
-          >
+          <Feature demo='leveling' guide='leveling' className='lg:col-span-5'>
             <RankCard />
           </Feature>
-          <Feature
-            title='Look up any Pokémon'
-            guide='pokedex'
-            text='Types, stats, matchups, moves and where to find it, right in the chat, in English and German.'
-            wide
-            className='lg:col-span-7'
-          >
+          <Feature demo='pokedex' guide='pokedex' wide className='lg:col-span-7'>
             <Pokedex />
           </Feature>
-          <Feature title='Help in private' guide='tickets' text='Tickets with questions first, claiming, transcripts and ratings.' className='lg:col-span-6'>
+          <Feature demo='tickets' guide='tickets' className='lg:col-span-6'>
             <TicketChat />
           </Feature>
-          <Feature title='Roles at a click' guide='role-menus' text='Members pick their own. This menu works, too.' className='lg:col-span-6'>
+          <Feature demo='roles' guide='role-menus' className='lg:col-span-6'>
             <RoleMenu />
           </Feature>
         </div>
 
         <Reveal>
           <ul className='mt-16 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4'>
-            {MORE.map(({ name, guide, text, icon: Icon }, index) => (
-              <li key={name} className='reveal-item' style={order(index)}>
+            {MORE.map(({ slug, icon: Icon }, index) => (
+              <li key={slug} className='reveal-item' style={order(index)}>
                 <Icon className='size-6 text-primary dark:text-ring' />
                 <h3 className='mt-3 font-heading text-lg font-extrabold'>
-                  <Link href={guidePath(guide)} className='underline-offset-4 hover:underline'>
-                    {name}
+                  <Link href={guidePath(slug)} className='underline-offset-4 hover:underline'>
+                    {t(`guides.${slug}.title`)}
                   </Link>
                 </h3>
-                <p className='mt-1 text-pretty text-muted-foreground'>{text}</p>
+                <p className='mt-1 text-pretty text-muted-foreground'>{t(`guides.${slug}.about`)}</p>
               </li>
             ))}
           </ul>
@@ -176,7 +154,7 @@ export default function Page() {
 
       <div id='setup' className='scroll-mt-14 border-y bg-muted/30 py-20 sm:py-28'>
         <Reveal className='shell'>
-          <Title highlight='Just click what you want.'>Nothing to memorize.</Title>
+          <Title highlight={t('home.setup.highlight')}>{t('home.setup.title')}</Title>
           <div className='mt-12 reveal-item' style={order(1)}>
             <Setup />
           </div>
@@ -185,10 +163,10 @@ export default function Page() {
 
       <Reveal className='shell py-20 sm:py-28'>
         <div className='relative reveal-item overflow-hidden rounded-3xl bg-linear-to-br from-[#2c3aa5] to-[#4f74e8] px-6 pt-12 pb-40 text-white sm:p-16 sm:pb-16'>
-          <h2 className='max-w-xl font-heading text-4xl leading-[1.1] font-black tracking-tight text-balance sm:text-5xl'>There&apos;s room for one more.</h2>
-          <p className='mt-4 mb-8 max-w-md text-lg text-white/85'>Add Poke Helper, and pick what your server needs.</p>
+          <h2 className='max-w-xl font-heading text-4xl leading-[1.1] font-black tracking-tight text-balance sm:text-5xl'>{t('home.end.title')}</h2>
+          <p className='mt-4 mb-8 max-w-md text-lg text-white/85'>{t('home.end.text')}</p>
           <Button asChild className={cn(BIG, 'bg-white text-[#2c3aa5] hover:bg-white/90')}>
-            <a href='/invite'>Add to Discord</a>
+            <a href='/invite'>{t('common.addToDiscord')}</a>
           </Button>
           <PeekingMascot className='absolute right-1/2 bottom-0 translate-x-1/2 sm:right-16 sm:translate-x-0 lg:right-28' />
         </div>

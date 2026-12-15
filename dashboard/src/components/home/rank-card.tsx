@@ -1,5 +1,6 @@
 'use client';
 
+import { useLocale, useTranslations } from 'next-intl';
 import { useSteps } from '@/components/motion';
 
 /** Levels and how much of the way to the next one is done, in percent, with how long they're shown in milliseconds. */
@@ -18,17 +19,14 @@ const REQUIRED = 2600;
 
 /** The bot's rank card, with XP coming in until there's a new level. */
 export function RankCard() {
+  const t = useTranslations('demos.rank');
+  const locale = useLocale();
   const { ref, step } = useSteps<HTMLDivElement>(DURATIONS);
   const { level, progress } = STEPS[step];
-  const xp = ((REQUIRED * progress) / 100 / 1000).toFixed(1);
+  const thousands = (value: number) => new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value / 1000);
 
   return (
-    <div
-      ref={ref}
-      role='img'
-      aria-label='A rank card on which a member reaches a new level'
-      className='rounded-2xl bg-[#31343c] p-5 text-white shadow-xl shadow-primary/10 sm:p-6'
-    >
+    <div ref={ref} role='img' aria-label={t('label')} className='rounded-2xl bg-[#31343c] p-5 text-white shadow-xl shadow-primary/10 sm:p-6'>
       <div className='flex items-center gap-4 sm:gap-6'>
         {/* eslint-disable-next-line @next/next/no-img-element -- Small already */}
         <img src='/pictures/mira.webp' alt='' className='size-16 sm:size-24' />
@@ -39,7 +37,7 @@ export function RankCard() {
               <p className='text-sm text-white/60'>@mira</p>
             </div>
             <div className='text-right'>
-              <p className='text-xs text-white/60'>ALL-TIME</p>
+              <p className='text-xs text-white/60'>{t('allTime')}</p>
               <p className='text-xl leading-tight font-bold sm:text-2xl'>#3</p>
             </div>
           </div>
@@ -53,13 +51,13 @@ export function RankCard() {
           </div>
           <div className='mt-3 flex justify-between text-sm text-white/60 tabular-nums'>
             <p>
-              LEVEL{' '}
+              {t('level')}{' '}
               <span key={level} className='inline-block animate-arrive font-bold text-white motion-reduce:animate-none'>
                 {level}
               </span>
             </p>
             <p>
-              {xp}k/{REQUIRED / 1000}k XP
+              {thousands((REQUIRED * progress) / 100)}k/{thousands(REQUIRED)}k XP
             </p>
           </div>
         </div>

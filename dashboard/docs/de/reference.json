@@ -1,0 +1,2545 @@
+{
+  "commands": [
+    {
+      "id": "afk",
+      "name": "afk",
+      "category": "afk",
+      "kind": "slash",
+      "description": "Sag, dass du weg bist, auf allen Servern, bis du wieder schreibst. Nochmal ohne Grund: zurück",
+      "permissions": null,
+      "everywhere": true,
+      "options": [
+        {
+          "name": "grund",
+          "description": "Warum du weg bist, das sieht, wer dich erwähnt",
+          "required": false
+        }
+      ],
+      "subcommands": []
+    },
+    {
+      "id": "birthday",
+      "name": "geburtstag",
+      "category": "birthday",
+      "kind": "slash",
+      "description": "Trag deinen Geburtstag ein und wähl, wo er angekündigt wird",
+      "permissions": null,
+      "everywhere": true,
+      "options": [],
+      "subcommands": []
+    },
+    {
+      "id": "birthday-config",
+      "name": "geburtstag-einstellungen",
+      "category": "birthday",
+      "kind": "slash",
+      "description": "Richte Geburtstagsankündigungen und die Geburtstagsrolle ein",
+      "permissions": "Server verwalten",
+      "everywhere": false,
+      "options": [],
+      "subcommands": [
+        {
+          "id": "settings",
+          "name": "einstellungen",
+          "description": "Ändere den Ankündigungskanal, die Geburtstagsrolle und mehr",
+          "options": []
+        },
+        {
+          "id": "reset",
+          "name": "zurücksetzen",
+          "description": "Setz die Geburtstagseinstellungen dieses Servers zurück",
+          "options": []
+        }
+      ]
+    },
+    {
+      "id": "counting",
+      "name": "zählen",
+      "category": "counting",
+      "kind": "slash",
+      "description": "Schau, wie das Zählspiel läuft",
+      "permissions": null,
+      "everywhere": false,
+      "options": [],
+      "subcommands": [
+        {
+          "id": "info",
+          "name": "info",
+          "description": "Die aktuelle Runde, ihre Meilensteine und die Rekorde",
+          "options": []
+        },
+        {
+          "id": "leaderboard",
+          "name": "bestenliste",
+          "description": "Die Mitglieder, die am meisten gezählt haben",
+          "options": []
+        },
+        {
+          "id": "user",
+          "name": "mitglied",
+          "description": "Die Zählstatistiken eines Mitglieds",
+          "options": [
+            {
+              "name": "mitglied",
+              "description": "Wessen Statistiken du sehen willst. Ohne Angabe deine eigenen",
+              "required": false
+            }
+          ]
+        },
+        {
+          "id": "runs",
+          "name": "runden",
+          "description": "Die letzten Runden und wie sie geendet haben",
+          "options": []
+        }
+      ]
+    },
+    {
+      "id": "counting-config",
+      "name": "zählen-einstellungen",
+      "category": "counting",
+      "kind": "slash",
+      "description": "Richte das Zählspiel ein und pass es an",
+      "permissions": "Kanäle verwalten",
+      "everywhere": false,
+      "options": [],
+      "subcommands": [
+        {
+          "id": "setup",
+          "name": "einrichten",
+          "description": "Richte das Zählspiel ein",
+          "options": [
+            {
+              "name": "kanal",
+              "description": "Der Kanal, in dem gezählt wird",
+              "required": true
+            }
+          ]
+        },
+        {
+          "id": "settings",
+          "name": "einstellungen",
+          "description": "Ändere die Einstellungen des Zählspiels",
+          "options": []
+        },
+        {
+          "id": "reset",
+          "name": "zurücksetzen",
+          "description": "Entfern das Zählspiel samt allen Statistiken",
+          "options": []
+        }
+      ]
+    },
+    {
+      "id": "Interact",
+      "name": "Interagieren",
+      "category": "fun",
+      "kind": "user",
+      "description": null,
+      "permissions": null,
+      "everywhere": true,
+      "options": [],
+      "subcommands": []
+    },
+    {
+      "id": "interact",
+      "name": "interagieren",
+      "category": "fun",
+      "kind": "slash",
+      "description": "Mach mit einem GIF etwas mit jemandem, wie umarmen oder anstupsen",
+      "permissions": null,
+      "everywhere": true,
+      "options": [],
+      "subcommands": [
+        {
+          "id": "bite",
+          "name": "beißen",
+          "description": "Beiß jemanden",
+          "options": [
+            {
+              "name": "mitglied",
+              "description": "Mit wem",
+              "required": true
+            }
+          ]
+        },
+        {
+          "id": "blowkiss",
+          "name": "kusszuwerfen",
+          "description": "Wirf jemandem einen Kuss zu",
+          "options": [
+            {
+              "name": "mitglied",
+              "description": "Mit wem",
+              "required": true
+            }
+          ]
+        },
+        {
+          "id": "bonk",
+          "name": "bonken",
+          "description": "Bonk jemanden",
+          "options": [
+            {
+              "name": "mitglied",
+              "description": "Mit wem",
+              "required": true
+            }
+          ]
+        },
+        {
+          "id": "carry",
+          "name": "tragen",
+          "description": "Trag jemanden",
+          "options": [
+            {
+              "name": "mitglied",
+              "description": "Mit wem",
+              "required": true
+            }
+          ]
+        },
+        {
+          "id": "cuddle",
+          "name": "kuscheln",
+          "description": "Kuschel mit jemandem",
+          "options": [
+            {
+              "name": "mitglied",
+              "description": "Mit wem",
+              "required": true
+            }
+          ]
+        },
+        {
+          "id": "feed",
+          "name": "füttern",
+          "description": "Fütter jemanden",
+          "options": [
+            {
+              "name": "mitglied",
+              "description": "Mit wem",
+              "required": true
+            }
+          ]
+        },
+        {
+          "id": "handhold",
+          "name": "händchenhalten",
+          "description": "Halt Händchen mit jemandem",
+          "options": [
+            {
+              "name": "mitglied",
+              "description": "Mit wem",
+              "required": true
+            }
+          ]
+        },
+        {
+          "id": "handshake",
+          "name": "händeschütteln",
+          "description": "Schüttel jemandem die Hand",
+          "options": [
+            {
+              "name": "mitglied",
+              "description": "Mit wem",
+              "required": true
+            }
+          ]
+        },
+        {
+          "id": "highfive",
+          "name": "abklatschen",
+          "description": "Klatsch jemanden ab",
+          "options": [
+            {
+              "name": "mitglied",
+              "description": "Mit wem",
+              "required": true
+            }
+          ]
+        },
+        {
+          "id": "hug",
+          "name": "umarmen",
+          "description": "Umarm jemanden",
+          "options": [
+            {
+              "name": "mitglied",
+              "description": "Mit wem",
+              "required": true
+            }
+          ]
+        },
+        {
+          "id": "kick",
+          "name": "treten",
+          "description": "Tritt jemanden",
+          "options": [
+            {
+              "name": "mitglied",
+              "description": "Mit wem",
+              "required": true
+            }
+          ]
+        },
+        {
+          "id": "kiss",
+          "name": "küssen",
+          "description": "Küss jemanden",
+          "options": [
+            {
+              "name": "mitglied",
+              "description": "Mit wem",
+              "required": true
+            }
+          ]
+        },
+        {
+          "id": "lappillow",
+          "name": "schoß",
+          "description": "Lass jemanden auf deinem Schoß liegen",
+          "options": [
+            {
+              "name": "mitglied",
+              "description": "Mit wem",
+              "required": true
+            }
+          ]
+        },
+        {
+          "id": "pat",
+          "name": "streicheln",
+          "description": "Streichel jemandem über den Kopf",
+          "options": [
+            {
+              "name": "mitglied",
+              "description": "Mit wem",
+              "required": true
+            }
+          ]
+        },
+        {
+          "id": "peck",
+          "name": "küsschen",
+          "description": "Gib jemandem ein Küsschen",
+          "options": [
+            {
+              "name": "mitglied",
+              "description": "Mit wem",
+              "required": true
+            }
+          ]
+        },
+        {
+          "id": "poke",
+          "name": "anstupsen",
+          "description": "Stups jemanden an",
+          "options": [
+            {
+              "name": "mitglied",
+              "description": "Mit wem",
+              "required": true
+            }
+          ]
+        },
+        {
+          "id": "punch",
+          "name": "boxen",
+          "description": "Box jemanden",
+          "options": [
+            {
+              "name": "mitglied",
+              "description": "Mit wem",
+              "required": true
+            }
+          ]
+        },
+        {
+          "id": "slap",
+          "name": "ohrfeigen",
+          "description": "Gib jemandem eine Ohrfeige",
+          "options": [
+            {
+              "name": "mitglied",
+              "description": "Mit wem",
+              "required": true
+            }
+          ]
+        },
+        {
+          "id": "tickle",
+          "name": "kitzeln",
+          "description": "Kitzel jemanden",
+          "options": [
+            {
+              "name": "mitglied",
+              "description": "Mit wem",
+              "required": true
+            }
+          ]
+        },
+        {
+          "id": "yeet",
+          "name": "yeeten",
+          "description": "Yeete jemanden",
+          "options": [
+            {
+              "name": "mitglied",
+              "description": "Mit wem",
+              "required": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "react",
+      "name": "reagieren",
+      "category": "fun",
+      "kind": "slash",
+      "description": "Zeig mit einem GIF, wie du dich fühlst",
+      "permissions": null,
+      "everywhere": true,
+      "options": [],
+      "subcommands": [
+        {
+          "id": "angry",
+          "name": "wütend",
+          "description": "Sei wütend",
+          "options": []
+        },
+        {
+          "id": "blush",
+          "name": "rotwerden",
+          "description": "Werd rot",
+          "options": []
+        },
+        {
+          "id": "bored",
+          "name": "gelangweilt",
+          "description": "Langweil dich",
+          "options": []
+        },
+        {
+          "id": "clap",
+          "name": "klatschen",
+          "description": "Klatsch",
+          "options": []
+        },
+        {
+          "id": "confused",
+          "name": "verwirrt",
+          "description": "Sei verwirrt",
+          "options": []
+        },
+        {
+          "id": "cry",
+          "name": "weinen",
+          "description": "Wein",
+          "options": []
+        },
+        {
+          "id": "dance",
+          "name": "tanzen",
+          "description": "Tanz",
+          "options": []
+        },
+        {
+          "id": "facepalm",
+          "name": "facepalm",
+          "description": "Schlag dir die Hand vors Gesicht",
+          "options": []
+        },
+        {
+          "id": "happy",
+          "name": "fröhlich",
+          "description": "Freu dich",
+          "options": []
+        },
+        {
+          "id": "laugh",
+          "name": "lachen",
+          "description": "Lach",
+          "options": []
+        },
+        {
+          "id": "lurk",
+          "name": "lauern",
+          "description": "Schau heimlich zu",
+          "options": []
+        },
+        {
+          "id": "nod",
+          "name": "nicken",
+          "description": "Nick",
+          "options": []
+        },
+        {
+          "id": "nope",
+          "name": "nö",
+          "description": "Sag nö",
+          "options": []
+        },
+        {
+          "id": "pout",
+          "name": "schmollen",
+          "description": "Schmoll",
+          "options": []
+        },
+        {
+          "id": "shocked",
+          "name": "schockiert",
+          "description": "Sei schockiert",
+          "options": []
+        },
+        {
+          "id": "shrug",
+          "name": "schulterzucken",
+          "description": "Zuck mit den Schultern",
+          "options": []
+        },
+        {
+          "id": "sip",
+          "name": "schluck",
+          "description": "Nimm einen Schluck",
+          "options": []
+        },
+        {
+          "id": "sleep",
+          "name": "schlafen",
+          "description": "Schlaf ein",
+          "options": []
+        },
+        {
+          "id": "smile",
+          "name": "lächeln",
+          "description": "Lächel",
+          "options": []
+        },
+        {
+          "id": "smug",
+          "name": "selbstgefällig",
+          "description": "Grins selbstgefällig",
+          "options": []
+        },
+        {
+          "id": "tableflip",
+          "name": "tischwerfen",
+          "description": "Wirf einen Tisch um",
+          "options": []
+        },
+        {
+          "id": "think",
+          "name": "nachdenken",
+          "description": "Denk nach",
+          "options": []
+        },
+        {
+          "id": "thumbsup",
+          "name": "daumenhoch",
+          "description": "Zeig Daumen hoch",
+          "options": []
+        },
+        {
+          "id": "wave",
+          "name": "winken",
+          "description": "Wink",
+          "options": []
+        },
+        {
+          "id": "wink",
+          "name": "zwinkern",
+          "description": "Zwinker",
+          "options": []
+        }
+      ]
+    },
+    {
+      "id": "React",
+      "name": "Reagieren",
+      "category": "fun",
+      "kind": "message",
+      "description": null,
+      "permissions": null,
+      "everywhere": true,
+      "options": [],
+      "subcommands": []
+    },
+    {
+      "id": "User info",
+      "name": "Nutzerinfo",
+      "category": "general",
+      "kind": "user",
+      "description": null,
+      "permissions": null,
+      "everywhere": true,
+      "options": [],
+      "subcommands": []
+    },
+    {
+      "id": "botinfo",
+      "name": "botinfo",
+      "category": "general",
+      "kind": "slash",
+      "description": "Status, Host-Infos und Statistiken des Bots",
+      "permissions": null,
+      "everywhere": true,
+      "options": [],
+      "subcommands": []
+    },
+    {
+      "id": "help",
+      "name": "hilfe",
+      "category": "general",
+      "kind": "slash",
+      "description": "Alle Befehle, die du hier benutzen kannst",
+      "permissions": null,
+      "everywhere": true,
+      "options": [],
+      "subcommands": []
+    },
+    {
+      "id": "privacy",
+      "name": "datenschutz",
+      "category": "general",
+      "kind": "slash",
+      "description": "Lad die über dich oder diesen Server gespeicherten Daten herunter oder lösch sie",
+      "permissions": null,
+      "everywhere": true,
+      "options": [],
+      "subcommands": []
+    },
+    {
+      "id": "serverinfo",
+      "name": "serverinfo",
+      "category": "general",
+      "kind": "slash",
+      "description": "Besitzer, Mitglieder, Boosts, Kanäle, Rollen und Emojis des Servers, und welche Funktionen er nutzt",
+      "permissions": null,
+      "everywhere": false,
+      "options": [],
+      "subcommands": []
+    },
+    {
+      "id": "userinfo",
+      "name": "nutzerinfo",
+      "category": "general",
+      "kind": "slash",
+      "description": "Sieh dir den Account von jemandem an, wann die Person beigetreten ist, ihre Rollen und Abzeichen",
+      "permissions": null,
+      "everywhere": false,
+      "options": [
+        {
+          "name": "person",
+          "description": "Wen du sehen willst. Standardmäßig du selbst",
+          "required": false
+        }
+      ],
+      "subcommands": []
+    },
+    {
+      "id": "giveaway",
+      "name": "giveaway",
+      "category": "giveaway",
+      "kind": "slash",
+      "description": "Verlos etwas an deine Mitglieder",
+      "permissions": "Server verwalten",
+      "everywhere": false,
+      "options": [],
+      "subcommands": [
+        {
+          "id": "start",
+          "name": "starten",
+          "description": "Richte ein Giveaway ein, mit Regeln und Extra-Losen, bevor es startet",
+          "options": [
+            {
+              "name": "preis",
+              "description": "Was die Gewinner bekommen",
+              "required": true
+            },
+            {
+              "name": "dauer",
+              "description": "Wie lange es läuft, z. B. 1h, 3T oder 2 Wochen",
+              "required": true
+            },
+            {
+              "name": "gewinner",
+              "description": "Wie viele gewinnen. Ohne Angabe 1",
+              "required": false
+            },
+            {
+              "name": "kanal",
+              "description": "Wo es gepostet wird. Ohne Angabe dieser Kanal",
+              "required": false
+            },
+            {
+              "name": "veranstalter",
+              "description": "Von wem es ist, z. B. du, ein Team oder eine Firma. Ohne Angabe du",
+              "required": false
+            }
+          ]
+        },
+        {
+          "id": "list",
+          "name": "liste",
+          "description": "Sieh dir die Giveaways dieses Servers an, um sie zu beenden, abzusagen oder zu löschen",
+          "options": []
+        }
+      ]
+    },
+    {
+      "id": "Manage giveaway",
+      "name": "Giveaway verwalten",
+      "category": "giveaway",
+      "kind": "message",
+      "description": null,
+      "permissions": "Server verwalten",
+      "everywhere": false,
+      "options": [],
+      "subcommands": []
+    },
+    {
+      "id": "Rank",
+      "name": "Rang",
+      "category": "leveling",
+      "kind": "user",
+      "description": null,
+      "permissions": null,
+      "everywhere": false,
+      "options": [],
+      "subcommands": []
+    },
+    {
+      "id": "leaderboard",
+      "name": "bestenliste",
+      "category": "leveling",
+      "kind": "slash",
+      "description": "Die Bestenliste des Servers nach Level und XP",
+      "permissions": null,
+      "everywhere": false,
+      "options": [
+        {
+          "name": "seite",
+          "description": "Welche Seite der Bestenliste du sehen willst",
+          "required": false
+        },
+        {
+          "name": "zeitraum",
+          "description": "Welche Bestenliste du sehen willst. Ohne Angabe die Gesamt-Bestenliste",
+          "required": false
+        },
+        {
+          "name": "text",
+          "description": "Zeig die Bestenliste als Text statt als Bild, z. B. für Screenreader",
+          "required": false
+        }
+      ],
+      "subcommands": []
+    },
+    {
+      "id": "leveling-config",
+      "name": "leveln-einstellungen",
+      "category": "leveling",
+      "kind": "slash",
+      "description": "Richte das Leveln ein und pass es an",
+      "permissions": "Server verwalten",
+      "everywhere": false,
+      "options": [],
+      "subcommands": [
+        {
+          "id": "settings",
+          "name": "einstellungen",
+          "description": "Ändere die Einstellungen, Belohnungen und Multiplikatoren fürs Leveln",
+          "options": []
+        },
+        {
+          "id": "reset",
+          "name": "zurücksetzen",
+          "description": "Setz die Einstellungen, Belohnungen und Multiplikatoren fürs Leveln zurück",
+          "options": []
+        }
+      ]
+    },
+    {
+      "id": "rank",
+      "name": "rang",
+      "category": "leveling",
+      "kind": "slash",
+      "description": "Level und XP auf dem Server, insgesamt, diese Woche und diesen Monat",
+      "permissions": null,
+      "everywhere": false,
+      "options": [
+        {
+          "name": "mitglied",
+          "description": "Wessen Rang du sehen willst. Ohne Angabe dein eigener",
+          "required": false
+        },
+        {
+          "name": "privat",
+          "description": "Ob nur du die Antwort siehst. Standardmäßig ja",
+          "required": false
+        },
+        {
+          "name": "text",
+          "description": "Zeig den Rang als Text statt als Bild, z. B. für Screenreader",
+          "required": false
+        }
+      ],
+      "subcommands": []
+    },
+    {
+      "id": "logs-config",
+      "name": "logs-einstellungen",
+      "category": "logs",
+      "kind": "slash",
+      "description": "Richte ein, wo Nachrichten, Mitglieder und Änderungen am Server geloggt werden",
+      "permissions": "Server verwalten",
+      "everywhere": false,
+      "options": [],
+      "subcommands": [
+        {
+          "id": "settings",
+          "name": "einstellungen",
+          "description": "Ändere die Log-Kanäle, was geloggt wird und was nicht",
+          "options": []
+        },
+        {
+          "id": "reset",
+          "name": "zurücksetzen",
+          "description": "Setz die Log-Einstellungen dieses Servers zurück",
+          "options": []
+        }
+      ]
+    },
+    {
+      "id": "message-config",
+      "name": "nachrichten-einstellungen",
+      "category": "messages",
+      "kind": "slash",
+      "description": "Bau Nachrichten, die der Bot postet, wie Ankündigungen oder Info-Kanäle, und bearbeite sie später",
+      "permissions": "Server verwalten",
+      "everywhere": false,
+      "options": [],
+      "subcommands": [
+        {
+          "id": "create",
+          "name": "erstellen",
+          "description": "Erstell eine Nachricht und füg dann Texte, Bilder und Buttons hinzu",
+          "options": [
+            {
+              "name": "name",
+              "description": "Wie die Nachricht in deiner Liste der Nachrichten heißt, nur für Admins sichtbar",
+              "required": true
+            },
+            {
+              "name": "kanal",
+              "description": "Wo sie gepostet wird. Lass es weg für eine Nachricht, die nur Buttons anderer zeigen",
+              "required": false
+            },
+            {
+              "name": "kopieren",
+              "description": "Ein Link zu einer Nachricht als Vorlage, wie das Embed eines anderen Bots",
+              "required": false
+            }
+          ]
+        },
+        {
+          "id": "edit",
+          "name": "bearbeiten",
+          "description": "Bearbeite eine Nachricht oder sieh dir alle an",
+          "options": [
+            {
+              "name": "nachricht",
+              "description": "Die Nachricht, die du bearbeiten willst. Lass es weg, um alle zu sehen",
+              "required": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Edit message",
+      "name": "Nachricht bearbeiten",
+      "category": "messages",
+      "kind": "message",
+      "description": null,
+      "permissions": "Server verwalten",
+      "everywhere": false,
+      "options": [],
+      "subcommands": []
+    },
+    {
+      "id": "Moderation",
+      "name": "Moderation",
+      "category": "moderation",
+      "kind": "user",
+      "description": null,
+      "permissions": "Mitglieder in den Timeout schicken",
+      "everywhere": false,
+      "options": [],
+      "subcommands": []
+    },
+    {
+      "id": "ban",
+      "name": "bannen",
+      "category": "moderation",
+      "kind": "slash",
+      "description": "Bann jemanden vom Server, auch wenn die Person nicht drauf ist",
+      "permissions": "Mitglieder bannen",
+      "everywhere": false,
+      "options": [
+        {
+          "name": "person",
+          "description": "Wen du bannen willst. Füg die ID ein, wenn die Person nicht auf dem Server ist",
+          "required": true
+        },
+        {
+          "name": "grund",
+          "description": "Warum die Person gebannt wird",
+          "required": false
+        },
+        {
+          "name": "dauer",
+          "description": "Wie lange, zum Beispiel 3d oder 2w, danach wird er aufgehoben. Standardmäßig für immer",
+          "required": false
+        },
+        {
+          "name": "nachrichten-löschen",
+          "description": "Lösch ihre Nachrichten von einer Weile zurück. Standardmäßig keine",
+          "required": false
+        },
+        {
+          "name": "dm",
+          "description": "Ob die Person eine DM dazu bekommt. Standardmäßig ja",
+          "required": false
+        }
+      ],
+      "subcommands": []
+    },
+    {
+      "id": "cases",
+      "name": "fälle",
+      "category": "moderation",
+      "kind": "slash",
+      "description": "Sieh dir Verwarnungen, Timeouts, Kicks und Banns von jemandem an, und änder oder lösch sie",
+      "permissions": "Mitglieder in den Timeout schicken",
+      "everywhere": false,
+      "options": [
+        {
+          "name": "person",
+          "description": "Wessen Fälle du sehen willst. Füg die ID ein, wenn die Person nicht auf dem Server ist",
+          "required": true
+        }
+      ],
+      "subcommands": []
+    },
+    {
+      "id": "kick",
+      "name": "kicken",
+      "category": "moderation",
+      "kind": "slash",
+      "description": "Kick ein Mitglied vom Server. Mit einer Einladung kann es wieder beitreten",
+      "permissions": "Mitglieder kicken",
+      "everywhere": false,
+      "options": [
+        {
+          "name": "mitglied",
+          "description": "Wen du kicken willst",
+          "required": true
+        },
+        {
+          "name": "grund",
+          "description": "Warum die Person gekickt wird",
+          "required": false
+        },
+        {
+          "name": "dm",
+          "description": "Ob die Person eine DM dazu bekommt. Standardmäßig ja",
+          "required": false
+        }
+      ],
+      "subcommands": []
+    },
+    {
+      "id": "purge",
+      "name": "aufräumen",
+      "category": "moderation",
+      "kind": "slash",
+      "description": "Lösch die letzten Nachrichten in diesem Kanal, oder nur die von jemandem",
+      "permissions": "Nachrichten verwalten",
+      "everywhere": false,
+      "options": [
+        {
+          "name": "anzahl",
+          "description": "Wie viele, höchstens 100",
+          "required": true
+        },
+        {
+          "name": "person",
+          "description": "Nur die Nachrichten dieser Person, unter den letzten 100",
+          "required": false
+        }
+      ],
+      "subcommands": []
+    },
+    {
+      "id": "timeout",
+      "name": "timeout",
+      "category": "moderation",
+      "kind": "slash",
+      "description": "Gib einem Mitglied einen Timeout, dann kann es eine Weile nicht schreiben oder reden",
+      "permissions": "Mitglieder in den Timeout schicken",
+      "everywhere": false,
+      "options": [
+        {
+          "name": "mitglied",
+          "description": "Wer den Timeout bekommt",
+          "required": true
+        },
+        {
+          "name": "dauer",
+          "description": "Wie lange, zum Beispiel 10m, 2h oder 3d. Höchstens 28 Tage",
+          "required": true
+        },
+        {
+          "name": "grund",
+          "description": "Warum die Person den Timeout bekommt",
+          "required": false
+        },
+        {
+          "name": "dm",
+          "description": "Ob die Person eine DM dazu bekommt. Standardmäßig ja",
+          "required": false
+        }
+      ],
+      "subcommands": []
+    },
+    {
+      "id": "unban",
+      "name": "entbannen",
+      "category": "moderation",
+      "kind": "slash",
+      "description": "Heb einen Bann auf, dann kann die Person wieder beitreten",
+      "permissions": "Mitglieder bannen",
+      "everywhere": false,
+      "options": [
+        {
+          "name": "person",
+          "description": "Wen du entbannen willst. Füg die ID ein, um die Person zu finden",
+          "required": true
+        },
+        {
+          "name": "grund",
+          "description": "Warum die Person entbannt wird",
+          "required": false
+        }
+      ],
+      "subcommands": []
+    },
+    {
+      "id": "untimeout",
+      "name": "timeout-aufheben",
+      "category": "moderation",
+      "kind": "slash",
+      "description": "Heb den Timeout eines Mitglieds auf, bevor er abläuft",
+      "permissions": "Mitglieder in den Timeout schicken",
+      "everywhere": false,
+      "options": [
+        {
+          "name": "mitglied",
+          "description": "Wessen Timeout du aufheben willst",
+          "required": true
+        },
+        {
+          "name": "grund",
+          "description": "Warum er aufgehoben wird",
+          "required": false
+        },
+        {
+          "name": "dm",
+          "description": "Ob die Person eine DM dazu bekommt. Standardmäßig ja",
+          "required": false
+        }
+      ],
+      "subcommands": []
+    },
+    {
+      "id": "warn",
+      "name": "verwarnen",
+      "category": "moderation",
+      "kind": "slash",
+      "description": "Verwarn ein Mitglied, was in seinen Fällen landet",
+      "permissions": "Mitglieder in den Timeout schicken",
+      "everywhere": false,
+      "options": [
+        {
+          "name": "mitglied",
+          "description": "Wen du verwarnen willst",
+          "required": true
+        },
+        {
+          "name": "grund",
+          "description": "Warum die Person verwarnt wird",
+          "required": true
+        },
+        {
+          "name": "dm",
+          "description": "Ob die Person eine DM dazu bekommt. Standardmäßig ja",
+          "required": false
+        }
+      ],
+      "subcommands": []
+    },
+    {
+      "id": "Friend codes",
+      "name": "Freundescodes",
+      "category": "pokemon",
+      "kind": "user",
+      "description": null,
+      "permissions": null,
+      "everywhere": true,
+      "options": [],
+      "subcommands": []
+    },
+    {
+      "id": "ability",
+      "name": "fähigkeit",
+      "category": "pokemon",
+      "kind": "slash",
+      "description": "Schlag eine Fähigkeit nach: was sie macht und welche Pokémon sie haben",
+      "permissions": null,
+      "everywhere": true,
+      "options": [
+        {
+          "name": "fähigkeit",
+          "description": "Die Fähigkeit, mit Namen",
+          "required": true
+        }
+      ],
+      "subcommands": []
+    },
+    {
+      "id": "berry",
+      "name": "beere",
+      "category": "pokemon",
+      "kind": "slash",
+      "description": "Schlag eine Beere nach: Geschmack, Wachstum und Beerenkräfte",
+      "permissions": null,
+      "everywhere": true,
+      "options": [
+        {
+          "name": "beere",
+          "description": "Die Beere, mit Namen",
+          "required": true
+        }
+      ],
+      "subcommands": []
+    },
+    {
+      "id": "dex",
+      "name": "dex",
+      "category": "pokemon",
+      "kind": "slash",
+      "description": "Durchsuch alles auf einmal: Pokémon, Attacken, Fähigkeiten, Items, Beeren, Wesen und Orte",
+      "permissions": null,
+      "everywhere": true,
+      "options": [
+        {
+          "name": "suche",
+          "description": "Ein Name in irgendeiner Sprache, oder eine Pokédex-Nummer",
+          "required": true
+        }
+      ],
+      "subcommands": []
+    },
+    {
+      "id": "friendcode",
+      "name": "freundescode",
+      "category": "pokemon",
+      "kind": "slash",
+      "description": "Teil deine Freundescodes für die Switch und Pokémon-Spiele",
+      "permissions": null,
+      "everywhere": true,
+      "options": [],
+      "subcommands": [
+        {
+          "id": "set",
+          "name": "eintragen",
+          "description": "Trag deine Freundescodes ein oder änder sie",
+          "options": []
+        },
+        {
+          "id": "view",
+          "name": "zeigen",
+          "description": "Zeig deine Freundescodes oder die von jemand anderem",
+          "options": [
+            {
+              "name": "mitglied",
+              "description": "Wessen Freundescodes du sehen willst. Ohne Angabe deine eigenen",
+              "required": false
+            },
+            {
+              "name": "privat",
+              "description": "Ob nur du die Antwort siehst. Standardmäßig nein",
+              "required": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "guess",
+      "name": "raten",
+      "category": "pokemon",
+      "kind": "slash",
+      "description": "Errate ein Pokémon an seinem Umriss",
+      "permissions": null,
+      "everywhere": true,
+      "options": [
+        {
+          "name": "generation",
+          "description": "Nur Pokémon aus dieser Generation",
+          "required": false
+        }
+      ],
+      "subcommands": []
+    },
+    {
+      "id": "item",
+      "name": "item",
+      "category": "pokemon",
+      "kind": "slash",
+      "description": "Schlag ein Item nach: Bild, Beschreibung, Effekt und wer es trägt",
+      "permissions": null,
+      "everywhere": true,
+      "options": [
+        {
+          "name": "item",
+          "description": "Das Item, mit Namen",
+          "required": true
+        }
+      ],
+      "subcommands": []
+    },
+    {
+      "id": "location",
+      "name": "ort",
+      "category": "pokemon",
+      "kind": "slash",
+      "description": "Schlag einen Ort nach: seine Region und welche wilden Pokémon dort vorkommen",
+      "permissions": null,
+      "everywhere": true,
+      "options": [
+        {
+          "name": "ort",
+          "description": "Der Ort, mit Namen",
+          "required": true
+        }
+      ],
+      "subcommands": []
+    },
+    {
+      "id": "move",
+      "name": "attacke",
+      "category": "pokemon",
+      "kind": "slash",
+      "description": "Schlag eine Attacke nach: Typ, Stärke, Genauigkeit, AP und Effekt",
+      "permissions": null,
+      "everywhere": true,
+      "options": [
+        {
+          "name": "attacke",
+          "description": "Die Attacke, mit Namen",
+          "required": true
+        }
+      ],
+      "subcommands": []
+    },
+    {
+      "id": "nature",
+      "name": "wesen",
+      "category": "pokemon",
+      "kind": "slash",
+      "description": "Schlag ein Wesen nach, oder sieh alle: welche Werte es erhöht und senkt",
+      "permissions": null,
+      "everywhere": true,
+      "options": [
+        {
+          "name": "wesen",
+          "description": "Das Wesen, mit Namen. Leer lassen für alle",
+          "required": false
+        }
+      ],
+      "subcommands": []
+    },
+    {
+      "id": "pokedex",
+      "name": "pokedex",
+      "category": "pokemon",
+      "kind": "slash",
+      "description": "Schlag ein Pokémon nach: Typen, Werte, Fähigkeiten und Entwicklungen",
+      "permissions": null,
+      "everywhere": true,
+      "options": [
+        {
+          "name": "pokemon",
+          "description": "Das Pokémon, mit Namen oder Pokédex-Nummer",
+          "required": true
+        },
+        {
+          "name": "text",
+          "description": "Zeig es als Text statt als Bild, zum Beispiel für Screenreader",
+          "required": false
+        }
+      ],
+      "subcommands": []
+    },
+    {
+      "id": "team",
+      "name": "team",
+      "category": "pokemon",
+      "kind": "slash",
+      "description": "Sieh, gegen welche Typen dein Team schwach ist",
+      "permissions": null,
+      "everywhere": true,
+      "options": [
+        {
+          "name": "pokemon",
+          "description": "Pokémon 1 deines Teams",
+          "required": true
+        },
+        {
+          "name": "pokemon2",
+          "description": "Pokémon 2 deines Teams",
+          "required": false
+        },
+        {
+          "name": "pokemon3",
+          "description": "Pokémon 3 deines Teams",
+          "required": false
+        },
+        {
+          "name": "pokemon4",
+          "description": "Pokémon 4 deines Teams",
+          "required": false
+        },
+        {
+          "name": "pokemon5",
+          "description": "Pokémon 5 deines Teams",
+          "required": false
+        },
+        {
+          "name": "pokemon6",
+          "description": "Pokémon 6 deines Teams",
+          "required": false
+        }
+      ],
+      "subcommands": []
+    },
+    {
+      "id": "type",
+      "name": "typ",
+      "category": "pokemon",
+      "kind": "slash",
+      "description": "Schlag einen Typ nach, oder sieh die Tabelle aller Typen: wogegen er stark und schwach ist",
+      "permissions": null,
+      "everywhere": true,
+      "options": [
+        {
+          "name": "typ",
+          "description": "Der Typ. Leer lassen für die Tabelle aller Typen",
+          "required": false
+        }
+      ],
+      "subcommands": []
+    },
+    {
+      "id": "remind",
+      "name": "erinnerung",
+      "category": "reminders",
+      "kind": "slash",
+      "description": "Lass dich später an etwas erinnern",
+      "permissions": null,
+      "everywhere": true,
+      "options": [],
+      "subcommands": [
+        {
+          "id": "set",
+          "name": "setzen",
+          "description": "Setz eine Erinnerung, einmal oder wiederholt",
+          "options": [
+            {
+              "name": "wann",
+              "description": "Z. B. 10m, 2 Std 30 Min, 18:00, morgen 9 Uhr, Freitag 18 Uhr oder 24.12. 18:00",
+              "required": true
+            },
+            {
+              "name": "text",
+              "description": "Woran ich dich erinnern soll",
+              "required": true
+            },
+            {
+              "name": "wiederholen",
+              "description": "Ob sie wiederkommt. Ohne Angabe einmal",
+              "required": false
+            },
+            {
+              "name": "senden-an",
+              "description": "Wohin sie geht. Ohne Angabe per DM, mit diesem Kanal, falls deine DMs zu sind",
+              "required": false
+            },
+            {
+              "name": "zeitzone",
+              "description": "Deine Zeitzone für Daten und Uhrzeiten, z. B. Europe/Berlin. Wird gemerkt",
+              "required": false
+            }
+          ]
+        },
+        {
+          "id": "list",
+          "name": "liste",
+          "description": "Sieh und lösch deine Erinnerungen",
+          "options": []
+        }
+      ]
+    },
+    {
+      "id": "role-menu-config",
+      "name": "rollenmenü-einstellungen",
+      "category": "role-menu",
+      "kind": "slash",
+      "description": "Richte die Menüs ein, aus denen man sich Rollen aussucht",
+      "permissions": "Server verwalten",
+      "everywhere": false,
+      "options": [],
+      "subcommands": [
+        {
+          "id": "create",
+          "name": "erstellen",
+          "description": "Erstell ein Rollenmenü mit Buttons in einem Kanal oder mit Reaktionen auf einer Nachricht",
+          "options": [
+            {
+              "name": "name",
+              "description": "Wie das Menü in deiner Liste der Menüs heißt, nur für Admins sichtbar",
+              "required": true
+            },
+            {
+              "name": "kanal",
+              "description": "Der Kanal, in dem der Bot das Menü postet, mit einem Button für jede Rolle",
+              "required": false
+            },
+            {
+              "name": "nachricht",
+              "description": "Oder ein Link zu einer Nachricht, wie deinen Regeln, auf die man für Rollen reagiert",
+              "required": false
+            }
+          ]
+        },
+        {
+          "id": "settings",
+          "name": "einstellungen",
+          "description": "Ändere ein Rollenmenü oder sieh dir alle an",
+          "options": [
+            {
+              "name": "menü",
+              "description": "Das Menü, das du ändern willst. Lass es weg, um alle zu sehen",
+              "required": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Add role menu",
+      "name": "Rollenmenü hinzufügen",
+      "category": "role-menu",
+      "kind": "message",
+      "description": null,
+      "permissions": "Server verwalten",
+      "everywhere": false,
+      "options": [],
+      "subcommands": []
+    },
+    {
+      "id": "starboard-config",
+      "name": "starboard-einstellungen",
+      "category": "starboard",
+      "kind": "slash",
+      "description": "Richte das Starboard ein, wo Nachrichten mit genug Reaktionen gepostet werden",
+      "permissions": "Server verwalten",
+      "everywhere": false,
+      "options": [],
+      "subcommands": [
+        {
+          "id": "settings",
+          "name": "einstellungen",
+          "description": "Ändere Kanal, Emoji, benötigte Reaktionen und mehr",
+          "options": []
+        },
+        {
+          "id": "reset",
+          "name": "zurücksetzen",
+          "description": "Setz die Starboard-Einstellungen dieses Servers zurück",
+          "options": []
+        }
+      ]
+    },
+    {
+      "id": "sticky",
+      "name": "sticky",
+      "category": "sticky",
+      "kind": "slash",
+      "description": "Halte eine Nachricht unten in einem Kanal",
+      "permissions": "Nachrichten verwalten",
+      "everywhere": false,
+      "options": [],
+      "subcommands": [
+        {
+          "id": "set",
+          "name": "setzen",
+          "description": "Setz die Sticky-Nachricht eines Kanals oder änder die, die er hat",
+          "options": [
+            {
+              "name": "kanal",
+              "description": "Der Kanal, in dem sie unten bleibt. Ohne Angabe dieser hier",
+              "required": false
+            }
+          ]
+        },
+        {
+          "id": "remove",
+          "name": "entfernen",
+          "description": "Entfern die Sticky-Nachricht eines Kanals",
+          "options": [
+            {
+              "name": "kanal",
+              "description": "Der Kanal, aus dem sie raus soll. Ohne Angabe dieser hier",
+              "required": false
+            }
+          ]
+        },
+        {
+          "id": "list",
+          "name": "liste",
+          "description": "Sieh dir die Sticky-Nachrichten dieses Servers an",
+          "options": []
+        }
+      ]
+    },
+    {
+      "id": "suggest",
+      "name": "vorschlagen",
+      "category": "suggestions",
+      "kind": "slash",
+      "description": "Schlag etwas für den Server vor, über das alle abstimmen können",
+      "permissions": null,
+      "everywhere": false,
+      "options": [],
+      "subcommands": []
+    },
+    {
+      "id": "suggestion-config",
+      "name": "vorschlag-einstellungen",
+      "category": "suggestions",
+      "kind": "slash",
+      "description": "Richte Vorschläge ein, die Mitglieder mit /vorschlagen posten und über die alle abstimmen",
+      "permissions": "Server verwalten",
+      "everywhere": false,
+      "options": [],
+      "subcommands": [
+        {
+          "id": "settings",
+          "name": "einstellungen",
+          "description": "Ändere Vorschlags-Kanal, Threads, anonyme Vorschläge, Team-Rollen und mehr",
+          "options": []
+        },
+        {
+          "id": "reset",
+          "name": "zurücksetzen",
+          "description": "Setz die Vorschlags-Einstellungen dieses Servers zurück",
+          "options": []
+        }
+      ]
+    },
+    {
+      "id": "voice",
+      "name": "sprachkanal",
+      "category": "temp-voice",
+      "kind": "slash",
+      "description": "Ändere deinen eigenen Sprachkanal, in dem du gerade bist",
+      "permissions": null,
+      "everywhere": false,
+      "options": [],
+      "subcommands": []
+    },
+    {
+      "id": "voice-config",
+      "name": "sprachkanal-einstellungen",
+      "category": "temp-voice",
+      "kind": "slash",
+      "description": "Richte die Kanäle ein, über die man einen eigenen Sprachkanal bekommt",
+      "permissions": "Kanäle verwalten",
+      "everywhere": false,
+      "options": [],
+      "subcommands": [
+        {
+          "id": "create",
+          "name": "erstellen",
+          "description": "Mach einen Sprachkanal zu einem, über den man einen eigenen bekommt",
+          "options": [
+            {
+              "name": "kanal",
+              "description": "Der Sprachkanal, dem man beitritt",
+              "required": true
+            }
+          ]
+        },
+        {
+          "id": "settings",
+          "name": "einstellungen",
+          "description": "Ändere einen Beitrittskanal oder sieh dir alle an",
+          "options": [
+            {
+              "name": "kanal",
+              "description": "Der Beitrittskanal, den du ändern willst. Lass ihn weg, um alle zu sehen",
+              "required": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ticket",
+      "name": "ticket",
+      "category": "tickets",
+      "kind": "slash",
+      "description": "Kümmere dich um das Ticket, in dem du es nutzt",
+      "permissions": null,
+      "everywhere": false,
+      "options": [],
+      "subcommands": [
+        {
+          "id": "close",
+          "name": "schließen",
+          "description": "Schließ dieses Ticket",
+          "options": [
+            {
+              "name": "grund",
+              "description": "Warum es geschlossen wird, steht im Ticket und im Log",
+              "required": false
+            }
+          ]
+        },
+        {
+          "id": "reopen",
+          "name": "wieder-öffnen",
+          "description": "Öffne dieses geschlossene Ticket wieder",
+          "options": []
+        },
+        {
+          "id": "claim",
+          "name": "übernehmen",
+          "description": "Übernimm dieses Ticket, damit das Team weiß, dass du dran bist",
+          "options": []
+        },
+        {
+          "id": "unclaim",
+          "name": "abgeben",
+          "description": "Gib dieses Ticket ab, damit es jemand anders übernehmen kann",
+          "options": []
+        },
+        {
+          "id": "add",
+          "name": "hinzufügen",
+          "description": "Lass jemanden in dieses Ticket",
+          "options": [
+            {
+              "name": "mitglied",
+              "description": "Wen du reinlassen willst",
+              "required": true
+            }
+          ]
+        },
+        {
+          "id": "remove",
+          "name": "entfernen",
+          "description": "Nimm jemanden, den du hinzugefügt hast, wieder aus diesem Ticket",
+          "options": [
+            {
+              "name": "mitglied",
+              "description": "Wen du rausnehmen willst",
+              "required": true
+            }
+          ]
+        },
+        {
+          "id": "rename",
+          "name": "umbenennen",
+          "description": "Benenn dieses Ticket um",
+          "options": [
+            {
+              "name": "name",
+              "description": "Der neue Name",
+              "required": true
+            }
+          ]
+        },
+        {
+          "id": "priority",
+          "name": "priorität",
+          "description": "Leg fest, wie dringend dieses Ticket ist",
+          "options": [
+            {
+              "name": "stufe",
+              "description": "Wie dringend es ist",
+              "required": true
+            }
+          ]
+        },
+        {
+          "id": "transcript",
+          "name": "verlauf",
+          "description": "Hol dir den Verlauf dieses Tickets bis jetzt, nur du siehst ihn",
+          "options": []
+        },
+        {
+          "id": "delete",
+          "name": "löschen",
+          "description": "Lösch den Kanal dieses geschlossenen Tickets",
+          "options": []
+        }
+      ]
+    },
+    {
+      "id": "ticket-config",
+      "name": "ticket-einstellungen",
+      "category": "tickets",
+      "kind": "slash",
+      "description": "Richte die Panels ein, mit denen Mitglieder Tickets öffnen",
+      "permissions": "Server verwalten",
+      "everywhere": false,
+      "options": [],
+      "subcommands": [
+        {
+          "id": "create",
+          "name": "erstellen",
+          "description": "Erstell ein Ticket-Panel",
+          "options": [
+            {
+              "name": "kanal",
+              "description": "Der Kanal, in dem das Panel gepostet wird",
+              "required": true
+            },
+            {
+              "name": "name",
+              "description": "Wie das Panel in deiner Liste der Panels heißt, nur für Admins sichtbar",
+              "required": true
+            }
+          ]
+        },
+        {
+          "id": "settings",
+          "name": "einstellungen",
+          "description": "Ändere ein Ticket-Panel und seine Arten, oder sieh dir alle an",
+          "options": [
+            {
+              "name": "panel",
+              "description": "Das Panel, das du ändern willst. Lass es weg, um alle zu sehen",
+              "required": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ticket-stats",
+      "name": "ticket-statistik",
+      "category": "tickets",
+      "kind": "slash",
+      "description": "Sieh dir an, wie viele Tickets geöffnet, wie schnell sie beantwortet und wie sie bewertet wurden",
+      "permissions": "Server verwalten",
+      "everywhere": false,
+      "options": [
+        {
+          "name": "zeitraum",
+          "description": "Welche Tickets gezählt werden, danach, wann sie geöffnet wurden. Insgesamt, wenn leer",
+          "required": false
+        }
+      ],
+      "subcommands": []
+    },
+    {
+      "id": "welcome-config",
+      "name": "willkommen-einstellungen",
+      "category": "welcome",
+      "kind": "slash",
+      "description": "Richte die Nachrichten ein, wenn Mitglieder kommen und gehen, und Rollen für neue Mitglieder",
+      "permissions": "Server verwalten",
+      "everywhere": false,
+      "options": [],
+      "subcommands": [
+        {
+          "id": "settings",
+          "name": "einstellungen",
+          "description": "Ändere die Willkommens- und Abschiedsnachrichten und die Rollen für neue Mitglieder",
+          "options": []
+        },
+        {
+          "id": "test",
+          "name": "testen",
+          "description": "Poste eine Willkommens- oder Abschiedsnachricht in ihrem Kanal, mit dir als Mitglied, ohne Ping",
+          "options": [
+            {
+              "name": "nachricht",
+              "description": "Welche Nachricht gepostet wird",
+              "required": true
+            }
+          ]
+        },
+        {
+          "id": "reset",
+          "name": "zurücksetzen",
+          "description": "Setz die Willkommens- und Abschiedseinstellungen dieses Servers zurück",
+          "options": []
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "birthday.settings": [
+      {
+        "label": "Geburtstage",
+        "description": "Geburtstage ankündigen und die Geburtstagsrolle vergeben."
+      },
+      {
+        "label": "Ankündigungskanal",
+        "description": "Wo Geburtstage angekündigt werden."
+      },
+      {
+        "label": "Geburtstagsrolle",
+        "description": "Mitglieder bekommen diese Rolle an ihrem Geburtstag, und am Tag danach ist sie wieder weg."
+      }
+    ],
+    "counting.settings": [
+      {
+        "label": "Aktiviert",
+        "description": "Ob Zählen an ist."
+      },
+      {
+        "label": "Kanal",
+        "description": "Der Kanal, in dem gezählt wird."
+      },
+      {
+        "label": "Leben",
+        "description": "Wie viele falsche Zahlen eine Runde übersteht. Jede kostet ein Leben, und wenn das letzte weg ist, geht's wieder bei 0 los. Mit unendlich Leben werden falsche Zahlen nur entfernt."
+      },
+      {
+        "label": "Leben regenerieren",
+        "description": "Gibt bei einem Meilenstein wie 100, 250, 500 oder 1000 ein Leben zurück, bis zum Maximum. Nur mit begrenzten Leben."
+      },
+      {
+        "label": "Mathe",
+        "description": "Erlaubt Zahlen als Rechnung, wie `1+1`, `2*3`, `2^3` oder `3!`."
+      },
+      {
+        "label": "Meilenstein-Reaktionen",
+        "description": "Reagiert mit 🎉, wenn ein Meilenstein wie 100, 250, 500 oder 1000 gezählt wird."
+      }
+    ],
+    "customMessages.settings": [
+      {
+        "label": "Name",
+        "description": "Wie sie in deiner Liste der Nachrichten heißt. Nur Admins sehen ihn."
+      },
+      {
+        "label": "Kanal",
+        "description": "Wo sie gepostet ist. Ein anderer Kanal verschiebt sie sofort dorthin. Leer lassen für eine Nachricht, die nur Buttons zeigen."
+      },
+      {
+        "label": "Farbe",
+        "description": "Der Balken an der Seite der Nachricht, als Hex-Code wie `#3B4CCA`. Leer lassen für keinen. Wie die Blöcke ändert er sich, sobald du postest."
+      }
+    ],
+    "giveaway.settings": [
+      {
+        "label": "Preis",
+        "description": "Was die Gewinner bekommen. Mit Preisen nach Platz, was die Gewinner nach diesen Plätzen bekommen"
+      },
+      {
+        "label": "Beschreibung",
+        "description": "Mehr über den Preis, oder wie die Gewinner ihn bekommen"
+      },
+      {
+        "label": "Veranstalter",
+        "description": "Von wem es ist: du, jemand anderes, ein Team, eine Firma, egal was. Ohne Angabe ist es, wer es eingerichtet hat"
+      },
+      {
+        "label": "Gewinner",
+        "description": "Wie viele gewinnen, bis zu 25"
+      },
+      {
+        "label": "Dauer",
+        "description": "Wie lange es läuft, sobald es gestartet ist"
+      },
+      {
+        "label": "Endet in",
+        "description": "Wie lange es ab jetzt noch läuft, womit sich sein Ende verschiebt"
+      },
+      {
+        "label": "Kanal",
+        "description": "Wo es gepostet wird"
+      },
+      {
+        "label": "Ping-Rolle",
+        "description": "Eine Rolle, die beim Start gepingt wird. Für eine Rolle, die nicht jeder erwähnen kann, brauche ich die Berechtigung Erwähne @everyone"
+      },
+      {
+        "label": "Benötigte Rollen",
+        "description": "Nur Mitglieder mit diesen Rollen können mitmachen"
+      },
+      {
+        "label": "Benötigte Rollen nötig",
+        "description": "Ob Mitglieder eine der benötigten Rollen brauchen oder alle"
+      },
+      {
+        "label": "Ausgeschlossene Rollen",
+        "description": "Mitglieder mit einer dieser Rollen können nicht mitmachen"
+      },
+      {
+        "label": "Level",
+        "description": "Das Level, das Mitglieder mindestens brauchen"
+      },
+      {
+        "label": "Zeit auf dem Server",
+        "description": "Wie lange Mitglieder mindestens auf dem Server sein müssen"
+      },
+      {
+        "label": "Account-Alter",
+        "description": "Wie alt Discord-Accounts mindestens sein müssen, damit keine extra fürs Giveaway erstellten Zweitaccounts mitmachen"
+      },
+      {
+        "label": "Extra-Lose",
+        "description": "Rollen, die zusätzliche Lose geben, womit man eher gewinnt"
+      },
+      {
+        "label": "Zeit zum Abholen",
+        "description": "Wie lange Gewinner Zeit haben, auf Abholen zu drücken, bevor ihr Preis an jemand anderen geht. Ohne Angabe müssen sie nichts tun"
+      },
+      {
+        "label": "Gewinner-Rolle",
+        "description": "Eine Rolle, die Gewinner bekommen, oder sobald sie ihren Preis abholen, wenn sie das müssen. Sie bleibt, also nimm sie selbst wieder weg, wenn sie nicht mehr gebraucht wird"
+      },
+      {
+        "label": "Gewinnern schreiben",
+        "description": "Ob Gewinner eine DM bekommen, dass sie gewonnen haben. Unter dem Giveaway werden sie so oder so gepingt"
+      },
+      {
+        "label": "Preise nach Platz",
+        "description": "Andere Preise für die ersten gezogenen Gewinner, einer pro Zeile, wie 1x Shiny Glurak. Die anderen Gewinner bekommen den Preis aus Grundlegendes"
+      }
+    ],
+    "leveling.settings": [
+      {
+        "label": "Leveling",
+        "description": "Mitglieder sammeln XP fürs Schreiben und steigen mit der Zeit im Level auf."
+      },
+      {
+        "label": "Voice-XP",
+        "description": "Mitglieder sammeln auch im Voice XP, pro Minute so viel wie für eine Nachricht, solange ihr Ton an ist und noch jemand dabei ist, bei dem er auch an ist."
+      },
+      {
+        "label": "Level-Up-Nachrichten",
+        "description": "Ankündigen, wenn Mitglieder ein Level aufsteigen."
+      },
+      {
+        "label": "Level-Up-Kanal",
+        "description": "Wo Level-Ups angekündigt werden. Ohne Kanal tauchen sie in dem Kanal auf, in dem jemand aufgestiegen ist."
+      },
+      {
+        "label": "Sieger-Kanal",
+        "description": "Wo die Wochen- und Monatssieger angekündigt werden."
+      },
+      {
+        "label": "Rolle für den Wochensieger",
+        "description": "Bekommt, wer in der Woche die meisten XP gesammelt hat, und wandert beim Wochen-Reset zum nächsten Sieger."
+      },
+      {
+        "label": "Nachrichten zum Wochensieger",
+        "description": "Den Wochensieger ankündigen, wenn die Woche neu anfängt."
+      },
+      {
+        "label": "Rolle für den Monatssieger",
+        "description": "Bekommt, wer im Monat die meisten XP gesammelt hat, und wandert beim Monats-Reset zum nächsten Sieger."
+      },
+      {
+        "label": "Nachrichten zum Monatssieger",
+        "description": "Den Monatssieger ankündigen, wenn der Monat neu anfängt."
+      },
+      {
+        "label": "Ignorierte Kanäle",
+        "description": "Keine XP für Nachrichten oder Voice hier."
+      },
+      {
+        "label": "Nur diese Kanäle",
+        "description": "Wenn welche ausgewählt sind, geben nur Nachrichten und Voice hier XP."
+      },
+      {
+        "label": "Ignorierte Rollen",
+        "description": "Mitglieder mit einer dieser Rollen bekommen nie XP."
+      },
+      {
+        "label": "Nur diese Rollen",
+        "description": "Wenn welche ausgewählt sind, bekommen nur Mitglieder mit einer dieser Rollen XP."
+      },
+      {
+        "label": "Level-Belohnungen",
+        "description": "Rollen, die man bei einem Level bekommt. Wähl eine Rolle aus der Liste aus, um ihr Level zu ändern."
+      },
+      {
+        "label": "Kanal-Multiplikatoren",
+        "description": "Mehr oder weniger XP für Nachrichten und Voice in diesen Kanälen. Klick auf einen Wert, um ihn zu ändern, nach 3x kannst du einen eigenen eingeben."
+      },
+      {
+        "label": "Rollen-Multiplikatoren",
+        "description": "Mehr oder weniger XP für Mitglieder mit diesen Rollen. Klick auf einen Wert, um ihn zu ändern, nach 3x kannst du einen eigenen eingeben."
+      }
+    ],
+    "logs.settings": [
+      {
+        "label": "Aktiviert",
+        "description": "Ob überhaupt etwas geloggt wird."
+      },
+      {
+        "label": "Standard-Log-Kanal",
+        "description": "Wohin jede Gruppe ohne eigenen Log-Kanal geloggt wird. Ohne werden sie nicht geloggt"
+      },
+      {
+        "label": "Ignorierte Kanäle",
+        "description": "Nachrichten und Sprachkanäle hier werden nicht geloggt."
+      },
+      {
+        "label": "Ignorierte Rollen",
+        "description": "Nachrichten und Sprachkanäle von Mitgliedern mit einer dieser Rollen werden nicht geloggt"
+      },
+      {
+        "label": "Log-Kanal",
+        "description": "Wohin diese Gruppe geloggt wird. Ohne landet sie im Standard-Log-Kanal"
+      }
+    ],
+    "logs.settings.events": [
+      {
+        "label": "Bearbeitete Nachrichten",
+        "description": "Was eine Nachricht vorher und nachher sagte"
+      },
+      {
+        "label": "Gelöschte Nachrichten",
+        "description": "Was eine gelöschte Nachricht sagte, und wer sie gelöscht hat, wenn nicht der Absender"
+      },
+      {
+        "label": "Massenlöschungen",
+        "description": "Viele auf einmal gelöschte Nachrichten, in einer Textdatei"
+      },
+      {
+        "label": "Beitritte",
+        "description": "Wer beigetreten ist, und wie alt das Konto ist"
+      },
+      {
+        "label": "Abgänge",
+        "description": "Wer gegangen ist, wie lange die Person hier war und ihre Rollen"
+      },
+      {
+        "label": "Spitznamen",
+        "description": "Geänderte Spitznamen, und von wem"
+      },
+      {
+        "label": "Rollen",
+        "description": "Vergebene und entzogene Rollen, und von wem"
+      },
+      {
+        "label": "Profile",
+        "description": "Geänderte Nutzernamen, Anzeigenamen und Avatare"
+      },
+      {
+        "label": "Banns",
+        "description": "Wer gebannt wurde, von wem und warum"
+      },
+      {
+        "label": "Entbannungen",
+        "description": "Wer entbannt wurde, von wem und warum"
+      },
+      {
+        "label": "Kicks",
+        "description": "Wer gekickt wurde, von wem und warum"
+      },
+      {
+        "label": "Stummschaltungen",
+        "description": "Vergebene und aufgehobene Stummschaltungen, von wem und warum"
+      },
+      {
+        "label": "Kanäle",
+        "description": "Erstellte, gelöschte und geänderte Kanäle, auch ihre Berechtigungen"
+      },
+      {
+        "label": "Rollen",
+        "description": "Erstellte, gelöschte und geänderte Rollen, auch ihre Berechtigungen"
+      },
+      {
+        "label": "Server-Einstellungen",
+        "description": "Geänderter Name, Symbol, Kanäle und andere Einstellungen des Servers"
+      },
+      {
+        "label": "Emojis und Sticker",
+        "description": "Hinzugefügte, gelöschte und umbenannte Emojis und Sticker"
+      },
+      {
+        "label": "Threads",
+        "description": "Gestartete, gelöschte, umbenannte, gesperrte und archivierte Threads"
+      },
+      {
+        "label": "Einladungen",
+        "description": "Erstellte und gelöschte Einladungen"
+      },
+      {
+        "label": "Beitritte",
+        "description": "Wer einem Sprachkanal beigetreten ist"
+      },
+      {
+        "label": "Abgänge",
+        "description": "Wer einen Sprachkanal verlassen hat"
+      },
+      {
+        "label": "Wechsel",
+        "description": "Wer von einem Sprachkanal in einen anderen gewechselt ist"
+      },
+      {
+        "label": "Gestartet",
+        "description": "Ein Giveaway, das gestartet wurde, und von wem"
+      },
+      {
+        "label": "Beendet",
+        "description": "Ein Giveaway, das zu Ende ist, mit seinen Gewinnern"
+      },
+      {
+        "label": "Neu gezogen",
+        "description": "Gewinner, die ersetzt wurden, von wem oder weil sie nicht rechtzeitig abgeholt haben, und wer stattdessen gewonnen hat"
+      },
+      {
+        "label": "Abgesagt",
+        "description": "Ein Giveaway, das abgesagt wurde, und von wem"
+      },
+      {
+        "label": "Gelöscht",
+        "description": "Ein Giveaway, das gelöscht wurde, und von wem"
+      },
+      {
+        "label": "Regeln geändert",
+        "description": "Eine Rolle, die ein laufendes Giveaway verlangt hat, wurde gelöscht, also haben sich die Regeln geändert, wer mitmachen kann"
+      }
+    ],
+    "roleMenu.settings": [
+      {
+        "label": "Rollen",
+        "description": "Die Rollen, die man sich aussuchen kann, jede mit ihrem Emoji, als Button oder als Reaktion. Wähl eine Rolle nochmal aus, um ihr Emoji zu ändern."
+      },
+      {
+        "label": "Titel",
+        "description": "Die Überschrift des Menüs."
+      },
+      {
+        "label": "Beschreibung",
+        "description": "Der Text unter der Überschrift. Du kannst Discord-Formatierung benutzen, wie **fett** oder Links."
+      },
+      {
+        "label": "Name",
+        "description": "Wie das Menü in deiner Liste der Menüs heißt. Nur Admins sehen ihn."
+      },
+      {
+        "label": "Kanal",
+        "description": "Wo das Menü gepostet ist. Wählst du einen anderen Kanal, zieht es dorthin um."
+      },
+      {
+        "label": "Modus",
+        "description": "Ob man mehrere Rollen aus diesem Menü haben kann oder nur eine, die wechselt, wenn man eine andere auswählt."
+      },
+      {
+        "label": "Eingeschaltet",
+        "description": "Ausgeschaltet bleibt das Menü, wo es ist, gibt aber keine Rollen mehr."
+      },
+      {
+        "label": "Benötigte Rollen",
+        "description": "Man braucht eine dieser Rollen, um das Menü zu benutzen. Lass es leer, damit es alle können."
+      },
+      {
+        "label": "Rolle beim Entfernen wegnehmen",
+        "description": "Ob man die Rolle wieder verliert, wenn man seine Reaktion entfernt. Schalt es aus für eine Nachricht wie deine Regeln, bei der eine Reaktion nur eine Rolle geben soll."
+      }
+    ],
+    "starboard.settings": [
+      {
+        "label": "Starboard",
+        "description": "Nachrichten mit genug Reaktionen im Starboard posten."
+      },
+      {
+        "label": "Starboard-Kanal",
+        "description": "Wo Nachrichten mit genug Sternen gepostet werden."
+      },
+      {
+        "label": "Emoji",
+        "description": "Die Reaktion, die als Stern zählt. Ein normales Emoji oder eins von diesem Server."
+      },
+      {
+        "label": "Benötigte Reaktionen",
+        "description": "Wie viele Sterne es braucht, um ins Starboard zu kommen, per Reaktion oder mit dem Button am Post."
+      },
+      {
+        "label": "Ignorierte Kanäle",
+        "description": "Reaktionen in diesen Kanälen oder in den Kanälen dieser Kategorien zählen nicht."
+      }
+    ],
+    "suggestions.settings": [
+      {
+        "label": "Vorschläge",
+        "description": "Mitglieder mit `/suggest` Vorschläge posten lassen."
+      },
+      {
+        "label": "Vorschlags-Kanal",
+        "description": "Wo Vorschläge gepostet werden, damit alle abstimmen können."
+      },
+      {
+        "label": "Threads",
+        "description": "Zu jedem Vorschlag einen Thread starten, um darüber zu reden."
+      },
+      {
+        "label": "Anonyme Vorschläge",
+        "description": "Mitglieder dürfen Vorschläge ohne ihren Namen posten. Das Team sieht trotzdem, von wem sie sind."
+      },
+      {
+        "label": "Verfasser benachrichtigen",
+        "description": "Dem Verfasser eine DM schicken, wenn das Team den Status seines Vorschlags ändert."
+      },
+      {
+        "label": "Team-Rollen",
+        "description": "Wer den Status von Vorschlägen ändern kann. Mitglieder, die den Server verwalten dürfen, können das immer."
+      },
+      {
+        "label": "Vorschläge pro Mitglied",
+        "description": "Wie viele Vorschläge ein Mitglied im Zeitraum unten machen kann, damit der Kanal nicht zugespammt wird. Für das Team gilt keine Grenze."
+      },
+      {
+        "label": "Zeitraum",
+        "description": "Wie lange jeder Vorschlag zur Grenze zählt."
+      }
+    ],
+    "tempVoice.config": [
+      {
+        "label": "Aktiviert",
+        "description": "Ob man über diesen Kanal einen eigenen Sprachkanal bekommt."
+      },
+      {
+        "label": "Beitrittskanal",
+        "description": "Der Sprachkanal, dem man beitritt, um einen eigenen Kanal zu bekommen"
+      },
+      {
+        "label": "Kategorie",
+        "description": "Wo die neuen Kanäle landen. Ohne landen sie in der Kategorie des Beitrittskanals"
+      },
+      {
+        "label": "Namensanfang",
+        "description": "Womit die Namen der neuen Kanäle anfangen, damit sie gleich aussehen, wie 🔊︱. Besitzer benennen nur, was danach kommt"
+      }
+    ],
+    "tickets.config": [
+      {
+        "label": "Name",
+        "description": "Wie das Panel in deiner Liste der Panels heißt. Nur Admins sehen ihn."
+      },
+      {
+        "label": "Titel",
+        "description": "Die Überschrift des Panels."
+      },
+      {
+        "label": "Beschreibung",
+        "description": "Der Text unter der Überschrift. Du kannst Discord-Formatierung nutzen, wie **fett** oder Links."
+      },
+      {
+        "label": "Kanal",
+        "description": "Wo das Panel gepostet wird. Wählst du einen anderen Kanal, zieht es dorthin um."
+      },
+      {
+        "label": "Aussehen",
+        "description": "Ob Mitglieder die Art ihres Tickets mit je einem Knopf wählen oder aus einer Liste, die auch die Beschreibungen zeigt."
+      },
+      {
+        "label": "Eingeschaltet",
+        "description": "Wenn aus, bleibt das Panel gepostet, aber es lassen sich keine Tickets damit öffnen. Offene Tickets bleiben, wie sie sind."
+      },
+      {
+        "label": "Frage",
+        "description": "Wird in einem Popup gefragt, bevor sich das Ticket öffnet. Die Antworten stehen im Ticket. Leer lassen nimmt die Frage raus."
+      }
+    ],
+    "tickets.config.type": [
+      {
+        "label": "Name",
+        "description": "Die Beschriftung des Knopfs, wie Support oder Mitglied melden."
+      },
+      {
+        "label": "Emoji",
+        "description": "Wird auf dem Knopf gezeigt."
+      },
+      {
+        "label": "Beschreibung",
+        "description": "Wird unter dem Namen gezeigt, wenn das Panel eine Liste ist."
+      },
+      {
+        "label": "Öffnet sich als",
+        "description": "Ein Kanal pro Ticket oder ein privater Thread im Kanal des Panels. Threads zählen nicht zu den 500 Kanälen des Servers."
+      },
+      {
+        "label": "Kategorie",
+        "description": "Wo die Ticket-Kanäle hinkommen. Ohne eine kommen sie in dieselbe Kategorie wie das Panel."
+      },
+      {
+        "label": "Ticket-Name",
+        "description": "Wie Tickets heißen. `{number}` ist die Nummer des Tickets, `{type}` der Name dieser Art und `{user}` der Name der Person, die es geöffnet hat."
+      },
+      {
+        "label": "Team-Rollen",
+        "description": "Wer sich um die Tickets kümmert: Sie sehen alle und können sie übernehmen, schließen und wieder öffnen. Admins können das immer."
+      },
+      {
+        "label": "Team pingen",
+        "description": "Ob die Team-Rollen gepingt werden, wenn sich ein Ticket öffnet."
+      },
+      {
+        "label": "Offene Tickets pro Mitglied",
+        "description": "Wie viele Tickets dieser Art jemand gleichzeitig offen haben kann."
+      },
+      {
+        "label": "Log-Kanal",
+        "description": "Wo gepostet wird, wenn sich Tickets öffnen und schließen, mit Verlauf und Bewertung."
+      },
+      {
+        "label": "Erste Nachricht",
+        "description": "Die erste Nachricht in einem Ticket, über den Antworten. Sie kann dieselben Platzhalter wie Willkommensnachrichten nutzen, wie `{user}`."
+      },
+      {
+        "label": "Inaktive Tickets schließen",
+        "description": "Schließt Tickets, in die so lange niemand geschrieben hat. Vorher kommt eine Warnung, und jede Nachricht hält es auf."
+      },
+      {
+        "label": "Verlauf schicken",
+        "description": "Ob, wer ein Ticket geöffnet hat, den Verlauf per DM bekommt, wenn es geschlossen wird."
+      },
+      {
+        "label": "Nach Bewertung fragen",
+        "description": "Ob, wer ein Ticket geöffnet hat, per DM gebeten wird, es mit 1 bis 5 Sternen zu bewerten, wenn es geschlossen wird."
+      }
+    ],
+    "welcome.settings": [
+      {
+        "label": "Bild",
+        "description": "Ein großes Bild unter dem Text: ein Link, oder {server.banner}, {server.icon} oder {user.avatar}. Lass es leer für keins."
+      },
+      {
+        "label": "Bild neben dem Text",
+        "description": "Ein kleines Bild rechts neben dem Text: ein Link, oder {user.avatar}, {server.icon} oder {server.banner}. Lass es leer für keins."
+      },
+      {
+        "label": "Farbe",
+        "description": "Die Farbe des Balkens links, als Hex-Code."
+      }
+    ],
+    "welcome.settings.leave": [
+      {
+        "label": "Abschiedsnachrichten",
+        "description": "Poste eine Nachricht, wenn jemand geht, gekickt oder gebannt wird."
+      },
+      {
+        "label": "Abschiedskanal",
+        "description": "Wo Abschiedsnachrichten gepostet werden."
+      },
+      {
+        "label": "Abschiedstext",
+        "description": "Was in der Nachricht steht. Platzhalter wie {user.name} werden ausgefüllt."
+      },
+      {
+        "label": "Bots",
+        "description": "Poste auch eine, wenn ein Bot entfernt wird."
+      }
+    ],
+    "welcome.settings.roles": [
+      {
+        "label": "Beitrittsrollen",
+        "description": "Vergib Rollen an Mitglieder und Bots, wenn sie beitreten."
+      },
+      {
+        "label": "Mitgliederrollen",
+        "description": "Bekommt jeder, der beitritt. Auf Servern mit Regel-Screening, sobald die Regeln akzeptiert sind."
+      },
+      {
+        "label": "Bot-Rollen",
+        "description": "Bekommen Bots, die hinzugefügt werden, statt der Mitgliederrollen."
+      }
+    ],
+    "welcome.settings.welcome": [
+      {
+        "label": "Willkommensnachrichten",
+        "description": "Poste eine Nachricht, wenn jemand beitritt."
+      },
+      {
+        "label": "Willkommenskanal",
+        "description": "Wo Willkommensnachrichten gepostet werden."
+      },
+      {
+        "label": "Willkommenstext",
+        "description": "Was in der Nachricht steht. Platzhalter wie {user} werden ausgefüllt."
+      },
+      {
+        "label": "Bots",
+        "description": "Begrüß auch Bots, die hinzugefügt werden."
+      }
+    ]
+  },
+  "placeholders": [
+    {
+      "label": "{user}",
+      "description": "Erwähnung des Mitglieds"
+    },
+    {
+      "label": "{user.name}",
+      "description": "Der Name auf diesem Server"
+    },
+    {
+      "label": "{user.username}",
+      "description": "Der Benutzername"
+    },
+    {
+      "label": "{user.id}",
+      "description": "Die ID"
+    },
+    {
+      "label": "{user.avatar}",
+      "description": "Link zum Avatar"
+    },
+    {
+      "label": "{user.createdAt}",
+      "description": "Wann der Account erstellt wurde"
+    },
+    {
+      "label": "{user.joinedAt}",
+      "description": "Wann die Person beigetreten ist"
+    },
+    {
+      "label": "{user.roles}",
+      "description": "Die Rollen, ohne sie zu pingen"
+    },
+    {
+      "label": "{user.level}",
+      "description": "Das Level"
+    },
+    {
+      "label": "{server}",
+      "description": "Name des Servers"
+    },
+    {
+      "label": "{server.name}",
+      "description": "Name des Servers"
+    },
+    {
+      "label": "{server.id}",
+      "description": "Seine ID"
+    },
+    {
+      "label": "{server.description}",
+      "description": "Seine Beschreibung"
+    },
+    {
+      "label": "{server.icon}",
+      "description": "Link zum Icon"
+    },
+    {
+      "label": "{server.banner}",
+      "description": "Link zum Banner"
+    },
+    {
+      "label": "{server.owner}",
+      "description": "Erwähnung des Eigentümers, ohne Ping"
+    },
+    {
+      "label": "{server.ownerId}",
+      "description": "Die ID des Eigentümers"
+    },
+    {
+      "label": "{server.createdAt}",
+      "description": "Wann er erstellt wurde"
+    },
+    {
+      "label": "{server.rules}",
+      "description": "Der Regelkanal"
+    },
+    {
+      "label": "{server.vanity}",
+      "description": "Sein Vanity-Einladungslink"
+    },
+    {
+      "label": "{server.boosts}",
+      "description": "Wie viele Boosts er hat"
+    },
+    {
+      "label": "{server.boostLevel}",
+      "description": "Sein Boost-Level"
+    },
+    {
+      "label": "{server.channels}",
+      "description": "Wie viele Kanäle er hat"
+    },
+    {
+      "label": "{server.roles}",
+      "description": "Wie viele Rollen er hat"
+    },
+    {
+      "label": "{server.emojis}",
+      "description": "Wie viele Emojis er hat"
+    },
+    {
+      "label": "{memberCount}",
+      "description": "Wie viele Mitglieder er hat"
+    },
+    {
+      "label": "{now}",
+      "description": "Wann die Nachricht gepostet wird"
+    }
+  ],
+  "dateStyles": [
+    {
+      "label": "relative",
+      "description": "Wie lange her"
+    },
+    {
+      "label": "date",
+      "description": "Datum"
+    },
+    {
+      "label": "dateLong",
+      "description": "Datum, Monat ausgeschrieben"
+    },
+    {
+      "label": "time",
+      "description": "Uhrzeit"
+    },
+    {
+      "label": "full",
+      "description": "Datum und Uhrzeit"
+    },
+    {
+      "label": "fullLong",
+      "description": "Datum und Uhrzeit mit Wochentag"
+    },
+    {
+      "label": "duration",
+      "description": "Wie lange her, ohne \"vor\""
+    }
+  ]
+}

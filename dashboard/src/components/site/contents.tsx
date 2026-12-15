@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 
 import { idOf } from '@/lib/headings';
@@ -22,6 +23,7 @@ function startsOf(titles: string[], end: number) {
 
 /** Links to the parts of a page, which stay in sight beside it and show how far it's read. */
 export function Contents({ titles, className }: { titles: string[]; className?: string }) {
+  const t = useTranslations('docs');
   const list = useRef<HTMLUListElement>(null);
   /** The part a link was followed to, and where that led. It stays the current one until the page is scrolled from there. */
   const followed = useRef<{ index: number; at?: number }>(null);
@@ -54,7 +56,7 @@ export function Contents({ titles, className }: { titles: string[]; className?: 
   }, [titles]);
 
   return (
-    <nav aria-label='On this page' className={className}>
+    <nav aria-label={t('onThisPage')} className={className}>
       <ul ref={list} className='sticky top-26 text-sm text-muted-foreground'>
         {titles.map((title, index) => (
           <li

@@ -1,0 +1,25 @@
+Im Dashboard änderst du die Einstellungen des Bots im Browser und siehst dabei, was deine Mitglieder sehen werden.
+
+## Anmelden
+
+Klick oben auf **Anmelden** und bestätige mit Discord. Die Website sieht deinen Namen, dein Bild und auf welchen Servern du bist. Sie kann keine Nachrichten lesen und nichts in deinem Namen tun.
+
+Du siehst die Server, auf denen du die Berechtigung **Server verwalten** hast und der Bot schon ist. Darunter stehen die ohne ihn, um ihn dort hinzuzufügen.
+
+## Server wechseln
+
+Der Name des Servers oben links öffnet eine Liste mit allen deinen Servern. Beim Wechseln bleibst du auf der gleichen Seite, so kannst du eine Funktion auf mehreren Servern hintereinander einrichten.
+
+## Etwas ändern
+
+1. Wähl links oder in der Übersicht eine Funktion.
+2. Ändere, was du willst. Eine Leiste unten zeigt, dass es Änderungen gibt, die noch niemand sieht.
+3. Klick auf **Speichern**, oder auf **Verwerfen**, damit alles wie vorher ist.
+
+Verlässt du die Seite, ohne zu speichern, wirst du gefragt, was damit passieren soll. Hat inzwischen jemand anderes etwas gespeichert, erfährst du es, statt es zu überschreiben.
+
+## Was du ändern kannst
+
+Die Übersicht zeigt bei jeder Funktion, ob sie an ist. Alles, was im Dashboard noch fehlt, führt zu seiner Anleitung, denn das richtest du in Discord ein.
+
+> An einem Computer, den auch andere benutzen, meldest du dich am Ende besser ab, im Menü hinter deinem Bild. Sonst bleibst du bis zu eine Woche angemeldet.

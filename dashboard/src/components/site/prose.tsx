@@ -1,12 +1,24 @@
 import { cn } from 'cn';
 import { Lightbulb } from 'lucide-react';
+import { useLocale } from 'next-intl';
 import Link from 'next/link';
 import Markdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
 import { idOf } from '@/lib/headings';
+import { localizeCommand } from '@/lib/reference';
 
 export const LINK = 'font-medium text-primary underline underline-offset-4 hover:no-underline dark:text-ring';
+
+/** Something to type. Commands are written by their names in English, and shown as they're called in the page's language. */
+function InlineCode({ children }: { children?: React.ReactNode }) {
+  const locale = useLocale();
+  return (
+    <code className='rounded-sm bg-muted px-1 py-0.5 font-mono text-[0.875em] wrap-break-word text-foreground'>
+      {typeof children === 'string' ? localizeCommand(children, locale) : children}
+    </code>
+  );
+}
 
 const COMPONENTS: Components = {
   h1: ({ children }) => <h1 className='font-heading text-4xl leading-tight font-black tracking-tight text-foreground sm:text-5xl'>{children}</h1>,
@@ -21,7 +33,7 @@ const COMPONENTS: Components = {
   ol: ({ children }) => <ol className='mt-4 list-decimal space-y-3 pl-5 marker:font-heading marker:font-extrabold marker:text-ring'>{children}</ol>,
   strong: ({ children }) => <strong className='font-semibold text-foreground'>{children}</strong>,
   em: ({ children }) => <em className='text-sm not-italic'>{children}</em>,
-  code: ({ children }) => <code className='rounded-sm bg-muted px-1 py-0.5 font-mono text-[0.875em] wrap-break-word text-foreground'>{children}</code>,
+  code: ({ children }) => <InlineCode>{children}</InlineCode>,
   a: ({ href = '', children }) =>
     // Leads to Discord, which can't be loaded ahead
     href === '/invite' ? (

@@ -1,3 +1,4 @@
+import { getLocale } from 'next-intl/server';
 import { Contents } from '@/components/site/contents';
 import { Prose } from '@/components/site/prose';
 import { titlesOf } from '@/lib/headings';
@@ -19,7 +20,7 @@ function fillIn(text: string) {
 
 /** One of the legal texts, with its parts listed beside it where there's room. */
 export async function LegalPage({ file }: { file: 'imprint' | 'privacy' | 'terms' }) {
-  const text = fillIn(await readText('legal', file));
+  const text = fillIn(await readText('legal', file, await getLocale()));
   return (
     <div className='shell grid gap-16 py-12 sm:py-20 lg:grid-cols-[14rem_minmax(0,1fr)]'>
       <Contents titles={titlesOf(text)} className='max-lg:hidden' />

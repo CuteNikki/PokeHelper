@@ -1,4 +1,10 @@
-import reference from '../../docs/reference.json';
+import 'server-only';
+
+import type { Messages } from 'next-intl';
+
+import german from '../../docs/de/reference.json';
+import english from '../../docs/en/reference.json';
+import type { Locale } from '@/i18n/locales';
 
 /** What the bot says about its commands and settings, written by `bun run docs` in the bot's folder. */
 
@@ -14,6 +20,8 @@ interface CommandOption {
 }
 
 export interface BotCommand {
+  /** Its name in English, which the guides use. */
+  id: string;
   name: string;
   category: string;
   /** Typed in the chat, or picked under Apps in the menu of a person or a message. */
@@ -23,55 +31,53 @@ export interface BotCommand {
   /** Whether it also works outside of servers with the bot. */
   everywhere: boolean;
   options: CommandOption[];
-  subcommands: { name: string; description: string; options: CommandOption[] }[];
+  subcommands: { id: string; name: string; description: string; options: CommandOption[] }[];
 }
 
-export const COMMANDS = reference.commands as BotCommand[];
-export const SETTINGS: Partial<Record<string, Described[]>> = reference.settings;
-export const PLACEHOLDERS: Described[] = reference.placeholders;
-export const DATE_STYLES: Described[] = reference.dateStyles;
+interface Reference {
+  commands: BotCommand[];
+  settings: Partial<Record<string, Described[]>>;
+  placeholders: Described[];
+  dateStyles: Described[];
+}
 
-/** The categories in the order they're listed in, with what they're called. */
-export const CATEGORIES: Record<string, string> = {
-  pokemon: 'Pokémon',
-  fun: 'Actions',
-  counting: 'Counting',
-  leveling: 'Leveling',
-  birthday: 'Birthdays',
-  giveaway: 'Giveaways',
-  starboard: 'Starboard',
-  suggestions: 'Suggestions',
-  welcome: 'Welcome and leave',
-  messages: 'Custom messages',
-  'role-menu': 'Role menus',
-  sticky: 'Sticky messages',
-  tickets: 'Tickets',
-  moderation: 'Moderation',
-  logs: 'Server logs',
-  'temp-voice': 'Temporary voice',
-  reminders: 'Reminders',
-  afk: 'Away',
-  general: 'General',
-};
+const REFERENCES: Record<Locale, Reference> = { en: english as Reference, de: german as Reference };
+export const referenceIn = (locale: Locale) => REFERENCES[locale];
 
-/** What the commands in Discord's menus do, which can't have a description there. */
-export const MENU_ABOUT: Partial<Record<string, string>> = {
-  'Add role menu': 'Let members react to that message to get roles',
-  'Edit message': 'Change a message the bot posted, or copy any other into a new one',
-  'Friend codes': 'See their friend codes',
-  Interact: 'Hug, pat or poke them with a GIF',
-  'Manage giveaway': 'End, change, cancel or draw that giveaway again',
-  Moderation: 'See their cases, and warn, time out, kick or ban them',
-  Rank: 'See their level and XP',
-  React: 'Answer that message with a GIF',
-  'User info': 'See their account, when they joined and their roles',
-};
+/** The categories in the order they're listed in, with where their names are in the messages. */
+export const CATEGORIES = {
+  pokemon: 'docs.categories.pokemon',
+  fun: 'docs.categories.fun',
+  counting: 'guides.counting.title',
+  leveling: 'guides.leveling.title',
+  birthday: 'guides.birthdays.title',
+  giveaway: 'guides.giveaways.title',
+  starboard: 'guides.starboard.title',
+  suggestions: 'guides.suggestions.title',
+  welcome: 'guides.welcome.title',
+  messages: 'guides.custom-messages.title',
+  'role-menu': 'guides.role-menus.title',
+  sticky: 'guides.sticky-messages.title',
+  tickets: 'guides.tickets.title',
+  moderation: 'guides.moderation.title',
+  logs: 'guides.logs.title',
+  'temp-voice': 'guides.temporary-voice.title',
+  reminders: 'docs.categories.reminders',
+  afk: 'docs.categories.afk',
+  general: 'docs.categories.general',
+} as const;
 
-/** What has to be right-clicked for a command that isn't typed. */
-const TARGETS = { user: 'member', message: 'message' };
-
-/** How to get to a command, step by step, like `/rank` or `Right-click a member`, `Apps`, `Rank`. */
-export const stepsOf = ({ kind, name }: BotCommand) => (kind === 'slash' ? [`/${name}`] : [`Right-click a ${TARGETS[kind]}`, 'Apps', name]);
+/** What the commands in Discord's menus do is in the messages, as they can't have a description there. */
+export type MenuCommand = keyof Messages['docs']['menus'];
 
 /** Where a command is on the page with all of them. Some have the same name as a menu. */
-export const commandId = ({ kind, name }: BotCommand) => `${kind}-${name.toLowerCase().replaceAll(' ', '-')}`;
+export const commandId = ({ kind, id }: BotCommand) => `${kind}-${id.toLowerCase().replaceAll(' ', '-')}`;
+
+/** A command as it's called in a language, from how it's written in the guides, like `/counting-config setup`. Other texts stay. */
+export function localizeCommand(text: string, locale: Locale) {
+  const [, id, subId, rest = ''] = /^\/([\w-]+)(?: ([\w-]+))?(.*)$/.exec(text) ?? [];
+  const command = referenceIn(locale).commands.find((candidate) => candidate.kind === 'slash' && candidate.id === id);
+  if (!command) return text;
+  const subcommand = command.subcommands.find((candidate) => candidate.id === subId);
+  return `/${[command.name, subcommand?.name ?? subId].filter(Boolean).join(' ')}${rest}`;
+}

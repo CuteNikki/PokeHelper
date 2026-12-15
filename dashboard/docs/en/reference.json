@@ -1,6 +1,7 @@
 {
   "commands": [
     {
+      "id": "afk",
       "name": "afk",
       "category": "afk",
       "kind": "slash",
@@ -17,6 +18,7 @@
       "subcommands": []
     },
     {
+      "id": "birthday",
       "name": "birthday",
       "category": "birthday",
       "kind": "slash",
@@ -27,6 +29,7 @@
       "subcommands": []
     },
     {
+      "id": "birthday-config",
       "name": "birthday-config",
       "category": "birthday",
       "kind": "slash",
@@ -36,11 +39,13 @@
       "options": [],
       "subcommands": [
         {
+          "id": "settings",
           "name": "settings",
           "description": "Change the birthday announcement channel, role and more",
           "options": []
         },
         {
+          "id": "reset",
           "name": "reset",
           "description": "Reset the birthday settings of this server",
           "options": []
@@ -48,6 +53,7 @@
       ]
     },
     {
+      "id": "counting",
       "name": "counting",
       "category": "counting",
       "kind": "slash",
@@ -57,16 +63,19 @@
       "options": [],
       "subcommands": [
         {
+          "id": "info",
           "name": "info",
           "description": "The current run, its milestones and the records",
           "options": []
         },
         {
+          "id": "leaderboard",
           "name": "leaderboard",
           "description": "The members who counted the most",
           "options": []
         },
         {
+          "id": "user",
           "name": "user",
           "description": "A member's counting stats",
           "options": [
@@ -78,6 +87,7 @@
           ]
         },
         {
+          "id": "runs",
           "name": "runs",
           "description": "The most recent runs and how they ended",
           "options": []
@@ -85,6 +95,7 @@
       ]
     },
     {
+      "id": "counting-config",
       "name": "counting-config",
       "category": "counting",
       "kind": "slash",
@@ -94,6 +105,7 @@
       "options": [],
       "subcommands": [
         {
+          "id": "setup",
           "name": "setup",
           "description": "Set up the counting game",
           "options": [
@@ -105,11 +117,13 @@
           ]
         },
         {
+          "id": "settings",
           "name": "settings",
           "description": "Change the counting game settings",
           "options": []
         },
         {
+          "id": "reset",
           "name": "reset",
           "description": "Remove the counting game and all its stats",
           "options": []
@@ -117,6 +131,7 @@
       ]
     },
     {
+      "id": "Interact",
       "name": "Interact",
       "category": "fun",
       "kind": "user",
@@ -127,6 +142,7 @@
       "subcommands": []
     },
     {
+      "id": "interact",
       "name": "interact",
       "category": "fun",
       "kind": "slash",
@@ -136,6 +152,7 @@
       "options": [],
       "subcommands": [
         {
+          "id": "bite",
           "name": "bite",
           "description": "Bite someone",
           "options": [
@@ -147,6 +164,7 @@
           ]
         },
         {
+          "id": "blowkiss",
           "name": "blowkiss",
           "description": "Blow someone a kiss",
           "options": [
@@ -158,6 +176,7 @@
           ]
         },
         {
+          "id": "bonk",
           "name": "bonk",
           "description": "Bonk someone",
           "options": [
@@ -169,6 +188,7 @@
           ]
         },
         {
+          "id": "carry",
           "name": "carry",
           "description": "Carry someone",
           "options": [
@@ -180,6 +200,7 @@
           ]
         },
         {
+          "id": "cuddle",
           "name": "cuddle",
           "description": "Cuddle someone",
           "options": [
@@ -191,6 +212,7 @@
           ]
         },
         {
+          "id": "feed",
           "name": "feed",
           "description": "Feed someone",
           "options": [
@@ -202,6 +224,7 @@
           ]
         },
         {
+          "id": "handhold",
           "name": "handhold",
           "description": "Hold someone's hand",
           "options": [
@@ -213,6 +236,7 @@
           ]
         },
         {
+          "id": "handshake",
           "name": "handshake",
           "description": "Shake someone's hand",
           "options": [
@@ -224,6 +248,7 @@
           ]
         },
         {
+          "id": "highfive",
           "name": "highfive",
           "description": "High-five someone",
           "options": [
@@ -235,6 +260,7 @@
           ]
         },
         {
+          "id": "hug",
           "name": "hug",
           "description": "Hug someone",
           "options": [
@@ -246,6 +272,7 @@
           ]
         },
         {
+          "id": "kick",
           "name": "kick",
           "description": "Kick someone",
           "options": [
@@ -257,6 +284,7 @@
           ]
         },
         {
+          "id": "kiss",
           "name": "kiss",
           "description": "Kiss someone",
           "options": [
@@ -268,6 +296,7 @@
           ]
         },
         {
+          "id": "lappillow",
           "name": "lappillow",
           "description": "Let someone rest on your lap",
           "options": [
@@ -279,6 +308,7 @@
           ]
         },
         {
+          "id": "pat",
           "name": "pat",
           "description": "Pat someone",
           "options": [
@@ -290,6 +320,7 @@
           ]
         },
         {
+          "id": "peck",
           "name": "peck",
           "description": "Give someone a peck",
           "options": [
@@ -301,6 +332,7 @@
           ]
         },
         {
+          "id": "poke",
           "name": "poke",
           "description": "Poke someone",
           "options": [
@@ -312,6 +344,7 @@
           ]
         },
         {
+          "id": "punch",
           "name": "punch",
           "description": "Punch someone",
           "options": [
@@ -323,6 +356,7 @@
           ]
         },
         {
+          "id": "slap",
           "name": "slap",
           "description": "Slap someone",
           "options": [
@@ -334,6 +368,7 @@
           ]
         },
         {
+          "id": "tickle",
           "name": "tickle",
           "description": "Tickle someone",
           "options": [
@@ -345,6 +380,7 @@
           ]
         },
         {
+          "id": "yeet",
           "name": "yeet",
           "description": "Yeet someone",
           "options": [
@@ -358,6 +394,7 @@
       ]
     },
     {
+      "id": "react",
       "name": "react",
       "category": "fun",
       "kind": "slash",
@@ -367,126 +404,151 @@
       "options": [],
       "subcommands": [
         {
+          "id": "angry",
           "name": "angry",
           "description": "Be angry",
           "options": []
         },
         {
+          "id": "blush",
           "name": "blush",
           "description": "Blush",
           "options": []
         },
         {
+          "id": "bored",
           "name": "bored",
           "description": "Be bored",
           "options": []
         },
         {
+          "id": "clap",
           "name": "clap",
           "description": "Clap",
           "options": []
         },
         {
+          "id": "confused",
           "name": "confused",
           "description": "Be confused",
           "options": []
         },
         {
+          "id": "cry",
           "name": "cry",
           "description": "Cry",
           "options": []
         },
         {
+          "id": "dance",
           "name": "dance",
           "description": "Dance",
           "options": []
         },
         {
+          "id": "facepalm",
           "name": "facepalm",
           "description": "Facepalm",
           "options": []
         },
         {
+          "id": "happy",
           "name": "happy",
           "description": "Be happy",
           "options": []
         },
         {
+          "id": "laugh",
           "name": "laugh",
           "description": "Laugh",
           "options": []
         },
         {
+          "id": "lurk",
           "name": "lurk",
           "description": "Lurk",
           "options": []
         },
         {
+          "id": "nod",
           "name": "nod",
           "description": "Nod",
           "options": []
         },
         {
+          "id": "nope",
           "name": "nope",
           "description": "Say nope",
           "options": []
         },
         {
+          "id": "pout",
           "name": "pout",
           "description": "Pout",
           "options": []
         },
         {
+          "id": "shocked",
           "name": "shocked",
           "description": "Be shocked",
           "options": []
         },
         {
+          "id": "shrug",
           "name": "shrug",
           "description": "Shrug",
           "options": []
         },
         {
+          "id": "sip",
           "name": "sip",
           "description": "Take a sip",
           "options": []
         },
         {
+          "id": "sleep",
           "name": "sleep",
           "description": "Fall asleep",
           "options": []
         },
         {
+          "id": "smile",
           "name": "smile",
           "description": "Smile",
           "options": []
         },
         {
+          "id": "smug",
           "name": "smug",
           "description": "Look smug",
           "options": []
         },
         {
+          "id": "tableflip",
           "name": "tableflip",
           "description": "Flip a table",
           "options": []
         },
         {
+          "id": "think",
           "name": "think",
           "description": "Think",
           "options": []
         },
         {
+          "id": "thumbsup",
           "name": "thumbsup",
           "description": "Give a thumbs up",
           "options": []
         },
         {
+          "id": "wave",
           "name": "wave",
           "description": "Wave",
           "options": []
         },
         {
+          "id": "wink",
           "name": "wink",
           "description": "Wink",
           "options": []
@@ -494,6 +556,7 @@
       ]
     },
     {
+      "id": "React",
       "name": "React",
       "category": "fun",
       "kind": "message",
@@ -504,6 +567,7 @@
       "subcommands": []
     },
     {
+      "id": "User info",
       "name": "User info",
       "category": "general",
       "kind": "user",
@@ -514,6 +578,7 @@
       "subcommands": []
     },
     {
+      "id": "botinfo",
       "name": "botinfo",
       "category": "general",
       "kind": "slash",
@@ -524,6 +589,7 @@
       "subcommands": []
     },
     {
+      "id": "help",
       "name": "help",
       "category": "general",
       "kind": "slash",
@@ -534,6 +600,7 @@
       "subcommands": []
     },
     {
+      "id": "privacy",
       "name": "privacy",
       "category": "general",
       "kind": "slash",
@@ -544,6 +611,7 @@
       "subcommands": []
     },
     {
+      "id": "serverinfo",
       "name": "serverinfo",
       "category": "general",
       "kind": "slash",
@@ -554,6 +622,7 @@
       "subcommands": []
     },
     {
+      "id": "userinfo",
       "name": "userinfo",
       "category": "general",
       "kind": "slash",
@@ -570,6 +639,7 @@
       "subcommands": []
     },
     {
+      "id": "giveaway",
       "name": "giveaway",
       "category": "giveaway",
       "kind": "slash",
@@ -579,6 +649,7 @@
       "options": [],
       "subcommands": [
         {
+          "id": "start",
           "name": "start",
           "description": "Set up a giveaway. You can add who can enter and bonus entries before it starts",
           "options": [
@@ -610,6 +681,7 @@
           ]
         },
         {
+          "id": "list",
           "name": "list",
           "description": "See this server's giveaways, and end, cancel or delete them",
           "options": []
@@ -617,6 +689,7 @@
       ]
     },
     {
+      "id": "Manage giveaway",
       "name": "Manage giveaway",
       "category": "giveaway",
       "kind": "message",
@@ -627,6 +700,7 @@
       "subcommands": []
     },
     {
+      "id": "Rank",
       "name": "Rank",
       "category": "leveling",
       "kind": "user",
@@ -637,6 +711,7 @@
       "subcommands": []
     },
     {
+      "id": "leaderboard",
       "name": "leaderboard",
       "category": "leveling",
       "kind": "slash",
@@ -663,6 +738,7 @@
       "subcommands": []
     },
     {
+      "id": "leveling-config",
       "name": "leveling-config",
       "category": "leveling",
       "kind": "slash",
@@ -672,11 +748,13 @@
       "options": [],
       "subcommands": [
         {
+          "id": "settings",
           "name": "settings",
           "description": "Change the leveling settings, rewards and multipliers",
           "options": []
         },
         {
+          "id": "reset",
           "name": "reset",
           "description": "Reset the leveling settings, rewards and multipliers",
           "options": []
@@ -684,6 +762,7 @@
       ]
     },
     {
+      "id": "rank",
       "name": "rank",
       "category": "leveling",
       "kind": "slash",
@@ -710,6 +789,7 @@
       "subcommands": []
     },
     {
+      "id": "logs-config",
       "name": "logs-config",
       "category": "logs",
       "kind": "slash",
@@ -719,11 +799,13 @@
       "options": [],
       "subcommands": [
         {
+          "id": "settings",
           "name": "settings",
           "description": "Change the log channels, which events are logged, and what to leave out",
           "options": []
         },
         {
+          "id": "reset",
           "name": "reset",
           "description": "Reset the log settings of this server",
           "options": []
@@ -731,6 +813,7 @@
       ]
     },
     {
+      "id": "message-config",
       "name": "message-config",
       "category": "messages",
       "kind": "slash",
@@ -740,6 +823,7 @@
       "options": [],
       "subcommands": [
         {
+          "id": "create",
           "name": "create",
           "description": "Create a message, then add its texts, pictures and buttons",
           "options": [
@@ -761,6 +845,7 @@
           ]
         },
         {
+          "id": "edit",
           "name": "edit",
           "description": "Edit a message, or see them all",
           "options": [
@@ -774,6 +859,7 @@
       ]
     },
     {
+      "id": "Edit message",
       "name": "Edit message",
       "category": "messages",
       "kind": "message",
@@ -784,6 +870,7 @@
       "subcommands": []
     },
     {
+      "id": "Moderation",
       "name": "Moderation",
       "category": "moderation",
       "kind": "user",
@@ -794,6 +881,7 @@
       "subcommands": []
     },
     {
+      "id": "ban",
       "name": "ban",
       "category": "moderation",
       "kind": "slash",
@@ -830,6 +918,7 @@
       "subcommands": []
     },
     {
+      "id": "cases",
       "name": "cases",
       "category": "moderation",
       "kind": "slash",
@@ -846,6 +935,7 @@
       "subcommands": []
     },
     {
+      "id": "kick",
       "name": "kick",
       "category": "moderation",
       "kind": "slash",
@@ -872,6 +962,7 @@
       "subcommands": []
     },
     {
+      "id": "purge",
       "name": "purge",
       "category": "moderation",
       "kind": "slash",
@@ -893,6 +984,7 @@
       "subcommands": []
     },
     {
+      "id": "timeout",
       "name": "timeout",
       "category": "moderation",
       "kind": "slash",
@@ -924,6 +1016,7 @@
       "subcommands": []
     },
     {
+      "id": "unban",
       "name": "unban",
       "category": "moderation",
       "kind": "slash",
@@ -945,6 +1038,7 @@
       "subcommands": []
     },
     {
+      "id": "untimeout",
       "name": "untimeout",
       "category": "moderation",
       "kind": "slash",
@@ -971,6 +1065,7 @@
       "subcommands": []
     },
     {
+      "id": "warn",
       "name": "warn",
       "category": "moderation",
       "kind": "slash",
@@ -997,6 +1092,7 @@
       "subcommands": []
     },
     {
+      "id": "Friend codes",
       "name": "Friend codes",
       "category": "pokemon",
       "kind": "user",
@@ -1007,6 +1103,7 @@
       "subcommands": []
     },
     {
+      "id": "ability",
       "name": "ability",
       "category": "pokemon",
       "kind": "slash",
@@ -1023,6 +1120,7 @@
       "subcommands": []
     },
     {
+      "id": "berry",
       "name": "berry",
       "category": "pokemon",
       "kind": "slash",
@@ -1039,6 +1137,7 @@
       "subcommands": []
     },
     {
+      "id": "dex",
       "name": "dex",
       "category": "pokemon",
       "kind": "slash",
@@ -1055,6 +1154,7 @@
       "subcommands": []
     },
     {
+      "id": "friendcode",
       "name": "friendcode",
       "category": "pokemon",
       "kind": "slash",
@@ -1064,11 +1164,13 @@
       "options": [],
       "subcommands": [
         {
+          "id": "set",
           "name": "set",
           "description": "Add or change your friend codes",
           "options": []
         },
         {
+          "id": "view",
           "name": "view",
           "description": "Show your friend codes or someone else's",
           "options": [
@@ -1087,6 +1189,7 @@
       ]
     },
     {
+      "id": "guess",
       "name": "guess",
       "category": "pokemon",
       "kind": "slash",
@@ -1103,6 +1206,7 @@
       "subcommands": []
     },
     {
+      "id": "item",
       "name": "item",
       "category": "pokemon",
       "kind": "slash",
@@ -1119,6 +1223,7 @@
       "subcommands": []
     },
     {
+      "id": "location",
       "name": "location",
       "category": "pokemon",
       "kind": "slash",
@@ -1135,6 +1240,7 @@
       "subcommands": []
     },
     {
+      "id": "move",
       "name": "move",
       "category": "pokemon",
       "kind": "slash",
@@ -1151,6 +1257,7 @@
       "subcommands": []
     },
     {
+      "id": "nature",
       "name": "nature",
       "category": "pokemon",
       "kind": "slash",
@@ -1167,6 +1274,7 @@
       "subcommands": []
     },
     {
+      "id": "pokedex",
       "name": "pokedex",
       "category": "pokemon",
       "kind": "slash",
@@ -1188,6 +1296,7 @@
       "subcommands": []
     },
     {
+      "id": "team",
       "name": "team",
       "category": "pokemon",
       "kind": "slash",
@@ -1229,6 +1338,7 @@
       "subcommands": []
     },
     {
+      "id": "type",
       "name": "type",
       "category": "pokemon",
       "kind": "slash",
@@ -1245,6 +1355,7 @@
       "subcommands": []
     },
     {
+      "id": "remind",
       "name": "remind",
       "category": "reminders",
       "kind": "slash",
@@ -1254,6 +1365,7 @@
       "options": [],
       "subcommands": [
         {
+          "id": "set",
           "name": "set",
           "description": "Set a reminder, once or repeating",
           "options": [
@@ -1285,6 +1397,7 @@
           ]
         },
         {
+          "id": "list",
           "name": "list",
           "description": "See and delete your reminders",
           "options": []
@@ -1292,6 +1405,7 @@
       ]
     },
     {
+      "id": "role-menu-config",
       "name": "role-menu-config",
       "category": "role-menu",
       "kind": "slash",
@@ -1301,6 +1415,7 @@
       "options": [],
       "subcommands": [
         {
+          "id": "create",
           "name": "create",
           "description": "Create a role menu with buttons in a channel, or with reactions on a message",
           "options": [
@@ -1322,6 +1437,7 @@
           ]
         },
         {
+          "id": "settings",
           "name": "settings",
           "description": "Change a role menu, or see them all",
           "options": [
@@ -1335,6 +1451,7 @@
       ]
     },
     {
+      "id": "Add role menu",
       "name": "Add role menu",
       "category": "role-menu",
       "kind": "message",
@@ -1345,6 +1462,7 @@
       "subcommands": []
     },
     {
+      "id": "starboard-config",
       "name": "starboard-config",
       "category": "starboard",
       "kind": "slash",
@@ -1354,11 +1472,13 @@
       "options": [],
       "subcommands": [
         {
+          "id": "settings",
           "name": "settings",
           "description": "Change the starboard channel, its emoji, how many reactions it takes and more",
           "options": []
         },
         {
+          "id": "reset",
           "name": "reset",
           "description": "Reset the starboard settings of this server",
           "options": []
@@ -1366,6 +1486,7 @@
       ]
     },
     {
+      "id": "sticky",
       "name": "sticky",
       "category": "sticky",
       "kind": "slash",
@@ -1375,6 +1496,7 @@
       "options": [],
       "subcommands": [
         {
+          "id": "set",
           "name": "set",
           "description": "Set a channel's sticky message, or change the one it has",
           "options": [
@@ -1386,6 +1508,7 @@
           ]
         },
         {
+          "id": "remove",
           "name": "remove",
           "description": "Remove a channel's sticky message",
           "options": [
@@ -1397,6 +1520,7 @@
           ]
         },
         {
+          "id": "list",
           "name": "list",
           "description": "See this server's sticky messages",
           "options": []
@@ -1404,6 +1528,7 @@
       ]
     },
     {
+      "id": "suggest",
       "name": "suggest",
       "category": "suggestions",
       "kind": "slash",
@@ -1414,6 +1539,7 @@
       "subcommands": []
     },
     {
+      "id": "suggestion-config",
       "name": "suggestion-config",
       "category": "suggestions",
       "kind": "slash",
@@ -1423,11 +1549,13 @@
       "options": [],
       "subcommands": [
         {
+          "id": "settings",
           "name": "settings",
           "description": "Change the suggestion channel, threads, anonymous suggestions, staff roles and more",
           "options": []
         },
         {
+          "id": "reset",
           "name": "reset",
           "description": "Reset the suggestion settings of this server",
           "options": []
@@ -1435,6 +1563,7 @@
       ]
     },
     {
+      "id": "voice",
       "name": "voice",
       "category": "temp-voice",
       "kind": "slash",
@@ -1445,6 +1574,7 @@
       "subcommands": []
     },
     {
+      "id": "voice-config",
       "name": "voice-config",
       "category": "temp-voice",
       "kind": "slash",
@@ -1454,6 +1584,7 @@
       "options": [],
       "subcommands": [
         {
+          "id": "create",
           "name": "create",
           "description": "Make a voice channel one to join for a voice channel of your own",
           "options": [
@@ -1465,6 +1596,7 @@
           ]
         },
         {
+          "id": "settings",
           "name": "settings",
           "description": "Change a join channel, or see them all",
           "options": [
@@ -1478,6 +1610,7 @@
       ]
     },
     {
+      "id": "ticket",
       "name": "ticket",
       "category": "tickets",
       "kind": "slash",
@@ -1487,6 +1620,7 @@
       "options": [],
       "subcommands": [
         {
+          "id": "close",
           "name": "close",
           "description": "Close this ticket",
           "options": [
@@ -1498,21 +1632,25 @@
           ]
         },
         {
+          "id": "reopen",
           "name": "reopen",
           "description": "Open this closed ticket again",
           "options": []
         },
         {
+          "id": "claim",
           "name": "claim",
           "description": "Take this ticket on, so the team knows you are on it",
           "options": []
         },
         {
+          "id": "unclaim",
           "name": "unclaim",
           "description": "Let go of this ticket, so someone else can take it on",
           "options": []
         },
         {
+          "id": "add",
           "name": "add",
           "description": "Let someone into this ticket",
           "options": [
@@ -1524,6 +1662,7 @@
           ]
         },
         {
+          "id": "remove",
           "name": "remove",
           "description": "Take someone you added back out of this ticket",
           "options": [
@@ -1535,6 +1674,7 @@
           ]
         },
         {
+          "id": "rename",
           "name": "rename",
           "description": "Rename this ticket",
           "options": [
@@ -1546,6 +1686,7 @@
           ]
         },
         {
+          "id": "priority",
           "name": "priority",
           "description": "Set how urgent this ticket is",
           "options": [
@@ -1557,11 +1698,13 @@
           ]
         },
         {
+          "id": "transcript",
           "name": "transcript",
           "description": "Get the transcript of this ticket so far, only you see it",
           "options": []
         },
         {
+          "id": "delete",
           "name": "delete",
           "description": "Delete the channel of this closed ticket",
           "options": []
@@ -1569,6 +1712,7 @@
       ]
     },
     {
+      "id": "ticket-config",
       "name": "ticket-config",
       "category": "tickets",
       "kind": "slash",
@@ -1578,6 +1722,7 @@
       "options": [],
       "subcommands": [
         {
+          "id": "create",
           "name": "create",
           "description": "Create a ticket panel",
           "options": [
@@ -1594,6 +1739,7 @@
           ]
         },
         {
+          "id": "settings",
           "name": "settings",
           "description": "Change a ticket panel and its types, or see them all",
           "options": [
@@ -1607,6 +1753,7 @@
       ]
     },
     {
+      "id": "ticket-stats",
       "name": "ticket-stats",
       "category": "tickets",
       "kind": "slash",
@@ -1623,6 +1770,7 @@
       "subcommands": []
     },
     {
+      "id": "welcome-config",
       "name": "welcome-config",
       "category": "welcome",
       "kind": "slash",
@@ -1632,11 +1780,13 @@
       "options": [],
       "subcommands": [
         {
+          "id": "settings",
           "name": "settings",
           "description": "Change the welcome and leave messages, and the roles new members get",
           "options": []
         },
         {
+          "id": "test",
           "name": "test",
           "description": "Post a welcome or leave message in its channel, with you as the member, without pinging anyone",
           "options": [
@@ -1648,6 +1798,7 @@
           ]
         },
         {
+          "id": "reset",
           "name": "reset",
           "description": "Reset the welcome and leave settings of this server",
           "options": []

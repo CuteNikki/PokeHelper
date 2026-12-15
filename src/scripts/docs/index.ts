@@ -1,9 +1,11 @@
-import { buildReference, REFERENCE_FILE, writeReference } from './reference';
+import { buildReference, referenceFile, writeReference } from './reference';
 
-import { initI18Next } from 'utility/i18next';
+import { initI18Next, supportedLanguages } from 'utility/i18next';
 
 // Writes what the documentation says about commands and settings. Run it after changing their names or descriptions.
 await initI18Next();
-await Bun.write(REFERENCE_FILE, writeReference(await buildReference()));
-console.log(`Wrote ${REFERENCE_FILE}`);
+for (const language of supportedLanguages) {
+  await Bun.write(referenceFile(language), writeReference(await buildReference(language)));
+  console.log(`Wrote ${referenceFile(language)}`);
+}
 process.exit(0);

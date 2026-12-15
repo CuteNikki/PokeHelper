@@ -67,6 +67,7 @@ To write server logs, the bot reads information Discord shares with it, like mem
 - `login`, for 10 minutes: remembers that you're at Discord logging in, and which page you came from.
 - `session`, for up to a week: keeps you logged in.
 - `sidebar_state`, for a week: whether the dashboard's sidebar is open.
+- `locale`, for a year: the language you picked for the website. It's only set when you pick one.
 - `theme`, in the browser's local storage until you clear it: whether you picked the light or dark design.
 
 **Pictures from elsewhere:** in the dashboard, your browser loads profile pictures and server icons straight from Discord, and pictures in a server's messages from wherever they're hosted. These services see your IP address when it does. Everything else, fonts included, comes from the website itself.

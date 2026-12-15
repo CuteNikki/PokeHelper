@@ -51,3 +51,9 @@ export function BoxTitle({ children }: { children: React.ReactNode }) {
 export function Mention({ children }: { children: React.ReactNode }) {
   return <span className='rounded-sm bg-discord-mention px-0.5 font-medium text-discord-mention-text'>@{children}</span>;
 }
+
+/** What texts of the demos are marked up with: `<b>` and `<m>` for a mention. */
+export const RICH = {
+  b: (text: React.ReactNode) => <strong>{text}</strong>,
+  m: (text: React.ReactNode) => <Mention>{text}</Mention>,
+};

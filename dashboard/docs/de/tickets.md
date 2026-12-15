@@ -1,0 +1,40 @@
+Private Gespräche zwischen einem Mitglied und deinem Team, mit einem Klick geöffnet.
+
+## Einrichten
+
+1. Schreib `/ticket-config create` mit dem Kanal für das Panel und einem Namen.
+2. Füg für jede Art von Ticket einen Typ hinzu, wie Support oder Meldungen. Mit dem ersten wird das Panel gepostet.
+3. Öffne einen Typ und wähl seine **Team-Rollen**, die seine Tickets sehen und sich darum kümmern.
+4. Füg bis zu fünf Fragen hinzu, wenn du vorher mehr wissen willst.
+
+### Das Panel
+
+```settings
+tickets.config
+```
+
+### Jeder Typ
+
+```settings
+tickets.config.type
+```
+
+## Ein Ticket bearbeiten
+
+Das Team übernimmt ein Ticket mit seinem Button, damit alle wissen, wer sich kümmert. Im Ticket kann `/ticket` auch Leute hinzufügen und entfernen, es umbenennen, festlegen, wie dringend es ist, und ein Protokoll holen.
+
+Beim Schließen wird nach einem Grund gefragt, und das Ticket ist gesperrt. Es lässt sich wieder öffnen, bis sein Kanal gelöscht wird.
+
+## Protokolle und Bewertungen
+
+Mit einem **Log-Kanal** bekommst du von jedem geschlossenen Ticket ein Protokoll: eine Webseite, die wie Discord aussieht, mit den Bildern, und eine Textdatei. Mitglieder können auch eins per DM bekommen und die Hilfe mit 1 bis 5 Sternen bewerten.
+
+`/ticket-stats` zeigt, wie viele Tickets es gab, wie schnell sie beantwortet und wie sie bewertet wurden.
+
+> Großer Server? Lass Tickets als **private Threads** öffnen. Die zählen nicht zu den 500 Kanälen, die Discord höchstens erlaubt.
+
+## Befehle
+
+```commands
+tickets
+```
