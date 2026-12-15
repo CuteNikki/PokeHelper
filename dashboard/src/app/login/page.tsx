@@ -3,10 +3,11 @@ import type { Metadata } from 'next';
 
 import { Center } from '@/components/center';
 import { Button } from '@/components/ui/button';
+import { PRIVATE } from '@/lib/metadata';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('login');
-  return { title: t('title') };
+  return { title: t('title'), ...PRIVATE };
 }
 
 export default async function Page({ searchParams }: PageProps<'/login'>) {

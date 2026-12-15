@@ -4,11 +4,12 @@ import Link from 'next/link';
 
 import { LINK } from '@/components/site/prose';
 import { GROUPS, guidePath } from '@/lib/docs';
+import { pageMetadata } from '@/lib/metadata';
 import { order } from '@/lib/order';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('docs');
-  return { title: t('title'), description: t('about') };
+  return pageMetadata({ title: t('title'), description: t('about'), path: '/docs' });
 }
 
 export default async function Page() {

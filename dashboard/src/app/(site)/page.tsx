@@ -1,6 +1,8 @@
 import { ArrowRight } from 'lucide-react';
 import { type Messages, useTranslations } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
 import { cn } from 'cn';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { CountingChat, GeneralChat, RankChat, RoleChat, TicketChat } from '@/components/home/chats';
@@ -13,10 +15,16 @@ import { Reveal } from '@/components/motion';
 import { Button } from '@/components/ui/button';
 import { guideOf, guidePath, type GuideSlug } from '@/lib/docs';
 import { order } from '@/lib/order';
+import { pageMetadata } from '@/lib/metadata';
 
 const MORE = (['moderation', 'logs', 'giveaways', 'birthdays', 'starboard', 'suggestions', 'temporary-voice', 'reminders'] as const).map(guideOf);
 
 const BIG = 'h-12 rounded-xl px-6 text-base';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('meta');
+  return pageMetadata({ description: t('description'), path: '/' });
+}
 
 function Buttons({ outline }: { outline: string }) {
   const t = useTranslations('common');

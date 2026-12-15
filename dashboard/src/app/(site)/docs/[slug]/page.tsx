@@ -10,6 +10,7 @@ import { GuideText } from '@/components/docs/guide-text';
 import { Commands } from '@/components/docs/reference';
 import { Contents } from '@/components/site/contents';
 import { type Guide, GUIDES, guidePath } from '@/lib/docs';
+import { pageMetadata } from '@/lib/metadata';
 import { idOf, titlesOf } from '@/lib/headings';
 import { CATEGORIES } from '@/lib/reference';
 import { readText } from '@/lib/texts';
@@ -22,7 +23,7 @@ const guideOf = async (params: PageProps<'/docs/[slug]'>['params']) => {
 export async function generateMetadata({ params }: PageProps<'/docs/[slug]'>): Promise<Metadata> {
   const { slug } = await guideOf(params);
   const t = await getTranslations('guides');
-  return { title: t(`${slug}.title`), description: `${t(`${slug}.about`)}.` };
+  return pageMetadata({ title: t(`${slug}.title`), description: `${t(`${slug}.about`)}.`, path: guidePath(slug) });
 }
 
 /** The guide before or after this one. */

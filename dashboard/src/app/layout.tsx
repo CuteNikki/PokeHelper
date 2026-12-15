@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import { Geist, Geist_Mono, Noto_Sans, Nunito } from 'next/font/google';
 
 import { Providers } from '@/components/providers';
+import { SITE_NAME, siteUrl } from '@/lib/metadata';
 
 import './globals.css';
 import './discord.css';
@@ -17,7 +18,13 @@ const notoSans = Noto_Sans({ variable: '--font-noto-sans', subsets: ['latin'] })
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('meta');
-  return { title: { default: 'Poke Helper', template: '%s - Poke Helper' }, description: t('description'), icons: '/poke-helper.png' };
+  // The icons and the picture for shared links are files in this folder, which Next adds by itself
+  return {
+    metadataBase: siteUrl(),
+    applicationName: SITE_NAME,
+    title: { default: SITE_NAME, template: `%s - ${SITE_NAME}` },
+    description: t('description'),
+  };
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

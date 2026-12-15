@@ -6,13 +6,14 @@ import { AddServers } from '@/components/add-servers';
 import { Landscape } from '@/components/scene/landscape';
 import { ServerIcon } from '@/components/server-icon';
 import { order } from '@/lib/order';
+import { PRIVATE } from '@/lib/metadata';
 import { serverPath } from '@/lib/pages';
 import { getServerList } from '@/lib/servers';
 import { requireSession } from '@/lib/session';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('site');
-  return { title: t('servers') };
+  return { title: t('servers'), ...PRIVATE };
 }
 
 /** Asks which server to set up. */
