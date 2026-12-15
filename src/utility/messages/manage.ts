@@ -59,6 +59,12 @@ export async function buildVersion(message: CustomMessage, content: MessageConte
   return buildCustomMessage(message.id, content, await loadFiles(message.guildId, content), draft);
 }
 
+/** Why a message can't be posted or previewed as it is, or null if it can, with the sizes of the server's uploads looked up. */
+export async function postProblem(guildId: string, content: MessageContent): Promise<ContentProblem | null> {
+  const files = await getMessageFileInfo(guildId);
+  return contentProblem(content, new Map([...files].map(([id, file]) => [id, file.size])));
+}
+
 /**
  * What a change makes the draft go past, which it didn't before, or null if nothing. Problems it had already don't keep a change that takes
  * something out from being saved. Emptiness and missing uploads are only checked when it's posted.
@@ -189,8 +195,7 @@ export async function postCustomMessage(guild: Guild, messageId: string, member:
   return queue.run(guild.id, async () => {
     const message = await getCustomMessage(messageId);
     if (message?.guildId !== guild.id) return { error: t('customMessages.notFound') };
-    const fileInfo = await getMessageFileInfo(guild.id);
-    const problem = contentProblem(message.draft, new Map([...fileInfo].map(([id, file]) => [id, file.size])));
+    const problem = await postProblem(guild.id, message.draft);
     if (problem) return { error: t(`customMessages.problems.${problem}`) };
 
     if (!message.channelId) return { message: await publishDraft(message.id, message.draft, null) };

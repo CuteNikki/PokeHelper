@@ -8,9 +8,9 @@ import { getCustomMessageSettings } from 'settings/customMessages';
 
 import { buildQuestion } from 'utility/confirm';
 import { getTranslate, type Translate } from 'utility/i18next';
-import { isEmptyContent, MAX_GALLERY_PICTURES, type MessageContent } from 'utility/messages/content';
+import { MAX_GALLERY_PICTURES, type MessageContent } from 'utility/messages/content';
 import { BESIDE, CUSTOM_MESSAGE_CONFIG_ID as ID, loadEditorContext, pageOfBlock, renderBlock, renderEditor, renderMessageList } from 'utility/messages/editor';
-import { buildVersion, deleteCustomMessageAndPost, discardChanges, editDraft, postCustomMessage } from 'utility/messages/manage';
+import { buildVersion, deleteCustomMessageAndPost, discardChanges, editDraft, postCustomMessage, postProblem } from 'utility/messages/manage';
 import { buildAddPicturesModal, buildButtonModal, buildCreateModal, buildPictureModal, buildTextModal, findCustomMessage } from 'utility/messages/modals';
 import { createResponse, sendError, sendResponse, withNotice } from 'utility/response';
 import { settingsContext } from 'utility/settings';
@@ -143,11 +143,13 @@ export default new Button({
         return interaction.editReply(withNotice(notice, 'success', renderEditor(outcome.message, await loadEditorContext(guild), t)));
       }
 
-      case ID.preview:
-        // Discord refuses a message that shows nothing
-        if (isEmptyContent(message.draft)) return sendError(interaction, t('customMessages.problems.empty'));
+      case ID.preview: {
+        // Discord refuses a message that shows nothing or is too long, like a copy of a long embed. A picture that's gone is only left out
+        const problem = await postProblem(guild.id, message.draft);
+        if (problem && problem !== 'missingFiles') return sendError(interaction, t(`customMessages.problems.${problem}`));
         // Only for whoever pressed it, with buttons that do what the draft says
         return sendResponse(interaction, await buildVersion(message, message.draft, true), { ephemeral: true });
+      }
 
       case ID.discard: {
         const outcome = await discardChanges(guild.id, message.id, t);
