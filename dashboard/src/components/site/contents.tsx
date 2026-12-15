@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { ArrowUp } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import { idOf } from '@/lib/headings';
@@ -21,12 +22,21 @@ function startsOf(titles: string[], end: number) {
   return starts.map((start, index) => (index < reached.length ? start : from + ((end - from) * (index - reached.length + 1)) / (left + 1)));
 }
 
+/** Where following a link to a part scrolls the page: to its title, or as far as the page goes. */
+function scrollTargetOf(title: string) {
+  const heading = document.getElementById(idOf(title));
+  if (!heading) return window.scrollY;
+  const end = document.documentElement.scrollHeight - window.innerHeight;
+  const top = heading.getBoundingClientRect().top + window.scrollY - parseFloat(getComputedStyle(heading).scrollMarginTop);
+  return Math.min(Math.max(0, top), end);
+}
+
 /** Links to the parts of a page, which stay in sight beside it and show how far it's read. */
 export function Contents({ titles, className }: { titles: string[]; className?: string }) {
   const t = useTranslations('docs');
   const list = useRef<HTMLUListElement>(null);
-  /** The part a link was followed to, and where that led. It stays the current one until the page is scrolled from there. */
-  const followed = useRef<{ index: number; at?: number }>(null);
+  /** The part a link was followed to, and where that scrolls to. It stays the current one until a scroll ends somewhere else. */
+  const followed = useRef<{ index: number; to: number }>(null);
   const [current, setCurrent] = useState(-1);
 
   useEffect(() => {
@@ -40,43 +50,52 @@ export function Contents({ titles, className }: { titles: string[]; className?: 
         (list.current?.children[index] as HTMLElement | undefined)?.style.setProperty('--read', String(read));
       });
 
-      if (followed.current) {
-        followed.current.at ??= at;
-        if (Math.abs(followed.current.at - at) > SLACK) followed.current = null;
-      }
       setCurrent(followed.current?.index ?? starts.findLastIndex((start) => start <= at));
+    };
+    // Scrolling is smooth, so on the way to a followed part the page passes others: only where it stops counts
+    const stopped = () => {
+      if (followed.current && Math.abs(followed.current.to - window.scrollY) > SLACK) followed.current = null;
+      update();
     };
     update();
     window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('scrollend', stopped);
     window.addEventListener('resize', update);
     return () => {
       window.removeEventListener('scroll', update);
+      window.removeEventListener('scrollend', stopped);
       window.removeEventListener('resize', update);
     };
   }, [titles]);
 
   return (
     <nav aria-label={t('onThisPage')} className={className}>
-      <ul ref={list} className='sticky top-26 text-sm text-muted-foreground'>
-        {titles.map((title, index) => (
-          <li
-            key={title}
-            className='relative border-l-2 before:absolute before:inset-y-0 before:-left-0.5 before:w-0.5 before:origin-top before:scale-y-(--read,0) before:bg-primary dark:before:bg-ring'
-          >
-            <a
-              href={`#${idOf(title)}`}
-              aria-current={index === current ? 'location' : undefined}
-              onClick={() => {
-                followed.current = { index };
-                setCurrent(index);
-              }}
-              className='block py-1.5 pl-5 transition-colors hover:text-foreground aria-[current]:text-primary dark:aria-[current]:text-ring'
+      <div className='sticky top-26 text-sm text-muted-foreground'>
+        <ul ref={list}>
+          {titles.map((title, index) => (
+            <li
+              key={title}
+              className='relative border-l-2 before:absolute before:inset-y-0 before:-left-0.5 before:w-0.5 before:origin-top before:scale-y-(--read,0) before:bg-primary dark:before:bg-ring'
             >
-              {title}
-            </a>
-          </li>
-        ))}
-      </ul>
+              <a
+                href={`#${idOf(title)}`}
+                aria-current={index === current ? 'location' : undefined}
+                onClick={() => {
+                  followed.current = { index, to: scrollTargetOf(title) };
+                  setCurrent(index);
+                }}
+                className='block py-1.5 pl-5 transition-colors hover:text-foreground aria-[current]:text-primary dark:aria-[current]:text-ring'
+              >
+                {title}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <a href='#top' className='mt-5 inline-flex items-center gap-1.5 py-1.5 transition-colors hover:text-foreground'>
+          <ArrowUp className='size-3.5' />
+          {t('top')}
+        </a>
+      </div>
     </nav>
   );
 }

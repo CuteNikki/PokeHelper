@@ -29,7 +29,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang={await getLocale()} className={`${geistSans.variable} ${geistMono.variable} ${nunito.variable} ${notoSans.variable}`} suppressHydrationWarning>
+    <html
+      lang={await getLocale()}
+      className={`${geistSans.variable} ${geistMono.variable} ${nunito.variable} ${notoSans.variable}`}
+      data-scroll-behavior='smooth'
+      suppressHydrationWarning
+    >
       <body className='font-sans antialiased'>
         <NextIntlClientProvider>
           <Providers>{children}</Providers>

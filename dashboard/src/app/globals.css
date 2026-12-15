@@ -321,8 +321,12 @@
 }
 
 @layer base {
-  /* On large screens everything grows with them, instead of staying small in the middle */
+  /* On large screens everything grows with them, instead of staying small in the middle. Links within a page scroll
+     smoothly; Next keeps going to another page instant, as <html> has data-scroll-behavior="smooth" */
   html {
+    @media (prefers-reduced-motion: no-preference) {
+      scroll-behavior: smooth;
+    }
     @media (width >= 120rem) {
       font-size: 112.5%;
     }
