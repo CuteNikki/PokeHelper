@@ -471,6 +471,7 @@
       "italic": "Kursiv",
       "placeholder": "Platzhalter einfügen",
       "emoji": "Emoji einfügen",
+      "mention": "Kanal oder Rolle erwähnen",
       "field": "Text",
       "placeholders": "Platzhalter",
       "length": "Zeichen in der ganzen Nachricht",
@@ -580,6 +581,12 @@
       "standard": "Standard",
       "none": "Kein Emoji gefunden",
       "loading": "Emoji werden geladen..."
+    },
+    "mention": {
+      "search": "Kanäle und Rollen suchen",
+      "channels": "Kanäle",
+      "roles": "Rollen",
+      "none": "Nichts gefunden"
     }
   },
   "welcomePage": {

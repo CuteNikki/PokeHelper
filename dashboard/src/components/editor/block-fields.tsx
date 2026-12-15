@@ -1,13 +1,14 @@
 'use client';
 
 import { cn } from 'cn';
-import { Bold, Braces, Italic, Plus, Smile, Trash2 } from 'lucide-react';
+import { AtSign, Bold, Braces, Italic, Plus, Smile, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useId, useRef } from 'react';
 
 import { ButtonFields } from '@/components/editor/button-fields';
 import { EmojiPicker } from '@/components/editor/emoji-picker';
 import { IconButton } from '@/components/editor/icon-button';
+import { MentionPicker } from '@/components/editor/mention-picker';
 import { PictureField } from '@/components/editor/picture-field';
 import { type TextActions, TextField } from '@/components/editor/text-field';
 import { Button } from '@/components/ui/button';
@@ -124,6 +125,10 @@ function TextFields({ block, data, defaultText, textLength, autoFocus, onChange 
           <EmojiPicker emojis={data.server.emojis} keepFocus onPick={(emoji) => actions.current?.insert(typeof emoji === 'string' ? emoji : `:${emoji.name}:`)}>
             <IconButton icon={Smile} label={t('text.emoji')} onMouseDown={keepFocus} />
           </EmojiPicker>
+          {/* Written by name too, as Discord shows the mentions' IDs nowhere */}
+          <MentionPicker server={data.server} onPick={(mention) => actions.current?.insert(mention)}>
+            <IconButton icon={AtSign} label={t('text.mention')} onMouseDown={keepFocus} />
+          </MentionPicker>
         </div>
         <div className='relative rounded-lg border border-input px-2.5 pt-2 pb-6 text-base transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 md:text-sm dark:bg-input/30'>
           <TextField

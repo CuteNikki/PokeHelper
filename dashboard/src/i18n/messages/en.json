@@ -471,6 +471,7 @@
       "italic": "Italic",
       "placeholder": "Insert a placeholder",
       "emoji": "Insert an emoji",
+      "mention": "Mention a channel or role",
       "field": "Text",
       "placeholders": "Placeholders",
       "length": "characters in the whole message",
@@ -580,6 +581,12 @@
       "standard": "Standard",
       "none": "No emoji found",
       "loading": "Loading emoji..."
+    },
+    "mention": {
+      "search": "Search channels and roles",
+      "channels": "Channels",
+      "roles": "Roles",
+      "none": "Nothing found"
     }
   },
   "welcomePage": {
