@@ -12,7 +12,11 @@ const nextConfig: NextConfig = {
   turbopack: { root: import.meta.dirname },
   outputFileTracingRoot: import.meta.dirname,
   // Read while the site runs
-  outputFileTracingIncludes: { '/*': ['./docs/**/*', './legal/**/*', './texts/**/*'], '/emoji/[file]': ['./node_modules/@twemoji/svg/*.svg'] },
+  outputFileTracingIncludes: {
+    '/*': ['./docs/**/*', './legal/**/*', './texts/**/*'],
+    '/emoji/[file]': ['./node_modules/@twemoji/svg/*.svg'],
+    '/emoji-data/[locale]/[file]': ['./node_modules/emojibase-data/{en,de}/{data,messages}.json'],
+  },
   headers: () =>
     Promise.resolve([
       {
