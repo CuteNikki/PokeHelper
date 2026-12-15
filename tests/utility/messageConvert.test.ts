@@ -102,6 +102,14 @@ describe('pictures', () => {
     expect([...lost]).toEqual(['files']);
   });
 
+  test("takes an attached picture only once when it's shown in an embed", () => {
+    const { content } = convert({
+      attachments: [{ url: CDN, description: null, spoiler: false }],
+      embeds: [{ description: 'A', image: { url: CDN.replace('ex=1', 'ex=2') } }],
+    });
+    expect(content.blocks.map((block) => block.type)).toEqual(['text', 'pictures']);
+  });
+
   test("uses Discord's copy of one the builder can't link, and never any other address", () => {
     const proxy = 'https://images-ext-1.discordapp.net/external/x/http/example.com/a.png';
     expect(plain(embed({ image: { url: 'http://example.com/a.png', proxy_url: proxy } }).content.blocks)).toEqual([

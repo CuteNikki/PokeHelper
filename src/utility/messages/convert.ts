@@ -75,6 +75,9 @@ function pictureUrl(media: SourceMedia): string | null {
   return media.proxy_url && isDiscordFile(media.proxy_url) ? media.proxy_url : null;
 }
 
+/** A link without what comes after the path, as Discord signs the same file's link differently each time. */
+const filePath = (url: string) => url.split('?')[0]!;
+
 /** Cut a text that's longer than one text can be, at the end of a line if there is one, so nothing of it is lost. */
 export function splitText(text: string, max: number = DiscordLimits.messageTextLength): string[] {
   const parts: string[] = [];
@@ -227,7 +230,10 @@ export function convertMessage(source: MessageSource, emojis: Iterable<CustomEmo
   };
 
   addText(source.content);
-  addPictures(source.attachments.map((file) => toPicture(file, file.description, file.spoiler)));
+  // A picture shown in an embed isn't shown as an attachment as well
+  const embedded = new Set(source.embeds.flatMap((embed) => [embed.image, embed.thumbnail].flatMap((media) => (media ? [filePath(media.url)] : []))));
+  const attachments = source.attachments.filter((file) => !embedded.has(filePath(file.url)));
+  addPictures(attachments.map((file) => toPicture(file, file.description, file.spoiler)));
   if (source.fromBot) {
     const embeds = source.embeds.filter((embed) => !embed.type || String(embed.type) === 'rich');
     embeds.forEach((embed, index) => addEmbed(embed, embeds[index - 1]));

@@ -1,4 +1,13 @@
-import { channelMention, ChannelType, type Guild, type GuildMember, type Message, type MessageSnapshot, type PermissionsString } from 'discord.js';
+import {
+  channelMention,
+  ChannelType,
+  MessageFlags,
+  type Guild,
+  type GuildMember,
+  type Message,
+  type MessageSnapshot,
+  type PermissionsString,
+} from 'discord.js';
 
 import { getCustomMessageByMessageId, type CustomMessage } from 'database/customMessages';
 
@@ -24,7 +33,8 @@ export function messageSource(message: Message): MessageSource {
   const parts: Message | MessageSnapshot = message.messageSnapshots?.first() ?? message;
   return {
     content: parts.content ?? '',
-    attachments: [...parts.attachments.values()].map((file) => ({
+    // A message of components shows its attachments in those, and any others not at all
+    attachments: (parts.flags?.has(MessageFlags.IsComponentsV2) ? [] : [...parts.attachments.values()]).map((file) => ({
       url: file.url,
       proxy_url: file.proxyURL,
       content_type: file.contentType,
