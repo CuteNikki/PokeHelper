@@ -5,6 +5,9 @@ const EAR = 'M-30 30Q-26 -60 0 -78Q26 -60 30 30Z';
 const BODY = 'M-120 80L-118 0C-125 -120 -70 -175 0 -175C70 -175 125 -120 118 0L120 80Z';
 const SIDES = [-1, 1];
 
+/** Moves with where it looks (`--look-x` and `--look-y`, from -1 to 1), by `--reach`. More in front means further, so the face seems to turn. */
+const LOOKS = '[translate:calc(var(--look-x,0)*var(--reach))_calc(var(--look-y,0)*var(--reach))]';
+
 /** The bot's mascot, with the shapes and colors of its profile picture (art/draw.ts). It blinks, and its feet belong in the grass. */
 export function Mascot({ className }: { className?: string }) {
   const id = useId();
@@ -27,21 +30,22 @@ export function Mascot({ className }: { className?: string }) {
       ))}
       <path d={BODY} className='fill-(--mascot)' />
       <path d={BODY} fill={`url(#${id}-shade)`} />
-      {/* Moved by whoever wants it to look somewhere */}
-      <g className='[translate:var(--look-x,0)_var(--look-y,0)] transition-[translate] duration-200 ease-out'>
+      <g className={cn(LOOKS, '[--reach:14px]')}>
         <g className='origin-[0_-95px] animate-blink fill-(--mascot-face) motion-reduce:animate-none'>
           {SIDES.map((side) => (
             <g key={side}>
               <ellipse cx={side * 42} cy='-95' rx='13' ry='16' />
-              <circle cx={side * 42 + 4} cy='-100' r='4' fill='#fff' />
+              <circle cx={side * 42} cy='-97' r='5' fill='#fff' className={cn(LOOKS, '[--reach:6px]')} />
             </g>
           ))}
         </g>
       </g>
-      {SIDES.map((side) => (
-        <ellipse key={side} cx={side * 70} cy='-68' rx='16' ry='10' className='fill-(--mascot-blush)' />
-      ))}
-      <path d='M-20 -74Q-10 -58 0 -70Q10 -58 20 -74' fill='none' strokeWidth='9' strokeLinejoin='round' className='stroke-(--mascot-face)' />
+      <g className={cn(LOOKS, '[--reach:8px]')}>
+        {SIDES.map((side) => (
+          <ellipse key={side} cx={side * 70} cy='-68' rx='16' ry='10' className='fill-(--mascot-blush)' />
+        ))}
+        <path d='M-20 -74Q-10 -58 0 -70Q10 -58 20 -74' fill='none' strokeWidth='9' strokeLinejoin='round' className='stroke-(--mascot-face)' />
+      </g>
     </svg>
   );
 }
