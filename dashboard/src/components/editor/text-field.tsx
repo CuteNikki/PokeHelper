@@ -1,10 +1,12 @@
 'use client';
 
 import { cn } from 'cn';
+import { Hash } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { type KeyboardEvent, type Ref, useId, useImperativeHandle, useRef, useState } from 'react';
+import { type KeyboardEvent, type ReactNode, type Ref, useId, useImperativeHandle, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
+import { RoleName } from '@/components/editor/role-name';
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
 import { useTimeZone } from '@/components/local-time';
 import { formatTimestamp } from '@/lib/discord/markdown';
@@ -32,36 +34,100 @@ const TYPING = /\{([\w.]*)(?::(\w*))?$/;
 /** A placeholder filled in as one of Discord's timestamps, which the suggestions show like Discord would. */
 const TIMESTAMP = /^<t:(-?\d+):(\w)>$/;
 
+/**
+ * A channel or role being written by name, up to the cursor. Not in the middle of a word, like in an email, or right after another #,
+ * like in a heading.
+ */
+const MENTION = /(?<![\p{L}\p{N}_#@])([#@])([^\s#@]*)$/u;
+/** The rest of what's being written after the cursor, which a suggestion replaces too. */
+const PLACEHOLDER_REST = /^[\w.]*(?::\w*)?\}?/;
+const MENTION_REST = /^[^\s#@]*/;
+
 interface Suggestion {
-  /** What's put between the braces. */
+  key: string;
+  /** What it puts in the text. */
   value: string;
-  description: string;
+  label: ReactNode;
+  description?: string;
   /** How it looks, for a style. */
   example?: string;
+  /** Whether it's a placeholder that takes styles, which are offered once a colon is typed after it. */
+  takesStyles?: boolean;
 }
+
+/** What's being written at the cursor, with what it could be. */
+interface Typing {
+  start: number;
+  rest: RegExp;
+  /** What the list is, for screen readers. */
+  kind: 'placeholders' | 'channels' | 'roles';
+  suggestions: Suggestion[];
+}
+
+/** Ones that start with what's typed first, then ones that have it somewhere. */
+function matching<T>(items: T[], query: string, nameOf: (item: T) => string) {
+  const search = query.toLowerCase();
+  const startsWith = (item: T) => nameOf(item).toLowerCase().startsWith(search);
+  return items.filter((item) => nameOf(item).toLowerCase().includes(search)).toSorted((a, b) => Number(startsWith(b)) - Number(startsWith(a)));
+}
+
+const placeholder = (value: string, rest: Omit<Suggestion, 'key' | 'value' | 'label'>): Suggestion => ({
+  key: value,
+  value: `{${value}}`,
+  label: <span className='block font-mono text-xs'>{`{${value}}`}</span>,
+  ...rest,
+});
 
 /** The styles a placeholder takes besides the plain one, by what the bot filled it with in each, in lower case. */
 const stylesOf = (name: string, data: MessageData) => Object.keys(data.placeholders[name] ?? {}).filter((style) => style !== '');
 
-function suggestionsFor([, query, styleQuery]: RegExpExecArray, data: MessageData, example: (filled: string) => string): Suggestion[] {
+function placeholderSuggestions([, query, styleQuery]: RegExpExecArray, data: MessageData, example: (filled: string) => string): Suggestion[] {
   if (styleQuery !== undefined) {
     // The style names as the reference writes them, like dateLong, in its order
     const styles = Object.keys(data.descriptions.styles).filter((style) => stylesOf(query, data).includes(style.toLowerCase()));
     return styles
       .filter((style) => style.toLowerCase().startsWith(styleQuery.toLowerCase()))
-      .map((style) => ({
-        value: `${query}:${style}`,
-        description: data.descriptions.styles[style] ?? '',
-        example: example(data.placeholders[query]![style.toLowerCase()]!),
-      }));
+      .map((style) =>
+        placeholder(`${query}:${style}`, {
+          description: data.descriptions.styles[style] ?? '',
+          example: example(data.placeholders[query]![style.toLowerCase()]!),
+        }),
+      );
   }
-  const search = query.toLowerCase();
-  const matches = PLACEHOLDER_NAMES.filter((name) => name.toLowerCase().includes(search)).map((name) => ({
-    value: name,
-    description: data.descriptions.placeholders[name] ?? '',
-  }));
-  const startsWith = ({ value }: Suggestion) => value.toLowerCase().startsWith(search);
-  return matches.toSorted((a, b) => Number(startsWith(b)) - Number(startsWith(a)));
+  return matching([...PLACEHOLDER_NAMES], query, (name) => name).map((name) =>
+    placeholder(name, { description: data.descriptions.placeholders[name] ?? '', takesStyles: stylesOf(name, data).length > 0 }),
+  );
+}
+
+/** What's being written at the cursor: a placeholder, or a channel or role by name, or null for none of them. */
+function typingAt(before: string, data: MessageData, example: (filled: string) => string): Typing | null {
+  const typed = TYPING.exec(before);
+  if (typed) return { start: typed.index, rest: PLACEHOLDER_REST, kind: 'placeholders', suggestions: placeholderSuggestions(typed, data, example) };
+  const mention = MENTION.exec(before);
+  if (!mention) return null;
+  const [, prefix, query] = mention;
+  if (prefix === '#') {
+    // Ones the bot can't see are left out, like in the pickers
+    const channels = matching(
+      data.server.channels.filter((channel) => channel.canView),
+      query!,
+      (channel) => channel.name,
+    );
+    const suggestions = channels.map((channel) => ({
+      key: channel.id,
+      value: `#${channel.name}`,
+      label: (
+        <span className='flex min-w-0 items-center gap-2'>
+          <Hash className='size-4 shrink-0 text-muted-foreground' />
+          <span className='truncate'>{channel.name}</span>
+        </span>
+      ),
+    }));
+    return { start: mention.index, rest: MENTION_REST, kind: 'channels', suggestions };
+  }
+  const roles = matching(data.server.roles, query!, (role) => role.name);
+  const suggestions = roles.map((role) => ({ key: role.id, value: `@${role.name}`, label: <RoleName role={role} /> }));
+  return { start: mention.index, rest: MENTION_REST, kind: 'roles', suggestions };
 }
 
 /** The text with its placeholders marked, the ones that don't exist in red. */
@@ -90,6 +156,7 @@ function highlighted(text: string, data: MessageData) {
 export function TextField({ ref, text, data, autoFocus = false, onChange }: TextFieldProps) {
   const field = useRef<HTMLTextAreaElement>(null);
   const t = useTranslations('editor.text');
+  const tMention = useTranslations('editor.mention');
   const locale = useLocale();
   const timeZone = useTimeZone();
   const listId = useId();
@@ -98,16 +165,15 @@ export function TextField({ ref, text, data, autoFocus = false, onChange }: Text
   /** Where a placeholder starts whose suggestions were closed with Escape. */
   const [dismissed, setDismissed] = useState<number | null>(null);
 
-  const typing = TYPING.exec(text.slice(0, caret));
   const example = (filled: string) => {
     const timestamp = TIMESTAMP.exec(filled);
     return timestamp ? formatTimestamp(Number(timestamp[1]), timestamp[2]!, { locale, timeZone }, data.now) : filled;
   };
-  const suggestions = typing && typing.index !== dismissed ? suggestionsFor(typing, data, example) : [];
-  // Whether the one that's picked takes styles, which are offered once a colon is typed after it
-  const takesStyles = typing?.[2] === undefined && suggestions.length > 0 && stylesOf(suggestions[active]?.value ?? '', data).length > 0;
+  const typing = typingAt(text.slice(0, caret), data, example);
+  const suggestions = typing && typing.start !== dismissed ? typing.suggestions : [];
+  const takesStyles = suggestions[active]?.takesStyles ?? false;
   const isOpen = suggestions.length > 0;
-  const start = typing?.index ?? caret;
+  const start = typing?.start ?? caret;
 
   function replace(from: number, to: number, value: string, selectFrom: number, selectTo = selectFrom) {
     // Shown right away, as the cursor can only be put into text that's there
@@ -120,10 +186,9 @@ export function TextField({ ref, text, data, autoFocus = false, onChange }: Text
     field.current?.setSelectionRange(selectFrom, selectTo);
   }
 
-  function accept(name: string) {
-    // The rest of a placeholder the cursor is in is replaced with it
-    const rest = /^[\w.]*(?::\w*)?\}?/.exec(text.slice(caret))?.[0].length ?? 0;
-    const value = `{${name}}`;
+  function accept(value: string) {
+    // The rest of what the cursor is in is replaced with it
+    const rest = typing?.rest.exec(text.slice(caret))?.[0].length ?? 0;
     replace(start, caret + rest, value, start + value.length);
   }
 
@@ -167,10 +232,15 @@ export function TextField({ ref, text, data, autoFocus = false, onChange }: Text
             onCloseAutoFocus={(event) => event.preventDefault()}
           >
             {/* Only the list scrolls, so the hint under it covers none of it */}
-            <div id={listId} role='listbox' aria-label={t('placeholders')} className='flex min-h-0 flex-col overflow-y-auto p-1'>
+            <div
+              id={listId}
+              role='listbox'
+              aria-label={typing?.kind === 'placeholders' ? t('placeholders') : tMention(typing?.kind ?? 'channels')}
+              className='flex min-h-0 flex-col overflow-y-auto p-1'
+            >
               {suggestions.map((entry, index) => (
                 <button
-                  key={entry.value}
+                  key={entry.key}
                   type='button'
                   id={`${listId}-${index}`}
                   role='option'
@@ -181,11 +251,13 @@ export function TextField({ ref, text, data, autoFocus = false, onChange }: Text
                   onPointerDown={(event) => event.preventDefault()}
                   onClick={() => accept(entry.value)}
                 >
-                  <span className='block font-mono text-xs'>{`{${entry.value}}`}</span>
-                  <span className='block text-xs text-muted-foreground'>
-                    {entry.description}
-                    {entry.example && <span className='text-foreground'> · {entry.example}</span>}
-                  </span>
+                  {entry.label}
+                  {entry.description && (
+                    <span className='block text-xs text-muted-foreground'>
+                      {entry.description}
+                      {entry.example && <span className='text-foreground'> · {entry.example}</span>}
+                    </span>
+                  )}
                 </button>
               ))}
             </div>
