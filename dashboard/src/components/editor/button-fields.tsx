@@ -5,8 +5,10 @@ import { useTranslations } from 'next-intl';
 import { type ReactNode, useId } from 'react';
 
 import { toHex } from '@/components/editor/color-picker';
+import { EmojiPicker } from '@/components/editor/emoji-picker';
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { type ButtonAction, type ButtonColor, MAX_BUTTON_LABEL, MAX_LINK, type MessageButton, type RoleMode } from '@/lib/message';
 import { twemojiUrl } from '@/lib/discord/markdown';
@@ -77,12 +79,17 @@ export function ButtonFields({ button, data, onChange }: { button: MessageButton
     <div className='grid gap-4 sm:grid-cols-2'>
       <Field className='gap-1.5'>
         <FieldLabel htmlFor={`${id}-label`}>{t('label')}</FieldLabel>
-        <Input
-          id={`${id}-label`}
-          value={button.label ?? ''}
-          maxLength={MAX_BUTTON_LABEL}
-          onChange={(event) => onChange({ ...button, label: event.target.value })}
-        />
+        <InputGroup>
+          <InputGroupAddon>
+            <EmojiPicker value={button.emoji} emojis={data.server.emojis} onChange={(emoji) => onChange({ ...button, emoji })} />
+          </InputGroupAddon>
+          <InputGroupInput
+            id={`${id}-label`}
+            value={button.label ?? ''}
+            maxLength={MAX_BUTTON_LABEL}
+            onChange={(event) => onChange({ ...button, label: event.target.value })}
+          />
+        </InputGroup>
       </Field>
       <Field className='gap-1.5'>
         <FieldLabel htmlFor={`${id}-action`}>{t('action')}</FieldLabel>

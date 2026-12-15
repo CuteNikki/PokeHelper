@@ -567,6 +567,16 @@
       "buttonLabel": "A button has no label.",
       "buttonLink": "A button needs a link, like https://example.com.",
       "buttonRole": "A button has no role yet."
+    },
+    "emoji": {
+      "pick": "Pick an emoji",
+      "change": "Change the emoji",
+      "remove": "Remove the emoji",
+      "search": "Search emoji",
+      "server": "This server",
+      "standard": "Standard",
+      "none": "No emoji found",
+      "loading": "Loading emoji..."
     }
   },
   "welcomePage": {
