@@ -3,6 +3,8 @@ import createNextIntlPlugin from 'next-intl/plugin';
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Its own small server with just what it needs, for the Docker image
+  output: 'standalone',
   reactCompiler: true,
   // Its badge covers the bottom of the sidebar
   devIndicators: false,

@@ -16,6 +16,25 @@ services:
       - default
       - postgres_network
 
+  # The website and dashboard. It talks to the bot's API, so the bot's .env needs API_SECRET, the same as its
+  # BOT_API_SECRET. Put it behind a reverse proxy that serves it over HTTPS
+  dashboard:
+    build:
+      context: .
+      dockerfile: dashboard/Dockerfile
+    container_name: pokehelper-dashboard
+    restart: unless-stopped
+    # Its secrets: the Discord application's, the session's and the bot API's. Never in the repository
+    env_file:
+      - dashboard/.env
+    environment:
+      # The bot, on the network both are on
+      BOT_API_URL: http://pokehelper:8081
+    # For a reverse proxy on the same machine. One in Docker can reach it on a shared network instead: add that in a
+    # compose.override.yaml
+    ports:
+      - '127.0.0.1:${DASHBOARD_PORT:-3100}:3000'
+
 networks:
   postgres_network:
     external: true

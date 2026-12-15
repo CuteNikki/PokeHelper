@@ -1,0 +1,10 @@
+# What the dashboard's image is built without, from the repository's root: only the dashboard and the bot's API
+# types go in. The bot's image has its own list, .dockerignore
+*
+!dashboard
+!src/api/types.ts
+!src/utility/messages/types.ts
+dashboard/node_modules
+dashboard/.next
+dashboard/.env*
+dashboard/tsconfig.tsbuildinfo

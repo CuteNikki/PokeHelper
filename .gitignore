@@ -44,3 +44,6 @@ package-lock.json
 # Discord's fonts and file icons for the message previews, not ours to share
 fonts/discord
 assets/discord
+
+# Settings for one machine, like a reverse proxy's network
+compose.override.yaml
