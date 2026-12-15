@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { ageInYear, getBirthdayActions, isBirthdayOn, parseBirthday } from 'utility/birthday/dates';
+import { ageInYear, getBirthdayActions, isBirthdayOn, parseBirthday, isStillBirthday } from 'utility/birthday/dates';
 
 const birthday = (date: string) => new Date(`${date}T00:00:00Z`);
 const nothingDone = { roleYear: null, announcedYear: null, roleActive: false };
@@ -77,4 +77,13 @@ describe('parseBirthday', () => {
   test('refuses short years, years before 1900 and dates in the future', () => {
     for (const input of ['95-05-01', '1026-05-01', '2027-01-01', '2026-11-04', 'May 1', '']) expect(parseBirthday(input, now)).toBeNull();
   });
+});
+
+test('a birthday is still on until the day is over for the member, and only in its own year', () => {
+  const birthday = { date: new Date('2000-05-01'), timezone: 'America/New_York' };
+  expect(isStillBirthday(birthday, 2026, new Date('2026-05-01T12:00:00Z'))).toBe(true);
+  // Already May 2 in UTC, but not for them
+  expect(isStillBirthday(birthday, 2026, new Date('2026-05-02T03:00:00Z'))).toBe(true);
+  expect(isStillBirthday(birthday, 2026, new Date('2026-05-02T05:00:00Z'))).toBe(false);
+  expect(isStillBirthday(birthday, 2025, new Date('2026-05-01T12:00:00Z'))).toBe(false);
 });

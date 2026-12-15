@@ -1,7 +1,7 @@
 import { prisma } from 'database/index';
 import { ensureUser } from 'database/user';
 
-import type { GuildBirthday, UserBirthday } from 'generated/prisma/client';
+import type { BirthdayTask, BirthdayTaskKind, GuildBirthday, UserBirthday } from 'generated/prisma/client';
 
 export const getGuildBirthdayConfiguration = async (guildId: string) =>
   prisma.guildBirthday.findUnique({
@@ -44,3 +44,32 @@ export async function setUserBirthdayDate(userId: string, date: Date) {
   await ensureUser(userId);
   return prisma.userBirthday.upsert({ where: { userId }, create: { userId, date, showAge: false, announceInGuildsByDefault: true }, update: { date } });
 }
+
+/** The birthday configurations of the servers the bot is on that have birthdays turned on. */
+export const getActiveGuildBirthdays = async () => prisma.guildBirthday.findMany({ where: { enabled: true, guild: { leftAt: null } } });
+
+/**
+ * Note that a birthday is due in these servers, once a year. Marking it as done for the year and adding the tasks happen together, so
+ * it's neither lost nor added twice, also when several processes notice it at once.
+ */
+export const addBirthdayTasks = async (userId: string, kind: BirthdayTaskKind, year: number, guildIds: string[]) =>
+  prisma.$transaction(async (tx) => {
+    const field = kind === 'role' ? 'roleYear' : 'announcedYear';
+    const { count } = await tx.userBirthday.updateMany({
+      where: { userId, OR: [{ [field]: null }, { [field]: { not: year } }] },
+      data: { [field]: year, ...(kind === 'role' ? { roleActive: true } : {}) },
+    });
+    if (count === 0) return;
+    // One left over from another year, like of a server the bot left, would be in the way
+    await tx.birthdayTask.deleteMany({ where: { userId, kind } });
+    await tx.birthdayTask.createMany({ data: guildIds.map((guildId) => ({ guildId, userId, kind, year })) });
+  });
+
+export const getBirthdayTasks = async () => prisma.birthdayTask.findMany({ include: { birthday: true }, orderBy: { createdAt: 'asc' } });
+
+/** Delete a task, once it's done or can't be done anymore. Returns whether it was still there. */
+export const deleteBirthdayTask = async ({ guildId, userId, kind }: Pick<BirthdayTask, 'guildId' | 'userId' | 'kind'>) =>
+  (await prisma.birthdayTask.deleteMany({ where: { guildId, userId, kind } })).count > 0;
+
+/** Note that a birthday's role is over, so it's taken away wherever it was given. */
+export const endBirthdayRole = async (userId: string) => prisma.userBirthday.updateMany({ where: { userId }, data: { roleActive: false } });

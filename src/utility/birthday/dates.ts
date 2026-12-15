@@ -44,6 +44,12 @@ export function getBirthdayActions(
   };
 }
 
+/** Whether it's still the birthday of that year for the member, so celebrating it isn't too late. */
+export function isStillBirthday(birthday: { date: Date; timezone: string | null }, year: number, now: Date): boolean {
+  const local = getWallTime(now, birthday.timezone);
+  return local.year === year && isBirthdayOn(birthday.date, local);
+}
+
 /** The earliest birth year that's taken, to catch typos like 1026. */
 const EARLIEST_YEAR = 1900;
 

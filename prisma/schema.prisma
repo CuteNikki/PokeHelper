@@ -125,9 +125,10 @@ model UserBirthday {
   announceInGuildIds        String[] @default([])
 
   // State, so nothing is done twice or missed while the bot was offline
-  roleYear      Int? // the year the birthday role was last given
-  roleActive    Boolean @default(false) // whether the birthday role is on and has to be taken away after the birthday
-  announcedYear Int? // the year the birthday was last announced
+  roleYear      Int? // the year the birthday role was last given, or is being given by its tasks
+  roleActive    Boolean        @default(false) // whether the birthday role is on and has to be taken away after the birthday
+  announcedYear Int? // the year the birthday was last announced, or is being announced by its tasks
+  tasks         BirthdayTask[]
 
   // Timestamps
   createdAt DateTime @default(now())
@@ -197,6 +198,7 @@ model Guild {
   customMessages    CustomMessage[]
   messageFiles      MessageFile[]
   birthdayRoles     BirthdayRole[]
+  birthdayTasks     BirthdayTask[]
   levels            Level[]
   levelsWeekly      WeeklyLevel[]
   levelsMonthly     MonthlyLevel[]
@@ -217,6 +219,29 @@ model BirthdayRole {
   createdAt DateTime @default(now())
 
   @@id([guildId, userId])
+}
+
+enum BirthdayTaskKind {
+  role
+  announcement
+}
+
+// A birthday that still has to be celebrated in a server, by giving the role or announcing it. Added for every server at once when it's due,
+// and deleted once it's done there, so a server that can't be reached right then gets it later that day, and none gets it twice
+model BirthdayTask {
+  guildId  String
+  guild    Guild            @relation(fields: [guildId], references: [guildId], onDelete: Cascade)
+  userId   String
+  birthday UserBirthday     @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  kind     BirthdayTaskKind
+  // The year it is for the member, which their age is worked out with
+  year     Int
+
+  // Timestamps
+  createdAt DateTime @default(now())
+
+  @@id([guildId, userId, kind])
+  @@index([userId])
 }
 
 model GuildBirthday {
@@ -1176,12 +1201,12 @@ model CustomMessage {
   // Where it's posted. Null for a message only shown privately by the buttons of others, like rules in another language
   channelId String?
   // The posted message, null until it's posted or once it was deleted
-  messageId String?  @unique
+  messageId String?   @unique
   // The blocks being edited, and the ones members see, which posting copies the draft to. Null until it's posted the first time
   draft     Json
   published Json?
   // When the draft was last changed and last posted, which tells whether there are changes members don't see yet
-  editedAt  DateTime @default(now())
+  editedAt  DateTime  @default(now())
   postedAt  DateTime?
 
   createdAt DateTime @default(now())
