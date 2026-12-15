@@ -1,89 +1,47 @@
-import { Hand } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
-import { Chat, type ChatMessage } from '@/components/home/chat';
-import { Box, BoxTitle, RICH } from '@/components/home/discord';
+import { Chat } from '@/components/home/chat';
+import { DiscordWindow } from '@/components/home/discord';
+import { DiscordView } from '@/components/site/discord-view';
+import { discordView, type DiscordViewName } from '@/lib/discord-messages';
 
-/** The bot's messages in here say what it really says, in both languages. */
+/** Chats from the bot's real messages, in the page's language. */
+
+const useMessages = (names: DiscordViewName[]) => {
+  const locale = useLocale();
+  return names.map((name) => discordView(locale, name));
+};
 
 export function GeneralChat() {
-  const t = useTranslations('demos.general');
-  const messages: ChatMessage[] = [
-    {
-      from: 'bot',
-      content: (
-        <Box bar='border-l-[#57f287]' className='flex gap-3'>
-          <div className='min-w-0 flex-1'>
-            <BoxTitle>{t('title')}</BoxTitle>
-            <p className='mt-1'>{t.rich('welcome', RICH)}</p>
-          </div>
-          {/* eslint-disable-next-line @next/next/no-img-element -- Small already */}
-          <img src='/pictures/mira.webp' alt='' className='size-16 shrink-0' />
-        </Box>
-      ),
-    },
-    { from: 'professor', content: <p>{t('hello')}</p> },
-    { from: 'mira', content: <p>{t('answer')}</p> },
-    {
-      from: 'bot',
-      content: (
-        <Box>
-          <BoxTitle>{t('levelUp')}</BoxTitle>
-          <p className='mt-1'>{t.rich('level', RICH)}</p>
-        </Box>
-      ),
-    },
-    { from: 'mira', content: <p>{t('envy')}</p> },
-  ];
-  return <Chat channel='general' label={t('label')} messages={messages} start={2} className='h-104 lg:h-[clamp(20rem,100svh-21rem,28rem)]' />;
+  const t = useTranslations('demos');
+  const messages = useMessages(['welcome', 'chat-professor', 'level-up', 'chat-mira']);
+  return <Chat channel={t('channels.general')} label={t('general')} messages={messages} start={1} className='h-104 lg:h-[clamp(20rem,100svh-21rem,28rem)]' />;
 }
 
 export function CountingChat() {
-  const t = useTranslations('demos.counting');
-  const messages: ChatMessage[] = [
-    { from: 'professor', content: <p>148</p> },
-    { from: 'mira', content: <p>149</p> },
-    { from: 'professor', content: <p>15 * 10</p> },
-    { from: 'mira', content: <p>152</p> },
-    {
-      from: 'bot',
-      content: (
-        <p>
-          {t.rich('wrong', RICH)}
-          <br />
-          ❤️❤️🖤 {t.rich('lives', RICH)}
-        </p>
-      ),
-    },
-    { from: 'professor', content: <p>151</p> },
-  ];
-  return <Chat channel={t('channel')} label={t('label')} messages={messages} start={3} className='h-80' />;
+  const t = useTranslations('demos');
+  const messages = useMessages(['counting-1', 'counting-2', 'counting-3', 'counting-4', 'counting-wrong']);
+  return <Chat channel={t('channels.counting')} label={t('counting')} messages={messages} start={3} className='h-80' />;
 }
 
 export function TicketChat() {
-  const t = useTranslations('demos.ticket');
-  const messages: ChatMessage[] = [
-    {
-      from: 'bot',
-      content: (
-        <Box>
-          <BoxTitle>{t('title')}</BoxTitle>
-          <p className='mt-2 font-bold'>{t('question')}</p>
-          <p className='mt-1 border-l-4 border-discord-grey pl-3'>{t('problem')}</p>
-        </Box>
-      ),
-    },
-    {
-      from: 'bot',
-      content: (
-        <p>
-          <Hand className='mr-1 inline size-4 align-text-bottom' />
-          {t.rich('claimed', RICH)}
-        </p>
-      ),
-    },
-    { from: 'professor', content: <p>{t('advice')}</p> },
-    { from: 'mira', content: <p>{t('thanks')}</p> },
-  ];
-  return <Chat channel='support-0042' label={t('label')} messages={messages} start={2} className='h-80' />;
+  const t = useTranslations('demos');
+  const messages = useMessages(['ticket', 'ticket-claim', 'ticket-advice', 'ticket-thanks']);
+  return <Chat channel={t('channels.ticket')} label={t('ticket')} messages={messages} start={1} className='h-112' />;
+}
+
+export function RoleChat() {
+  const t = useTranslations('demos');
+  const messages = useMessages(['role-menu', 'role-menu-picked']);
+  return <Chat channel={t('channels.roles')} label={t('roles')} messages={messages} start={1} className='h-104' />;
+}
+
+/** A rank card, as the bot answers `/rank`. */
+export function RankChat() {
+  const t = useTranslations('demos');
+  return (
+    <DiscordWindow channel={t('channels.general')} className='shadow-xl shadow-primary/10 dark:shadow-black/40'>
+      <DiscordView name='rank' label={t('rank')} />
+    </DiscordWindow>
+  );
 }

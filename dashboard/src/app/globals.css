@@ -114,6 +114,7 @@
   --color-sidebar-ring: var(--sidebar-ring);
   /* Discord's own colors, for the message as it looks there */
   --color-discord: var(--discord);
+  --color-discord-chat: var(--discord-chat);
   --color-discord-box: var(--discord-box);
   --color-discord-border: var(--discord-border);
   --color-discord-text: var(--discord-text);
@@ -178,6 +179,8 @@
   --ridge-near: #e2ebfe;
 
   --discord: #ffffff;
+  /* The chat behind the pictures of messages, Discord's own today */
+  --discord-chat: #fbfbfb;
   --discord-box: #f9f9fa;
   --discord-border: #dfdfe2;
   --discord-text: #313338;
@@ -223,6 +226,7 @@
   --ridge-near: #121632;
 
   --discord: #313338;
+  --discord-chat: #1a1a1e;
   --discord-box: #2b2d31;
   --discord-border: #3f4147;
   --discord-text: #dbdee1;

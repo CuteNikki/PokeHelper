@@ -3,13 +3,11 @@ import { type Messages, useTranslations } from 'next-intl';
 import { cn } from 'cn';
 import Link from 'next/link';
 
-import { CountingChat, GeneralChat, TicketChat } from '@/components/home/chats';
+import { CountingChat, GeneralChat, RankChat, RoleChat, TicketChat } from '@/components/home/chats';
 import { GuessGame } from '@/components/home/guess-game';
 import { Landscape } from '@/components/scene/landscape';
 import { PeekingMascot } from '@/components/scene/peeking-mascot';
 import { Pokedex } from '@/components/home/pokedex';
-import { RankCard } from '@/components/home/rank-card';
-import { RoleMenu } from '@/components/home/role-menu';
 import { Setup } from '@/components/home/setup';
 import { Reveal } from '@/components/motion';
 import { Button } from '@/components/ui/button';
@@ -64,7 +62,7 @@ function Feature({
       <section
         className={cn(
           'flex h-full reveal-item flex-col gap-8 overflow-hidden rounded-3xl border bg-muted/40 p-5 sm:p-8',
-          wide && 'lg:grid lg:grid-cols-[2fr_3fr] lg:gap-10',
+          wide && 'lg:grid lg:grid-cols-[2fr_3fr] lg:items-center lg:gap-10',
         )}
       >
         <div>
@@ -122,7 +120,7 @@ export default function Page() {
             <CountingChat />
           </Feature>
           <Feature demo='leveling' guide='leveling' className='lg:col-span-5'>
-            <RankCard />
+            <RankChat />
           </Feature>
           <Feature demo='pokedex' guide='pokedex' wide className='lg:col-span-7'>
             <Pokedex />
@@ -131,7 +129,7 @@ export default function Page() {
             <TicketChat />
           </Feature>
           <Feature demo='roles' guide='role-menus' className='lg:col-span-6'>
-            <RoleMenu />
+            <RoleChat />
           </Feature>
         </div>
 

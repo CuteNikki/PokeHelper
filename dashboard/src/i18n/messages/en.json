@@ -94,7 +94,7 @@
       },
       "roles": {
         "title": "Roles at a click",
-        "text": "Members pick their own. This menu works, too."
+        "text": "Members pick their own, with buttons or reactions."
       }
     },
     "setup": {
@@ -127,49 +127,18 @@
     }
   },
   "demos": {
-    "professor": "Professor",
-    "general": {
-      "label": "A chat where the bot welcomes someone new and congratulates a member on a new level",
-      "title": "A wild Mira appeared!",
-      "welcome": "Welcome to <b>Pallet Town</b>, <m>Mira</m>! You're trainer <b>#1,284</b> here, have a look around and say hi.",
-      "short": "Welcome to <b>Pallet Town</b>, <m>Mira</m>! You're trainer <b>#1,284</b> here.",
-      "hello": "Hey Mira, welcome! Which game are you playing?",
-      "answer": "Scarlet! Still looking for a shiny Eevee",
-      "levelUp": "Level up! 🎉",
-      "level": "<m>Professor</m> just reached <b>level 27</b>!",
-      "envy": "Oh, I want that too"
+    "channels": {
+      "general": "general",
+      "counting": "counting",
+      "ticket": "support-0001",
+      "roles": "roles"
     },
-    "counting": {
-      "channel": "counting",
-      "label": "People count together, and a wrong number costs a life",
-      "wrong": "Wrong number! That costs a life, but the count stays at <b>150</b>.",
-      "lives": "<b>2</b> lives left."
-    },
-    "ticket": {
-      "label": "A ticket in which the team helps a member",
-      "title": "Thanks for reaching out, Mira!",
-      "question": "What do you need help with?",
-      "problem": "My shiny Eevee trade went through, but it never showed up in my box.",
-      "claimed": "<m>Professor</m> is on it and will help you from here.",
-      "advice": "Boxes can take a moment to sync. Could you restart the game and check Box 1?",
-      "thanks": "It's there now! Thank you so much"
-    },
-    "roles": {
-      "channel": "roles",
-      "title": "Pick your roles",
-      "text": "Click a button to get its role, and click it again to remove it.",
-      "of": "Mira's roles",
-      "scarlet": "Scarlet",
-      "violet": "Violet",
-      "shiny": "Shiny hunter",
-      "raids": "Raids",
-      "trading": "Trading"
-    },
-    "rank": {
-      "label": "A rank card on which a member reaches a new level",
-      "allTime": "ALL-TIME",
-      "level": "LEVEL"
-    },
+    "general": "A chat where the bot welcomes someone new and congratulates a member on a new level",
+    "counting": "People count together, and a wrong number costs a life",
+    "ticket": "A ticket in which the team helps a member",
+    "roles": "A role menu, and a member who picked a role with it",
+    "rank": "Mira's rank card, at level 26 and second on the server",
+    "welcome": "Welcome to <b>Pallet Town</b>, <m>Mira</m>!<br></br>You're trainer <b>#5</b> here, have a look around and say hi.",
     "pokedex": {
       "picture": "{name}'s entry in the Pokédex, with its types, stats and evolutions"
     },

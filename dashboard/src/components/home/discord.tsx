@@ -12,7 +12,7 @@ export type Person = keyof typeof PEOPLE;
 /** A Discord channel, as a window. */
 export function DiscordWindow({ channel, className, children }: { channel: string; className?: string; children: React.ReactNode }) {
   return (
-    <div className={cn('overflow-hidden rounded-2xl border border-discord-border bg-discord text-left text-discord-text', className)}>
+    <div className={cn('overflow-hidden rounded-2xl border border-discord-border bg-discord-chat text-left text-discord-text', className)}>
       <div className='flex h-12 items-center gap-2 border-b border-discord-border px-4 font-medium text-discord-heading'>
         <Hash className='size-5 text-discord-muted' />
         {channel}
@@ -52,8 +52,9 @@ export function Mention({ children }: { children: React.ReactNode }) {
   return <span className='rounded-sm bg-discord-mention px-0.5 font-medium text-discord-mention-text'>@{children}</span>;
 }
 
-/** What texts of the demos are marked up with: `<b>` and `<m>` for a mention. */
+/** What texts of the demos are marked up with: `<b>`, `<m>` for a mention and `<br></br>`. */
 export const RICH = {
+  br: () => <br />,
   b: (text: React.ReactNode) => <strong>{text}</strong>,
   m: (text: React.ReactNode) => <Mention>{text}</Mention>,
 };

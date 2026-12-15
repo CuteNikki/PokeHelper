@@ -94,7 +94,7 @@
       },
       "roles": {
         "title": "Rollen per Klick",
-        "text": "Mitglieder suchen sie sich selbst aus. Dieses Menü hier geht auch."
+        "text": "Mitglieder suchen sie sich selbst aus, mit Buttons oder Reaktionen."
       }
     },
     "setup": {
@@ -127,49 +127,18 @@
     }
   },
   "demos": {
-    "professor": "Professor",
-    "general": {
-      "label": "Ein Chat, in dem der Bot jemanden begrüßt und einem Mitglied zum neuen Level gratuliert",
-      "title": "Ein wildes Mira erscheint!",
-      "welcome": "Willkommen auf <b>Alabastia</b>, <m>Mira</m>! Du bist <b>#1.284</b> in unserem Team, schau dich um und sag Hallo.",
-      "short": "Willkommen auf <b>Alabastia</b>, <m>Mira</m>! Du bist <b>#1.284</b> in unserem Team.",
-      "hello": "Hey Mira, willkommen! Welches Spiel spielst du?",
-      "answer": "Karmesin! Ich suche immer noch ein Shiny-Evoli",
-      "levelUp": "Level-Up! 🎉",
-      "level": "<m>Professor</m> ist jetzt <b>Level 27</b>!",
-      "envy": "Oh, das will ich auch"
+    "channels": {
+      "general": "allgemein",
+      "counting": "zählen",
+      "ticket": "support-0001",
+      "roles": "rollen"
     },
-    "counting": {
-      "channel": "zählen",
-      "label": "Leute zählen zusammen, und eine falsche Zahl kostet ein Leben",
-      "wrong": "Falsche Zahl! Das kostet ein Leben, aber wir bleiben bei <b>150</b>.",
-      "lives": "Noch <b>2</b> Leben."
-    },
-    "ticket": {
-      "label": "Ein Ticket, in dem das Team einem Mitglied hilft",
-      "title": "Danke, dass du dich meldest, Mira!",
-      "question": "Wobei brauchst du Hilfe?",
-      "problem": "Mein Tausch für ein Shiny-Evoli hat geklappt, aber es ist nie in meiner Box angekommen.",
-      "claimed": "<m>Professor</m> kümmert sich darum und hilft dir ab jetzt weiter.",
-      "advice": "Die Boxen brauchen manchmal etwas. Startest du das Spiel mal neu und schaust in Box 1?",
-      "thanks": "Jetzt ist es da! Vielen, vielen Dank"
-    },
-    "roles": {
-      "channel": "rollen",
-      "title": "Such dir deine Rollen aus",
-      "text": "Klick auf einen Button, um seine Rolle zu bekommen, und nochmal, um sie wieder loszuwerden.",
-      "of": "Miras Rollen",
-      "scarlet": "Karmesin",
-      "violet": "Purpur",
-      "shiny": "Shiny-Jagd",
-      "raids": "Raids",
-      "trading": "Tauschen"
-    },
-    "rank": {
-      "label": "Eine Rangkarte, auf der ein Mitglied ein neues Level erreicht",
-      "allTime": "GESAMT",
-      "level": "LEVEL"
-    },
+    "general": "Ein Chat, in dem der Bot jemanden begrüßt und einem Mitglied zum neuen Level gratuliert",
+    "counting": "Leute zählen zusammen, und eine falsche Zahl kostet ein Leben",
+    "ticket": "Ein Ticket, in dem das Team einem Mitglied hilft",
+    "roles": "Ein Rollenmenü, und ein Mitglied, das sich damit eine Rolle geholt hat",
+    "rank": "Miras Rangkarte, auf Level 26 und Zweite auf dem Server",
+    "welcome": "Willkommen auf <b>Alabastia</b>, <m>Mira</m>!<br></br>Du bist <b>#5</b> in unserem Team, schau dich um und sag Hallo.",
     "pokedex": {
       "picture": "Der Pokédex-Eintrag von {name}, mit Typen, Werten und Entwicklungen"
     },

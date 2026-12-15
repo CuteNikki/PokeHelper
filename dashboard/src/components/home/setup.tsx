@@ -126,9 +126,14 @@ export function Setup() {
             </p>
             <div className='mt-6 rounded-xl border border-discord-border bg-discord p-4 text-discord-text'>
               <DiscordMessage from='bot'>
-                <Box bar='border-l-[#57f287]'>
-                  <BoxTitle>{typed.replace('{user.name}', 'Mira') || ' '}</BoxTitle>
-                  <p className='mt-1'>{t.rich('demos.general.short', RICH)}</p>
+                {/* Like the bot's real welcome message, with the member's picture beside it */}
+                <Box bar='border-l-[#57f287]' className='flex gap-3'>
+                  <div className='min-w-0 flex-1'>
+                    <BoxTitle>{typed.replace('{user.name}', 'Mira') || ' '}</BoxTitle>
+                    <p className='mt-1 text-sm'>{t.rich('demos.welcome', RICH)}</p>
+                  </div>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- Small already */}
+                  <img src='/pictures/mira.webp' alt='' className='size-16 shrink-0' />
                 </Box>
               </DiscordMessage>
             </div>
