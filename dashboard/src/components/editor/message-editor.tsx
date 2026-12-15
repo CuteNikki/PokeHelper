@@ -66,8 +66,9 @@ export function MessageEditor({ data, kind, content, defaults, caption, settings
 
   return (
     // One grid for the page's settings and the message, so their edges line up: the settings and the list on the left, the preview
-    // on the right from the top, where it stays in sight while the list scrolls. On narrow screens it's between the two
-    <div className='grid grid-cols-1 items-start gap-x-8 gap-y-8 xl:grid-cols-[minmax(0,1fr)_28rem]'>
+    // on the right from the top, where it stays in sight while the list scrolls. On narrow screens it's between the two. A preview taller
+    // than both rows makes the list's row taller, not the settings', which would push the list down
+    <div className='grid grid-cols-1 items-start gap-x-8 gap-y-8 xl:grid-cols-[minmax(0,1fr)_28rem] xl:grid-rows-[auto_1fr]'>
       {settings}
       <div className='flex flex-col gap-4 xl:sticky xl:top-18 xl:col-start-2 xl:row-span-2 xl:row-start-1'>
         <MessagePreview content={content} data={data} names={names} defaultText={defaultText} defaultColor={defaults.color[kind]} onOpen={show} />
