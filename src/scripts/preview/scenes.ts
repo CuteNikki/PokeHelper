@@ -1,6 +1,7 @@
 import { createCanvas } from '@napi-rs/canvas';
 import { ButtonStyle, ComponentType } from 'discord.js';
 
+import type { ExtendedClient } from 'classes/base/client';
 import { prisma } from 'database/index';
 
 import type { MessageContent } from 'utility/messages/content';
@@ -25,10 +26,10 @@ import { IDS, USERS, snowflake } from './discord';
  * that text, for options asking for one.
  */
 export type Step =
-  | { command: string; options?: Record<string, string | number | boolean>; locale?: string }
-  | { click: string; locale?: string }
+  | { command: string; options?: Record<string, string | number | boolean>; as?: string; channel?: string; locale?: string }
+  | { click: string; as?: string; locale?: string }
   | { submit: Record<string, string>; as?: string; locale?: string }
-  | { select: string; values: string[]; locale?: string }
+  | { select: string; values: string[]; as?: string; locale?: string }
   | { say: string; as?: string; channel?: string }
   /** Another bot posts a message, as Discord's API takes it. */
   | { post: MessageBody }
@@ -42,6 +43,8 @@ export type Step =
   /** Clicks a member in the member list, by ID, which pops out their profile, in scenes with the sidebar. Not their own. */
   | { profile: string; as?: string }
   | { type: string; option?: string; value?: string; as?: string; channel?: string }
+  /** Anything the bot does by itself, like a job that runs every minute. */
+  | { run: (client: ExtendedClient) => Promise<void>; label: string }
   | { join: string }
   | { leave: string };
 

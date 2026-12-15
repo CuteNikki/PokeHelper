@@ -107,6 +107,9 @@ function botAvatar(id: string): string {
   return existsSync(path) ? `data:image/png;base64,${readFileSync(path).toString('base64')}` : defaultAvatar(id);
 }
 
+/** The avatar of someone in the chat. */
+const avatarOf = (id: string, names: Names) => names.users[id]?.avatar ?? (names.users[id]?.bot ? botAvatar(id) : defaultAvatar(id));
+
 /** The bot's banner from art/out, if it was rendered there. */
 function botBanner(): string | undefined {
   const path = join(process.cwd(), 'art', 'out', 'standard', 'banner.png');
@@ -189,7 +192,7 @@ function thread(value: PreviewMessage, names: Names): string {
   if (last) {
     const author = names.users[last.authorId];
     const color = author?.color ? ` style="--name-color:${author.color}"` : '';
-    const avatar = author?.bot ? botAvatar(last.authorId) : defaultAvatar(last.authorId);
+    const avatar = avatarOf(last.authorId, names);
     const tag = author?.bot ? `<span class="app-tag">${CHECK}<span>App</span></span>` : '';
     bottom = `<div class="thread-last"><img class="thread-avatar" src="${avatar}" alt="">${tag}<span class="thread-author"${color}>${escapeHtml(author?.name ?? 'someone')}</span><div class="thread-text">${inline(last.content, names)}</div></div><span class="thread-time">just now</span>`;
   }
@@ -232,17 +235,17 @@ function toolbar(value: PreviewMessage, names: Names): string {
 function message(value: PreviewMessage, names: Names, time: string, grouped = false): string {
   const author = names.users[value.authorId];
   const isBot = author?.bot ?? false;
-  const avatar = isBot ? botAvatar(value.authorId) : defaultAvatar(value.authorId);
+  const avatar = avatarOf(value.authorId, names);
   const color = author?.color ? ` style="--name-color:${author.color}"` : '';
   let reply = '';
   if (value.usedBy) {
     const user = names.users[value.usedBy.userId];
     const userColor = user?.color ? ` style="--name-color:${user.color}"` : '';
-    reply = `<div class="reply"><img class="reply-avatar" src="${defaultAvatar(value.usedBy.userId)}" alt=""><span class="reply-name"${userColor}>${escapeHtml(user?.name ?? 'someone')}</span> used <span class="reply-command">${APPS}${escapeHtml(value.usedBy.command)}</span></div>`;
+    reply = `<div class="reply"><img class="reply-avatar" src="${avatarOf(value.usedBy.userId, names)}" alt=""><span class="reply-name"${userColor}>${escapeHtml(user?.name ?? 'someone')}</span> used <span class="reply-command">${APPS}${escapeHtml(value.usedBy.command)}</span></div>`;
   } else if (value.replyTo) {
     const user = names.users[value.replyTo.authorId];
     const userColor = user?.color ? ` style="--name-color:${user.color}"` : '';
-    const replyAvatar = user?.bot ? botAvatar(value.replyTo.authorId) : defaultAvatar(value.replyTo.authorId);
+    const replyAvatar = avatarOf(value.replyTo.authorId, names);
     // A bot's tag comes before its name here, unlike in the message's own header
     const replyTag = user?.bot ? `<span class="app-tag">${CHECK}<span>App</span></span>` : '';
     reply = `<div class="reply"><img class="reply-avatar" src="${replyAvatar}" alt="">${replyTag}<span class="reply-name"${userColor}>${escapeHtml(user?.name ?? 'someone')}</span><div class="reply-text">${inline(value.replyTo.content, names)}</div></div>`;

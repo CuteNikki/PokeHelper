@@ -2,18 +2,22 @@
  * Plays the preview scenes in this checkout of the bot and writes what each step showed to a JSON file, which index.ts draws.
  * Runs on its own, as for a before and after it runs in an older checkout too, with that version's code.
  * Usage: `DATABASE_URL=... bun run src/scripts/preview/run.ts <out.json> [scene...]`, started by index.ts.
+ * PREVIEW_SCENES is the module with other scenes and the server they play on, and PREVIEW_LOCALE the language, like for the
+ * messages on the website.
  */
 import { Events, formatEmoji } from 'discord.js';
 
+import type { ServerOptions } from './discord';
 import type { Frame } from './page';
 import type { Profile } from './popout';
+import type { Scene } from './scenes';
 
 const [out, ...wanted] = process.argv.slice(2);
 if (!out) throw new Error('Usage: run.ts <out.json> [scene...]');
 if (!process.env.DATABASE_URL?.includes('127.0.0.1:5433')) throw new Error('The preview only runs on its own database, see database.ts');
 
 // Imported after the checks, as the database connects when it's imported
-const [{ prisma }, { loadButtons }, { loadCommands }, { loadSelectMenus }, { loadFonts }, i18n, emojis, mentions, rateLimit, discord, { SCENES }] =
+const [{ prisma }, { loadButtons }, { loadCommands }, { loadSelectMenus }, { loadFonts }, i18n, emojis, mentions, rateLimit, discord, module] =
   await Promise.all([
     import('database/index'),
     import('loading/buttons'),
@@ -25,8 +29,9 @@ const [{ prisma }, { loadButtons }, { loadCommands }, { loadSelectMenus }, { loa
     import('utility/commandMentions'),
     import('utility/rateLimit'),
     import('./discord'),
-    import('./scenes'),
+    import(process.env.PREVIEW_SCENES ?? './scenes') as Promise<{ SCENES: Scene[]; SERVER?: ServerOptions }>,
   ]);
+const { SCENES, SERVER } = module;
 const { loadEventHandlers, dispatch } = await import('./events');
 const { forgetLogConfig } = await import('utility/logs/send');
 const { forgetUser } = await import('database/user');
@@ -43,7 +48,15 @@ const { loadPokedexData } = await import('utility/pokedex/names');
 
 await i18n.initI18Next();
 loadFonts();
-const { client, guild } = discord.createClient();
+
+// The made-up members' pictures, which the bot loads from Discord to draw them, like on rank cards
+const realFetch = globalThis.fetch;
+globalThis.fetch = Object.assign((...[input, init]: Parameters<typeof fetch>) => {
+  const picture = typeof input === 'string' && discord.pictureOf(input);
+  return realFetch(picture || input, init);
+}, realFetch);
+
+const { client, guild } = discord.createClient(SERVER);
 await Promise.all([loadCommands(client), loadButtons(client), loadSelectMenus(client)]);
 const handlers = await loadEventHandlers();
 const nameOf = (userId: string) => discord.USERS.find((user) => user.id === userId)?.name ?? 'Someone';
@@ -93,6 +106,7 @@ for (const scene of scenes) {
   const chat = new discord.Chat();
   discord.useChat(chat);
   discord.resetMembers(guild);
+  discord.resetChannels(guild);
   for (const step of scene.steps) {
     // Read before the step begins, which closes it
     const form = chat.openForm();
@@ -114,7 +128,7 @@ for (const scene of scenes) {
             typeof value === 'string' ? value.replace(/\{\{link:(.+?)\}\}/g, (_, text: string) => chat.linkTo(text)) : value,
           ]),
         );
-      const interaction = discord.runCommand(client, guild, chat, step.command, options, { locale: step.locale });
+      const interaction = discord.runCommand(client, guild, chat, step.command, options, { userId: as, locale: step.locale, channelId: step.channel });
       await events.command.options.execute(client, interaction);
     } else if ('submit' in step) {
       if (!form?.modal) throw new Error(`${scene.name}: there's no form open to send`);
@@ -125,7 +139,7 @@ for (const scene of scenes) {
       const found = discord.findComponent(chat, isButton ? step.click : step.select, isButton ? 'button' : 'select');
       const name = found.component.label ?? (isButton ? step.click : step.select);
       label = isButton ? name : `${name}: ${step.values.join(', ')}`;
-      const interaction = discord.useComponent(client, guild, chat, found, { values: isButton ? [] : step.values, locale: step.locale });
+      const interaction = discord.useComponent(client, guild, chat, found, { userId: as, values: isButton ? [] : step.values, locale: step.locale });
       await (isButton ? events.button : events.select).options.execute(client, interaction);
     } else if ('app' in step) {
       label = `Apps > ${step.app}`;
@@ -174,6 +188,9 @@ for (const scene of scenes) {
     } else if ('hover' in step) {
       label = `${nameOf(as)} points at a message`;
       chat.hover(step.hover, as);
+    } else if ('run' in step) {
+      label = step.label;
+      await step.run(client);
     } else if ('join' in step) {
       label = `${nameOf(step.join)} joins`;
       await dispatch(client, handlers, chat, Events.GuildMemberAdd, discord.memberJoins(guild, step.join));

@@ -5,7 +5,7 @@
 
 /** What mentions and emojis stand for, which the message itself only has IDs of. */
 export interface Names {
-  users: Record<string, { name: string; color?: string; bot?: boolean }>;
+  users: Record<string, { name: string; color?: string; bot?: boolean; avatar?: string }>;
   channels: Record<string, string>;
   roles: Record<string, { name: string; color?: string }>;
   /** Commands by ID, like `giveaway`. */
@@ -51,6 +51,26 @@ const TIMESTAMP_STYLES: Record<string, Intl.DateTimeFormatOptions> = {
   S: { dateStyle: 'short', timeStyle: 'medium' },
 };
 
+/** The words of {@link relative} in German, as moment.js has them after "in" and "vor", which take the dative. */
+const GERMAN: Record<string, string> = {
+  'a few seconds': 'ein paar Sekunden',
+  'a minute': 'einer Minute',
+  minutes: 'Minuten',
+  'an hour': 'einer Stunde',
+  hours: 'Stunden',
+  'a day': 'einem Tag',
+  days: 'Tagen',
+  'a month': 'einem Monat',
+  months: 'Monaten',
+  'a year': 'einem Jahr',
+  years: 'Jahren',
+};
+
+function inGerman(words: string): string {
+  const [count, unit] = words.split(' ') as [string, string];
+  return GERMAN[words] ?? `${count} ${GERMAN[unit] ?? unit}`;
+}
+
 /** How long `seconds` is in words, rounded the way Discord's client (moment.js) does it, like "a few seconds" or "a month". */
 function relative(seconds: number): string {
   const minutes = Math.round(seconds / 60);
@@ -77,6 +97,7 @@ export function formatTimestamp(seconds: number, style: string, names: Pick<Name
   if (style === 'R') {
     const diff = (date.getTime() - now) / 1000;
     const words = relative(Math.abs(diff));
+    if (names.locale.startsWith('de')) return diff > 0 ? `in ${inGerman(words)}` : `vor ${inGerman(words)}`;
     return diff > 0 ? `in ${words}` : `${words} ago`;
   }
   return new Intl.DateTimeFormat(names.locale, { ...(TIMESTAMP_STYLES[style] ?? TIMESTAMP_STYLES.f), timeZone: names.timeZone }).format(date);

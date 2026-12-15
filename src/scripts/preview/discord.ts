@@ -80,6 +80,21 @@ export interface FixtureUser {
   color?: string;
   /** Whether the member list shows them online. */
   online?: boolean;
+  /** Their picture, as a data URL. Without one they have Discord's default avatar. */
+  avatar?: string;
+}
+
+/** The language everyone and the server use, unless a step says otherwise. */
+export const LOCALE = process.env.PREVIEW_LOCALE ?? 'en-US';
+
+/** What scenes can change about the made-up server, before the client is made. */
+export interface ServerOptions {
+  name: string;
+  users: FixtureUser[];
+  roles: { id: string; name: string; color: number }[];
+  channels: { id: string; name: string; type: ChannelType; parent?: string }[];
+  /** Other names for the usual channels, by ID, like in another language. */
+  channelNames?: Record<string, string>;
 }
 
 /** The members of the made-up server. The first one uses the commands. */
@@ -119,12 +134,19 @@ export const snowflake = () => SnowflakeUtil.generate().toString();
 /** discord.js keeps its constructors to itself, as only it builds these from Discord's data, which is what this does too. */
 const construct = <T>(type: unknown, ...args: unknown[]): T => Reflect.construct(type as new (...args: unknown[]) => T, args);
 
+/** Names a made-up member's picture in its address on Discord, which `pictureOf` turns back into the picture. */
+const AVATAR_HASH = 'preview';
+const AVATAR_URL = /^https:\/\/cdn\.discordapp\.com\/avatars\/(\d+)\/preview\./;
+
+/** The picture of the member whose avatar a URL on Discord is, if it's one of the made-up ones. */
+export const pictureOf = (url: string) => USERS.find((user) => user.id === AVATAR_URL.exec(url)?.[1])?.avatar;
+
 const rawUser = (user: FixtureUser | { id: string; name: string }, bot = false) => ({
   id: user.id,
   username: user.name.toLowerCase().replaceAll(' ', ''),
   global_name: user.name,
   discriminator: '0',
-  avatar: null,
+  avatar: 'avatar' in user && user.avatar ? AVATAR_HASH : null,
   bot,
 });
 
@@ -138,6 +160,10 @@ const rawMember = (user: FixtureUser | { id: string; name: string }, roles: stri
   nick: null,
 });
 
+/** The roles the members were given while a scene plays, like by a role menu. */
+const givenRoles = new Map<string, Set<string>>();
+const rolesOf = (userId: string) => [...(givenRoles.get(userId) ?? [])];
+
 /** The commands as Discord would list them once registered, with their made-up IDs. */
 let registeredCommands: unknown[] = [];
 
@@ -149,9 +175,11 @@ export function registerCommands(client: ExtendedClient, ids: Map<string, string
 }
 
 /** A client that has never logged in, with a made-up bot user and server. Nothing it does reaches Discord. */
-export function createClient(): { client: ExtendedClient; guild: Guild } {
+export function createClient(server?: ServerOptions): { client: ExtendedClient; guild: Guild } {
   // The preview never logs in, and without a token Discord can't be reached even by mistake
   delete process.env.DISCORD_TOKEN;
+  if (server) USERS.splice(0, USERS.length, ...server.users);
+  const channels = [...CHANNELS.map((channel) => ({ ...channel, name: server?.channelNames?.[channel.id] ?? channel.name })), ...(server?.channels ?? [])];
   const client = new ExtendedClient({ intents: [] });
   client.rest.request = (options) => {
     // The registered commands are known here, as made up by the preview, like the help menu asks for them
@@ -161,17 +189,22 @@ export function createClient(): { client: ExtendedClient; guild: Guild } {
     const member = /^\/guilds\/\d+\/members\/(\d+)$/.exec(options.fullRoute)?.[1];
     const user = /^\/users\/(\d+)$/.exec(options.fullRoute)?.[1];
     const fixture = USERS.find((candidate) => candidate.id === (member ?? user));
-    if (method === RequestMethod.Get && fixture) return Promise.resolve(member ? rawMember(fixture, []) : rawUser(fixture));
+    if (method === RequestMethod.Get && fixture) return Promise.resolve(member ? rawMember(fixture, rolesOf(member)) : rawUser(fixture));
     // Roles given to a member, which Discord answers with the member as they are now
     if (method === RequestMethod.Patch && member && fixture) {
       const { roles } = (options.body ?? {}) as { roles?: string[] };
-      return Promise.resolve(rawMember(fixture, roles ?? []));
+      if (roles) givenRoles.set(member, new Set(roles));
+      return Promise.resolve(rawMember(fixture, rolesOf(member)));
     }
     // A role given to or taken from a member, like by a role menu
-    if ((method === RequestMethod.Put || method === RequestMethod.Delete) && /^\/guilds\/\d+\/members\/\d+\/roles\/\d+$/.test(options.fullRoute)) {
+    const given = /^\/guilds\/\d+\/members\/(\d+)\/roles\/(\d+)$/.exec(options.fullRoute);
+    if ((method === RequestMethod.Put || method === RequestMethod.Delete) && given) {
+      const [, userId, roleId] = given as unknown as [string, string, string];
+      const roles = givenRoles.get(userId) ?? new Set();
+      givenRoles.set(userId, method === RequestMethod.Put ? roles.add(roleId) : roles.difference(new Set([roleId])));
       return Promise.resolve(undefined);
     }
-    const handled = activeChat && channelRoute(activeChat, method, options.fullRoute, options);
+    const handled = activeChat && (serverRoute(method, options.fullRoute, options.body) ?? channelRoute(activeChat, method, options.fullRoute, options));
     if (handled) return handled;
     return Promise.reject(new Error(`The preview doesn't talk to Discord (${options.method ?? 'GET'} ${options.fullRoute})`));
   };
@@ -181,7 +214,7 @@ export function createClient(): { client: ExtendedClient; guild: Guild } {
 
   const guild = (client.guilds as unknown as { _add: (data: unknown) => Guild })._add({
     id: IDS.guild,
-    name: 'Preview Server',
+    name: server?.name ?? 'Preview Server',
     icon: null,
     owner_id: USERS[0]!.id,
     afk_timeout: 300,
@@ -191,7 +224,7 @@ export function createClient(): { client: ExtendedClient; guild: Guild } {
     mfa_level: 0,
     nsfw_level: 0,
     premium_tier: 0,
-    preferred_locale: 'en-US',
+    preferred_locale: LOCALE,
     features: [],
     emojis: [],
     stickers: [],
@@ -230,11 +263,22 @@ export function createClient(): { client: ExtendedClient; guild: Guild } {
         mentionable: false,
         flags: 0,
       },
+      ...(server?.roles ?? []).map((role, index) => ({
+        id: role.id,
+        name: role.name,
+        permissions: '0',
+        position: 3 + index,
+        colors: { primary_color: role.color, secondary_color: null, tertiary_color: null },
+        hoist: false,
+        managed: false,
+        mentionable: false,
+        flags: 0,
+      })),
       {
         id: IDS.botRole,
         name: BOT_NAME,
         permissions: ALL,
-        position: 3,
+        position: 3 + (server?.roles.length ?? 0),
         colors: { primary_color: 0x1abc9c, secondary_color: null, tertiary_color: null },
         hoist: false,
         managed: true,
@@ -242,7 +286,7 @@ export function createClient(): { client: ExtendedClient; guild: Guild } {
         flags: 0,
       },
     ],
-    channels: CHANNELS.map((channel, position) => ({
+    channels: channels.map((channel, position) => ({
       id: channel.id,
       type: channel.type,
       name: channel.name,
@@ -338,14 +382,14 @@ export async function profileOf(guild: Guild, memberId: string, viewerId: string
 /** What mentions in the messages stand for: the server's members, channels and roles, and the command IDs. */
 export function namesOf(guild: Guild, commands: Map<string, string>, emojis: Record<string, string>): Names {
   const users: Names['users'] = { [IDS.bot]: { name: BOT_NAME, color: BOT_COLOR, bot: true }, [IDS.otherBot]: { name: OTHER_BOT_NAME, bot: true } };
-  for (const user of USERS) users[user.id] = { name: user.name, color: user.color };
+  for (const user of USERS) users[user.id] = { name: user.name, color: user.color, avatar: user.avatar };
   return {
     users,
     channels: Object.fromEntries(guild.channels.cache.map((channel) => [channel.id, channel.name])),
     roles: Object.fromEntries(guild.roles.cache.map((role) => [role.id, { name: role.name, color: role.colors.primaryColor ? role.hexColor : undefined }])),
     commands: Object.fromEntries([...commands].map(([name, id]) => [id, name])),
     emojis,
-    locale: 'en-GB',
+    locale: LOCALE === 'en-US' ? 'en-GB' : LOCALE,
     timeZone: 'Europe/Berlin',
   };
 }
@@ -505,7 +549,8 @@ function rawMessage(id: string, message: PreviewMessage) {
     edited_timestamp: message.edited ? new Date().toISOString() : null,
     tts: false,
     mention_everyone: false,
-    mentions: [],
+    // The members its text mentions, which Discord sends along, like for the away notice
+    mentions: [...(body.content ?? '').matchAll(/<@!?(\d+)>/g)].map((match) => authorOf(match[1]!)),
     mention_roles: [],
     pinned: false,
     type: message.usedBy ? 20 : body.message_reference ? 19 : 0,
@@ -523,6 +568,35 @@ function rawMessage(id: string, message: PreviewMessage) {
       burst_colors: [],
     })),
   };
+}
+
+/** The channels made while a scene plays, like tickets, which the next one starts without. */
+const madeChannels = new Set<string>();
+
+/** Take the channels made by the scene before off the server again. */
+export function resetChannels(guild: Guild) {
+  for (const id of madeChannels) guild.channels.cache.delete(id);
+  madeChannels.clear();
+}
+
+/** The part of Discord's API that makes and changes channels, like a ticket's, which the server then has. */
+function serverRoute(method: RequestMethod, route: string, body: unknown) {
+  const channel = (id: string, changes: object) => ({
+    id,
+    guild_id: IDS.guild,
+    type: ChannelType.GuildText,
+    position: 99,
+    permission_overwrites: [],
+    ...changes,
+  });
+  if (method === RequestMethod.Post && route === `/guilds/${IDS.guild}/channels`) {
+    const id = snowflake();
+    madeChannels.add(id);
+    return Promise.resolve(channel(id, body as object));
+  }
+  const changed = /^\/channels\/(\d+)$/.exec(route)?.[1];
+  if (changed && madeChannels.has(changed) && method === RequestMethod.Patch) return Promise.resolve(channel(changed, body as object));
+  return undefined;
 }
 
 /**
@@ -587,6 +661,8 @@ function channelRoute(
     });
     return Promise.resolve(rawMessage(id, chat.messages.get(id)!));
   }
+  // Catching up on what was missed while offline, which in a preview is nothing
+  if (post && method === RequestMethod.Get) return Promise.resolve([]);
   const reaction = /^\/channels\/\d+\/messages\/(\d+)\/reactions\/([^/]+)(?:\/(@me|\d+))?$/.exec(route);
   if (reaction) {
     const [, id, emoji, who] = reaction as unknown as [string, string, string, string | undefined];
@@ -656,7 +732,7 @@ export function runMessageCommand(
   chat: Chat,
   name: string,
   match: string,
-  { userId = USERS[0]!.id, locale = 'en-US' }: { userId?: string; locale?: string } = {},
+  { userId = USERS[0]!.id, locale = LOCALE }: { userId?: string; locale?: string } = {},
 ) {
   const id = chat.find(match);
   const raw = {
@@ -717,7 +793,7 @@ export function memberReacts(client: ExtendedClient, guild: Guild, chat: Chat, e
 
 /** A member joins the server. */
 export const memberJoins = (guild: Guild, userId: string): GuildMember =>
-  (guild.members as unknown as { _add: (data: unknown) => GuildMember })._add(rawMember(fixture(userId), []));
+  (guild.members as unknown as { _add: (data: unknown) => GuildMember })._add(rawMember(fixture(userId), rolesOf(userId)));
 
 /** A member leaves the server, and is gone from it until the next scene. */
 export function memberLeaves(guild: Guild, userId: string): GuildMember {
@@ -728,6 +804,7 @@ export function memberLeaves(guild: Guild, userId: string): GuildMember {
 
 /** Everyone back on the server, as each scene starts the same. */
 export function resetMembers(guild: Guild) {
+  givenRoles.clear();
   for (const user of USERS) memberJoins(guild, user.id);
 }
 
@@ -763,6 +840,8 @@ interface Responder {
   messageId?: string;
   ephemeral: boolean;
   usedBy?: PreviewMessage['usedBy'];
+  /** Where it happens, when not in the channel the commands are used in. */
+  channelId?: string;
 }
 
 /** Make an interaction keep its replies in the chat instead of sending them. */
@@ -778,6 +857,8 @@ function capture(interaction: Interaction, chat: Chat, client: ExtendedClient, g
       usedBy: previous?.usedBy ?? (state.replyId === id ? state.usedBy : undefined),
       attachments: { ...previous?.attachments, ...attachments },
       edited: edited || (previous?.edited ?? false),
+      channelId: previous?.channelId ?? state.channelId,
+      reactions: previous?.reactions,
     };
     chat.set(id, message);
     return messageObject(client, guild, id, message);
@@ -794,6 +875,7 @@ function capture(interaction: Interaction, chat: Chat, client: ExtendedClient, g
       authorId: IDS.bot,
       usedBy: state.usedBy,
       attachments: {},
+      channelId: state.channelId,
     });
     return Promise.resolve();
   };
@@ -829,12 +911,20 @@ function capture(interaction: Interaction, chat: Chat, client: ExtendedClient, g
   target.showModal = (modal: { toJSON?: () => unknown }) => {
     target.replied = true;
     const data = (modal.toJSON?.() ?? modal) as APIModalInteractionResponseCallbackData;
-    chat.set(snowflake(), { body: {}, modal: data, modalFrom: state.messageId, ephemeral: false, authorId: IDS.bot, attachments: {} });
+    chat.set(snowflake(), {
+      body: {},
+      modal: data,
+      modalFrom: state.messageId,
+      channelId: state.channelId,
+      ephemeral: false,
+      authorId: IDS.bot,
+      attachments: {},
+    });
     return Promise.resolve();
   };
 }
 
-const baseInteraction = (type: InteractionType, userId: string, locale: string) => {
+const baseInteraction = (type: InteractionType, userId: string, locale: string, channelId: string = IDS.general) => {
   const user = USERS.find((candidate) => candidate.id === userId) ?? USERS[0]!;
   return {
     id: snowflake(),
@@ -843,11 +933,11 @@ const baseInteraction = (type: InteractionType, userId: string, locale: string) 
     token: 'preview',
     version: 1,
     locale,
-    guild_locale: 'en-US',
+    guild_locale: LOCALE,
     guild_id: IDS.guild,
-    channel_id: IDS.general,
-    channel: { id: IDS.general, type: ChannelType.GuildText, name: 'general', guild_id: IDS.guild },
-    member: { ...rawMember(user, []), permissions: ALL },
+    channel_id: channelId,
+    channel: { id: channelId, type: ChannelType.GuildText, name: 'general', guild_id: IDS.guild },
+    member: { ...rawMember(user, rolesOf(userId)), permissions: ALL },
     app_permissions: ALL,
     entitlements: [],
     authorizing_integration_owners: { 0: IDS.guild },
@@ -872,7 +962,7 @@ export function runCommand(
   chat: Chat,
   input: string,
   values: Record<string, string | number | boolean> = {},
-  { userId = USERS[0]!.id, locale = 'en-US' }: { userId?: string; locale?: string } = {},
+  { userId = USERS[0]!.id, locale = LOCALE, channelId }: { userId?: string; locale?: string; channelId?: string } = {},
 ) {
   const [name, ...path] = input.replace(/^\//, '').split(' ');
   const command = client.commands.get(name!);
@@ -927,10 +1017,10 @@ export function runCommand(
   for (const { part, type } of kinds.reverse()) wrapped = [{ name: part, type, options: wrapped }];
 
   const interaction = construct<ChatInputCommandInteraction>(ChatInputCommandInteraction, client, {
-    ...baseInteraction(InteractionType.ApplicationCommand, userId, locale),
+    ...baseInteraction(InteractionType.ApplicationCommand, userId, locale, channelId),
     data: { id: snowflake(), name, type: 1, guild_id: IDS.guild, options: wrapped, resolved },
   });
-  const state: Responder = { ephemeral: false, usedBy: { userId, command: [name, ...path].join(' ') } };
+  const state: Responder = { ephemeral: false, channelId, usedBy: { userId, command: [name, ...path].join(' ') } };
   capture(interaction, chat, client, guild, state);
   return interaction;
 }
@@ -954,7 +1044,7 @@ export function autocomplete(
   input: string,
   name: string,
   value: string,
-  { userId = USERS[0]!.id, locale = 'en-US' }: { userId?: string; locale?: string } = {},
+  { userId = USERS[0]!.id, locale = LOCALE }: { userId?: string; locale?: string } = {},
 ): Suggestions {
   const [commandName, ...path] = input.replace(/^\//, '').split(' ');
   const command = client.commands.get(commandName!);
@@ -1036,14 +1126,14 @@ export function useComponent(
   guild: Guild,
   chat: Chat,
   found: ReturnType<typeof findComponent>,
-  { values = [], userId = USERS[0]!.id, locale = 'en-US' }: { values?: string[]; userId?: string; locale?: string } = {},
+  { values = [], userId = USERS[0]!.id, locale = LOCALE }: { values?: string[]; userId?: string; locale?: string } = {},
 ) {
   const message = chat.messages.get(found.messageId)!;
   const raw = {
-    ...baseInteraction(InteractionType.MessageComponent, userId, locale),
+    ...baseInteraction(InteractionType.MessageComponent, userId, locale, message.channelId),
     message: {
       id: found.messageId,
-      channel_id: IDS.general,
+      channel_id: message.channelId ?? IDS.general,
       guild_id: IDS.guild,
       author: rawUser({ id: IDS.bot, name: BOT_NAME }, true),
       content: message.body.content ?? '',
@@ -1067,7 +1157,7 @@ export function useComponent(
   };
   const type = found.component.type === Number(ComponentType.Button) ? ButtonInteraction : SELECT_TYPES[found.component.type];
   const interaction = construct<ButtonInteraction | StringSelectMenuInteraction>(type, client, raw);
-  capture(interaction, chat, client, guild, { messageId: found.messageId, ephemeral: message.ephemeral });
+  capture(interaction, chat, client, guild, { messageId: found.messageId, ephemeral: message.ephemeral, channelId: message.channelId });
   return interaction;
 }
 
@@ -1148,18 +1238,18 @@ export function submitForm(
   chat: Chat,
   form: PreviewMessage,
   fields: Record<string, string>,
-  { userId = USERS[0]!.id, locale = 'en-US' }: { userId?: string; locale?: string } = {},
+  { userId = USERS[0]!.id, locale = LOCALE }: { userId?: string; locale?: string } = {},
 ) {
   const modal = form.modal!;
   const from = form.modalFrom ? chat.messages.get(form.modalFrom) : undefined;
   const raw = {
-    ...baseInteraction(InteractionType.ModalSubmit, userId, locale),
+    ...baseInteraction(InteractionType.ModalSubmit, userId, locale, form.channelId),
     // discord.js checks whether the message exists, which a form opened by a command doesn't have
     ...(form.modalFrom && from
       ? {
           message: {
             id: form.modalFrom,
-            channel_id: IDS.general,
+            channel_id: from.channelId ?? IDS.general,
             guild_id: IDS.guild,
             author: rawUser({ id: IDS.bot, name: BOT_NAME }, true),
             content: from.body.content ?? '',
@@ -1181,7 +1271,7 @@ export function submitForm(
     data: { custom_id: modal.custom_id, ...formFields(guild, modal, fields) },
   };
   const interaction = construct<ModalSubmitInteraction>(ModalSubmitInteraction, client, raw);
-  capture(interaction, chat, client, guild, { messageId: form.modalFrom, ephemeral: from?.ephemeral ?? false });
+  capture(interaction, chat, client, guild, { messageId: form.modalFrom, ephemeral: from?.ephemeral ?? false, channelId: form.channelId });
   return interaction;
 }
 
