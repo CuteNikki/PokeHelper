@@ -189,6 +189,8 @@ export type ApiErrorCode =
   | 'role'
   /** A link or picture isn't one. */
   | 'link'
+  /** A button's emoji isn't one, or is one of another server. */
+  | 'emoji'
   /** Discord wouldn't take the message: it's empty, or has too much text or too many parts. */
   | 'empty'
   | 'tooLong'

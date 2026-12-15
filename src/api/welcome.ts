@@ -1,7 +1,7 @@
 import type { Guild } from 'discord.js';
 
 import type { Access } from 'api/access';
-import { asBoolean, asFields, asOneOf, asSnowflake, asText, asWelcomeContentInput, orNull, welcomeButtonsOf } from 'api/content';
+import { asBoolean, asFields, asOneOf, asSnowflake, asText, asWelcomeContentInput, orNull, welcomeButtonsOf, withButtonEmojis } from 'api/content';
 import { ApiError } from 'api/error';
 import type { WelcomeAnswer, WelcomeContent, WelcomeMessageInput, WelcomeTestAnswer } from 'api/types';
 
@@ -69,6 +69,10 @@ function checkChannel(guild: Guild, channelId: string | null, current: string | 
 }
 
 /** Refuse roles the bot or whoever asks can't give, besides the ones that were already there. */
+/** Content as the page sends it, with names turned into mentions and emoji checked against the server's. */
+const contentOf = (value: unknown, guild: Guild) =>
+  withButtonEmojis(mapTexts(asWelcomeContentInput(value), namesToMentions, guild), guild.emojis.cache.values());
+
 function checkRoles({ guild, member }: Access, content: WelcomeContent, current: WelcomeContent) {
   const rolesOf = (from: WelcomeContent) => welcomeButtonsOf(from).flatMap(({ action }) => (action.type === 'role' ? [action.roleId] : []));
   const known = new Set(rolesOf(current));
@@ -86,7 +90,7 @@ export async function saveWelcome(access: Access, body: unknown): Promise<Welcom
   const messages = forKinds((kind): WelcomeMessageInput => {
     const message = asFields(sent[kind]);
     const channelId = orNull(asSnowflake)(message.channelId);
-    const content = mapTexts(asWelcomeContentInput(message.content), namesToMentions, guild);
+    const content = contentOf(message.content, guild);
     checkChannel(guild, channelId, current[kind].channelId);
     checkRoles(access, content, current[kind].content);
     return { enabled: asBoolean(message.enabled), channelId, bots: asBoolean(message.bots), content };
@@ -101,7 +105,7 @@ export async function testWelcome(access: Access, body: unknown): Promise<Welcom
   const { guild, member } = access;
   const input = asFields(body);
   const kind = asOneOf(WELCOME_KINDS)(input.kind);
-  const content = mapTexts(asWelcomeContentInput(input.content), namesToMentions, guild);
+  const content = contentOf(input.content, guild);
   checkRoles(access, content, (await getOrCreateWelcomeMessages(guild.id))[kind].content);
 
   const target = welcomeChannelProblem(guild, orNull(asSnowflake)(input.channelId));

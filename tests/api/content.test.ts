@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { asWelcomeContentInput } from 'api/content';
+import { asWelcomeContentInput, withButtonEmojis } from 'api/content';
 import { ApiError } from 'api/error';
 
 const picture = (url: string) => ({ id: 'p', source: { url }, description: null, spoiler: false });
@@ -85,5 +85,25 @@ describe('asWelcomeContentInput', () => {
       content(buttons(button({ type: 'link', url: 'https://example.com' }, { label: '' }))),
     ];
     for (const value of others) expect([value, refusal(value)]).toEqual([value, 'invalid']);
+  });
+});
+
+describe('withButtonEmojis', () => {
+  const emojis = [{ id: '123456789012345678', name: 'valor', animated: false }];
+  const emojiOf = (emoji: string) => {
+    const checked = withButtonEmojis(asWelcomeContentInput(content(buttons(button({ type: 'link', url: 'https://example.com' }, { emoji })))), emojis);
+    const block = checked.parts[0] as { buttons: { emoji: string }[] };
+    return block.buttons[0]!.emoji;
+  };
+
+  test("keeps standard emoji and writes the server's in full", () => {
+    expect(emojiOf('🔥')).toBe('🔥');
+    expect(emojiOf(':valor:')).toBe('<:valor:123456789012345678>');
+    expect(emojiOf('<:valor:123456789012345678>')).toBe('<:valor:123456789012345678>');
+  });
+
+  test('refuses names that are none and emoji of other servers', () => {
+    expect(() => emojiOf('fire')).toThrow(ApiError);
+    expect(() => emojiOf('<:other:987654321098765432>')).toThrow(ApiError);
   });
 });

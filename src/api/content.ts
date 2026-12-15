@@ -2,6 +2,7 @@ import { ApiError } from 'api/error';
 import type { Box, Part, WelcomeBlock, WelcomeContent } from 'api/types';
 
 import { DiscordLimits } from 'utility/discordLimits';
+import { type CustomEmoji, MAX_EMOJI_LENGTH, parseEmoji } from 'utility/emoji';
 import {
   type Block,
   blockComponents,
@@ -10,6 +11,7 @@ import {
   type ButtonAction,
   isBox,
   isButtonLink,
+  mapBlocks,
   MAX_GALLERY_PICTURES,
   MAX_LINK_LENGTH,
   MAX_MESSAGE_COMPONENTS,
@@ -79,8 +81,6 @@ export const asSnowflake: Check<string> = (value) => {
   return value;
 };
 
-/** Like an emoji as it's written in a message, or a unicode one. */
-const MAX_EMOJI_LENGTH = 64;
 const MAX_COLOR = 0xffffff;
 
 const asColor: Check<number> = (value) => {
@@ -149,6 +149,26 @@ export const welcomeButtonsOf = (content: WelcomeContent): MessageButton[] =>
     if (block.type === 'buttons') return block.buttons;
     return block.type === 'text' && block.accessory?.type === 'button' ? [block.accessory.button] : [];
   });
+
+/**
+ * Every button's emoji as Discord takes it: a standard one, or one of the server's written in full. Anything else, like one of another
+ * server or a name that isn't one, is refused, as Discord wouldn't post the message.
+ */
+export function withButtonEmojis(content: WelcomeContent, emojis: Iterable<CustomEmoji>): WelcomeContent {
+  const list = [...emojis];
+  const checked = (button: MessageButton): MessageButton => {
+    if (button.emoji === null) return button;
+    const emoji = parseEmoji(button.emoji, list);
+    if (!emoji) throw new ApiError('emoji');
+    return { ...button, emoji };
+  };
+  return mapBlocks(content, (block): WelcomeBlock[] => {
+    if (block.type === 'buttons') return [{ ...block, buttons: block.buttons.map(checked) }];
+    if (block.type === 'text' && block.accessory?.type === 'button')
+      return [{ ...block, accessory: { type: 'button', button: checked(block.accessory.button) } }];
+    return [block];
+  });
+}
 
 /** Whether a block shows anything, which one that doesn't isn't kept for. */
 const showsSomething = (block: WelcomeBlock) => {
