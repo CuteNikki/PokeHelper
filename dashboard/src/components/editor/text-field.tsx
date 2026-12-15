@@ -44,7 +44,10 @@ function highlighted(text: string, data: MessageData) {
     const isKnown = isKnownPlaceholder(match, data);
     parts.push(
       text.slice(end, match.index),
-      <span key={match.index} className={cn('rounded-sm', isKnown ? 'bg-discord-mention text-discord-mention-text' : 'bg-destructive/20 text-destructive')}>
+      <span
+        key={match.index}
+        className={cn('rounded-sm', isKnown ? 'bg-discord-mention text-discord-mention-text' : 'bg-destructive/20 text-destructive underline decoration-wavy')}
+      >
         {match[0]}
       </span>,
     );
