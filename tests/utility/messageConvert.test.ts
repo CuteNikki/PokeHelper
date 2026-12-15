@@ -184,6 +184,20 @@ describe('components', () => {
   });
 });
 
+test('keeps the pictures of a spoiler box hidden, and says its texts are not', () => {
+  const { content, lost } = convert({
+    components: [
+      {
+        type: ComponentType.Container,
+        spoiler: true,
+        components: [{ type: ComponentType.MediaGallery, items: [{ media: { url: 'https://example.com/b.png' } }] }],
+      },
+    ],
+  });
+  expect(plain(content.blocks)).toEqual([{ type: 'pictures', pictures: [picture('https://example.com/b.png', null, true)] }]);
+  expect([...lost]).toEqual(['spoiler']);
+});
+
 test('has no blocks when nothing can be copied', () => {
   const { content, lost } = convert({ hasExtras: true });
   expect(content.blocks).toEqual([]);

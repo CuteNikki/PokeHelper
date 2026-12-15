@@ -747,6 +747,7 @@
         "files": "Videos and files that aren't pictures",
         "pictures": "Pictures that couldn't be loaded, or don't fit in one message with the others",
         "icons": "The small icons beside the author and footer of an embed",
+        "spoiler": "The spoiler over the whole message. Pictures keep it, texts don't",
         "extras": "Stickers and polls"
       },
       "pings": "Posting it pings who its texts mention. Take those mentions out if you don't want that.",

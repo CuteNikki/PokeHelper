@@ -29,9 +29,9 @@ import { isHttpsLink } from 'utility/welcome/placeholders';
 
 /**
  * What a copy of a message can't have: buttons and selects only the bot that posted them can answer, files that aren't pictures, pictures
- * that couldn't be kept, the small icons beside an embed's author and footer, and stickers or polls.
+ * that couldn't be kept, the small icons beside an embed's author and footer, the spoiler over a whole box, and stickers or polls.
  */
-export const COPY_LOSSES = ['controls', 'files', 'pictures', 'icons', 'extras'] as const;
+export const COPY_LOSSES = ['controls', 'files', 'pictures', 'icons', 'spoiler', 'extras'] as const;
 export type CopyLoss = (typeof COPY_LOSSES)[number];
 
 /** A picture or other file of a message, as Discord gives it. */
@@ -178,12 +178,14 @@ export function convertMessage(source: MessageSource, emojis: Iterable<CustomEmo
     if (embed.video) lost.add('files');
   };
 
-  const addComponent = (component: APIMessageTopLevelComponent | APIComponentInContainer) => {
+  /** @param hidden Whether it's in a box that's a spoiler, which a custom message can only have on its pictures. */
+  const addComponent = (component: APIMessageTopLevelComponent | APIComponentInContainer, hidden = false) => {
     switch (component.type) {
       case ComponentType.Container:
         addGap();
         color ??= component.accent_color ?? null;
-        component.components.forEach(addComponent);
+        if (component.spoiler) lost.add('spoiler');
+        component.components.forEach((child) => addComponent(child, component.spoiler));
         break;
       case ComponentType.TextDisplay:
         addText(component.content);
@@ -192,7 +194,7 @@ export function convertMessage(source: MessageSource, emojis: Iterable<CustomEmo
         const { accessory } = component;
         const text = component.components.map((display) => display.content).join('\n');
         if (accessory.type === ComponentType.Thumbnail) {
-          const picture = toPicture(accessory.media, accessory.description, accessory.spoiler);
+          const picture = toPicture(accessory.media, accessory.description, hidden || accessory.spoiler);
           addText(text, picture && { type: 'picture', picture });
         } else if (accessory.type === ComponentType.Button) {
           const button = toButton(accessory);
@@ -212,7 +214,7 @@ export function convertMessage(source: MessageSource, emojis: Iterable<CustomEmo
         });
         break;
       case ComponentType.MediaGallery:
-        addPictures(component.items.map((item) => toPicture(item.media, item.description, item.spoiler)));
+        addPictures(component.items.map((item) => toPicture(item.media, item.description, hidden || item.spoiler)));
         break;
       case ComponentType.ActionRow: {
         const buttons = component.components.flatMap((item) => {
@@ -238,7 +240,7 @@ export function convertMessage(source: MessageSource, emojis: Iterable<CustomEmo
     const embeds = source.embeds.filter((embed) => !embed.type || String(embed.type) === 'rich');
     embeds.forEach((embed, index) => addEmbed(embed, embeds[index - 1]));
   }
-  source.components.forEach(addComponent);
+  source.components.forEach((component) => addComponent(component));
   if (source.hasExtras) lost.add('extras');
 
   // Dividers alone aren't worth a copy, like around buttons that were left out

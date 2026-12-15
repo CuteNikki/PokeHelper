@@ -1743,6 +1743,7 @@
         "files": "Videos und Dateien, die keine Bilder sind",
         "pictures": "Bilder, die nicht geladen werden konnten oder mit den anderen nicht in eine Nachricht passen",
         "icons": "Die kleinen Icons neben Autor und Fußzeile eines Embeds",
+        "spoiler": "Der Spoiler über der ganzen Nachricht. Bilder behalten ihn, Texte nicht",
         "extras": "Sticker und Umfragen"
       },
       "pings": "Beim Posten werden alle gepingt, die in den Texten erwähnt sind. Nimm die Erwähnungen raus, wenn du das nicht willst.",
