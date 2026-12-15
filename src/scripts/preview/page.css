@@ -761,6 +761,8 @@ body {
 /* Under the name: the components, "(edited)" and the ephemeral note, 4px apart like Discord's message accessories */
 .accessories {
   display: grid;
+  /* One column no wider than the message, or a select's 400px stretches it past a narrow window */
+  grid-template-columns: minmax(0, 1fr);
   row-gap: 4px;
   padding: 0.125rem 0;
 }
@@ -951,12 +953,12 @@ body {
   color: var(--text-muted);
 }
 .ephemeral svg {
+  flex: none;
   width: 16px;
   height: 16px;
   margin-right: 4px;
 }
 .ephemeral .dismiss {
-  margin-left: 0.25em;
   color: var(--text-link);
 }
 

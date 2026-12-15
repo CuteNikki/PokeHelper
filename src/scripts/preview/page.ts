@@ -259,7 +259,7 @@ function message(value: PreviewMessage, names: Names, time: string, grouped = fa
   const text = messageText(value.body, names);
   const edited = value.edited && !text ? '<div class="edited">(edited)</div>' : '';
   const [onlyYou, dismiss] = names.locale.startsWith('de') ? EPHEMERAL_GERMAN : ['Only you can see this', 'Dismiss message'];
-  const ephemeral = value.ephemeral ? `<div class="ephemeral">${EYE}${onlyYou} • <span class="dismiss">${dismiss}</span></div>` : '';
+  const ephemeral = value.ephemeral ? `<div class="ephemeral">${EYE}<span>${onlyYou} • <span class="dismiss">${dismiss}</span></span></div>` : '';
   const content = `${value.edited && text ? withEdited(text) : text}<div class="accessories">${forwarded(value, names, time)}${messageComponents(value.body, names, value.attachments, value.openSelect)}${edited}${ephemeral}${reactions(value, names)}${thread(value, names)}</div>`;
   const hovered = value.hovered ? ' hovered' : '';
   if (grouped) return `<div class="message grouped${hovered}">${content}${toolbar(value, names)}</div>`;
