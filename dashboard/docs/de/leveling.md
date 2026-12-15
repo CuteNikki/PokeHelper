@@ -16,9 +16,13 @@ leveling.settings
 - Eine Minute in einem Sprachkanal gibt so viel wie eine Nachricht, solange du nicht taub gestellt bist und noch jemand da ist, der es auch nicht ist. Der AFK-Kanal des Servers gibt nie XP.
 - Multiplikatoren ändern das für Rollen und Kanäle. Passen mehrere, zählt der höchste.
 
+![Ein Level-Up, im Chat angekündigt](discord/level-up)
+
 ## Sieger der Woche und des Monats
 
 Neben der Bestenliste für immer gibt es eine, die jeden Montag neu anfängt, und eine ab jedem Ersten, beide um 00:00 UTC. Wer am meisten gesammelt hat, kann eine Rolle bekommen, die danach weiterwandert, und in einem Kanal deiner Wahl gefeiert werden.
+
+![Miras Rangkarte von /rank](discord/rank)
 
 > `/rank` und `/leaderboard` antworten mit einem Bild. Ein Button macht Text daraus, zum Beispiel für Screenreader.
 

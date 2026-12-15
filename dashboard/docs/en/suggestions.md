@@ -14,6 +14,8 @@ suggestions.settings
 
 `/suggest` opens a popup to write in. The suggestion is posted with its own number, and everyone votes for or against with buttons. Voting the same way again takes the vote back.
 
+![A posted suggestion with its votes](discord/suggestion)
+
 ## Answer them
 
 Staff press **Manage** to set a status, with a reason if they like: approved, planned, implemented or denied. The post changes its color, and the author gets a DM.

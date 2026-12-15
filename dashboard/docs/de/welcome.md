@@ -1,5 +1,7 @@
 Begrüß alle, die dazukommen, verabschiede, wer geht, und gib neuen Mitgliedern ihre ersten Rollen.
 
+![Die Willkommensnachricht, als Mira beitritt, mit ihrem Bild](discord/welcome)
+
 ## Im Dashboard
 
 1. Öffne deinen Server im [Dashboard](/dashboard) und wähl **Willkommen und Abschied**.

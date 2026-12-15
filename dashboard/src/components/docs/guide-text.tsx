@@ -3,6 +3,8 @@ import { isValidElement } from 'react';
 import type { Components } from 'react-markdown';
 
 import { Commands, Definitions } from '@/components/docs/reference';
+import { DiscordView } from '@/components/site/discord-view';
+import type { DiscordViewName } from '@/lib/discord-messages';
 import { Prose } from '@/components/site/prose';
 import { referenceIn } from '@/lib/reference';
 
@@ -31,7 +33,25 @@ function Block({ kind, content }: { kind: string; content: string }) {
   }
 }
 
+/** How guides show the bot's real messages, written like a picture: `![The welcome message](discord/welcome)`. */
+const PICTURE = 'discord/';
+
 const COMPONENTS: Components = {
+  img: ({ src, alt = '' }) => {
+    if (typeof src !== 'string' || !src.startsWith(PICTURE)) throw new Error(`Guides only show the bot's messages, not ${String(src)}`);
+    return (
+      <DiscordView
+        name={src.slice(PICTURE.length) as DiscordViewName}
+        label={alt}
+        className='mt-6 max-w-140 overflow-hidden rounded-2xl border shadow-lg shadow-primary/5 dark:shadow-black/30'
+      />
+    );
+  },
+  // The bot's messages stand on their own, not in a paragraph
+  p: ({ node, children }) => {
+    const only = node?.children.length === 1 ? node.children[0] : undefined;
+    return only?.type === 'element' && only.tagName === 'img' ? children : <p className='mt-4'>{children}</p>;
+  },
   pre: ({ children }) => {
     if (!isValidElement<{ className?: string; children?: string }>(children)) return null;
     const { className = '', children: content = '' } = children.props;

@@ -14,6 +14,8 @@ Nobody can act on the owner, themselves, or someone whose highest role isn't bel
 
 Every action becomes a numbered case, also when it's done through Discord itself. `/cases` shows someone's history. Open a case to change its reason, end a timeout or ban at another time, or delete it.
 
+![A member's cases from /cases](discord/cases)
+
 When changing the end, `+1d` and `-2h` move it, `3d` counts from now, `never` makes a ban one for good, and `0` ends it right away.
 
 ## Faster

@@ -7,6 +7,8 @@ Private Gespräche zwischen einem Mitglied und deinem Team, mit einem Klick geö
 3. Öffne einen Typ und wähl seine **Team-Rollen**, die seine Tickets sehen und sich darum kümmern.
 4. Füg bis zu fünf Fragen hinzu, wenn du vorher mehr wissen willst.
 
+![Ein Ticket-Panel mit einem Button, um ein Ticket zu öffnen](discord/ticket-panel)
+
 ### Das Panel
 
 ```settings
@@ -21,7 +23,11 @@ tickets.config.type
 
 ## Ein Ticket bearbeiten
 
+![Ein neues Ticket mit Miras Antwort und den Buttons zum Schließen und Übernehmen](discord/ticket)
+
 Das Team übernimmt ein Ticket mit seinem Button, damit alle wissen, wer sich kümmert. Im Ticket kann `/ticket` auch Leute hinzufügen und entfernen, es umbenennen, festlegen, wie dringend es ist, und ein Protokoll holen.
+
+![Der Bot sagt, wer das Ticket übernommen hat](discord/ticket-claim)
 
 Beim Schließen wird nach einem Grund gefragt, und das Ticket ist gesperrt. Es lässt sich wieder öffnen, bis sein Kanal gelöscht wird.
 

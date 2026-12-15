@@ -15,6 +15,8 @@ Type them any way you like, with or without dashes, spaces or `SW-`. Saving one 
 
 `/friendcode view` posts your codes in the chat, or shows someone else's. You can also right-click a member and pick **Apps > Friend codes**.
 
+![Mira's friend codes with the Copy button](discord/friend-codes)
+
 The **Copy** button gives you a code to paste into the game, since text in messages can't be selected on phones.
 
 > Anyone who uses the bot can look up the codes you add. Only add the ones you want to share.

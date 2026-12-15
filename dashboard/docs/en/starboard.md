@@ -17,6 +17,8 @@ starboard.settings
 - The count keeps up with the stars. If a message falls below the number again or is deleted, its post goes too.
 - The author's own star doesn't count, and neither do bots'.
 
+![A message on the starboard, with its stars and a button to the original](discord/starboard)
+
 > Want a post gone? Delete it. It isn't posted again, however many stars it gets.
 
 ## Commands

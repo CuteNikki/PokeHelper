@@ -6,6 +6,8 @@ Members enter their birthday once, and every server they pick congratulates them
 2. Pick the **Announcement Channel**.
 3. Pick a **Birthday Role** if you like. Members have it for the day.
 
+![Mira's birthday announced in the chat](discord/birthday)
+
 ```settings
 birthday.settings
 ```

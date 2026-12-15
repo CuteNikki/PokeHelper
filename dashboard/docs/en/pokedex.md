@@ -9,6 +9,8 @@ Type `/pokedex` and start writing a name or number. You get its picture, types, 
 - **Moves**: what it learns in each game, by leveling up, TM, egg or tutor.
 - Its shiny, the Pokémon before and after it, and the same entry as text.
 
+![Lucario's entry in the Pokédex, with buttons that lead further](discord/pokedex)
+
 ## Look up everything else
 
 `/dex` searches everything at once, in any language. If you know what you're looking for, there's a command for each: `/move`, `/item`, `/ability`, `/berry`, `/nature` and `/location`. Pages link to each other, like from an ability to the Pokémon that have it.

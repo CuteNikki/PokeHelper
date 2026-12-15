@@ -24,6 +24,8 @@ logs.settings.events
 - Messages of bots aren't logged.
 - The **Copy IDs** button is there for phones, where text can't be selected.
 
+![A log of an edited message, with what was taken out and added](discord/log-edit)
+
 > Logs contain what your members wrote and deleted. Let them know that you log messages, for example in your rules.
 
 ## Commands

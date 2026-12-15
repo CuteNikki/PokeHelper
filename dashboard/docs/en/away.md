@@ -4,6 +4,8 @@ Let people know you're gone, on every server with the bot at once.
 
 Type `/afk`, with a reason if you like. Whoever mentions you is told that you're away, why, and since when.
 
+![The bot telling someone that Mira is away, and why](discord/away)
+
 ## Come back
 
 Just write a message. You can also use `/afk` again without a reason.

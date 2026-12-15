@@ -1,5 +1,7 @@
 Greet everyone who joins, say goodbye to who leaves, and give new members their first roles.
 
+![The welcome message when Mira joins, with her picture](discord/welcome)
+
 ## In the dashboard
 
 1. Open your server in the [dashboard](/dashboard) and pick **Welcome and leave**.

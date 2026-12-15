@@ -16,9 +16,13 @@ leveling.settings
 - A minute in voice gives as much as a message, as long as you aren't deafened and someone else is there who isn't either. The server's AFK channel never gives XP.
 - Multipliers change that for roles and channels. When several apply, the highest one counts.
 
+![A level up announced in the chat](discord/level-up)
+
 ## Weekly and monthly winners
 
 Next to the all-time leaderboard, there's one that starts over every Monday and one that starts over on the 1st, both at 00:00 UTC. Whoever earned the most can get a role, which moves on to the next winner, and be announced in a channel of your choice.
+
+![Mira's rank card from /rank](discord/rank)
 
 > `/rank` and `/leaderboard` answer with a picture. There's a button to switch to text, like for screen readers.
 

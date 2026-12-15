@@ -6,6 +6,8 @@ Give something away, with rules for who can enter and winners who are drawn and 
 2. You get a draft with a preview that only you see. Add a description, rules, bonus entries or more winners.
 3. Press **Start**, and it's posted.
 
+![A posted giveaway with its prize, end, winners and the button to join](discord/giveaway)
+
 ```settings
 giveaway.settings
 ```

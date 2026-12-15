@@ -15,6 +15,8 @@ Schreib sie, wie du magst, mit oder ohne Striche, Leerzeichen oder `SW-`. Speich
 
 `/friendcode view` postet deine Codes im Chat oder zeigt die von jemand anderem. Du kannst auch ein Mitglied rechtsklicken und **Apps > Freundescodes** wählen.
 
+![Miras Freundescodes mit dem Kopieren-Button](discord/friend-codes)
+
 Mit **Kopieren** bekommst du einen Code zum Einfügen ins Spiel, denn am Handy lässt sich Text in Nachrichten nicht markieren.
 
 > Alle, die den Bot benutzen, können deine Codes nachschlagen. Trag nur die ein, die du teilen willst.

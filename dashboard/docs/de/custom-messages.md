@@ -6,6 +6,8 @@ Ankündigungen, Regeln oder Info-Kanäle, vom Bot gepostet und aus Blöcken geba
 2. Füg Blöcke hinzu: Texte, Bilder, Trenner und Reihen mit Buttons. Neben einem Text kann ein Bild oder ein Button stehen.
 3. Schau dir die Vorschau an und poste sie.
 
+![Eine gepostete eigene Nachricht mit Texten, einer Trennlinie und Buttons](discord/custom-message)
+
 ```settings
 customMessages.settings
 ```

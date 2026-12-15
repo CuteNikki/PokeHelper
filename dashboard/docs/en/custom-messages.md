@@ -6,6 +6,8 @@ Announcements, rules or info channels, posted by the bot and built from blocks. 
 2. Add blocks: texts, pictures, dividers and rows of buttons. A text can have a picture or a button beside it.
 3. Look at the preview, then post it.
 
+![A posted custom message with texts, a divider and buttons](discord/custom-message)
+
 ```settings
 customMessages.settings
 ```

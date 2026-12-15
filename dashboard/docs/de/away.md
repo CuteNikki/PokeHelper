@@ -4,6 +4,8 @@ Sag Bescheid, dass du weg bist, auf jedem Server mit dem Bot gleichzeitig.
 
 Schreib `/afk`, mit einem Grund, wenn du magst. Wer dich erwähnt, erfährt, dass du weg bist, warum und seit wann.
 
+![Der Bot sagt jemandem, dass Mira weg ist, und warum](discord/away)
+
 ## Zurückkommen
 
 Schreib einfach eine Nachricht. Du kannst auch nochmal `/afk` ohne Grund benutzen.

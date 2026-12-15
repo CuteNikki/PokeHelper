@@ -9,6 +9,8 @@ Schreib `/pokedex` und fang mit einem Namen oder einer Nummer an. Du bekommst Bi
 - **Attacken**: was es in jedem Spiel lernt, durch Level-Ups, TMs, Eier oder Attacken-Lehrer.
 - Sein Shiny, das Pokémon davor und danach und der gleiche Eintrag als Text.
 
+![Lucarios Eintrag im Pokédex, mit Buttons, die weiterführen](discord/pokedex)
+
 ## Alles andere nachschlagen
 
 `/dex` sucht überall gleichzeitig, in jeder Sprache. Wenn du weißt, was du suchst, gibt es für alles einen eigenen Befehl: `/move`, `/item`, `/ability`, `/berry`, `/nature` und `/location`. Die Seiten führen auch zueinander, zum Beispiel von einer Fähigkeit zu den Pokémon, die sie haben.

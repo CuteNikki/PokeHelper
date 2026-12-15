@@ -14,6 +14,8 @@ suggestions.settings
 
 `/suggest` öffnet ein Popup zum Schreiben. Der Vorschlag wird mit einer eigenen Nummer gepostet, und alle stimmen mit Buttons dafür oder dagegen. Stimmst du nochmal gleich ab, ist deine Stimme wieder weg.
 
+![Ein geposteter Vorschlag mit seinen Stimmen](discord/suggestion)
+
 ## Antworten
 
 Das Team klickt auf **Verwalten** und gibt einen Status, auf Wunsch mit Grund: angenommen, geplant, umgesetzt oder abgelehnt. Der Post ändert seine Farbe, und wer den Vorschlag gemacht hat, bekommt eine DM.

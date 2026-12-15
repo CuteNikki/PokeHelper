@@ -6,6 +6,8 @@ Lass Mitglieder ihre Rollen selbst aussuchen, mit Buttons oder durch Reaktionen 
 2. Füg die Rollen hinzu, jede mit ihrem Emoji. Mit der ersten wird das Menü gepostet.
 3. Gib ihm einen Titel und eine Beschreibung. Jede Änderung ist sofort im Menü zu sehen.
 
+![Ein Rollenmenü mit einem Button für jede Rolle](discord/role-menu)
+
 ## Mit Reaktionen
 
 Rechtsklick eine Nachricht, die es schon gibt, wie deine Regeln, und wähl **Apps > Rollenmenü hinzufügen**. Mitglieder bekommen die Rolle, indem sie reagieren.

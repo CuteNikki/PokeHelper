@@ -6,6 +6,8 @@ Verlos etwas, mit Regeln dafür, wer mitmachen darf. Der Bot zieht die Gewinner 
 2. Du bekommst einen Entwurf mit Vorschau, den nur du siehst. Füg eine Beschreibung, Regeln, Extra-Lose oder mehr Gewinner hinzu.
 3. Klick auf **Starten**, und es wird gepostet.
 
+![Ein gepostetes Giveaway mit Preis, Ende, Gewinnern und dem Button zum Mitmachen](discord/giveaway)
+
 ```settings
 giveaway.settings
 ```

@@ -17,7 +17,11 @@ counting.settings
 - Eine falsche Zahl kostet ein Leben. Ist das letzte weg, geht es wieder bei 0 los, und die Runde kommt in den Verlauf.
 - Bei Meilensteinen wie 100, 250, 500 und 1000 kann der Bot mit 🎉 reagieren und ein Leben zurückgeben.
 
+![Der Bot antwortet auf eine falsche Zahl, mit den übrigen Leben](discord/counting-wrong)
+
 `/counting info` zeigt die aktuelle Runde und die Rekorde, `/counting leaderboard`, wer am meisten gezählt hat.
+
+![Der aktuelle Lauf und die Rekorde von /counting info](discord/counting-info)
 
 > Löscht oder bearbeitet jemand die letzte Zahl, postet der Bot sie nochmal. So kann niemand heimlich die Runde sabotieren.
 

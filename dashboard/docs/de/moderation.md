@@ -14,6 +14,8 @@ Niemand kann etwas gegen den Eigentümer, sich selbst oder jemanden tun, dessen 
 
 Aus allem wird ein nummerierter Fall, auch wenn es über Discord selbst passiert. `/cases` zeigt den Verlauf von jemandem. Öffne einen Fall, um den Grund zu ändern, einen Timeout oder Bann früher oder später enden zu lassen oder ihn zu löschen.
 
+![Die Fälle eines Mitglieds von /cases](discord/cases)
+
 Beim Ende verschieben `+1d` und `-2h` es, `3d` zählt ab jetzt, `never` macht einen Bann dauerhaft, und `0` beendet es sofort.
 
 ## Schneller

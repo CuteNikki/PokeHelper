@@ -24,6 +24,8 @@ logs.settings.events
 - Nachrichten von Bots werden nicht geloggt.
 - Der Button **IDs kopieren** ist für Handys da, auf denen sich Text nicht markieren lässt.
 
+![Ein Log einer bearbeiteten Nachricht, mit dem, was raus- und reinkam](discord/log-edit)
+
 > In den Logs steht, was deine Mitglieder geschrieben und gelöscht haben. Sag ihnen, dass du Nachrichten loggst, zum Beispiel in deinen Regeln.
 
 ## Befehle

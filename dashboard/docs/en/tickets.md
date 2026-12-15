@@ -7,6 +7,8 @@ Private talks between a member and your team, opened from a panel with one click
 3. Open a type to pick its **Staff roles**, who see its tickets and handle them.
 4. Add up to five questions, if you'd like to know more before a ticket opens.
 
+![A ticket panel with a button to open a ticket](discord/ticket-panel)
+
 ### The panel
 
 ```settings
@@ -21,7 +23,11 @@ tickets.config.type
 
 ## Handle a ticket
 
+![A new ticket with Mira's answer and the buttons to close and claim it](discord/ticket)
+
 Staff claim a ticket with its button, so everyone knows who's on it. In the ticket, `/ticket` can also add and remove people, rename it, set how urgent it is and get a transcript.
+
+![The bot saying who claimed the ticket](discord/ticket-claim)
 
 Closing asks for a reason and locks the ticket. It can be opened again until its channel is deleted.
 

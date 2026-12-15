@@ -17,6 +17,8 @@ starboard.settings
 - Die Zahl bleibt aktuell. Hat eine Nachricht wieder zu wenige Sterne oder wird gelöscht, verschwindet auch ihr Post.
 - Der eigene Stern zählt nicht, und die von Bots auch nicht.
 
+![Eine Nachricht auf dem Starboard, mit ihren Sternen und einem Button zum Original](discord/starboard)
+
 > Soll ein Post weg? Lösch ihn. Er kommt nicht wieder, egal wie viele Sterne er noch bekommt.
 
 ## Befehle

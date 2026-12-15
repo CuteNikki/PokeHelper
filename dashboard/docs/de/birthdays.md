@@ -6,6 +6,8 @@ Mitglieder tragen ihren Geburtstag einmal ein, und jeder Server, den sie aussuch
 2. Wähl den **Ankündigungskanal**.
 3. Wähl eine **Geburtstagsrolle**, wenn du magst. Mitglieder haben sie an dem Tag.
 
+![Miras Geburtstag, im Chat angekündigt](discord/birthday)
+
 ```settings
 birthday.settings
 ```
