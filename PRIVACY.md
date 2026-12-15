@@ -1,6 +1,6 @@
 # Privacy Policy
 
-_Last updated: December 2, 2026_
+_Last updated: December 15, 2026_
 
 This policy explains what data the Discord bot **Poke Helper** ("the bot") processes, why, on what legal basis, and how long it's kept, as required by the General Data Protection Regulation (GDPR).
 
@@ -59,13 +59,17 @@ To write server logs, the bot reads information Discord shares with it, like mem
 
 ## The bot's own log
 
-The bot keeps a technical log of its own, to find and fix errors. It can contain IDs and names, like the server a command failed in. It's kept for **14 days** and then deleted automatically.
+The bot keeps a technical log of its own, to find and fix errors. It can contain IDs and names, like the server a command failed in. It's kept for **14 days** and then deleted automatically. What the running bot prints is also kept until its next update.
 
 **Legal basis:** the legitimate interest in keeping the bot secure and working (Art. 6(1)(f) GDPR).
 
 ## Hosting
 
-The bot and its database run on a server rented from LUME Solutions (Mario Kurz) in **Frankfurt am Main, Germany**. The data stays in the European Union. The provider only stores it for the bot and doesn't use it for anything else.
+The bot and its database run on the developer's own server in **Germany**.
+
+Every night, an **encrypted backup** is made and kept on a server rented from Netzdachs in **Frankfurt am Main, Germany**. The provider can't read it. The last seven backups are kept, so data that was deleted is gone from them after a week.
+
+The data stays in the European Union.
 
 ## Who the data is shared with
 
@@ -87,6 +91,7 @@ The data isn't sold, and isn't shared or used for anything other than the bot's 
 - **Action counts** stay until you delete your data with `/privacy`, which deletes the counts of actions you did and the ones done with you, as they aren't tied to one server.
 - **Temporary voice channels** are forgotten once they're deleted. Saved settings for your next channel stay until you delete them with `/privacy`.
 - **The bot's own log** is kept for 14 days.
+- **Backups** are kept for a week.
 - Server managers can reset the settings of a feature, like with `/logs-config reset`, or delete all of the server's data with `/privacy`.
 
 ## Your rights
