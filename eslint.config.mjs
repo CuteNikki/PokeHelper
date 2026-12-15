@@ -1,10 +1,12 @@
 // @ts-check
 
 import eslint from '@eslint/js';
-import { defineConfig } from 'eslint/config';
+import { defineConfig, globalIgnores } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig(
+  // The dashboard is its own package, checked with its own config
+  globalIgnores(['dashboard/**']),
   eslint.configs.recommended,
   tseslint.configs.recommendedTypeChecked,
 
