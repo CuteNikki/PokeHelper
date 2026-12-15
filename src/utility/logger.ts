@@ -75,7 +75,8 @@ export const logger = pino(
           dateFormat: 'yyyy-MM-dd',
           extension: '.log',
           mkdir: true,
-          limit: { count: LOG_DAYS_KEPT },
+          // The other files are those from before the last restart, which would stay forever otherwise
+          limit: { count: LOG_DAYS_KEPT, removeOtherLogFiles: true },
         },
       },
     ],
