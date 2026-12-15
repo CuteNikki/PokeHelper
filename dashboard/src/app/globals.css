@@ -350,7 +350,17 @@
 @layer base {
   /* On large screens everything grows with them, instead of staying small in the middle. Links within a page scroll
      smoothly; Next keeps going to another page instant, as <html> has data-scroll-behavior="smooth" */
+  /* Room for the scrollbar always, so pages don't move sideways when one is shorter than the window, like a loading one.
+     While a menu or dialog locks scrolling (Radix marks <body>), the root is locked instead, which keeps that room, so the
+     margin Radix adds in place of the scrollbar isn't needed */
+  html:has(> body[data-scroll-locked]) {
+    overflow: hidden;
+  }
+  body[data-scroll-locked] {
+    margin-right: 0 !important;
+  }
   html {
+    scrollbar-gutter: stable;
     @media (prefers-reduced-motion: no-preference) {
       scroll-behavior: smooth;
     }
