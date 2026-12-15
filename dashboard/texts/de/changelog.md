@@ -4,7 +4,7 @@ Was es Neues bei Poke Helper gibt, das Neueste zuerst. Kleine Fehlerbehebungen s
 
 ## 15. Dezember 2026
 
-**Eine Website und ein Dashboard.** Poke Helper hat jetzt eine eigene Seite, mit einer Anleitung für jede Funktion, allen Befehlen und einer Suche.
+**Eine Website und ein Dashboard.** Poke Helper hat jetzt eine eigene Seite, mit einer [Anleitung](/docs) für jede Funktion, allen Befehlen, einer Suche, diesem Changelog, [häufigen Fragen](/faq) und einer [Statusseite](/status).
 
 - Melde dich im [Dashboard](/dashboard) mit Discord an, um Willkommens- und Abschiedsnachrichten ohne Befehle zu ändern. Weitere Einstellungen folgen.
 - Der neue Nachrichten-Editor zeigt die Nachricht schon beim Tippen so, wie Discord sie zeigen wird. Ihre Teile sind eine Liste, die du verschieben kannst.
@@ -13,11 +13,11 @@ Was es Neues bei Poke Helper gibt, das Neueste zuerst. Kleine Fehlerbehebungen s
 
 ## 11. Dezember 2026
 
-**Eigene Nachrichten.** Das Team baut mit `/message-config` Nachrichten aus Texten, Bildern, Trennlinien und Buttons, postet sie und bearbeitet sie später. Buttons können Links öffnen, Rollen geben oder nehmen oder eine andere Nachricht zeigen.
+**[Eigene Nachrichten](/docs/custom-messages).** Das Team baut mit `/message-config` Nachrichten aus Texten, Bildern, Trennlinien und Buttons, postet sie und bearbeitet sie später. Buttons können Links öffnen, Rollen geben oder nehmen oder eine andere Nachricht zeigen.
 
 ## 10. Dezember 2026
 
-**Rollenmenüs mit Reaktionen.** Ein Rollenmenü kann jetzt Reaktionen auf einer Nachricht nutzen, die es schon gibt, wie einem Regel-Post. Beschreibungen dürfen länger sein, für Regeln.
+**[Rollenmenüs](/docs/role-menus) mit Reaktionen.** Ein Rollenmenü kann jetzt Reaktionen auf einer Nachricht nutzen, die es schon gibt, wie einem Regel-Post, und wer seine Reaktion zurücknimmt, kann die Rolle wieder verlieren. Beschreibungen dürfen bis zu 3.000 Zeichen lang sein, für Regeln.
 
 ## 8. Dezember 2026
 
@@ -25,17 +25,91 @@ Was es Neues bei Poke Helper gibt, das Neueste zuerst. Kleine Fehlerbehebungen s
 
 ## 5. Dezember 2026
 
-**Übersichtlichere Nachrichten.** Die Nachrichten des Bots listen ihre Angaben als Name und Wert, Befehle in seinen Texten lassen sich anklicken, und `/help` zeigt jede Kategorie mit ihren Befehlen. `/counting info` und die Giveaway-Liste sehen neu aus.
+**Übersichtlichere Nachrichten.** Die Nachrichten des Bots listen ihre Angaben als Name und Wert, Befehle in seinen Texten lassen sich anklicken, und `/help` zeigt jede Kategorie mit ihren Befehlen. `/counting info` zeigt die letzten Meilensteine und das Tempo einer Runde, und Giveaways, Fälle und `/botinfo` sehen neu aus.
+
+## 4. Dezember 2026
+
+- **[Vorschläge](/docs/suggestions).** `/suggest` postet eine Idee zum Abstimmen, mit Thread und auf Wunsch anonym. Das Team gibt ihr einen Status mit Begründung, sieht, wer abgestimmt hat, und kann begrenzen, wie viele Vorschläge jedes Mitglied macht.
+- **[Abwesend](/docs/away).** `/afk` sagt allen, die dich erwähnen, dass du nicht da bist, auf jedem Server. Deine nächste Nachricht meldet dich zurück und zeigt, wer dich inzwischen erwähnt hat.
 
 ## 2. Dezember 2026
 
-- **Tickets.** Mitglieder öffnen Tickets über ein Panel und beantworten vorher ein paar Fragen, als privaten Kanal oder Thread mit dem Team. Tickets lassen sich übernehmen, schließen und bewerten und haben ein Protokoll.
-- **Willkommens- und Abschiedsnachrichten**, mit Platzhaltern wie dem Namen des Mitglieds und der Mitgliederzahl, eingerichtet mit `/welcome-config`.
+- **[Tickets](/docs/tickets).** Mitglieder öffnen Tickets über ein Panel und beantworten vorher ein paar Fragen, als privaten Kanal oder Thread mit dem Team. Tickets lassen sich übernehmen, schließen, wieder öffnen und bewerten, haben ein Protokoll und schließen sich von selbst, wenn niemand schreibt. `/ticket-stats` zeigt Antwortzeiten, Bewertungen und wer im Team am meisten zu tun hat.
+- **[Willkommens- und Abschiedsnachrichten](/docs/welcome)**, mit Platzhaltern wie dem Namen des Mitglieds und der Mitgliederzahl, eingerichtet mit `/welcome-config`.
+
+## 1. Dezember 2026
+
+**Pokédex.** Listen mit mehr als 25 Spielen, wie die Attacken von Pikachu, haben Seiten.
 
 ## 29. November 2026
 
-**Aktionen aus dem Apps-Menü.** Umarm jemanden oder wähl irgendeine Aktion über das Menü an seinem Namen, und reagier auf eine Nachricht über ihr Menü.
+**[Aktionen](/docs/actions).** `/react` zeigt, wie du dich fühlst, und `/interact` macht etwas mit jemandem, wie eine Umarmung, mit einem GIF, einem Button zum Zurückgeben und wie oft es schon passiert ist. Beides gibt es auch im **Apps**-Menü eines Namens oder einer Nachricht.
 
-## Davor
+## 10. November 2026
 
-Zählen, Leveling mit Rangkarten, Geburtstage, der Pokédex, Freundescodes, Erinnerungen, Abwesend, temporäre Sprachkanäle, das Starboard, Vorschläge, Sticky-Nachrichten, Giveaways, Moderation und Server-Logs. Für jede gibt es eine [Anleitung](/docs).
+**Nutzer- und Serverinfo.** `/userinfo` zeigt das Konto, die Rollen und Abzeichen von jemandem und dem Team auch die Fälle, auch über das Menü **Nutzerinfo** an einem Namen. `/serverinfo` zeigt die Mitglieder, Boosts, Kanäle, Rollen und Emojis des Servers und welche Funktionen des Bots er nutzt.
+
+## 9. November 2026
+
+**Preise nach Platz bei Giveaways**, wie ein großer Preis für den ersten Gewinner und kleinere für die nächsten. Gewinner bekommen eine DM mit Link zum Giveaway.
+
+## 8. November 2026
+
+- **[Giveaways](/docs/giveaways).** `/giveaway start` richtet eins mit Vorschau ein, mit wer mitmachen darf und Extra-Losen nach Rolle. Die Gewinner werden pünktlich gezogen, auch wenn der Bot offline war, können eine Gewinnerrolle bekommen und müssen ihren Preis auf Wunsch abholen. Laufende Giveaways lassen sich bearbeiten, beenden, abbrechen und neu ziehen.
+- **XP im Sprachkanal.** Wer mit anderen im Sprachkanal ist, bekommt XP wie beim Schreiben.
+
+## 7. November 2026
+
+**[Moderation](/docs/moderation).** `/warn`, `/timeout`, `/kick`, `/ban` (auch auf Zeit) und `/purge`, mit nummerierten Fällen. Banns, Kicks und Timeouts direkt in Discord oder durch AutoMod werden auch zu Fällen. `/cases` und das Menü **Moderation** an einem Namen zeigen die Fälle von jemandem, und Grund und Dauer eines Falls lassen sich später ändern.
+
+## 6. November 2026
+
+- **[Pokédex](/docs/pokedex)-Suchen** für Attacken, Items, Fähigkeiten, Beeren, Wesen und Orte, `/dex`, um alles auf einmal zu durchsuchen, Typ-Seiten, eine Typentabelle und ein Team-Check. Einträge zeigen, wie sich ein Pokémon entwickelt, wo man es findet und welche Attacken es lernt, Spiel für Spiel.
+- **[Erinnerungen](/docs/reminders).** `/remind` erinnert dich einmal oder immer wieder, per DM oder im Kanal, getippt wie "am Freitag um 18 Uhr".
+- **[Sticky-Nachrichten](/docs/sticky-messages).** `/sticky` hält eine Nachricht unten in einem Kanal.
+- **[Leveling](/docs/leveling).** Eine Monats-Bestenliste mit Gewinner, eine Rangkarte pro Zeitraum und **Rang** im Menü eines Namens.
+- Der Bot nutzt seine eigenen Icons auf Buttons und in seinen Texten, die auch im hellen Design von Discord gut zu sehen sind.
+
+## 5. November 2026
+
+- **[Freundescodes](/docs/friend-codes).** Speicher deinen mit `/friendcode` und teil ihn im Chat oder über das Menü eines Mitglieds.
+- **[Starboard](/docs/starboard).** Nachrichten mit genug Reaktionen landen auf einem Starboard, wo man sie mit einem Button mit Sternen versehen kann.
+- **Schwächen** im Pokédex: wogegen ein Pokémon schwach und resistent ist, mit Pokémon und Attacken, die dagegen helfen.
+- Bestenlisten, Rangkarten und Pokédex-Einträge wechseln mit einem Button zwischen Bild und Text, und Bestenlisten haben einen Button, der dich findet.
+
+## 4. November 2026
+
+- **[Pokédex](/docs/pokedex).** `/pokedex` schlägt jedes Pokémon nach, als Karte mit Artwork, Typen, Werten und Entwicklungen.
+- **[Wer ist dieses Pokémon?](/docs/guess)** `/guess` zeigt einen Umriss zum Raten, mit Tipps.
+- **[Temporäre Sprachkanäle](/docs/temporary-voice)**, die entstehen, wenn man einem Beitrittskanal beitritt, mit einem Besitzer, der sie abschließen und Leute reinlassen kann.
+- **[Server-Logs](/docs/logs)**, eingerichtet mit `/logs-config`.
+- **`/help`** listet die Befehle, die du nutzen kannst, nach Kategorie.
+- **`/privacy`** lädt deine Daten und die eines Servers herunter oder löscht sie.
+- Avatar und Banner des Bots wechseln mit den Jahreszeiten und Feiertagen.
+
+## 1. November 2026
+
+**Einstellungs-Panels und Deutsch.** Jede Funktion wird in einem Panel eingerichtet, wie `/counting-config` oder `/leveling-config`, statt mit vielen Befehlen. Der Bot antwortet jedem Mitglied in seiner Sprache und postet in der des Servers, mit Deutsch als erster Übersetzung.
+
+- [Zählen](/docs/counting) holt Zahlen nach, die geschrieben wurden, während der Bot offline war, hat auf Wunsch Rechenaufgaben, Leben und Statistiken und postet gelöschte Zahlen neu.
+- Leveling hat XP-Multiplikatoren, Filter für Kanäle und Rollen und Belohnungsrollen, die immer stimmen.
+- Geburtstage und das wöchentliche Zurücksetzen der XP werden nachgeholt, wenn der Bot offline war, und Geburtstage am 29. Februar werden gefeiert.
+- Die Daten eines Servers werden 30 Tage nach dem Entfernen des Bots gelöscht, außer er wird wieder hinzugefügt.
+
+## August 2026
+
+Die Bestenliste zeigt die Avatare der Mitglieder, die Rangkarte wurde neu gemacht, und `/botinfo` zeigt, wie es dem Bot geht.
+
+## April 2026
+
+- **[Rollenmenüs](/docs/role-menus)** mit Buttons.
+- **[Leveling](/docs/leveling)** mit Rangkarten, einer Bestenliste und einer Wochen-Bestenliste, die jede Woche neu beginnt und ihre besten Mitglieder verkündet.
+- **[Geburtstage](/docs/birthdays)** werden am Tag selbst verkündet und können eine Rolle mitbringen.
+
+## September 2025
+
+**Geburtstage.** Mitglieder speichern ihren Geburtstag mit `/birthday`.
+
+## Juli 2025
+
+**Der Anfang.** Poke Helper hat mit dem [Zählspiel](/docs/counting) angefangen.

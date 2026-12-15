@@ -4,7 +4,7 @@ What's new in Poke Helper, newest first. Small fixes aren't listed.
 
 ## December 15, 2026
 
-**A website and a dashboard.** Poke Helper has its own site now, with a guide for every feature, all commands and a search.
+**A website and a dashboard.** Poke Helper has its own site now, with a [guide](/docs) for every feature, all commands, a search, this changelog, [questions and answers](/faq) and a [status page](/status).
 
 - Log in with Discord on the [dashboard](/dashboard) to change welcome and leave messages without commands. More settings follow.
 - The new message editor shows the message as Discord will while you type. Its parts are a list you can drag around.
@@ -13,11 +13,11 @@ What's new in Poke Helper, newest first. Small fixes aren't listed.
 
 ## December 11, 2026
 
-**Message builder.** Staff build messages from texts, pictures, dividers and buttons with `/message-config`, post them and edit them later. Buttons can open links, give or take roles, or show another message.
+**[Custom messages](/docs/custom-messages).** Staff build messages from texts, pictures, dividers and buttons with `/message-config`, post them and edit them later. Buttons can open links, give or take roles, or show another message.
 
 ## December 10, 2026
 
-**Role menus with reactions.** A role menu can now use reactions on a message that's already there, like a rules post. Descriptions can be longer, for rules.
+**[Role menus](/docs/role-menus) with reactions.** A role menu can now use reactions on a message that's already there, like a rules post, and taking the reaction away can take the role back. Descriptions can be up to 3,000 characters, for rules.
 
 ## December 8, 2026
 
@@ -25,17 +25,91 @@ What's new in Poke Helper, newest first. Small fixes aren't listed.
 
 ## December 5, 2026
 
-**Clearer messages.** The bot's messages list their details as label and value, commands in its texts can be clicked to use them, and `/help` shows each category with its commands. `/counting info` and the giveaway list got a new look.
+**Clearer messages.** The bot's messages list their details as label and value, commands in its texts can be clicked to use them, and `/help` shows each category with its commands. `/counting info` has recent milestones and the pace of a run, and giveaways, cases and `/botinfo` got a new look.
+
+## December 4, 2026
+
+- **[Suggestions](/docs/suggestions).** `/suggest` posts an idea to vote on, with a thread and an anonymous option. Staff give it a status with a reason, see who voted, and can limit how many suggestions each member makes.
+- **[Away status](/docs/away).** `/afk` tells whoever mentions you that you're away, in every server. Your next message sets you back and shows who mentioned you meanwhile.
 
 ## December 2, 2026
 
-- **Tickets.** Members open tickets from a panel, answering a few questions first, as a private channel or thread with staff. Tickets can be claimed, closed and rated, and come with a transcript.
-- **Welcome and leave messages**, with placeholders like the member's name and the member count, set up with `/welcome-config`.
+- **[Tickets](/docs/tickets).** Members open tickets from a panel, answering a few questions first, as a private channel or thread with staff. Tickets can be claimed, closed, reopened and rated, come with a transcript, and close on their own when nobody writes. `/ticket-stats` shows response times, ratings and the busiest staff.
+- **[Welcome and leave messages](/docs/welcome)**, with placeholders like the member's name and the member count, set up with `/welcome-config`.
+
+## December 1, 2026
+
+**Pokédex.** Lists of games with more than 25 entries, like Pikachu's moves, have pages.
 
 ## November 29, 2026
 
-**Actions from the Apps menu.** Hug someone, or pick any action, from the menu on their name, and react to a message from its menu.
+**[Actions](/docs/actions).** `/react` shows how you feel and `/interact` does something with someone, like hugging them, with a GIF, a button to do it back and how often it happened. Both are in the **Apps** menu of a name or a message too.
 
-## Before that
+## November 10, 2026
 
-Counting, leveling with rank cards, birthdays, the Pokédex, friend codes, reminders, away statuses, temporary voice channels, the starboard, suggestions, sticky messages, giveaways, moderation and server logs. Each has a [guide](/docs).
+**User and server info.** `/userinfo` shows someone's account, roles and badges, and for moderators their cases, also from the **User info** menu on a name. `/serverinfo` shows the server's members, boosts, channels, roles and emojis, and which features of the bot it uses.
+
+## November 9, 2026
+
+**Prizes by place in giveaways**, like one big prize for the first winner and smaller ones for the next. Winners get a DM with a link to the giveaway.
+
+## November 8, 2026
+
+- **[Giveaways](/docs/giveaways).** `/giveaway start` sets one up with a preview, who can enter and bonus entries by role. Winners are drawn on time, also after the bot was offline, can get a winner role and may have to claim their prize. Running giveaways can be edited, ended, cancelled and rerolled.
+- **Voice XP.** Being in voice with others earns XP like writing does.
+
+## November 7, 2026
+
+**[Moderation](/docs/moderation).** `/warn`, `/timeout`, `/kick`, `/ban` (also for a while) and `/purge`, with numbered cases. Bans, kicks and timeouts done in Discord itself or by AutoMod become cases too. `/cases` and the **Moderation** menu on a name show someone's cases, and a case's reason and length can be changed later.
+
+## November 6, 2026
+
+- **[Pokédex](/docs/pokedex) lookups** for moves, items, abilities, berries, natures and places, `/dex` to search them all at once, type pages, a type chart and a team check. Entries show how a Pokémon evolves, where to find it and the moves it learns, game by game.
+- **[Reminders](/docs/reminders).** `/remind` reminds you once or repeatedly, by DM or in the channel, typed like "friday 6pm".
+- **[Sticky messages](/docs/sticky-messages).** `/sticky` keeps a message at the bottom of a channel.
+- **[Leveling](/docs/leveling).** A monthly leaderboard with its winner, a rank card per period, and **Rank** in the menu of a name.
+- The bot uses its own icons on buttons and in its texts, which also show on Discord's light theme.
+
+## November 5, 2026
+
+- **[Friend codes](/docs/friend-codes).** Save yours with `/friendcode` and share it from the chat or a member's menu.
+- **[Starboard](/docs/starboard).** Messages with enough reactions are posted on a starboard, where they can be starred with a button.
+- **Matchups** in the Pokédex: what a Pokémon is weak to and resists, with Pokémon and moves to use.
+- Leaderboards, rank cards and Pokédex entries switch between a picture and text with a button, and leaderboards have a Find me button.
+
+## November 4, 2026
+
+- **[Pokédex](/docs/pokedex).** `/pokedex` looks up any Pokémon, as a card with artwork, types, stats and evolutions.
+- **[Who's that Pokémon?](/docs/guess)** `/guess` shows a silhouette to guess, with hints.
+- **[Temporary voice channels](/docs/temporary-voice)**, made by joining a join channel, with an owner who can lock them and let people in.
+- **[Server logs](/docs/logs)**, set up with `/logs-config`.
+- **`/help`** lists the commands you can use, by category.
+- **`/privacy`** downloads or deletes your data and a server's.
+- The bot's avatar and banner change with the seasons and holidays.
+
+## November 1, 2026
+
+**Settings panels and German.** Every feature is set up in one panel, like `/counting-config` or `/leveling-config`, instead of many commands. The bot answers in each member's language and posts in the server's, with German as the first translation.
+
+- [Counting](/docs/counting) catches up on numbers sent while it was offline, has optional math, lives and stats, and reposts deleted numbers.
+- Leveling has XP multipliers, filters for channels and roles, and reward roles that stay in sync.
+- Birthdays and the weekly XP reset missed while the bot was offline are caught up, and February 29 birthdays are celebrated.
+- A server's data is deleted 30 days after the bot was removed, unless it's added back.
+
+## August 2026
+
+The leaderboard shows members' avatars, the rank card was redone, and `/botinfo` tells how the bot is doing.
+
+## April 2026
+
+- **[Role menus](/docs/role-menus)** with buttons.
+- **[Leveling](/docs/leveling)** with rank cards, a leaderboard and a weekly leaderboard that starts over every week, announcing its top members.
+- **[Birthdays](/docs/birthdays)** are announced on the day and can come with a role.
+
+## September 2025
+
+**Birthdays.** Members save their birthday with `/birthday`.
+
+## July 2025
+
+**The start.** Poke Helper began with the [counting game](/docs/counting).
