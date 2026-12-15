@@ -76,13 +76,12 @@ async function giveBirthdayRole(guild: Guild, task: BirthdayTask, roleId: string
   if (member === undefined) return warnUnreachable(guild, task);
 
   if (member && roleId) {
-    try {
-      if (!member.roles.cache.has(roleId)) await member.roles.add(roleId);
-      // Remembered, so this role is taken away when the birthday is over, whatever changes meanwhile
-      const key = { guildId: guild.id, userId: task.userId };
-      await prisma.birthdayRole.upsert({ where: { guildId_userId: key }, create: { ...key, roleId }, update: { roleId } });
-    } catch (error) {
-      logger.error(error, `Failed to give the birthday role to ${task.userId} in guild ${guild.id}`);
+    // Remembered before it's given, so a role that was given is always taken away when the birthday is over, whatever changes meanwhile.
+    // When that can't be saved, the role isn't given and the task stays for next time
+    const key = { guildId: guild.id, userId: task.userId };
+    await prisma.birthdayRole.upsert({ where: { guildId_userId: key }, create: { ...key, roleId }, update: { roleId } });
+    if (!member.roles.cache.has(roleId)) {
+      await member.roles.add(roleId).catch((error: unknown) => logger.error(error, `Failed to give the birthday role to ${task.userId} in guild ${guild.id}`));
     }
   }
   await deleteBirthdayTask(task);
