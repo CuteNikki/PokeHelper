@@ -87,6 +87,8 @@ const ROOT_STEPS = [
   ['150rem', 1.3125],
 ] as const;
 /** Below this width the windows are too narrow for a name, badge and time on one line, so messages are a bit smaller there. */
+/** What the reset is undone in: inside messages, but not in the site's own controls put in them. */
+const MESSAGE = ':where(:not([data-site-ui], [data-site-ui] *))';
 const NARROW: readonly [string, number] = ['40rem', 0.875];
 
 /** The part of the dashboard's postcss used here, which the bot doesn't need otherwise. */
@@ -122,16 +124,17 @@ async function scopedStyles(): Promise<string> {
   const site = `
 /* The preview has its own small reset, so what the site's (Tailwind's) adds is undone inside messages: emojis stay inline,
    controls keep their fonts. Not all: revert, which would also undo SVG attributes like fill. In Tailwind's base layer, after
-   its reset and above it by the scope's class, so the site's own classes still style controls put inside, like the editor's. */
+   its reset and above it by the scope's class, so the site's own classes still style controls put inside, like the editor's.
+   The site's own controls in a message, marked with data-site-ui, keep Tailwind's reset that they're made for. */
 @layer base {
-  ${SCOPE} :where(*) { border: revert; }
-  ${SCOPE} :where(img, svg, video, canvas) { display: revert; vertical-align: revert; }
-  ${SCOPE} :where(button, input, select, textarea) { font: revert; color: revert; background: revert; border-radius: revert; letter-spacing: revert; }
-  ${SCOPE} :where(h1, h2, h3, h4, h5, h6) { font-size: revert; font-weight: revert; }
-  ${SCOPE} :where(a) { color: revert; text-decoration: revert; }
-  ${SCOPE} :where(ol, ul, menu) { list-style: revert; }
-  ${SCOPE} :where(table) { border-collapse: revert; border-color: revert; text-indent: revert; }
-  ${SCOPE} :where(hr) { height: revert; color: revert; border-top-width: revert; }
+  ${SCOPE} ${MESSAGE}:where(*) { border: revert; }
+  ${SCOPE} ${MESSAGE}:where(img, svg, video, canvas) { display: revert; vertical-align: revert; }
+  ${SCOPE} ${MESSAGE}:where(button, input, select, textarea) { font: revert; color: revert; background: revert; border-radius: revert; letter-spacing: revert; }
+  ${SCOPE} ${MESSAGE}:where(h1, h2, h3, h4, h5, h6) { font-size: revert; font-weight: revert; }
+  ${SCOPE} ${MESSAGE}:where(a) { color: revert; text-decoration: revert; }
+  ${SCOPE} ${MESSAGE}:where(ol, ul, menu) { list-style: revert; }
+  ${SCOPE} ${MESSAGE}:where(table) { border-collapse: revert; border-color: revert; text-indent: revert; }
+  ${SCOPE} ${MESSAGE}:where(hr) { height: revert; color: revert; border-top-width: revert; }
 }
 /* Even room above the first message and below the last one */
 ${SCOPE} .chat { padding: ${DISCORD_ROOT_PX}px 0; }

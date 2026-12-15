@@ -3265,16 +3265,17 @@
 
 /* The preview has its own small reset, so what the site's (Tailwind's) adds is undone inside messages: emojis stay inline,
    controls keep their fonts. Not all: revert, which would also undo SVG attributes like fill. In Tailwind's base layer, after
-   its reset and above it by the scope's class, so the site's own classes still style controls put inside, like the editor's. */
+   its reset and above it by the scope's class, so the site's own classes still style controls put inside, like the editor's.
+   The site's own controls in a message, marked with data-site-ui, keep Tailwind's reset that they're made for. */
 @layer base {
-  .discord-view :where(*) { border: revert; }
-  .discord-view :where(img, svg, video, canvas) { display: revert; vertical-align: revert; }
-  .discord-view :where(button, input, select, textarea) { font: revert; color: revert; background: revert; border-radius: revert; letter-spacing: revert; }
-  .discord-view :where(h1, h2, h3, h4, h5, h6) { font-size: revert; font-weight: revert; }
-  .discord-view :where(a) { color: revert; text-decoration: revert; }
-  .discord-view :where(ol, ul, menu) { list-style: revert; }
-  .discord-view :where(table) { border-collapse: revert; border-color: revert; text-indent: revert; }
-  .discord-view :where(hr) { height: revert; color: revert; border-top-width: revert; }
+  .discord-view :where(:not([data-site-ui], [data-site-ui] *)):where(*) { border: revert; }
+  .discord-view :where(:not([data-site-ui], [data-site-ui] *)):where(img, svg, video, canvas) { display: revert; vertical-align: revert; }
+  .discord-view :where(:not([data-site-ui], [data-site-ui] *)):where(button, input, select, textarea) { font: revert; color: revert; background: revert; border-radius: revert; letter-spacing: revert; }
+  .discord-view :where(:not([data-site-ui], [data-site-ui] *)):where(h1, h2, h3, h4, h5, h6) { font-size: revert; font-weight: revert; }
+  .discord-view :where(:not([data-site-ui], [data-site-ui] *)):where(a) { color: revert; text-decoration: revert; }
+  .discord-view :where(:not([data-site-ui], [data-site-ui] *)):where(ol, ul, menu) { list-style: revert; }
+  .discord-view :where(:not([data-site-ui], [data-site-ui] *)):where(table) { border-collapse: revert; border-color: revert; text-indent: revert; }
+  .discord-view :where(:not([data-site-ui], [data-site-ui] *)):where(hr) { height: revert; color: revert; border-top-width: revert; }
 }
 /* Even room above the first message and below the last one */
 .discord-view .chat { padding: 16px 0; }
