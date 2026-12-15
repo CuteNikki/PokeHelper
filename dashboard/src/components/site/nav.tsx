@@ -62,29 +62,26 @@ export function SiteNav() {
         <NavigationMenuItem>
           <NavigationMenuTrigger className='bg-transparent'>{t('site.docs')}</NavigationMenuTrigger>
           <NavigationMenuContent>
-            <div className='grid w-[min(40rem,calc(100vw-6rem))] grid-cols-2 gap-x-2 gap-y-4 p-3'>
-              <div>
-                <p className='px-2.5 pb-1 font-heading font-extrabold'>{t(`docs.groups.${BASICS.label}`)}</p>
-                <ul>
-                  {BASICS.guides.map((guide) => (
-                    <GuideLink key={guide.slug} guide={guide} />
-                  ))}
-                </ul>
-              </div>
-              <div>
-                <p className='px-2.5 pb-1 font-heading font-extrabold'>{t('site.more')}</p>
-                <ul>
-                  {MORE_PAGES.map(({ page, href, icon }) => (
-                    <MenuLink key={page} href={href} icon={icon} title={t(`pages.${page}.label`)} about={t(`pages.${page}.short`)} />
-                  ))}
-                </ul>
-              </div>
-              <div className='col-span-2 border-t pt-2'>
+            <ul className='w-72 p-2'>
+              {BASICS.guides.map((guide) => (
+                <GuideLink key={guide.slug} guide={guide} />
+              ))}
+              <li className='mt-2 border-t pt-2'>
                 <NavigationMenuLink asChild className='p-2.5 font-medium'>
                   <Link href='/docs'>{t('site.allGuides')}</Link>
                 </NavigationMenuLink>
-              </div>
-            </div>
+              </li>
+            </ul>
+          </NavigationMenuContent>
+        </NavigationMenuItem>
+        <NavigationMenuItem>
+          <NavigationMenuTrigger className='bg-transparent'>{t('site.more')}</NavigationMenuTrigger>
+          <NavigationMenuContent>
+            <ul className='w-72 p-2'>
+              {MORE_PAGES.map(({ page, href, icon }) => (
+                <MenuLink key={page} href={href} icon={icon} title={t(`pages.${page}.label`)} about={t(`pages.${page}.short`)} />
+              ))}
+            </ul>
           </NavigationMenuContent>
         </NavigationMenuItem>
       </NavigationMenuList>
