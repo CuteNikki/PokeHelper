@@ -135,20 +135,28 @@ export default function Page() {
           </Feature>
         </div>
 
-        <Reveal>
-          <ul className='mt-16 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4'>
-            {MORE.map(({ slug, icon: Icon }, index) => (
-              <li key={slug} className='reveal-item' style={order(index)}>
-                <Icon className='size-6 text-primary dark:text-ring' />
-                <h3 className='mt-3 font-heading text-lg font-extrabold'>
-                  <Link href={guidePath(slug)} className='underline-offset-4 hover:underline'>
-                    {t(`guides.${slug}.title`)}
+        {/* The rest, as one more card of the same kind, each leading to its guide */}
+        <Reveal className='mt-5'>
+          <section className='reveal-item rounded-3xl border bg-muted/40 p-5 sm:p-8'>
+            <h3 className='font-heading text-2xl leading-tight font-extrabold sm:text-3xl'>{t('home.more.title')}</h3>
+            <p className='mt-2 text-pretty text-muted-foreground'>{t('home.more.text')}</p>
+            <ul className='mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4'>
+              {MORE.map(({ slug, icon: Icon }) => (
+                <li key={slug}>
+                  <Link
+                    href={guidePath(slug)}
+                    className='flex h-full lift gap-3 rounded-2xl border bg-background p-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50'
+                  >
+                    <Icon className='mt-0.5 size-5 shrink-0 text-primary dark:text-ring' />
+                    <span className='min-w-0'>
+                      <span className='block font-heading font-extrabold'>{t(`guides.${slug}.title`)}</span>
+                      <span className='mt-1 block text-sm text-pretty text-muted-foreground'>{t(`guides.${slug}.about`)}</span>
+                    </span>
                   </Link>
-                </h3>
-                <p className='mt-1 text-pretty text-muted-foreground'>{t(`guides.${slug}.about`)}</p>
-              </li>
-            ))}
-          </ul>
+                </li>
+              ))}
+            </ul>
+          </section>
         </Reveal>
       </div>
 
