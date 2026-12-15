@@ -43,6 +43,8 @@ interface TextFieldProps {
 const TYPING = /\{([\w.]*)(?::(\w*))?$/;
 /** A placeholder filled in as one of Discord's timestamps, which the suggestions show like Discord would. */
 const TIMESTAMP = /^<t:(-?\d+):(\w)>$/;
+/** Timestamps written in a text, like the date and time button puts in. */
+const TIMESTAMP_PATTERN = /<t:-?\d+(?::[tTdDfFsSR])?>/g;
 
 /**
  * A channel or role being written by name, up to the cursor. Not in the middle of a word, like in an email, or right after another #,
@@ -209,6 +211,9 @@ function marksOf(text: string, data: MessageData): Mark[] {
   }
   // Like the preview, which shows them as mentions right away
   for (const [start, end] of mentionRanges(text, data.server)) marks.push({ start, end, className: MARK });
+  // Discord shows these on a gray background, in each reader's own time
+  for (const match of text.matchAll(TIMESTAMP_PATTERN))
+    marks.push({ start: match.index, end: match.index + match[0].length, className: 'rounded-sm bg-foreground/15' });
   return marks.toSorted((a, b) => a.start - b.start);
 }
 
