@@ -138,6 +138,19 @@ ${ROOT_STEPS.map(([width, scale]) => `@media (width >= ${width}) { ${SCOPE} { zo
   return `/* Made by \`bun run site-messages\` in the bot's folder from src/scripts/preview/page.css. Don't change it here. */\n${styles}\n${site}\n`;
 }
 
+/**
+ * The preview's markdown, for the dashboard's message editor, so both show a text the same way. Its emojis come from the
+ * website itself, as the privacy policy promises everything but Discord's own pictures does.
+ */
+async function copyMarkdown() {
+  const source = readFileSync(join(root, 'src', 'scripts', 'preview', 'markdown.ts'), 'utf8');
+  const cdn = /^const TWEMOJI = '[^']+';$/m;
+  if (!cdn.test(source)) throw new Error("markdown.ts doesn't say where Twemoji's pictures are anymore");
+  const copy = source.replace(cdn, "const TWEMOJI = '/emoji/';");
+  const header = "// Made by `bun run site-messages` in the bot's folder from src/scripts/preview/markdown.ts. Don't change it here.\n";
+  await Bun.write(join(dashboard, 'src', 'lib', 'discord', 'markdown.ts'), header + copy);
+}
+
 await startDatabase();
 const url = await prepareDatabase('preview_site', root);
 const { SCENES } = (await import('./scenes')) as { SCENES: SiteScene[] };
@@ -171,6 +184,7 @@ for (const [language, locale] of Object.entries(LANGUAGES)) {
 await browser.close();
 await Bun.write(join(dashboard, 'src', 'lib', 'discord-messages.json'), `${JSON.stringify(views, null, 2)}\n`);
 await Bun.write(join(dashboard, 'src', 'app', 'discord.css'), await scopedStyles());
+await copyMarkdown();
 rmSync(work, { recursive: true, force: true });
 console.log(`${Object.values(views).reduce((sum, list) => sum + Object.keys(list).length, 0)} views, ${new Set(files.values()).size} files`);
 process.exit(0);
