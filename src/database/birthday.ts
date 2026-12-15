@@ -45,8 +45,11 @@ export async function setUserBirthdayDate(userId: string, date: Date) {
   return prisma.userBirthday.upsert({ where: { userId }, create: { userId, date, showAge: false, announceInGuildsByDefault: true }, update: { date } });
 }
 
-/** The birthday configurations of the servers the bot is on that have birthdays turned on. */
-export const getActiveGuildBirthdays = async () => prisma.guildBirthday.findMany({ where: { enabled: true, guild: { leftAt: null } } });
+/**
+ * The birthday configurations of the servers that have birthdays turned on. Ones marked as left are included, as one the bot was added
+ * back to while offline may still be marked right after starting.
+ */
+export const getActiveGuildBirthdays = async () => prisma.guildBirthday.findMany({ where: { enabled: true } });
 
 /**
  * Note that a birthday is due in these servers, once a year. Marking it as done for the year and adding the tasks happen together, so
