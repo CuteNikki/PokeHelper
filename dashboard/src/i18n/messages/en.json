@@ -358,6 +358,7 @@
     "channel": "The bot can't post in that channel, or you can't write there.",
     "role": "A button has a role that the bot or you can't give.",
     "link": "A link or picture isn't a full link.",
+    "emoji": "A button's emoji isn't one of the standard ones or this server's.",
     "empty": "The message is empty.",
     "tooLong": "The text is longer than Discord's limit.",
     "tooMany": "The message has more parts than Discord allows.",
