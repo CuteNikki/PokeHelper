@@ -1,75 +1,20 @@
-import { useLocale, useTranslations } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
-import { ArrowRight } from 'lucide-react';
-import type { FeatureState } from 'bot/api';
-import { cn } from 'cn';
 import type { Metadata } from 'next';
-import Link from 'next/link';
 
+import { FeatureCard } from '@/components/feature-card';
 import { PageHeader } from '@/components/page-header';
 import { Landscape } from '@/components/scene/landscape';
 import { PeekingMascot } from '@/components/scene/peeking-mascot';
 import { ServerIcon } from '@/components/server-icon';
 import { fetchFeatures } from '@/lib/bot';
-import { guideFor, guidePath } from '@/lib/docs';
-import { localizeCommand } from '@/lib/reference';
 import { order } from '@/lib/order';
-import { FEATURE_GROUPS, type FeaturePage, serverPath } from '@/lib/pages';
+import { FEATURE_GROUPS } from '@/lib/pages';
 import { getServer, orNotFound } from '@/lib/servers';
 import { requireSession } from '@/lib/session';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('dashboard');
   return { title: t('overview') };
-}
-
-/** Whether a feature is used, as a dot and in words. */
-function State({ on, count }: FeatureState) {
-  const t = useTranslations('dashboard.state');
-  return (
-    <span className='flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground'>
-      <span className={cn('size-2 rounded-full', on ? 'bg-discord-green' : 'bg-muted-foreground/40')} />
-      {on ? (count ? t('count', { count }) : t('on')) : t('off')}
-    </span>
-  );
-}
-
-const CARD = 'flex h-full gap-3 rounded-2xl border bg-muted/40 p-5';
-
-function FeatureCard({ serverId, page, state }: { serverId: string; page: FeaturePage; state: FeatureState }) {
-  const t = useTranslations();
-  const locale = useLocale();
-  const guide = guideFor(page.feature);
-  const content = (
-    <>
-      <guide.icon className='mt-0.5 size-5 shrink-0 text-primary dark:text-ring' />
-      <span className='grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] content-start gap-1'>
-        <span className='flex items-baseline justify-between gap-2'>
-          <span className='min-w-0 font-heading text-lg leading-tight font-extrabold wrap-break-word'>{t(`guides.${guide.slug}.title`)}</span>
-          <State {...state} />
-        </span>
-        <span className='text-sm text-muted-foreground'>{t(`guides.${guide.slug}.about`)}</span>
-        {page.path ? (
-          <span className='mt-2 flex items-center gap-1 text-sm font-medium text-primary dark:text-ring'>
-            {t('dashboard.change')} <ArrowRight className='size-3.5' />
-          </span>
-        ) : (
-          <span className='mt-2 text-sm text-muted-foreground'>
-            {t('dashboard.inDiscord')} <code className='font-mono text-xs text-foreground'>{localizeCommand(page.command, locale)}</code>
-          </span>
-        )}
-      </span>
-    </>
-  );
-  return (
-    <Link
-      href={page.path ? serverPath(serverId, page.path) : guidePath(guide.slug)}
-      prefetch={false}
-      className={cn(CARD, 'lift outline-none focus-visible:ring-3 focus-visible:ring-ring/50')}
-    >
-      {content}
-    </Link>
-  );
 }
 
 export default async function Page({ params }: PageProps<'/dashboard/[serverId]'>) {
