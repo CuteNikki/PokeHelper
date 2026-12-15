@@ -50,7 +50,7 @@ export function GuessGame() {
 
   return (
     <form onSubmit={submit} className='mx-auto grid w-full max-w-sm gap-4'>
-      <div className='relative mx-auto aspect-square w-full max-w-72 overflow-hidden rounded-2xl shadow-xl shadow-primary/10'>
+      <div className='relative aspect-square w-full overflow-hidden rounded-2xl shadow-xl shadow-primary/10'>
         <Image src={`/pictures/guess-${picture}-hidden.webp`} fill sizes='24rem' alt={t('silhouette')} />
         <Image
           key={picture}

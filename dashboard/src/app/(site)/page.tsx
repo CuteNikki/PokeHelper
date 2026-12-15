@@ -115,7 +115,7 @@ export default function Page() {
           <Title highlight={t('home.features.highlight')}>{t('home.features.title')}</Title>
         </Reveal>
         <div className='mt-12 grid gap-5 lg:grid-cols-12'>
-          <Feature demo='guess' guide='guess' wide className='lg:col-span-7'>
+          <Feature demo='guess' guide='guess' className='lg:col-span-7'>
             <GuessGame />
           </Feature>
           <Feature demo='counting' guide='counting' className='lg:col-span-5'>
