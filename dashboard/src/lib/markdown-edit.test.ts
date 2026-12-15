@@ -1,3 +1,5 @@
+/// <reference types="bun" />
+
 import { describe, expect, test } from 'bun:test';
 
 import { continueList, type Edit, indentLines, link, toggleLines, wrap } from './markdown-edit';
