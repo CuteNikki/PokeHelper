@@ -352,12 +352,14 @@
      smoothly; Next keeps going to another page instant, as <html> has data-scroll-behavior="smooth" */
   /* Room for the scrollbar always, so pages don't move sideways when one is shorter than the window, like a loading one.
      While a menu or dialog locks scrolling (Radix marks <body>), the root is locked instead, which keeps that room, so the
-     margin Radix adds in place of the scrollbar isn't needed */
+     margin Radix adds in place of the scrollbar isn't needed. <body> stays unclipped, as hidden would make it a scroll
+     container of its own once <html> is one, and the sticky header would stick to it and scroll away with the page */
   html:has(> body[data-scroll-locked]) {
     overflow: hidden;
   }
   body[data-scroll-locked] {
     margin-right: 0 !important;
+    overflow: visible !important;
   }
   html {
     scrollbar-gutter: stable;
