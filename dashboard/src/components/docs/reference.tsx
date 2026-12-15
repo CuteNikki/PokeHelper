@@ -1,5 +1,8 @@
+import { ChevronRight } from 'lucide-react';
+import { Fragment } from 'react';
+
 import { InlineProse } from '@/components/site/prose';
-import { type BotCommand, commandId, COMMANDS, type Described, usageOf } from '@/lib/reference';
+import { type BotCommand, commandId, COMMANDS, type Described, MENU_ABOUT, stepsOf } from '@/lib/reference';
 
 /** Names with what they are, like a feature's settings. */
 export function Definitions({ entries, code = false }: { entries: Described[]; code?: boolean }) {
@@ -37,10 +40,24 @@ function Options({ options }: { options: BotCommand['options'] }) {
 /** More subcommands than this are folded up, like the many actions. */
 const MANY = 12;
 
-const WHERE = { slash: null, user: "In the menu of someone's name", message: 'In the menu of a message' };
+/** A command as it's typed, or the way to it through Discord's menus. */
+function Usage({ command }: { command: BotCommand }) {
+  const steps = stepsOf(command);
+  if (command.kind === 'slash') return <span className='font-mono font-semibold text-foreground'>{steps}</span>;
+  return (
+    <span className='flex flex-wrap items-center gap-x-1.5 font-semibold text-foreground'>
+      {steps.map((step, index) => (
+        <Fragment key={step}>
+          {index > 0 && <ChevronRight aria-label='then' className='size-4 text-muted-foreground' />}
+          {step}
+        </Fragment>
+      ))}
+    </span>
+  );
+}
 
 function Command({ command, linked }: { command: BotCommand; linked: boolean }) {
-  const { name, kind, description, permissions, everywhere, options, subcommands } = command;
+  const { name, description, permissions, everywhere, options, subcommands } = command;
   const list = (
     <ul className='mt-3 grid gap-3 border-l pl-4'>
       {subcommands.map((subcommand) => (
@@ -57,11 +74,11 @@ function Command({ command, linked }: { command: BotCommand; linked: boolean }) 
   return (
     <li id={linked ? commandId(command) : undefined} className='scroll-mt-24 p-4 text-sm leading-6 target:bg-primary/5 dark:target:bg-ring/10'>
       <p className='flex flex-wrap items-center gap-x-3 gap-y-1'>
-        <span className='font-mono font-semibold text-foreground'>{usageOf(command)}</span>
+        <Usage command={command} />
         {permissions && <span className='rounded-full bg-muted px-2 text-xs leading-5 text-muted-foreground'>{permissions}</span>}
         {everywhere && <span className='rounded-full bg-primary/10 px-2 text-xs leading-5 text-primary dark:bg-ring/15 dark:text-ring'>Anywhere</span>}
       </p>
-      <p className='mt-1'>{description ?? WHERE[kind]}</p>
+      <p className='mt-1'>{description ?? MENU_ABOUT[name]}</p>
       <Options options={options} />
       {subcommands.length > MANY ? (
         <details className='mt-2'>

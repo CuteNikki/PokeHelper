@@ -3,7 +3,7 @@ import 'server-only';
 import type { SearchGroup } from '@/components/docs/search';
 import { GROUPS, GUIDES, guidePath } from '@/lib/docs';
 import { idOf, titlesOf } from '@/lib/headings';
-import { commandId, COMMANDS, usageOf } from '@/lib/reference';
+import { commandId, COMMANDS, MENU_ABOUT, stepsOf } from '@/lib/reference';
 import { readText } from '@/lib/texts';
 
 /** Every guide has this part, so it says nothing in a search. */
@@ -27,8 +27,8 @@ export async function searchGroups(): Promise<SearchGroup[]> {
     {
       label: 'Commands',
       entries: COMMANDS.map((command) => ({
-        title: usageOf(command),
-        about: command.description ?? '',
+        title: stepsOf(command).join(' > '),
+        about: command.description ?? MENU_ABOUT[command.name] ?? '',
         href: `${guidePath('commands')}#${commandId(command)}`,
       })),
     },
