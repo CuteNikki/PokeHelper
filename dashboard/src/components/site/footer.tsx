@@ -14,8 +14,8 @@ export function SiteFooter() {
       links: [
         { href: '/invite', label: t('common.addToDiscord') },
         { href: '/dashboard', label: t('common.dashboard') },
-        { href: '/changelog', label: t('site.footer.changelog') },
-        { href: '/status', label: t('site.footer.status') },
+        { href: '/changelog', label: t('pages.changelog.label') },
+        { href: '/status', label: t('pages.status.label') },
         { href: LINKS.github, label: 'GitHub' },
       ],
     },
@@ -23,7 +23,7 @@ export function SiteFooter() {
       title: t('site.docs'),
       links: [
         ...BASICS.guides.map(({ slug }) => ({ href: guidePath(slug), label: t(`guides.${slug}.title`) })),
-        { href: '/faq', label: t('site.footer.faq') },
+        { href: '/faq', label: t('pages.faq.label') },
         { href: '/docs', label: t('site.allGuides') },
       ],
     },

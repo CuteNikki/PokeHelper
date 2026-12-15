@@ -19,6 +19,7 @@
     "features": "Funktionen",
     "docs": "Doku",
     "allGuides": "Alle Anleitungen",
+    "more": "Mehr",
     "menu": "Menü",
     "guides": "Anleitungen",
     "logIn": "Anmelden",
@@ -40,10 +41,7 @@
       "privacy": "Datenschutz",
       "terms": "Nutzungsbedingungen",
       "imprint": "Impressum",
-      "disclaimer": "Poke Helper ist ein Fanprojekt und steht in keiner Verbindung zu Nintendo, Game Freak, The Pokémon Company oder Discord.",
-      "changelog": "Changelog",
-      "status": "Status",
-      "faq": "FAQ"
+      "disclaimer": "Poke Helper ist ein Fanprojekt und steht in keiner Verbindung zu Nintendo, Game Freak, The Pokémon Company oder Discord."
     }
   },
   "notFound": {
@@ -382,14 +380,20 @@
   },
   "pages": {
     "changelog": {
+      "label": "Changelog",
+      "short": "Was es Neues gibt, das Neueste zuerst",
       "title": "Changelog",
       "about": "Was sich bei Poke Helper geändert hat, das Neueste zuerst."
     },
     "faq": {
+      "label": "FAQ",
+      "short": "Kurze Antworten auf häufige Fragen",
       "title": "Häufige Fragen",
       "about": "Kurze Antworten auf das, was am häufigsten zu Poke Helper gefragt wird."
     },
     "status": {
+      "label": "Status",
+      "short": "Ob der Bot gerade online ist",
       "title": "Status",
       "about": "Ob Poke Helper gerade online ist.",
       "intro": "Ob Poke Helper gerade online ist. Diese Seite prüft alle {seconds} Sekunden neu.",
