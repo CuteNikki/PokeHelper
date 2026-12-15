@@ -12,7 +12,8 @@
     "format": "prettier --write .",
     "lint": "eslint . --ext .ts,.tsx",
     "test": "bun test",
-    "preview": "bun run src/scripts/preview/index.ts"
+    "preview": "bun run src/scripts/preview/index.ts",
+    "docs": "bun run src/scripts/docs/index.ts"
   },
   "prettier": {
     "singleQuote": true,
