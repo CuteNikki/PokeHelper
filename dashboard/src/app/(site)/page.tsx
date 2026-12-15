@@ -176,7 +176,8 @@ export default function Page() {
       </div>
 
       <Reveal className='shell py-20 sm:py-28'>
-        <div className='relative reveal-item overflow-hidden rounded-3xl bg-linear-to-br from-[#2c3aa5] to-[#4f74e8] px-6 pt-12 pb-40 text-white sm:p-16 sm:pb-16'>
+        {/* Clipped, not hidden: a hidden overflow can be scrolled, and the mascot's lower part, cut off below its edge, would be scrolled into view */}
+        <div className='relative reveal-item overflow-clip rounded-3xl bg-linear-to-br from-[#2c3aa5] to-[#4f74e8] px-6 pt-12 pb-40 text-white sm:p-16 sm:pb-16'>
           <h2 className='max-w-xl font-heading text-4xl leading-[1.1] font-black tracking-tight text-balance sm:text-5xl'>{t('home.end.title')}</h2>
           <p className='mt-4 mb-8 max-w-md text-lg text-white/85'>{t('home.end.text')}</p>
           <Button asChild className={cn(BIG, 'bg-white text-[#2c3aa5] hover:bg-white/90')}>
