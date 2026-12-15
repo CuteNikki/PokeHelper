@@ -2,7 +2,7 @@
 
 import type { WelcomeAnswer } from 'bot/api';
 import { LayoutTemplate } from 'lucide-react';
-import { useLocale } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { flushSync } from 'react-dom';
 import { toast } from 'sonner';
@@ -33,6 +33,7 @@ interface MessageEditorProps {
 
 /** The message as Discord shows it, on top of the list of its parts, where it's changed: the preview follows every change right away. */
 export function MessageEditor({ data, kind, content, defaults, caption, settings, onChange, children }: MessageEditorProps) {
+  const t = useTranslations('editor');
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   /** The part that was just added, which takes the focus. */
   const [added, setAdded] = useState<string | null>(null);
@@ -60,7 +61,7 @@ export function MessageEditor({ data, kind, content, defaults, caption, settings
   function startFrom(example: MessageContent) {
     setOpen(new Set());
     onChange(example);
-    toast('Message replaced', { action: { label: 'Undo', onClick: () => onChange(content) } });
+    toast(t('replaced'), { action: { label: t('undo'), onClick: () => onChange(content) } });
   }
 
   return (
@@ -76,7 +77,7 @@ export function MessageEditor({ data, kind, content, defaults, caption, settings
         <div className='flex items-center justify-between gap-4'>
           <div className='flex min-w-0 flex-col gap-0.5'>
             <h3 id={`${kind}-message`} className='text-sm font-medium'>
-              Message
+              {t('message')}
             </h3>
             <p className='text-sm text-muted-foreground'>{caption}</p>
           </div>
@@ -84,11 +85,11 @@ export function MessageEditor({ data, kind, content, defaults, caption, settings
             <DropdownMenuTrigger asChild>
               <Button variant='outline' className='shrink-0'>
                 <LayoutTemplate />
-                Examples
+                {t('examples')}
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align='end' className='w-64'>
-              {examplesFor(kind, defaults).map((example) => (
+              {examplesFor(kind, defaults, t).map((example) => (
                 <DropdownMenuItem key={example.name} className='flex-col items-start gap-0' onSelect={() => startFrom(example.content)}>
                   {example.name}
                   <span className='text-xs text-muted-foreground'>{example.description}</span>

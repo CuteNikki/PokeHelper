@@ -2,6 +2,7 @@
 
 import { cn } from 'cn';
 import { ImageIcon } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { toHex } from '@/components/editor/color-picker';
@@ -29,6 +30,7 @@ interface MessagePreviewProps {
 /** The message as Discord shows it, which only shows it: it's changed in the list under it, and clicking a part opens it there. */
 export function MessagePreview({ content, data, names, defaultText, defaultColor, onOpen }: MessagePreviewProps) {
   /** The boxes that are spoilers which were clicked, as Discord shows them then. */
+  const t = useTranslations('editor.preview');
   const [revealed, setRevealed] = useState<ReadonlySet<string>>(new Set());
   const view = { data, names, defaultText, onOpen };
 
@@ -58,16 +60,16 @@ export function MessagePreview({ content, data, names, defaultText, defaultColor
                     key={part.id}
                     data-site-ui
                     type='button'
-                    aria-label='Show the box hidden behind a spoiler'
+                    aria-label={t('showSpoiler')}
                     className='spoiler-box block cursor-pointer text-left'
                     onClick={() => setRevealed((current) => new Set(current).add(part.id))}
                   >
-                    <span className='spoiler-warning'>Spoiler</span>
+                    <span className='spoiler-warning'>{t('spoiler')}</span>
                     <span className='spoiler-inner block'>{box}</span>
                   </button>
                 );
               })}
-              {content.parts.length === 0 && <p className='markup text-(--text-muted)'>Nothing here yet. Add a text to start.</p>}
+              {content.parts.length === 0 && <p className='markup text-(--text-muted)'>{t('nothing')}</p>}
             </div>
           </div>
         </div>
@@ -84,12 +86,13 @@ interface ViewProps {
 }
 
 function BoxView({ box, color, ...view }: ViewProps & { box: Box; color: number }) {
+  const t = useTranslations('editor.preview');
   return (
     <div className='accent container' style={{ '--accent': toHex(color) } as React.CSSProperties}>
       {box.blocks.map((block) => (
         <BlockView key={block.id} block={block} {...view} />
       ))}
-      {box.blocks.length === 0 && <p className='markup text-(--text-muted)'>Empty box</p>}
+      {box.blocks.length === 0 && <p className='markup text-(--text-muted)'>{t('emptyBox')}</p>}
     </div>
   );
 }
@@ -106,7 +109,8 @@ function BlockView({ block, onOpen, ...view }: ViewProps & { block: Block }) {
 
 /** A text as Discord shows it. Made by the bot's own markdown code, which escapes what it's given and only links http(s). */
 function TextView({ text, data, names }: { text: string; data: MessageData; names: Names }) {
-  if (!text.trim()) return <p className='markup text-(--text-muted)'>Empty text</p>;
+  const t = useTranslations('editor.preview');
+  if (!text.trim()) return <p className='markup text-(--text-muted)'>{t('emptyText')}</p>;
   const html = markdown(fillPlaceholders(namesToMentions(text, data.server), data), names);
   return <div className='markup text-display' dangerouslySetInnerHTML={{ __html: html }} />;
 }
@@ -141,13 +145,14 @@ function PictureView({ picture, data, layout }: { picture: Picture; data: Messag
 }
 
 function ButtonView({ button, names }: { button: MessageButton; names: Names }) {
+  const t = useTranslations('editor.preview');
   // Discord makes link buttons grey
   const color = button.action.type === 'link' ? 'secondary' : button.color;
   return (
     <span className={cn('button', color)}>
       {/* Made by the same markdown code as the text, which escapes what it's given */}
       {button.emoji && <span className='contents' dangerouslySetInnerHTML={{ __html: emojiImage(button.emoji, names) }} />}
-      {(button.label || !button.emoji) && <span className='label'>{button.label || 'No label'}</span>}
+      {(button.label || !button.emoji) && <span className='label'>{button.label || t('noLabel')}</span>}
       {button.action.type === 'link' && <ExternalIcon />}
     </span>
   );
@@ -201,6 +206,7 @@ function Gallery({ pictures, data }: { pictures: Picture[]; data: MessageData })
 }
 
 function BlockContent({ block, data, names, defaultText }: Omit<ViewProps, 'onOpen'> & { block: Block }) {
+  const t = useTranslations('editor.preview');
   switch (block.type) {
     case 'text': {
       const text = <TextView text={block.text ?? defaultText} data={data} names={names} />;
@@ -220,12 +226,12 @@ function BlockContent({ block, data, names, defaultText }: Omit<ViewProps, 'onOp
       );
     }
     case 'pictures':
-      if (block.pictures.length === 0) return <p className='markup text-(--text-muted)'>No pictures</p>;
+      if (block.pictures.length === 0) return <p className='markup text-(--text-muted)'>{t('noPictures')}</p>;
       return <Gallery pictures={block.pictures} data={data} />;
     case 'divider':
       return <div className={cn('separator', block.spacing, block.line && 'divider')} />;
     case 'buttons':
-      if (block.buttons.length === 0) return <p className='markup text-(--text-muted)'>No buttons</p>;
+      if (block.buttons.length === 0) return <p className='markup text-(--text-muted)'>{t('noButtons')}</p>;
       return (
         <div className='action-row'>
           {block.buttons.map((button) => (

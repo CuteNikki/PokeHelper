@@ -1,6 +1,7 @@
 'use client';
 
 import { cn } from 'cn';
+import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -9,15 +10,15 @@ import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
 const SWATCHES = [
-  { name: 'Green', color: 0x57f287 },
-  { name: 'Red', color: 0xed4245 },
-  { name: 'Orange', color: 0xf0883e },
-  { name: 'Yellow', color: 0xfee75c },
-  { name: 'Blue', color: 0x3b4cca },
-  { name: 'Light blue', color: 0x4fb3f6 },
-  { name: 'Purple', color: 0x9b59b6 },
-  { name: 'Pink', color: 0xeb6fbd },
-];
+  { name: 'green', color: 0x57f287 },
+  { name: 'red', color: 0xed4245 },
+  { name: 'orange', color: 0xf0883e },
+  { name: 'yellow', color: 0xfee75c },
+  { name: 'blue', color: 0x3b4cca },
+  { name: 'lightBlue', color: 0x4fb3f6 },
+  { name: 'purple', color: 0x9b59b6 },
+  { name: 'pink', color: 0xeb6fbd },
+] as const;
 const HEX_DIGITS = 6;
 /** A color as Discord has it, as a hex code. */
 export const toHex = (color: number) => `#${color.toString(16).padStart(HEX_DIGITS, '0')}`;
@@ -34,6 +35,7 @@ interface ColorPickerProps {
 
 /** The color of the bar at a box's side. */
 export function ColorPicker({ color, defaultColor, isCompact = false, onChange }: ColorPickerProps) {
+  const t = useTranslations('editor.color');
   const id = useId();
   const shown = color ?? defaultColor;
   // What's typed, which is only a color once it's complete
@@ -49,7 +51,7 @@ export function ColorPicker({ color, defaultColor, isCompact = false, onChange }
       <PopoverTrigger asChild>
         <Button variant='outline' size={isCompact ? 'sm' : 'default'}>
           <span className='size-4 rounded-full' style={{ backgroundColor: toHex(shown) }} />
-          <span className={cn(isCompact && 'max-sm:sr-only')}>Color</span>
+          <span className={cn(isCompact && 'max-sm:sr-only')}>{t('label')}</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent align='end' className='w-56'>
@@ -58,7 +60,7 @@ export function ColorPicker({ color, defaultColor, isCompact = false, onChange }
             <button
               key={swatch.color}
               type='button'
-              aria-label={swatch.name}
+              aria-label={t(`swatches.${swatch.name}`)}
               aria-pressed={swatch.color === shown}
               className='size-8 rounded-full ring-offset-2 ring-offset-popover outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:ring-2 aria-pressed:ring-foreground'
               style={{ backgroundColor: toHex(swatch.color) }}
@@ -67,7 +69,7 @@ export function ColorPicker({ color, defaultColor, isCompact = false, onChange }
           ))}
         </div>
         <Field className='gap-1.5'>
-          <FieldLabel htmlFor={id}>Hex code</FieldLabel>
+          <FieldLabel htmlFor={id}>{t('hex')}</FieldLabel>
           <Input
             id={id}
             value={typed ?? toHex(shown)}

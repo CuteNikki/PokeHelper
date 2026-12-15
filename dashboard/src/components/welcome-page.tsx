@@ -2,6 +2,7 @@
 
 import type { ServerAnswer, WelcomeAnswer } from 'bot/api';
 import { Hash, Send, TriangleAlert } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
@@ -15,30 +16,44 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSepa
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useUnsaved } from '@/components/unsaved-provider';
-import { ERRORS } from '@/lib/errors';
-import { KIND_NAMES, type MessageKind, messageProblem, type MessageSettings, problemOf, type ServerSettings, TAB_NAMES, textsOf } from '@/lib/message';
+import {
+  KIND_NAMES,
+  MAX_TEXT,
+  type MessageKind,
+  messageProblem,
+  type MessageSettings,
+  type Problem,
+  problemOf,
+  type ServerSettings,
+  textsOf,
+} from '@/lib/message';
 import { type MessageData, unknownPlaceholders } from '@/lib/placeholders';
 
-const KINDS: Record<MessageKind, { enabled: string; event: string; test: string }> = {
-  welcome: { enabled: 'Post a message when someone joins', event: 'joins', test: 'Simulate a join' },
-  leave: { enabled: 'Post a message when someone leaves', event: 'leaves', test: 'Simulate a leave' },
-};
+/** Why a message can't be posted, in words. */
+function useProblemText() {
+  const t = useTranslations('editor.problems');
+  return (problem: Problem) => t(problem, { max: MAX_TEXT.toLocaleString() });
+}
 
 interface WelcomePageProps {
   server: ServerAnswer;
   bot: MessageData['bot'];
   welcome: WelcomeAnswer;
+  descriptions: MessageData['descriptions'];
 }
 
-export function WelcomePage({ server, bot, welcome }: WelcomePageProps) {
+export function WelcomePage({ server, bot, welcome, descriptions }: WelcomePageProps) {
+  const t = useTranslations();
+  const problemText = useProblemText();
   // What the bot has, which is what it answered last
   const [{ messages: saved, version, defaults, placeholders, now }, setAnswer] = useState(welcome);
   const [draft, setDraft] = useState<ServerSettings | null>(null);
   const [kind, setKind] = useState<MessageKind>('welcome');
   const [isSaving, startSaving] = useTransition();
   const settings = draft ?? saved;
-  const problem = draft && problemOf(draft);
-  const data: MessageData = { server, bot, placeholders, now };
+  const found = draft && problemOf(draft);
+  const problem = found && t('welcomePage.problem', { tab: t(`welcomePage.tabs.${found.kind}`), problem: problemText(found.problem) });
+  const data: MessageData = { server, bot, placeholders, now, descriptions };
 
   function change(changed: MessageKind, changes: Partial<MessageSettings>) {
     // From the newest settings, as an undo in a message can come later than other changes
@@ -54,13 +69,13 @@ export function WelcomePage({ server, bot, welcome }: WelcomePageProps) {
     if (!draft) return true;
     const result = await saveWelcome(server.id, { messages: draft, version }).catch(() => ({ error: 'unavailable' }) as const);
     if ('error' in result) {
-      toast.error(ERRORS[result.error]);
+      toast.error(t(`errors.${result.error}`));
       return false;
     }
     setAnswer(result.answer);
     // What was changed while it was saving isn't saved yet
     setDraft((current) => (current === draft ? null : current));
-    toast.success('Saved');
+    toast.success(t('dashboard.unsaved.saved'));
     return true;
   }
 
@@ -68,12 +83,12 @@ export function WelcomePage({ server, bot, welcome }: WelcomePageProps) {
 
   return (
     <>
-      <PageHeader title='Welcome and leave' />
+      <PageHeader title={t('guides.welcome.title')} />
       <Tabs value={kind} onValueChange={(value) => setKind(value as MessageKind)} className='mx-auto w-full max-w-3xl flex-1 gap-6 p-4 md:py-8 xl:max-w-6xl'>
         <TabsList>
           {KIND_NAMES.map((entry) => (
             <TabsTrigger key={entry} value={entry} className='px-4'>
-              {TAB_NAMES[entry]}
+              {t(`welcomePage.tabs.${entry}`)}
             </TabsTrigger>
           ))}
         </TabsList>
@@ -103,6 +118,8 @@ interface MessageTabProps {
 }
 
 function MessageTab({ data, kind, settings, defaults, onChange }: MessageTabProps) {
+  const t = useTranslations();
+  const problemText = useProblemText();
   const { server } = data;
   const [isTesting, startTesting] = useTransition();
   // Ones the bot can't even see aren't worth listing
@@ -111,7 +128,8 @@ function MessageTab({ data, kind, settings, defaults, onChange }: MessageTabProp
   const groups = Map.groupBy(channels, (entry) => entry.category);
   // One that was deleted isn't there, so a new one has to be picked
   const channel = channels.find((entry) => entry.id === settings.channelId);
-  const problem = messageProblem(settings.content);
+  const found = messageProblem(settings.content);
+  const problem = found && problemText(found);
   const unknown = unknownPlaceholders(textsOf(settings.content), data);
   const id = (name: string) => `${kind}-${name}`;
 
@@ -120,15 +138,18 @@ function MessageTab({ data, kind, settings, defaults, onChange }: MessageTabProp
       const result = await testWelcome(server.id, { kind, channelId: settings.channelId, content: settings.content }).catch(
         () => ({ error: 'unavailable' }) as const,
       );
-      if ('error' in result) toast.error(ERRORS[result.error]);
-      else toast.success(`Posted in #${channel?.name}`, { action: { label: 'Open', onClick: () => window.open(result.answer.url, '_blank', 'noopener') } });
+      if ('error' in result) toast.error(t(`errors.${result.error}`));
+      else
+        toast.success(t('welcomePage.posted', { channel: channel?.name ?? '' }), {
+          action: { label: t('welcomePage.open'), onClick: () => window.open(result.answer.url, '_blank', 'noopener') },
+        });
     });
   }
 
   function testHint() {
-    if (!channel) return 'Pick a channel first, nothing is posted without one.';
-    if (!channel.canPost) return `${data.bot.name} can't post in #${channel.name}. Allow it to there, or pick another channel.`;
-    return problem ?? `Posts it in #${channel.name}, with you as the member.`;
+    if (!channel) return t('welcomePage.hintChannel');
+    if (!channel.canPost) return t('welcomePage.hintAccess', { bot: data.bot.name, channel: channel.name });
+    return problem ?? t('welcomePage.hintReady', { channel: channel.name });
   }
 
   return (
@@ -138,18 +159,18 @@ function MessageTab({ data, kind, settings, defaults, onChange }: MessageTabProp
         kind={kind}
         content={settings.content}
         defaults={defaults}
-        caption={`How it looks when ${server.member.name} ${KINDS[kind].event}. Click a part in the preview to open it here.`}
+        caption={t(`welcomePage.caption.${kind}`, { name: server.member.name })}
         settings={
           <FieldGroup>
             <Field orientation='horizontal'>
-              <FieldLabel htmlFor={id('enabled')}>{KINDS[kind].enabled}</FieldLabel>
+              <FieldLabel htmlFor={id('enabled')}>{t(`welcomePage.enabled.${kind}`)}</FieldLabel>
               <Switch id={id('enabled')} checked={settings.enabled} onCheckedChange={(enabled) => onChange({ enabled })} />
             </Field>
             <Field orientation='horizontal'>
-              <FieldLabel htmlFor={id('channel')}>Channel</FieldLabel>
+              <FieldLabel htmlFor={id('channel')}>{t('welcomePage.channel')}</FieldLabel>
               <Select value={channel?.id ?? ''} onValueChange={(channelId) => onChange({ channelId })}>
                 <SelectTrigger id={id('channel')} className='w-48'>
-                  <SelectValue placeholder='Pick a channel' />
+                  <SelectValue placeholder={t('welcomePage.pickChannel')} />
                 </SelectTrigger>
                 {/* Under the field and scrolling, as a server's channels would fill the screen */}
                 <SelectContent position='popper' align='end' className='max-h-80'>
@@ -161,7 +182,7 @@ function MessageTab({ data, kind, settings, defaults, onChange }: MessageTabProp
                         <SelectItem key={entry.id} value={entry.id} disabled={!entry.canPost}>
                           <Hash />
                           {entry.name}
-                          {!entry.canPost && <span className='text-xs'>(no access)</span>}
+                          {!entry.canPost && <span className='text-xs'>{t('welcomePage.noAccess')}</span>}
                         </SelectItem>
                       ))}
                     </SelectGroup>
@@ -171,8 +192,8 @@ function MessageTab({ data, kind, settings, defaults, onChange }: MessageTabProp
             </Field>
             <Field orientation='horizontal'>
               <FieldContent>
-                <FieldLabel htmlFor={id('bots')}>For bots too</FieldLabel>
-                <FieldDescription>Otherwise only people get a message.</FieldDescription>
+                <FieldLabel htmlFor={id('bots')}>{t('welcomePage.bots')}</FieldLabel>
+                <FieldDescription>{t('welcomePage.botsHint')}</FieldDescription>
               </FieldContent>
               <Switch id={id('bots')} checked={settings.bots} onCheckedChange={(bots) => onChange({ bots })} />
             </Field>
@@ -183,15 +204,13 @@ function MessageTab({ data, kind, settings, defaults, onChange }: MessageTabProp
         {unknown.length > 0 && (
           <p role='status' className='flex gap-2 text-sm'>
             <TriangleAlert className='mt-0.5 size-4 shrink-0 text-destructive' />
-            <span className='min-w-0 wrap-break-word'>
-              {unknown.join(', ')} {unknown.length === 1 ? "isn't a placeholder, so it stays as typed." : "aren't placeholders, so they stay as typed."}
-            </span>
+            <span className='min-w-0 wrap-break-word'>{t('welcomePage.unknown', { list: unknown.join(', '), count: unknown.length })}</span>
           </p>
         )}
         <div className='flex flex-wrap items-center gap-x-3 gap-y-2'>
           <Button variant='outline' disabled={!channel?.canPost || problem !== null || isTesting} onClick={test}>
             <Send />
-            {KINDS[kind].test}
+            {t(`welcomePage.test.${kind}`)}
           </Button>
           <p className='text-sm text-muted-foreground'>{testHint()}</p>
         </div>

@@ -406,5 +406,178 @@
       "since": "Verbunden",
       "servers": "Server"
     }
+  },
+  "editor": {
+    "message": "Nachricht",
+    "examples": "Beispiele",
+    "replaced": "Nachricht ersetzt",
+    "undo": "Rückgängig",
+    "example": {
+      "default": {
+        "name": "Standard",
+        "about": "Mit dem Avatar daneben"
+      },
+      "line": {
+        "name": "Eine Zeile",
+        "about": "Kurz, für volle Server"
+      },
+      "steps": {
+        "name": "Erste Schritte",
+        "about": "Ein Bild, wo man anfängt, und ein Button"
+      }
+    },
+    "exampleText": {
+      "welcomeLine": "Willkommen auf **{server}**, {user}!",
+      "leaveLine": "**{user.name}** hat den Server verlassen.",
+      "stepsTitle": "# Willkommen auf {server}!\nSchön, dass du da bist, {user}.",
+      "stepsList": "**Deine ersten Schritte**\n- Lies die Regeln in {server.rules}\n- Such dir deinen Starter aus\n- Sag den anderen Trainern Hallo",
+      "stepsButton": "Unsere Website"
+    },
+    "types": {
+      "text": "Text",
+      "pictures": "Bilder",
+      "buttons": "Buttons",
+      "divider": "Trennlinie",
+      "box": "Box"
+    },
+    "list": {
+      "label": "Teile der Nachricht",
+      "empty": "In der Nachricht ist noch nichts.",
+      "components": "{count}/{max} Komponenten",
+      "addToBox": "Zu Box {number} hinzufügen",
+      "boxTitle": "Box {number}",
+      "move": "{part} verschieben",
+      "more": "Mehr für {part}",
+      "spoiler": "Spoiler",
+      "spoilerLabel": "Spoiler, verborgen bis zum Anklicken",
+      "unbox": "Blöcke herausnehmen",
+      "delete": "Löschen",
+      "deleteBox": "Mit den Blöcken löschen",
+      "moveInto": "Verschieben in",
+      "takeOut": "Aus der Box nehmen"
+    },
+    "summary": {
+      "empty": "Leer",
+      "blocks": "{count, plural, one {# Block} other {# Blöcke}}",
+      "pictures": "{count, plural, one {# Bild} other {# Bilder}}",
+      "line": "{line, select, true {Linie} other {Keine Linie}}, {spacing, select, large {viel Abstand} other {wenig Abstand}}",
+      "noLabel": "Ohne Beschriftung",
+      "noButtons": "Keine Buttons"
+    },
+    "text": {
+      "toolbar": "Text formatieren",
+      "bold": "Fett",
+      "italic": "Kursiv",
+      "placeholder": "Platzhalter einfügen",
+      "field": "Text",
+      "placeholders": "Platzhalter",
+      "length": "Zeichen in der ganzen Nachricht",
+      "default": "Der Standardtext. Tipp <code>'{'</code>, um einen Platzhalter einzufügen, wie den Namen des Mitglieds.",
+      "beside": "Neben dem Text",
+      "besideNothing": "Nichts",
+      "besidePicture": "Ein Bild",
+      "besideButton": "Ein Button",
+      "besidePictureLabel": "Bild neben dem Text"
+    },
+    "pictures": {
+      "number": "Bild {number}",
+      "add": "Bild hinzufügen",
+      "remove": "Bild entfernen",
+      "link": "Ein Link",
+      "linkLabel": "{picture}: Link",
+      "avatar": "Der Avatar",
+      "icon": "Server-Icon",
+      "banner": "Server-Banner"
+    },
+    "buttons": {
+      "number": "Button {number}",
+      "add": "Button hinzufügen",
+      "remove": "Button entfernen",
+      "new": "Neuer Button",
+      "label": "Beschriftung",
+      "action": "Was er macht",
+      "actionLink": "Öffnet einen Link",
+      "actionRole": "Gibt oder nimmt eine Rolle",
+      "link": "Link",
+      "role": "Rolle",
+      "pickRole": "Rolle auswählen",
+      "roleHint": "Nur Rollen unter der des Bots und deiner können vergeben werden.",
+      "color": "Farbe",
+      "colors": {
+        "secondary": "Grau",
+        "primary": "Blau",
+        "success": "Grün",
+        "danger": "Rot"
+      }
+    },
+    "divider": {
+      "line": "Linie zeigen",
+      "spacing": "Abstand",
+      "small": "Wenig",
+      "large": "Viel"
+    },
+    "color": {
+      "label": "Farbe",
+      "hex": "Hex-Code",
+      "swatches": {
+        "green": "Grün",
+        "red": "Rot",
+        "orange": "Orange",
+        "yellow": "Gelb",
+        "blue": "Blau",
+        "lightBlue": "Hellblau",
+        "purple": "Lila",
+        "pink": "Pink"
+      }
+    },
+    "preview": {
+      "showSpoiler": "Die hinter einem Spoiler verborgene Box zeigen",
+      "spoiler": "Spoiler",
+      "nothing": "Hier ist noch nichts. Füg einen Text hinzu, um anzufangen.",
+      "emptyBox": "Leere Box",
+      "emptyText": "Leerer Text",
+      "noLabel": "Ohne Beschriftung",
+      "noPictures": "Keine Bilder",
+      "noButtons": "Keine Buttons"
+    },
+    "problems": {
+      "empty": "Die Nachricht ist leer.",
+      "tooLong": "Der Text ist länger als {max} Zeichen.",
+      "tooMany": "Sie hat mehr Teile, als Discord erlaubt.",
+      "pictureLink": "Ein Bild braucht einen Link, der mit https:// beginnt.",
+      "buttonLabel": "Ein Button hat keine Beschriftung.",
+      "buttonLink": "Ein Button braucht einen Link, wie https://example.com.",
+      "buttonRole": "Ein Button hat noch keine Rolle."
+    }
+  },
+  "welcomePage": {
+    "tabs": {
+      "welcome": "Willkommen",
+      "leave": "Abschied"
+    },
+    "enabled": {
+      "welcome": "Eine Nachricht posten, wenn jemand beitritt",
+      "leave": "Eine Nachricht posten, wenn jemand geht"
+    },
+    "caption": {
+      "welcome": "So sieht es aus, wenn {name} beitritt. Klick einen Teil in der Vorschau an, um ihn hier zu öffnen.",
+      "leave": "So sieht es aus, wenn {name} geht. Klick einen Teil in der Vorschau an, um ihn hier zu öffnen."
+    },
+    "test": {
+      "welcome": "Beitritt ausprobieren",
+      "leave": "Abschied ausprobieren"
+    },
+    "channel": "Kanal",
+    "pickChannel": "Kanal auswählen",
+    "noAccess": "(kein Zugriff)",
+    "bots": "Auch für Bots",
+    "botsHint": "Sonst bekommen nur Menschen eine Nachricht.",
+    "unknown": "{list} {count, plural, one {ist kein Platzhalter und bleibt, wie getippt.} other {sind keine Platzhalter und bleiben, wie getippt.}}",
+    "posted": "In #{channel} gepostet",
+    "open": "Öffnen",
+    "hintChannel": "Wähl zuerst einen Kanal aus, ohne wird nichts gepostet.",
+    "hintAccess": "{bot} kann in #{channel} nicht posten. Erlaub es dort, oder wähl einen anderen Kanal.",
+    "hintReady": "Postet sie in #{channel}, mit dir als Mitglied.",
+    "problem": "{tab}: {problem}"
   }
 }

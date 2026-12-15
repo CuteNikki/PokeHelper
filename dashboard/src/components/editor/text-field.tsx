@@ -1,11 +1,12 @@
 'use client';
 
 import { cn } from 'cn';
+import { useTranslations } from 'next-intl';
 import { type KeyboardEvent, type Ref, useId, useImperativeHandle, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
-import { isKnownPlaceholder, type MessageData, PLACEHOLDER_PATTERN, PLACEHOLDERS } from '@/lib/placeholders';
+import { isKnownPlaceholder, type MessageData, PLACEHOLDER_NAMES, PLACEHOLDER_PATTERN } from '@/lib/placeholders';
 
 /** What the toolbar does to the text that's being written. */
 export interface TextActions {
@@ -27,9 +28,9 @@ interface TextFieldProps {
 /** A placeholder that's being typed, up to the cursor. */
 const TYPING = /\{([\w.]*)$/;
 
-function suggestionsFor(query: string) {
+function suggestionsFor(query: string, descriptions: MessageData['descriptions']) {
   const search = query.toLowerCase();
-  const matches = PLACEHOLDERS.filter((entry) => entry.name.toLowerCase().includes(search));
+  const matches = PLACEHOLDER_NAMES.filter((name) => name.toLowerCase().includes(search)).map((name) => ({ name, description: descriptions[name] ?? '' }));
   const startsWith = (name: string) => name.toLowerCase().startsWith(search);
   return matches.toSorted((a, b) => Number(startsWith(b.name)) - Number(startsWith(a.name)));
 }
@@ -59,6 +60,7 @@ function highlighted(text: string, data: MessageData) {
 /** A text as it's typed. The field is see-through, over the same text with its placeholders marked. */
 export function TextField({ ref, text, data, autoFocus = false, onChange }: TextFieldProps) {
   const field = useRef<HTMLTextAreaElement>(null);
+  const t = useTranslations('editor.text');
   const listId = useId();
   const [caret, setCaret] = useState(text.length);
   const [active, setActive] = useState(0);
@@ -66,7 +68,7 @@ export function TextField({ ref, text, data, autoFocus = false, onChange }: Text
   const [dismissed, setDismissed] = useState<number | null>(null);
 
   const typing = TYPING.exec(text.slice(0, caret));
-  const suggestions = typing && typing.index !== dismissed ? suggestionsFor(typing[1]) : [];
+  const suggestions = typing && typing.index !== dismissed ? suggestionsFor(typing[1], data.descriptions) : [];
   const isOpen = suggestions.length > 0;
   const start = typing?.index ?? caret;
 
@@ -126,7 +128,7 @@ export function TextField({ ref, text, data, autoFocus = false, onChange }: Text
             className='max-h-64 w-72 gap-0 overflow-y-auto p-1'
             id={listId}
             role='listbox'
-            aria-label='Placeholders'
+            aria-label={t('placeholders')}
             onOpenAutoFocus={(event) => event.preventDefault()}
             onCloseAutoFocus={(event) => event.preventDefault()}
           >
@@ -158,7 +160,7 @@ export function TextField({ ref, text, data, autoFocus = false, onChange }: Text
         autoFocus={autoFocus}
         rows={1}
         value={text}
-        aria-label='Text'
+        aria-label={t('field')}
         aria-autocomplete='list'
         aria-controls={isOpen ? listId : undefined}
         aria-activedescendant={isOpen ? `${listId}-${active}` : undefined}

@@ -17,9 +17,10 @@ import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, v
 import { CSS } from '@dnd-kit/utilities';
 import { cn } from 'cn';
 import { ChevronDown, EyeOff, GripVertical, LogOut, MoreHorizontal, PackageOpen, Plus, Trash2 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
-import { AddMenu, PART_TYPES } from '@/components/editor/add-menu';
+import { AddMenu, PART_ICONS } from '@/components/editor/add-menu';
 import { BlockFields } from '@/components/editor/block-fields';
 import { ColorPicker, toHex } from '@/components/editor/color-picker';
 import { Button } from '@/components/ui/button';
@@ -109,6 +110,7 @@ interface PartListProps {
 
 /** The parts of the message, which are sorted by dragging them, also into and out of boxes, and changed by opening them. */
 export function PartList({ content, data, defaultText, defaultColor, textLength, components, open, added, onToggle, onAdd, onChange }: PartListProps) {
+  const t = useTranslations('editor');
   const [active, setActive] = useState<Row | null>(null);
   const [overId, setOverId] = useState<string | null>(null);
   const sensors = useSensors(useSensor(PointerSensor), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
@@ -116,7 +118,7 @@ export function PartList({ content, data, defaultText, defaultColor, textLength,
   const boxes = content.parts.filter(isBox);
 
   function add(type: PartType, box: Box | null) {
-    const part = type === 'box' ? newBox() : newBlock(type);
+    const part = type === 'box' ? newBox() : newBlock(type, t('buttons.new'));
     onChange(placePart(content, part, box?.id ?? null));
     onAdd(part.id);
   }
@@ -162,7 +164,7 @@ export function PartList({ content, data, defaultText, defaultColor, textLength,
         }}
       >
         <SortableContext items={rows.map((row) => row.id)} strategy={verticalListSortingStrategy}>
-          <ul aria-label='Parts of the message' className='flex flex-col'>
+          <ul aria-label={t('list.label')} className='flex flex-col'>
             {rows.map((row) => {
               // Where a block would go while it's moved, which its row shows already
               const box = row.kind === 'block' && active?.id === row.id && overId ? boxWhenMoved(rows, row.id, overId) : row.kind === 'block' ? row.box : null;
@@ -187,20 +189,20 @@ export function PartList({ content, data, defaultText, defaultColor, textLength,
         </SortableContext>
         <DragOverlay>{active && <RowHeader row={active} isOverlay defaultColor={defaultColor} />}</DragOverlay>
       </DndContext>
-      {content.parts.length === 0 && <p className='text-sm text-muted-foreground'>The message has nothing in it yet.</p>}
+      {content.parts.length === 0 && <p className='text-sm text-muted-foreground'>{t('list.empty')}</p>}
       {/* A button for each, as in one click is how most is added */}
       <div className='flex flex-wrap items-center gap-2'>
         {ADDABLE.map((type) => {
-          const { label, icon: Icon } = PART_TYPES[type];
+          const Icon = PART_ICONS[type];
           return (
             <Button key={type} variant='outline' size='sm' onClick={() => add(type, null)}>
               <Icon />
-              {label}
+              {t(`types.${type}`)}
             </Button>
           );
         })}
         <span className={cn('ml-auto text-xs text-muted-foreground tabular-nums', components > MAX_PARTS && 'text-destructive')}>
-          {components}/{MAX_PARTS} components
+          {t('list.components', { count: components, max: MAX_PARTS })}
         </span>
       </div>
     </div>
@@ -228,6 +230,7 @@ interface RowProps {
 }
 
 function SortableRow(props: RowProps) {
+  const t = useTranslations('editor.list');
   const { row, box, defaultColor } = props;
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id: row.id,
@@ -249,7 +252,7 @@ function SortableRow(props: RowProps) {
         <AddMenu onAdd={(type) => props.onAddTo(type, row.box)}>
           <Button variant='ghost' size='sm'>
             <Plus />
-            Add to box {rowNumber(props.boxes, row.box)}
+            {t('addToBox', { number: rowNumber(props.boxes, row.box) })}
           </Button>
         </AddMenu>
       ) : (
@@ -276,16 +279,16 @@ function SortableRow(props: RowProps) {
 const rowNumber = (boxes: Box[], box: Box) => boxes.findIndex((entry) => entry.id === box.id) + 1;
 
 /** What's said about a block when it's closed. */
-function summaryOf(block: Block, defaultText: string) {
+function summaryOf(block: Block, defaultText: string, t: ReturnType<typeof useTranslations<'editor.summary'>>) {
   switch (block.type) {
     case 'text':
-      return (block.text ?? defaultText).split('\n').find((line) => line.trim()) ?? 'Empty';
+      return (block.text ?? defaultText).split('\n').find((line) => line.trim()) ?? t('empty');
     case 'pictures':
-      return block.pictures.length === 1 ? '1 picture' : `${block.pictures.length} pictures`;
+      return t('pictures', { count: block.pictures.length });
     case 'divider':
-      return `${block.line ? 'Line' : 'No line'}, ${block.spacing} space`;
+      return t('line', { line: String(block.line), spacing: block.spacing });
     case 'buttons':
-      return block.buttons.map((button) => button.label || button.emoji || 'No label').join(', ') || 'No buttons';
+      return block.buttons.map((button) => button.label || button.emoji || t('noLabel')).join(', ') || t('noButtons');
   }
 }
 
@@ -299,20 +302,22 @@ type HeaderProps = Partial<RowProps> & {
 
 /** The row's name, what's in it, and what can be done with it. */
 function RowHeader({ row, boxes = [], defaultText = '', defaultColor, isOpen, isAdded, isOverlay, handle, ...props }: HeaderProps) {
+  const t = useTranslations('editor');
+  const summaryTexts = useTranslations('editor.summary');
   if (row.kind === 'end') return null;
   const type = row.kind === 'box' ? 'box' : row.block.type;
-  const { label, icon: Icon } = PART_TYPES[type];
-  const title = row.kind === 'box' ? `${label} ${row.number}` : label;
+  const Icon = PART_ICONS[type];
+  const title = row.kind === 'box' ? t('list.boxTitle', { number: row.number }) : t(`types.${type}`);
   const summary =
     row.kind === 'box'
       ? row.box.blocks.length === 0
-        ? 'Empty'
-        : `${row.box.blocks.length} ${row.box.blocks.length === 1 ? 'block' : 'blocks'}`
-      : summaryOf(row.block, defaultText);
+        ? summaryTexts('empty')
+        : summaryTexts('blocks', { count: row.box.blocks.length })
+      : summaryOf(row.block, defaultText, summaryTexts);
 
   return (
     <div className={cn('flex items-center gap-1 p-1.5', isOverlay && 'rounded-lg border bg-card shadow-lg')}>
-      <Button variant='ghost' size='icon-sm' aria-label={`Move ${title.toLowerCase()}`} className='cursor-grab touch-none' {...handle}>
+      <Button variant='ghost' size='icon-sm' aria-label={t('list.move', { part: title })} className='cursor-grab touch-none' {...handle}>
         <GripVertical />
       </Button>
       {row.kind === 'block' ? (
@@ -344,18 +349,18 @@ function RowHeader({ row, boxes = [], defaultText = '', defaultColor, isOpen, is
             variant='outline'
             size='sm'
             pressed={row.box.spoiler}
-            aria-label='Spoiler, hidden until clicked'
+            aria-label={t('list.spoilerLabel')}
             onPressedChange={(spoiler) => props.onBoxChange?.({ ...row.box, spoiler })}
           >
             <EyeOff />
-            <span className='max-sm:hidden'>Spoiler</span>
+            <span className='max-sm:hidden'>{t('list.spoiler')}</span>
           </Toggle>
         </>
       )}
       {!isOverlay && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant='ghost' size='icon-sm' aria-label={`More for ${title.toLowerCase()}`}>
+            <Button variant='ghost' size='icon-sm' aria-label={t('list.more', { part: title })}>
               <MoreHorizontal />
             </Button>
           </DropdownMenuTrigger>
@@ -364,12 +369,12 @@ function RowHeader({ row, boxes = [], defaultText = '', defaultColor, isOpen, is
             {row.kind === 'box' && (
               <DropdownMenuItem disabled={row.box.blocks.length === 0} onSelect={() => props.onUnbox?.(row.box)}>
                 <PackageOpen />
-                Take its blocks out
+                {t('list.unbox')}
               </DropdownMenuItem>
             )}
             <DropdownMenuItem variant='destructive' onSelect={props.onRemove}>
               <Trash2 />
-              {row.kind === 'box' ? 'Delete with its blocks' : 'Delete'}
+              {row.kind === 'box' ? t('list.deleteBox') : t('list.delete')}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -380,21 +385,22 @@ function RowHeader({ row, boxes = [], defaultText = '', defaultColor, isOpen, is
 
 /** Moving a block into another box or out of its own, also without dragging it. */
 function PlaceItems({ box, boxes, defaultColor, onPlace }: { box: Box | null; boxes: Box[]; defaultColor: number; onPlace: (box: Box | null) => void }) {
+  const t = useTranslations('editor.list');
   const others = boxes.filter((entry) => entry.id !== box?.id);
   if (!box && others.length === 0) return null;
   return (
     <>
-      {others.length > 0 && <DropdownMenuLabel>Move into</DropdownMenuLabel>}
+      {others.length > 0 && <DropdownMenuLabel>{t('moveInto')}</DropdownMenuLabel>}
       {others.map((entry) => (
         <DropdownMenuItem key={entry.id} onSelect={() => onPlace(entry)}>
           <span className='size-3 rounded-full' style={{ backgroundColor: toHex(entry.color ?? defaultColor) }} />
-          Box {rowNumber(boxes, entry)}
+          {t('boxTitle', { number: rowNumber(boxes, entry) })}
         </DropdownMenuItem>
       ))}
       {box && (
         <DropdownMenuItem onSelect={() => onPlace(null)}>
           <LogOut />
-          Take it out of the box
+          {t('takeOut')}
         </DropdownMenuItem>
       )}
       <DropdownMenuSeparator />

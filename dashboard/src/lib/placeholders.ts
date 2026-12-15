@@ -7,45 +7,46 @@ export interface MessageData {
   placeholders: Record<string, PlaceholderAnswer>;
   /** When the placeholders were filled, in milliseconds. */
   now: number;
+  /** What each placeholder is, in the page's language, by its name. */
+  descriptions: Record<string, string>;
 }
 
-/** What each of the bot's placeholders is, in the order they're suggested. */
-const DESCRIPTIONS: Record<string, string> = {
-  user: 'Mentions them',
-  'user.name': 'Their name on the server',
-  'user.username': 'Their username',
-  'user.avatar': 'A link to their avatar',
-  'user.createdAt': 'When they made their account',
-  'user.joinedAt': 'When they joined',
-  'user.roles': 'Their roles',
-  'user.level': 'Their level here',
-  'user.id': 'Their ID',
-  server: "The server's name",
-  memberCount: 'How many members there are',
-  'server.rules': 'The rules channel',
-  'server.description': "The server's description",
-  'server.icon': "A link to the server's icon",
-  'server.banner': "A link to the server's banner",
-  'server.owner': 'Mentions the owner',
-  'server.ownerId': "The owner's ID",
-  'server.createdAt': 'When the server was made',
-  'server.vanity': "The server's own invite link",
-  'server.boosts': 'How many boosts it has',
-  'server.boostLevel': 'Its boost level',
-  'server.channels': 'How many channels it has',
-  'server.roles': 'How many roles it has',
-  'server.emojis': 'How many emojis it has',
-  'server.id': "The server's ID",
-  now: 'When the message is posted',
-};
-export const PLACEHOLDERS = Object.entries(DESCRIPTIONS).map(([name, description]) => ({ name, description }));
-
-/** The placeholders that are pictures, for the picture picker. */
-export const PICTURE_SOURCES = [
-  { value: '{user.avatar}', label: 'Their avatar' },
-  { value: '{server.icon}', label: 'Server icon' },
-  { value: '{server.banner}', label: 'Server banner' },
+/** The bot's placeholders, in the order they're suggested. What each is comes with the page, from the bot's reference. */
+export const PLACEHOLDER_NAMES = [
+  'user',
+  'user.name',
+  'user.username',
+  'user.avatar',
+  'user.createdAt',
+  'user.joinedAt',
+  'user.roles',
+  'user.level',
+  'user.id',
+  'server',
+  'memberCount',
+  'server.rules',
+  'server.description',
+  'server.icon',
+  'server.banner',
+  'server.owner',
+  'server.ownerId',
+  'server.createdAt',
+  'server.vanity',
+  'server.boosts',
+  'server.boostLevel',
+  'server.channels',
+  'server.roles',
+  'server.emojis',
+  'server.id',
+  'now',
 ];
+
+/** The placeholders that are pictures, for the picture picker, with their names in editor.pictures. */
+export const PICTURE_SOURCES = [
+  { value: '{user.avatar}', label: 'avatar' },
+  { value: '{server.icon}', label: 'icon' },
+  { value: '{server.banner}', label: 'banner' },
+] as const;
 export const pictureSource = (source: string) => PICTURE_SOURCES.find((entry) => entry.value.toLowerCase() === source.trim().toLowerCase());
 
 const isHttpsLink = (text: string) => !/\s/.test(text) && URL.canParse(text) && new URL(text).protocol === 'https:';

@@ -406,5 +406,178 @@
       "since": "Connected",
       "servers": "Servers"
     }
+  },
+  "editor": {
+    "message": "Message",
+    "examples": "Examples",
+    "replaced": "Message replaced",
+    "undo": "Undo",
+    "example": {
+      "default": {
+        "name": "Default",
+        "about": "With their avatar beside it"
+      },
+      "line": {
+        "name": "One line",
+        "about": "Short, for busy servers"
+      },
+      "steps": {
+        "name": "First steps",
+        "about": "A picture, where to go first and a button"
+      }
+    },
+    "exampleText": {
+      "welcomeLine": "Welcome to **{server}**, {user}!",
+      "leaveLine": "**{user.name}** left the server.",
+      "stepsTitle": "# Welcome to {server}!\nGood to have you here, {user}.",
+      "stepsList": "**Your first steps**\n- Read the rules in {server.rules}\n- Pick your starter\n- Say hi to the other trainers",
+      "stepsButton": "Our website"
+    },
+    "types": {
+      "text": "Text",
+      "pictures": "Pictures",
+      "buttons": "Buttons",
+      "divider": "Divider",
+      "box": "Box"
+    },
+    "list": {
+      "label": "Parts of the message",
+      "empty": "The message has nothing in it yet.",
+      "components": "{count}/{max} components",
+      "addToBox": "Add to box {number}",
+      "boxTitle": "Box {number}",
+      "move": "Move {part}",
+      "more": "More for {part}",
+      "spoiler": "Spoiler",
+      "spoilerLabel": "Spoiler, hidden until clicked",
+      "unbox": "Take its blocks out",
+      "delete": "Delete",
+      "deleteBox": "Delete with its blocks",
+      "moveInto": "Move into",
+      "takeOut": "Take it out of the box"
+    },
+    "summary": {
+      "empty": "Empty",
+      "blocks": "{count, plural, one {# block} other {# blocks}}",
+      "pictures": "{count, plural, one {# picture} other {# pictures}}",
+      "line": "{line, select, true {Line} other {No line}}, {spacing, select, large {large space} other {small space}}",
+      "noLabel": "No label",
+      "noButtons": "No buttons"
+    },
+    "text": {
+      "toolbar": "Format the text",
+      "bold": "Bold",
+      "italic": "Italic",
+      "placeholder": "Insert a placeholder",
+      "field": "Text",
+      "placeholders": "Placeholders",
+      "length": "characters in the whole message",
+      "default": "The default text. Type <code>'{'</code> to put in a placeholder, like the member's name.",
+      "beside": "Beside the text",
+      "besideNothing": "Nothing",
+      "besidePicture": "A picture",
+      "besideButton": "A button",
+      "besidePictureLabel": "Picture beside the text"
+    },
+    "pictures": {
+      "number": "Picture {number}",
+      "add": "Add a picture",
+      "remove": "Remove the picture",
+      "link": "A link",
+      "linkLabel": "{picture}: link",
+      "avatar": "Their avatar",
+      "icon": "Server icon",
+      "banner": "Server banner"
+    },
+    "buttons": {
+      "number": "Button {number}",
+      "add": "Add a button",
+      "remove": "Remove the button",
+      "new": "New button",
+      "label": "Label",
+      "action": "What it does",
+      "actionLink": "Opens a link",
+      "actionRole": "Gives or takes a role",
+      "link": "Link",
+      "role": "Role",
+      "pickRole": "Pick a role",
+      "roleHint": "Only roles below the bot's and yours can be given.",
+      "color": "Color",
+      "colors": {
+        "secondary": "Grey",
+        "primary": "Blue",
+        "success": "Green",
+        "danger": "Red"
+      }
+    },
+    "divider": {
+      "line": "Show a line",
+      "spacing": "Space around it",
+      "small": "Small",
+      "large": "Large"
+    },
+    "color": {
+      "label": "Color",
+      "hex": "Hex code",
+      "swatches": {
+        "green": "Green",
+        "red": "Red",
+        "orange": "Orange",
+        "yellow": "Yellow",
+        "blue": "Blue",
+        "lightBlue": "Light blue",
+        "purple": "Purple",
+        "pink": "Pink"
+      }
+    },
+    "preview": {
+      "showSpoiler": "Show the box hidden behind a spoiler",
+      "spoiler": "Spoiler",
+      "nothing": "Nothing here yet. Add a text to start.",
+      "emptyBox": "Empty box",
+      "emptyText": "Empty text",
+      "noLabel": "No label",
+      "noPictures": "No pictures",
+      "noButtons": "No buttons"
+    },
+    "problems": {
+      "empty": "The message is empty.",
+      "tooLong": "The text is longer than {max} characters.",
+      "tooMany": "It has more parts than Discord allows.",
+      "pictureLink": "A picture needs a link that starts with https://.",
+      "buttonLabel": "A button has no label.",
+      "buttonLink": "A button needs a link, like https://example.com.",
+      "buttonRole": "A button has no role yet."
+    }
+  },
+  "welcomePage": {
+    "tabs": {
+      "welcome": "Welcome",
+      "leave": "Leave"
+    },
+    "enabled": {
+      "welcome": "Post a message when someone joins",
+      "leave": "Post a message when someone leaves"
+    },
+    "caption": {
+      "welcome": "How it looks when {name} joins. Click a part in the preview to open it here.",
+      "leave": "How it looks when {name} leaves. Click a part in the preview to open it here."
+    },
+    "test": {
+      "welcome": "Simulate a join",
+      "leave": "Simulate a leave"
+    },
+    "channel": "Channel",
+    "pickChannel": "Pick a channel",
+    "noAccess": "(no access)",
+    "bots": "For bots too",
+    "botsHint": "Otherwise only people get a message.",
+    "unknown": "{list} {count, plural, one {isn't a placeholder, so it stays as typed.} other {aren't placeholders, so they stay as typed.}}",
+    "posted": "Posted in #{channel}",
+    "open": "Open",
+    "hintChannel": "Pick a channel first, nothing is posted without one.",
+    "hintAccess": "{bot} can't post in #{channel}. Allow it to there, or pick another channel.",
+    "hintReady": "Posts it in #{channel}, with you as the member.",
+    "problem": "{tab}: {problem}"
   }
 }

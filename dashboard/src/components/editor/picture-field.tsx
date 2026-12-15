@@ -1,6 +1,7 @@
 'use client';
 
 import { ImageIcon } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 
 import { Input } from '@/components/ui/input';
@@ -23,6 +24,7 @@ interface PictureFieldProps {
 
 /** Which picture it is: the member's avatar, the server's icon or banner, or one from a link, with a small look at it. */
 export function PictureField({ picture, data, label, onChange, children }: PictureFieldProps) {
+  const t = useTranslations('editor.pictures');
   const id = useId();
   const source = sourceOf(picture);
   const chosen = pictureSource(source);
@@ -46,17 +48,17 @@ export function PictureField({ picture, data, label, onChange, children }: Pictu
         <SelectContent>
           {PICTURE_SOURCES.map((entry) => (
             <SelectItem key={entry.value} value={entry.value}>
-              {entry.label}
+              {t(entry.label)}
             </SelectItem>
           ))}
-          <SelectItem value={LINK}>A link</SelectItem>
+          <SelectItem value={LINK}>{t('link')}</SelectItem>
         </SelectContent>
       </Select>
       {!chosen && (
         <Input
           id={id}
           type='url'
-          aria-label={`${label}: link`}
+          aria-label={t('linkLabel', { picture: label })}
           value={source}
           maxLength={MAX_LINK}
           placeholder='https://example.com/picture.png'

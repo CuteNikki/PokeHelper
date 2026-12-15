@@ -1,18 +1,19 @@
 'use client';
 
 import { Folder, GalleryHorizontalEnd, type LucideIcon, MousePointerClick, SeparatorHorizontal, Type } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import type { BlockType, PartType } from '@/lib/message';
 
-/** Each kind of part, by its name and icon. */
-export const PART_TYPES: Record<PartType, { label: string; icon: LucideIcon }> = {
-  text: { label: 'Text', icon: Type },
-  pictures: { label: 'Pictures', icon: GalleryHorizontalEnd },
-  buttons: { label: 'Buttons', icon: MousePointerClick },
-  divider: { label: 'Divider', icon: SeparatorHorizontal },
-  box: { label: 'Box', icon: Folder },
+/** Each kind of part's icon. Their names are in editor.types. */
+export const PART_ICONS: Record<PartType, LucideIcon> = {
+  text: Type,
+  pictures: GalleryHorizontalEnd,
+  buttons: MousePointerClick,
+  divider: SeparatorHorizontal,
+  box: Folder,
 };
 const BLOCK_TYPES: BlockType[] = ['text', 'pictures', 'buttons', 'divider'];
 
@@ -25,8 +26,9 @@ interface AddMenuProps {
 export function AddMenu({ children, onAdd }: AddMenuProps) {
   /** Whether something was added, which then takes the focus itself. */
   const hasAdded = useRef(false);
+  const t = useTranslations('editor.types');
   const item = (type: BlockType) => {
-    const { label, icon: Icon } = PART_TYPES[type];
+    const Icon = PART_ICONS[type];
     return (
       <DropdownMenuItem
         key={type}
@@ -36,7 +38,7 @@ export function AddMenu({ children, onAdd }: AddMenuProps) {
         }}
       >
         <Icon />
-        {label}
+        {t(type)}
       </DropdownMenuItem>
     );
   };
