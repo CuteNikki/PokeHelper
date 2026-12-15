@@ -15,8 +15,13 @@ export default async function Page({ params }: PageProps<'/dashboard/[serverId]/
   const { serverId } = await params;
   const { user } = await requireSession();
   const [server, { bot }, welcome] = await Promise.all([getServer(serverId), getServerList(), orNotFound(fetchWelcome(user.id, serverId))]);
-  // The bot's own words for its placeholders, by their names without braces
-  const descriptions = Object.fromEntries(referenceIn(await getLocale()).placeholders.map(({ label, description }) => [label.slice(1, -1), description]));
+  const reference = referenceIn(await getLocale());
+  const t = await getTranslations('editor.text');
+  const descriptions = {
+    // The bot's own words for its placeholders, by their names without braces
+    placeholders: Object.fromEntries(reference.placeholders.map(({ label, description }) => [label.slice(1, -1), description])),
+    styles: { ...Object.fromEntries(reference.dateStyles.map(({ label, description }) => [label, description])), ordinal: t('ordinal') },
+  };
   // A new page for every server, so nothing that's open or selected stays from the last one
   return <WelcomePage key={server.id} server={server} bot={bot} welcome={welcome} descriptions={descriptions} />;
 }

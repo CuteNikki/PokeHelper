@@ -7,8 +7,8 @@ export interface MessageData {
   placeholders: Record<string, PlaceholderAnswer>;
   /** When the placeholders were filled, in milliseconds. */
   now: number;
-  /** What each placeholder is, in the page's language, by its name. */
-  descriptions: Record<string, string>;
+  /** What each placeholder and each style they can take are, in the page's language, by their names. */
+  descriptions: { placeholders: Record<string, string>; styles: Record<string, string> };
 }
 
 /** The bot's placeholders, in the order they're suggested. What each is comes with the page, from the bot's reference. */

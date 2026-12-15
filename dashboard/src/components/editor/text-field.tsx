@@ -1,11 +1,13 @@
 'use client';
 
 import { cn } from 'cn';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { type KeyboardEvent, type Ref, useId, useImperativeHandle, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
+import { useTimeZone } from '@/components/local-time';
+import { formatTimestamp } from '@/lib/discord/markdown';
 import { isKnownPlaceholder, type MessageData, PLACEHOLDER_NAMES, PLACEHOLDER_PATTERN } from '@/lib/placeholders';
 
 /** What the toolbar does to the text that's being written. */
@@ -25,14 +27,41 @@ interface TextFieldProps {
   onChange: (text: string) => void;
 }
 
-/** A placeholder that's being typed, up to the cursor. */
-const TYPING = /\{([\w.]*)$/;
+/** A placeholder that's being typed, up to the cursor, with the style after its colon once that's typed. */
+const TYPING = /\{([\w.]*)(?::(\w*))?$/;
+/** A placeholder filled in as one of Discord's timestamps, which the suggestions show like Discord would. */
+const TIMESTAMP = /^<t:(-?\d+):(\w)>$/;
 
-function suggestionsFor(query: string, descriptions: MessageData['descriptions']) {
+interface Suggestion {
+  /** What's put between the braces. */
+  value: string;
+  description: string;
+  /** How it looks, for a style. */
+  example?: string;
+}
+
+/** The styles a placeholder takes besides the plain one, by what the bot filled it with in each, in lower case. */
+const stylesOf = (name: string, data: MessageData) => Object.keys(data.placeholders[name] ?? {}).filter((style) => style !== '');
+
+function suggestionsFor([, query, styleQuery]: RegExpExecArray, data: MessageData, example: (filled: string) => string): Suggestion[] {
+  if (styleQuery !== undefined) {
+    // The style names as the reference writes them, like dateLong, in its order
+    const styles = Object.keys(data.descriptions.styles).filter((style) => stylesOf(query, data).includes(style.toLowerCase()));
+    return styles
+      .filter((style) => style.toLowerCase().startsWith(styleQuery.toLowerCase()))
+      .map((style) => ({
+        value: `${query}:${style}`,
+        description: data.descriptions.styles[style] ?? '',
+        example: example(data.placeholders[query]![style.toLowerCase()]!),
+      }));
+  }
   const search = query.toLowerCase();
-  const matches = PLACEHOLDER_NAMES.filter((name) => name.toLowerCase().includes(search)).map((name) => ({ name, description: descriptions[name] ?? '' }));
-  const startsWith = (name: string) => name.toLowerCase().startsWith(search);
-  return matches.toSorted((a, b) => Number(startsWith(b.name)) - Number(startsWith(a.name)));
+  const matches = PLACEHOLDER_NAMES.filter((name) => name.toLowerCase().includes(search)).map((name) => ({
+    value: name,
+    description: data.descriptions.placeholders[name] ?? '',
+  }));
+  const startsWith = ({ value }: Suggestion) => value.toLowerCase().startsWith(search);
+  return matches.toSorted((a, b) => Number(startsWith(b)) - Number(startsWith(a)));
 }
 
 /** The text with its placeholders marked, the ones that don't exist in red. */
@@ -61,6 +90,8 @@ function highlighted(text: string, data: MessageData) {
 export function TextField({ ref, text, data, autoFocus = false, onChange }: TextFieldProps) {
   const field = useRef<HTMLTextAreaElement>(null);
   const t = useTranslations('editor.text');
+  const locale = useLocale();
+  const timeZone = useTimeZone();
   const listId = useId();
   const [caret, setCaret] = useState(text.length);
   const [active, setActive] = useState(0);
@@ -68,7 +99,13 @@ export function TextField({ ref, text, data, autoFocus = false, onChange }: Text
   const [dismissed, setDismissed] = useState<number | null>(null);
 
   const typing = TYPING.exec(text.slice(0, caret));
-  const suggestions = typing && typing.index !== dismissed ? suggestionsFor(typing[1], data.descriptions) : [];
+  const example = (filled: string) => {
+    const timestamp = TIMESTAMP.exec(filled);
+    return timestamp ? formatTimestamp(Number(timestamp[1]), timestamp[2]!, { locale, timeZone }, data.now) : filled;
+  };
+  const suggestions = typing && typing.index !== dismissed ? suggestionsFor(typing, data, example) : [];
+  // Whether the one that's picked takes styles, which are offered once a colon is typed after it
+  const takesStyles = typing?.[2] === undefined && suggestions.length > 0 && stylesOf(suggestions[active]?.value ?? '', data).length > 0;
   const isOpen = suggestions.length > 0;
   const start = typing?.index ?? caret;
 
@@ -85,7 +122,7 @@ export function TextField({ ref, text, data, autoFocus = false, onChange }: Text
 
   function accept(name: string) {
     // The rest of a placeholder the cursor is in is replaced with it
-    const rest = /^[\w.]*\}?/.exec(text.slice(caret))?.[0].length ?? 0;
+    const rest = /^[\w.]*(?::\w*)?\}?/.exec(text.slice(caret))?.[0].length ?? 0;
     const value = `{${name}}`;
     replace(start, caret + rest, value, start + value.length);
   }
@@ -107,7 +144,7 @@ export function TextField({ ref, text, data, autoFocus = false, onChange }: Text
     if (!isOpen) return;
     const steps: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 };
     if (event.key in steps) setActive((active + steps[event.key] + suggestions.length) % suggestions.length);
-    else if (event.key === 'Enter' || event.key === 'Tab') accept(suggestions[active].name);
+    else if (event.key === 'Enter' || event.key === 'Tab') accept(suggestions[active].value);
     else if (event.key === 'Escape') setDismissed(start);
     else return;
     event.preventDefault();
@@ -134,7 +171,7 @@ export function TextField({ ref, text, data, autoFocus = false, onChange }: Text
           >
             {suggestions.map((entry, index) => (
               <button
-                key={entry.name}
+                key={entry.value}
                 type='button'
                 id={`${listId}-${index}`}
                 role='option'
@@ -143,12 +180,20 @@ export function TextField({ ref, text, data, autoFocus = false, onChange }: Text
                 ref={index === active ? (element) => element?.scrollIntoView({ block: 'nearest' }) : undefined}
                 className='rounded-md px-2 py-1.5 text-left hover:bg-muted aria-selected:bg-muted'
                 onPointerDown={(event) => event.preventDefault()}
-                onClick={() => accept(entry.name)}
+                onClick={() => accept(entry.value)}
               >
-                <span className='block font-mono text-xs'>{`{${entry.name}}`}</span>
-                <span className='block text-xs text-muted-foreground'>{entry.description}</span>
+                <span className='block font-mono text-xs'>{`{${entry.value}}`}</span>
+                <span className='block text-xs text-muted-foreground'>
+                  {entry.description}
+                  {entry.example && <span className='text-foreground'> · {entry.example}</span>}
+                </span>
               </button>
             ))}
+            {takesStyles && (
+              <p className='sticky bottom-0 border-t bg-popover px-2 pt-1.5 pb-1 text-xs text-muted-foreground'>
+                {t.rich('styles', { code: (chunks) => <code className='font-mono'>{chunks}</code> })}
+              </p>
+            )}
           </PopoverContent>
         </Popover>
         {highlighted(text.slice(start), data)}

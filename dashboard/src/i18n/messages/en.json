@@ -478,7 +478,9 @@
       "besideNothing": "Nothing",
       "besidePicture": "A picture",
       "besideButton": "A button",
-      "besidePictureLabel": "Picture beside the text"
+      "besidePictureLabel": "Picture beside the text",
+      "ordinal": "Counted, like 42nd",
+      "styles": "Type <code>:</code> after the name for another format, like <code>'{'user.joinedAt:date'}'</code>."
     },
     "pictures": {
       "number": "Picture {number}",

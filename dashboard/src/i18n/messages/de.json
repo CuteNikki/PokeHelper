@@ -478,7 +478,9 @@
       "besideNothing": "Nichts",
       "besidePicture": "Ein Bild",
       "besideButton": "Ein Button",
-      "besidePictureLabel": "Bild neben dem Text"
+      "besidePictureLabel": "Bild neben dem Text",
+      "ordinal": "Als Ordnungszahl, wie 42.",
+      "styles": "Schreib <code>:</code> nach dem Namen für ein anderes Format, wie <code>'{'user.joinedAt:date'}'</code>."
     },
     "pictures": {
       "number": "Bild {number}",
