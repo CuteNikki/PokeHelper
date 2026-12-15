@@ -1,7 +1,7 @@
-import { ChannelType, type Client, type Guild, OAuth2Scopes, type PermissionsString } from 'discord.js';
+import { ChannelType, type Client, type Guild, type GuildMember, OAuth2Scopes, type PermissionsString } from 'discord.js';
 
 import type { Access } from 'api/access';
-import type { ServerAnswer, ServersAnswer, ServerSummary } from 'api/types';
+import type { ServerAnswer, ServerMember, ServersAnswer, ServerSummary } from 'api/types';
 
 import { mentionTargets } from 'utility/welcome/mentions';
 import { WELCOME_CHANNEL_PERMISSIONS } from 'utility/welcome/message';
@@ -54,8 +54,11 @@ export function listServers(client: Client<true>, guildIds: string[]): ServersAn
 /** The channels messages are posted in, like the channel settings take. */
 const TEXT_CHANNELS: ChannelType[] = [ChannelType.GuildText, ChannelType.GuildAnnouncement];
 
+const memberOf = (member: GuildMember): ServerMember => ({ id: member.id, name: member.displayName });
+
 export function describeServer({ guild, member }: Access): ServerAnswer {
   const { emojis } = mentionTargets(guild);
+  const owner = guild.members.cache.get(guild.ownerId);
   const canHandOutRoles = member.id === guild.ownerId || member.permissions.has('ManageRoles');
   return {
     ...summaryOf(guild),
@@ -81,6 +84,7 @@ export function describeServer({ guild, member }: Access): ServerAnswer {
         canGive: canHandOutRoles && getRoleProblem(guild, role.id) === null && !isRoleAboveMember(member, role.id),
       })),
     emojis,
-    member: { id: member.id, name: member.displayName },
+    member: memberOf(member),
+    owner: owner ? memberOf(owner) : null,
   };
 }

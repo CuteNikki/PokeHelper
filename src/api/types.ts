@@ -60,20 +60,27 @@ export interface ServerEmoji {
   animated: boolean;
 }
 
+export interface ServerMember {
+  id: string;
+  name: string;
+}
+
 /** GET /servers/:id: everything of a server the pages pick from. */
 export interface ServerAnswer extends ServerSummary {
   channels: ServerChannel[];
   roles: ServerRole[];
   emojis: ServerEmoji[];
   /** Whoever asks, who the messages are shown for. */
-  member: { id: string; name: string };
+  member: ServerMember;
+  /** The owner, who a placeholder mentions, or null while the bot doesn't know them. */
+  owner: ServerMember | null;
 }
 
-/** What a placeholder says for whoever asks: a date in milliseconds, a number, or a text. Null where there's none. */
-export interface PlaceholderAnswer {
-  kind: 'text' | 'date' | 'count';
-  value: string | number | null;
-}
+/**
+ * What a placeholder is filled with for whoever asks, by the style after its colon in lower case, and by '' without one. A style that isn't
+ * there isn't one it takes.
+ */
+export type PlaceholderAnswer = Record<string, string>;
 
 export interface WelcomeMessageInput {
   enabled: boolean;
@@ -94,6 +101,8 @@ export interface WelcomeAnswer {
   /** What messages that weren't changed have, in the server's language. */
   defaults: { text: Record<WelcomeKind, string>; color: Record<WelcomeKind, number>; content: WelcomeContent };
   placeholders: Record<string, PlaceholderAnswer>;
+  /** When the placeholders were filled, in milliseconds, which dates are shown relative to. */
+  now: number;
 }
 
 export interface WelcomeSaveInput {

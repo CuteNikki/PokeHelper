@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, test } from 'bun:test';
 
 import { getTranslate, initI18Next } from 'utility/i18next';
-import { fillPlaceholders, formatLongDuration, isImageInput, PLACEHOLDER_NAMES, type PlaceholderValues } from 'utility/welcome/placeholders';
+import { filledStyles, fillPlaceholders, formatLongDuration, isImageInput, PLACEHOLDER_NAMES, type PlaceholderValues } from 'utility/welcome/placeholders';
 
 beforeAll(() => initI18Next());
 
@@ -125,4 +125,14 @@ test.each([
   ['not a link', false],
 ])('%p is an image: %p', (input, expected) => {
   expect(isImageInput(input)).toBe(expected);
+});
+
+test('fills a placeholder in every style it takes', () => {
+  expect(Object.keys(filledStyles('user.name', values(), en()))).toEqual(['']);
+  expect(Object.keys(filledStyles('memberCount', values(), en()))).toEqual(['', 'ordinal']);
+  const styles = filledStyles('user.joinedAt', values(), en());
+  expect(Object.keys(styles)).toEqual(['', 'relative', 'date', 'datelong', 'time', 'full', 'fulllong', 'duration']);
+  for (const [style, filled] of Object.entries(styles)) {
+    expect(fillPlaceholders(`{user.joinedAt${style && `:${style}`}}`, values(), en()).text).toBe(filled);
+  }
 });

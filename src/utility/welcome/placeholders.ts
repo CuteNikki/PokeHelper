@@ -163,6 +163,12 @@ function fill(name: string, style: string | undefined, values: PlaceholderValues
   }
 }
 
+/** What a placeholder is filled with in each style it takes, by the style in lower case, and by '' without one. */
+export function filledStyles(name: PlaceholderName, values: PlaceholderValues, t: Translate): Record<string, string> {
+  const filled = [undefined, ...dateStyles.keys(), ORDINAL].map((style) => [style ?? '', fill(name, style, values, t)] as const);
+  return Object.fromEntries(filled.filter((entry): entry is [string, string] => entry[1] !== null));
+}
+
 /**
  * Fill in the placeholders of a text. Ones that don't exist, or with a style they don't take, are left as they were typed,
  * so a mistake shows instead of vanishing, and are returned to warn about.

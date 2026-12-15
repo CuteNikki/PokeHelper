@@ -3,7 +3,7 @@ import type { Guild } from 'discord.js';
 import type { Access } from 'api/access';
 import { asBoolean, asFields, asOneOf, asSnowflake, asText, asWelcomeContentInput, orNull, welcomeButtonsOf } from 'api/content';
 import { ApiError } from 'api/error';
-import type { PlaceholderAnswer, WelcomeAnswer, WelcomeContent, WelcomeMessageInput, WelcomeTestAnswer } from 'api/types';
+import type { WelcomeAnswer, WelcomeContent, WelcomeMessageInput, WelcomeTestAnswer } from 'api/types';
 
 import { getOrCreateWelcomeMessages, saveWelcomeMessages, type WelcomeKind, type WelcomeMessages } from 'database/welcome';
 
@@ -14,7 +14,7 @@ import { roleRefusal } from 'utility/settings';
 import { defaultWelcomeContent } from 'utility/welcome/content';
 import { mentionsToNames, type MentionTargets, mentionTargets, namesToMentions } from 'utility/welcome/mentions';
 import { DEFAULT_WELCOME_COLORS, placeholderValues, postWelcomeMessage, WELCOME_KINDS, welcomeChannelProblem } from 'utility/welcome/message';
-import { PLACEHOLDER_NAMES, PLACEHOLDERS } from 'utility/welcome/placeholders';
+import { filledStyles, PLACEHOLDER_NAMES } from 'utility/welcome/placeholders';
 
 /** Posting to try a message out: a few in a row, but not enough to flood a channel. */
 const TEST_LIMIT = { uses: 3, window: 30 * SECOND };
@@ -59,9 +59,8 @@ export async function getWelcome({ guild, member }: Access): Promise<WelcomeAnsw
     }),
     version: versionOf(messages),
     defaults: { text: forKinds((kind) => t(`welcome.defaults.${kind}`)), color: DEFAULT_WELCOME_COLORS, content: defaultWelcomeContent() },
-    placeholders: Object.fromEntries(
-      PLACEHOLDER_NAMES.map((name): [string, PlaceholderAnswer] => [name, { kind: PLACEHOLDERS[name].kind, value: PLACEHOLDERS[name].value(values, t) }]),
-    ),
+    placeholders: Object.fromEntries(PLACEHOLDER_NAMES.map((name) => [name, filledStyles(name, values, t)])),
+    now: values.now,
   };
 }
 
