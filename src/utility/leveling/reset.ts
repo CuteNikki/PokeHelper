@@ -9,6 +9,7 @@ import { guildTranslate } from 'utility/i18next';
 import { isResetDue } from 'utility/leveling/rules';
 import { logger } from 'utility/logger';
 import { canGiveRole } from 'utility/roles';
+import { ownsGuild } from 'utility/shards';
 import { ThemeColors } from 'utility/theme';
 
 /** A server's settings and state of the weekly or monthly winner. */
@@ -56,7 +57,10 @@ export async function takeWinnerRoles(guild: Guild, config: GuildLeveling) {
  */
 export async function runResetJob(client: Client, period: ResetPeriod) {
   const now = new Date();
-  const guildConfigs = (await getActiveLevelingConfigs()).filter((config) => isResetDue(period, resetState(config, period).lastResetAt, config.createdAt, now));
+  // Only this process's own servers, as the others could be fetched too, and would be reset by every process
+  const guildConfigs = (await getActiveLevelingConfigs()).filter(
+    (config) => ownsGuild(client, config.guildId) && isResetDue(period, resetState(config, period).lastResetAt, config.createdAt, now),
+  );
 
   for (const config of guildConfigs) {
     try {
