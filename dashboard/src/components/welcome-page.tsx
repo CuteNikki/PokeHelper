@@ -151,7 +151,8 @@ function MessageTab({ data, kind, settings, defaults, onChange }: MessageTabProp
                 <SelectTrigger id={id('channel')} className='w-48'>
                   <SelectValue placeholder='Pick a channel' />
                 </SelectTrigger>
-                <SelectContent>
+                {/* Under the field and scrolling, as a server's channels would fill the screen */}
+                <SelectContent position='popper' align='end' className='max-h-80'>
                   {[...groups].map(([category, list], index) => (
                     <SelectGroup key={category ?? ''}>
                       {index > 0 && <SelectSeparator />}
