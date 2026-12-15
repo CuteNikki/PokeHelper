@@ -1,7 +1,7 @@
 import { ChannelType, type Client, type Guild, type GuildMember, OAuth2Scopes, type PermissionsString } from 'discord.js';
 
 import type { Access } from 'api/access';
-import type { ServerAnswer, ServerMember, ServersAnswer, ServerSummary } from 'api/types';
+import type { BotAnswer, ServerAnswer, ServerMember, ServersAnswer, ServerSummary } from 'api/types';
 
 import { mentionTargets } from 'utility/welcome/mentions';
 import { WELCOME_CHANNEL_PERMISSIONS } from 'utility/welcome/message';
@@ -36,14 +36,16 @@ const summaryOf = (guild: Guild): ServerSummary => ({
   members: guild.memberCount,
 });
 
+export const describeBot = (client: Client<true>): BotAnswer => ({
+  name: client.user.displayName,
+  avatar: client.user.displayAvatarURL({ size: ICON_SIZE }),
+  invite: client.generateInvite({ scopes: [OAuth2Scopes.Bot, OAuth2Scopes.ApplicationsCommands], permissions: INVITE_PERMISSIONS }),
+});
+
 /** The bot, and the servers it's on out of the ones asked about, which the dashboard knows from Discord. */
 export function listServers(client: Client<true>, guildIds: string[]): ServersAnswer {
   return {
-    bot: {
-      name: client.user.displayName,
-      avatar: client.user.displayAvatarURL({ size: ICON_SIZE }),
-      invite: client.generateInvite({ scopes: [OAuth2Scopes.Bot, OAuth2Scopes.ApplicationsCommands], permissions: INVITE_PERMISSIONS }),
-    },
+    bot: describeBot(client),
     servers: guildIds.flatMap((id) => {
       const guild = client.guilds.cache.get(id);
       return guild ? [summaryOf(guild)] : [];

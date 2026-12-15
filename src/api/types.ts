@@ -22,14 +22,17 @@ export interface WelcomeContent {
 
 export type WelcomeKind = 'welcome' | 'leave';
 
+/** GET /bot: the bot itself, the only thing that can be asked without saying who asks. */
+export interface BotAnswer {
+  name: string;
+  avatar: string;
+  /** The link that adds it to a server, which `guild_id` can be put on. */
+  invite: string;
+}
+
 /** GET /servers: the bot, and the servers it's on out of the ones that were asked about. */
 export interface ServersAnswer {
-  bot: {
-    name: string;
-    avatar: string;
-    /** The link that adds it to a server, which `guild_id` can be put on. */
-    invite: string;
-  };
+  bot: BotAnswer;
   servers: ServerSummary[];
 }
 
@@ -77,6 +80,32 @@ export interface ServerAnswer extends ServerSummary {
   /** The owner, who a placeholder mentions, or null while the bot doesn't know them. */
   owner: ServerMember | null;
 }
+
+/** The features a server can set up, named like their category in /help. */
+export type FeatureName =
+  | 'leveling'
+  | 'counting'
+  | 'birthday'
+  | 'starboard'
+  | 'suggestions'
+  | 'welcome'
+  | 'logs'
+  | 'role-menu'
+  | 'temp-voice'
+  | 'sticky'
+  | 'giveaway'
+  | 'tickets'
+  | 'messages';
+
+export interface FeatureState {
+  /** Whether it does something there: it's turned on and has what it needs, like a channel. */
+  on: boolean;
+  /** How many there are of what a server can have several of, like role menus, or null for the others. */
+  count: number | null;
+}
+
+/** GET /servers/:id/features. */
+export type FeaturesAnswer = Record<FeatureName, FeatureState>;
 
 /**
  * What a placeholder is filled with for whoever asks, by the style after its colon in lower case, and by '' without one. A style that isn't

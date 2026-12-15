@@ -6,8 +6,10 @@ import { t } from 'i18next';
 import { requireAccess } from 'api/access';
 import { asSnowflake } from 'api/content';
 import { ApiError } from 'api/error';
-import { describeServer, listServers } from 'api/servers';
+import { describeBot, describeServer, listServers } from 'api/servers';
 import { getWelcome, saveWelcome, testWelcome } from 'api/welcome';
+
+import { getFeatureStates } from 'database/features';
 
 import { logger } from 'utility/logger';
 
@@ -26,6 +28,8 @@ const isSecret = (header: string | null, secret: string) => timingSafeEqual(hash
 
 async function answer(request: Request, client: Client<true>): Promise<unknown> {
   const { pathname, searchParams } = new URL(request.url);
+  if (request.method === 'GET' && pathname === '/bot') return describeBot(client);
+
   const userId = asSnowflake(request.headers.get('X-User-Id'));
   const [root, guildId, page, action, ...rest] = pathname.slice(1).split('/');
   if (root !== 'servers' || rest.length > 0) throw new ApiError('notFound');
@@ -44,6 +48,8 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
   switch (route) {
     case 'GET':
       return describeServer(access);
+    case 'GET features':
+      return getFeatureStates(access.guild.id);
     case 'GET welcome':
       return getWelcome(access);
     case 'PUT welcome':

@@ -19,7 +19,9 @@ import {
   GuildVerificationLevel,
 } from 'discord.js';
 
-import { getFeatureOverview } from 'database/features';
+import type { FeatureName } from 'api/types';
+
+import { getFeatureStates } from 'database/features';
 
 import { formatNumber } from 'utility/duration';
 import { buttonIcon, switchIcon } from 'utility/emojis';
@@ -56,62 +58,30 @@ const VERIFICATION_LEVELS = {
   [GuildVerificationLevel.VeryHigh]: 'veryHigh',
 } as const satisfies Record<GuildVerificationLevel, string>;
 
-/** The features listed, by their category in /help, whose name they're shown with. */
-type FeatureCategory =
-  'leveling' | 'counting' | 'birthday' | 'starboard' | 'suggestions' | 'welcome' | 'logs' | 'role-menu' | 'temp-voice' | 'sticky' | 'giveaway' | 'tickets';
+/** The features listed, in order, which are named like their category in /help, with the text that says how many of them there are. */
+const FEATURES = {
+  leveling: null,
+  counting: null,
+  birthday: null,
+  starboard: null,
+  suggestions: null,
+  welcome: null,
+  logs: null,
+  'role-menu': 'roleMenus',
+  'temp-voice': 'joinChannels',
+  sticky: 'stickies',
+  giveaway: 'giveaways',
+  tickets: 'ticketPanels',
+} as const satisfies Partial<Record<FeatureName, string | null>>;
 
 /** Each feature as a line with whether it's on, and how many there are of the ones a server can have several of. */
 async function featureLines(guild: Guild, t: Translate): Promise<string[]> {
-  const overview = await getFeatureOverview(guild.id);
-  const counts = overview?._count;
-  const logs = overview?.logs;
-  const logChannel =
-    logs &&
-    [
-      logs.defaultChannelId,
-      logs.messagesChannelId,
-      logs.membersChannelId,
-      logs.moderationChannelId,
-      logs.serverChannelId,
-      logs.voiceChannelId,
-      logs.giveawaysChannelId,
-    ].some(Boolean);
-  // Without a row, the switches are on, as they are until a server turns them off, and nothing else is set up
-  const features: [category: FeatureCategory, on: boolean, count?: string][] = [
-    ['leveling', overview?.leveling?.enabled ?? false],
-    ['counting', overview?.counting?.enabled ?? false],
-    ['birthday', Boolean(overview?.birthday?.enabled && overview.birthday.channelId)],
-    ['starboard', Boolean(overview?.starboard?.enabled && overview.starboard.channelId)],
-    ['suggestions', Boolean(overview?.suggestionConfig?.enabled && overview.suggestionConfig.channelId)],
-    [
-      'welcome',
-      (counts?.welcomeMessages ?? 0) > 0 ||
-        Boolean(overview?.joinRoles?.enabled && (overview.joinRoles.memberRoleIds.length || overview.joinRoles.botRoleIds.length)),
-    ],
-    ['logs', Boolean(logs?.enabled && logChannel)],
-    [
-      'role-menu',
-      (overview?.roleMenusEnabled ?? true) && (counts?.reactionRoleMenus ?? 0) > 0,
-      t('serverinfo.features.roleMenus', { count: counts?.reactionRoleMenus ?? 0 }),
-    ],
-    [
-      'temp-voice',
-      (overview?.tempVoiceEnabled ?? true) && (counts?.tempVoiceCreators ?? 0) > 0,
-      t('serverinfo.features.joinChannels', { count: counts?.tempVoiceCreators ?? 0 }),
-    ],
-    [
-      'sticky',
-      (overview?.stickiesEnabled ?? true) && (counts?.stickyMessages ?? 0) > 0,
-      t('serverinfo.features.stickies', { count: counts?.stickyMessages ?? 0 }),
-    ],
-    ['giveaway', overview?.giveawaysEnabled ?? true, t('serverinfo.features.giveaways', { count: counts?.giveaways ?? 0 })],
-    [
-      'tickets',
-      (overview?.ticketsEnabled ?? true) && (counts?.ticketPanels ?? 0) > 0,
-      t('serverinfo.features.ticketPanels', { count: counts?.ticketPanels ?? 0 }),
-    ],
-  ];
-  return features.map(([category, on, count]) => `${switchIcon(on)} ${t(`help.categories.${category}`)}${count ? ` · ${count}` : ''}`);
+  const states = await getFeatureStates(guild.id);
+  return (Object.keys(FEATURES) as (keyof typeof FEATURES)[]).map((feature) => {
+    const { on, count } = states[feature];
+    const text = FEATURES[feature];
+    return `${switchIcon(on)} ${t(`help.categories.${feature}`)}${text ? ` · ${t(`serverinfo.features.${text}`, { count: count ?? 0 })}` : ''}`;
+  });
 }
 
 /** The server: who owns it, since when, how many members and boosts, how many channels, roles, emojis and stickers, and what of the bot it uses. */
