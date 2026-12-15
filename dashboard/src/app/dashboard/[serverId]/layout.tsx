@@ -4,7 +4,7 @@ import { SidebarProvider } from '@/components/ui/sidebar';
 import { getServer, getServerList } from '@/lib/servers';
 import { requireSession } from '@/lib/session';
 
-export default async function ServerLayout({ children, params }: LayoutProps<'/[serverId]'>) {
+export default async function ServerLayout({ children, params }: LayoutProps<'/dashboard/[serverId]'>) {
   const { serverId } = await params;
   const { user } = await requireSession();
   const [server, list] = await Promise.all([getServer(serverId), getServerList()]);

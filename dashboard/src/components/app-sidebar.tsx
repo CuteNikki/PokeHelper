@@ -1,22 +1,10 @@
 'use client';
 
 import type { ServerSummary } from 'bot/api';
-import {
-  Cake,
-  Gift,
-  Hash,
-  Lightbulb,
-  ListChecks,
-  type LucideIcon,
-  MessageSquareText,
-  ScrollText,
-  Star,
-  Ticket,
-  TrendingUp,
-  UserPlus,
-  Volume2,
-} from 'lucide-react';
+import { LayoutDashboard } from 'lucide-react';
+import { usePathname } from 'next/navigation';
 
+import { Logo } from '@/components/site/logo';
 import { ServerSwitcher } from '@/components/server-switcher';
 import {
   Sidebar,
@@ -29,41 +17,15 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from '@/components/ui/sidebar';
+import { useLeaving } from '@/components/unsaved-provider';
 import { UserMenu } from '@/components/user-menu';
 import type { DiscordUser } from '@/lib/discord';
+import { FEATURE_GROUPS, serverPath } from '@/lib/pages';
 import type { ServerList } from '@/lib/servers';
 
-// Only the welcome page exists yet. The others are the bot's features that get a page later
-const GROUPS: { label: string; pages: { name: string; icon: LucideIcon; isReady?: boolean }[] }[] = [
-  {
-    label: 'Messages',
-    pages: [
-      { name: 'Welcome and leave', icon: UserPlus, isReady: true },
-      { name: 'Custom messages', icon: MessageSquareText },
-      { name: 'Role menus', icon: ListChecks },
-    ],
-  },
-  {
-    label: 'Community',
-    pages: [
-      { name: 'Leveling', icon: TrendingUp },
-      { name: 'Birthdays', icon: Cake },
-      { name: 'Giveaways', icon: Gift },
-      { name: 'Starboard', icon: Star },
-      { name: 'Suggestions', icon: Lightbulb },
-      { name: 'Counting', icon: Hash },
-    ],
-  },
-  {
-    label: 'Server',
-    pages: [
-      { name: 'Tickets', icon: Ticket },
-      { name: 'Temporary voice', icon: Volume2 },
-      { name: 'Logs', icon: ScrollText },
-    ],
-  },
-];
+const OVERVIEW = { name: 'Overview', icon: LayoutDashboard };
 
 interface AppSidebarProps {
   server: ServerSummary;
@@ -72,26 +34,53 @@ interface AppSidebarProps {
 }
 
 export function AppSidebar({ server, list, user }: AppSidebarProps) {
+  const pathname = usePathname();
+  const { leaveLink } = useLeaving();
+  const { setOpenMobile } = useSidebar();
+
+  const item = ({ name, icon: Icon }: typeof OVERVIEW, href: string | null) => (
+    <SidebarMenuItem key={name}>
+      {href ? (
+        <SidebarMenuButton asChild isActive={pathname === href}>
+          <a
+            href={href}
+            aria-current={pathname === href ? 'page' : undefined}
+            onClick={(event) => {
+              if (leaveLink(event)) setOpenMobile(false);
+            }}
+          >
+            <Icon />
+            <span>{name}</span>
+          </a>
+        </SidebarMenuButton>
+      ) : (
+        <SidebarMenuButton disabled>
+          <Icon />
+          <span>{name}</span>
+        </SidebarMenuButton>
+      )}
+    </SidebarMenuItem>
+  );
+
   return (
     <Sidebar>
       <SidebarHeader>
+        <div className='flex h-10 items-center px-2' onClickCapture={leaveLink}>
+          <Logo />
+        </div>
         <ServerSwitcher server={server} {...list} />
       </SidebarHeader>
       <SidebarContent>
-        {GROUPS.map((group) => (
+        <SidebarGroup>
+          <SidebarGroupContent>
+            <SidebarMenu>{item(OVERVIEW, serverPath(server.id))}</SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+        {FEATURE_GROUPS.map((group) => (
           <SidebarGroup key={group.label}>
             <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
             <SidebarGroupContent>
-              <SidebarMenu>
-                {group.pages.map((page) => (
-                  <SidebarMenuItem key={page.name}>
-                    <SidebarMenuButton isActive={page.isReady} aria-current={page.isReady ? 'page' : undefined} disabled={!page.isReady}>
-                      <page.icon />
-                      <span>{page.name}</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
-              </SidebarMenu>
+              <SidebarMenu>{group.pages.map((page) => item(page, page.path ? serverPath(server.id, page.path) : null))}</SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
         ))}

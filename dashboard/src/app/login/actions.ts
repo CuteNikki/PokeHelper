@@ -9,5 +9,5 @@ export async function logOut() {
   const session = await getSession();
   if (session) await revokeToken(session.token);
   await endSession();
-  redirect('/login');
+  redirect('/');
 }

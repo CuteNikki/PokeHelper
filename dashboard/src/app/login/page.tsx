@@ -16,7 +16,7 @@ export default async function Page({ searchParams }: PageProps<'/login'>) {
   const query = typeof returnTo === 'string' ? `?${new URLSearchParams({ returnTo })}` : '';
 
   return (
-    <Center title='Set up Poke Helper'>
+    <Center title='Log in'>
       <p className='text-sm text-muted-foreground'>Log in with Discord to change the bot&apos;s settings on the servers you manage.</p>
       {problem && (
         <p role='alert' className='text-sm text-destructive'>

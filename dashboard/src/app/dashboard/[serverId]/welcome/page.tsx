@@ -7,7 +7,7 @@ import { requireSession } from '@/lib/session';
 
 export const metadata: Metadata = { title: 'Welcome and leave' };
 
-export default async function Page({ params }: PageProps<'/[serverId]/welcome'>) {
+export default async function Page({ params }: PageProps<'/dashboard/[serverId]/welcome'>) {
   const { serverId } = await params;
   const { user } = await requireSession();
   const [server, { bot }, welcome] = await Promise.all([getServer(serverId), getServerList(), orNotFound(fetchWelcome(user.id, serverId))]);

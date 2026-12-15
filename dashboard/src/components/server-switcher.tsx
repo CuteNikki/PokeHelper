@@ -1,7 +1,7 @@
 'use client';
 
 import type { ServerSummary } from 'bot/api';
-import { ChevronsUpDown, Plus } from 'lucide-react';
+import { ChevronsUpDown, LayoutGrid, Plus } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
 
@@ -10,10 +10,9 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@/components/ui/sidebar';
 import { useLeaving } from '@/components/unsaved-provider';
+import { membersOf } from '@/lib/format';
 import { onReturn } from '@/lib/on-return';
 import type { ServerList } from '@/lib/servers';
-
-const membersOf = ({ members }: ServerSummary) => `${members.toLocaleString('en')} ${members === 1 ? 'member' : 'members'}`;
 
 interface ServerSwitcherProps extends ServerList {
   server: ServerSummary;
@@ -27,11 +26,12 @@ export function ServerSwitcher({ server, bot, servers, others }: ServerSwitcherP
   const { navigate } = useLeaving();
   const { setOpenMobile } = useSidebar();
 
-  function switchTo(id: string) {
+  function leaveTo(href: string) {
     setOpen(false);
     setOpenMobile(false);
-    if (id !== server.id) navigate(pathname.replace(`/${server.id}`, `/${id}`));
+    if (href !== pathname) navigate(href);
   }
+  const switchTo = (id: string) => leaveTo(pathname.replace(`/${server.id}`, `/${id}`));
 
   function addTo(invite: string) {
     setOpen(false);
@@ -86,6 +86,14 @@ export function ServerSwitcher({ server, bot, servers, others }: ServerSwitcherP
                     ))}
                   </CommandGroup>
                 )}
+                <CommandGroup>
+                  <CommandItem value='all servers' onSelect={() => leaveTo('/dashboard')}>
+                    <span className='grid size-6 place-items-center'>
+                      <LayoutGrid className='size-4' />
+                    </span>
+                    All servers
+                  </CommandItem>
+                </CommandGroup>
               </CommandList>
             </Command>
           </PopoverContent>

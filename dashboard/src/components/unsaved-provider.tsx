@@ -28,6 +28,8 @@ interface UnsavedStore {
   setUnsaved: (unsaved: Unsaved | null) => void;
   /** Go to another page, asking first when something isn't saved. */
   navigate: (href: string) => void;
+  /** Handle a click on a link to another page, which still opens in a new tab as usual. Says whether it's followed here. */
+  leaveLink: (event: React.MouseEvent) => boolean;
   /** Do something else that leaves the page, asking first too. */
   leave: (run: Leave) => void;
   /** Whether another page is being loaded. */
@@ -56,6 +58,16 @@ export function UnsavedProvider({ children }: { children: React.ReactNode }) {
     setDialog({ open: true, problem: unsaved.current.problem });
   }
 
+  const navigate = (href: string) => leave(() => router.push(href));
+
+  function leaveLink(event: React.MouseEvent) {
+    const link = (event.target as Element).closest('a');
+    if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return false;
+    event.preventDefault();
+    if (link.pathname !== window.location.pathname) navigate(link.pathname);
+    return true;
+  }
+
   function close() {
     setDialog({ ...dialog, open: false });
   }
@@ -75,7 +87,7 @@ export function UnsavedProvider({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <UnsavedContext value={{ setUnsaved, navigate: (href) => leave(() => router.push(href)), leave, isLeaving }}>
+    <UnsavedContext value={{ setUnsaved, navigate, leaveLink, leave, isLeaving }}>
       {children}
       <AlertDialog open={dialog.open} onOpenChange={(open) => !isSaving && setDialog({ ...dialog, open })}>
         <AlertDialogContent>

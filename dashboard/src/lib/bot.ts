@@ -1,6 +1,17 @@
 import 'server-only';
 
-import type { ApiErrorAnswer, ApiErrorCode, ServerAnswer, ServersAnswer, WelcomeAnswer, WelcomeSaveInput, WelcomeTestAnswer, WelcomeTestInput } from 'bot/api';
+import type {
+  ApiErrorAnswer,
+  ApiErrorCode,
+  BotAnswer,
+  FeaturesAnswer,
+  ServerAnswer,
+  ServersAnswer,
+  WelcomeAnswer,
+  WelcomeSaveInput,
+  WelcomeTestAnswer,
+  WelcomeTestInput,
+} from 'bot/api';
 
 import { env } from '@/lib/env';
 
@@ -14,10 +25,10 @@ export class BotError extends Error {
   }
 }
 
-async function ask<T>(userId: string, path: string, method = 'GET', body?: unknown): Promise<T> {
+async function ask<T>(userId: string | null, path: string, method = 'GET', body?: unknown): Promise<T> {
   const response = await fetch(`${env.botApiUrl}${path}`, {
     method,
-    headers: { Authorization: `Bearer ${env.botApiSecret}`, 'X-User-Id': userId },
+    headers: { Authorization: `Bearer ${env.botApiSecret}`, ...(userId && { 'X-User-Id': userId }) },
     body: body === undefined ? undefined : JSON.stringify(body),
     cache: 'no-store',
     signal: AbortSignal.timeout(TIMEOUT),
@@ -32,8 +43,10 @@ async function ask<T>(userId: string, path: string, method = 'GET', body?: unkno
 
 const serverPath = (serverId: string) => `/servers/${encodeURIComponent(serverId)}`;
 
+export const fetchBot = () => ask<BotAnswer>(null, '/bot');
 export const fetchBotServers = (userId: string, ids: string[]) => ask<ServersAnswer>(userId, `/servers?ids=${ids.join(',')}`);
 export const fetchServer = (userId: string, serverId: string) => ask<ServerAnswer>(userId, serverPath(serverId));
+export const fetchFeatures = (userId: string, serverId: string) => ask<FeaturesAnswer>(userId, `${serverPath(serverId)}/features`);
 export const fetchWelcome = (userId: string, serverId: string) => ask<WelcomeAnswer>(userId, `${serverPath(serverId)}/welcome`);
 export const putWelcome = (userId: string, serverId: string, input: WelcomeSaveInput) =>
   ask<WelcomeAnswer>(userId, `${serverPath(serverId)}/welcome`, 'PUT', input);

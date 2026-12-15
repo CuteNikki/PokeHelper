@@ -23,8 +23,8 @@ async function ask<T>(run: (userId: string) => Promise<T>): Promise<ActionResult
 
 export async function saveWelcome(serverId: string, input: WelcomeSaveInput): Promise<ActionResult<WelcomeAnswer>> {
   const result = await ask((userId) => putWelcome(userId, serverId, input));
-  // The browser remembers pages it showed, so going back to this one would show what it was before
-  revalidatePath('/[serverId]/welcome', 'page');
+  // The browser remembers pages it showed, so going back to this one or the overview would show what it was before
+  revalidatePath('/dashboard/[serverId]', 'layout');
   return result;
 }
 

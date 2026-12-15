@@ -5,8 +5,87 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --animate-blink: blink 6s infinite;
+  --animate-drift: drift 24s ease-in-out infinite alternate;
+  --animate-twinkle: twinkle 4s ease-in-out infinite;
+
+  @keyframes blink {
+    0%,
+    95%,
+    100% {
+      scale: 1 1;
+    }
+    97.5% {
+      scale: 1 0.1;
+    }
+  }
+  @keyframes drift {
+    to {
+      translate: 3rem 0;
+    }
+  }
+  @keyframes twinkle {
+    50% {
+      opacity: 0.3;
+    }
+  }
+
+  --animate-cross: cross 120s linear infinite;
+  --animate-rise: rise 9s ease-in-out infinite;
+  --animate-arrive: arrive 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  --animate-peek: peek 0.9s cubic-bezier(0.34, 1.4, 0.64, 1) 0.9s backwards;
+  --animate-hop: hop 0.6s ease-out;
+  --animate-fade: fade 0.5s ease-out;
+
+  /* A cloud's way over the whole sky */
+  @keyframes cross {
+    from {
+      translate: -20vw 0;
+    }
+    to {
+      translate: 120vw 0;
+    }
+  }
+  @keyframes rise {
+    0% {
+      opacity: 0;
+      translate: 0 2rem;
+    }
+    50% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      translate: 1rem -6rem;
+    }
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      translate: 0 2rem;
+    }
+  }
+  @keyframes peek {
+    from {
+      translate: 0 100%;
+    }
+  }
+  @keyframes hop {
+    40% {
+      translate: 0 -22%;
+    }
+    70% {
+      translate: 0 4%;
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+
   --font-sans: var(--font-geist-sans);
-  --font-heading: var(--font-geist-sans);
+  --font-heading: var(--font-nunito);
   --font-mono: var(--font-geist-mono);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -26,6 +105,11 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-sun: var(--sun);
+  --color-sun-foreground: var(--sun-foreground);
+  --color-dawn: var(--dawn);
+  --color-ridge-far: var(--ridge-far);
+  --color-ridge-near: var(--ridge-near);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -85,6 +169,27 @@
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: var(--ring);
 
+  /* The bot's world, with the colors of its profile picture and banner */
+  --sky: linear-gradient(115deg, #3b4cca 0%, #4560dc 45%, #6fa8ff 100%);
+  --cloud: #f3f7ff;
+  --hill-far: #9ccfc0;
+  --hill-near: #6dbb8b;
+  --grass-back: #2f8f5b;
+  --grass-middle: #3fae6a;
+  --grass-front: #5cc97f;
+  --sun: #ffcb05;
+  --sun-foreground: #2d1b3d;
+  --mascot: #ffdf6b;
+  --mascot-shade: #f0b93a;
+  --mascot-ear: #46507e;
+  --mascot-face: #2d1b3d;
+  --mascot-blush: #ff9fb8;
+
+  /* The home page's landscape, in tints of the bot's blue that end in the page's background */
+  --dawn: #cfdfff;
+  --ridge-far: #c9dafd;
+  --ridge-near: #e2ebfe;
+
   --discord: #ffffff;
   --discord-box: #f9f9fa;
   --discord-border: #dfdfe2;
@@ -123,6 +228,21 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
 
+  --sky: linear-gradient(115deg, #0e1136 0%, #1a2058 45%, #35408f 100%);
+  --cloud: #4b5699;
+  --moon: #fff3c4;
+  --hill-far: #2c4a66;
+  --hill-near: #234a50;
+  --grass-back: #17442f;
+  --grass-middle: #1f5a3b;
+  --grass-front: #2a7049;
+  --mascot: #ecca62;
+  --mascot-shade: #c4953a;
+
+  --dawn: #151b4d;
+  --ridge-far: #1a2152;
+  --ridge-near: #121632;
+
   --discord: #313338;
   --discord-box: #2b2d31;
   --discord-border: #3f4147;
@@ -142,5 +262,74 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+/* The width of the site's pages */
+@utility shell {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 80rem;
+  padding-inline: 1rem;
+
+  @media (width >= 40rem) {
+    padding-inline: 2rem;
+  }
+}
+
+/* Comes in after the pieces before it (`--i`) when the page opens. Plain CSS, so the first screen never waits for scripts. */
+@utility reveal-load {
+  animation: var(--animate-arrive);
+  animation-delay: calc(var(--i, 0) * 110ms);
+}
+
+/* Comes in after the pieces before it (`--i`) once the `Reveal` around it is scrolled to. Without scripts it's just there. */
+@utility reveal-item {
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    opacity: 0;
+    translate: 0 2.5rem;
+    transition:
+      opacity 0.8s ease-out,
+      translate 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(var(--i, 0) * 110ms);
+
+    [data-in-view] & {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+}
+
+/* Falls behind while the first screen scrolls away, by `--depth`, so what's far away moves slower */
+@utility parallax {
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: parallax linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100svh;
+    }
+  }
+}
+
+@keyframes parallax {
+  to {
+    transform: translateY(var(--depth));
+  }
+}
+
+@layer base {
+  /* On large screens everything on the site grows with them, instead of staying small in the middle */
+  html:has([data-site]) {
+    @media (width >= 120rem) {
+      font-size: 112.5%;
+    }
+    @media (width >= 150rem) {
+      font-size: 131.25%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-site] * {
+      animation: none !important;
+    }
   }
 }

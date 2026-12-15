@@ -4,6 +4,8 @@ import { cn } from 'cn';
 const initialsOf = (name: string) =>
   name
     .split(/\s+/)
+    // Not a dash between two words
+    .filter((word) => /[\p{L}\p{N}]/u.test(word))
     .slice(0, 2)
     .map((word) => [...word][0])
     .join('');

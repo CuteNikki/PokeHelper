@@ -5,13 +5,13 @@ import { Hash, Send, TriangleAlert } from 'lucide-react';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
-import { saveWelcome, testWelcome } from '@/app/[serverId]/welcome/actions';
+import { saveWelcome, testWelcome } from '@/app/dashboard/[serverId]/welcome/actions';
 import { MessageEditor } from '@/components/editor/message-editor';
+import { PageHeader } from '@/components/page-header';
 import { SaveBar } from '@/components/save-bar';
 import { Button } from '@/components/ui/button';
 import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useUnsaved } from '@/components/unsaved-provider';
@@ -68,10 +68,7 @@ export function WelcomePage({ server, bot, welcome }: WelcomePageProps) {
 
   return (
     <>
-      <header className='sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background px-4'>
-        <SidebarTrigger />
-        <h1 className='font-medium'>Welcome and leave</h1>
-      </header>
+      <PageHeader title='Welcome and leave' />
       <Tabs value={kind} onValueChange={(value) => setKind(value as MessageKind)} className='mx-auto w-full max-w-3xl flex-1 gap-6 p-4 md:py-8'>
         <TabsList>
           {KIND_NAMES.map((entry) => (
