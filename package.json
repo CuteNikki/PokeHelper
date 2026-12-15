@@ -13,7 +13,8 @@
     "lint": "eslint . --ext .ts,.tsx",
     "test": "bun test",
     "preview": "bun run src/scripts/preview/index.ts",
-    "docs": "bun run src/scripts/docs/index.ts"
+    "docs": "bun run src/scripts/docs/index.ts",
+    "site-messages": "bun run src/scripts/site/index.ts"
   },
   "prettier": {
     "singleQuote": true,

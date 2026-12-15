@@ -1,0 +1,3287 @@
+/* Made by `bun run site-messages` in the bot's folder from src/scripts/preview/page.css. Don't change it here. */
+/*
+ * Discord's message layout for the previews. Sizes and colors are Discord's own, from its stylesheets (dark is its "Dark" theme,
+ * light its "Light" one). The fonts come from page.ts.
+ */
+
+:root.dark .discord-view {
+  --text-code: #e4e4e6;
+  --text-code-addition: #7ac991;
+  --text-code-builtin: #f49f00;
+  --text-code-comment: #999aa1;
+  --text-code-decorator: #f49f00;
+  --text-code-deletion: #ff9691;
+  --text-code-error: #ff9691;
+  --text-code-escape: #ff8be2;
+  --text-code-keyword: #ff9691;
+  --text-code-namespace: #82b7f8;
+  --text-code-number: #efa275;
+  --text-code-operator: #ffaba6;
+  --text-code-regexp: #73c48b;
+  --text-code-string: #73c48b;
+  --text-code-title: #9db0ff;
+  --text-code-variable: #e4e4e6;
+  --background-code-addition: color-mix(in srgb, #008442 12%, transparent);
+  --background-code-deletion: color-mix(in srgb, #d6293a 12%, transparent);
+  --chat-background: hsl(240 7.143% 10.98%);
+  --spoiler-hidden-background: #666770;
+  --surface-high: hsl(240 6.494% 15.098%);
+  --border-subtle: hsl(240 4% 60.784% / 0.1216);
+  --border-normal: hsl(240 4% 60.784% / 0.2);
+  --border-muted: hsl(240 4% 60.784% / 0.0392);
+  --background-surface-high: #242429;
+  --background-surface-higher: #28282d;
+  --background-mod-normal: hsl(240 4% 60.784% / 0.1608);
+  --background-base-lowest: #121214;
+  --interactive-text-active: #fbfbfb;
+  --chat-input-background: #222327;
+  --input-placeholder: #6c6d76;
+  --shadow-border: 0 0 0 1px hsl(0 0% 100% / 0.08);
+  --shadow-high: 0 12px 24px 0 hsl(0 0% 0% / 0.24);
+  --interactive-background-selected: hsl(240 4% 60.784% / 0.2);
+  --channels-default: hsl(233.333 3.704% 52.353%);
+  --icon-strong: hsl(0 0% 98.431%);
+  --background-brand: hsl(234.935 85.556% 64.706%);
+  --white: hsl(0 0% 100%);
+  /* The online dot in the member list, a color Discord sets from its code, not its CSS */
+  --status-online: #45a366;
+  --status-offline: #84858d;
+  --background-base-low: hsl(240 5.882% 13.333%);
+  /* Popouts like a profile */
+  --background-surface-high: hsl(240 6.494% 15.098%);
+  /* The user panel's icons, Discord's animated ones, which it colors itself */
+  --icon-foreground: hsl(0 0% 100% / 0.9);
+  --badge-inverted-background: hsl(0 0% 100%);
+  --badge-inverted-text: hsl(0 0% 0%);
+  --input-border-default: hsl(240 4% 60.784% / 0.2);
+  --input-background-default: hsl(0 0% 0% / 0.1216);
+  --input-placeholder-text-default: hsl(232.5 3.704% 57.647%);
+  --text-default: hsl(240 6.667% 94.118%);
+  --text-strong: hsl(0 0% 98.431%);
+  --text-subtle: hsl(231.429 4.348% 68.431%);
+  --text-muted: hsl(232.5 3.96% 60.392%);
+  --text-link: hsl(212.795 82.564% 61.765%);
+  --background-code: hsl(234.935 85.556% 64.706% / 0.0784);
+  --background-mod-subtle: hsl(240 4% 60.784% / 0.1216);
+  --mention-foreground: hsl(227.442 100% 83.137%);
+  --mention-background: hsl(234.935 85.556% 64.706% / 0.2392);
+  --spine: hsl(234 6.579% 29.804%);
+  --primary-background: hsl(234.935 85.556% 64.706%);
+  --primary-text: hsl(0 0% 100%);
+  --control-border: hsl(0 0% 100% / 0.0784);
+  --secondary-background: hsl(240 4% 60.784% / 0.1216);
+  --secondary-text: hsl(0 0% 98.431%);
+  --success-background: hsl(151.128 100% 26.078%);
+  --danger-background: hsl(355.636 64.706% 50%);
+  --input-background: hsl(0 0% 0% / 0.1216);
+  --input-border: hsl(240 4% 60.784% / 0.2);
+  --divider: hsl(240 4% 60.784% / 0.2);
+  --timestamp-background: hsl(240 4% 60.784% / 0.1608);
+  --brand-05a: hsl(234.935 85.556% 64.706% / 0.05);
+  --brand-10a: hsl(234.935 85.556% 64.706% / 0.1);
+  --icon-subtle: #abacb2;
+  --icon-muted: #81828a;
+  --chat-text-muted: #81828a;
+  --background-base-lower: #1a1a1e;
+  --interactive-text-default: #abacb2;
+  --voice-play: linear-gradient(151.11deg, #6374f4 16.55%, #4654c0 104.36%);
+  --header-background: transparent;
+  --icon-feedback-warning: #ea9800;
+  --text-feedback-critical: #f87e7a;
+  --text-placeholder: #8f9097;
+  --warning-background: color-mix(in srgb, #e09000 8%, transparent);
+  --warning-border: color-mix(in srgb, #e09000 32%, transparent);
+  --form-shadow: 0 12px 24px hsl(0 0% 0% / 0.24);
+  --shadow-low: 0 1px 4px 0 hsl(0 0% 0% / 0.14);
+  --form-input-weight: 400;
+  --choice-background: hsl(0 0% 0% / 0.08);
+  --radio-background: hsl(0 0% 0% / 0.08);
+  --choice-border: hsl(240 4% 60.784% / 0.64);
+}
+
+:root:not(.dark) .discord-view {
+  --text-code: #36373e;
+  --text-code-addition: #005f30;
+  --text-code-builtin: #884800;
+  --text-code-comment: #696a73;
+  --text-code-decorator: #884800;
+  --text-code-deletion: #9e1f2a;
+  --text-code-error: #a9232e;
+  --text-code-escape: #9b277e;
+  --text-code-keyword: #a9232e;
+  --text-code-namespace: #0158ab;
+  --text-code-number: #963b03;
+  --text-code-operator: #971d28;
+  --text-code-regexp: #006734;
+  --text-code-string: #006734;
+  --text-code-title: #404eb1;
+  --text-code-variable: #36373e;
+  --background-code-addition: color-mix(in srgb, #008442 12%, transparent);
+  --background-code-deletion: color-mix(in srgb, #d6293a 12%, transparent);
+  --chat-background: hsl(0 0% 98.431%);
+  --spoiler-hidden-background: #8f9097;
+  --surface-high: hsl(0 0% 100%);
+  --border-subtle: hsl(240 4% 60.784% / 0.2784);
+  --border-normal: hsl(240 4% 60.784% / 0.4);
+  --border-muted: hsl(240 4% 60.784% / 0.2);
+  --background-surface-high: #fff;
+  --background-surface-higher: #fff;
+  --background-mod-normal: hsl(240 4% 60.784% / 0.1608);
+  --background-base-lowest: #f3f3f4;
+  --interactive-text-active: #28282d;
+  --chat-input-background: #fff;
+  --input-placeholder: #84858d;
+  --shadow-border: 0 0 0 1px hsl(0 0% 0% / 0.08);
+  --shadow-high: 0 12px 36px 0 hsl(0 0% 0% / 0.12);
+  --interactive-background-selected: hsl(240 4% 60.784% / 0.2392);
+  --channels-default: hsl(234 4.673% 41.961%);
+  --icon-strong: hsl(240 5.882% 16.667%);
+  --background-brand: hsl(234.935 85.556% 64.706%);
+  --white: hsl(0 0% 100%);
+  --status-online: #01783e;
+  --status-offline: #5f606a;
+  --background-base-low: hsl(0 0% 98.431%);
+  --background-surface-high: hsl(0 0% 100%);
+  --icon-foreground: hsl(0 0% 0% / 0.9);
+  --badge-inverted-background: hsl(0 0% 0%);
+  --badge-inverted-text: hsl(0 0% 100%);
+  --input-border-default: hsl(240 4% 60.784% / 0.4);
+  --input-background-default: hsl(0 0% 0% / 0.0196);
+  --input-placeholder-text-default: hsl(234 4.545% 43.137%);
+  --text-default: hsl(240 6.122% 19.216%);
+  --text-strong: hsl(240 5.882% 16.667%);
+  --text-subtle: hsl(234 5.319% 36.863%);
+  --text-muted: hsl(234 4.425% 44.314%);
+  --text-link: hsl(209.151 100% 41.569%);
+  --background-code: hsl(234.935 85.556% 64.706% / 0.0392);
+  --background-mod-subtle: hsl(240 4% 60.784% / 0.1216);
+  --mention-foreground: hsl(230.667 49.451% 35.686%);
+  --mention-background: hsl(234.935 85.556% 64.706% / 0.2392);
+  --spine: hsl(228 4.505% 78.235%);
+  --primary-background: hsl(234.935 85.556% 64.706%);
+  --primary-text: hsl(0 0% 100%);
+  --control-border: hsl(0 0% 100% / 0.0784);
+  --secondary-background: hsl(240 4% 60.784% / 0.1216);
+  --secondary-text: hsl(240 5.882% 16.667%);
+  --success-background: hsl(151.128 100% 26.078%);
+  --danger-background: hsl(355.636 64.706% 50%);
+  --input-background: hsl(0 0% 0% / 0.0196);
+  --input-border: hsl(240 4% 60.784% / 0.4);
+  --divider: hsl(240 4% 60.784% / 0.2392);
+  --timestamp-background: hsl(240 4% 60.784% / 0.1608);
+  --brand-05a: hsl(234.935 85.556% 64.706% / 0.05);
+  --brand-10a: hsl(234.935 85.556% 64.706% / 0.1);
+  --icon-subtle: #595a63;
+  --icon-muted: #666770;
+  --chat-text-muted: #70717a;
+  --background-base-lower: #fbfbfb;
+  --interactive-text-default: #595a63;
+  --voice-play: linear-gradient(151.11deg, #7487f8 0, #5865f2 100%);
+  --header-background: hsl(0 0% 98.431%);
+  --icon-feedback-warning: #945300;
+  --text-feedback-critical: #b92733;
+  --text-placeholder: #696a73;
+  --warning-background: color-mix(in srgb, #e09000 8%, transparent);
+  --warning-border: color-mix(in srgb, #e09000 36%, transparent);
+  --form-shadow: 0 12px 36px hsl(0 0% 0% / 0.12);
+  --shadow-low: 0 1px 4px 0 hsl(0 0% 0% / 0.08);
+  --form-input-weight: 500;
+  --choice-background: hsl(0 0% 0% / 0.04);
+  --radio-background: hsl(240 4% 60.784% / 0.04);
+  --choice-border: #84858d;
+}
+
+.discord-view * {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+.discord-view {
+  font-family: 'gg sans', 'Noto Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  background: var(--chat-background);
+  color: var(--text-default);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Side by side for a before and after, each its own column */
+.discord-view .columns {
+  display: flex;
+  align-items: flex-start;
+}
+.discord-view .column {
+  flex: 1 1 0;
+  min-width: 0;
+  /* For sizes Discord gives as part of its window, as if the window were as wide as the chat */
+  container-type: inline-size;
+}
+.discord-view .column + .column {
+  border-inline-start: 1px solid var(--border-normal);
+}
+.discord-view .column-title {
+  padding: 8px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.discord-view .chat {
+  padding: 0 0 16px;
+}
+
+/*
+ * The chat input: Discord ends the chat with 24px of room and pulls the input 16px up into it, so it sits 8px under the
+ * last message, here past the chat's own 16px at its end
+ */
+.discord-view .chat-input {
+  margin-top: calc(24px - 16px - 16px);
+  padding: 0 8px 8px;
+}
+.discord-view .chat-input-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-muted);
+  border-radius: 8px;
+  background: var(--chat-input-background);
+}
+/* Its right end keeps the 12px of the scrollbar track Discord always shows in it, empty and invisible */
+.discord-view .chat-input-row {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  padding-right: 12px;
+}
+.discord-view .chat-input-button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: var(--interactive-text-default);
+}
+.discord-view .chat-input-button svg {
+  width: 20px;
+  height: 20px;
+}
+.discord-view .chat-input-button.attach {
+  margin-left: 11px;
+}
+.discord-view .chat-input-text {
+  flex: 1;
+  min-width: 0;
+  margin-left: 20px;
+  padding: 17px 10px 17px 0;
+  font-size: 16px;
+  line-height: 22px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--text-default);
+}
+.discord-view .chat-input-text.placeholder {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--input-placeholder);
+}
+.discord-view .chat-input-buttons {
+  display: flex;
+  gap: 8px;
+}
+/* Discord's resting smile from its sheet of 20 by 4 faces (row 2, column 10), each 18px here; the hover faces aren't drawn */
+.discord-view .chat-input-emoji {
+  width: 18px;
+  height: 18px;
+  background: var(--interactive-text-default);
+  mask: var(--sprite) calc(-10 * 18px) calc(-2 * 18px) / calc(20 * 18px) calc(4 * 18px);
+}
+/* The bar on the input while a command's option is filled in: the option, what it's for, and a button to close it */
+.discord-view .chat-input-bar {
+  display: flex;
+  align-items: center;
+  padding: 2px 0 2px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  border-radius: 8px 8px 0 0;
+  background: var(--background-surface-higher);
+}
+.discord-view .chat-input-bar-info {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 16px;
+  font-weight: 500;
+}
+.discord-view .chat-input-bar-option {
+  flex: none;
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--interactive-text-active);
+}
+.discord-view .chat-input-bar-description {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--interactive-text-default);
+}
+.discord-view .chat-input-bar-close {
+  display: flex;
+  flex: none;
+  padding: 8px 12px;
+  color: var(--interactive-text-default);
+}
+.discord-view .chat-input-bar-close svg {
+  width: 16px;
+  height: 16px;
+}
+/*
+ * The app's avatar where the plus was, 17px in and 15px down like Discord's, with the text after it where it starts next to
+ * the plus (its 11px, the 32px button and the text's own 20px)
+ */
+.discord-view .chat-input-app {
+  flex: none;
+  align-self: flex-start;
+  margin: 15px calc(11px + 32px - 17px - 24px) 0 17px;
+}
+.discord-view .chat-input-app img {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+}
+.discord-view .chat-input-text.command {
+  display: flex;
+  align-items: flex-start;
+  white-space: nowrap;
+}
+.discord-view .chat-input-command {
+  font-weight: 600;
+}
+/*
+ * The option as a pill, 2px over and under the line so it doesn't make it taller, its border the system's highlight color
+ * as the value is where the text cursor is
+ */
+.discord-view .option-pill {
+  display: flex;
+  margin: -2px 0 -2px 4px;
+  border: 1px solid Highlight;
+  border-radius: 4px;
+  background: var(--background-mod-normal);
+}
+.discord-view .option-pill-key {
+  padding: 1px 8px;
+  border-radius: 4px 0 0 4px;
+  background: var(--background-surface-high);
+}
+.discord-view .option-pill-value {
+  padding: 1px 8px;
+  white-space: pre-wrap;
+}
+:root:not(.dark) .discord-view .option-pill {
+  background: var(--background-base-lower);
+}
+:root:not(.dark) .discord-view .option-pill-key {
+  background: var(--background-base-lowest);
+}
+/* How many options are left, after the 2px and the 4px wide empty text Discord keeps after the pill, then 4px */
+.discord-view .chat-input-more {
+  padding-left: calc(2px + 4px + 4px);
+  color: var(--text-muted);
+}
+/* What the app suggests, 8px over the input, 8px in from its start and 16px from its end, at most 490px tall like Discord's */
+.discord-view .option-list {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 8px;
+  right: 16px;
+  z-index: 3;
+  max-height: 490px;
+  overflow: hidden;
+  padding: 0 8px 8px 0;
+  border-radius: 5px;
+  background: var(--background-surface-high);
+  box-shadow: var(--shadow-border), var(--shadow-high);
+}
+.discord-view .column:has(.option-list) {
+  padding-top: calc(490px + 8px);
+}
+.discord-view .option-list-title {
+  margin: 0;
+  padding: calc(8px + 4px) 8px;
+  font-size: 14px;
+  line-height: calc(4 / 3);
+  font-weight: 500;
+  color: var(--interactive-text-default);
+}
+.discord-view .option-choice {
+  margin: 0 8px;
+  padding: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 16px;
+  line-height: 20px;
+  color: var(--interactive-text-active);
+}
+/* The command picker, 8px over the input and as wide as it but 8px at its end, with its list 420px tall */
+.discord-view .command-picker {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  right: 8px;
+  z-index: 3;
+  display: flex;
+  height: calc(420px + 8px);
+  overflow: hidden;
+  border-radius: 5px;
+  background: var(--background-surface-high);
+  box-shadow: var(--shadow-border), var(--shadow-high);
+}
+/* Room above the input for it */
+.discord-view .column:has(.command-picker) {
+  padding-top: calc(420px + 8px + 8px);
+}
+.discord-view .command-rail {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 8px;
+  width: 48px;
+  padding: 16px 8px;
+  background: var(--background-base-lowest);
+}
+.discord-view .command-rail-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+/* With the 8px Discord keeps free at its right end for a thin scrollbar */
+.discord-view .command-list {
+  flex: 1;
+  min-width: 0;
+  height: 420px;
+  padding: 8px calc(8px + 8px) 0 8px;
+  overflow: hidden;
+}
+.discord-view .command-heading {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 4px 0 8px;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--text-default);
+}
+.discord-view .command-heading img {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+.discord-view .command-heading span {
+  margin: 0 4px;
+}
+.discord-view .command-row {
+  display: flex;
+  align-items: center;
+  height: 56px;
+  margin: 0 8px;
+  padding: 8px;
+}
+.discord-view .command-info {
+  flex: 1;
+  min-width: 0;
+}
+.discord-view .command-name,
+.discord-view .command-description,
+.discord-view .command-app {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.discord-view .command-name {
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--interactive-text-active);
+}
+.discord-view .command-description {
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--interactive-text-default);
+}
+.discord-view .command-app {
+  flex: none;
+  max-width: 40%;
+  margin-left: 16px;
+  font-size: 12px;
+  line-height: 16px;
+  text-align: right;
+  color: var(--interactive-text-default);
+}
+
+/*
+ * A message, with the values Discord's stylesheets give it, in rem like there, so --font-size works like its chat font scaling.
+ * Checked against a copy of a real message rendered with Discord's own CSS.
+ */
+.discord-view .message {
+  position: relative;
+  margin-top: 17px;
+  padding: 2px 24px 2px 72px;
+  min-height: 44px;
+}
+/* Discord's channel header, with the channel's name, above its messages when a step shows messages in more than one */
+.discord-view .channel-heading {
+  display: flex;
+  align-items: center;
+  box-sizing: content-box;
+  height: 32px;
+  padding: 8px 8px 8px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--header-background);
+  color: var(--text-strong);
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 500;
+}
+/* A channel after another one's messages, with the room the chat has at its end */
+.discord-view .message + .channel-heading {
+  margin-top: 16px;
+}
+.discord-view .channel-heading svg {
+  width: 20px;
+  height: 20px;
+  margin: 0 9px 0 -1px;
+  color: var(--icon-muted);
+}
+/* Under the one before it by the same author, without avatar and name, so without the room for them */
+.discord-view .message.grouped {
+  margin-top: 0;
+  min-height: 0;
+}
+/* The mouse is over it: a faint highlight, the same in both themes, and the toolbar above its right end */
+.discord-view .message.hovered {
+  background: hsl(240 4% 60.784% / 0.1216);
+}
+/* One only its author sees keeps its brand color, a step stronger */
+.discord-view .message.ephemeral-message.hovered {
+  background: var(--brand-10a);
+}
+/* Room above the first message for its toolbar, which reaches up to 25px over it, past its own margin */
+.discord-view .chat:has(> .message.hovered:first-child) {
+  padding-top: calc(25px - 17px);
+}
+.discord-view .toolbar {
+  position: absolute;
+  top: -16px;
+  right: 14px;
+  z-index: 1;
+  display: grid;
+  grid-auto-flow: column;
+  align-items: center;
+  padding: 2px;
+  border: 1px solid var(--border-muted);
+  border-radius: 8px;
+  background: var(--background-surface-high);
+  box-shadow: var(--shadow-low);
+}
+/* Higher over a message that follows on from the one before, or has a reply line */
+.discord-view .message.grouped .toolbar,
+.discord-view .message.with-reply .toolbar {
+  top: -25px;
+}
+.discord-view .toolbar-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 4px;
+  border-radius: 6px;
+  color: var(--interactive-text-default);
+}
+.discord-view .toolbar-button svg,
+.discord-view .toolbar-button .emoji {
+  display: block;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+.discord-view .toolbar-separator {
+  width: 1px;
+  height: 24px;
+  margin: 2px 4px;
+  border-radius: 100px;
+  background: var(--border-subtle);
+}
+/* Only its author sees it: a faint brand color with a bar on the left */
+.discord-view .message.ephemeral-message {
+  background: var(--brand-05a);
+  border-radius: 0 4px 4px 0;
+}
+.discord-view .message.ephemeral-message::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  background: var(--primary-background);
+}
+.discord-view .message .avatar {
+  position: absolute;
+  left: 16px;
+  top: calc(2px + 2px);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+/* Level with the name, under the line above it */
+.discord-view .message.with-reply .avatar {
+  top: calc(2px + 18px + 4px + 2px);
+}
+.discord-view .header {
+  display: flex;
+  align-items: center;
+  height: 22px;
+  font-size: 16px;
+  line-height: 22px;
+}
+.discord-view .username {
+  font-weight: 500;
+  color: var(--name-color, var(--text-strong));
+}
+.discord-view .app-tag {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  height: 15px;
+  margin-left: 4px;
+  padding: 0 4.4px;
+  border-radius: 4px;
+  background: var(--primary-background);
+  color: #fff;
+  font-size: 10px;
+  text-transform: uppercase;
+}
+.discord-view .app-tag svg {
+  width: 16px;
+  height: 16px;
+  margin-left: -3.2px;
+  margin-top: -0.32px;
+}
+.discord-view .app-tag span {
+  font-size: 12.8px;
+  font-weight: 600;
+  line-height: 15px;
+}
+.discord-view .time {
+  margin-left: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 22px;
+  color: var(--chat-text-muted);
+}
+
+/* "Alex used /giveaway list", above a reply to a command, joined to the avatar by a curved line */
+.discord-view .reply {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 18px;
+  margin-bottom: 4px;
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--text-default);
+  white-space: nowrap;
+}
+.discord-view .reply::before {
+  content: '';
+  box-sizing: border-box;
+  position: absolute;
+  left: -37px;
+  top: 8px;
+  width: 33px;
+  height: 12px;
+  border-left: 2px solid var(--spine);
+  border-top: 2px solid var(--spine);
+  border-top-left-radius: 6px;
+}
+.discord-view .reply .reply-avatar {
+  width: 16px;
+  height: 16px;
+  margin-right: 4px;
+  border-radius: 50%;
+}
+.discord-view .reply .reply-name {
+  margin-right: 4px;
+  font-weight: 500;
+  opacity: 0.64;
+  color: var(--name-color, var(--text-strong));
+}
+/* A bot's tag before its name, a space from each like the spaces between them on Discord, and 1px lower */
+.discord-view .reply .app-tag {
+  position: relative;
+  top: 1px;
+  margin: 0 4px 0 0;
+}
+/* The replied message's text, on one line */
+.discord-view .reply .reply-text {
+  flex: 0 1 auto;
+  max-height: 1.25em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.discord-view .reply .reply-text .emoji {
+  width: 1.25em;
+  height: 1.25em;
+  vertical-align: text-top;
+}
+.discord-view .reply .reply-command {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 4px;
+  padding: 0 2px;
+  border-radius: 3px;
+  color: var(--text-link);
+  background: var(--mention-background);
+  font-weight: 500;
+}
+.discord-view .reply .reply-command svg {
+  width: 10px;
+  height: 10px;
+  margin-right: 3px;
+}
+
+/* Under the name: the components, "(edited)" and the ephemeral note, 4px apart like Discord's message accessories */
+.discord-view .accessories {
+  display: grid;
+  /* One column no wider than the message, or a select's 400px stretches it past a narrow window */
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 4px;
+  padding: 2px 0;
+}
+.discord-view .accessories:empty {
+  display: none;
+}
+/* After a text message's last line, in a box like Discord's timestamps */
+.discord-view .edited-time {
+  display: inline-block;
+  height: 20px;
+  font-size: 12px;
+  line-height: 22px;
+  font-weight: 500;
+  vertical-align: baseline;
+  color: var(--chat-text-muted);
+}
+.discord-view .edited-label {
+  font-size: 10px;
+  line-height: 1;
+  font-weight: 400;
+}
+.discord-view .edited {
+  margin-top: 7px;
+  height: 13px;
+  font-size: 10px;
+  line-height: 1;
+  color: var(--chat-text-muted);
+}
+/* A forwarded message, quoted with a bar on its left */
+.discord-view .forward {
+  display: flex;
+  width: 100%;
+}
+.discord-view .forward-quote {
+  flex-shrink: 0;
+  width: 4px;
+  margin-right: 12px;
+  border-radius: 2px;
+  background: var(--border-subtle);
+}
+.discord-view .forward-content {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  max-width: 100%;
+}
+.discord-view .forward-header,
+.discord-view .forward-footer {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 4px;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 18px;
+}
+.discord-view .forward-header {
+  margin: 2px 0 4px;
+  font-style: italic;
+  font-weight: 600;
+}
+.discord-view .forward-icon {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+.discord-view .forward-footer {
+  max-width: 100%;
+  margin-top: 4px;
+  padding: 1px 0;
+  font-weight: 500;
+}
+.discord-view .forward-where {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+.discord-view .forward-chevron {
+  width: 12px;
+  height: 12px;
+}
+/* The card of a thread started from a message */
+.discord-view .thread {
+  justify-self: start;
+  min-width: 0;
+  max-width: min(100%, 480px);
+  margin-top: 8px;
+  padding: 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  background: var(--surface-high);
+  font-size: 14px;
+  line-height: 18px;
+}
+.discord-view .thread-top {
+  display: flex;
+  font-weight: 600;
+}
+.discord-view .thread-name {
+  margin-right: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-strong);
+}
+.discord-view .thread-count {
+  flex-shrink: 0;
+  color: var(--text-link);
+}
+.discord-view .thread-bottom {
+  display: flex;
+  align-items: center;
+  margin-top: 2px;
+  color: var(--text-default);
+}
+.discord-view .thread-bottom > :first-child {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+.discord-view .thread-last {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.discord-view .thread-avatar {
+  width: 16px;
+  height: 16px;
+  margin-right: 8px;
+  border-radius: 50%;
+}
+.discord-view .thread-last .app-tag {
+  margin: 2px 4px 0 0;
+}
+.discord-view .thread-author {
+  flex-shrink: 0;
+  margin-right: 4px;
+  font-weight: 500;
+  opacity: 0.64;
+  color: var(--name-color, var(--text-strong));
+}
+.discord-view .thread-text {
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.discord-view .thread-time {
+  flex-shrink: 0;
+  margin-left: 8px;
+  color: var(--text-muted);
+}
+/* The reactions under a message: the background is the same in both themes */
+.discord-view .reactions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: -8px;
+  padding: 2px 0 6px;
+}
+.discord-view .reaction {
+  display: flex;
+  align-items: center;
+  margin: 0 4px 4px 0;
+  padding: 2px 6px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: hsl(240 4% 60.784% / 0.1216);
+  line-height: 16px;
+}
+.discord-view .reaction .emoji {
+  width: 20px;
+  height: 20px;
+  margin: 2px 0;
+}
+.discord-view .reaction-count {
+  min-width: 12px;
+  margin-left: 6px;
+  text-align: center;
+  font-weight: 600;
+  color: var(--text-subtle);
+}
+.discord-view .ephemeral {
+  display: flex;
+  align-items: center;
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-muted);
+}
+.discord-view .ephemeral svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-right: 4px;
+}
+.discord-view .ephemeral .dismiss {
+  color: var(--text-link);
+}
+
+/* The message's components: Components V2 are as wide as their content, up to 600px */
+.discord-view .components {
+  display: flex;
+  flex-direction: column;
+  row-gap: 8px;
+  width: fit-content;
+  max-width: min(600px, 100%);
+}
+
+.discord-view .container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+  padding: 16px;
+  background: var(--surface-high);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+}
+.discord-view .container.accent::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 4px;
+  height: 100%;
+  background: var(--accent);
+}
+/*
+ * An open select's choices reach out of the container, so it can't clip: its accent bar then rounds itself, spanning the
+ * container with the corners the clip gave it (its 8px less the 1px border) and painting only its first 4px
+ */
+.discord-view .container:has(.select-list) {
+  overflow: visible;
+}
+.discord-view .container.accent:has(.select-list)::before {
+  width: 100%;
+  border-radius: 7px;
+  background: linear-gradient(to right, var(--accent) 4px, transparent 4px);
+  pointer-events: none;
+}
+
+.discord-view .separator {
+  flex: none;
+}
+/* Discord's large ones have 8px above and below, on top of the container's 8px gap, its small ones none */
+.discord-view .separator.small {
+  padding: 0;
+}
+.discord-view .separator.large {
+  padding: 8px 0;
+}
+.discord-view .separator.divider::after {
+  content: '';
+  display: block;
+  height: 1px;
+  background: var(--divider);
+}
+
+.discord-view .section {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+}
+.discord-view .section-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  row-gap: 4px;
+}
+.discord-view .accessory {
+  display: flex;
+  align-items: flex-start;
+  min-width: 0;
+  max-width: calc(50% - 12px);
+}
+.discord-view .thumbnail {
+  width: 85px;
+  height: 85px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+/* Discord's media gallery: at most 600px wide with 8px corners outside, 4px gaps and 2px corners between the pictures */
+/*
+ * Discord works out the pictures' shapes for a gallery as wide as it gets and 350px tall, then scales them to the width
+ * there is, so --gallery-width is that widest width
+ */
+.discord-view .gallery {
+  --gallery-width: 600;
+  max-width: calc(var(--gallery-width) * 1px);
+  border-radius: 8px;
+  overflow: hidden;
+}
+/* A text file's preview: its first six lines, then a footer with its name and size */
+.discord-view .text-file {
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 8px;
+}
+.discord-view .text-file-inner {
+  display: grid;
+  width: 100%;
+  min-width: 302px;
+  max-width: 50cqw;
+}
+.discord-view .text-file-body {
+  height: 100%;
+  min-height: 118px;
+  max-height: calc(max(6 * 16px, 100px) + 26px);
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px 8px 0 0;
+  background: var(--background-base-lower);
+  /* The room Discord keeps for its thin scrollbar, which a short file doesn't show */
+  padding-right: 8px;
+}
+.discord-view .text-file-body pre {
+  margin: 0;
+}
+.discord-view .text-file-body code {
+  display: block;
+  box-sizing: content-box;
+  min-height: 100px;
+  margin: 8px 8px 0;
+  padding: 8px;
+  border-radius: 4px;
+  font-family: 'gg mono', 'Source Code Pro', Consolas, monospace;
+  font-size: 14px;
+  line-height: 16px;
+  color: var(--text-code);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  tab-size: 4;
+}
+.discord-view .text-file-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--border-subtle);
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
+  background: var(--surface-high);
+  font-size: 14px;
+}
+.discord-view .text-file-about {
+  min-width: 0;
+  overflow: hidden;
+}
+.discord-view .text-file-name {
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.discord-view .text-file-size {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-subtle);
+}
+.discord-view .text-file-gap {
+  flex: 200 0 auto;
+  min-width: 16px;
+}
+.discord-view .text-file-footer svg {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+}
+.discord-view .text-file-open {
+  margin-left: 16px;
+}
+.discord-view .text-file-more {
+  margin: 0 4px 0 16px;
+}
+/* A poll before anyone votes: the question, the answers to pick from, then the votes, time left and the vote button */
+.discord-view .poll {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 302px;
+  max-width: 472px;
+  margin: 4px 0;
+  padding: 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--surface-high);
+}
+/* Both leave room for the info button Discord keeps beside them */
+.discord-view .poll-question,
+.discord-view .poll-prompt {
+  margin-right: 32px;
+  overflow-wrap: break-word;
+}
+.discord-view .poll-question {
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--text-strong);
+}
+.discord-view .poll-prompt {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--text-muted);
+}
+.discord-view .poll-answers {
+  display: grid;
+  grid-auto-rows: 1fr;
+  gap: 8px;
+  margin: 8px 0 16px;
+}
+.discord-view .poll-answer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 50px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: rgb(151 151 159 / 0.08);
+  color: var(--text-default);
+}
+.discord-view .poll-answer .emoji {
+  width: 22px;
+  height: 22px;
+  margin-right: 2px;
+}
+.discord-view .poll-label {
+  margin-right: auto;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+}
+.discord-view .poll-radio {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+}
+.discord-view .poll-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  min-height: 38px;
+  font-size: 14px;
+  line-height: 18px;
+}
+.discord-view .poll-details {
+  display: flex;
+  margin-right: auto;
+  white-space: nowrap;
+}
+.discord-view .poll-link {
+  font-weight: 500;
+  color: var(--text-strong);
+}
+.discord-view .poll-left {
+  color: var(--text-muted);
+}
+.discord-view .poll-left::before {
+  content: '\2219';
+  margin: 0 8px;
+}
+/* Can't be clicked before an answer is picked */
+.discord-view .poll-vote {
+  min-width: 60px;
+  height: 32px;
+  text-align: center;
+  padding: 0 15px;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 8px;
+  background: var(--primary-background);
+  color: #fff;
+  font-weight: 500;
+  line-height: 30px;
+  opacity: 0.5;
+}
+/* A sticker sent with a message, at Discord's size */
+.discord-view .sticker {
+  display: block;
+  width: 160px;
+  height: 160px;
+  object-fit: contain;
+}
+/* A voice message before it plays */
+.discord-view .voice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 8px;
+  padding: 12px;
+  border-radius: 24px;
+  background: hsl(240 4% 60.784% / 0.1216);
+  box-shadow: inset 0 0 0 1px var(--border-subtle);
+}
+.discord-view .voice-play {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: -4px 0 -4px -4px;
+  border-radius: 50%;
+  background: var(--voice-play);
+  color: #fff;
+}
+.discord-view .voice-play svg {
+  width: 18px;
+  height: 18px;
+}
+.discord-view .voice-wave {
+  flex-shrink: 0;
+  margin: -4px 0;
+  fill: var(--interactive-text-default);
+}
+.discord-view .voice-length {
+  flex-shrink: 0;
+  font-size: 14px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  color: var(--interactive-text-default);
+}
+.discord-view .voice-rate {
+  padding: 4px 0;
+}
+.discord-view .voice-rate div {
+  width: 32px;
+  border-radius: 4px;
+  background: hsl(240 4% 60.784% / 0.1216);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--interactive-text-default);
+}
+.discord-view .voice-volume {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  color: var(--interactive-text-default);
+}
+/* A video before it plays, like a picture in the gallery with a play button over it */
+.discord-view .video {
+  position: relative;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--background-base-lower);
+}
+.discord-view .gallery-frame .video {
+  width: 100%;
+  height: 100%;
+}
+.discord-view .video-blank {
+  width: 550px;
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+}
+.discord-view .video-cover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.discord-view .video-play {
+  padding: 12px;
+  border-radius: 24px;
+  background: #000;
+  color: #fff;
+  opacity: 0.6;
+}
+.discord-view .video-play svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+  margin: 0 -1px 0 1px;
+}
+/* Something behind a spoiler: blurred under a grey cover, with "Spoiler" in the middle */
+.discord-view .spoiler-box {
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--spoiler-hidden-background);
+}
+.discord-view .gallery-frame .spoiler-box {
+  width: 100%;
+  height: 100%;
+}
+.discord-view .spoiler-inner {
+  width: 100%;
+  height: 100%;
+}
+.discord-view .spoiler-inner > * {
+  filter: blur(44px);
+}
+.discord-view .spoiler-warning {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  padding: 8px 12px;
+  border-radius: 20px;
+  transform: translate(-50%, -50%);
+  background: rgb(0 0 0 / 0.6);
+  color: #e4e4e6;
+  font-size: 15px;
+  line-height: 15px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+/* Pictures attached to a message without components are a little narrower */
+.discord-view .gallery.plain {
+  --gallery-width: 550;
+}
+.discord-view .gallery > * + * {
+  margin-top: 4px;
+}
+/*
+ * Each picture keeps its own shape, a pixel wider than its cell, and is cut off at the cell's edges from the top, like
+ * Discord's; in the layouts with a pair or three it fills the height instead.
+ */
+.discord-view .gallery-item {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.discord-view .gallery-frame {
+  width: 100%;
+  height: 100%;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.discord-view .gallery-frame img {
+  display: block;
+  min-width: 100%;
+  min-height: 100%;
+  max-width: calc(100% + 1px);
+  object-fit: cover;
+}
+/* A wide picture over rows of three, in a 600 by 350 frame cut to 280px around its middle */
+.discord-view .gallery-wide .gallery-item {
+  max-height: 280px;
+}
+.discord-view .gallery-wide .gallery-frame {
+  flex: none;
+  height: auto;
+  aspect-ratio: var(--gallery-width) / 350;
+}
+/* Two side by side, square and cut to 280px, also on top of rows of three */
+.discord-view .gallery-pair {
+  display: flex;
+  gap: 4px;
+  max-height: 280px;
+}
+.discord-view .gallery-pair .gallery-item {
+  flex: 1;
+}
+.discord-view .gallery-pair .gallery-frame {
+  aspect-ratio: 1;
+}
+.discord-view .gallery-pair img,
+.discord-view .gallery-three img {
+  height: 100%;
+}
+/* Three: the first takes two thirds, the other two are stacked beside it in Discord's shape for them, 350px tall at most */
+.discord-view .gallery-three {
+  display: flex;
+  gap: 4px;
+  max-height: 350px;
+}
+.discord-view .gallery-three > .gallery-item {
+  flex: 2;
+}
+.discord-view .gallery-stack {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.discord-view .gallery-stack .gallery-frame {
+  height: auto;
+  /* Half as wide as the big picture, which Discord makes two thirds of the room in whole pixels */
+  aspect-ratio: calc(round(down, (var(--gallery-width) - 4) * 2 / 3, 1) / 2) / 173;
+}
+/* Four: two rows that share 350px */
+.discord-view .gallery-four {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+.discord-view .gallery-four .gallery-item {
+  aspect-ratio: calc((var(--gallery-width) - 4) / 2) / 173;
+}
+.discord-view .gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+.discord-view .gallery-grid .gallery-item,
+.discord-view .gallery-grid img {
+  aspect-ratio: 1;
+}
+/* One picture keeps its shape and fits in 350px of height, like Discord's one-by-one grid, set inline in a 16px line */
+.discord-view .gallery-line {
+  font-size: 16px;
+  line-height: 16px;
+}
+.discord-view .gallery.single {
+  display: inline-block;
+  vertical-align: baseline;
+}
+.discord-view .gallery.single img {
+  display: block;
+  max-width: 100%;
+  max-height: 350px;
+}
+/* A file's card: 432px wide at most, the icon for its kind, the name as a link and the size under it */
+.discord-view .file-card {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 432px;
+  max-width: 100%;
+  padding: 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--surface-high);
+  box-shadow: var(--shadow-low);
+}
+.discord-view .file-icon {
+  flex-shrink: 0;
+  width: 30px;
+  height: 40px;
+  margin-inline-end: 8px;
+}
+.discord-view .file-inner {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.discord-view .file-name {
+  overflow: hidden;
+  color: var(--text-link);
+  line-height: 1.25;
+  text-overflow: ellipsis;
+}
+.discord-view .file-size {
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: calc(16 / 12);
+}
+
+.discord-view .action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.discord-view .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 32px;
+  min-width: 60px;
+  padding: 3px 11px;
+  border: 1px solid var(--control-border);
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  user-select: none;
+}
+.discord-view .button .emoji {
+  width: 19.25px;
+  height: 19.25px;
+}
+.discord-view .button .external {
+  width: 16px;
+  height: 16px;
+}
+.discord-view .button.primary {
+  background: var(--primary-background);
+  color: var(--primary-text);
+}
+.discord-view .button.secondary {
+  background: var(--secondary-background);
+  color: var(--secondary-text);
+  border-color: var(--border-muted);
+}
+.discord-view .button.success {
+  background: var(--success-background);
+  color: #fff;
+}
+.discord-view .button.danger {
+  background: var(--danger-background);
+  color: #fff;
+}
+.discord-view .button.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.discord-view .select {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 400px;
+  max-width: 100%;
+  height: 40px;
+  padding: 8px 8px 8px 12px;
+  background: var(--input-background);
+  border: 1px solid var(--input-border);
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 20px;
+}
+.discord-view .select .placeholder {
+  line-height: 16px;
+  color: var(--text-subtle);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.discord-view .select .value {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.discord-view .select .value .emoji {
+  width: 22px;
+  height: 22px;
+  margin-right: 8px;
+}
+.discord-view .select .chevron {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--text-default);
+}
+.discord-view .select.disabled {
+  opacity: 0.5;
+}
+/* An open select, with its choices 8px over it, over what comes before, as Discord opens it when the chat input is below */
+.discord-view .select-holder {
+  position: relative;
+  width: 400px;
+  max-width: 100%;
+}
+.discord-view .select-list {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  z-index: 2;
+  width: 100%;
+  max-height: 190px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--background-surface-higher);
+}
+.discord-view .select-option {
+  display: flex;
+  align-items: center;
+  padding: 8px;
+  font-size: 14px;
+  line-height: 18px;
+}
+.discord-view .select-option.chosen {
+  background: var(--interactive-background-selected);
+  font-weight: 500;
+}
+.discord-view .select-option .emoji {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0 8px 0 0;
+}
+.discord-view .select-option-text {
+  flex: 1;
+  min-width: 0;
+}
+.discord-view .select-option-text.indented {
+  margin-left: 27px;
+}
+.discord-view .select-option-label {
+  margin-bottom: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+.discord-view .select-option-description {
+  color: var(--interactive-text-default);
+}
+.discord-view .select-chosen {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--primary-background);
+}
+
+/* Discord's markdown: full size in a message's own text, smaller in its components, but for headings */
+.discord-view .markup {
+  font-size: 16px;
+  line-height: 22px;
+  white-space: break-spaces;
+  overflow-wrap: break-word;
+  color: var(--text-default);
+}
+.discord-view .container .markup {
+  font-size: 14px;
+  line-height: calc(22px * 0.875);
+}
+.discord-view .container .markup small {
+  font-size: 12px;
+  line-height: calc(22px * 0.75);
+}
+.discord-view .markup .line {
+  display: block;
+}
+.discord-view .markup a {
+  color: var(--text-link);
+  text-decoration: none;
+}
+.discord-view .markup strong {
+  font-weight: 700;
+}
+.discord-view .markup em {
+  font-style: italic;
+}
+.discord-view .markup h1,
+.discord-view .markup h2,
+.discord-view .markup h3 {
+  color: var(--text-strong);
+  font-weight: 700;
+  line-height: 1.375em;
+  margin: 16px 0 8px;
+}
+.discord-view .markup h1 {
+  font-size: 24px;
+}
+.discord-view .markup h2 {
+  font-size: 20px;
+}
+.discord-view .markup h3 {
+  font-size: 16px;
+}
+/* A heading at the top of a message's own text keeps some room above it; in a text display, none above or below */
+.discord-view .markup > h1:first-child,
+.discord-view .markup > h2:first-child {
+  margin-top: 8px;
+}
+.discord-view .markup > h3:first-child {
+  margin-top: 4px;
+}
+.discord-view .text-display > :is(h1, h2, h3):first-child {
+  margin-top: 0;
+}
+.discord-view .text-display > :is(h1, h2, h3):last-child {
+  margin-bottom: 0;
+}
+.discord-view .markup small {
+  display: block;
+  color: var(--text-subtle);
+  font-size: 14px;
+  line-height: 19.25008px;
+}
+.discord-view .markup code.inline {
+  font-family: 'gg mono', 'Source Code Pro', Consolas, monospace;
+  font-size: 85%;
+  line-height: 18px;
+  margin: -0.2em 0;
+  padding: 0 0.2em;
+  background: var(--background-code);
+  border: 1px solid var(--border-normal);
+  border-radius: 4px;
+}
+.discord-view .markup pre {
+  max-width: 90%;
+  margin-top: 6px;
+  border-radius: 4px;
+}
+.discord-view .markup pre code.block {
+  display: block;
+  color: var(--text-code);
+  padding: 0.5em;
+  font-family: 'gg mono', 'Source Code Pro', Consolas, monospace;
+  font-size: 14px;
+  line-height: 18px;
+  background: var(--background-code);
+  border: 1px solid var(--border-normal);
+  border-radius: 4px;
+  white-space: pre-wrap;
+}
+.discord-view .markup .quote {
+  display: flex;
+  margin: 4px 0;
+}
+.discord-view .markup .quote-bar {
+  min-width: 4px;
+  width: 4px;
+  border-radius: 4px;
+  background: var(--spine);
+}
+.discord-view .markup blockquote {
+  max-width: 90%;
+  color: var(--text-subtle);
+  padding: 0 8px 0 12px;
+  text-indent: 0;
+}
+.discord-view .markup ul,
+.discord-view .markup ol {
+  margin: 4px 0 0 16px;
+  list-style-position: outside;
+}
+.discord-view .markup ol {
+  margin-left: calc(0.4em + var(--total-characters) * 0.6em);
+}
+.discord-view .markup :is(ul, ol) :is(ul, ol) {
+  margin-bottom: 0;
+}
+.discord-view .markup :is(ul, ol) ul {
+  list-style-type: circle;
+}
+.discord-view .markup li {
+  margin-bottom: 4px;
+}
+.discord-view .markup .mention {
+  padding: 0 2px;
+  border-radius: 3px;
+  font-weight: 500;
+  color: var(--mention-foreground);
+  background: var(--mention-background);
+}
+.discord-view .markup .mention.role {
+  color: var(--role-color);
+  background: color-mix(in srgb, var(--role-color) 10%, transparent);
+}
+.discord-view .markup .mention .channel-icon {
+  width: 1em;
+  height: 1em;
+  margin-right: 4px;
+  margin-bottom: 3.2px;
+  vertical-align: middle;
+}
+.discord-view .markup .timestamp {
+  padding: 0 2px;
+  border-radius: 3px;
+  background: var(--timestamp-background);
+}
+/* Hidden until clicked, as Discord shows a spoiler at first: a grey box the size of its text */
+.discord-view .markup .spoiler {
+  border-radius: 4px;
+  background: var(--spoiler-hidden-background);
+  box-decoration-break: clone;
+}
+.discord-view .markup .spoiler-text {
+  opacity: 0;
+}
+.discord-view .emoji {
+  width: 1.375em;
+  height: 1.375em;
+  object-fit: contain;
+  vertical-align: bottom;
+}
+.discord-view .unknown {
+  padding: 8px;
+  border: 1px dashed var(--danger-background);
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+/* Code colours, by the tags of Discord's highlighter (arborium), from Discord's own rules */
+.discord-view :is(a-at, a-da, a-td) {
+  color: var(--text-code-decorator);
+}
+.discord-view :is(a-cb, a-ex, a-p, a-pb, a-pd, a-pp, a-ps, a-rp) {
+  color: var(--text-code);
+}
+.discord-view :is(a-c, a-dr) {
+  color: var(--text-code-comment);
+}
+.discord-view :is(a-cd, a-ch, a-s, a-sc, a-sp, a-ss, a-st) {
+  color: var(--text-code-string);
+}
+.discord-view :is(a-cn, a-kc, a-l, a-n) {
+  color: var(--text-code-number);
+}
+.discord-view :is(a-co, a-v) {
+  color: var(--text-code-variable);
+}
+.discord-view :is(a-cr, a-cs, a-dd, a-f, a-fc, a-fd, a-fm, a-kt, a-t, a-tb, a-te, a-tf, a-tg, a-tl, a-tq, a-tr, a-tt, a-pr, a-vm, a-vp) {
+  color: var(--text-code-title);
+}
+.discord-view :is(a-eb, a-er, a-in) {
+  color: var(--text-code-error);
+}
+.discord-view a-em {
+  color: var(--text-code);
+  font-style: italic;
+}
+.discord-view :is(a-fb, a-vb) {
+  color: var(--text-code-builtin);
+}
+.discord-view :is(a-k, a-kd, a-ke, a-kf, a-ki, a-km, a-kp, a-kr, a-ky) {
+  color: var(--text-code-keyword);
+}
+.discord-view :is(a-ko, a-o) {
+  color: var(--text-code-operator);
+}
+.discord-view :is(a-m, a-ns) {
+  color: var(--text-code-namespace);
+}
+.discord-view a-rx {
+  color: var(--text-code-regexp);
+}
+.discord-view a-se {
+  color: var(--text-code-escape);
+}
+.discord-view :is(a-st, a-tt) {
+  font-weight: 700;
+}
+.discord-view :is(a-tu, a-tx) {
+  color: var(--text-code-title);
+  text-decoration: underline;
+}
+.discord-view .language-diff a-k {
+  color: var(--text-code-deletion);
+  background-color: var(--background-code-deletion);
+}
+.discord-view .language-diff a-s {
+  color: var(--text-code-addition);
+  background-color: var(--background-code-addition);
+}
+
+/* Embeds, from Discord's rules: a 4px colour bar, a grid with the thumbnail right of the first rows, 14px text */
+.discord-view .embed {
+  position: relative;
+  display: grid;
+  box-sizing: border-box;
+  max-width: 432px;
+  background: var(--surface-high);
+  border: 1px solid var(--border-subtle);
+  border-left: 4px solid var(--embed-color, var(--border-normal));
+  border-radius: 4px;
+}
+.discord-view .embed-grid {
+  display: grid;
+  grid-template-columns: auto;
+  grid-template-rows: auto;
+  overflow: hidden;
+  padding: 2px 16px 16px 12px;
+}
+.discord-view .embed-grid.has-thumbnail {
+  grid-template-columns: minmax(0, 1fr) min-content;
+}
+.discord-view .embed-grid > * {
+  grid-column: 1 / 1;
+  margin-top: 8px;
+}
+.discord-view .embed .emoji {
+  width: 18px;
+  height: 18px;
+}
+.discord-view .embed .link {
+  text-decoration: none;
+}
+.discord-view .embed-author {
+  display: flex;
+  align-items: center;
+}
+.discord-view .embed-author-icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-right: 8px;
+  border-radius: 50%;
+  object-fit: contain;
+}
+.discord-view .embed-author-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+.discord-view .embed-provider {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-default);
+}
+.discord-view .embed-provider .link {
+  color: var(--interactive-text-default);
+}
+.discord-view .embed-title {
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+.discord-view .embed-title .link {
+  color: var(--text-link);
+}
+.discord-view .embed .markup {
+  font-size: 14px;
+  line-height: 18px;
+  white-space: pre-line;
+}
+.discord-view .embed-fields {
+  display: grid;
+  gap: 8px;
+}
+.discord-view .embed-field {
+  min-width: 0;
+}
+.discord-view .embed-field-name {
+  min-width: 0;
+  margin-bottom: 2px;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+/* Clipped a little rounder than the picture's own corners, as on Discord */
+.discord-view .embed-image {
+  width: 100%;
+  margin-top: 16px;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.discord-view .embed-grid.has-thumbnail > .embed-image,
+.discord-view .embed-grid.has-thumbnail > .embed-footer {
+  grid-column: 1 / 3;
+}
+.discord-view .embed-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+}
+.discord-view .embed-grid > .embed-thumbnail {
+  grid-column: 2 / 2;
+  grid-row: 1 / 8;
+  justify-self: end;
+  margin-left: 16px;
+}
+.discord-view .embed-thumbnail img {
+  display: block;
+  border-radius: 4px;
+  object-fit: cover;
+}
+.discord-view .embed-footer {
+  display: flex;
+  align-items: center;
+}
+.discord-view .embed-footer-icon {
+  width: 20px;
+  height: 20px;
+  margin-right: 8px;
+  border-radius: 50%;
+  object-fit: contain;
+}
+.discord-view .embed-footer-text {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--text-default);
+}
+.discord-view .embed-footer-separator {
+  display: inline-block;
+  margin: 0 4px;
+}
+
+/*
+ * A form (modal) over the dimmed chat, with the values of Discord's stylesheets, checked against a copy of a real one.
+ * The chat and the backdrop share one grid cell, so the column is as tall as the taller of the two.
+ */
+.discord-view .with-form {
+  display: grid;
+}
+.discord-view .with-form > * {
+  grid-area: 1 / 1;
+}
+.discord-view .form-backdrop {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 16px;
+  background: hsl(0 0% 0% / 0.7);
+}
+.discord-view .form {
+  position: relative;
+  width: 480px;
+  max-width: 100%;
+  padding: 8px 0 16px;
+  background: var(--surface-high);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  box-shadow: var(--form-shadow);
+}
+.discord-view .form-header {
+  display: flex;
+  padding: 16px 24px 8px;
+  padding-inline-end: 60px;
+}
+/* At the bottom, so it stays by the last line of a title that wraps */
+.discord-view .form-icon {
+  align-self: end;
+  width: 24px;
+  height: 24px;
+  margin-bottom: 3px;
+  margin-inline-end: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.discord-view .form-title {
+  min-width: 0;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+  color: var(--text-strong);
+  overflow-wrap: break-word;
+}
+.discord-view .form-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  color: var(--icon-subtle);
+}
+.discord-view .form-close svg {
+  width: 20px;
+  height: 20px;
+}
+.discord-view .form-body {
+  padding: 16px 24px 8px;
+}
+.discord-view .form-warning {
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--warning-border);
+  border-radius: 8px;
+  background: var(--warning-background);
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--text-strong);
+}
+.discord-view .form-warning svg {
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  flex-shrink: 0;
+  color: var(--icon-feedback-warning);
+}
+.discord-view .form-warning strong {
+  font-weight: 600;
+}
+.discord-view .form-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 16px;
+}
+.discord-view .form-field.short {
+  padding-top: 4px;
+}
+.discord-view .form-label {
+  margin-bottom: 8px;
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--text-strong);
+}
+.discord-view .form-required {
+  padding-inline-start: 4px;
+  color: var(--text-feedback-critical);
+}
+.discord-view .form-description {
+  margin-bottom: 8px;
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--text-default);
+}
+.discord-view .form-input {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--input-border);
+  border-radius: 8px;
+  background: var(--input-background);
+  font-size: 16px;
+  font-weight: var(--form-input-weight);
+  color: var(--text-default);
+  white-space: pre;
+  overflow: hidden;
+}
+/* Three lines tall to start with, growing with its text */
+.discord-view .form-input.paragraph {
+  display: block;
+  height: auto;
+  min-height: 90px;
+  padding: 12px 10px;
+  line-height: normal;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+.discord-view .form-placeholder {
+  color: var(--text-placeholder);
+}
+.discord-view .form .select {
+  width: 100%;
+}
+/* Member, role and channel selects, a search field */
+.discord-view .form .select.searchable .placeholder {
+  line-height: normal;
+  font-weight: var(--form-input-weight);
+  color: var(--text-placeholder);
+}
+/* Discord puts it at the top of the 21px search line, 1.5px above the middle */
+.discord-view .form .select.searchable .chevron {
+  position: relative;
+  top: -1.5px;
+  color: var(--text-subtle);
+}
+.discord-view .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 8px 0 4px;
+}
+/* A checkbox or a radio button, its label beside it and the description under that */
+.discord-view .form-option {
+  position: relative;
+  padding-inline-start: 32px;
+  font-size: 16px;
+  line-height: 20px;
+}
+.discord-view .form-option-label {
+  display: block;
+  color: var(--text-strong);
+}
+.discord-view .form-option.radio .form-option-label {
+  color: var(--text-default);
+}
+.discord-view .form-option-description {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--text-subtle);
+}
+.discord-view .form-checkbox {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--choice-border);
+  border-radius: 4px;
+  background: var(--choice-background);
+  color: #fff;
+}
+.discord-view .form-checkbox svg {
+  width: 18px;
+  height: 18px;
+  visibility: hidden;
+}
+.discord-view .form-option.checked .form-checkbox {
+  border-color: var(--border-subtle);
+  background: #5865f2;
+}
+.discord-view .form-option.checked .form-checkbox svg {
+  visibility: visible;
+}
+/* Like Discord's: a base circle, a fill drawn over it when chosen, and the dot, their outlines reaching past the edge */
+.discord-view .form-radio-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 20px;
+  height: 20px;
+  overflow: visible;
+}
+.discord-view .form-radio-indicator .base {
+  fill: var(--radio-background);
+  stroke: var(--choice-border);
+  stroke-width: 2px;
+}
+.discord-view .form-radio-indicator :is(.fill, .dot) {
+  fill: none;
+}
+.discord-view .form-option.checked .form-radio-indicator :is(.base, .fill) {
+  fill: #5865f2;
+  stroke: var(--border-subtle);
+  stroke-width: 2px;
+}
+.discord-view .form-option.checked .form-radio-indicator .dot {
+  fill: #fff;
+}
+.discord-view .form-upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 24px 12px;
+  border: 1px solid var(--input-border);
+  border-radius: 8px;
+  background: var(--input-background);
+  font-size: 16px;
+  line-height: 20px;
+  color: var(--text-muted);
+}
+.discord-view .form-upload svg {
+  width: 20px;
+  height: 20px;
+  color: var(--text-strong);
+}
+.discord-view .form-upload .form-link {
+  color: var(--text-link);
+}
+.discord-view .form-upload-limit {
+  font-size: 12px;
+  line-height: 16px;
+}
+.discord-view .form-actions {
+  display: flex;
+  gap: 8px;
+  padding: 16px 24px 8px;
+}
+.discord-view .form-button {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  border-radius: 8px;
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 500;
+}
+.discord-view .form-button.secondary {
+  border: 1px solid var(--border-muted);
+  background: var(--secondary-background);
+  color: var(--text-strong);
+}
+.discord-view .form-button.primary {
+  border: 1px solid hsl(0 0% 100% / 0.08);
+  background: #5865f2;
+  color: #fff;
+}
+
+/*
+ * The window's title bar over everything: the server in the middle of the window, the inbox and help on the right, 12px from
+ * the edge (Discord drops those on Linux for its window buttons, which the copy didn't have)
+ */
+.discord-view .title-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  height: 32px;
+  padding-inline-end: 12px;
+  background: var(--background-base-lowest);
+}
+.discord-view .title-bar-title {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--text-default);
+}
+.discord-view .title-bar-title span {
+  max-width: 50%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 500;
+}
+/* A server without an icon shows its initials on a tile */
+.discord-view .title-bar-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--chat-background);
+  line-height: 16px;
+  text-align: center;
+  white-space: nowrap;
+}
+.discord-view .title-bar-button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  color: var(--text-muted);
+}
+.discord-view .title-bar-button svg {
+  width: 18px;
+  height: 18px;
+}
+
+/*
+ * The server and channel lists beside the chat, for scenes that ask for it, on the app's background. Discord's sidebar starts
+ * 375px wide (its code sets that; the 268px in its CSS is only until then) and can be dragged narrower or wider
+ */
+.discord-view .with-sidebar {
+  display: flex;
+  align-items: stretch;
+}
+.discord-view .column-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-width: 0;
+  container-type: inline-size;
+}
+/* The input at the bottom of the window and the messages just above it, the bar staying on top */
+.discord-view .channel-chat > .chat {
+  margin-top: auto;
+}
+/* The window's frame line along the top, which the channel list has as well, over the app's background as in Discord */
+.discord-view .with-sidebar .column-main {
+  border-top: 1px solid var(--border-subtle);
+  background:
+    linear-gradient(var(--background-base-lowest), var(--background-base-lowest)) top / 100% 1px no-repeat border-box,
+    var(--chat-background);
+}
+/*
+ * The server list left of the channels, Discord's 72px column: 40px icons cut to its rounded square, 8px apart, the selected
+ * server marked by a pill on the left edge
+ */
+.discord-view .sidebar {
+  --sidebar-width: 375px;
+  position: relative;
+  display: flex;
+  flex: 0 0 var(--sidebar-width);
+  min-width: 0;
+  background: var(--background-base-lowest);
+}
+.discord-view .server-list {
+  display: flex;
+  flex: 0 0 72px;
+  flex-direction: column;
+  gap: 8px;
+}
+.discord-view .server-item {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+.discord-view .server-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: var(--background-mod-subtle);
+  color: var(--text-default);
+  clip-path: path(
+    'M0 17.4545C0 11.3449 0 8.29005 1.18902 5.95647C2.23491 3.90379 3.90379 2.23491 5.95647 1.18902C8.29005 0 11.3449 0 17.4545 0H22.5455C28.6551 0 31.71 0 34.0435 1.18902C36.0962 2.23491 37.7651 3.90379 38.811 5.95647C40 8.29005 40 11.3449 40 17.4545V22.5455C40 28.6551 40 31.71 38.811 34.0435C37.7651 36.0962 36.0962 37.7651 34.0435 38.811C31.71 40 28.6551 40 22.5455 40H17.4545C11.3449 40 8.29005 40 5.95647 38.811C3.90379 37.7651 2.23491 36.0962 1.18902 34.0435C0 31.71 0 28.6551 0 22.5455V17.4545Z'
+  );
+}
+.discord-view .server-icon svg {
+  width: 20px;
+  height: 20px;
+}
+.discord-view .server-item:first-child svg {
+  width: 24px;
+  height: 24px;
+}
+.discord-view .server-icon.selected {
+  background: var(--background-brand);
+  color: var(--white);
+}
+.discord-view .server-acronym {
+  font-weight: 500;
+  line-height: 1.2em;
+  white-space: nowrap;
+}
+.discord-view .server-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 40px;
+  border-radius: 0 4px 4px 0;
+  background: var(--text-strong);
+}
+.discord-view .server-separator {
+  width: 32px;
+  height: 1px;
+  margin-inline: auto;
+  border-radius: 1px;
+  background: var(--border-subtle);
+}
+/* The channel list beside it, framed on the left and top with a rounded corner where they meet */
+.discord-view .sidebar-list {
+  flex: 0 0 calc(var(--sidebar-width) - 72px);
+  min-width: 0;
+  border-top: 1px solid var(--border-subtle);
+  border-left: 1px solid var(--border-subtle);
+  border-top-left-radius: 12px;
+}
+.discord-view .sidebar-channels {
+  display: flex;
+  flex-direction: column;
+  padding: 0 calc(1px + 8px) 16px 0;
+}
+
+/* The server's name over the list, with the invite button, as tall as the channel's bar beside it */
+.discord-view .sidebar-header,
+.discord-view .channel-header {
+  display: flex;
+  align-items: center;
+  height: 49px;
+  padding: 8px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+/* Over the list's left border, as in Discord */
+.discord-view .sidebar-header {
+  margin-inline-start: -1px;
+  justify-content: space-between;
+  gap: 4px;
+  color: var(--text-strong);
+}
+.discord-view .sidebar-server {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  height: 32px;
+  padding: 0 8px;
+}
+.discord-view .sidebar-server-name {
+  min-width: 0;
+  margin-inline-end: auto;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.discord-view .sidebar-server-chevron {
+  font-size: 16px;
+  line-height: 16px;
+}
+/* On the text's baseline, as Discord has it */
+.discord-view .sidebar-server-chevron .sidebar-chevron {
+  display: inline;
+  width: 16px;
+  height: 16px;
+}
+.discord-view .header-button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+}
+.discord-view .header-button svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* The channel's bar over the chat: its name, then the buttons and the search on the right */
+.discord-view .channel-header {
+  padding-inline-start: 16px;
+  background: var(--chat-background);
+  container-type: inline-size;
+}
+.discord-view .channel-header-name {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+}
+.discord-view .channel-header-name svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-inline: -1px calc(16px / 2 + 1px);
+  color: var(--channels-default);
+}
+.discord-view .channel-header-name span {
+  margin-inline-end: 8px;
+  white-space: nowrap;
+  color: var(--text-strong);
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 500;
+}
+.discord-view .channel-header-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding-inline-start: 8px;
+  color: var(--text-muted);
+}
+/* The members button while the member list is open */
+.discord-view .channel-header-toolbar .selected {
+  color: var(--icon-strong);
+}
+.discord-view .channel-header-search {
+  display: flex;
+  flex: 0 1 244px;
+  align-items: center;
+  width: clamp(64px, 100cqi - 320px, 244px);
+  max-width: 244px;
+  height: 32px;
+  margin-inline-start: 4px;
+  padding-inline: calc(4px + 2px) 4px;
+  border: 1px solid var(--input-border-default);
+  border-radius: 8px;
+  background: var(--input-background-default);
+}
+.discord-view .channel-header-search span {
+  flex: 1;
+  min-width: 0;
+  padding-inline-start: 2px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--input-placeholder-text-default);
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 500;
+}
+.discord-view .channel-header-search svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--interactive-text-default);
+}
+
+.discord-view .sidebar-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.discord-view .sidebar-category {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 24px;
+  margin-top: 16px;
+  padding-inline: 16px 8px;
+  color: var(--channels-default);
+}
+.discord-view .sidebar-category-name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 500;
+}
+.discord-view .sidebar-category .sidebar-name {
+  flex: 0 1 auto;
+}
+.discord-view .sidebar-chevron {
+  flex: none;
+  width: 12px;
+  height: 12px;
+}
+.discord-view .sidebar-action {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.discord-view .sidebar-channel {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  margin: 1px 0 1px 8px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  color: var(--channels-default);
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 500;
+}
+.discord-view .sidebar-icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+.discord-view .sidebar-actions {
+  display: flex;
+  color: var(--icon-strong);
+}
+.discord-view .sidebar-actions .sidebar-action {
+  margin-inline-start: 4px;
+}
+.discord-view .sidebar-channel.selected {
+  background: var(--interactive-background-selected);
+  color: var(--icon-strong);
+}
+.discord-view .sidebar-channel.selected .sidebar-name {
+  color: var(--interactive-text-active);
+}
+.discord-view .sidebar-channel.unread {
+  color: var(--icon-subtle);
+}
+.discord-view .sidebar-channel.unread .sidebar-name {
+  color: var(--text-strong);
+}
+/* The pill at the list's left edge for a channel with new messages */
+.discord-view .sidebar-unread {
+  position: absolute;
+  top: 50%;
+  left: calc(-8px + 1px);
+  width: 4px;
+  height: 8px;
+  margin-top: -4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--interactive-text-active);
+}
+
+/*
+ * Discord's light theme sets text heavier on screens of normal density, which the pictures are: all message text, the
+ * ephemeral note and most of an embed's, names a step more. From the same rules in Discord's stylesheets.
+ */
+:root:not(.dark) .discord-view
+  :is(
+    .markup,
+    .reply-text,
+    .thread-text,
+    .embed-provider,
+    .ephemeral,
+    .embed-author-name,
+    .embed-description,
+    .embed-footer-text,
+    .form-description,
+    .chat-input-text,
+    .profile-message
+  ) {
+  font-weight: 500;
+}
+:root:not(.dark) .discord-view :is(.username, .reply-name, .thread-author, .embed-field-name) {
+  font-weight: 600;
+}
+:root:not(.dark) .discord-view :is(.embed-field-value, .profile-bio) {
+  font-weight: 400;
+}
+
+/* Under the channel's bar: the chat, and the member list on its right */
+.discord-view .channel-body {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.discord-view .channel-chat {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-width: 0;
+}
+/* A window of a set size: the parts fill it, the chat ends at the input and is cut at the top when it's longer */
+.discord-view .column.window {
+  display: flex;
+  flex-direction: column;
+}
+.discord-view .window .with-sidebar {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.discord-view .window .channel-chat {
+  justify-content: flex-end;
+  overflow: hidden;
+}
+.discord-view .window .channel-chat > .chat {
+  margin-top: 0;
+}
+.discord-view .window .members {
+  overflow: hidden;
+}
+/*
+ * The member list, Discord's 264px column with a line on its left and an 8px gutter kept for the scrollbar: a heading per
+ * group, then 44px rows with the avatar, the name and the status under it, offline members faded
+ */
+.discord-view .member-masks {
+  position: absolute;
+}
+.discord-view .members {
+  flex: none;
+  box-sizing: border-box;
+  width: calc(264px + 1px);
+  padding: 0 8px 10px 0;
+  border-inline-start: 1px solid var(--border-subtle);
+  background: var(--background-base-lower);
+}
+.discord-view .members-group {
+  margin: 0;
+  padding: 20px 4px 4px 16px;
+  overflow: hidden;
+  color: var(--channels-default);
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.discord-view .member {
+  display: flex;
+  align-items: center;
+  height: 42px;
+  margin: 1px 0 1px 8px;
+  padding: 0 8px;
+  color: var(--channels-default);
+}
+.discord-view .member.offline {
+  opacity: 0.3;
+}
+.discord-view .member-avatar-box {
+  display: flex;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin-inline-end: 12px;
+}
+.discord-view .member-avatar {
+  flex: none;
+  overflow: visible;
+}
+.discord-view .member-avatar img {
+  display: block;
+  width: 32px;
+  height: 32px;
+}
+.discord-view .member-online {
+  fill: var(--status-online);
+}
+.discord-view .member-offline {
+  fill: var(--status-offline);
+}
+.discord-view .member-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+}
+.discord-view .member-name-line {
+  display: flex;
+  align-items: center;
+}
+.discord-view .member-name {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+.discord-view .member-tag {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 16px;
+  margin-inline-start: 4px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--background-brand);
+  color: var(--white);
+  text-transform: uppercase;
+}
+.discord-view .member-tag svg {
+  width: 16px;
+  height: 16px;
+  margin-inline-start: -2px;
+}
+.discord-view .member-tag span {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+}
+.discord-view .member-status {
+  margin-top: -2px;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+
+/*
+ * The user panel along the bottom of the sidebar, 8px in from its edges over both lists: the avatar, name and status, then
+ * the microphone and headphones with their menu arrows and the settings, 32px buttons 8px apart
+ */
+.discord-view .user-panel {
+  position: absolute;
+  inset-inline-start: 8px;
+  bottom: 8px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: calc(100% - 16px);
+  height: calc(56px + 2px);
+  padding: 0 12px 0 calc(12px - 1px - 4px);
+  border: 1px solid var(--border-muted);
+  border-radius: 8px;
+  background: var(--background-base-low);
+}
+.discord-view .user-panel-account {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 5px 4px;
+}
+.discord-view .user-panel-avatar {
+  display: flex;
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+.discord-view .user-panel-names {
+  flex-grow: 1;
+  min-width: 0;
+  margin-inline-end: 4px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.discord-view .user-panel-name {
+  margin: -1px 0 2px;
+  overflow: hidden;
+  color: var(--text-strong);
+  font-size: 16px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+}
+.discord-view .user-panel-status {
+  overflow: hidden;
+  color: var(--text-subtle);
+  font-size: 12px;
+  line-height: 13px;
+  text-overflow: ellipsis;
+}
+.discord-view .user-panel-buttons {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  color: var(--icon-subtle);
+}
+.discord-view .user-panel-pair {
+  display: flex;
+  gap: 1px;
+}
+.discord-view .user-panel-button,
+.discord-view .user-panel-menu {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+}
+.discord-view .user-panel-menu {
+  width: 16px;
+}
+.discord-view .user-panel-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--icon-foreground);
+}
+.discord-view .user-panel-chevron {
+  width: 16px;
+  height: 16px;
+}
+
+/* The member whose profile is open */
+.discord-view .member.selected {
+  border-radius: 8px;
+  background: var(--interactive-background-selected);
+  color: var(--interactive-text-active);
+  anchor-name: --profile-member;
+}
+/*
+ * A member's profile, popped out 8px left of the member list at the height of the member clicked, moved up when it would
+ * run out of the window: 300px wide, the banner 105px tall with the 80px avatar over its edge in a ring cut out of it
+ */
+.discord-view .profile {
+  position: absolute;
+  position-anchor: --profile-member;
+  top: calc(anchor(top) - 1px);
+  right: calc(anchor(left) + 8px + 8px);
+  position-try-fallbacks: --profile-up;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  width: 300px;
+  padding-bottom: 4px;
+  border-radius: 8px;
+  background: var(--background-surface-high);
+  box-shadow:
+    0 0 0 1px hsl(0 0% 100% / 0.08),
+    0 12px 24px hsl(0 0% 0% / 0.24);
+}
+@position-try --profile-up {
+  top: auto;
+  bottom: 8px;
+}
+.discord-view .profile-header {
+  position: relative;
+  flex: none;
+  height: 140px;
+}
+.discord-view .profile-banner {
+  height: 105px;
+  border-radius: 8px 8px 0 0;
+  background: var(--background-brand) center / cover no-repeat;
+  mask: radial-gradient(46px at 56px calc(100% - 4px), transparent 45.5px, #000 46px);
+}
+.discord-view .profile-avatar {
+  position: absolute;
+  top: 61px;
+  left: 16px;
+  width: 80px;
+  height: 80px;
+}
+.discord-view .profile-avatar svg {
+  display: block;
+  overflow: visible;
+}
+.discord-view .profile-avatar img {
+  display: block;
+  width: 80px;
+  height: 80px;
+}
+.discord-view .profile-banner-buttons {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  display: flex;
+  gap: 8px;
+}
+.discord-view .profile-banner-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  border: 1px solid hsl(0 0% 100% / 0.08);
+  border-radius: 50%;
+  background: hsl(0 0% 0% / 0.56);
+  color: #fff;
+}
+.discord-view .profile-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: calc(4px + 8px) 8px 8px 16px;
+}
+.discord-view .profile-names {
+  padding-inline-end: 8px;
+}
+.discord-view .profile-name-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+}
+.discord-view .profile-name {
+  color: var(--text-default);
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 600;
+}
+.discord-view .profile-app {
+  display: inline-flex;
+  align-items: center;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--background-brand);
+  color: var(--white);
+  font-size: 10px;
+  line-height: 12px;
+  text-transform: uppercase;
+  vertical-align: top;
+  margin-top: 3px;
+}
+.discord-view .profile-app svg {
+  width: 16px;
+  height: 16px;
+  margin-inline-start: -2px;
+}
+.discord-view .profile-app span {
+  font-size: 12px;
+  line-height: 16px;
+}
+/* The username in a 24px row, 8px further down for apps */
+.discord-view .profile-tag {
+  display: flex;
+  padding: 3px 0;
+  color: var(--text-strong);
+  font-size: 14px;
+  line-height: 18px;
+}
+.discord-view .profile-names.app .profile-tag {
+  margin-top: 8px;
+}
+.discord-view .profile-mutuals {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 27px;
+  color: var(--text-subtle);
+  font-size: 14px;
+  line-height: 18px;
+}
+.discord-view .profile-servers {
+  display: flex;
+}
+/* A server without an icon: its initials on Discord's squircle */
+.discord-view .profile-server {
+  width: 16px;
+  height: 16px;
+  background: var(--background-base-lower);
+  color: var(--text-default);
+  font-size: 8px;
+  line-height: 16px;
+  text-align: center;
+  white-space: nowrap;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3Cpath d='M0 0.464C0 0.301585 0 0.220377 0.0316081 0.158343C0.0594114 0.103776 0.103776 0.0594114 0.158343 0.0316081C0.220377 0 0.301585 0 0.464 0H0.536C0.698415 0 0.779623 0 0.841657 0.0316081C0.896224 0.0594114 0.940589 0.103776 0.968392 0.158343C1 0.220377 1 0.301585 1 0.464V0.536C1 0.698415 1 0.779623 0.968392 0.841657C0.940589 0.896224 0.896224 0.940589 0.841657 0.968392C0.779623 1 0.698415 1 0.536 1H0.464C0.301585 1 0.220377 1 0.158343 0.968392C0.103776 0.940589 0.0594114 0.896224 0.0316081 0.841657C0 0.779623 0 0.698415 0 0.536V0.464Z'/%3E%3C/svg%3E")
+    0 0 / 100% 100%;
+}
+.discord-view .profile-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  box-sizing: border-box;
+  height: 32px;
+  margin-inline-end: 8px;
+  border: 1px solid var(--border-muted);
+  border-radius: 8px;
+  background: var(--background-mod-subtle);
+  color: var(--interactive-text-active);
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 500;
+}
+/* The bio, at most 3 lines */
+.discord-view .profile-bio {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  color: var(--text-strong);
+  font-size: 14px;
+  line-height: 18px;
+  white-space: break-spaces;
+}
+/* Cut off, Discord hides the last pixel row, which can show the top of the next line, and keeps a tall one to 55px */
+.discord-view .profile-bio.truncated {
+  clip-path: inset(0 0 1px 0);
+}
+.discord-view .profile-bio.tall {
+  max-height: 55px;
+}
+/* Its button's text sits 1px down in a 17px line */
+.discord-view .profile-full-bio {
+  margin-top: 8px;
+  padding-top: 1px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-strong);
+}
+.discord-view .profile-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-inline-end: 8px;
+}
+.discord-view .profile-heading {
+  margin: 0;
+  color: var(--text-default);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+}
+.discord-view .profile-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
+}
+.discord-view .profile-role {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 24px;
+  padding: 0 8px 0 2px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+}
+.discord-view .profile-role-dot {
+  width: 12px;
+  height: 12px;
+  margin: 0 4px;
+  border-radius: 50%;
+  background: var(--text-default);
+}
+.discord-view .profile-role-name {
+  color: var(--text-default);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.discord-view .profile-role-remove {
+  display: flex;
+  margin-inline-start: 4px;
+  color: var(--text-subtle);
+}
+.discord-view .profile-role-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  color: var(--text-subtle);
+}
+.discord-view .profile-role-add.labelled {
+  gap: 2px;
+  width: auto;
+  padding-right: 4px;
+  font-size: 12px;
+  line-height: 16px;
+}
+/* The box to message them, 46px tall like a chat input with only room for one line */
+.discord-view .profile-footer {
+  margin-top: 8px;
+  padding: 0 16px 12px;
+}
+.discord-view .profile-message {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  height: 46px;
+  padding: 0 0 0 15px;
+  border: 1px solid var(--input-border-default);
+  border-radius: 8px;
+  background: var(--input-background-default);
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 22px;
+}
+.discord-view .profile-emoji {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+}
+
+
+/* The preview has its own small reset, so what the site's (Tailwind's) adds is undone inside messages: emojis stay inline,
+   controls keep their fonts. Not all: revert, which would also undo SVG attributes like fill. */
+:where(.discord-view) :where(*) { border: revert; }
+:where(.discord-view) :where(img, svg, video, canvas) { display: revert; vertical-align: revert; }
+:where(.discord-view) :where(button, input, select, textarea) { font: revert; color: revert; background: revert; border-radius: revert; letter-spacing: revert; }
+:where(.discord-view) :where(h1, h2, h3, h4, h5, h6) { font-size: revert; font-weight: revert; }
+:where(.discord-view) :where(a) { color: revert; text-decoration: revert; }
+:where(.discord-view) :where(ol, ul, menu) { list-style: revert; }
+:where(.discord-view) :where(table) { border-collapse: revert; border-color: revert; text-indent: revert; }
+:where(.discord-view) :where(hr) { height: revert; color: revert; border-top-width: revert; }
+/* Even room above the first message and below the last one */
+.discord-view .chat { padding: 16px 0; }
+.discord-view .chat > :first-child, .discord-view .chat > :first-child .message { margin-top: 0; }
+.discord-view { font-family: var(--font-noto-sans), 'Noto Sans', sans-serif; text-align: left; }
+@media (width < 40rem) { .discord-view { zoom: 0.875; } }
+@media (width >= 120rem) { .discord-view { zoom: 1.125; } }
+@media (width >= 150rem) { .discord-view { zoom: 1.3125; } }
