@@ -6,11 +6,12 @@ import { useId } from 'react';
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { type ButtonAction, type ButtonColor, MAX_BUTTON_LABEL, MAX_LINK, type MessageButton } from '@/lib/message';
+import { type ButtonAction, type ButtonColor, MAX_BUTTON_LABEL, MAX_LINK, type MessageButton, type RoleMode } from '@/lib/message';
 import type { MessageData } from '@/lib/placeholders';
 
 /** Discord's button colors, in the order they're offered. */
 const COLORS: ButtonColor[] = ['secondary', 'primary', 'success', 'danger'];
+const ROLE_MODES: RoleMode[] = ['toggle', 'give', 'take'];
 const newAction = (type: string): ButtonAction => (type === 'role' ? { type, roleId: '', mode: 'toggle' } : { type: 'link', url: '' });
 
 function Option({
@@ -98,6 +99,16 @@ export function ButtonFields({ button, data, onChange }: { button: MessageButton
               onChange={(roleId) => onChange({ ...button, action: { ...action, roleId } })}
             />
             <FieldDescription>{t('roleHint')}</FieldDescription>
+          </Field>
+          <Field className='gap-1.5'>
+            <FieldLabel htmlFor={`${id}-mode`}>{t('mode')}</FieldLabel>
+            <Option
+              id={`${id}-mode`}
+              value={action.mode}
+              options={ROLE_MODES.map((mode) => [mode, t(`modes.${mode}`)])}
+              onChange={(mode) => onChange({ ...button, action: { ...action, mode: mode as RoleMode } })}
+            />
+            <FieldDescription>{t(`modeHints.${action.mode}`)}</FieldDescription>
           </Field>
           <Field className='gap-1.5'>
             <FieldLabel htmlFor={`${id}-color`}>{t('color')}</FieldLabel>

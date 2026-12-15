@@ -512,6 +512,17 @@
         "primary": "Blau",
         "success": "Grün",
         "danger": "Rot"
+      },
+      "mode": "Beim Klicken",
+      "modes": {
+        "toggle": "Geben oder nehmen",
+        "give": "Nur geben",
+        "take": "Nur nehmen"
+      },
+      "modeHints": {
+        "toggle": "Gibt die Rolle oder nimmt sie wieder, wenn man sie hat",
+        "give": "Gibt die Rolle und nimmt sie nie",
+        "take": "Nimmt die Rolle und gibt sie nie"
       }
     },
     "divider": {

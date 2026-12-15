@@ -512,6 +512,17 @@
         "primary": "Blue",
         "success": "Green",
         "danger": "Red"
+      },
+      "mode": "When clicked",
+      "modes": {
+        "toggle": "Give or take",
+        "give": "Only give",
+        "take": "Only take"
+      },
+      "modeHints": {
+        "toggle": "Gives the role, or takes it back if they have it",
+        "give": "Gives the role, and never takes it",
+        "take": "Takes the role, and never gives it"
       }
     },
     "divider": {

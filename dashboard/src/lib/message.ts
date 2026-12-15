@@ -15,7 +15,7 @@ import { blocksOf, isBox } from '@/lib/discord/parts';
 import { isPictureSource } from '@/lib/placeholders';
 
 export type { Block, MessageButton, MessageContent, MessageKind, MessageSettings, Picture, ServerSettings };
-export type { ButtonAction, ButtonColor } from 'bot/api';
+export type { ButtonAction, ButtonColor, RoleMode } from 'bot/api';
 export type Box = BoxOf<Block>;
 export type Part = MessageContent['parts'][number];
 export type BlockType = Block['type'];
