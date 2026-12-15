@@ -27,6 +27,7 @@
   --animate-cross: cross 120s linear infinite;
   --animate-rise: rise 9s ease-in-out infinite;
   --animate-arrive: arrive 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  --animate-settle: settle 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   --animate-peek: peek 0.9s cubic-bezier(0.34, 1.4, 0.64, 1) 0.9s backwards;
   --animate-hop: hop 0.5s ease-in-out;
   --animate-fade: fade 0.5s ease-out;
@@ -56,6 +57,11 @@
   @keyframes arrive {
     from {
       opacity: 0;
+      translate: 0 2rem;
+    }
+  }
+  @keyframes settle {
+    from {
       translate: 0 2rem;
     }
   }
@@ -270,6 +276,16 @@
 @utility reveal-load {
   animation: var(--animate-arrive);
   animation-delay: calc(var(--i, 0) * 110ms);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* Like reveal-load, but moving in without fading: for the page's main title, which is then there to read from the first
+   frame, and counts as shown right away for how fast the page loads */
+@utility reveal-title {
+  animation: var(--animate-settle);
 
   @media (prefers-reduced-motion: reduce) {
     animation: none;

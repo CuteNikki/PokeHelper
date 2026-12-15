@@ -99,7 +99,7 @@ export default function Page() {
         <Landscape />
         <div className='shell grid items-center gap-x-16 gap-y-40 py-16 pb-32 lg:grid-cols-[6fr_5fr] lg:py-10'>
           <div>
-            <h1 className='reveal-load font-heading text-5xl leading-[1.02] font-black tracking-tight text-balance sm:text-6xl xl:text-7xl' style={order(0)}>
+            <h1 className='reveal-title font-heading text-5xl leading-[1.02] font-black tracking-tight text-balance sm:text-6xl xl:text-7xl' style={order(0)}>
               {t.rich('home.title', { mark: (text) => <span className='text-primary dark:text-ring'>{text}</span> })}
             </h1>
             <p className='mt-6 max-w-lg reveal-load text-lg text-pretty text-foreground/75 sm:text-xl' style={order(1)}>
