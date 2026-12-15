@@ -40,7 +40,9 @@
       "privacy": "Datenschutz",
       "terms": "Nutzungsbedingungen",
       "imprint": "Impressum",
-      "disclaimer": "Poke Helper ist ein Fanprojekt und steht in keiner Verbindung zu Nintendo, Game Freak, The Pokémon Company oder Discord."
+      "disclaimer": "Poke Helper ist ein Fanprojekt und steht in keiner Verbindung zu Nintendo, Game Freak, The Pokémon Company oder Discord.",
+      "changelog": "Changelog",
+      "faq": "FAQ"
     }
   },
   "notFound": {
@@ -375,6 +377,16 @@
     "terms": {
       "title": "Nutzungsbedingungen",
       "about": "Die Bedingungen für die Nutzung von Poke Helper."
+    }
+  },
+  "pages": {
+    "changelog": {
+      "title": "Changelog",
+      "about": "Was sich bei Poke Helper geändert hat, das Neueste zuerst."
+    },
+    "faq": {
+      "title": "Häufige Fragen",
+      "about": "Kurze Antworten auf das, was am häufigsten zu Poke Helper gefragt wird."
     }
   }
 }

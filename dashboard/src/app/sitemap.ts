@@ -10,6 +10,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection();
   const url = siteUrl();
   if (!url) return [];
-  const paths = ['/', '/docs', ...GUIDES.map(({ slug }) => guidePath(slug)), '/privacy', '/terms', '/imprint'];
+  const paths = ['/', '/docs', ...GUIDES.map(({ slug }) => guidePath(slug)), '/faq', '/changelog', '/privacy', '/terms', '/imprint'];
   return paths.map((path) => ({ url: new URL(path, url).href }));
 }

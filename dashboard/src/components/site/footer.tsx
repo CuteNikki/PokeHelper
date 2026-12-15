@@ -14,12 +14,17 @@ export function SiteFooter() {
       links: [
         { href: '/invite', label: t('common.addToDiscord') },
         { href: '/dashboard', label: t('common.dashboard') },
+        { href: '/changelog', label: t('site.footer.changelog') },
         { href: LINKS.github, label: 'GitHub' },
       ],
     },
     {
       title: t('site.docs'),
-      links: [...BASICS.guides.map(({ slug }) => ({ href: guidePath(slug), label: t(`guides.${slug}.title`) })), { href: '/docs', label: t('site.allGuides') }],
+      links: [
+        ...BASICS.guides.map(({ slug }) => ({ href: guidePath(slug), label: t(`guides.${slug}.title`) })),
+        { href: '/faq', label: t('site.footer.faq') },
+        { href: '/docs', label: t('site.allGuides') },
+      ],
     },
     {
       title: t('site.footer.legal'),

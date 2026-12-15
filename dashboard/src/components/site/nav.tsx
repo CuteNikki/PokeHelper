@@ -62,6 +62,11 @@ export function SiteNav() {
               ))}
               <li className='mt-2 border-t pt-2'>
                 <NavigationMenuLink asChild className='p-2.5 font-medium'>
+                  <Link href='/faq'>{t('pages.faq.title')}</Link>
+                </NavigationMenuLink>
+              </li>
+              <li>
+                <NavigationMenuLink asChild className='p-2.5 font-medium'>
                   <Link href='/docs'>{t('site.allGuides')}</Link>
                 </NavigationMenuLink>
               </li>
