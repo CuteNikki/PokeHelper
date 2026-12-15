@@ -1,9 +1,15 @@
 import { ensureGuild } from 'database/guild';
 import { prisma } from 'database/index';
 
-import type { JoinRoles, WelcomeKind, WelcomeMessage } from 'generated/prisma/client';
+import type { JoinRoles, Prisma, WelcomeKind, WelcomeMessage as WelcomeMessageRow } from 'generated/prisma/client';
 
-export type { JoinRoles, WelcomeKind, WelcomeMessage };
+import { KeyedQueue } from 'utility/queue';
+import { asWelcomeContent, type WelcomeContent } from 'utility/welcome/content';
+
+export type { JoinRoles, WelcomeKind };
+
+/** A welcome or leave message, with the default one while its content wasn't changed. */
+export type WelcomeMessage = Omit<WelcomeMessageRow, 'content'> & { content: WelcomeContent };
 
 /** A server's welcome and leave messages, by their kind. */
 export type WelcomeMessages = Record<WelcomeKind, WelcomeMessage>;
@@ -16,7 +22,14 @@ export type WelcomeConfig = WelcomeMessages & { joinRoles: JoinRoleIds };
 
 const NO_JOIN_ROLES: JoinRoleIds = { enabled: true, memberRoleIds: [], botRoleIds: [] };
 
-export const getWelcomeMessage = async (guildId: string, kind: WelcomeKind) => prisma.welcomeMessage.findUnique({ where: { guildId_kind: { guildId, kind } } });
+const withContent = (row: WelcomeMessageRow): WelcomeMessage => ({ ...row, content: asWelcomeContent(row.content) });
+// Plain data, which Prisma's type for JSON can't tell from an interface
+const json = (content: WelcomeContent) => content as unknown as Prisma.InputJsonObject;
+
+export async function getWelcomeMessage(guildId: string, kind: WelcomeKind): Promise<WelcomeMessage | null> {
+  const row = await prisma.welcomeMessage.findUnique({ where: { guildId_kind: { guildId, kind } } });
+  return row && withContent(row);
+}
 
 /** Whether anything of /welcome-config is saved, so there's something to reset. */
 export async function hasWelcomeConfig(guildId: string) {
@@ -47,7 +60,7 @@ export async function getOrCreateWelcomeMessages(guildId: string): Promise<Welco
   await ensureGuild(guildId);
   const upsert = (kind: WelcomeKind) => prisma.welcomeMessage.upsert({ where: { guildId_kind: { guildId, kind } }, update: {}, create: { guildId, kind } });
   const [welcome, leave] = await Promise.all([upsert('welcome'), upsert('leave')]);
-  return { welcome, leave };
+  return { welcome: withContent(welcome), leave: withContent(leave) };
 }
 
 /** Both messages, made if they aren't there yet, and the join roles. */
@@ -56,11 +69,49 @@ export async function getOrCreateWelcomeConfig(guildId: string): Promise<Welcome
   return { ...messages, joinRoles };
 }
 
-export const updateWelcomeMessage = async (
-  guildId: string,
-  kind: WelcomeKind,
-  data: Partial<Omit<WelcomeMessage, 'guildId' | 'kind' | 'createdAt' | 'updatedAt'>>,
-) => prisma.welcomeMessage.update({ where: { guildId_kind: { guildId, kind } }, data });
+export const updateWelcomeMessage = async (guildId: string, kind: WelcomeKind, data: Partial<Pick<WelcomeMessage, 'enabled' | 'channelId' | 'bots'>>) =>
+  prisma.welcomeMessage.update({ where: { guildId_kind: { guildId, kind } }, data });
+
+/** Changes to a message's content, one after another, as each starts from what's saved. */
+const contentChanges = new KeyedQueue();
+
+/** Change a part of a message's content, leaving the rest as it is. */
+export const changeWelcomeContent = async (guildId: string, kind: WelcomeKind, change: (content: WelcomeContent) => WelcomeContent) =>
+  contentChanges.run(`${guildId}:${kind}`, async () => {
+    const where = { guildId_kind: { guildId, kind } };
+    const { content } = await prisma.welcomeMessage.findUniqueOrThrow({ where });
+    return prisma.welcomeMessage.update({ where, data: { content: json(change(asWelcomeContent(content))) } });
+  });
+
+/** What can be changed of a message at once. */
+export type WelcomeMessageInput = Pick<WelcomeMessage, 'enabled' | 'channelId' | 'bots' | 'content'>;
+
+/**
+ * Save both messages at once, unless one was changed since it was loaded, so a page that's been open for a while doesn't undo it.
+ * Returns whether they were saved.
+ * @param loadedAt When each message was last changed, as it was loaded.
+ */
+export async function saveWelcomeMessages(guildId: string, messages: Record<WelcomeKind, WelcomeMessageInput>, loadedAt: Record<WelcomeKind, Date>) {
+  const kinds = Object.keys(messages) as WelcomeKind[];
+  return prisma
+    .$transaction(async (tx) => {
+      for (const kind of kinds) {
+        const { count } = await tx.welcomeMessage.updateMany({
+          where: { guildId, kind, updatedAt: loadedAt[kind] },
+          data: { ...messages[kind], content: json(messages[kind].content) },
+        });
+        // Takes back what was already saved
+        if (count === 0) throw new OutdatedError();
+      }
+      return true;
+    })
+    .catch((error: unknown) => {
+      if (error instanceof OutdatedError) return false;
+      throw error;
+    });
+}
+
+class OutdatedError extends Error {}
 
 /** Forget everything of /welcome-config: both messages and the join roles. */
 export const deleteWelcomeConfig = async (guildId: string) =>

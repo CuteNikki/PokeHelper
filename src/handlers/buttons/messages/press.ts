@@ -3,6 +3,7 @@ import { MessageFlags, roleMention } from 'discord.js';
 import { Button } from 'classes/base/button';
 
 import { getCustomMessage } from 'database/customMessages';
+import { getWelcomeMessage } from 'database/welcome';
 
 import { fetchMember } from 'utility/discord';
 import { getTranslate } from 'utility/i18next';
@@ -13,9 +14,25 @@ import { buildVersion } from 'utility/messages/manage';
 import { createResponse } from 'utility/response';
 import { rolePicks } from 'utility/roleMenu';
 import { canGiveRole } from 'utility/roles';
+import { isWelcomeKind } from 'utility/welcome/message';
+
+/** The button that was pressed, as the message it's on has it now. */
+async function findButton(guildId: string, customId: string) {
+  const parsed = parseCustomButtonId(customId);
+  if (!parsed) return null;
+  const { messageId, buttonId, draft } = parsed;
+  if (isWelcomeKind(messageId)) {
+    const blocks = (await getWelcomeMessage(guildId, messageId))?.content.blocks ?? [];
+    const buttons = blocks.flatMap((block) => (block.type === 'buttons' ? block.buttons : []));
+    return { button: buttons.find((candidate) => candidate.id === buttonId), draft };
+  }
+  const message = await getCustomMessage(messageId);
+  const content = message?.guildId === guildId ? (draft ? message.draft : message.published) : null;
+  return { button: content ? buttonsOf(content).find((candidate) => candidate.id === buttonId) : undefined, draft };
+}
 
 /**
- * The buttons on custom messages: one that shows another message only to whoever presses it, or one that gives or takes a role.
+ * The buttons on custom messages, and on welcome and leave messages: one that shows another message only to whoever presses it, or one that gives or takes a role.
  * They do what the posted version says, or the draft on a preview of it, which only staff see.
  */
 export default new Button({
@@ -28,18 +45,15 @@ export default new Button({
     // Role mentions in the replies mustn't ping everyone who has the role
     const reply = (content: string, kind: 'success' | 'error') => interaction.editReply({ ...createResponse(content, kind), allowedMentions: { parse: [] } });
 
-    const parsed = parseCustomButtonId(interaction.customId);
-    const message = parsed ? await getCustomMessage(parsed.messageId) : null;
-    const content = message?.guildId === interaction.guildId ? (parsed!.draft ? message.draft : message.published) : null;
-    const button = content && buttonsOf(content).find((candidate) => candidate.id === parsed!.buttonId);
-    if (!message || !button) return reply(t('customMessages.press.outdated'), 'error');
-    const action = button.action;
+    const pressed = await findButton(interaction.guildId, interaction.customId);
+    if (!pressed?.button) return reply(t('customMessages.press.outdated'), 'error');
+    const { action } = pressed.button;
 
     if (action.type === 'message') {
       const target = await getCustomMessage(action.messageId);
-      const version = target?.guildId === interaction.guildId ? (parsed!.draft ? target.draft : target.published) : null;
+      const version = target?.guildId === interaction.guildId ? (pressed.draft ? target.draft : target.published) : null;
       if (!target || !version || isEmptyContent(version)) return reply(t('customMessages.press.messageGone'), 'error');
-      return interaction.editReply(await buildVersion(target, version, parsed!.draft));
+      return interaction.editReply(await buildVersion(target, version, pressed.draft));
     }
     if (action.type !== 'role') return reply(t('customMessages.press.outdated'), 'error');
 

@@ -927,14 +927,8 @@ model WelcomeMessage {
 
   enabled   Boolean @default(true)
   channelId String?
-  // The text with its placeholders, mentions already turned into IDs. Null is the default text in the server's language
-  text      String?
-  // A link or one of the picture placeholders, like {server.banner}, shown under the text. Null is none
-  image     String?
-  // A link or picture placeholder shown beside the text. Null is none
-  thumbnail String? @default("{user.avatar}")
-  // The accent color. Null is green for welcome messages and red for leave messages
-  color     Int?
+  // Its blocks, with placeholders, as WelcomeContent. Null is the default message
+  content   Json?
   // Whether bots get one too
   bots      Boolean @default(false)
 

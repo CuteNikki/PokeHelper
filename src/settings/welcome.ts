@@ -1,11 +1,12 @@
 import { ButtonBuilder, ButtonStyle, ChannelType, inlineCode } from 'discord.js';
 
-import { getOrCreateWelcomeConfig, updateJoinRoles, updateWelcomeMessage, type WelcomeConfig, type WelcomeKind, type WelcomeMessage } from 'database/welcome';
+import { changeWelcomeContent, getOrCreateWelcomeConfig, updateJoinRoles, updateWelcomeMessage, type WelcomeConfig, type WelcomeKind } from 'database/welcome';
 
 import { DiscordLimits } from 'utility/discordLimits';
 import type { Translate } from 'utility/i18next';
 import { buttonIcon } from 'utility/emojis';
 import { createSettingsPanel, type Setting } from 'utility/settings';
+import { simpleParts, type SimpleParts, withSimpleParts } from 'utility/welcome/content';
 import { mentionsToNames, mentionTargets, namesToMentions } from 'utility/welcome/mentions';
 import { DEFAULT_WELCOME_COLORS, WELCOME_CHANNEL_PERMISSIONS, WELCOME_KINDS } from 'utility/welcome/message';
 import { isImageInput } from 'utility/welcome/placeholders';
@@ -33,7 +34,9 @@ export const formatColor = (color: number) => `#${color.toString(16).padStart(6,
 /** The settings of one kind of message, all on its own page. */
 function kindSettings(kind: WelcomeKind): Setting<WelcomeConfig>[] {
   const of = (config: WelcomeConfig) => config[kind];
-  const update = (guildId: string, data: Partial<WelcomeMessage>) => updateWelcomeMessage(guildId, kind, data);
+  const update = (guildId: string, data: Parameters<typeof updateWelcomeMessage>[2]) => updateWelcomeMessage(guildId, kind, data);
+  const parts = (config: WelcomeConfig) => simpleParts(of(config).content);
+  const updateParts = (guildId: string, changes: Partial<SimpleParts>) => changeWelcomeContent(guildId, kind, (content) => withSimpleParts(content, changes));
 
   return [
     {
@@ -67,8 +70,8 @@ function kindSettings(kind: WelcomeKind): Setting<WelcomeConfig>[] {
       description: (t) => t(`welcome.settings.${kind}.text.description`),
       defaultText: (t) => t(`welcome.defaults.${kind}`),
       editValue: (text, context) => (context.guild ? mentionsToNames(text, mentionTargets(context.guild)) : text),
-      get: (config) => of(config).text,
-      set: (guildId, text, context) => update(guildId, { text: text && context.guild ? namesToMentions(text, mentionTargets(context.guild)) : text }),
+      get: (config) => parts(config).text,
+      set: (guildId, text, context) => updateParts(guildId, { text: text && context.guild ? namesToMentions(text, mentionTargets(context.guild)) : text }),
     },
     {
       type: 'text',
@@ -79,8 +82,8 @@ function kindSettings(kind: WelcomeKind): Setting<WelcomeConfig>[] {
       description: (t) => t('welcome.settings.thumbnail.description'),
       placeholder: (t) => t('welcome.settings.thumbnail.placeholder'),
       validate: (text, t) => (isImageInput(text) ? null : t('welcome.settings.image.invalid')),
-      get: (config) => of(config).thumbnail,
-      set: (guildId, thumbnail) => update(guildId, { thumbnail: thumbnail ? thumbnail.trim() : null }),
+      get: (config) => parts(config).thumbnail,
+      set: (guildId, thumbnail) => updateParts(guildId, { thumbnail: thumbnail ? thumbnail.trim() : null }),
     },
     {
       type: 'text',
@@ -91,8 +94,8 @@ function kindSettings(kind: WelcomeKind): Setting<WelcomeConfig>[] {
       description: (t) => t('welcome.settings.image.description'),
       placeholder: (t) => t('welcome.settings.image.placeholder'),
       validate: (text, t) => (isImageInput(text) ? null : t('welcome.settings.image.invalid')),
-      get: (config) => of(config).image,
-      set: (guildId, image) => update(guildId, { image: image ? image.trim() : null }),
+      get: (config) => parts(config).image,
+      set: (guildId, image) => updateParts(guildId, { image: image ? image.trim() : null }),
     },
     {
       type: 'text',
@@ -105,10 +108,10 @@ function kindSettings(kind: WelcomeKind): Setting<WelcomeConfig>[] {
       formatValue: (value) => inlineCode(value),
       validate: (text, t) => (parseColor(text) === null ? t('welcome.settings.color.invalid') : null),
       get: (config) => {
-        const color = of(config).color;
+        const { color } = parts(config);
         return color === null ? null : formatColor(color);
       },
-      set: (guildId, text) => update(guildId, { color: text ? parseColor(text) : null }),
+      set: (guildId, text) => updateParts(guildId, { color: text ? parseColor(text) : null }),
     },
     {
       type: 'boolean',

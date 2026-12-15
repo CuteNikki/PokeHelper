@@ -21,20 +21,18 @@ import { formatPermissions } from 'utility/discord';
 import { createResponse, quietMessageOf, sendError, sendResponse } from 'utility/response';
 import { shorten } from 'utility/text';
 import { ThemeColors } from 'utility/theme';
-import { buildWelcomeMessage, placeholderValues, postWelcomeMessage, WELCOME_KINDS, welcomeChannelProblem } from 'utility/welcome/message';
+import { buildWelcomeMessage, placeholderValues, isWelcomeKind, postWelcomeMessage, welcomeChannelProblem } from 'utility/welcome/message';
 import { DATE_STYLES, type DateStyle, fillPlaceholders, PLACEHOLDER_NAMES, type PlaceholderName, type PlaceholderValues } from 'utility/welcome/placeholders';
-
-const isKind = (value: string): value is WelcomeKind => (WELCOME_KINDS as string[]).includes(value);
 
 /** Preview: the message as it would be posted, with the one who pressed it as the member, only for them and without pinging anyone. */
 export async function handleWelcomePreview(interaction: ButtonInteraction): Promise<unknown> {
   const t = getTranslate(interaction.locale);
   const kind = interaction.customId.slice(WELCOME_CUSTOM_ID.preview.length);
-  if (!interaction.inCachedGuild() || !isKind(kind)) return sendError(interaction, t('system.outdated'));
+  if (!interaction.inCachedGuild() || !isWelcomeKind(kind)) return sendError(interaction, t('system.outdated'));
 
   await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
   const messages = await getOrCreateWelcomeMessages(interaction.guildId);
-  const built = await buildWelcomeMessage(interaction.member, kind, messages[kind], guildTranslate(interaction.guild));
+  const built = await buildWelcomeMessage(interaction.member, kind, messages[kind].content, guildTranslate(interaction.guild));
 
   const warnings = [
     built.unknown.length > 0 ? t('welcome.preview.unknown', { list: built.unknown.map((placeholder) => inlineCode(placeholder)).join(', ') }) : null,
@@ -139,7 +137,7 @@ export async function runWelcomeTest(interaction: ChatInputCommandInteraction<'c
       );
   }
 
-  const message = await postWelcomeMessage(target.channel, interaction.member, kind, settings, { parse: [] });
+  const message = await postWelcomeMessage(target.channel, interaction.member, kind, settings.content, { parse: [] });
   if (!message) return sendError(interaction, t('welcome.test.failed'));
   const lines = [t(`welcome.test.posted.${kind}`, { url: message.url }), ...(settings.enabled ? [] : [t(`welcome.test.off.${kind}`)])];
   return sendResponse(interaction, createResponse(lines.join('\n'), 'success'));
