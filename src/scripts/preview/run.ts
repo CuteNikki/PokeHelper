@@ -149,7 +149,9 @@ for (const scene of scenes) {
       discord.otherBotPosts(chat, step.post);
     } else if ('say' in step) {
       label = `${nameOf(as)}: ${step.say}`;
-      await dispatch(client, handlers, chat, Events.MessageCreate, discord.memberSays(guild, chat, step.say, as, step.channel));
+      // `made` is the channel the scene made last, like a ticket's, whose ID is only made up while it plays
+      const channel = step.channel === 'made' ? discord.newestChannel() : step.channel;
+      await dispatch(client, handlers, chat, Events.MessageCreate, discord.memberSays(guild, chat, step.say, as, channel));
     } else if ('react' in step) {
       label = `${nameOf(as)} reacts ${step.react}`;
       await dispatch(client, handlers, chat, Events.MessageReactionAdd, ...discord.memberReacts(client, guild, chat, step.react, step.on, as), {

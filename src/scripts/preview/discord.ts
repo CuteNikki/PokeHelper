@@ -573,6 +573,9 @@ function rawMessage(id: string, message: PreviewMessage) {
 /** The channels made while a scene plays, like tickets, which the next one starts without. */
 const madeChannels = new Set<string>();
 
+/** The newest channel made while the scene plays, like a ticket's, for steps in it. */
+export const newestChannel = () => [...madeChannels].at(-1);
+
 /** Take the channels made by the scene before off the server again. */
 export function resetChannels(guild: Guild) {
   for (const id of madeChannels) guild.channels.cache.delete(id);

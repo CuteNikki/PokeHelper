@@ -23,7 +23,7 @@ import { IDS, USERS, snowflake } from './discord';
  * the command picker with the commands that match. With `option`, a command's option with suggestions is being filled in,
  * with `value` typed so far, which shows what the bot suggests for it. `submit` sends the form the step before opened, with
  * what's typed into its fields by custom ID. In a command's options, `{{link:text}}` is the link of the newest message with
- * that text, for options asking for one.
+ * that text, for options asking for one. A `say` in the channel `made` is in the channel the scene made last, like a ticket.
  */
 export type Step =
   | { command: string; options?: Record<string, string | number | boolean>; as?: string; channel?: string; locale?: string }
