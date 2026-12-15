@@ -487,7 +487,11 @@
       "linkLabel": "{picture}: Link",
       "avatar": "Der Avatar",
       "icon": "Server-Icon",
-      "banner": "Server-Banner"
+      "banner": "Server-Banner",
+      "description": "Beschreibung",
+      "descriptionHint": "Wird von Screenreadern vorgelesen",
+      "spoiler": "Spoiler",
+      "spoilerLabel": "Spoiler, verborgen bis zum Anklicken"
     },
     "buttons": {
       "number": "Button {number}",
@@ -540,7 +544,8 @@
       "noLabel": "Ohne Beschriftung",
       "noPictures": "Keine Bilder",
       "noButtons": "Keine Buttons",
-      "noPicture": "Kein Bild"
+      "noPicture": "Kein Bild",
+      "showPictureSpoiler": "Das hinter einem Spoiler verborgene Bild zeigen"
     },
     "problems": {
       "empty": "Die Nachricht ist leer.",

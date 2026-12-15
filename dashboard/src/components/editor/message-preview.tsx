@@ -127,10 +127,27 @@ const EMPTY_SIZES: Record<PictureLayout, string> = {
 
 function PictureView({ picture, data, layout }: { picture: Picture; data: MessageData; layout: PictureLayout }) {
   const t = useTranslations('editor.preview');
+  const [isRevealed, setIsRevealed] = useState(false);
   const url = pictureUrl(sourceOf(picture), data);
   if (url) {
     // eslint-disable-next-line @next/next/no-img-element -- Any link someone gives, which Next can't resize
-    return <img src={url} alt={picture.description ?? ''} referrerPolicy='no-referrer' className={cn(layout === 'thumbnail' && 'thumbnail')} />;
+    const image = <img src={url} alt={picture.description ?? ''} referrerPolicy='no-referrer' className={cn(layout === 'thumbnail' && 'thumbnail')} />;
+    if (!picture.spoiler || isRevealed) return image;
+    // Blurred until it's clicked, like Discord, which doesn't open the block as a click elsewhere does
+    return (
+      <button
+        type='button'
+        aria-label={t('showPictureSpoiler')}
+        className='spoiler-box block cursor-pointer'
+        onClick={(event) => {
+          event.stopPropagation();
+          setIsRevealed(true);
+        }}
+      >
+        <span className='spoiler-warning'>{t('spoiler')}</span>
+        <span className='spoiler-inner block'>{image}</span>
+      </button>
+    );
   }
   return (
     <span

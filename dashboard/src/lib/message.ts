@@ -32,6 +32,8 @@ export const MAX_BUTTONS = 5;
 export const MAX_BUTTON_LABEL = 80;
 /** The bot's limit for links. */
 export const MAX_LINK = 512;
+/** Discord's limit for what a picture says to screen readers. */
+export const MAX_PICTURE_DESCRIPTION = 1024;
 
 const ID_LENGTH = 8;
 /** An ID for a part. Not crypto.randomUUID, which browsers only have on https. */

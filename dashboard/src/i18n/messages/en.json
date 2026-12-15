@@ -487,7 +487,11 @@
       "linkLabel": "{picture}: link",
       "avatar": "Their avatar",
       "icon": "Server icon",
-      "banner": "Server banner"
+      "banner": "Server banner",
+      "description": "Description",
+      "descriptionHint": "Read out by screen readers",
+      "spoiler": "Spoiler",
+      "spoilerLabel": "Spoiler, hidden until clicked"
     },
     "buttons": {
       "number": "Button {number}",
@@ -540,7 +544,8 @@
       "noLabel": "No label",
       "noPictures": "No pictures",
       "noButtons": "No buttons",
-      "noPicture": "No picture"
+      "noPicture": "No picture",
+      "showPictureSpoiler": "Show the picture hidden behind a spoiler"
     },
     "problems": {
       "empty": "The message is empty.",
