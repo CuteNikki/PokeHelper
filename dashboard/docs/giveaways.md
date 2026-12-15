@@ -1,0 +1,33 @@
+Give something away, with rules for who can enter and winners who are drawn and told by the bot.
+
+## Start one
+
+1. Type `/giveaway start` with a prize and how long it runs.
+2. You get a draft with a preview that only you see. Add a description, rules, bonus entries or more winners.
+3. Press **Start**, and it's posted.
+
+```settings
+giveaway.settings
+```
+
+## Who can enter
+
+Members press **Join**. If they don't meet a rule, they're told which one, and when they will if it only takes time. The rules are checked again when the winners are drawn, so nobody wins who no longer meets them.
+
+**Bonus entries** make winning more likely for some roles, like your boosters. They add up: someone with two bonus roles gets both, on top of their own entry.
+
+## The winners
+
+They're drawn when the time is up, pinged under the post, and can get a DM and a role. With a **Claim time**, a prize nobody claims goes to someone new by itself.
+
+## While it runs, and after
+
+`/giveaway list` shows all of them, to end one now, change it, cancel it, draw a winner again or delete it. Right-clicking the post and picking **Apps > Manage giveaway** gets you there faster.
+
+> Set an **Account age** to keep out accounts that were only made for the giveaway.
+
+## Commands
+
+```commands
+giveaway
+```

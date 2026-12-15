@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
   // The bot's lockfile in the folder above makes Next take that one for the project
   turbopack: { root: import.meta.dirname },
   outputFileTracingRoot: import.meta.dirname,
+  // Read while the site runs
+  outputFileTracingIncludes: { '/*': ['./docs/*.md', './legal/*.md'] },
   headers: () =>
     Promise.resolve([
       {

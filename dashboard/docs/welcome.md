@@ -1,0 +1,50 @@
+Greet everyone who joins, say goodbye to who leaves, and give new members their first roles.
+
+## In the dashboard
+
+1. Open your server in the [dashboard](/dashboard) and pick **Welcome and leave**.
+2. Pick the channel.
+3. Click any part of the message to change it. The preview shows it the way Discord will, with you as the member.
+4. Save, then press **Simulate a join** to post one in the channel. It doesn't ping anyone.
+
+## In Discord
+
+`/welcome-config settings` has everything in a panel, and `/welcome-config test` posts a message to try it.
+
+```settings
+welcome.settings.welcome
+```
+
+Leave messages have the same settings, in a channel of their own. They don't ping anyone.
+
+## Placeholders
+
+Write one in the text, and it's filled in for each member. You can also type `#channels`, `@roles` and `:emojis:` by their names, and they turn into real ones.
+
+```placeholders
+
+```
+
+Dates take a style after a colon, like `{user.joinedAt:duration}`. Discord shows them in each reader's own timezone and language.
+
+```styles
+
+```
+
+Numbers can be ordinals: `{memberCount:ordinal}` becomes 1,284th.
+
+## Roles for new members
+
+**Join Roles** in the same panel gives roles to everyone who joins. On servers with rules screening, they get them once they've accepted the rules.
+
+```settings
+welcome.settings.roles
+```
+
+> The bot never gives join roles that have moderator or admin permissions. To let members pick roles themselves, use a [role menu](/docs/role-menus).
+
+## Commands
+
+```commands
+welcome
+```

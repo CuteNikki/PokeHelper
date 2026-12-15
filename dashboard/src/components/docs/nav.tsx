@@ -1,0 +1,34 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+
+import { GROUPS, guidePath } from '@/lib/docs';
+
+/** Every guide, with the one that's open marked. */
+export function DocsNav() {
+  const pathname = usePathname();
+  return (
+    <nav aria-label='Guides' className='grid gap-7'>
+      {GROUPS.map(({ label, guides }) => (
+        <div key={label}>
+          <p className='px-3 font-heading font-extrabold'>{label}</p>
+          <ul className='mt-2 grid gap-0.5'>
+            {guides.map(({ slug, title, icon: Icon }) => (
+              <li key={slug}>
+                <Link
+                  href={guidePath(slug)}
+                  aria-current={pathname === guidePath(slug) ? 'page' : undefined}
+                  className='flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-sm text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current]:bg-primary/10 aria-[current]:text-primary dark:aria-[current]:bg-ring/15 dark:aria-[current]:text-ring'
+                >
+                  <Icon className='size-4 shrink-0' />
+                  {title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </nav>
+  );
+}

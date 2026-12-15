@@ -1,0 +1,25 @@
+The dashboard is where you change the bot's settings in your browser, next to a preview of what your members will see.
+
+## Log in
+
+Click **Log in** at the top and confirm with Discord. The website sees your name, your picture and which servers you're on. It can't read messages or do anything in your name.
+
+You see the servers where you have the **Manage Server** permission and the bot has been added. Servers you manage without the bot are listed below them, to add it there.
+
+## Switch between servers
+
+The name of the server at the top left opens a list of all your servers. Picking another one keeps you on the same page, so you can set up the same feature on several servers one after another.
+
+## Change something
+
+1. Pick a feature on the left, or on the overview.
+2. Change what you like. A bar at the bottom shows that there are changes nobody sees yet.
+3. Press **Save**, or **Discard** to go back to how it was.
+
+If you leave with changes you haven't saved, you're asked what to do with them. And if someone else saved something in the meantime, you're told instead of overwriting it.
+
+## What you can change so far
+
+[Welcome and leave messages](/docs/welcome). For every other feature, the overview shows whether it's on and links to its guide, as they're set up in Discord for now.
+
+> On a shared computer, log out from the menu behind your picture when you're done. Otherwise you stay logged in for up to a week.

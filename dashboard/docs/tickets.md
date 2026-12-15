@@ -1,0 +1,40 @@
+Private talks between a member and your team, opened from a panel with one click.
+
+## Set it up
+
+1. Type `/ticket-config create` with the panel's channel and a name.
+2. Add a type for each kind of ticket, like Support or Reports. The panel is posted with the first one.
+3. Open a type to pick its **Staff roles**, who see its tickets and handle them.
+4. Add up to five questions, if you'd like to know more before a ticket opens.
+
+### The panel
+
+```settings
+tickets.config
+```
+
+### Each type
+
+```settings
+tickets.config.type
+```
+
+## Handle a ticket
+
+Staff claim a ticket with its button, so everyone knows who's on it. In the ticket, `/ticket` can also add and remove people, rename it, set how urgent it is and get a transcript.
+
+Closing asks for a reason and locks the ticket. It can be opened again until its channel is deleted.
+
+## Transcripts and ratings
+
+Set a **Log channel** to keep a transcript of each closed ticket: a web page that looks like Discord, with its pictures, and a text file. Members can get one by DM too, and be asked to rate the help from 1 to 5 stars.
+
+`/ticket-stats` shows how many tickets there were, how fast they were answered and how they were rated.
+
+> Large server? Let types open as **private threads**. They don't count toward Discord's limit of 500 channels.
+
+## Commands
+
+```commands
+tickets
+```
