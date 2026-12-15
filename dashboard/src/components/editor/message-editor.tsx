@@ -1,6 +1,7 @@
 'use client';
 
 import type { WelcomeAnswer } from 'bot/api';
+import { cn } from 'cn';
 import { LayoutTemplate } from 'lucide-react';
 import { useLocale } from 'next-intl';
 import { useState } from 'react';
@@ -12,9 +13,9 @@ import { PartList } from '@/components/editor/part-list';
 import { useTimeZone } from '@/components/local-time';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { findBlock } from '@/lib/discord/parts';
+import { blocksOf, findBlock } from '@/lib/discord/parts';
 import { namesOf } from '@/lib/discord/names';
-import { examplesFor, type MessageContent, type MessageKind } from '@/lib/message';
+import { countComponents, examplesFor, MAX_PARTS, type MessageContent, type MessageKind } from '@/lib/message';
 import type { MessageData } from '@/lib/placeholders';
 
 interface MessageEditorProps {
@@ -25,7 +26,7 @@ interface MessageEditorProps {
   defaults: WelcomeAnswer['defaults'];
   caption: string;
   onChange: (content: MessageContent) => void;
-  /** Shown under the message. */
+  /** Shown under the preview. */
   children: React.ReactNode;
 }
 
@@ -35,6 +36,10 @@ export function MessageEditor({ data, kind, content, defaults, caption, onChange
   /** The part that was just added, which takes the focus. */
   const [added, setAdded] = useState<string | null>(null);
   const names = namesOf(data, useLocale(), useTimeZone());
+  const defaultText = defaults.text[kind];
+  const components = countComponents(content);
+  /** All texts together, which Discord limits for the whole message. */
+  const textLength = blocksOf(content).reduce((sum, block) => sum + (block.type === 'text' ? (block.text ?? defaultText).length : 0), 0);
 
   const toggle = (id: string) =>
     setOpen((current) => {
@@ -78,22 +83,36 @@ export function MessageEditor({ data, kind, content, defaults, caption, onChange
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-      <MessagePreview content={content} data={data} names={names} defaultText={defaults.text[kind]} defaultColor={defaults.color[kind]} onOpen={show} />
-      <PartList
-        content={content}
-        data={data}
-        defaultText={defaults.text[kind]}
-        defaultColor={defaults.color[kind]}
-        open={open}
-        added={added}
-        onToggle={toggle}
-        onAdd={(id) => {
-          setAdded(id);
-          setOpen((current) => new Set(current).add(id));
-        }}
-        onChange={onChange}
-      />
-      {children}
+      <div className='grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_28rem]'>
+        {/* On top on narrow screens, and beside the list on wide ones, where it stays in sight while the list scrolls */}
+        <div className='flex flex-col gap-4 xl:sticky xl:top-18 xl:order-last'>
+          <MessagePreview content={content} data={data} names={names} defaultText={defaultText} defaultColor={defaults.color[kind]} onOpen={show} />
+          {children}
+        </div>
+        <div className='flex flex-col gap-2'>
+          <div className='flex flex-wrap items-baseline justify-between gap-x-4'>
+            <h3 className='text-sm font-medium'>Parts</h3>
+            <p className={cn('text-xs text-muted-foreground tabular-nums', components > MAX_PARTS && 'text-destructive')}>
+              {components}/{MAX_PARTS} components
+            </p>
+          </div>
+          <PartList
+            content={content}
+            data={data}
+            defaultText={defaultText}
+            defaultColor={defaults.color[kind]}
+            textLength={textLength}
+            open={open}
+            added={added}
+            onToggle={toggle}
+            onAdd={(id) => {
+              setAdded(id);
+              setOpen((current) => new Set(current).add(id));
+            }}
+            onChange={onChange}
+          />
+        </div>
+      </div>
     </section>
   );
 }

@@ -3,7 +3,7 @@
 import { Folder, GalleryHorizontalEnd, type LucideIcon, MousePointerClick, SeparatorHorizontal, Type } from 'lucide-react';
 import { useRef } from 'react';
 
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import type { BlockType, PartType } from '@/lib/message';
 
 /** Each kind of part, by its name and icon. */
@@ -18,16 +18,14 @@ const BLOCK_TYPES: BlockType[] = ['text', 'pictures', 'buttons', 'divider'];
 
 interface AddMenuProps {
   children: React.ReactNode;
-  /** Whether a box can be added too, which only the message itself can have, not a box. */
-  withBox: boolean;
-  onAdd: (type: PartType) => void;
+  onAdd: (type: BlockType) => void;
 }
 
-/** Asks what to add. */
-export function AddMenu({ children, withBox, onAdd }: AddMenuProps) {
+/** Asks which block to add to a box, which can't have another box. */
+export function AddMenu({ children, onAdd }: AddMenuProps) {
   /** Whether something was added, which then takes the focus itself. */
   const hasAdded = useRef(false);
-  const item = (type: PartType) => {
+  const item = (type: BlockType) => {
     const { label, icon: Icon } = PART_TYPES[type];
     return (
       <DropdownMenuItem
@@ -54,12 +52,6 @@ export function AddMenu({ children, withBox, onAdd }: AddMenuProps) {
         }}
       >
         {BLOCK_TYPES.map(item)}
-        {withBox && (
-          <>
-            <DropdownMenuSeparator />
-            {item('box')}
-          </>
-        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );

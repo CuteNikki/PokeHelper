@@ -46,6 +46,9 @@ type Row =
 
 const endId = (box: Box) => `end:${box.id}`;
 
+/** What the message itself can have added, in the order of its buttons. */
+const ADDABLE: PartType[] = ['text', 'pictures', 'buttons', 'divider', 'box'];
+
 /** The rows of the content, or only those of the message itself while a box is moved, which can't go into another. */
 function rowsOf(content: MessageContent, onlyParts: boolean): Row[] {
   let number = 0;
@@ -91,6 +94,8 @@ interface PartListProps {
   data: MessageData;
   defaultText: string;
   defaultColor: number;
+  /** How long all texts of the message are together. */
+  textLength: number;
   /** The blocks that are open, with their fields shown. */
   open: ReadonlySet<string>;
   /** The part that was just added, which takes the focus. */
@@ -101,7 +106,7 @@ interface PartListProps {
 }
 
 /** The parts of the message, which are sorted by dragging them, also into and out of boxes, and changed by opening them. */
-export function PartList({ content, data, defaultText, defaultColor, open, added, onToggle, onAdd, onChange }: PartListProps) {
+export function PartList({ content, data, defaultText, defaultColor, textLength, open, added, onToggle, onAdd, onChange }: PartListProps) {
   const [active, setActive] = useState<Row | null>(null);
   const [overId, setOverId] = useState<string | null>(null);
   const sensors = useSensors(useSensor(PointerSensor), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
@@ -168,6 +173,7 @@ export function PartList({ content, data, defaultText, defaultColor, open, added
                   data={data}
                   defaultText={defaultText}
                   defaultColor={defaultColor}
+                  textLength={textLength}
                   // Closed while something is dragged, so the rows are short and the same height, also for the steps of the keyboard
                   isOpen={open.has(row.id) && !active}
                   isAdded={added === row.id}
@@ -180,12 +186,18 @@ export function PartList({ content, data, defaultText, defaultColor, open, added
         <DragOverlay>{active && <RowHeader row={active} isOverlay defaultColor={defaultColor} />}</DragOverlay>
       </DndContext>
       {content.parts.length === 0 && <p className='text-sm text-muted-foreground'>The message has nothing in it yet.</p>}
-      <AddMenu withBox onAdd={(type) => add(type, null)}>
-        <Button variant='outline' className='self-start'>
-          <Plus />
-          Add
-        </Button>
-      </AddMenu>
+      {/* A button for each, as in one click is how most is added */}
+      <div className='flex flex-wrap gap-2'>
+        {ADDABLE.map((type) => {
+          const { label, icon: Icon } = PART_TYPES[type];
+          return (
+            <Button key={type} variant='outline' size='sm' onClick={() => add(type, null)}>
+              <Icon />
+              {label}
+            </Button>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -198,6 +210,7 @@ interface RowProps {
   data: MessageData;
   defaultText: string;
   defaultColor: number;
+  textLength: number;
   isOpen: boolean;
   isAdded: boolean;
   onToggle: () => void;
@@ -228,7 +241,7 @@ function SortableRow(props: RowProps) {
     >
       {inBox && <span aria-hidden className='absolute inset-y-0 left-2 w-1 rounded-full' style={{ backgroundColor: toHex(inBox.color ?? defaultColor) }} />}
       {row.kind === 'end' ? (
-        <AddMenu withBox={false} onAdd={(type) => props.onAddTo(type, row.box)}>
+        <AddMenu onAdd={(type) => props.onAddTo(type, row.box)}>
           <Button variant='ghost' size='sm'>
             <Plus />
             Add to box {rowNumber(props.boxes, row.box)}
@@ -239,7 +252,14 @@ function SortableRow(props: RowProps) {
           <RowHeader {...props} handle={{ ref: setActivatorNodeRef, ...attributes, ...listeners }} />
           {row.kind === 'block' && props.isOpen && (
             <div id={`part-${row.id}-fields`} className='border-t p-3'>
-              <BlockFields block={row.block} data={props.data} defaultText={props.defaultText} autoFocus={props.isAdded} onChange={props.onChange} />
+              <BlockFields
+                block={row.block}
+                data={props.data}
+                defaultText={props.defaultText}
+                textLength={props.textLength}
+                autoFocus={props.isAdded}
+                onChange={props.onChange}
+              />
             </div>
           )}
         </div>

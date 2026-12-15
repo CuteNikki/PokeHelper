@@ -1,5 +1,6 @@
 'use client';
 
+import { cn } from 'cn';
 import { Bold, Braces, Italic, Plus, Trash2 } from 'lucide-react';
 import { useId, useRef } from 'react';
 
@@ -12,7 +13,7 @@ import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { type Block, MAX_BUTTONS, MAX_PICTURES, newButton, newPicture } from '@/lib/message';
+import { type Block, MAX_BUTTONS, MAX_PICTURES, MAX_TEXT, newButton, newPicture } from '@/lib/message';
 import type { MessageData } from '@/lib/placeholders';
 
 const replaceById = <T extends { id: string }>(list: T[], changed: T) => list.map((entry) => (entry.id === changed.id ? changed : entry));
@@ -23,16 +24,18 @@ interface BlockFieldsProps {
   data: MessageData;
   /** What a text says that wasn't changed. */
   defaultText: string;
+  /** How long all texts of the message are together, which Discord limits. */
+  textLength: number;
   /** Whether its first field takes the focus, as it was just added. */
   autoFocus: boolean;
   onChange: (block: Block) => void;
 }
 
 /** Everything a block has, to change it. */
-export function BlockFields({ block, data, defaultText, autoFocus, onChange }: BlockFieldsProps) {
+export function BlockFields({ block, data, defaultText, textLength, autoFocus, onChange }: BlockFieldsProps) {
   switch (block.type) {
     case 'text':
-      return <TextFields block={block} data={data} defaultText={defaultText} autoFocus={autoFocus} onChange={onChange} />;
+      return <TextFields block={block} data={data} defaultText={defaultText} textLength={textLength} autoFocus={autoFocus} onChange={onChange} />;
     case 'pictures':
       return (
         <div className='flex flex-col gap-2'>
@@ -91,7 +94,7 @@ export function BlockFields({ block, data, defaultText, autoFocus, onChange }: B
 /** What can be beside a text, by its name in the select. */
 const BESIDE = { none: 'Nothing', picture: 'A picture', button: 'A button' };
 
-function TextFields({ block, data, defaultText, autoFocus, onChange }: BlockFieldsProps & { block: Extract<Block, { type: 'text' }> }) {
+function TextFields({ block, data, defaultText, textLength, autoFocus, onChange }: BlockFieldsProps & { block: Extract<Block, { type: 'text' }> }) {
   const id = useId();
   const actions = useRef<TextActions>(null);
   const text = block.text ?? defaultText;
@@ -113,7 +116,7 @@ function TextFields({ block, data, defaultText, autoFocus, onChange }: BlockFiel
           <IconButton icon={Italic} label='Italic' onMouseDown={keepFocus} onClick={() => actions.current?.wrap('*')} />
           <IconButton icon={Braces} label='Insert a placeholder' onMouseDown={keepFocus} onClick={() => actions.current?.insert('{')} />
         </div>
-        <div className='rounded-lg border border-input px-2.5 py-2 text-base transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 md:text-sm dark:bg-input/30'>
+        <div className='relative rounded-lg border border-input px-2.5 pt-2 pb-6 text-base transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 md:text-sm dark:bg-input/30'>
           <TextField
             ref={actions}
             text={text}
@@ -121,6 +124,10 @@ function TextFields({ block, data, defaultText, autoFocus, onChange }: BlockFiel
             autoFocus={autoFocus}
             onChange={(changed) => onChange({ ...block, text: changed === defaultText ? null : changed })}
           />
+          <span className={cn('absolute right-2.5 bottom-1.5 text-xs text-muted-foreground tabular-nums', textLength > MAX_TEXT && 'text-destructive')}>
+            {textLength.toLocaleString('en')}/{MAX_TEXT.toLocaleString('en')}
+            <span className='sr-only'> characters in the whole message</span>
+          </span>
         </div>
         {block.text === null && <FieldDescription>The default text. Type {'{'} to put in a placeholder, like the member&apos;s name.</FieldDescription>}
       </div>

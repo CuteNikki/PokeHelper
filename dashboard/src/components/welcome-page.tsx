@@ -69,7 +69,7 @@ export function WelcomePage({ server, bot, welcome }: WelcomePageProps) {
   return (
     <>
       <PageHeader title='Welcome and leave' />
-      <Tabs value={kind} onValueChange={(value) => setKind(value as MessageKind)} className='mx-auto w-full max-w-3xl flex-1 gap-6 p-4 md:py-8'>
+      <Tabs value={kind} onValueChange={(value) => setKind(value as MessageKind)} className='mx-auto w-full max-w-3xl flex-1 gap-6 p-4 md:py-8 xl:max-w-6xl'>
         <TabsList>
           {KIND_NAMES.map((entry) => (
             <TabsTrigger key={entry} value={entry} className='px-4'>
@@ -130,7 +130,8 @@ function MessageTab({ data, kind, settings, defaults, onChange }: MessageTabProp
 
   return (
     <>
-      <FieldGroup>
+      {/* As wide as the page is without the preview beside the editor */}
+      <FieldGroup className='max-w-3xl'>
         <Field orientation='horizontal'>
           <FieldLabel htmlFor={id('enabled')}>{KINDS[kind].enabled}</FieldLabel>
           <Switch id={id('enabled')} checked={settings.enabled} onCheckedChange={(enabled) => onChange({ enabled })} />
@@ -166,7 +167,7 @@ function MessageTab({ data, kind, settings, defaults, onChange }: MessageTabProp
         kind={kind}
         content={settings.content}
         defaults={defaults}
-        caption={`How it looks when ${server.member.name} ${KINDS[kind].event}. Change it below, or click a part to open it.`}
+        caption={`How it looks when ${server.member.name} ${KINDS[kind].event}. Change it in the list, or click a part to open it there.`}
         onChange={(content) => onChange({ content })}
       >
         {unknown.length > 0 && (
