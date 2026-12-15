@@ -3,10 +3,10 @@ import { PeekingMascot } from '@/components/scene/peeking-mascot';
 import { SiteHeader } from '@/components/site/header';
 
 /** A page with only a few words on it: logging in, or something that isn't there. The mascot looks over the top of them. */
-export function Center({ title, children }: { title: string; children: React.ReactNode }) {
+export function Center({ title, account, children }: { title: string; account?: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className='flex min-h-svh flex-col'>
-      <SiteHeader />
+      <SiteHeader account={account} />
       {/* Up to the top, under the header, which lets it through */}
       <main className='relative isolate -mt-14 grid flex-1 place-items-center px-4 pt-48 pb-24'>
         <Landscape />

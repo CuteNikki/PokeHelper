@@ -1,33 +1,19 @@
-import Link from 'next/link';
-
 import { Logo } from '@/components/site/logo';
+import { MobileMenu } from '@/components/site/mobile-menu';
+import { SiteNav } from '@/components/site/nav';
 import { ThemeMenu } from '@/components/theme-menu';
-import { Button } from '@/components/ui/button';
 
-const LINKS = [
-  { href: '/#features', label: 'Features' },
-  { href: '/#setup', label: 'Setup' },
-];
-
-export function SiteHeader() {
+/** The top of the site. The account is passed in, as pages for errors can't know who's logged in. */
+export function SiteHeader({ account }: { account?: React.ReactNode }) {
   return (
     <header className='sticky top-0 z-40 border-b border-border/60 bg-background/75 backdrop-blur-xl'>
       <div className='shell flex h-14 items-center gap-2'>
-        <Logo className='mr-4' />
-        <nav className='flex gap-1 max-sm:hidden'>
-          {LINKS.map(({ href, label }) => (
-            <Button key={href} asChild variant='ghost'>
-              <Link href={href}>{label}</Link>
-            </Button>
-          ))}
-        </nav>
+        <MobileMenu />
+        <Logo className='md:mr-4' />
+        <SiteNav />
         <div className='ml-auto flex items-center gap-2'>
           <ThemeMenu />
-          <Button asChild>
-            <Link href='/dashboard' prefetch={false}>
-              Dashboard
-            </Link>
-          </Button>
+          {account}
         </div>
       </div>
     </header>

@@ -1,17 +1,21 @@
 import Link from 'next/link';
 
 import { Logo } from '@/components/site/logo';
+import { BASICS, guidePath } from '@/lib/docs';
 import { LINKS } from '@/lib/site';
 
 const COLUMNS = [
   {
     title: 'Bot',
     links: [
-      { href: '/#features', label: 'Features' },
-      { href: '/#setup', label: 'Setup' },
-      { href: '/dashboard', label: 'Dashboard' },
       { href: '/invite', label: 'Add to Discord' },
+      { href: '/dashboard', label: 'Dashboard' },
+      { href: LINKS.github, label: 'GitHub' },
     ],
+  },
+  {
+    title: 'Docs',
+    links: [...BASICS.guides.map(({ slug, title }) => ({ href: guidePath(slug), label: title })), { href: '/docs', label: 'All guides' }],
   },
   {
     title: 'Legal',
@@ -21,7 +25,6 @@ const COLUMNS = [
       { href: LINKS.imprint, label: 'Imprint' },
     ],
   },
-  { title: 'Project', links: [{ href: LINKS.github, label: 'GitHub' }] },
 ];
 
 export function SiteFooter() {
