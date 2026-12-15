@@ -8,7 +8,7 @@ This policy explains what data the Discord bot **Poke Helper** ("the bot") and i
 
 Nikki Sophie Berthold\
 {address}\
-Email: [contact@niso.moe](mailto:contact@niso.moe)
+Email: [contact@pokehelper.xyz](mailto:contact@pokehelper.xyz)
 
 ## What the bot stores
 
@@ -100,7 +100,7 @@ The data isn't sold, and isn't shared or used for anything other than the bot an
 
 - **Server data**, including everyone's XP, counting stats and moderation cases there, is deleted **30 days after the bot is removed** from a server, unless it's added back before then.
 - **Birthdays and friend codes** stay until you delete them with `/birthday`, `/friendcode set` or `/privacy`, as they aren't tied to one server.
-- **Moderation cases** stay until the server's moderators delete them with `/cases`, or until the server's data is deleted. They're in your download, but deleting your data with `/privacy` keeps them, as they're the server's records, and otherwise anyone could wipe their own history. To object to a case, ask the server's moderators or email [contact@niso.moe](mailto:contact@niso.moe).
+- **Moderation cases** stay until the server's moderators delete them with `/cases`, or until the server's data is deleted. They're in your download, but deleting your data with `/privacy` keeps them, as they're the server's records, and otherwise anyone could wipe their own history. To object to a case, ask the server's moderators or email [contact@pokehelper.xyz](mailto:contact@pokehelper.xyz).
 - **Giveaways** stay until the server's managers delete them in `/giveaway list`, or until the server's data is deleted. Drafts that weren't started are deleted after a day. Deleting your data with `/privacy` takes you out of the giveaways you entered and removes your name from the ones you won, and a prize you still had to claim goes to someone else, but keeps the giveaways you started, as they're the server's.
 - **Tickets** stay until the server's data is deleted, for its ticket stats, also after their channels are deleted. Deleting your data with `/privacy` deletes the closed tickets you opened, takes your answers out of the open ones, which stay open as they're in use, and removes your name from tickets you were added to, claimed or closed.
 - **Suggestions** stay until the server's data is deleted, or until their message is deleted, which deletes them with their votes. Deleting your data with `/privacy` deletes your suggestions and your votes, and removes your name from the suggestions you gave a status. The posts are messages in the server, which its moderators can delete.
@@ -122,7 +122,7 @@ Under the GDPR, you have the right to:
 - get your data in a common, machine-readable format, to **take it elsewhere** (Art. 20)
 - **object** to processing based on legitimate interest (Art. 21)
 
-Use `/privacy` to download everything stored about you as a file, or to delete it, at any time. Server managers can download and delete their server's data there too. For anything else, email [contact@niso.moe](mailto:contact@niso.moe). Requests are answered within one month.
+Use `/privacy` to download everything stored about you as a file, or to delete it, at any time. Server managers can download and delete their server's data there too. For anything else, email [contact@pokehelper.xyz](mailto:contact@pokehelper.xyz). Requests are answered within one month.
 
 You also have the right to complain to a data protection authority. The one responsible for the bot is the [Landesbeauftragte für Datenschutz und Informationsfreiheit Nordrhein-Westfalen](https://www.ldi.nrw.de/), but you can also turn to the one where you live.
 

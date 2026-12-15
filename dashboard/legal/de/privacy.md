@@ -8,7 +8,7 @@ Hier steht, welche Daten der Discord-Bot **Poke Helper** ("der Bot") und seine W
 
 Nikki Sophie Berthold\
 {address}\
-E-Mail: [contact@niso.moe](mailto:contact@niso.moe)
+E-Mail: [contact@pokehelper.xyz](mailto:contact@pokehelper.xyz)
 
 ## Was der Bot speichert
 
@@ -100,7 +100,7 @@ Die Daten werden nicht verkauft und für nichts anderes als den Bot und sein Das
 
 - **Serverdaten**, samt allen XP, Zählstatistiken und Moderationsfällen dort, werden **30 Tage, nachdem der Bot entfernt wurde**, gelöscht, außer er wird vorher wieder hinzugefügt.
 - **Geburtstage und Freundescodes** bleiben, bis du sie mit `/birthday`, `/friendcode set` oder `/privacy` löschst, denn sie gehören nicht zu einem einzelnen Server.
-- **Moderationsfälle** bleiben, bis die Moderatoren des Servers sie mit `/cases` löschen oder die Daten des Servers gelöscht werden. Sie sind in deinem Download, bleiben aber, wenn du deine Daten mit `/privacy` löschst, denn es sind die Aufzeichnungen des Servers, und sonst könnte jeder seinen eigenen Verlauf löschen. Um einem Fall zu widersprechen, frag die Moderatoren des Servers oder schreib an [contact@niso.moe](mailto:contact@niso.moe).
+- **Moderationsfälle** bleiben, bis die Moderatoren des Servers sie mit `/cases` löschen oder die Daten des Servers gelöscht werden. Sie sind in deinem Download, bleiben aber, wenn du deine Daten mit `/privacy` löschst, denn es sind die Aufzeichnungen des Servers, und sonst könnte jeder seinen eigenen Verlauf löschen. Um einem Fall zu widersprechen, frag die Moderatoren des Servers oder schreib an [contact@pokehelper.xyz](mailto:contact@pokehelper.xyz).
 - **Giveaways** bleiben, bis die Verwalter des Servers sie in `/giveaway list` löschen oder die Daten des Servers gelöscht werden. Entwürfe, die nicht gestartet wurden, werden nach einem Tag gelöscht. Löschst du deine Daten mit `/privacy`, wirst du aus den Giveaways entfernt, an denen du teilnimmst, dein Name verschwindet aus denen, die du gewonnen hast, und ein Preis, den du noch abholen musstest, geht an jemand anderen. Die Giveaways, die du gestartet hast, bleiben, denn sie gehören dem Server.
 - **Tickets** bleiben für die Ticket-Statistik, bis die Daten des Servers gelöscht werden, auch nachdem ihre Kanäle gelöscht sind. Löschst du deine Daten mit `/privacy`, werden die geschlossenen Tickets gelöscht, die du geöffnet hast, deine Antworten aus den offenen entfernt, die offen bleiben, weil sie benutzt werden, und dein Name aus Tickets entfernt, zu denen du hinzugefügt wurdest oder die du übernommen oder geschlossen hast.
 - **Vorschläge** bleiben, bis die Daten des Servers gelöscht werden oder ihre Nachricht gelöscht wird, womit sie samt ihren Stimmen gelöscht werden. Löschst du deine Daten mit `/privacy`, werden deine Vorschläge und deine Stimmen gelöscht und dein Name aus den Vorschlägen entfernt, denen du einen Status gegeben hast. Die Posts sind Nachrichten auf dem Server, die seine Moderatoren löschen können.
@@ -122,7 +122,7 @@ Nach der DSGVO hast du das Recht auf:
 - deine Daten in einem gängigen, maschinenlesbaren Format, um sie **mitzunehmen** (Art. 20)
 - **Widerspruch** gegen eine Verarbeitung, die auf einem berechtigten Interesse beruht (Art. 21)
 
-Mit `/privacy` kannst du jederzeit alles, was über dich gespeichert ist, als Datei herunterladen oder löschen. Wer einen Server verwaltet, kann dort auch dessen Daten herunterladen und löschen. Für alles andere schreib an [contact@niso.moe](mailto:contact@niso.moe). Anfragen werden innerhalb eines Monats beantwortet.
+Mit `/privacy` kannst du jederzeit alles, was über dich gespeichert ist, als Datei herunterladen oder löschen. Wer einen Server verwaltet, kann dort auch dessen Daten herunterladen und löschen. Für alles andere schreib an [contact@pokehelper.xyz](mailto:contact@pokehelper.xyz). Anfragen werden innerhalb eines Monats beantwortet.
 
 Du hast außerdem das Recht, dich bei einer Datenschutzbehörde zu beschweren. Für den Bot zuständig ist die [Landesbeauftragte für Datenschutz und Informationsfreiheit Nordrhein-Westfalen](https://www.ldi.nrw.de/), du kannst dich aber auch an die wenden, bei der du wohnst.
 

@@ -49,6 +49,6 @@ The bot is run by:
 
 Nikki Sophie Berthold\
 {address}\
-Email: [contact@niso.moe](mailto:contact@niso.moe)
+Email: [contact@pokehelper.xyz](mailto:contact@pokehelper.xyz)
 
 Questions about these terms can be sent there.

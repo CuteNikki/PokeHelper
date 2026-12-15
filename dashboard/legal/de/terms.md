@@ -49,6 +49,6 @@ Der Bot wird betrieben von:
 
 Nikki Sophie Berthold\
 {address}\
-E-Mail: [contact@niso.moe](mailto:contact@niso.moe)
+E-Mail: [contact@pokehelper.xyz](mailto:contact@pokehelper.xyz)
 
 Fragen zu diesen Bedingungen kannst du dorthin schicken.

@@ -9,7 +9,7 @@ Nikki Sophie Berthold\
 
 ## Contact
 
-Email: [contact@niso.moe](mailto:contact@niso.moe)\
+Email: [contact@pokehelper.xyz](mailto:contact@pokehelper.xyz)\
 Phone: {phone}
 
 ## Responsible for the content
