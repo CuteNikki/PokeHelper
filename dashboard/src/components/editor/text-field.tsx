@@ -11,14 +11,21 @@ import { useTimeZone } from '@/components/local-time';
 import { emojiPicture } from '@/components/editor/emoji-picker';
 import { formatTimestamp, twemojiUrl } from '@/lib/discord/markdown';
 import { type StandardEmoji, useStandardEmojis } from '@/lib/emoji-data';
+import { continueList, type Edit, indentLines, wrap } from '@/lib/markdown-edit';
 import { mentionRanges } from '@/lib/mentions';
 import { isKnownPlaceholder, type MessageData, PLACEHOLDER_NAMES, PLACEHOLDER_PATTERN } from '@/lib/placeholders';
+
+/** A change from markdown-edit, made where the cursor is, or nothing for one that doesn't apply there. */
+export type TextChange = (text: string, from: number, to: number) => Edit | null;
+
+/** Keys that put marks around what's selected, like in Discord. */
+const MARK_KEYS: Record<string, string> = { b: '**', i: '*', u: '__' };
 
 /** What the toolbar does to the text that's being written. */
 export interface TextActions {
   focus: () => void;
-  /** Put marks like ** around what's selected. */
-  wrap: (mark: string) => void;
+  /** Change the text around what's selected, like with marks or a line format. */
+  edit: (change: TextChange) => void;
   insert: (text: string) => void;
 }
 
@@ -267,12 +274,17 @@ export function TextField({ ref, text, data, autoFocus = false, onChange }: Text
     replace(start, caret + rest, value, start + value.length);
   }
 
+  /** Makes a change where the cursor is, and tells whether there was one to make. */
+  function edit(change: TextChange) {
+    const { selectionStart: from = caret, selectionEnd: to = caret } = field.current ?? {};
+    const result = change(text, from, to);
+    if (result) replace(0, text.length, result.text, result.from, result.to);
+    return result !== null;
+  }
+
   useImperativeHandle(ref, () => ({
     focus: () => field.current?.focus(),
-    wrap: (mark) => {
-      const { selectionStart: from = caret, selectionEnd: to = caret } = field.current ?? {};
-      replace(from, to, mark + text.slice(from, to) + mark, from + mark.length, to + mark.length);
-    },
+    edit,
     insert: (value) => {
       const { selectionStart: from = caret, selectionEnd: to = caret } = field.current ?? {};
       setDismissed(null);
@@ -280,8 +292,26 @@ export function TextField({ ref, text, data, autoFocus = false, onChange }: Text
     },
   }));
 
+  /** Lists that go on and move in and out, and marks by their keys, for keys that aren't for the suggestions. */
+  function onEditingKey(event: KeyboardEvent) {
+    // Keys that pick a character in an input method, like for Japanese, aren't meant for the text yet
+    if (event.nativeEvent.isComposing) return false;
+    const key = event.key.toLowerCase();
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && key in MARK_KEYS) return edit((...at) => wrap(...at, MARK_KEYS[key]!));
+    if (event.key === 'Enter' && !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey) return edit(continueList);
+    if (event.key === 'Tab' && !event.ctrlKey && !event.metaKey && !event.altKey) return edit((...at) => indentLines(...at, event.shiftKey));
+    return false;
+  }
+
   function onKeyDown(event: KeyboardEvent) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      if (onEditingKey(event)) {
+        event.preventDefault();
+        // Ctrl+B is also the sidebar's, which listens on the whole page and would open or close it while making text bold
+        event.stopPropagation();
+      }
+      return;
+    }
     const steps: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 };
     if (event.key in steps) setActive((active + steps[event.key] + suggestions.length) % suggestions.length);
     else if (event.key === 'Enter' || event.key === 'Tab') accept(suggestions[active].value);

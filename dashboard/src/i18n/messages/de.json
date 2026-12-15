@@ -484,6 +484,24 @@
       "ordinal": "Als Ordnungszahl, wie 42.",
       "styles": "Schreib <code>:</code> nach dem Namen für ein anderes Format, wie <code>'{'user.joinedAt:date'}'</code>."
     },
+    "format": {
+      "menu": "Mehr Formatierung",
+      "names": {
+        "underline": "Unterstrichen",
+        "strikethrough": "Durchgestrichen",
+        "spoiler": "Spoiler",
+        "code": "Code",
+        "codeBlock": "Codeblock",
+        "link": "Link",
+        "heading1": "Große Überschrift",
+        "heading2": "Mittlere Überschrift",
+        "heading3": "Kleine Überschrift",
+        "subtext": "Kleiner Text",
+        "bullet": "Aufzählung",
+        "numbered": "Nummerierte Liste",
+        "quote": "Zitat"
+      }
+    },
     "pictures": {
       "number": "Bild {number}",
       "add": "Bild hinzufügen",

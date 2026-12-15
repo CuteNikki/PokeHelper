@@ -7,6 +7,7 @@ import { useId, useRef } from 'react';
 
 import { ButtonFields } from '@/components/editor/button-fields';
 import { EmojiPicker } from '@/components/editor/emoji-picker';
+import { FormatMenu } from '@/components/editor/format-menu';
 import { IconButton } from '@/components/editor/icon-button';
 import { MentionPicker } from '@/components/editor/mention-picker';
 import { PictureField } from '@/components/editor/picture-field';
@@ -17,6 +18,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Switch } from '@/components/ui/switch';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { type Block, MAX_BUTTONS, MAX_PICTURES, MAX_TEXT, newButton, newPicture } from '@/lib/message';
+import { wrap } from '@/lib/markdown-edit';
 import type { MessageData } from '@/lib/placeholders';
 
 const replaceById = <T extends { id: string }>(list: T[], changed: T) => list.map((entry) => (entry.id === changed.id ? changed : entry));
@@ -118,8 +120,9 @@ function TextFields({ block, data, defaultText, textLength, autoFocus, onChange 
     <div className='flex flex-col gap-4'>
       <div className='flex flex-col gap-1.5'>
         <div role='toolbar' aria-label={t('text.toolbar')} className='flex gap-0.5'>
-          <IconButton icon={Bold} label={t('text.bold')} onMouseDown={keepFocus} onClick={() => actions.current?.wrap('**')} />
-          <IconButton icon={Italic} label={t('text.italic')} onMouseDown={keepFocus} onClick={() => actions.current?.wrap('*')} />
+          <IconButton icon={Bold} label={t('text.bold')} onMouseDown={keepFocus} onClick={() => actions.current?.edit((...at) => wrap(...at, '**'))} />
+          <IconButton icon={Italic} label={t('text.italic')} onMouseDown={keepFocus} onClick={() => actions.current?.edit((...at) => wrap(...at, '*'))} />
+          <FormatMenu onFormat={(change) => actions.current?.edit(change)} />
           <IconButton icon={Braces} label={t('text.placeholder')} onMouseDown={keepFocus} onClick={() => actions.current?.insert('{')} />
           {/* The server's emoji are written by name, like mentions, and turned into the emoji when it's saved */}
           <EmojiPicker emojis={data.server.emojis} keepFocus onPick={(emoji) => actions.current?.insert(typeof emoji === 'string' ? emoji : `:${emoji.name}:`)}>

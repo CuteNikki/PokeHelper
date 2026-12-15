@@ -484,6 +484,24 @@
       "ordinal": "Counted, like 42nd",
       "styles": "Type <code>:</code> after the name for another format, like <code>'{'user.joinedAt:date'}'</code>."
     },
+    "format": {
+      "menu": "More formatting",
+      "names": {
+        "underline": "Underline",
+        "strikethrough": "Strikethrough",
+        "spoiler": "Spoiler",
+        "code": "Code",
+        "codeBlock": "Code block",
+        "link": "Link",
+        "heading1": "Big heading",
+        "heading2": "Medium heading",
+        "heading3": "Small heading",
+        "subtext": "Small text",
+        "bullet": "Bulleted list",
+        "numbered": "Numbered list",
+        "quote": "Quote"
+      }
+    },
     "pictures": {
       "number": "Picture {number}",
       "add": "Add a picture",
