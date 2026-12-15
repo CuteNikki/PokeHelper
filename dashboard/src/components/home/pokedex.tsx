@@ -48,10 +48,7 @@ export function Pokedex() {
             height={802}
             alt={t('picture', { name })}
             aria-hidden={index !== shown}
-            className={cn(
-              'w-full rounded-2xl shadow-xl shadow-primary/10 transition duration-500 [grid-area:1/1] motion-reduce:transition-none',
-              index !== shown && 'scale-97 opacity-0',
-            )}
+            className={cn('w-full rounded-2xl transition duration-500 [grid-area:1/1] motion-reduce:transition-none', index !== shown && 'scale-97 opacity-0')}
           />
         ))}
       </div>
