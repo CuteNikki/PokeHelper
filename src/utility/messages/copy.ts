@@ -78,7 +78,8 @@ export async function copyContent(
   }
 
   const own = await getCustomMessageByMessageId(messageId);
-  if (own?.guildId === guild.id && own.published) return { content: own.published, lost: new Set() };
+  // Only from the channel that was checked, as the link may name another one
+  if (own?.guildId === guild.id && own.channelId === channelId && own.published) return { content: own.published, lost: new Set() };
 
   let message: Message;
   try {
