@@ -1,23 +1,21 @@
 'use client';
 
 import { cn } from 'cn';
-import { ExternalLink, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { useId } from 'react';
 
+import { ExternalIcon } from '@/components/editor/discord-icons';
 import { Button } from '@/components/ui/button';
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { type ButtonAction, type ButtonColor, MAX_BUTTON_LABEL, MAX_LINK, type MessageButton } from '@/lib/message';
+import { emojiImage, type Names } from '@/lib/discord/markdown';
 import type { MessageData } from '@/lib/placeholders';
 
-const COLORS: Record<ButtonColor, { label: string; className: string }> = {
-  secondary: { label: 'Grey', className: 'bg-discord-grey text-discord-heading' },
-  primary: { label: 'Blue', className: 'bg-discord-blurple text-white' },
-  success: { label: 'Green', className: 'bg-discord-green text-white' },
-  danger: { label: 'Red', className: 'bg-discord-red text-white' },
-};
+/** Each color's name, by Discord's class for it. */
+const COLORS: Record<ButtonColor, string> = { secondary: 'Grey', primary: 'Blue', success: 'Green', danger: 'Red' };
 
 const ACTIONS = { link: 'Opens a link', role: 'Gives or takes a role' };
 const newAction = (type: string): ButtonAction => (type === 'role' ? { type, roleId: '', mode: 'toggle' } : { type: 'link', url: '' });
@@ -25,6 +23,7 @@ const newAction = (type: string): ButtonAction => (type === 'role' ? { type, rol
 interface MessageButtonEditorProps {
   button: MessageButton;
   data: MessageData;
+  names: Names;
   onChange: (button: MessageButton) => void;
   onRemove: () => void;
 }
@@ -59,25 +58,26 @@ function Option({
 }
 
 /** A button in the message. Clicking it asks what it says and does. */
-export function MessageButtonEditor({ button, data, onChange, onRemove }: MessageButtonEditorProps) {
+export function MessageButtonEditor({ button, data, names, onChange, onRemove }: MessageButtonEditorProps) {
   const id = useId();
   const { action } = button;
   // One that's already picked stays in the list, even if it can't be given anymore
   const roles = data.server.roles.filter((role) => role.canGive || (action.type === 'role' && role.id === action.roleId));
-  const color = action.type === 'link' ? COLORS.secondary : COLORS[button.color];
+  // Discord makes link buttons grey
+  const color = action.type === 'link' ? 'secondary' : button.color;
 
   return (
     <Popover>
       <PopoverTrigger asChild>
         <button
+          data-site-ui
           type='button'
-          className={cn(
-            'flex h-8 max-w-full items-center gap-2 rounded-lg px-4 text-sm font-medium outline-none hover:brightness-90 focus-visible:ring-2 focus-visible:ring-ring',
-            color.className,
-          )}
+          className={cn('button', color, 'cursor-pointer outline-none hover:brightness-90 focus-visible:ring-2 focus-visible:ring-ring')}
         >
-          <span className='truncate'>{[button.emoji, button.label].filter(Boolean).join(' ') || 'No label'}</span>
-          {action.type === 'link' && <ExternalLink className='size-4 shrink-0' />}
+          {/* Made by the same markdown code as the text, which escapes what it's given */}
+          {button.emoji && <span className='contents' dangerouslySetInnerHTML={{ __html: emojiImage(button.emoji, names) }} />}
+          {(button.label || !button.emoji) && <span className='label'>{button.label || 'No label'}</span>}
+          {action.type === 'link' && <ExternalIcon />}
         </button>
       </PopoverTrigger>
       <PopoverContent align='start' className='gap-4'>
@@ -130,7 +130,7 @@ export function MessageButtonEditor({ button, data, onChange, onRemove }: Messag
               <Option
                 id={`${id}-color`}
                 value={button.color}
-                options={Object.entries(COLORS).map(([value, { label }]) => [value, label])}
+                options={Object.entries(COLORS)}
                 onChange={(value) => onChange({ ...button, color: value as ButtonColor })}
               />
             </Field>

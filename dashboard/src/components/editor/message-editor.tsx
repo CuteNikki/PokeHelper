@@ -2,6 +2,7 @@
 
 import { cn } from 'cn';
 import { ArrowDown, ArrowUp, Bold, Braces, ImagePlus, Italic, LayoutTemplate, Minus, Plus, SquareMousePointer, Trash2, UnfoldVertical } from 'lucide-react';
+import { useLocale } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import type { WelcomeAnswer } from 'bot/api';
 import { toast } from 'sonner';
@@ -9,11 +10,11 @@ import { toast } from 'sonner';
 import { AddMenu } from '@/components/editor/add-menu';
 import { ColorPicker, toHex } from '@/components/editor/color-picker';
 import { IconButton } from '@/components/editor/icon-button';
-import { Markdown } from '@/components/editor/markdown';
+import { AppTag } from '@/components/editor/discord-icons';
 import { MessageButtonEditor } from '@/components/editor/message-button';
-import { PictureButton } from '@/components/editor/picture-button';
+import { PictureButton, type PictureLayout } from '@/components/editor/picture-button';
 import { type TextActions, TextField } from '@/components/editor/text-field';
-import { LocalTime } from '@/components/local-time';
+import { LocalTime, useTimeZone } from '@/components/local-time';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Separator } from '@/components/ui/separator';
@@ -28,7 +29,10 @@ import {
   newBlock,
   newButton,
   newPicture,
+  type Picture,
 } from '@/lib/message';
+import { markdown, type Names } from '@/lib/discord/markdown';
+import { namesOf } from '@/lib/discord/names';
 import { namesToMentions } from '@/lib/mentions';
 import { fillPlaceholders, type MessageData } from '@/lib/placeholders';
 
@@ -57,6 +61,7 @@ const withoutId = <T extends { id: string }>(list: T[], id: string) => list.filt
 export function MessageEditor({ data, kind, content, defaults, caption, onChange, children }: MessageEditorProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const textActions = useRef<TextActions>(null);
+  const names = namesOf(data, useLocale(), useTimeZone());
   const { blocks } = content;
 
   useEffect(() => {
@@ -123,76 +128,83 @@ export function MessageEditor({ data, kind, content, defaults, caption, onChange
         </div>
       </div>
 
-      <div className='flex gap-4 rounded-xl border bg-discord p-4 text-base leading-snug text-discord-text'>
-        {/* eslint-disable-next-line @next/next/no-img-element -- Discord already has it in this size */}
-        <img src={data.bot.avatar} alt='' className='size-10 rounded-full max-sm:hidden' />
-        <div className='min-w-0 flex-1'>
-          <p className='flex items-center gap-1.5'>
-            <span className='font-medium text-discord-heading'>{data.bot.name}</span>
-            <span className='rounded-sm bg-discord-blurple px-1 text-xs font-medium text-white'>APP</span>
-            <span className='text-xs text-discord-muted'>
-              <LocalTime time={data.now} format={{ timeStyle: 'short' }} />
-            </span>
-          </p>
-          <div
-            className='mt-1 flex max-w-xl flex-col rounded-lg border border-l-4 border-discord-border bg-discord-box p-3'
-            style={{ borderLeftColor: toHex(content.color ?? defaults.color[kind]) }}
-          >
-            {blocks.map((block, index) => (
-              <div
-                key={block.id}
-                data-block
-                className={cn(
-                  'relative -mx-2 rounded-md px-2 py-1 ring-inset hover:ring-1 hover:ring-discord-muted',
-                  block.id === selectedId && 'ring-2 ring-ring hover:ring-2 hover:ring-ring',
-                )}
-                onClickCapture={() => setSelectedId(block.id)}
-                onKeyDown={(event) => {
-                  // Not from a popover it opened, which closes by itself first
-                  if (event.key === 'Escape' && event.currentTarget.contains(event.target as Node)) setSelectedId(null);
-                }}
-              >
-                {block.id === selectedId && (
-                  <div
-                    role='toolbar'
-                    aria-label='Change this part'
-                    className='absolute right-0 bottom-full z-10 mb-1 flex items-center rounded-lg border bg-popover p-0.5 text-popover-foreground shadow-md'
-                  >
-                    <BlockActions block={block} textActions={textActions} onChange={(changed) => setBlocks(replaceById(blocks, changed))} />
-                    <Separator orientation='vertical' className='mx-0.5 my-1' />
-                    <IconButton icon={ArrowUp} label='Move up' disabled={index === 0} onClick={() => move(index, -1)} />
-                    <IconButton icon={ArrowDown} label='Move down' disabled={index === blocks.length - 1} onClick={() => move(index, 1)} />
-                    <IconButton
-                      icon={Trash2}
-                      label='Delete'
-                      onClick={() => {
-                        setBlocks(withoutId(blocks, block.id));
-                        setSelectedId(null);
+      <div className='discord-view overflow-hidden rounded-xl border'>
+        <div className='chat'>
+          <div className='message'>
+            {/* eslint-disable-next-line @next/next/no-img-element -- Discord already has it in this size */}
+            <img className='avatar' src={data.bot.avatar} alt='' />
+            <div className='header'>
+              {/* The bot's name on the server can be long, which in a narrow window would run under the time */}
+              <span className='username min-w-0 truncate'>{data.bot.name}</span>
+              <AppTag />
+              <span className='time shrink-0'>
+                <LocalTime time={data.now} format={{ timeStyle: 'short' }} />
+              </span>
+            </div>
+            <div className='accessories'>
+              {/* As wide as it gets, unlike on Discord, so it doesn't change its width while a text is being written */}
+              <div className='components' style={{ width: '100%' }}>
+                <div className='accent unclipped container' style={{ '--accent': toHex(content.color ?? defaults.color[kind]) } as React.CSSProperties}>
+                  {blocks.map((block, index) => (
+                    <div
+                      key={block.id}
+                      data-block
+                      className={cn(
+                        'relative rounded-sm outline-offset-4 hover:outline-1 hover:outline-(--text-muted)',
+                        block.id === selectedId && 'outline-2 outline-ring hover:outline-2 hover:outline-ring',
+                      )}
+                      onClickCapture={() => setSelectedId(block.id)}
+                      onKeyDown={(event) => {
+                        // Not from a popover it opened, which closes by itself first
+                        if (event.key === 'Escape' && event.currentTarget.contains(event.target as Node)) setSelectedId(null);
                       }}
-                    />
-                  </div>
-                )}
-                <BlockView
-                  block={block}
-                  data={data}
-                  defaultText={defaults.text[kind]}
-                  isSelected={block.id === selectedId}
-                  textActions={textActions}
-                  onChange={(changed) => setBlocks(replaceById(blocks, changed))}
-                  onRemove={() => setBlocks(withoutId(blocks, block.id))}
-                />
+                    >
+                      {block.id === selectedId && (
+                        <div
+                          data-site-ui
+                          role='toolbar'
+                          aria-label='Change this part'
+                          className='absolute right-0 bottom-full z-10 mb-2 flex items-center rounded-lg border bg-popover p-0.5 text-popover-foreground shadow-md'
+                        >
+                          <BlockActions block={block} textActions={textActions} onChange={(changed) => setBlocks(replaceById(blocks, changed))} />
+                          <Separator orientation='vertical' className='mx-0.5 my-1' />
+                          <IconButton icon={ArrowUp} label='Move up' disabled={index === 0} onClick={() => move(index, -1)} />
+                          <IconButton icon={ArrowDown} label='Move down' disabled={index === blocks.length - 1} onClick={() => move(index, 1)} />
+                          <IconButton
+                            icon={Trash2}
+                            label='Delete'
+                            onClick={() => {
+                              setBlocks(withoutId(blocks, block.id));
+                              setSelectedId(null);
+                            }}
+                          />
+                        </div>
+                      )}
+                      <BlockView
+                        block={block}
+                        data={data}
+                        names={names}
+                        defaultText={defaults.text[kind]}
+                        isSelected={block.id === selectedId}
+                        textActions={textActions}
+                        onChange={(changed) => setBlocks(replaceById(blocks, changed))}
+                        onRemove={() => setBlocks(withoutId(blocks, block.id))}
+                      />
+                    </div>
+                  ))}
+                  {blocks.length === 0 && <p className='markup text-(--text-muted)'>Nothing here yet. Add a text to start.</p>}
+                </div>
               </div>
-            ))}
-            {blocks.length === 0 && <p className='text-discord-muted'>Nothing here yet. Add a text to start.</p>}
+            </div>
           </div>
-          <AddMenu onAdd={(type) => add(type, blocks.length)} onClosed={focusText}>
-            <Button variant='ghost' size='sm' className='mt-2 text-discord-muted'>
-              <Plus />
-              Add
-            </Button>
-          </AddMenu>
         </div>
       </div>
+      <AddMenu onAdd={(type) => add(type, blocks.length)} onClosed={focusText}>
+        <Button variant='outline' className='self-start'>
+          <Plus />
+          Add
+        </Button>
+      </AddMenu>
       {children}
     </section>
   );
@@ -262,6 +274,7 @@ function BlockActions({ block, textActions, onChange }: { block: Block; textActi
 interface BlockViewProps {
   block: Block;
   data: MessageData;
+  names: Names;
   /** What a text says that wasn't changed. */
   defaultText: string;
   isSelected: boolean;
@@ -271,94 +284,134 @@ interface BlockViewProps {
   onRemove: () => void;
 }
 
-function BlockView({ block, data, defaultText, isSelected, textActions, onChange, onRemove }: BlockViewProps) {
+/** A text as Discord shows it. Made by the bot's own markdown code, which escapes what it's given and only links http(s). */
+function TextView({ text, data, names }: { text: string; data: MessageData; names: Names }) {
+  if (!text.trim()) return <p className='markup text-(--text-muted)'>Empty text</p>;
+  const html = markdown(fillPlaceholders(namesToMentions(text, data.server), data), names);
+  return <div className='markup text-display' dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
+/** Pictures laid out like Discord's gallery, the same as gallery() in the preview's components.ts. */
+function Gallery({ pictures, render }: { pictures: Picture[]; render: (picture: Picture, layout: PictureLayout) => React.ReactNode }) {
+  const items = (list: Picture[]) =>
+    list.map((picture) => (
+      <div key={picture.id} className='gallery-item'>
+        <div className='gallery-frame'>{render(picture, 'frame')}</div>
+      </div>
+    ));
+  if (pictures.length === 1) {
+    return (
+      <div className='gallery-line'>
+        <div className='gallery single'>{render(pictures[0], 'single')}</div>
+      </div>
+    );
+  }
+  if (pictures.length === 3) {
+    return (
+      <div className='gallery'>
+        <div className='gallery-three'>
+          {items(pictures.slice(0, 1))}
+          <div className='gallery-stack'>{items(pictures.slice(1))}</div>
+        </div>
+      </div>
+    );
+  }
+  if (pictures.length === 4) {
+    return (
+      <div className='gallery'>
+        <div className='gallery-four'>{items(pictures)}</div>
+      </div>
+    );
+  }
+  // More fill rows of three, under one wide picture or a pair for what doesn't fit
+  const top = pictures.length % 3;
+  const rest = pictures.slice(top);
+  return (
+    <div className='gallery'>
+      {top > 0 && <div className={top === 1 ? 'gallery-wide' : 'gallery-pair'}>{items(pictures.slice(0, top))}</div>}
+      {rest.length > 0 && <div className='gallery-grid'>{items(rest)}</div>}
+    </div>
+  );
+}
+
+function BlockView({ block, data, names, defaultText, isSelected, textActions, onChange, onRemove }: BlockViewProps) {
   switch (block.type) {
     case 'text': {
       const { accessory } = block;
       const text = block.text ?? defaultText;
+      const written = isSelected ? (
+        <div className='markup' data-site-ui>
+          <TextField ref={textActions} text={text} data={data} onChange={(changed) => onChange({ ...block, text: changed === defaultText ? null : changed })} />
+        </div>
+      ) : (
+        <>
+          <TextView text={text} data={data} names={names} />
+          {/* Over the text, so its links aren't followed while it's changed */}
+          <button
+            data-site-ui
+            type='button'
+            aria-label='Change the text'
+            className='absolute inset-0 cursor-text rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring'
+          />
+        </>
+      );
+      if (!accessory) return <div className='relative'>{written}</div>;
       return (
-        <div className='flex gap-3'>
-          <div className='relative min-w-0 flex-1'>
-            {isSelected ? (
-              <TextField
-                ref={textActions}
-                text={text}
+        <div className='section'>
+          <div className='section-text relative'>{written}</div>
+          <div className='accessory'>
+            {accessory.type === 'picture' ? (
+              <PictureButton
+                picture={accessory.picture}
                 data={data}
-                onChange={(changed) => onChange({ ...block, text: changed === defaultText ? null : changed })}
+                layout='thumbnail'
+                onChange={(picture) => onChange({ ...block, accessory: { type: 'picture', picture } })}
+                onRemove={() => onChange({ ...block, accessory: null })}
               />
             ) : (
-              <>
-                <div className='wrap-break-word'>
-                  {text.trim() ? (
-                    <Markdown text={fillPlaceholders(namesToMentions(text, data.server), data)} data={data} />
-                  ) : (
-                    <span className='text-discord-muted'>Empty text</span>
-                  )}
-                </div>
-                <button
-                  type='button'
-                  aria-label='Change the text'
-                  className='absolute inset-0 cursor-text rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring'
-                />
-              </>
+              <MessageButtonEditor
+                button={accessory.button}
+                data={data}
+                names={names}
+                onChange={(button) => onChange({ ...block, accessory: { type: 'button', button } })}
+                onRemove={() => onChange({ ...block, accessory: null })}
+              />
             )}
           </div>
-          {accessory?.type === 'picture' && (
-            <PictureButton
-              picture={accessory.picture}
-              data={data}
-              onChange={(picture) => onChange({ ...block, accessory: { type: 'picture', picture } })}
-              onRemove={() => onChange({ ...block, accessory: null })}
-              className='size-20 shrink-0'
-            />
-          )}
-          {accessory?.type === 'button' && (
-            <MessageButtonEditor
-              button={accessory.button}
-              data={data}
-              onChange={(button) => onChange({ ...block, accessory: { type: 'button', button } })}
-              onRemove={() => onChange({ ...block, accessory: null })}
-            />
-          )}
         </div>
       );
     }
     case 'pictures':
       return (
-        <div className={cn('grid gap-1', block.pictures.length > 1 && 'grid-cols-2')}>
-          {block.pictures.map((picture) => (
+        <Gallery
+          pictures={block.pictures}
+          render={(picture, layout) => (
             <PictureButton
-              key={picture.id}
               picture={picture}
               data={data}
+              layout={layout}
               onChange={(changed) => onChange({ ...block, pictures: replaceById(block.pictures, changed) })}
               onRemove={() => (block.pictures.length > 1 ? onChange({ ...block, pictures: withoutId(block.pictures, picture.id) }) : onRemove())}
-              className={cn(block.pictures.length > 1 && 'aspect-video')}
             />
-          ))}
-        </div>
+          )}
+        />
       );
     case 'divider':
       return (
-        <button
-          type='button'
-          aria-label='Change the divider'
-          className={cn(
-            'flex w-full items-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring',
-            block.spacing === 'large' ? 'h-8' : 'h-4',
-          )}
-        >
-          <span className={cn('h-px w-full', block.line && 'bg-discord-grey')} />
+        // Reaches into the gaps around it, so even a small one without a line can be clicked, without taking up room
+        <button data-site-ui type='button' aria-label='Change the divider' className='-my-2 block w-full cursor-pointer py-2 outline-none'>
+          <div className={cn('separator', block.spacing, block.line && 'divider')} />
         </button>
       );
     case 'buttons':
       return (
-        <div className='flex flex-wrap gap-2'>
+        <div className='action-row'>
           {block.buttons.map((button) => (
             <MessageButtonEditor
               key={button.id}
               button={button}
               data={data}
+              names={names}
               onChange={(changed) => onChange({ ...block, buttons: replaceById(block.buttons, changed) })}
               onRemove={() => (block.buttons.length > 1 ? onChange({ ...block, buttons: withoutId(block.buttons, button.id) }) : onRemove())}
             />

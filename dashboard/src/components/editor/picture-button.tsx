@@ -11,16 +11,26 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { MAX_LINK, type Picture, sourceOf } from '@/lib/message';
 import { type MessageData, PICTURE_SOURCES, pictureSource, pictureUrl } from '@/lib/placeholders';
 
+/** Where the picture is: beside a text, alone in a gallery, or in one of a gallery's frames, which sets its size. */
+export type PictureLayout = 'thumbnail' | 'single' | 'frame';
+
+/** What a picture that isn't there yet takes up, like Discord's empty video frame where it's alone */
+const EMPTY_SIZES: Record<PictureLayout, string> = {
+  thumbnail: 'thumbnail',
+  single: 'aspect-video w-80 max-w-full',
+  frame: 'size-full',
+};
+
 interface PictureButtonProps {
   picture: Picture;
   data: MessageData;
+  layout: PictureLayout;
   onChange: (picture: Picture) => void;
   onRemove: () => void;
-  className?: string;
 }
 
-/** A picture in the message. Clicking it asks which picture it should be. */
-export function PictureButton({ picture, data, onChange, onRemove, className }: PictureButtonProps) {
+/** A picture in the message, drawn as Discord does. Clicking it asks which picture it should be. */
+export function PictureButton({ picture, data, layout, onChange, onRemove }: PictureButtonProps) {
   const linkId = useId();
   const source = sourceOf(picture);
   const url = pictureUrl(source, data);
@@ -31,15 +41,24 @@ export function PictureButton({ picture, data, onChange, onRemove, className }: 
     <Popover>
       <PopoverTrigger asChild>
         <button
+          data-site-ui
           type='button'
           aria-label={`Picture: ${chosen?.label ?? 'a link'}, change it`}
-          className={cn('overflow-hidden rounded-lg outline-none hover:brightness-90 focus-visible:ring-2 focus-visible:ring-ring', className)}
+          className={cn(
+            'block cursor-pointer rounded-lg outline-none hover:brightness-90 focus-visible:ring-2 focus-visible:ring-ring',
+            layout === 'frame' && 'size-full',
+          )}
         >
           {url ? (
             // eslint-disable-next-line @next/next/no-img-element -- Any link someone gives, which Next can't resize
-            <img src={url} alt='' referrerPolicy='no-referrer' className='size-full object-cover' />
+            <img src={url} alt='' referrerPolicy='no-referrer' className={cn(layout === 'thumbnail' && 'thumbnail')} />
           ) : (
-            <span className='grid size-full min-h-20 place-content-center justify-items-center gap-1 rounded-lg border border-dashed border-discord-muted p-2 text-center text-xs text-discord-muted'>
+            <span
+              className={cn(
+                'grid place-content-center justify-items-center gap-1 rounded-lg border border-dashed border-current p-2 text-center text-xs text-(--text-muted)',
+                EMPTY_SIZES[layout],
+              )}
+            >
               <ImageIcon className='size-5' />
               {chosen ? `${chosen.label}: none` : 'Click to pick a picture'}
             </span>
