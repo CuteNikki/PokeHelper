@@ -1,0 +1,94 @@
+import { cn } from 'cn';
+
+/** The puffs of a cloud, as circles on a flat base. */
+const PUFFS = [
+  [-4, 4, 22],
+  [22, -12, 28],
+  [50, -6, 25],
+  [74, 6, 18],
+  [34, 8, 24],
+];
+
+/** Clouds on their way over the sky: how high, how big, and how far along they already are, in seconds. */
+const CLOUDS = [
+  { top: '9%', size: 'w-32', at: 12, opacity: 'opacity-90' },
+  { top: '20%', size: 'w-20', at: 38, opacity: 'opacity-60' },
+  { top: '6%', size: 'w-24', at: 66, opacity: 'opacity-70' },
+  { top: '15%', size: 'w-36', at: 95, opacity: 'opacity-80' },
+];
+
+/** Little lights over the hills: from the left and the bottom in percent, and when they start. */
+const LIGHTS = [
+  [6, 22, 0],
+  [14, 12, 3],
+  [27, 18, 6],
+  [38, 9, 1.5],
+  [47, 24, 4.5],
+  [56, 13, 7],
+  [68, 20, 2.5],
+  [79, 10, 5.5],
+  [88, 25, 0.8],
+  [95, 14, 3.8],
+];
+
+const STARS = [
+  [5, 14],
+  [13, 7],
+  [21, 22],
+  [33, 10],
+  [42, 18],
+  [51, 6],
+  [60, 15],
+  [71, 8],
+  [80, 20],
+  [89, 9],
+  [96, 24],
+];
+
+/** The first screen's background: hills in tints of one blue, which end in the page's own background. Stars come out in the dark theme. */
+export function Landscape() {
+  return (
+    <div aria-hidden className='pointer-events-none absolute inset-0 -z-10 overflow-hidden bg-linear-to-b from-dawn to-background to-85%'>
+      <div className='absolute inset-0 hidden dark:block'>
+        {STARS.map(([left, top], index) => (
+          <span
+            key={left}
+            className='absolute size-0.5 animate-twinkle rounded-full bg-white'
+            style={{ left: `${left}%`, top: `${top}%`, animationDelay: `${(index % 5) * -0.8}s` }}
+          />
+        ))}
+      </div>
+      <div className='absolute inset-0 parallax [--depth:12rem] dark:opacity-15'>
+        {CLOUDS.map(({ top, size, at, opacity }) => (
+          <svg
+            key={at}
+            viewBox='-28 -42 124 78'
+            className={cn('absolute left-0 animate-cross fill-white motion-reduce:hidden', size, opacity)}
+            style={{ top, animationDelay: `-${at}s` }}
+          >
+            {PUFFS.map(([x, y, r]) => (
+              <circle key={x} cx={x} cy={y} r={r} />
+            ))}
+            <rect x='-22' y='2' width='116' height='22' rx='11' />
+          </svg>
+        ))}
+      </div>
+      <svg viewBox='0 0 1440 300' preserveAspectRatio='none' className='absolute inset-x-0 bottom-0 h-[34%] w-full parallax fill-ridge-far [--depth:8rem]'>
+        <path d='M0 110C160 60 280 40 430 90S700 190 880 130S1180 10 1440 80V300H0Z' />
+      </svg>
+      <svg viewBox='0 0 1440 300' preserveAspectRatio='none' className='absolute inset-x-0 bottom-0 h-[24%] w-full parallax fill-ridge-near [--depth:4rem]'>
+        <path d='M0 90C220 170 420 150 640 90S1080 30 1440 140V300H0Z' />
+      </svg>
+      {LIGHTS.map(([left, bottom, delay]) => (
+        <span
+          key={left}
+          className='absolute size-1.5 animate-rise rounded-full bg-white shadow-[0_0_0.75rem_0.125rem_white] motion-reduce:hidden dark:bg-sun dark:shadow-sun/60'
+          style={{ left: `${left}%`, bottom: `${bottom}%`, animationDelay: `${delay}s` }}
+        />
+      ))}
+      <svg viewBox='0 0 1440 120' preserveAspectRatio='none' className='absolute inset-x-0 -bottom-px h-[10%] w-full fill-background'>
+        <path d='M0 70C240 10 520 20 760 60S1220 110 1440 50V120H0Z' />
+      </svg>
+    </div>
+  );
+}
