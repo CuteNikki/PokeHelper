@@ -30,8 +30,9 @@ export const getReminder = (id: string) => prisma.reminder.findUnique({ where: {
 /** The reminders that are due, the oldest first. */
 export const getDueReminders = (now: Date) => prisma.reminder.findMany({ where: { dueAt: { lte: now } }, orderBy: { dueAt: 'asc' } });
 
-/** Move a repeating reminder to its next time. Returns whether it's still there, as it may have been deleted meanwhile. */
-export const rescheduleReminder = async (id: string, dueAt: Date) => (await prisma.reminder.updateMany({ where: { id }, data: { dueAt } })).count > 0;
+/** Move a repeating reminder from when it's due to its next time. Returns whether it did, as it may have been deleted or moved on meanwhile. */
+export const rescheduleReminder = async (id: string, from: Date, to: Date) =>
+  (await prisma.reminder.updateMany({ where: { id, dueAt: from }, data: { dueAt: to } })).count > 0;
 
 /** Delete a reminder. Returns whether it was still there. */
 export const deleteReminder = async (id: string) => (await prisma.reminder.deleteMany({ where: { id } })).count > 0;

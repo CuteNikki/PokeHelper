@@ -8,6 +8,7 @@ import { getTranslate } from 'utility/i18next';
 import { logger } from 'utility/logger';
 import { nextOccurrence } from 'utility/reminders/time';
 import { buildReminderMessage, postPermissions } from 'utility/reminders/view';
+import { ownsGlobalWork, ownsGuild } from 'utility/shards';
 
 /** Send a reminder by DM. Returns whether it arrived, which it doesn't when someone's DMs are closed. */
 async function sendDm(client: Client, reminder: Reminder, next: Date | null, now: Date): Promise<boolean> {
@@ -48,10 +49,12 @@ async function sendInChannel(client: Client, reminder: Reminder, next: Date | nu
 export async function runReminderJob(client: Client) {
   const now = new Date();
   for (const reminder of await getDueReminders(now)) {
+    // Set in a server, only the process with that server can post it there. One set in DMs belongs to no server
+    if (!(reminder.guildId ? ownsGuild(client, reminder.guildId) : ownsGlobalWork(client))) continue;
     try {
       const next = reminder.repeat ? nextOccurrence(reminder.startAt, reminder.repeat, reminder.timezone, now) : null;
       // Saved before sending, so a crash in between doesn't send it again and again. One deleted meanwhile isn't sent
-      const stillThere = next ? await rescheduleReminder(reminder.id, next) : await deleteReminder(reminder.id);
+      const stillThere = next ? await rescheduleReminder(reminder.id, reminder.dueAt, next) : await deleteReminder(reminder.id);
       if (!stillThere) continue;
 
       const ways = reminder.delivery === 'dm' ? [sendDm, sendInChannel] : [sendInChannel, sendDm];
