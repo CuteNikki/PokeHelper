@@ -992,13 +992,14 @@ body {
   background: var(--accent);
 }
 /*
- * An open select's choices reach out of the container, so it can't clip: its accent bar then rounds itself, spanning the
- * container with the corners the clip gave it (its 8px less the 1px border) and painting only its first 4px
+ * An open select's choices reach out of the container, so it can't clip, and neither can the website's message editor, whose
+ * toolbars sit above its parts: its accent bar then rounds itself, spanning the container with the corners the clip gave it
+ * (its 8px less the 1px border) and painting only its first 4px
  */
-.container:has(.select-list) {
+.container:is(:has(.select-list), .unclipped) {
   overflow: visible;
 }
-.container.accent:has(.select-list)::before {
+.container.accent:is(:has(.select-list), .unclipped)::before {
   width: 100%;
   border-radius: 7px;
   background: linear-gradient(to right, var(--accent) 4px, transparent 4px);
