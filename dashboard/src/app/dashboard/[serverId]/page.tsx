@@ -6,7 +6,7 @@ import Link from 'next/link';
 
 import { PageHeader } from '@/components/page-header';
 import { Landscape } from '@/components/scene/landscape';
-import { LivelyMascot } from '@/components/scene/lively-mascot';
+import { PeekingMascot } from '@/components/scene/peeking-mascot';
 import { ServerIcon } from '@/components/server-icon';
 import { fetchFeatures } from '@/lib/bot';
 import { countOf, membersOf } from '@/lib/format';
@@ -78,10 +78,7 @@ export default async function Page({ params }: PageProps<'/dashboard/[serverId]'
               {[membersOf(server), countOf(server.channels.length, 'channel'), countOf(server.roles.length, 'role')].join(', ')}
             </p>
           </div>
-          {/* Cut off at the bottom of the banner, as it stands in it */}
-          <div className='absolute right-8 bottom-0 h-40 w-36 overflow-hidden max-sm:hidden'>
-            <LivelyMascot className='absolute top-6 w-full animate-peek cursor-pointer motion-reduce:animate-none' />
-          </div>
+          <PeekingMascot className='absolute right-10 bottom-0 max-sm:hidden' />
         </div>
         {FEATURE_GROUPS.map((group, index) => (
           <section key={group.label} className='mt-10 reveal-load' style={order(index + 1)}>

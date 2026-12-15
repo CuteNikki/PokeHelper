@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { CountingChat, GeneralChat, TicketChat } from '@/components/home/chats';
 import { GuessGame } from '@/components/home/guess-game';
 import { Landscape } from '@/components/scene/landscape';
-import { LivelyMascot } from '@/components/scene/lively-mascot';
+import { PeekingMascot } from '@/components/scene/peeking-mascot';
 import { Pokedex } from '@/components/home/pokedex';
 import { RankCard } from '@/components/home/rank-card';
 import { RoleMenu } from '@/components/home/role-menu';
@@ -101,10 +101,7 @@ export default function Page() {
             </div>
           </div>
           <div className='relative reveal-load lg:mt-28' style={order(3)}>
-            {/* Cut off where the window starts, so it comes up from behind it */}
-            <div className='absolute right-8 bottom-full h-40 w-36 overflow-hidden sm:right-14'>
-              <LivelyMascot className='absolute top-8 w-full animate-peek cursor-pointer motion-reduce:animate-none' />
-            </div>
+            <PeekingMascot className='absolute right-8 bottom-full w-36 sm:right-14' />
             <GeneralChat />
           </div>
         </div>
@@ -168,13 +165,13 @@ export default function Page() {
       </div>
 
       <Reveal className='shell py-20 sm:py-28'>
-        <div className='relative reveal-item overflow-hidden rounded-3xl bg-linear-to-br from-[#2c3aa5] to-[#4f74e8] px-6 pt-12 pb-52 text-white sm:p-16 sm:pb-16'>
+        <div className='relative reveal-item overflow-hidden rounded-3xl bg-linear-to-br from-[#2c3aa5] to-[#4f74e8] px-6 pt-12 pb-40 text-white sm:p-16 sm:pb-16'>
           <h2 className='max-w-xl font-heading text-4xl leading-[1.1] font-black tracking-tight text-balance sm:text-5xl'>There&apos;s room for one more.</h2>
           <p className='mt-4 mb-8 max-w-md text-lg text-white/85'>Add Poke Helper, and pick what your server needs.</p>
           <Button asChild className={cn(BIG, 'bg-white text-[#2c3aa5] hover:bg-white/90')}>
             <a href='/invite'>Add to Discord</a>
           </Button>
-          <LivelyMascot className='absolute -bottom-10 left-1/2 w-44 -translate-x-1/2 cursor-pointer sm:right-16 sm:left-auto sm:w-56 sm:translate-x-0 lg:right-28 lg:w-64' />
+          <PeekingMascot className='absolute right-1/2 bottom-0 translate-x-1/2 sm:right-16 sm:translate-x-0 lg:right-28' />
         </div>
       </Reveal>
     </>
