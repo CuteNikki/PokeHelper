@@ -166,7 +166,7 @@ function MessageTab({ data, kind, settings, defaults, onChange }: MessageTabProp
         kind={kind}
         content={settings.content}
         defaults={defaults}
-        caption={`How it looks when ${server.member.name} ${KINDS[kind].event}. Click any part to change it.`}
+        caption={`How it looks when ${server.member.name} ${KINDS[kind].event}. Change it below, or click a part to open it.`}
         onChange={(content) => onChange({ content })}
       >
         {unknown.length > 0 && (

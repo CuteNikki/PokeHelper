@@ -1,5 +1,6 @@
 'use client';
 
+import { cn } from 'cn';
 import { useId, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -22,8 +23,17 @@ const HEX_DIGITS = 6;
 export const toHex = (color: number) => `#${color.toString(16).padStart(HEX_DIGITS, '0')}`;
 const HEX_COLOR = /^#?([0-9a-f]{6})$/i;
 
-/** The color of the bar at the message's side. */
-export function ColorPicker({ color, defaultColor, onChange }: { color: number | null; defaultColor: number; onChange: (color: number | null) => void }) {
+interface ColorPickerProps {
+  color: number | null;
+  /** What a box without a color gets. */
+  defaultColor: number;
+  /** Shows only the color on narrow screens, where the name doesn't fit. */
+  isCompact?: boolean;
+  onChange: (color: number | null) => void;
+}
+
+/** The color of the bar at a box's side. */
+export function ColorPicker({ color, defaultColor, isCompact = false, onChange }: ColorPickerProps) {
   const id = useId();
   const shown = color ?? defaultColor;
   // What's typed, which is only a color once it's complete
@@ -37,9 +47,9 @@ export function ColorPicker({ color, defaultColor, onChange }: { color: number |
   return (
     <Popover onOpenChange={() => setTyped(null)}>
       <PopoverTrigger asChild>
-        <Button variant='outline'>
+        <Button variant='outline' size={isCompact ? 'sm' : 'default'}>
           <span className='size-4 rounded-full' style={{ backgroundColor: toHex(shown) }} />
-          Color
+          <span className={cn(isCompact && 'max-sm:sr-only')}>Color</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent align='end' className='w-56'>

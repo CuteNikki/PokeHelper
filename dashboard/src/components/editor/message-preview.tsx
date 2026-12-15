@@ -1,0 +1,237 @@
+'use client';
+
+import { cn } from 'cn';
+import { ImageIcon } from 'lucide-react';
+import { useState } from 'react';
+
+import { toHex } from '@/components/editor/color-picker';
+import { AppTag, ExternalIcon } from '@/components/editor/discord-icons';
+import { LocalTime } from '@/components/local-time';
+import { emojiImage, markdown, type Names } from '@/lib/discord/markdown';
+import { isBox } from '@/lib/discord/parts';
+import type { Block, Box, MessageButton, MessageContent, Picture } from '@/lib/message';
+import { sourceOf } from '@/lib/message';
+import { namesToMentions } from '@/lib/mentions';
+import { fillPlaceholders, type MessageData, pictureUrl } from '@/lib/placeholders';
+
+interface MessagePreviewProps {
+  content: MessageContent;
+  data: MessageData;
+  names: Names;
+  /** What a text says that wasn't changed. */
+  defaultText: string;
+  /** The color of a box that has none. */
+  defaultColor: number;
+  /** Opens a part in the list under the preview. */
+  onOpen: (id: string) => void;
+}
+
+/** The message as Discord shows it, which only shows it: it's changed in the list under it, and clicking a part opens it there. */
+export function MessagePreview({ content, data, names, defaultText, defaultColor, onOpen }: MessagePreviewProps) {
+  /** The boxes that are spoilers which were clicked, as Discord shows them then. */
+  const [revealed, setRevealed] = useState<ReadonlySet<string>>(new Set());
+  const view = { data, names, defaultText, onOpen };
+
+  return (
+    <div className='discord-view overflow-hidden rounded-xl border'>
+      <div className='chat'>
+        <div className='message'>
+          {/* eslint-disable-next-line @next/next/no-img-element -- Discord already has it in this size */}
+          <img className='avatar' src={data.bot.avatar} alt='' />
+          <div className='header'>
+            {/* The bot's name on the server can be long, which in a narrow window would run under the time */}
+            <span className='username min-w-0 truncate'>{data.bot.name}</span>
+            <AppTag />
+            <span className='time shrink-0'>
+              <LocalTime time={data.now} format={{ timeStyle: 'short' }} />
+            </span>
+          </div>
+          <div className='accessories'>
+            <div className='components'>
+              {content.parts.map((part) => {
+                if (!isBox(part)) return <BlockView key={part.id} block={part} {...view} />;
+                // Discord leaves out an empty box, but here it's where blocks go
+                const box = <BoxView box={part} color={part.color ?? defaultColor} {...view} />;
+                if (!part.spoiler || revealed.has(part.id)) return <div key={part.id}>{box}</div>;
+                return (
+                  <button
+                    key={part.id}
+                    data-site-ui
+                    type='button'
+                    aria-label='Show the box hidden behind a spoiler'
+                    className='spoiler-box block cursor-pointer text-left'
+                    onClick={() => setRevealed((current) => new Set(current).add(part.id))}
+                  >
+                    <span className='spoiler-warning'>Spoiler</span>
+                    <span className='spoiler-inner block'>{box}</span>
+                  </button>
+                );
+              })}
+              {content.parts.length === 0 && <p className='markup text-(--text-muted)'>Nothing here yet. Add a text to start.</p>}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+interface ViewProps {
+  data: MessageData;
+  names: Names;
+  defaultText: string;
+  onOpen: (id: string) => void;
+}
+
+function BoxView({ box, color, ...view }: ViewProps & { box: Box; color: number }) {
+  return (
+    <div className='accent container' style={{ '--accent': toHex(color) } as React.CSSProperties}>
+      {box.blocks.map((block) => (
+        <BlockView key={block.id} block={block} {...view} />
+      ))}
+      {box.blocks.length === 0 && <p className='markup text-(--text-muted)'>Empty box</p>}
+    </div>
+  );
+}
+
+/** A block, which opens it in the list when clicked. */
+function BlockView({ block, onOpen, ...view }: ViewProps & { block: Block }) {
+  return (
+    // Only a shortcut for the pointer: the keyboard opens it in the list, which has every part too
+    <div className='cursor-pointer rounded-sm outline-offset-4 hover:outline-1 hover:outline-(--text-muted)' onClick={() => onOpen(block.id)}>
+      <BlockContent block={block} {...view} />
+    </div>
+  );
+}
+
+/** A text as Discord shows it. Made by the bot's own markdown code, which escapes what it's given and only links http(s). */
+function TextView({ text, data, names }: { text: string; data: MessageData; names: Names }) {
+  if (!text.trim()) return <p className='markup text-(--text-muted)'>Empty text</p>;
+  const html = markdown(fillPlaceholders(namesToMentions(text, data.server), data), names);
+  return <div className='markup text-display' dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
+/** Where a picture is: beside a text, alone in a gallery, or in one of a gallery's frames, which sets its size. */
+type PictureLayout = 'thumbnail' | 'single' | 'frame';
+
+/** What a picture that isn't there yet takes up, like Discord's empty video frame where it's alone. */
+const EMPTY_SIZES: Record<PictureLayout, string> = {
+  thumbnail: 'thumbnail',
+  single: 'aspect-video w-80 max-w-full',
+  frame: 'size-full',
+};
+
+function PictureView({ picture, data, layout }: { picture: Picture; data: MessageData; layout: PictureLayout }) {
+  const url = pictureUrl(sourceOf(picture), data);
+  if (url) {
+    // eslint-disable-next-line @next/next/no-img-element -- Any link someone gives, which Next can't resize
+    return <img src={url} alt={picture.description ?? ''} referrerPolicy='no-referrer' className={cn(layout === 'thumbnail' && 'thumbnail')} />;
+  }
+  return (
+    <span
+      className={cn(
+        'grid place-content-center justify-items-center gap-1 rounded-lg border border-dashed border-current p-2 text-center text-xs text-(--text-muted)',
+        EMPTY_SIZES[layout],
+      )}
+    >
+      <ImageIcon className='size-5' />
+      No picture
+    </span>
+  );
+}
+
+function ButtonView({ button, names }: { button: MessageButton; names: Names }) {
+  // Discord makes link buttons grey
+  const color = button.action.type === 'link' ? 'secondary' : button.color;
+  return (
+    <span className={cn('button', color)}>
+      {/* Made by the same markdown code as the text, which escapes what it's given */}
+      {button.emoji && <span className='contents' dangerouslySetInnerHTML={{ __html: emojiImage(button.emoji, names) }} />}
+      {(button.label || !button.emoji) && <span className='label'>{button.label || 'No label'}</span>}
+      {button.action.type === 'link' && <ExternalIcon />}
+    </span>
+  );
+}
+
+/** Pictures laid out like Discord's gallery, the same as gallery() in the preview's components.ts. */
+function Gallery({ pictures, data }: { pictures: Picture[]; data: MessageData }) {
+  const items = (list: Picture[]) =>
+    list.map((picture) => (
+      <div key={picture.id} className='gallery-item'>
+        <div className='gallery-frame'>
+          <PictureView picture={picture} data={data} layout='frame' />
+        </div>
+      </div>
+    ));
+  if (pictures.length === 1) {
+    return (
+      <div className='gallery-line'>
+        <div className='gallery single'>
+          <PictureView picture={pictures[0]} data={data} layout='single' />
+        </div>
+      </div>
+    );
+  }
+  if (pictures.length === 3) {
+    return (
+      <div className='gallery'>
+        <div className='gallery-three'>
+          {items(pictures.slice(0, 1))}
+          <div className='gallery-stack'>{items(pictures.slice(1))}</div>
+        </div>
+      </div>
+    );
+  }
+  if (pictures.length === 4) {
+    return (
+      <div className='gallery'>
+        <div className='gallery-four'>{items(pictures)}</div>
+      </div>
+    );
+  }
+  // More fill rows of three, under one wide picture or a pair for what doesn't fit
+  const top = pictures.length % 3;
+  const rest = pictures.slice(top);
+  return (
+    <div className='gallery'>
+      {top > 0 && <div className={top === 1 ? 'gallery-wide' : 'gallery-pair'}>{items(pictures.slice(0, top))}</div>}
+      {rest.length > 0 && <div className='gallery-grid'>{items(rest)}</div>}
+    </div>
+  );
+}
+
+function BlockContent({ block, data, names, defaultText }: Omit<ViewProps, 'onOpen'> & { block: Block }) {
+  switch (block.type) {
+    case 'text': {
+      const text = <TextView text={block.text ?? defaultText} data={data} names={names} />;
+      const { accessory } = block;
+      if (!accessory) return text;
+      return (
+        <div className='section'>
+          <div className='section-text'>{text}</div>
+          <div className='accessory'>
+            {accessory.type === 'picture' ? (
+              <PictureView picture={accessory.picture} data={data} layout='thumbnail' />
+            ) : (
+              <ButtonView button={accessory.button} names={names} />
+            )}
+          </div>
+        </div>
+      );
+    }
+    case 'pictures':
+      if (block.pictures.length === 0) return <p className='markup text-(--text-muted)'>No pictures</p>;
+      return <Gallery pictures={block.pictures} data={data} />;
+    case 'divider':
+      return <div className={cn('separator', block.spacing, block.line && 'divider')} />;
+    case 'buttons':
+      if (block.buttons.length === 0) return <p className='markup text-(--text-muted)'>No buttons</p>;
+      return (
+        <div className='action-row'>
+          {block.buttons.map((button) => (
+            <ButtonView key={button.id} button={button} names={names} />
+          ))}
+        </div>
+      );
+  }
+}

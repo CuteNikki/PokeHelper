@@ -19,6 +19,8 @@ interface TextFieldProps {
   ref: Ref<TextActions>;
   text: string;
   data: MessageData;
+  /** Whether it takes the focus when it's shown, like when it was just added. */
+  autoFocus?: boolean;
   onChange: (text: string) => void;
 }
 
@@ -51,8 +53,8 @@ function highlighted(text: string, data: MessageData) {
   return [...parts, text.slice(end)];
 }
 
-/** A text as it's typed, in the message itself. The field is see-through, over the same text with its placeholders marked. */
-export function TextField({ ref, text, data, onChange }: TextFieldProps) {
+/** A text as it's typed. The field is see-through, over the same text with its placeholders marked. */
+export function TextField({ ref, text, data, autoFocus = false, onChange }: TextFieldProps) {
   const field = useRef<HTMLTextAreaElement>(null);
   const listId = useId();
   const [caret, setCaret] = useState(text.length);
@@ -150,14 +152,14 @@ export function TextField({ ref, text, data, onChange }: TextFieldProps) {
       </div>
       <textarea
         ref={field}
-        autoFocus
+        autoFocus={autoFocus}
         rows={1}
         value={text}
         aria-label='Text'
         aria-autocomplete='list'
         aria-controls={isOpen ? listId : undefined}
         aria-activedescendant={isOpen ? `${listId}-${active}` : undefined}
-        className='resize-none overflow-hidden bg-transparent text-transparent caret-discord-text outline-none'
+        className='resize-none overflow-hidden bg-transparent text-transparent caret-foreground outline-none'
         onFocus={(event) => {
           if (event.target.selectionEnd === 0) event.target.setSelectionRange(text.length, text.length);
         }}

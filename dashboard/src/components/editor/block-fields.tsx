@@ -1,0 +1,180 @@
+'use client';
+
+import { Bold, Braces, Italic, Plus, Trash2 } from 'lucide-react';
+import { useId, useRef } from 'react';
+
+import { ButtonFields } from '@/components/editor/button-fields';
+import { IconButton } from '@/components/editor/icon-button';
+import { PictureField } from '@/components/editor/picture-field';
+import { type TextActions, TextField } from '@/components/editor/text-field';
+import { Button } from '@/components/ui/button';
+import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { type Block, MAX_BUTTONS, MAX_PICTURES, newButton, newPicture } from '@/lib/message';
+import type { MessageData } from '@/lib/placeholders';
+
+const replaceById = <T extends { id: string }>(list: T[], changed: T) => list.map((entry) => (entry.id === changed.id ? changed : entry));
+const withoutId = <T extends { id: string }>(list: T[], id: string) => list.filter((entry) => entry.id !== id);
+
+interface BlockFieldsProps {
+  block: Block;
+  data: MessageData;
+  /** What a text says that wasn't changed. */
+  defaultText: string;
+  /** Whether its first field takes the focus, as it was just added. */
+  autoFocus: boolean;
+  onChange: (block: Block) => void;
+}
+
+/** Everything a block has, to change it. */
+export function BlockFields({ block, data, defaultText, autoFocus, onChange }: BlockFieldsProps) {
+  switch (block.type) {
+    case 'text':
+      return <TextFields block={block} data={data} defaultText={defaultText} autoFocus={autoFocus} onChange={onChange} />;
+    case 'pictures':
+      return (
+        <div className='flex flex-col gap-2'>
+          {block.pictures.map((picture, index) => (
+            <PictureField
+              key={picture.id}
+              picture={picture}
+              data={data}
+              label={`Picture ${index + 1}`}
+              onChange={(changed) => onChange({ ...block, pictures: replaceById(block.pictures, changed) })}
+            >
+              <IconButton icon={Trash2} label='Remove the picture' onClick={() => onChange({ ...block, pictures: withoutId(block.pictures, picture.id) })} />
+            </PictureField>
+          ))}
+          <Button
+            variant='outline'
+            size='sm'
+            className='self-start'
+            disabled={block.pictures.length >= MAX_PICTURES}
+            onClick={() => onChange({ ...block, pictures: [...block.pictures, newPicture('')] })}
+          >
+            <Plus />
+            Add a picture
+          </Button>
+        </div>
+      );
+    case 'divider':
+      return <DividerFields block={block} onChange={onChange} />;
+    case 'buttons':
+      return (
+        <div className='flex flex-col gap-3'>
+          {block.buttons.map((button, index) => (
+            <div key={button.id} className='flex flex-col gap-3 rounded-lg border p-3'>
+              <div className='flex items-center justify-between gap-2'>
+                <span className='text-sm font-medium'>Button {index + 1}</span>
+                <IconButton icon={Trash2} label='Remove the button' onClick={() => onChange({ ...block, buttons: withoutId(block.buttons, button.id) })} />
+              </div>
+              <ButtonFields button={button} data={data} onChange={(changed) => onChange({ ...block, buttons: replaceById(block.buttons, changed) })} />
+            </div>
+          ))}
+          <Button
+            variant='outline'
+            size='sm'
+            className='self-start'
+            disabled={block.buttons.length >= MAX_BUTTONS}
+            onClick={() => onChange({ ...block, buttons: [...block.buttons, newButton()] })}
+          >
+            <Plus />
+            Add a button
+          </Button>
+        </div>
+      );
+  }
+}
+
+/** What can be beside a text, by its name in the select. */
+const BESIDE = { none: 'Nothing', picture: 'A picture', button: 'A button' };
+
+function TextFields({ block, data, defaultText, autoFocus, onChange }: BlockFieldsProps & { block: Extract<Block, { type: 'text' }> }) {
+  const id = useId();
+  const actions = useRef<TextActions>(null);
+  const text = block.text ?? defaultText;
+  const { accessory } = block;
+  // The text keeps the cursor and what's selected in it while its buttons are used
+  const keepFocus = (event: React.MouseEvent) => event.preventDefault();
+
+  function setBeside(value: string) {
+    if (value === 'picture') onChange({ ...block, accessory: { type: 'picture', picture: newPicture('{user.avatar}') } });
+    else if (value === 'button') onChange({ ...block, accessory: { type: 'button', button: newButton() } });
+    else onChange({ ...block, accessory: null });
+  }
+
+  return (
+    <div className='flex flex-col gap-4'>
+      <div className='flex flex-col gap-1.5'>
+        <div role='toolbar' aria-label='Format the text' className='flex gap-0.5'>
+          <IconButton icon={Bold} label='Bold' onMouseDown={keepFocus} onClick={() => actions.current?.wrap('**')} />
+          <IconButton icon={Italic} label='Italic' onMouseDown={keepFocus} onClick={() => actions.current?.wrap('*')} />
+          <IconButton icon={Braces} label='Insert a placeholder' onMouseDown={keepFocus} onClick={() => actions.current?.insert('{')} />
+        </div>
+        <div className='rounded-lg border border-input px-2.5 py-2 text-base transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 md:text-sm dark:bg-input/30'>
+          <TextField
+            ref={actions}
+            text={text}
+            data={data}
+            autoFocus={autoFocus}
+            onChange={(changed) => onChange({ ...block, text: changed === defaultText ? null : changed })}
+          />
+        </div>
+        {block.text === null && <FieldDescription>The default text. Type {'{'} to put in a placeholder, like the member&apos;s name.</FieldDescription>}
+      </div>
+      <Field orientation='horizontal'>
+        <FieldLabel htmlFor={`${id}-beside`}>Beside the text</FieldLabel>
+        <Select value={accessory?.type ?? 'none'} onValueChange={setBeside}>
+          <SelectTrigger id={`${id}-beside`} className='w-36'>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {Object.entries(BESIDE).map(([value, label]) => (
+              <SelectItem key={value} value={value}>
+                {label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </Field>
+      {accessory?.type === 'picture' && (
+        <PictureField
+          picture={accessory.picture}
+          data={data}
+          label='Picture beside the text'
+          onChange={(picture) => onChange({ ...block, accessory: { type: 'picture', picture } })}
+        />
+      )}
+      {accessory?.type === 'button' && (
+        <ButtonFields button={accessory.button} data={data} onChange={(button) => onChange({ ...block, accessory: { type: 'button', button } })} />
+      )}
+    </div>
+  );
+}
+
+function DividerFields({ block, onChange }: { block: Extract<Block, { type: 'divider' }>; onChange: (block: Block) => void }) {
+  const id = useId();
+  return (
+    <div className='flex flex-col gap-4'>
+      <Field orientation='horizontal'>
+        <FieldLabel htmlFor={`${id}-line`}>Show a line</FieldLabel>
+        <Switch id={`${id}-line`} checked={block.line} onCheckedChange={(line) => onChange({ ...block, line })} />
+      </Field>
+      <Field orientation='horizontal'>
+        <FieldLabel id={`${id}-spacing`}>Space around it</FieldLabel>
+        <ToggleGroup
+          type='single'
+          variant='outline'
+          aria-labelledby={`${id}-spacing`}
+          value={block.spacing}
+          onValueChange={(spacing) => spacing && onChange({ ...block, spacing: spacing as typeof block.spacing })}
+        >
+          <ToggleGroupItem value='small'>Small</ToggleGroupItem>
+          <ToggleGroupItem value='large'>Large</ToggleGroupItem>
+        </ToggleGroup>
+      </Field>
+    </div>
+  );
+}
