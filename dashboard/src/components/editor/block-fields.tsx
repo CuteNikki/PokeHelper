@@ -1,7 +1,7 @@
 'use client';
 
 import { cn } from 'cn';
-import { AtSign, Bold, Braces, Italic, Plus, Smile, Trash2 } from 'lucide-react';
+import { AtSign, Bold, Braces, CalendarClock, Italic, Plus, Smile, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useId, useRef } from 'react';
 
@@ -11,6 +11,7 @@ import { FormatMenu } from '@/components/editor/format-menu';
 import { IconButton } from '@/components/editor/icon-button';
 import { MentionPicker } from '@/components/editor/mention-picker';
 import { PictureField } from '@/components/editor/picture-field';
+import { TimePicker } from '@/components/editor/time-picker';
 import { type TextActions, TextField } from '@/components/editor/text-field';
 import { Button } from '@/components/ui/button';
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
@@ -132,6 +133,9 @@ function TextFields({ block, data, defaultText, textLength, autoFocus, onChange 
           <MentionPicker server={data.server} onPick={(mention) => actions.current?.insert(mention)}>
             <IconButton icon={AtSign} label={t('text.mention')} onMouseDown={keepFocus} />
           </MentionPicker>
+          <TimePicker onPick={(timestamp) => actions.current?.insert(timestamp)}>
+            <IconButton icon={CalendarClock} label={t('text.time')} onMouseDown={keepFocus} />
+          </TimePicker>
         </div>
         <div className='relative rounded-lg border border-input px-2.5 pt-2 pb-6 text-base transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 md:text-sm dark:bg-input/30'>
           <TextField

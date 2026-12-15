@@ -472,6 +472,7 @@
       "placeholder": "Platzhalter einfügen",
       "emoji": "Emoji einfügen",
       "mention": "Kanal oder Rolle erwähnen",
+      "time": "Datum und Uhrzeit einfügen",
       "field": "Text",
       "placeholders": "Platzhalter",
       "length": "Zeichen in der ganzen Nachricht",
@@ -605,6 +606,23 @@
       "channels": "Kanäle",
       "roles": "Rollen",
       "none": "Nichts gefunden"
+    },
+    "time": {
+      "date": "Datum",
+      "time": "Uhrzeit",
+      "style": "Wie es angezeigt wird",
+      "hint": "Alle sehen es in ihrer eigenen Zeitzone und Sprache.",
+      "styles": {
+        "R": "Wie weit weg",
+        "t": "Uhrzeit",
+        "T": "Uhrzeit mit Sekunden",
+        "d": "Datum",
+        "D": "Langes Datum",
+        "f": "Datum und Uhrzeit",
+        "F": "Mit Wochentag",
+        "s": "Kurzes Datum und Uhrzeit",
+        "S": "Kurz, mit Sekunden"
+      }
     }
   },
   "welcomePage": {

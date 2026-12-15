@@ -472,6 +472,7 @@
       "placeholder": "Insert a placeholder",
       "emoji": "Insert an emoji",
       "mention": "Mention a channel or role",
+      "time": "Insert a date and time",
       "field": "Text",
       "placeholders": "Placeholders",
       "length": "characters in the whole message",
@@ -605,6 +606,23 @@
       "channels": "Channels",
       "roles": "Roles",
       "none": "Nothing found"
+    },
+    "time": {
+      "date": "Date",
+      "time": "Time",
+      "style": "How it's shown",
+      "hint": "Everyone sees it in their own time zone and language.",
+      "styles": {
+        "R": "How far away",
+        "t": "Time",
+        "T": "Time with seconds",
+        "d": "Date",
+        "D": "Long date",
+        "f": "Date and time",
+        "F": "With the weekday",
+        "s": "Short date and time",
+        "S": "Short, with seconds"
+      }
     }
   },
   "welcomePage": {
