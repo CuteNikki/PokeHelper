@@ -8,6 +8,7 @@ import { getBotProfile, updateBotProfile } from 'database/botProfile';
 
 import { logger } from 'utility/logger';
 import { setThemeStatus } from 'utility/profileStatus';
+import { ownsGlobalWork } from 'utility/shards';
 
 /**
  * Seasonal themes on the bot's avatar, banner and custom status. Pictures are only uploaded when the theme changes, as Discord allows
@@ -65,7 +66,10 @@ export async function syncProfileTheme(client: Client<true>, force = false): Pro
 
 /** The scheduled job: keeps the profile on the theme of the day, when it's turned on. */
 export async function runProfileThemeJob(client: Client<true>) {
-  if (profileThemesEnabled()) await syncProfileTheme(client);
+  if (!profileThemesEnabled()) return;
+  // The avatar and banner are the bot's, so one process changes them. The status is each connection's own
+  if (ownsGlobalWork(client)) await syncProfileTheme(client);
+  else setThemeStatus(client, wantedTheme(client, (await getBotProfile())?.override ?? null));
 }
 
 let overview: Promise<Uint8Array> | null = null;
