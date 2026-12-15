@@ -1,0 +1,86 @@
+import { ChannelType, type Client, type Guild, OAuth2Scopes, type PermissionsString } from 'discord.js';
+
+import type { Access } from 'api/access';
+import type { ServerAnswer, ServersAnswer, ServerSummary } from 'api/types';
+
+import { mentionTargets } from 'utility/welcome/mentions';
+import { WELCOME_CHANNEL_PERMISSIONS } from 'utility/welcome/message';
+import { getRoleProblem, isRoleAboveMember } from 'utility/roles';
+import { missingBotPermissions } from 'utility/settings';
+
+/** How big the pictures of servers and the bot are asked for, which is sharp at the sizes the dashboard shows them in. */
+const ICON_SIZE = 128;
+
+/** Everything the bot's features use, as in the README. */
+const INVITE_PERMISSIONS: PermissionsString[] = [
+  'ViewChannel',
+  'SendMessages',
+  'AttachFiles',
+  'AddReactions',
+  'ReadMessageHistory',
+  'ManageRoles',
+  'ManageChannels',
+  'Connect',
+  'MoveMembers',
+  'ViewAuditLog',
+  'ModerateMembers',
+  'KickMembers',
+  'BanMembers',
+  'ManageMessages',
+];
+
+const summaryOf = (guild: Guild): ServerSummary => ({
+  id: guild.id,
+  name: guild.name,
+  icon: guild.iconURL({ size: ICON_SIZE }),
+  members: guild.memberCount,
+});
+
+/** The bot, and the servers it's on out of the ones asked about, which the dashboard knows from Discord. */
+export function listServers(client: Client<true>, guildIds: string[]): ServersAnswer {
+  return {
+    bot: {
+      name: client.user.displayName,
+      avatar: client.user.displayAvatarURL({ size: ICON_SIZE }),
+      invite: client.generateInvite({ scopes: [OAuth2Scopes.Bot, OAuth2Scopes.ApplicationsCommands], permissions: INVITE_PERMISSIONS }),
+    },
+    servers: guildIds.flatMap((id) => {
+      const guild = client.guilds.cache.get(id);
+      return guild ? [summaryOf(guild)] : [];
+    }),
+  };
+}
+
+/** The channels messages are posted in, like the channel settings take. */
+const TEXT_CHANNELS: ChannelType[] = [ChannelType.GuildText, ChannelType.GuildAnnouncement];
+
+export function describeServer({ guild, member }: Access): ServerAnswer {
+  const { emojis } = mentionTargets(guild);
+  const canHandOutRoles = member.id === guild.ownerId || member.permissions.has('ManageRoles');
+  return {
+    ...summaryOf(guild),
+    channels: guild.channels.cache
+      .filter((channel) => !channel.isThread() && channel.type !== ChannelType.GuildCategory)
+      // In the order Discord shows them: by category, then by position in it
+      .sort((a, b) => {
+        const [first, second] = [a, b].map((channel) => (channel.isThread() ? null : channel));
+        return (first?.parent?.rawPosition ?? -1) - (second?.parent?.rawPosition ?? -1) || (first?.rawPosition ?? 0) - (second?.rawPosition ?? 0);
+      })
+      .map((channel) => ({
+        id: channel.id,
+        name: channel.name,
+        isText: TEXT_CHANNELS.includes(channel.type),
+        canPost: missingBotPermissions(guild, channel.id, WELCOME_CHANNEL_PERMISSIONS).length === 0,
+      })),
+    roles: guild.roles.cache
+      .filter((role) => role.id !== guild.id)
+      .sort((a, b) => b.position - a.position)
+      .map((role) => ({
+        id: role.id,
+        name: role.name,
+        canGive: canHandOutRoles && getRoleProblem(guild, role.id) === null && !isRoleAboveMember(member, role.id),
+      })),
+    emojis,
+    member: { id: member.id, name: member.displayName },
+  };
+}

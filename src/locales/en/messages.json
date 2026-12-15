@@ -207,6 +207,10 @@
     "fonts": {
       "loaded": "Fonts loaded"
     },
+    "api": {
+      "serving": "Serving the dashboard's API on port {{port}}",
+      "failed": "Failed to answer {{method}} {{path}} of the dashboard"
+    },
     "status": {
       "serving": "Serving the status on port {{port}}"
     },

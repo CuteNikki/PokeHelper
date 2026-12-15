@@ -1,0 +1,61 @@
+import { beforeAll, describe, expect, test } from 'bun:test';
+
+import { type Client, DiscordAPIError, RESTJSONErrorCodes } from 'discord.js';
+
+import { handleApiRequest } from 'api/server';
+
+import { initI18Next } from 'utility/i18next';
+
+beforeAll(() => initI18Next());
+
+const SECRET = 'a-secret';
+const USER = '10000000000000001';
+const GUILD = '20000000000000002';
+
+/** A bot on one server, where the member has the permissions given, isn't there (null), or can't be asked about (undefined). */
+function fakeClient({ member, available = true, ready = true }: { member?: string[] | null; available?: boolean; ready?: boolean } = {}) {
+  const fetch = () => {
+    if (member === undefined) return Promise.reject(new Error('Discord is down'));
+    if (member === null)
+      return Promise.reject(
+        new DiscordAPIError({ code: RESTJSONErrorCodes.UnknownMember, message: 'Unknown Member' }, RESTJSONErrorCodes.UnknownMember, 404, 'GET', '', {}),
+      );
+    return Promise.resolve({ id: USER, permissions: { has: (name: string) => member.includes(name) } });
+  };
+  const guild = { id: GUILD, available, members: { fetch } };
+  return { isReady: () => ready, guilds: { cache: new Map([[GUILD, guild]]) } } as unknown as Client;
+}
+
+async function ask(path: string, client: Client, headers: Record<string, string> = {}) {
+  const request = new Request(`http://bot${path}`, { headers: { Authorization: `Bearer ${SECRET}`, 'X-User-Id': USER, ...headers } });
+  const response = await handleApiRequest(request, client, SECRET);
+  return [response.status, ((await response.json()) as { error?: string }).error];
+}
+
+describe('handleApiRequest', () => {
+  test('answers only with the secret', async () => {
+    for (const Authorization of ['', SECRET, 'Bearer nope', `Bearer ${SECRET}x`]) {
+      expect(await ask(`/servers/${GUILD}/welcome`, fakeClient({ member: ['ManageGuild'] }), { Authorization })).toEqual([401, 'unauthorized']);
+    }
+  });
+
+  test('refuses someone who may not manage the server', async () => {
+    expect(await ask(`/servers/${GUILD}/welcome`, fakeClient({ member: ['ManageMessages'] }))).toEqual([403, 'forbidden']);
+    expect(await ask(`/servers/${GUILD}`, fakeClient({ member: null }))).toEqual([403, 'forbidden']);
+  });
+
+  test('tells an outage from not being allowed', async () => {
+    expect(await ask(`/servers/${GUILD}`, fakeClient())).toEqual([503, 'unavailable']);
+    expect(await ask(`/servers/${GUILD}`, fakeClient({ member: ['ManageGuild'], available: false }))).toEqual([503, 'unavailable']);
+    expect(await ask(`/servers/${GUILD}`, fakeClient({ ready: false }))).toEqual([503, 'unavailable']);
+  });
+
+  test('refuses what it does not know', async () => {
+    const client = fakeClient({ member: ['ManageGuild'] });
+    expect(await ask('/', client)).toEqual([404, 'notFound']);
+    expect(await ask('/servers/30000000000000003', client)).toEqual([404, 'notFound']);
+    expect(await ask(`/servers/${GUILD}/nothing`, client)).toEqual([404, 'notFound']);
+    expect(await ask(`/servers/${GUILD}/welcome/test/more`, client)).toEqual([404, 'notFound']);
+    expect(await ask(`/servers/${GUILD}`, client, { 'X-User-Id': 'me' })).toEqual([400, 'invalid']);
+  });
+});

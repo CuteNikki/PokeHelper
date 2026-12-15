@@ -1,0 +1,23 @@
+import type { ApiErrorAnswer, ApiErrorCode } from 'api/types';
+
+const STATUS: Partial<Record<ApiErrorCode, number>> = {
+  unauthorized: 401,
+  forbidden: 403,
+  notFound: 404,
+  outdated: 409,
+  tooFast: 429,
+  postFailed: 502,
+  unavailable: 503,
+  failed: 500,
+};
+
+/** Why a request isn't done, which is answered with. */
+export class ApiError extends Error {
+  constructor(public code: ApiErrorCode) {
+    super(code);
+  }
+
+  toResponse() {
+    return Response.json({ error: this.code } satisfies ApiErrorAnswer, { status: STATUS[this.code] ?? 400 });
+  }
+}

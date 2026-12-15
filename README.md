@@ -349,6 +349,8 @@ Copy `.env.example` to `.env` and fill it in:
 | `DATABASE_URL`   | Like `postgresql://myuser:mypass@localhost:5432/mydb` for a local server                                                 |
 | `PROFILE_THEMES` | `on` to change the avatar, banner and custom status with the seasons and holidays by itself. Only on one copy of the bot |
 | `STATUS_PORT`    | Where `GET /status` answers with its servers and members, for a dashboard such as dash. `8080` if left out               |
+| `API_SECRET`     | A long random text the bot's own dashboard (the `dashboard` folder) has to send. Without it the bot has no API for it    |
+| `API_PORT`       | Where that API answers. `8081` if left out. Never reachable from outside, only for the dashboard                         |
 
 ### 5. Create the tables
 

@@ -1,0 +1,145 @@
+import type { Block, BlockOf } from '../utility/messages/types';
+
+/**
+ * What the bot's API and the dashboard send each other. Only types, and only relative imports, as the dashboard uses this file too and is
+ * a package of its own.
+ */
+
+/** A text with placeholders. Null is the default text. */
+export type WelcomeText = Omit<BlockOf<'text'>, 'text'> & { text: string | null };
+export type WelcomeBlock = WelcomeText | Exclude<Block, { type: 'text' }>;
+
+/**
+ * What a welcome or leave message is made of: the message builder's blocks, with placeholders in the texts and in place of the links of
+ * pictures. Without a color it's the one of its kind.
+ */
+export interface WelcomeContent {
+  color: number | null;
+  blocks: WelcomeBlock[];
+}
+
+export type WelcomeKind = 'welcome' | 'leave';
+
+/** GET /servers: the bot, and the servers it's on out of the ones that were asked about. */
+export interface ServersAnswer {
+  bot: {
+    name: string;
+    avatar: string;
+    /** The link that adds it to a server, which `guild_id` can be put on. */
+    invite: string;
+  };
+  servers: ServerSummary[];
+}
+
+export interface ServerSummary {
+  id: string;
+  name: string;
+  icon: string | null;
+  members: number;
+}
+
+export interface ServerChannel {
+  id: string;
+  name: string;
+  /** Whether messages can be posted in it at all, which they can't in a forum. */
+  isText: boolean;
+  /** Whether the bot is allowed to post there. */
+  canPost: boolean;
+}
+
+export interface ServerRole {
+  id: string;
+  name: string;
+  /** Whether a button can give it: the bot is able to, and whoever asks is allowed to hand it out. */
+  canGive: boolean;
+}
+
+export interface ServerEmoji {
+  id: string;
+  name: string;
+  animated: boolean;
+}
+
+/** GET /servers/:id: everything of a server the pages pick from. */
+export interface ServerAnswer extends ServerSummary {
+  channels: ServerChannel[];
+  roles: ServerRole[];
+  emojis: ServerEmoji[];
+  /** Whoever asks, who the messages are shown for. */
+  member: { id: string; name: string };
+}
+
+/** What a placeholder says for whoever asks: a date in milliseconds, a number, or a text. Null where there's none. */
+export interface PlaceholderAnswer {
+  kind: 'text' | 'date' | 'count';
+  value: string | number | null;
+}
+
+export interface WelcomeMessageInput {
+  enabled: boolean;
+  channelId: string | null;
+  /** Whether bots get one too. */
+  bots: boolean;
+  /** Mentions in its texts are written by name, like #rules. */
+  content: WelcomeContent;
+}
+
+export type WelcomeMessages = Record<WelcomeKind, WelcomeMessageInput>;
+
+/** GET and PUT /servers/:id/welcome. */
+export interface WelcomeAnswer {
+  messages: WelcomeMessages;
+  /** Which version of the messages this is, sent back when saving, so changes someone else made meanwhile aren't undone. */
+  version: string;
+  /** What messages that weren't changed have, in the server's language. */
+  defaults: { text: Record<WelcomeKind, string>; color: Record<WelcomeKind, number>; content: WelcomeContent };
+  placeholders: Record<string, PlaceholderAnswer>;
+}
+
+export interface WelcomeSaveInput {
+  messages: WelcomeMessages;
+  version: string;
+}
+
+/** POST /servers/:id/welcome/test: post a message as it is on the page, with whoever asks as the member. */
+export interface WelcomeTestInput {
+  kind: WelcomeKind;
+  channelId: string | null;
+  content: WelcomeContent;
+}
+
+export interface WelcomeTestAnswer {
+  url: string;
+}
+
+/** Why something wasn't done. */
+export type ApiErrorCode =
+  | 'unauthorized'
+  /** There's no such server, or the bot isn't on it. */
+  | 'notFound'
+  /** They aren't allowed to manage the server. */
+  | 'forbidden'
+  /** Discord couldn't be asked, or the server has an outage. */
+  | 'unavailable'
+  /** Something that isn't what the page sends. */
+  | 'invalid'
+  /** It was changed somewhere else since it was loaded. */
+  | 'outdated'
+  | 'tooFast'
+  | 'noChannel'
+  /** The channel is gone, or the bot can't post there. */
+  | 'channel'
+  /** A button gives a role that it can't, or that they can't hand out. */
+  | 'role'
+  /** A link or picture isn't one. */
+  | 'link'
+  /** Discord wouldn't take the message: it's empty, or has too much text or too many parts. */
+  | 'empty'
+  | 'tooLong'
+  | 'tooMany'
+  | 'postFailed'
+  | 'failed';
+
+export interface ApiErrorAnswer {
+  error: ApiErrorCode;
+}

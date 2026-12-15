@@ -1,0 +1,77 @@
+import { createHash, timingSafeEqual } from 'node:crypto';
+
+import type { Client } from 'discord.js';
+import { t } from 'i18next';
+
+import { requireAccess } from 'api/access';
+import { asSnowflake } from 'api/content';
+import { ApiError } from 'api/error';
+import { describeServer, listServers } from 'api/servers';
+import { getWelcome, saveWelcome, testWelcome } from 'api/welcome';
+
+import { logger } from 'utility/logger';
+
+/**
+ * The bot's API for its dashboard, on API_PORT (8081 by default) and only with an API_SECRET, which the dashboard has to send. It says who's
+ * asking, as it's where they logged in with Discord, and the bot checks what they may do. Not meant to be reachable from outside.
+ */
+
+const MAX_BODY = 256 * 1024;
+/** The most servers asked about at once, which is as many as someone can be on. */
+const MAX_SERVERS = 200;
+
+const hash = (text: string) => createHash('sha256').update(text).digest();
+/** Compared as hashes, so how long it takes says nothing about the secret. */
+const isSecret = (header: string | null, secret: string) => timingSafeEqual(hash(header ?? ''), hash(`Bearer ${secret}`));
+
+async function answer(request: Request, client: Client<true>): Promise<unknown> {
+  const { pathname, searchParams } = new URL(request.url);
+  const userId = asSnowflake(request.headers.get('X-User-Id'));
+  const [root, guildId, page, action, ...rest] = pathname.slice(1).split('/');
+  if (root !== 'servers' || rest.length > 0) throw new ApiError('notFound');
+
+  if (guildId === undefined) {
+    if (request.method !== 'GET') throw new ApiError('notFound');
+    return listServers(client, (searchParams.get('ids')?.split(',') ?? []).filter(Boolean).slice(0, MAX_SERVERS));
+  }
+
+  const route = [request.method, page, action].filter(Boolean).join(' ');
+  const access = await requireAccess(client, asSnowflake(guildId), userId);
+  const body = () =>
+    request.json().catch(() => {
+      throw new ApiError('invalid');
+    });
+  switch (route) {
+    case 'GET':
+      return describeServer(access);
+    case 'GET welcome':
+      return getWelcome(access);
+    case 'PUT welcome':
+      return saveWelcome(access, await body());
+    case 'POST welcome test':
+      return testWelcome(access, await body());
+    default:
+      throw new ApiError('notFound');
+  }
+}
+
+/** Answer a request of the dashboard. */
+export async function handleApiRequest(request: Request, client: Client, secret: string): Promise<Response> {
+  try {
+    if (!isSecret(request.headers.get('Authorization'), secret)) throw new ApiError('unauthorized');
+    if (!client.isReady()) throw new ApiError('unavailable');
+    return Response.json(await answer(request, client), { headers: { 'Cache-Control': 'no-store' } });
+  } catch (error) {
+    if (error instanceof ApiError) return error.toResponse();
+    logger.error(error, t('system.api.failed', { method: request.method, path: new URL(request.url).pathname }));
+    return new ApiError('failed').toResponse();
+  }
+}
+
+export function serveApi(client: Client) {
+  const secret = process.env.API_SECRET;
+  if (!secret) return;
+  const port = Number(process.env.API_PORT ?? 8081);
+  Bun.serve({ port, maxRequestBodySize: MAX_BODY, fetch: (request) => handleApiRequest(request, client, secret) });
+  logger.info(t('system.api.serving', { port }));
+}

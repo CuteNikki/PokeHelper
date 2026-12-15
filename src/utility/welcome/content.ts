@@ -1,4 +1,4 @@
-import type { WelcomeKind } from 'database/welcome';
+import type { WelcomeBlock, WelcomeContent, WelcomeKind, WelcomeText } from 'api/types';
 
 import { DiscordLimits } from 'utility/discordLimits';
 import type { Translate } from 'utility/i18next';
@@ -6,18 +6,7 @@ import type { Block, BlockOf, MessageContent, Picture } from 'utility/messages/c
 import { shorten } from 'utility/text';
 import { fillPlaceholders, isHttpsLink, type PlaceholderValues } from 'utility/welcome/placeholders';
 
-/** A text of a welcome message. Null is the default text, which is in the server's language. */
-export type WelcomeText = Omit<BlockOf<'text'>, 'text'> & { text: string | null };
-export type WelcomeBlock = WelcomeText | Exclude<Block, { type: 'text' }>;
-
-/**
- * What a welcome or leave message is made of: the message builder's blocks, with placeholders in the texts and in place of the links of
- * pictures. Without a color it's the one of its kind.
- */
-export interface WelcomeContent {
-  color: number | null;
-  blocks: WelcomeBlock[];
-}
+export type { WelcomeContent };
 
 /** A picture by its link or placeholder. */
 export const pictureFrom = (id: string, url: string): Picture => ({ id, source: { url }, description: null, spoiler: false });

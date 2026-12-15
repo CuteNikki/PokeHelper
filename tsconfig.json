@@ -28,6 +28,7 @@
     "noPropertyAccessFromIndexSignature": false,
 
     "paths": {
+      "api/*": ["./src/api/*"],
       "database/*": ["./src/database/*"],
       "classes/*": ["./src/classes/*"],
       "generated/*": ["./generated/*"],

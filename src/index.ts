@@ -1,6 +1,8 @@
 import { GatewayIntentBits, Partials } from 'discord.js';
 import { t } from 'i18next';
 
+import { serveApi } from 'api/server';
+
 import { ExtendedClient } from 'classes/base/client';
 
 import { prisma } from 'database/index';
@@ -67,3 +69,4 @@ await Promise.all([
 await client.login(process.env.DISCORD_TOKEN);
 
 serveStatus(client);
+serveApi(client);
