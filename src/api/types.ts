@@ -65,6 +65,12 @@ export interface ServerChannel {
 export interface ServerRole {
   id: string;
   name: string;
+  /** Its color as a number, or 0 for none, which Discord shows as the default one. */
+  color: number;
+  /** The picture uploaded as its icon, or null for none. */
+  icon: string | null;
+  /** The standard emoji used as its icon instead of a picture, or null for none. */
+  emoji: string | null;
   /** Whether a button can give it: the bot is able to, and whoever asks is allowed to hand it out. */
   canGive: boolean;
 }

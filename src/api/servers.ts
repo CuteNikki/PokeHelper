@@ -10,6 +10,8 @@ import { missingBotPermissions } from 'utility/settings';
 
 /** How big the pictures of servers and the bot are asked for, which is sharp at the sizes the dashboard shows them in. */
 const ICON_SIZE = 128;
+/** Role icons sit next to a name in a list, so a small picture is enough. */
+const ROLE_ICON_SIZE = 32;
 
 /** Everything the bot's features use, as in the README. */
 const INVITE_PERMISSIONS: PermissionsString[] = [
@@ -92,6 +94,9 @@ export function describeServer({ guild, member }: Access): ServerAnswer {
       .map((role) => ({
         id: role.id,
         name: role.name,
+        color: role.colors.primaryColor,
+        icon: role.iconURL({ size: ROLE_ICON_SIZE }),
+        emoji: role.unicodeEmoji,
         canGive: canHandOutRoles && getRoleProblem(guild, role.id) === null && !isRoleAboveMember(member, role.id),
       })),
     emojis,
