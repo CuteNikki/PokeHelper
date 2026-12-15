@@ -10,19 +10,13 @@ import { InputGroupButton } from '@/components/ui/input-group';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { twemojiUrl } from '@/lib/discord/markdown';
+import { EMOJI_DATA, EMOJI_VERSION } from '@/lib/emoji-data';
 import type { MessageData } from '@/lib/placeholders';
 
 type ServerEmoji = MessageData['server']['emojis'][number];
 
 /** As many emoji in a row as fit the popup on the narrowest phones. */
 const COLUMNS = 8;
-/**
- * The newest emoji version Twemoji has pictures for, which is what Discord shows them as. The picker would otherwise offer what the
- * device's own font can show, some of which would have no picture.
- */
-const EMOJI_VERSION = 15;
-/** Where the site serves Emojibase's list of emoji from, rather than a CDN. */
-const EMOJI_DATA = '/emoji-data';
 
 const CUSTOM_EMOJI = /^<(a?):(\w+):(\d+)>$/;
 
@@ -101,6 +95,7 @@ export function EmojiPicker({ children, emojis, onPick, onRemove, keepFocus = fa
         <Picker.Root
           locale={locale}
           columns={COLUMNS}
+          // Rather than what the device's own font can show, some of which Twemoji has no picture for
           emojiVersion={EMOJI_VERSION}
           emojibaseUrl={EMOJI_DATA}
           onEmojiSelect={({ emoji }) => pick(emoji)}

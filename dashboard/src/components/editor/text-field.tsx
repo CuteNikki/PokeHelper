@@ -8,7 +8,9 @@ import { flushSync } from 'react-dom';
 import { RoleName } from '@/components/editor/role-name';
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
 import { useTimeZone } from '@/components/local-time';
-import { formatTimestamp } from '@/lib/discord/markdown';
+import { emojiPicture } from '@/components/editor/emoji-picker';
+import { formatTimestamp, twemojiUrl } from '@/lib/discord/markdown';
+import { type StandardEmoji, useStandardEmojis } from '@/lib/emoji-data';
 import { mentionRanges } from '@/lib/mentions';
 import { isKnownPlaceholder, type MessageData, PLACEHOLDER_NAMES, PLACEHOLDER_PATTERN } from '@/lib/placeholders';
 
@@ -42,6 +44,11 @@ const MENTION = /(?<![\p{L}\p{N}_#@])([#@])([^\s#@]*)$/u;
 /** The rest of what's being written after the cursor, which a suggestion replaces too. */
 const PLACEHOLDER_REST = /^[\w.]*(?::\w*)?\}?/;
 const MENTION_REST = /^[^\s#@]*/;
+/** An emoji being written by name, from two letters on like in Discord. Not after a letter or number, like in a time, or in `<:name:id>`. */
+const EMOJI_TYPING = /(?<![\p{L}\p{N}_:<]):([\w~]{2,})$/u;
+const EMOJI_REST = /^[\w~]*:?/;
+/** As many emoji as are worth scrolling through, of the hundreds a short name can match. */
+const MAX_EMOJI_SUGGESTIONS = 30;
 
 interface Suggestion {
   key: string;
@@ -60,7 +67,7 @@ interface Typing {
   start: number;
   rest: RegExp;
   /** What the list is, for screen readers. */
-  kind: 'placeholders' | 'channels' | 'roles';
+  kind: 'placeholders' | 'channels' | 'roles' | 'emoji';
   suggestions: Suggestion[];
 }
 
@@ -100,9 +107,54 @@ function placeholderSuggestions([, query, styleQuery]: RegExpExecArray, data: Me
 }
 
 /** What's being written at the cursor: a placeholder, or a channel or role by name, or null for none of them. */
-function typingAt(before: string, data: MessageData, example: (filled: string) => string): Typing | null {
+/** The server's emoji and the standard ones whose names have what's typed, the server's first, as they're its own. */
+function emojiSuggestions(query: string, data: MessageData, standard: StandardEmoji[]): Suggestion[] {
+  const search = query.toLowerCase();
+  const server = matching(data.server.emojis, query, (emoji) => emoji.name).map((emoji) => {
+    const written = `<${emoji.animated ? 'a' : ''}:${emoji.name}:${emoji.id}>`;
+    // Written by name, like mentions, and turned into the emoji when it's saved
+    return { key: emoji.id, value: `:${emoji.name}:`, label: <EmojiLabel picture={emojiPicture(written)} name={`:${emoji.name}:`} /> };
+  });
+  // Like Discord, by the short name first, then by the name in the page's language, then by what it's about
+  const rank = (emoji: StandardEmoji) => {
+    if (emoji.shortcodes.includes(search)) return 0;
+    if (emoji.shortcodes.some((code) => code.startsWith(search))) return 1;
+    const label = emoji.label.toLowerCase();
+    if (label.startsWith(search)) return 2;
+    if (label.includes(search) || emoji.shortcodes.some((code) => code.includes(search))) return 3;
+    return emoji.tags.some((tag) => tag.toLowerCase().startsWith(search)) ? 4 : null;
+  };
+  const ranked = standard.flatMap((emoji) => {
+    const place = rank(emoji);
+    return place === null ? [] : [{ emoji, place }];
+  });
+  const standardOnes = ranked
+    .toSorted((a, b) => a.place - b.place)
+    .map(({ emoji }) => ({
+      key: emoji.emoji,
+      value: emoji.emoji,
+      label: <EmojiLabel picture={twemojiUrl(emoji.emoji)} name={emoji.shortcodes[0] ? `:${emoji.shortcodes[0]}:` : emoji.label} detail={emoji.label} />,
+    }));
+  return [...server, ...standardOnes].slice(0, MAX_EMOJI_SUGGESTIONS);
+}
+
+function EmojiLabel({ picture, name, detail }: { picture: string; name: string; detail?: string }) {
+  return (
+    <span className='flex min-w-0 items-center gap-2'>
+      {/* eslint-disable-next-line @next/next/no-img-element -- Emoji pictures are tiny and come in the size they're shown in */}
+      <img src={picture} alt='' className='size-5 shrink-0 object-contain' />
+      <span className='min-w-0 truncate'>{name}</span>
+      {/* Gives way first, so the name stays whole where it can */}
+      {detail && detail !== name && <span className='min-w-0 shrink-1000 truncate text-xs text-muted-foreground'>{detail}</span>}
+    </span>
+  );
+}
+
+function typingAt(before: string, data: MessageData, example: (filled: string) => string, standard: StandardEmoji[] | null): Typing | null {
   const typed = TYPING.exec(before);
   if (typed) return { start: typed.index, rest: PLACEHOLDER_REST, kind: 'placeholders', suggestions: placeholderSuggestions(typed, data, example) };
+  const emoji = EMOJI_TYPING.exec(before);
+  if (emoji) return { start: emoji.index, rest: EMOJI_REST, kind: 'emoji', suggestions: emojiSuggestions(emoji[1]!, data, standard ?? []) };
   const mention = MENTION.exec(before);
   if (!mention) return null;
   const [, prefix, query] = mention;
@@ -188,7 +240,10 @@ export function TextField({ ref, text, data, autoFocus = false, onChange }: Text
     const timestamp = TIMESTAMP.exec(filled);
     return timestamp ? formatTimestamp(Number(timestamp[1]), timestamp[2]!, { locale, timeZone }, data.now) : filled;
   };
-  const typing = typingAt(text.slice(0, caret), data, example);
+  const before = text.slice(0, caret);
+  // Loaded once an emoji is first written by name; the server's are there before that
+  const standard = useStandardEmojis(locale, EMOJI_TYPING.test(before));
+  const typing = typingAt(before, data, example, standard);
   const suggestions = typing && typing.start !== dismissed ? typing.suggestions : [];
   const takesStyles = suggestions[active]?.takesStyles ?? false;
   const isOpen = suggestions.length > 0;
@@ -255,7 +310,7 @@ export function TextField({ ref, text, data, autoFocus = false, onChange }: Text
             <div
               id={listId}
               role='listbox'
-              aria-label={typing?.kind === 'placeholders' ? t('placeholders') : tMention(typing?.kind ?? 'channels')}
+              aria-label={typing?.kind === 'placeholders' ? t('placeholders') : typing?.kind === 'emoji' ? t('emoji') : tMention(typing?.kind ?? 'channels')}
               className='flex min-h-0 flex-col overflow-y-auto p-1'
             >
               {suggestions.map((entry, index) => (

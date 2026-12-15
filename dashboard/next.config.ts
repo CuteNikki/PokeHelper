@@ -15,7 +15,7 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     '/*': ['./docs/**/*', './legal/**/*', './texts/**/*'],
     '/emoji/[file]': ['./node_modules/@twemoji/svg/*.svg'],
-    '/emoji-data/[locale]/[file]': ['./node_modules/emojibase-data/{en,de}/{data,messages}.json'],
+    '/emoji-data/[locale]/[file]': ['./node_modules/emojibase-data/{en,de}/{data,messages}.json', './node_modules/emojibase-data/en/shortcodes/iamcal.json'],
   },
   headers: () =>
     Promise.resolve([
