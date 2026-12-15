@@ -12,7 +12,7 @@ const nextConfig: NextConfig = {
   turbopack: { root: import.meta.dirname },
   outputFileTracingRoot: import.meta.dirname,
   // Read while the site runs
-  outputFileTracingIncludes: { '/*': ['./docs/**/*', './legal/**/*'] },
+  outputFileTracingIncludes: { '/*': ['./docs/**/*', './legal/**/*'], '/emoji/[file]': ['./node_modules/@twemoji/svg/*.svg'] },
   headers: () =>
     Promise.resolve([
       {
