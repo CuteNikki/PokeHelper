@@ -15,12 +15,17 @@ export const ensureGuild = (guildId: string): Promise<void> =>
 /** Forget that a server has a row, once it's deleted. */
 export const forgetGuild = (guildId: string) => known.forget(guildId);
 
-/** Mark every guild not in `presentGuildIds` as left, keeping the time it was first marked. */
-export const markOtherGuildsLeft = async (presentGuildIds: string[], at: Date) =>
-  prisma.guild.updateMany({
-    where: { guildId: { notIn: presentGuildIds }, leftAt: null },
+/**
+ * Mark every guild not in `presentGuildIds` as left, keeping the time it was first marked.
+ * @param isOwn Whether a guild would be among the present ones if the bot was on it. Any others belong to another process and are left alone.
+ */
+export async function markOtherGuildsLeft(presentGuildIds: string[], at: Date, isOwn: (guildId: string) => boolean) {
+  const missing = await prisma.guild.findMany({ where: { guildId: { notIn: presentGuildIds }, leftAt: null }, select: { guildId: true } });
+  return prisma.guild.updateMany({
+    where: { guildId: { in: missing.map((guild) => guild.guildId).filter(isOwn) }, leftAt: null },
     data: { leftAt: at },
   });
+}
 
 /** Mark a guild as left, keeping the time it was first marked. */
 export const markGuildLeft = async (guildId: string, at: Date) =>
@@ -36,9 +41,10 @@ export const clearGuildsLeft = async (guildIds: string[]) =>
     data: { leftAt: null },
   });
 
-/** Delete the guilds the bot left before `cutoff`, with all their data. */
-export async function deleteGuildsLeftBefore(cutoff: Date) {
-  const guildIds = (await prisma.guild.findMany({ where: { leftAt: { lt: cutoff } }, select: { guildId: true } })).map((guild) => guild.guildId);
+/** Delete the guilds the bot left before `cutoff`, with all their data, out of the ones that are this process's own. */
+export async function deleteGuildsLeftBefore(cutoff: Date, isOwn: (guildId: string) => boolean) {
+  const left = await prisma.guild.findMany({ where: { leftAt: { lt: cutoff } }, select: { guildId: true } });
+  const guildIds = left.map((guild) => guild.guildId).filter(isOwn);
   // Mentions of people who are away belong to them, not the server, so they don't go with it by themselves
   const [, deleted] = await prisma.$transaction([
     prisma.afkMention.deleteMany({ where: { guildId: { in: guildIds } } }),
