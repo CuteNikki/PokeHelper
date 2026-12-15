@@ -470,6 +470,7 @@
       "bold": "Bold",
       "italic": "Italic",
       "placeholder": "Insert a placeholder",
+      "emoji": "Insert an emoji",
       "field": "Text",
       "placeholders": "Placeholders",
       "length": "characters in the whole message",

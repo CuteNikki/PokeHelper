@@ -3,7 +3,7 @@
 import { EmojiPicker as Picker, type Locale } from 'frimousse';
 import { SmilePlus } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { InputGroupButton } from '@/components/ui/input-group';
@@ -39,16 +39,31 @@ export function emojiPicture(emoji: string) {
 
 const CELL = 'flex size-8 items-center justify-center rounded-md hover:bg-accent data-active:bg-accent';
 
-/** A button for the emoji of a button: the server's emoji and the standard ones, drawn like Discord draws them. */
-export function EmojiPicker({ value, emojis, onChange }: { value: string | null; emojis: ServerEmoji[]; onChange: (emoji: string | null) => void }) {
+interface EmojiPickerProps {
+  /** The button that opens it. */
+  children: ReactNode;
+  emojis: ServerEmoji[];
+  /** A standard emoji as itself, or one of the server's. */
+  onPick: (emoji: string | ServerEmoji) => void;
+  /** Offers to take the emoji away, for one that has one. */
+  onRemove?: () => void;
+  /** Leaves the focus where onPick put it, like back in a text, rather than on the button that opened it. */
+  keepFocus?: boolean;
+}
+
+/** A popup to pick from the server's emoji and the standard ones, drawn like Discord draws them. */
+export function EmojiPicker({ children, emojis, onPick, onRemove, keepFocus = false }: EmojiPickerProps) {
   const t = useTranslations('editor.emoji');
   const locale = useLocale() as Locale;
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
-  const pick = (emoji: string | null) => {
-    onChange(emoji);
+  const close = () => {
     setOpen(false);
     setSearch('');
+  };
+  const pick = (emoji: string | ServerEmoji) => {
+    close();
+    onPick(emoji);
   };
   const found = emojis.filter((emoji) => emoji.name.toLowerCase().includes(search.trim().toLowerCase()));
 
@@ -81,12 +96,8 @@ export function EmojiPicker({ value, emojis, onChange }: { value: string | null;
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <InputGroupButton size='icon-xs' aria-label={value ? t('change') : t('pick')} title={value ? t('change') : t('pick')}>
-          {value ? <img src={emojiPicture(value)} alt='' className='size-5' /> : <SmilePlus />}
-        </InputGroupButton>
-      </PopoverTrigger>
-      <PopoverContent align='start' className='w-auto gap-2 p-2'>
+      <PopoverTrigger asChild>{children}</PopoverTrigger>
+      <PopoverContent align='start' className='w-auto gap-2 p-2' onCloseAutoFocus={keepFocus ? (event) => event.preventDefault() : undefined}>
         <Picker.Root
           locale={locale}
           columns={COLUMNS}
@@ -112,7 +123,7 @@ export function EmojiPicker({ value, emojis, onChange }: { value: string | null;
                 {found.length > 0 ? (
                   <div className='grid h-72 [scrollbar-gutter:stable] auto-rows-min grid-cols-8 overflow-y-auto px-0.5'>
                     {found.map((emoji) => (
-                      <button key={emoji.id} type='button' className={CELL} title={`:${emoji.name}:`} onClick={() => pick(written(emoji))}>
+                      <button key={emoji.id} type='button' className={CELL} title={`:${emoji.name}:`} onClick={() => pick(emoji)}>
                         <img src={emojiPicture(written(emoji))} alt={`:${emoji.name}:`} className='size-6 object-contain' loading='lazy' />
                       </button>
                     ))}
@@ -127,12 +138,35 @@ export function EmojiPicker({ value, emojis, onChange }: { value: string | null;
             standard
           )}
         </Picker.Root>
-        {value && (
-          <Button variant='ghost' size='sm' onClick={() => pick(null)}>
+        {onRemove && (
+          <Button
+            variant='ghost'
+            size='sm'
+            onClick={() => {
+              close();
+              onRemove();
+            }}
+          >
             {t('remove')}
           </Button>
         )}
       </PopoverContent>
     </Popover>
+  );
+}
+
+/** The emoji of a button, picked with a button in its label's field. */
+export function ButtonEmoji({ value, emojis, onChange }: { value: string | null; emojis: ServerEmoji[]; onChange: (emoji: string | null) => void }) {
+  const t = useTranslations('editor.emoji');
+  return (
+    <EmojiPicker
+      emojis={emojis}
+      onPick={(emoji) => onChange(typeof emoji === 'string' ? emoji : written(emoji))}
+      onRemove={value ? () => onChange(null) : undefined}
+    >
+      <InputGroupButton size='icon-xs' aria-label={value ? t('change') : t('pick')} title={value ? t('change') : t('pick')}>
+        {value ? <img src={emojiPicture(value)} alt='' className='size-5' /> : <SmilePlus />}
+      </InputGroupButton>
+    </EmojiPicker>
   );
 }

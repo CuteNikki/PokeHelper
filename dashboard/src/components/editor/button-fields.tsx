@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { type ReactNode, useId } from 'react';
 
 import { toHex } from '@/components/editor/color-picker';
-import { EmojiPicker } from '@/components/editor/emoji-picker';
+import { ButtonEmoji } from '@/components/editor/emoji-picker';
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
@@ -81,7 +81,7 @@ export function ButtonFields({ button, data, onChange }: { button: MessageButton
         <FieldLabel htmlFor={`${id}-label`}>{t('label')}</FieldLabel>
         <InputGroup>
           <InputGroupAddon>
-            <EmojiPicker value={button.emoji} emojis={data.server.emojis} onChange={(emoji) => onChange({ ...button, emoji })} />
+            <ButtonEmoji value={button.emoji} emojis={data.server.emojis} onChange={(emoji) => onChange({ ...button, emoji })} />
           </InputGroupAddon>
           <InputGroupInput
             id={`${id}-label`}

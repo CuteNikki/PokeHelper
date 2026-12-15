@@ -1,11 +1,12 @@
 'use client';
 
 import { cn } from 'cn';
-import { Bold, Braces, Italic, Plus, Trash2 } from 'lucide-react';
+import { Bold, Braces, Italic, Plus, Smile, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useId, useRef } from 'react';
 
 import { ButtonFields } from '@/components/editor/button-fields';
+import { EmojiPicker } from '@/components/editor/emoji-picker';
 import { IconButton } from '@/components/editor/icon-button';
 import { PictureField } from '@/components/editor/picture-field';
 import { type TextActions, TextField } from '@/components/editor/text-field';
@@ -119,6 +120,10 @@ function TextFields({ block, data, defaultText, textLength, autoFocus, onChange 
           <IconButton icon={Bold} label={t('text.bold')} onMouseDown={keepFocus} onClick={() => actions.current?.wrap('**')} />
           <IconButton icon={Italic} label={t('text.italic')} onMouseDown={keepFocus} onClick={() => actions.current?.wrap('*')} />
           <IconButton icon={Braces} label={t('text.placeholder')} onMouseDown={keepFocus} onClick={() => actions.current?.insert('{')} />
+          {/* The server's emoji are written by name, like mentions, and turned into the emoji when it's saved */}
+          <EmojiPicker emojis={data.server.emojis} keepFocus onPick={(emoji) => actions.current?.insert(typeof emoji === 'string' ? emoji : `:${emoji.name}:`)}>
+            <IconButton icon={Smile} label={t('text.emoji')} onMouseDown={keepFocus} />
+          </EmojiPicker>
         </div>
         <div className='relative rounded-lg border border-input px-2.5 pt-2 pb-6 text-base transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 md:text-sm dark:bg-input/30'>
           <TextField
