@@ -136,32 +136,33 @@
 
 :root {
   --radius: 0.625rem;
+  /* The greys lean a little towards the blue of the primary color, so its blue doesn't stand apart from them */
   --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --foreground: oklch(0.145 0.025 272);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.145 0.025 272);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
+  --popover-foreground: oklch(0.145 0.025 272);
   /* The blue of the bot's messages, #3b4cca */
   --primary: oklch(0.47 0.19 270);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.5 0 0);
-  --accent: oklch(0.96 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0.006 272);
+  --secondary: oklch(0.97 0.006 272);
+  --secondary-foreground: oklch(0.205 0.025 272);
+  --muted: oklch(0.97 0.006 272);
+  --muted-foreground: oklch(0.5 0.02 272);
+  --accent: oklch(0.96 0.006 272);
+  --accent-foreground: oklch(0.205 0.025 272);
   --destructive: oklch(0.53 0.22 27);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
+  --border: oklch(0.922 0.006 272);
+  --input: oklch(0.922 0.006 272);
   --ring: oklch(0.6 0.15 270);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar: oklch(0.985 0.006 272);
+  --sidebar-foreground: oklch(0.145 0.025 272);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: oklch(0.95 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-accent: oklch(0.95 0.006 272);
+  --sidebar-accent-foreground: oklch(0.205 0.025 272);
+  --sidebar-border: oklch(0.922 0.006 272);
   --sidebar-ring: var(--ring);
 
   /* The mascot, with the colors of the bot's profile picture */
@@ -194,28 +195,28 @@
 }
 
 .dark {
-  --background: oklch(0.16 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.2 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.22 0 0);
-  --popover-foreground: oklch(0.985 0 0);
+  --background: oklch(0.16 0.025 272);
+  --foreground: oklch(0.985 0.006 272);
+  --card: oklch(0.2 0.025 272);
+  --card-foreground: oklch(0.985 0.006 272);
+  --popover: oklch(0.22 0.025 272);
+  --popover-foreground: oklch(0.985 0.006 272);
   --primary: oklch(0.55 0.19 272);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.27 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.25 0 0);
-  --muted-foreground: oklch(0.71 0 0);
-  --accent: oklch(0.28 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --primary-foreground: oklch(0.985 0.006 272);
+  --secondary: oklch(0.27 0.025 272);
+  --secondary-foreground: oklch(0.985 0.006 272);
+  --muted: oklch(0.25 0.025 272);
+  --muted-foreground: oklch(0.71 0.02 272);
+  --accent: oklch(0.28 0.025 272);
+  --accent-foreground: oklch(0.985 0.006 272);
   --destructive: oklch(0.7 0.19 22);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.65 0.15 272);
-  --sidebar: oklch(0.185 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.26 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar: oklch(0.185 0.025 272);
+  --sidebar-foreground: oklch(0.985 0.006 272);
+  --sidebar-accent: oklch(0.26 0.025 272);
+  --sidebar-accent-foreground: oklch(0.985 0.006 272);
   --sidebar-border: oklch(1 0 0 / 10%);
 
   --mascot: #ecca62;
