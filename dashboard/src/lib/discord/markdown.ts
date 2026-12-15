@@ -1,4 +1,4 @@
-// Made by `bun run site-messages` in the bot's folder from src/scripts/preview/markdown.ts. Don't change it here.
+// Made by `bun run site-code` in the bot's folder from src/scripts/preview/markdown.ts. Don't change it here.
 /**
  * Discord's markdown as HTML, for the message previews: headings, small text, quotes, lists, code, bold and the rest, links,
  * mentions, timestamps and emojis. Close to how Discord reads it, not a full copy of its parser.

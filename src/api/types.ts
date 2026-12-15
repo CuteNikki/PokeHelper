@@ -1,6 +1,6 @@
 import type { Block, BlockOf, Content } from '../utility/messages/types';
 
-export type { Box, ButtonAction, ButtonColor, MessageButton, Part, Picture } from '../utility/messages/types';
+export type { Box, ButtonAction, ButtonColor, Content, MessageButton, Part, Picture } from '../utility/messages/types';
 
 /**
  * What the bot's API and the dashboard send each other. Only types, and only relative imports, as the dashboard uses this file too and is
