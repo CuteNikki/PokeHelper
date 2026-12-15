@@ -30,17 +30,18 @@ import { MAX_EMOJI_LENGTH, parseEmoji } from 'utility/emoji';
 import { getTranslate, type Translate } from 'utility/i18next';
 import {
   BESIDE,
-  lastPage,
   loadEditorContext,
   NEW,
-  pageOfBlock,
+  parseNew,
   picturePage,
   renderBlock,
   renderEditor,
+  renderListOf,
   CUSTOM_MESSAGE_CONFIG_ID,
 } from 'utility/messages/editor';
 import {
   BUTTON_COLORS,
+  findBlock,
   isButtonLink,
   MAX_CUSTOM_MESSAGES,
   MAX_GALLERY_PICTURES,
@@ -48,6 +49,7 @@ import {
   MAX_NAME_LENGTH,
   MAX_PICTURE_DESCRIPTION_LENGTH,
   newId,
+  placePart,
   ROLE_MODES,
   type Block,
   type ButtonAction,
@@ -288,8 +290,8 @@ export function buildButtonModal(
 
 type Result = MessageContent | { error: string };
 
-/** Find a block of the draft, or null if it was taken out meanwhile. */
-const findBlock = (draft: MessageContent, blockId: string) => draft.blocks.find((block) => block.id === blockId) ?? null;
+/** Find a block of the draft, wherever it is, or null if it was taken out meanwhile. */
+const blockIn = (draft: MessageContent, blockId: string) => findBlock(draft, blockId)?.block ?? null;
 const outdated = (t: Translate) => ({ error: t('customMessages.outdated') });
 
 /** The text typed into a text block's popup, with names turned into mentions. */
@@ -414,13 +416,11 @@ function submitText(interaction: ModalSubmitInteraction<'cached'>, blockId: stri
   const text = readText(interaction);
   return (draft: MessageContent): Result => {
     if (!text) return { error: t('customMessages.text.empty') };
-    if (blockId === NEW) {
-      draft.blocks.push({ id: newId(), type: 'text', text, accessory: null });
-    } else {
-      const block = findBlock(draft, blockId);
-      if (block?.type !== 'text') return outdated(t);
-      block.text = text;
-    }
+    const added = parseNew(blockId);
+    if (added) return placePart(draft, { id: newId(), type: 'text', text, accessory: null }, added.boxId);
+    const block = blockIn(draft, blockId);
+    if (block?.type !== 'text') return outdated(t);
+    block.text = text;
     return draft;
   };
 }
@@ -428,7 +428,7 @@ function submitText(interaction: ModalSubmitInteraction<'cached'>, blockId: stri
 /** Save a picture's popup: a picture in a block of them, or the one beside a text. */
 function submitPicture(interaction: ModalSubmitInteraction<'cached'>, blockId: string, itemId: string, t: Translate) {
   return async (draft: MessageContent): Promise<Result> => {
-    const block = findBlock(draft, blockId);
+    const block = blockIn(draft, blockId);
     if (block?.type === 'text' && itemId === BESIDE) {
       const current = block.accessory?.type === 'picture' ? block.accessory.picture : null;
       const picture = await readPicture(interaction, current, t);
@@ -459,8 +459,9 @@ function submitPictures(interaction: ModalSubmitInteraction<'cached'>, blockId: 
     const invalid = links.find((link) => !isHttpsLink(link));
     if (invalid) return { error: t('customMessages.picture.invalidLink') };
 
-    const existing = blockId === NEW ? null : findBlock(draft, blockId);
-    if (blockId !== NEW && existing?.type !== 'pictures') return outdated(t);
+    const added = parseNew(blockId);
+    const existing = added ? null : blockIn(draft, blockId);
+    if (!added && existing?.type !== 'pictures') return outdated(t);
     const block: Extract<Block, { type: 'pictures' }> = existing?.type === 'pictures' ? existing : { id: newId(), type: 'pictures', pictures: [] };
     if (block.pictures.length + uploads.length + links.length > MAX_GALLERY_PICTURES) {
       return { error: t('customMessages.pictures.tooMany', { max: MAX_GALLERY_PICTURES }) };
@@ -470,8 +471,7 @@ function submitPictures(interaction: ModalSubmitInteraction<'cached'>, blockId: 
     if ('error' in stored) return stored;
     const picture = (source: Picture['source']): Picture => ({ id: newId(), source, description: null, spoiler: false });
     block.pictures.push(...stored.map((upload) => picture({ upload })), ...links.map((url) => picture({ url })));
-    if (!existing) draft.blocks.push(block);
-    return draft;
+    return existing ? draft : placePart(draft, block, added?.boxId ?? null);
   };
 }
 
@@ -485,14 +485,14 @@ function submitButton(
   t: Translate,
 ) {
   return (draft: MessageContent, message: CustomMessage): Result => {
-    if (blockId === NEW) {
+    const added = parseNew(blockId);
+    if (added) {
       const button = readButton(interaction, type, message, others, null, t);
       if ('error' in button) return button;
-      draft.blocks.push({ id: newId(), type: 'buttons', buttons: [button] });
-      return draft;
+      return placePart(draft, { id: newId(), type: 'buttons', buttons: [button] }, added.boxId);
     }
 
-    const block = findBlock(draft, blockId);
+    const block = blockIn(draft, blockId);
     if (block?.type === 'text' && itemId === BESIDE) {
       const current = block.accessory?.type === 'button' ? block.accessory.button : null;
       const button = readButton(interaction, type, message, others, current, t);
@@ -560,15 +560,16 @@ export async function handleCustomMessageModal(interaction: ModalSubmitInteracti
   const outcome = await editDraft(interaction.guildId, messageId, change, t);
   if ('error' in outcome) return sendError(interaction, outcome.error);
 
-  // A new block shows in the editor, where it was added. Changes to a block show on its page
+  // A new block shows in the list it was added to, on its last page. Changes to a block show on its page
   const { message } = outcome;
   const context = await loadEditorContext(interaction.guild);
-  const block = blockId === NEW ? null : findBlock(message.draft, blockId);
+  const added = parseNew(blockId);
+  const block = added ? null : blockIn(message.draft, blockId);
   return interaction.editReply(
     block
       ? // On the page of the picture that was changed, or of the last picture for added ones
         renderBlock(message, block, context, t, picturePage(block, kind === KIND.picture ? itemId : undefined))
-      : renderEditor(message, context, t, blockId === NEW ? lastPage(message) : pageOfBlock(message, blockId)),
+      : renderListOf(message, blockId, context, t, added?.boxId),
   );
 }
 

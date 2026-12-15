@@ -1858,7 +1858,7 @@
       },
       {
         "label": "Color",
-        "description": "The bar at the side of the message, as a hex code like `#3B4CCA`. Leave it empty for none. Like the blocks, it changes once you post."
+        "description": "The bar at the side of the message's boxes, as a hex code like `#3B4CCA`, for all of them. Leave it empty for none. Like the blocks, it changes once you post."
       }
     ],
     "giveaway.settings": [

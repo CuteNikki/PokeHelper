@@ -11,6 +11,7 @@ import { SECOND } from 'utility/duration';
 import { guildTranslate } from 'utility/i18next';
 import { takeBurst } from 'utility/rateLimit';
 import { roleRefusal } from 'utility/settings';
+import { mapBlocks } from 'utility/messages/content';
 import { defaultWelcomeContent } from 'utility/welcome/content';
 import { mentionsToNames, type MentionTargets, mentionTargets, namesToMentions } from 'utility/welcome/mentions';
 import { DEFAULT_WELCOME_COLORS, placeholderValues, postWelcomeMessage, WELCOME_KINDS, welcomeChannelProblem } from 'utility/welcome/message';
@@ -25,10 +26,7 @@ const forKinds = <T>(valueOf: (kind: WelcomeKind) => T) => ({ welcome: valueOf('
 /** Change every text of the content, like between mentions and names. */
 const mapTexts = (content: WelcomeContent, change: (text: string, targets: MentionTargets) => string, guild: Guild): WelcomeContent => {
   const targets = mentionTargets(guild);
-  return {
-    ...content,
-    blocks: content.blocks.map((block) => (block.type === 'text' && block.text !== null ? { ...block, text: change(block.text, targets) } : block)),
-  };
+  return mapBlocks(content, (block) => [block.type === 'text' && block.text !== null ? { ...block, text: change(block.text, targets) } : block]);
 };
 
 const VERSION_SEPARATOR = '_';

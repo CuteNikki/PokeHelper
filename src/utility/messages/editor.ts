@@ -33,9 +33,15 @@ import {
   MAX_MESSAGE_COMPONENTS,
   type Block,
   type BlockOf,
+  type Box,
+  boxesOf,
   type ButtonActionType,
+  findBlock,
+  isBox,
+  isEmptyContent,
   type MessageButton,
   type MessageContent,
+  type Part,
   type Picture,
   uploadsOf,
 } from 'utility/messages/content';
@@ -57,6 +63,8 @@ export const CUSTOM_MESSAGE_CONFIG_ID = {
   open: 'cmsgcfg:open:',
   create: 'cmsgcfg:new',
   block: 'cmsgcfg:block:',
+  box: 'cmsgcfg:box:',
+  boxSpoiler: 'cmsgcfg:box-spoiler:',
   moveUp: 'cmsgcfg:up:',
   moveDown: 'cmsgcfg:down:',
   removeBlock: 'cmsgcfg:remove-block:',
@@ -76,6 +84,8 @@ export const CUSTOM_MESSAGE_CONFIG_ID = {
   beside: 'cmsgcfg:beside:',
   addButton: 'cmsgcfg:add-button:',
   removeItem: 'cmsgcfg:remove-item:',
+  /** Select: which box a block is in, or none. */
+  place: 'cmsgcfg:place:',
   /** Popups, see `utility/messages/modals`. */
   modal: 'cmsgcfg:m:',
 } as const;
@@ -97,6 +107,7 @@ export const BLOCK_ICONS: Record<Block['type'], IconName> = {
   divider: 'separator-horizontal',
   buttons: 'rectangle-horizontal',
 };
+export const BOX_ICON: IconName = 'folder';
 export const BUTTON_ACTION_ICONS: Record<ButtonActionType, IconName> = { link: 'link', message: 'message-square', role: 'tag' };
 /** The value of the select beside a text for nothing beside it, and a picture. Buttons go by what they do. */
 export const BESIDE_NOTHING = 'nothing';
@@ -104,6 +115,17 @@ export const BESIDE_PICTURE = 'picture';
 /** In place of a block or item ID: a new one, and the picture or button beside a text. */
 export const NEW = 'new';
 export const BESIDE = 'beside';
+/** The value of the select of where a block is for the message itself, outside of the boxes. */
+export const OUTSIDE = 'outside';
+
+/** Where a new block goes, in place of its ID: the message itself, or a box, as `new-<box>`. */
+export const newIn = (boxId: string | null) => (boxId ? `${NEW}-${boxId}` : NEW);
+
+/** Whether an ID in place of a block's is a new one, with the box it goes into, or null for the message itself. */
+export function parseNew(blockId: string): { boxId: string | null } | null {
+  if (blockId === NEW) return { boxId: null };
+  return blockId.startsWith(`${NEW}-`) ? { boxId: blockId.slice(NEW.length + 1) } : null;
+}
 
 const id = (prefix: string, ...parts: (string | number)[]) => `${prefix}${parts.join(':')}`;
 
@@ -194,6 +216,59 @@ function blockDetails(block: Block, context: EditorContext, t: Translate): strin
   }
 }
 
+/** The details of a box under its name, in the editor's list. */
+function boxDetails(box: Box, t: Translate): string[] {
+  const lines = [t('customMessages.box.blocks', { count: box.blocks.length })];
+  if (box.spoiler) lines.push(t('customMessages.box.hidden'));
+  return lines;
+}
+
+/** A box's place among the message's parts, counted from 1, to tell boxes apart. */
+const boxPosition = (message: CustomMessage, boxId: string) => message.draft.parts.findIndex((part) => part.id === boxId) + 1;
+
+/** The list a block or box is in: a box's blocks, or the message's parts. */
+function listOf(message: CustomMessage, id: string): { list: Part[]; box: Box | null } {
+  const found = findBlock(message.draft, id);
+  return found?.box ? { list: found.box.blocks, box: found.box } : { list: message.draft.parts, box: null };
+}
+
+/**
+ * A page of a list of parts, each with a button that opens it, and the buttons to page through them.
+ * @param pageId The custom ID of a button that shows another page of the list.
+ */
+function addPartList(
+  container: ContainerBuilder,
+  message: CustomMessage,
+  list: Part[],
+  pageId: (kind: string, target: number) => string,
+  context: EditorContext,
+  t: Translate,
+  requestedPage: number,
+) {
+  const { page, pages } = clampPage(requestedPage, list.length, BLOCKS_PER_PAGE);
+  if (list.length === 0) container.addTextDisplayComponents(new TextDisplayBuilder().setContent(t('customMessages.editor.empty')));
+  list.slice(page * BLOCKS_PER_PAGE, (page + 1) * BLOCKS_PER_PAGE).forEach((part, index) => {
+    const position = page * BLOCKS_PER_PAGE + index + 1;
+    const type = isBox(part) ? t('customMessages.blockTypes.box') : t(`customMessages.blockTypes.${part.type}`);
+    const icon = textIcon(isBox(part) ? BOX_ICON : BLOCK_ICONS[part.type]);
+    const details = isBox(part) ? boxDetails(part, t) : blockDetails(part, context, t);
+    container.addSectionComponents(
+      new SectionBuilder()
+        .addTextDisplayComponents(
+          new TextDisplayBuilder().setContent([t('customMessages.editor.block', { position, type, icon }), ...details.map((line) => subtext(line))].join('\n')),
+        )
+        .setButtonAccessory(
+          new ButtonBuilder()
+            .setCustomId(id(isBox(part) ? CUSTOM_MESSAGE_CONFIG_ID.box : CUSTOM_MESSAGE_CONFIG_ID.block, message.id, part.id))
+            .setLabel(t('customMessages.editor.open'))
+            .setEmoji(buttonIcon('pencil'))
+            .setStyle(ButtonStyle.Secondary),
+        ),
+    );
+  });
+  if (pages > 1) container.addActionRowComponents(buildPageRow(page, pages, pageId, t, { goto: false, short: true }));
+}
+
 /** Where the message is posted, or why it isn't, and whether it has changes members don't see yet. */
 function statusLines(message: CustomMessage, context: EditorContext, t: Translate): string[] {
   const { guild } = context;
@@ -241,13 +316,15 @@ function limitLines(content: MessageContent, context: EditorContext, t: Translat
 }
 
 /** The select that adds a block. Buttons are added by what the first one does, which opens its popup right away. */
-function addBlockSelect(message: CustomMessage, t: Translate): StringSelectMenuBuilder {
+function addBlockSelect(message: CustomMessage, boxId: string | null, t: Translate): StringSelectMenuBuilder {
   const option = (value: string, icon: IconName, label: string, description: string) =>
     new StringSelectMenuOptionBuilder().setValue(value).setEmoji(buttonIcon(icon)).setLabel(label).setDescription(description);
   return new StringSelectMenuBuilder()
-    .setCustomId(id(CUSTOM_MESSAGE_CONFIG_ID.addBlock, message.id))
-    .setPlaceholder(t('customMessages.editor.add'))
+    .setCustomId(id(CUSTOM_MESSAGE_CONFIG_ID.addBlock, message.id, boxId ?? ''))
+    .setPlaceholder(t(boxId ? 'customMessages.box.add' : 'customMessages.editor.add'))
     .addOptions(
+      // Boxes don't go in boxes
+      ...(boxId ? [] : [option('box', BOX_ICON, t('customMessages.blockTypes.box'), t('customMessages.blockTypes.boxDescription'))]),
       option('text', BLOCK_ICONS.text, t('customMessages.blockTypes.text'), t('customMessages.blockTypes.textDescription')),
       option('pictures', BLOCK_ICONS.pictures, t('customMessages.blockTypes.pictures'), t('customMessages.blockTypes.picturesDescription')),
       option('divider', BLOCK_ICONS.divider, t('customMessages.blockTypes.divider'), t('customMessages.blockTypes.dividerDescription')),
@@ -259,7 +336,6 @@ function addBlockSelect(message: CustomMessage, t: Translate): StringSelectMenuB
 
 /** The editor of a message: where it's posted, its blocks to open, and posting it. */
 export function renderEditor(message: CustomMessage, context: EditorContext, t: Translate, requestedPage = 0): ResponsePayload {
-  const { blocks } = message.draft;
   const container = new ContainerBuilder()
     .setAccentColor(ThemeColors.info)
     .addTextDisplayComponents(
@@ -268,33 +344,20 @@ export function renderEditor(message: CustomMessage, context: EditorContext, t: 
       ),
     )
     .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Large));
-
-  const { page, pages } = clampPage(requestedPage, blocks.length, BLOCKS_PER_PAGE);
-  if (blocks.length === 0) container.addTextDisplayComponents(new TextDisplayBuilder().setContent(t('customMessages.editor.empty')));
-  blocks.slice(page * BLOCKS_PER_PAGE, (page + 1) * BLOCKS_PER_PAGE).forEach((block, index) => {
-    const position = page * BLOCKS_PER_PAGE + index + 1;
-    const title = t('customMessages.editor.block', { position, type: t(`customMessages.blockTypes.${block.type}`), icon: textIcon(BLOCK_ICONS[block.type]) });
-    container.addSectionComponents(
-      new SectionBuilder()
-        .addTextDisplayComponents(new TextDisplayBuilder().setContent([title, ...blockDetails(block, context, t).map((line) => subtext(line))].join('\n')))
-        .setButtonAccessory(
-          new ButtonBuilder()
-            .setCustomId(id(CUSTOM_MESSAGE_CONFIG_ID.block, message.id, block.id))
-            .setLabel(t('customMessages.editor.open'))
-            .setEmoji(buttonIcon('pencil'))
-            .setStyle(ButtonStyle.Secondary),
-        ),
-    );
-  });
-  if (pages > 1) {
-    container.addActionRowComponents(
-      buildPageRow(page, pages, (kind, target) => id(CUSTOM_MESSAGE_CONFIG_ID.open, message.id, target, kind), t, { goto: false, short: true }),
-    );
-  }
+  addPartList(
+    container,
+    message,
+    message.draft.parts,
+    (kind, target) => id(CUSTOM_MESSAGE_CONFIG_ID.open, message.id, target, kind),
+    context,
+    t,
+    requestedPage,
+  );
+  const isEmpty = isEmptyContent(message.draft);
 
   container
     .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small))
-    .addActionRowComponents(new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(addBlockSelect(message, t)))
+    .addActionRowComponents(new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(addBlockSelect(message, null, t)))
     .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Large))
     .addActionRowComponents(
       new ActionRowBuilder<ButtonBuilder>().addComponents(
@@ -305,13 +368,13 @@ export function renderEditor(message: CustomMessage, context: EditorContext, t: 
           )
           .setEmoji(buttonIcon('send'))
           .setStyle(ButtonStyle.Success)
-          .setDisabled(blocks.length === 0 || (!hasUnpostedChanges(message) && !(message.channelId && !message.messageId))),
+          .setDisabled(isEmpty || (!hasUnpostedChanges(message) && !(message.channelId && !message.messageId))),
         new ButtonBuilder()
           .setCustomId(id(CUSTOM_MESSAGE_CONFIG_ID.preview, message.id))
           .setLabel(t('customMessages.editor.preview'))
           .setEmoji(buttonIcon('eye'))
           .setStyle(ButtonStyle.Primary)
-          .setDisabled(blocks.length === 0),
+          .setDisabled(isEmpty),
         new ButtonBuilder()
           .setCustomId(id(CUSTOM_MESSAGE_CONFIG_ID.discard, message.id))
           .setLabel(t('customMessages.editor.discard'))
@@ -410,15 +473,16 @@ function removeSelect(message: CustomMessage, block: Block, items: { id: string;
 
 /** The page of one block: what's in it, editing it, moving it and taking it out. A block of pictures has pages of its own. */
 export function renderBlock(message: CustomMessage, block: Block, context: EditorContext, t: Translate, requestedPage = 0): ResponsePayload {
-  const index = message.draft.blocks.findIndex((candidate) => candidate.id === block.id);
+  const { list, box } = listOf(message, block.id);
+  const index = list.findIndex((candidate) => candidate.id === block.id);
+  const position = box
+    ? t('customMessages.block.positionInBox', { position: index + 1, count: list.length, box: boxPosition(message, box.id), name: message.name })
+    : t('customMessages.block.position', { position: index + 1, count: list.length, name: message.name });
   const container = new ContainerBuilder()
     .setAccentColor(ThemeColors.info)
     .addTextDisplayComponents(
       new TextDisplayBuilder().setContent(
-        [
-          t('customMessages.block.title', { type: t(`customMessages.blockTypes.${block.type}`), icon: textIcon(BLOCK_ICONS[block.type]) }),
-          t('customMessages.block.position', { position: index + 1, count: message.draft.blocks.length, name: message.name }),
-        ].join('\n'),
+        [t('customMessages.block.title', { type: t(`customMessages.blockTypes.${block.type}`), icon: textIcon(BLOCK_ICONS[block.type]) }), position].join('\n'),
       ),
     )
     .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Large));
@@ -536,7 +600,7 @@ export function renderBlock(message: CustomMessage, block: Block, context: Edito
       .setLabel(t('customMessages.block.moveDown'))
       .setEmoji(buttonIcon('arrow-down'))
       .setStyle(ButtonStyle.Secondary)
-      .setDisabled(index >= message.draft.blocks.length - 1),
+      .setDisabled(index >= list.length - 1),
     new ButtonBuilder()
       .setCustomId(id(CUSTOM_MESSAGE_CONFIG_ID.removeBlock, message.id, block.id))
       .setLabel(t('customMessages.block.remove'))
@@ -554,23 +618,127 @@ export function renderBlock(message: CustomMessage, block: Block, context: Edito
   }
 
   const page = Math.floor(Math.max(0, index) / BLOCKS_PER_PAGE);
+  container.addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Large));
+  const boxes = boxesOf(message.draft);
+  if (boxes.length > 0)
+    container.addActionRowComponents(new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(placeSelect(message, block, boxes, box, t)));
   container
-    .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Large))
     .addActionRowComponents(new ActionRowBuilder<ButtonBuilder>().addComponents(actions))
     .addActionRowComponents(
-      new ActionRowBuilder<ButtonBuilder>().addComponents(backButton(id(CUSTOM_MESSAGE_CONFIG_ID.open, message.id, page), t('customMessages.block.back'))),
+      new ActionRowBuilder<ButtonBuilder>().addComponents(
+        backButton(
+          box ? id(CUSTOM_MESSAGE_CONFIG_ID.box, message.id, box.id, page) : id(CUSTOM_MESSAGE_CONFIG_ID.open, message.id, page),
+          t('customMessages.block.back'),
+        ),
+      ),
     );
   return quietMessageOf(container);
 }
 
-/** The page of the editor a block is on, to go back to it. */
-export const pageOfBlock = (message: CustomMessage, blockId: string) =>
-  Math.floor(
-    Math.max(
-      0,
-      message.draft.blocks.findIndex((block) => block.id === blockId),
-    ) / BLOCKS_PER_PAGE,
-  );
+/** The select of where a block is: in the message itself, or in one of its boxes. Choosing one moves it to that list's end. */
+function placeSelect(message: CustomMessage, block: Block, boxes: Box[], current: Box | null, t: Translate): StringSelectMenuBuilder {
+  const option = (value: string, label: string, icon: IconName) =>
+    new StringSelectMenuOptionBuilder()
+      .setValue(value)
+      .setLabel(label)
+      .setEmoji(buttonIcon(icon))
+      .setDefault(value === (current?.id ?? OUTSIDE));
+  return new StringSelectMenuBuilder()
+    .setCustomId(id(CUSTOM_MESSAGE_CONFIG_ID.place, message.id, block.id))
+    .setPlaceholder(t('customMessages.block.place'))
+    .addOptions(
+      option(OUTSIDE, t('customMessages.block.placeOutside'), 'minus'),
+      ...boxes.map((box) => option(box.id, t('customMessages.block.placeBox', { position: boxPosition(message, box.id) }), BOX_ICON)),
+    );
+}
+
+/** A box's page: its blocks to open, adding one, whether it's hidden, and moving or removing it. */
+export function renderBox(message: CustomMessage, box: Box, context: EditorContext, t: Translate, requestedPage = 0): ResponsePayload {
+  const index = message.draft.parts.findIndex((part) => part.id === box.id);
+  const container = new ContainerBuilder()
+    .setAccentColor(ThemeColors.info)
+    .addTextDisplayComponents(
+      new TextDisplayBuilder().setContent(
+        [
+          t('customMessages.box.title', { position: index + 1, icon: textIcon(BOX_ICON) }),
+          t('customMessages.block.position', { position: index + 1, count: message.draft.parts.length, name: message.name }),
+        ].join('\n'),
+      ),
+    )
+    .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Large));
+  addPartList(container, message, box.blocks, (kind, target) => id(CUSTOM_MESSAGE_CONFIG_ID.box, message.id, box.id, target, kind), context, t, requestedPage);
+
+  container
+    .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small))
+    .addActionRowComponents(new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(addBlockSelect(message, box.id, t)))
+    .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Large))
+    .addSectionComponents(
+      new SectionBuilder()
+        .addTextDisplayComponents(
+          new TextDisplayBuilder().setContent(`${t('customMessages.box.spoiler')}\n${subtext(t('customMessages.box.spoilerDescription'))}`),
+        )
+        .setButtonAccessory(
+          new ButtonBuilder()
+            .setCustomId(id(CUSTOM_MESSAGE_CONFIG_ID.boxSpoiler, message.id, box.id))
+            .setLabel(t(box.spoiler ? 'state.on' : 'state.off'))
+            .setStyle(box.spoiler ? ButtonStyle.Success : ButtonStyle.Secondary),
+        ),
+    )
+    .addActionRowComponents(
+      new ActionRowBuilder<ButtonBuilder>().addComponents(
+        new ButtonBuilder()
+          .setCustomId(id(CUSTOM_MESSAGE_CONFIG_ID.moveUp, message.id, box.id))
+          .setLabel(t('customMessages.block.moveUp'))
+          .setEmoji(buttonIcon('arrow-up'))
+          .setStyle(ButtonStyle.Secondary)
+          .setDisabled(index <= 0),
+        new ButtonBuilder()
+          .setCustomId(id(CUSTOM_MESSAGE_CONFIG_ID.moveDown, message.id, box.id))
+          .setLabel(t('customMessages.block.moveDown'))
+          .setEmoji(buttonIcon('arrow-down'))
+          .setStyle(ButtonStyle.Secondary)
+          .setDisabled(index >= message.draft.parts.length - 1),
+        new ButtonBuilder()
+          .setCustomId(id(CUSTOM_MESSAGE_CONFIG_ID.removeBlock, message.id, box.id))
+          .setLabel(t('customMessages.box.remove'))
+          .setEmoji(buttonIcon('trash-2'))
+          .setStyle(ButtonStyle.Danger),
+      ),
+    )
+    .addActionRowComponents(
+      new ActionRowBuilder<ButtonBuilder>().addComponents(
+        backButton(id(CUSTOM_MESSAGE_CONFIG_ID.open, message.id, Math.floor(Math.max(0, index) / BLOCKS_PER_PAGE)), t('customMessages.block.back')),
+      ),
+    );
+  return quietMessageOf(container);
+}
+
+/**
+ * The list a block or box is in, shown again on the page where it is: a box's page, or the editor.
+ * @param boxId The box it's in or was in, for one that's new or gone: null for the message itself.
+ * @param page The page to show, for one that's gone: by default the one it's on, or the last for a new one.
+ */
+export function renderListOf(
+  message: CustomMessage,
+  partId: string,
+  context: EditorContext,
+  t: Translate,
+  boxId?: string | null,
+  requestedPage?: number,
+): ResponsePayload {
+  const box = boxId === undefined ? listOf(message, partId).box : boxId ? (boxesOf(message.draft).find((candidate) => candidate.id === boxId) ?? null) : null;
+  const page = requestedPage ?? (box ? pageIn(box.blocks, partId) : pageIn(message.draft.parts, partId));
+  return box ? renderBox(message, box, context, t, page) : renderEditor(message, context, t, page);
+}
+
+/** The page of a list a part is on: the last page for one that isn't there, where new ones show up. */
+function pageIn(list: Part[], partId: string): number {
+  const index = list.findIndex((part) => part.id === partId);
+  return Math.floor((index < 0 ? Math.max(0, list.length - 1) : index) / BLOCKS_PER_PAGE);
+}
+
+/** The page of its list a block or box is on, to go back to it. */
+export const pageOfBlock = (message: CustomMessage, partId: string) => pageIn(listOf(message, partId).list, partId);
 
 /** The page of a block of pictures that a picture is on, or the last one for none, where new ones show up. */
 export function picturePage(block: Block, pictureId?: string): number {
@@ -578,9 +746,6 @@ export function picturePage(block: Block, pictureId?: string): number {
   const index = pictureId ? block.pictures.findIndex((picture) => picture.id === pictureId) : -1;
   return Math.floor((index < 0 ? Math.max(0, block.pictures.length - 1) : index) / PICTURES_PER_PAGE);
 }
-
-/** The last page of the editor, where a new block shows up. */
-export const lastPage = (message: CustomMessage) => Math.max(0, Math.ceil(message.draft.blocks.length / BLOCKS_PER_PAGE) - 1);
 
 /** How a message's status is said in the list. */
 function listStatus(message: CustomMessage, t: Translate): string {

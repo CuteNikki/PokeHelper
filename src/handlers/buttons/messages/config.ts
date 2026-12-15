@@ -8,8 +8,18 @@ import { getCustomMessageSettings } from 'settings/customMessages';
 
 import { buildQuestion } from 'utility/confirm';
 import { getTranslate, type Translate } from 'utility/i18next';
-import { MAX_GALLERY_PICTURES, type MessageContent } from 'utility/messages/content';
-import { BESIDE, CUSTOM_MESSAGE_CONFIG_ID as ID, loadEditorContext, pageOfBlock, renderBlock, renderEditor, renderMessageList } from 'utility/messages/editor';
+import { findBlock, findBox, MAX_GALLERY_PICTURES, type MessageContent, movePart, removePart, replaceBox } from 'utility/messages/content';
+import {
+  BESIDE,
+  CUSTOM_MESSAGE_CONFIG_ID as ID,
+  loadEditorContext,
+  pageOfBlock,
+  renderBlock,
+  renderBox,
+  renderEditor,
+  renderListOf,
+  renderMessageList,
+} from 'utility/messages/editor';
 import { buildVersion, deleteCustomMessageAndPost, discardChanges, editDraft, postCustomMessage, postProblem } from 'utility/messages/manage';
 import { buildAddPicturesModal, buildButtonModal, buildCreateModal, buildPictureModal, buildTextModal, findCustomMessage } from 'utility/messages/modals';
 import { createResponse, sendError, sendResponse, withNotice } from 'utility/response';
@@ -26,7 +36,7 @@ const MODAL_ACTIONS = [ID.editBlock, ID.editItem, ID.addPictures];
 async function showEditModal(interaction: ButtonInteraction<'cached'>, action: string, parts: string[], t: Translate) {
   const [messageId, blockId, itemId] = parts;
   const message = messageId ? await findCustomMessage(interaction.guildId, messageId) : null;
-  const block = message?.draft.blocks.find((candidate) => candidate.id === blockId);
+  const block = message && blockId ? findBlock(message.draft, blockId)?.block : undefined;
   if (!message || !block) return sendError(interaction, t('customMessages.outdated'));
 
   if (action === ID.editBlock && block.type === 'text') return interaction.showModal(buildTextModal(message, block.id, block.text, interaction.guild, t));
@@ -46,28 +56,25 @@ async function showEditModal(interaction: ButtonInteraction<'cached'>, action: s
   return modal ? interaction.showModal(modal) : sendError(interaction, t('customMessages.button.noOtherMessages'));
 }
 
-/** A change to a block that shows its page again, like moving it or turning its line on. */
-async function changeBlock(
+/**
+ * A change to a block or box that shows its page again, like moving it or turning its line on.
+ * @param change The draft changed, or null if it can't be, like moving the first block up.
+ */
+async function changePart(
   interaction: ButtonInteraction<'cached'>,
   messageId: string,
-  blockId: string,
-  change: (draft: MessageContent) => boolean,
+  partId: string,
+  change: (draft: MessageContent) => MessageContent | null,
   t: Translate,
 ) {
-  const outcome = await editDraft(interaction.guildId, messageId, (draft) => (change(draft) ? draft : { error: t('customMessages.outdated') }), t);
+  const outcome = await editDraft(interaction.guildId, messageId, (draft) => change(draft) ?? { error: t('customMessages.outdated') }, t);
   if ('error' in outcome) return sendError(interaction, outcome.error);
-  const block = outcome.message.draft.blocks.find((candidate) => candidate.id === blockId);
+  const { draft } = outcome.message;
+  const block = findBlock(draft, partId)?.block;
+  const box = findBox(draft, partId);
   const context = await loadEditorContext(interaction.guild);
-  return interaction.editReply(block ? renderBlock(outcome.message, block, context, t) : renderEditor(outcome.message, context, t));
-}
-
-/** Move a block one place up or down, swapping it with its neighbour. */
-function move(draft: MessageContent, blockId: string, by: -1 | 1): boolean {
-  const index = draft.blocks.findIndex((block) => block.id === blockId);
-  const other = index + by;
-  if (index < 0 || other < 0 || other >= draft.blocks.length) return false;
-  [draft.blocks[index], draft.blocks[other]] = [draft.blocks[other]!, draft.blocks[index]!];
-  return true;
+  if (block) return interaction.editReply(renderBlock(outcome.message, block, context, t));
+  return interaction.editReply(box ? renderBox(outcome.message, box, context, t) : renderEditor(outcome.message, context, t));
 }
 
 /** The buttons of the message editor. Everything they need is in their custom ID, so they never stop working. */
@@ -103,37 +110,55 @@ export default new Button({
         return interaction.editReply(renderEditor(message, await loadEditorContext(guild), t, Number(second) || 0));
 
       case ID.block: {
-        const block = message.draft.blocks.find((candidate) => candidate.id === blockId);
+        const block = findBlock(message.draft, blockId)?.block;
         const context = await loadEditorContext(guild);
         if (!block) return interaction.editReply(renderEditor(message, context, t));
         return interaction.editReply(renderBlock(message, block, context, t, Number(third) || 0));
       }
 
+      case ID.box: {
+        const box = findBox(message.draft, blockId);
+        const context = await loadEditorContext(guild);
+        if (!box) return interaction.editReply(renderEditor(message, context, t));
+        return interaction.editReply(renderBox(message, box, context, t, Number(third) || 0));
+      }
+
+      case ID.boxSpoiler:
+        return changePart(
+          interaction,
+          message.id,
+          blockId,
+          (draft) => (findBox(draft, blockId) ? replaceBox(draft, blockId, (box) => ({ ...box, spoiler: !box.spoiler })) : null),
+          t,
+        );
+
       case ID.moveUp:
       case ID.moveDown:
-        return changeBlock(interaction, message.id, blockId, (draft) => move(draft, blockId, action === ID.moveUp ? -1 : 1), t);
+        return changePart(interaction, message.id, blockId, (draft) => movePart(draft, blockId, action === ID.moveUp ? -1 : 1), t);
 
       case ID.line:
       case ID.spacing:
-        return changeBlock(
+        return changePart(
           interaction,
           message.id,
           blockId,
           (draft) => {
-            const block = draft.blocks.find((candidate) => candidate.id === blockId);
-            if (block?.type !== 'divider') return false;
+            const block = findBlock(draft, blockId)?.block;
+            if (block?.type !== 'divider') return null;
             if (action === ID.line) block.line = !block.line;
             else block.spacing = block.spacing === 'small' ? 'large' : 'small';
-            return true;
+            return draft;
           },
           t,
         );
 
       case ID.removeBlock: {
+        // Shown in the list it was in, where the next one moved up
+        const box = findBlock(message.draft, blockId)?.box ?? null;
         const page = pageOfBlock(message, blockId);
-        const outcome = await editDraft(guild.id, message.id, (draft) => ({ ...draft, blocks: draft.blocks.filter((block) => block.id !== blockId) }), t);
+        const outcome = await editDraft(guild.id, message.id, (draft) => removePart(draft, blockId), t);
         if ('error' in outcome) return sendError(interaction, outcome.error);
-        return interaction.editReply(renderEditor(outcome.message, await loadEditorContext(guild), t, page));
+        return interaction.editReply(renderListOf(outcome.message, blockId, await loadEditorContext(guild), t, box?.id ?? null, page));
       }
 
       case ID.post: {

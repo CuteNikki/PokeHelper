@@ -2,7 +2,20 @@ import type { WelcomeBlock, WelcomeContent, WelcomeKind, WelcomeText } from 'api
 
 import { DiscordLimits } from 'utility/discordLimits';
 import type { Translate } from 'utility/i18next';
-import type { Block, BlockOf, MessageContent, Picture } from 'utility/messages/content';
+import {
+  type Block,
+  type BlockOf,
+  blocksOf,
+  boxesOf,
+  fromBoxlessContent,
+  inOneBox,
+  mapBlocks,
+  type MessageContent,
+  type Picture,
+  placePart,
+  replaceBlock,
+  replaceBox,
+} from 'utility/messages/content';
 import { shorten } from 'utility/text';
 import { fillPlaceholders, isHttpsLink, type PlaceholderValues } from 'utility/welcome/placeholders';
 
@@ -18,15 +31,18 @@ const defaultText = (): WelcomeText => ({
   accessory: { type: 'picture', picture: pictureFrom('thumbnail', '{user.avatar}') },
 });
 
-/** The message while it wasn't changed: the default text, with the member's avatar beside it. */
-export const defaultWelcomeContent = (): WelcomeContent => ({ color: null, blocks: [defaultText()] });
+/** The message while it wasn't changed: a box in the color of its kind with the default text, and the member's avatar beside it. */
+export const defaultWelcomeContent = (): WelcomeContent => ({ parts: [{ id: 'box', type: 'box', color: null, spoiler: false, blocks: [defaultText()] }] });
 
-/** Content as it's stored, which the bot always writes itself, with the default message for none, or for anything that isn't content. */
+/**
+ * Content as it's stored, which the bot always writes itself, also as it was before it had boxes, with the default message for none, or
+ * for anything that isn't content.
+ */
 export function asWelcomeContent(value: unknown): WelcomeContent {
   if (typeof value !== 'object' || value === null) return defaultWelcomeContent();
   const content = value as Partial<WelcomeContent>;
-  if (!Array.isArray(content.blocks)) return defaultWelcomeContent();
-  return { color: typeof content.color === 'number' ? content.color : null, blocks: content.blocks };
+  if (Array.isArray(content.parts)) return { parts: content.parts };
+  return fromBoxlessContent<WelcomeBlock>(value) ?? defaultWelcomeContent();
 }
 
 const isText = (block: WelcomeBlock): block is WelcomeText => block.type === 'text';
@@ -34,16 +50,17 @@ const isPictures = (block: WelcomeBlock): block is BlockOf<'pictures'> => block.
 const linkOf = (picture: Picture | undefined) => (picture && 'url' in picture.source ? picture.source.url : null);
 
 /**
- * The parts /welcome-config has settings for: the first text, the picture beside it, and the first picture on its own.
- * A message made in the dashboard can have more, which changing these leaves as they are.
+ * The parts /welcome-config has settings for: the first text, the picture beside it, the first picture on its own, and the first box's
+ * color. A message made in the dashboard can have more, which changing these leaves as they are.
  */
 export function simpleParts(content: WelcomeContent) {
-  const text = content.blocks.find(isText);
+  const blocks = blocksOf(content);
+  const text = blocks.find(isText);
   return {
     text: text?.text ?? null,
     thumbnail: text?.accessory?.type === 'picture' ? linkOf(text.accessory.picture) : null,
-    image: linkOf(content.blocks.find(isPictures)?.pictures[0]),
-    color: content.color,
+    image: linkOf(blocks.find(isPictures)?.pictures[0]),
+    color: boxesOf(content)[0]?.color ?? null,
   };
 }
 
@@ -51,13 +68,24 @@ export type SimpleParts = ReturnType<typeof simpleParts>;
 
 /** The content with some of its simple parts changed. A part that's null is taken out, or for the text, the default one again. */
 export function withSimpleParts(content: WelcomeContent, parts: Partial<SimpleParts>): WelcomeContent {
-  let { color, blocks } = content;
-  if (parts.color !== undefined) color = parts.color;
+  let result = content;
+  /** Where something new goes: into the first box, or the message itself when it has none. */
+  const firstBoxId = () => boxesOf(result)[0]?.id ?? null;
+
+  if (parts.color !== undefined) {
+    const color = parts.color;
+    const box = boxesOf(result)[0];
+    if (box) result = replaceBox(result, box.id, (changed) => ({ ...changed, color }));
+    // A message without a box gets one around everything, which is what has a color
+    else if (color !== null) result = inOneBox(result, color);
+  }
 
   const changeText = (change: (text: WelcomeText) => WelcomeText) => {
-    const first = blocks.find(isText);
+    const first = blocksOf(result).find(isText);
     // Without any text, like a message of only pictures, it goes to the top
-    blocks = first ? blocks.map((block) => (block === first ? change(first) : block)) : [change({ ...defaultText(), accessory: null }), ...blocks];
+    result = first
+      ? replaceBlock(result, first.id, (block) => (block.type === 'text' ? change(block) : block))
+      : placePart(result, change({ ...defaultText(), accessory: null }), firstBoxId(), 0);
   };
   if (parts.text !== undefined) {
     const text = parts.text;
@@ -69,18 +97,18 @@ export function withSimpleParts(content: WelcomeContent, parts: Partial<SimplePa
   }
 
   if (parts.image !== undefined) {
-    const first = blocks.find(isPictures);
+    const first = blocksOf(result).find(isPictures);
     const image = parts.image === null ? [] : [pictureFrom('image', parts.image)];
     const pictures = [...image, ...(first?.pictures.slice(1) ?? [])];
-    if (first) blocks = blocks.flatMap((block) => (block !== first ? [block] : pictures.length > 0 ? [{ ...first, pictures }] : []));
-    else if (image.length > 0) blocks = [...blocks, { id: 'pictures', type: 'pictures', pictures: image }];
+    if (first) result = mapBlocks(result, (block) => (block !== first ? [block] : pictures.length > 0 ? [{ ...first, pictures }] : []));
+    else if (image.length > 0) result = placePart(result, { id: 'pictures', type: 'pictures', pictures: image }, firstBoxId());
   }
-  return { color, blocks };
+  return result;
 }
 
 /** Every text with placeholders in the content: the texts, with the default one written out, and the links of pictures. */
 export function templatesOf(content: WelcomeContent, kind: WelcomeKind, t: Translate): string[] {
-  return content.blocks.flatMap((block) => {
+  return blocksOf(content).flatMap((block) => {
     if (block.type === 'pictures') return block.pictures.flatMap((picture) => linkOf(picture) ?? []);
     if (block.type !== 'text') return [];
     const beside = block.accessory?.type === 'picture' ? linkOf(block.accessory.picture) : null;
@@ -117,7 +145,7 @@ export function fillWelcomeContent(content: WelcomeContent, kind: WelcomeKind, v
     return [];
   };
 
-  const blocks = content.blocks.flatMap((block): Block[] => {
+  const filled = mapBlocks(content, (block): Block[] => {
     if (block.type === 'pictures') {
       const pictures = block.pictures.flatMap(fillPicture);
       return pictures.length > 0 ? [{ ...block, pictures }] : [];
@@ -133,5 +161,5 @@ export function fillWelcomeContent(content: WelcomeContent, kind: WelcomeKind, v
     return [{ ...block, text, accessory: picture ? { type: 'picture', picture } : null }];
   });
 
-  return { content: { color: content.color, blocks }, unknown: [...unknown], missingPictures: [...missingPictures] };
+  return { content: filled, unknown: [...unknown], missingPictures: [...missingPictures] };
 }

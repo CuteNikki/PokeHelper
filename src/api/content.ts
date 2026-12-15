@@ -1,11 +1,14 @@
 import { ApiError } from 'api/error';
-import type { WelcomeBlock, WelcomeContent } from 'api/types';
+import type { Box, Part, WelcomeBlock, WelcomeContent } from 'api/types';
 
 import { DiscordLimits } from 'utility/discordLimits';
 import {
+  type Block,
   blockComponents,
+  blocksOf,
   BUTTON_COLORS,
   type ButtonAction,
+  isBox,
   isButtonLink,
   MAX_GALLERY_PICTURES,
   MAX_LINK_LENGTH,
@@ -142,31 +145,58 @@ const asBlock: Check<WelcomeBlock> = (value) => {
 
 /** Every button of the content, in order. */
 export const welcomeButtonsOf = (content: WelcomeContent): MessageButton[] =>
-  content.blocks.flatMap((block) => {
+  blocksOf(content).flatMap((block) => {
     if (block.type === 'buttons') return block.buttons;
     return block.type === 'text' && block.accessory?.type === 'button' ? [block.accessory.button] : [];
   });
 
+/** Whether a block shows anything, which one that doesn't isn't kept for. */
+const showsSomething = (block: WelcomeBlock) => {
+  if (block.type === 'text') return block.text === null || block.text.trim() !== '';
+  if (block.type === 'pictures') return block.pictures.length > 0;
+  return block.type !== 'buttons' || block.buttons.length > 0;
+};
+
+const asBox: Check<Box<WelcomeBlock>> = (value) => {
+  const box = asFields(value);
+  return {
+    id: asPartId(box.id),
+    type: 'box',
+    color: orNull(asColor)(box.color),
+    spoiler: asBoolean(box.spoiler),
+    blocks: asListOf(asBlock, MAX_MESSAGE_COMPONENTS)(box.blocks).filter(showsSomething),
+  };
+};
+
+const asPart: Check<Part<WelcomeBlock>> = (value) => (asFields(value).type === 'box' ? asBox(value) : asBlock(value));
+
 /** The content of a welcome or leave message, which Discord would take. */
 export const asWelcomeContentInput: Check<WelcomeContent> = (value) => {
-  const content = asFields(value);
-  const color = orNull(asColor)(content.color);
-  const blocks = asListOf(
-    asBlock,
+  const parts = asListOf(
+    asPart,
     MAX_MESSAGE_COMPONENTS,
-  )(content.blocks).filter((block) => {
-    // What shows nothing isn't kept
-    if (block.type === 'text') return block.text === null || block.text.trim() !== '';
-    if (block.type === 'pictures') return block.pictures.length > 0;
-    return block.type !== 'buttons' || block.buttons.length > 0;
-  });
+  )(asFields(value).parts)
+    // What shows nothing isn't kept, like an empty box
+    .filter((part) => (isBox(part) ? part.blocks.length > 0 : showsSomething(part)));
+  const content: WelcomeContent = { parts };
 
+  const blocks = blocksOf(content);
   if (blocks.length === 0) throw new ApiError('empty');
-  // How many parts a block takes doesn't depend on its text
-  const parts = blocks.reduce((sum, block) => sum + blockComponents(block.type === 'text' ? { ...block, text: '' } : block), 1);
-  if (parts > MAX_MESSAGE_COMPONENTS) throw new ApiError('tooMany');
+  // Parts are found by their IDs
+  const ids = [...parts.map((part) => part.id), ...blocks.filter((block) => !parts.includes(block)).map((block) => block.id)];
+  if (new Set(ids).size !== ids.length) throw invalid();
+  // How many components a block takes doesn't depend on its text
+  const components = parts.reduce(
+    (sum, part) =>
+      sum + (isBox(part) ? 1 + part.blocks.reduce((inside, block) => inside + blockComponents(withoutText(block)), 0) : blockComponents(withoutText(part))),
+    0,
+  );
+  if (components > MAX_MESSAGE_COMPONENTS) throw new ApiError('tooMany');
   if (blocks.reduce((sum, block) => sum + (block.type === 'text' ? (block.text?.length ?? 0) : 0), 0) > DiscordLimits.messageTextLength) {
     throw new ApiError('tooLong');
   }
-  return { color, blocks };
+  return content;
 };
+
+/** A block as the message builder's, for counting its components: a text's words don't change how many it takes. */
+const withoutText = (block: WelcomeBlock): Block => (block.type === 'text' ? { ...block, text: '' } : block);

@@ -1,5 +1,6 @@
 import { MessageFlags, roleMention } from 'discord.js';
 
+import { welcomeButtonsOf } from 'api/content';
 import { Button } from 'classes/base/button';
 
 import { getCustomMessage } from 'database/customMessages';
@@ -22,8 +23,9 @@ async function findButton(guildId: string, customId: string) {
   if (!parsed) return null;
   const { messageId, buttonId, draft } = parsed;
   if (isWelcomeKind(messageId)) {
-    const blocks = (await getWelcomeMessage(guildId, messageId))?.content.blocks ?? [];
-    const buttons = blocks.flatMap((block) => (block.type === 'buttons' ? block.buttons : []));
+    const content = (await getWelcomeMessage(guildId, messageId))?.content;
+    // Buttons beside a text too, which the dashboard can make
+    const buttons = content ? welcomeButtonsOf(content) : [];
     return { button: buttons.find((candidate) => candidate.id === buttonId), draft };
   }
   const message = await getCustomMessage(messageId);

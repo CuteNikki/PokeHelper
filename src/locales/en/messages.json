@@ -751,7 +751,6 @@
         "files": "Videos and files that aren't pictures",
         "pictures": "Pictures that couldn't be loaded, or don't fit in one message with the others",
         "icons": "The small icons beside the author and footer of an embed",
-        "spoiler": "The spoiler over the whole message. Pictures keep it, texts don't",
         "extras": "Stickers and polls"
       },
       "pings": "Posting it pings who its texts mention. Take those mentions out if you don't want that.",
@@ -777,7 +776,7 @@
       "components": "Components: **{{count}}/{{max}}**",
       "text": "Text: **{{count}}/{{max}}** characters",
       "uploads": "Uploads: **{{size}}/{{max}} MB**",
-      "empty": "No blocks yet. Add a text, pictures, a divider or buttons with the menu below.",
+      "empty": "Nothing here yet. Add a box, a text, pictures, a divider or buttons with the menu below.",
       "block": "**{{icon}} {{position}}. {{type}}**",
       "open": "Edit",
       "edit": "Edit",
@@ -797,7 +796,9 @@
       "picturesDescription": "Up to 10 pictures, uploaded or linked",
       "divider": "Divider",
       "dividerDescription": "A line or some space between blocks",
-      "buttons": "Buttons"
+      "buttons": "Buttons",
+      "box": "Box",
+      "boxDescription": "A box with a colored bar that blocks go in, like the messages here"
     },
     "buttonTypes": {
       "link": "Link button",
@@ -842,7 +843,21 @@
       "moveDown": "Move down",
       "remove": "Remove",
       "back": "Back",
-      "rowFull": "This row is full, it takes {{max}} buttons."
+      "rowFull": "This row is full, it takes {{max}} buttons.",
+      "positionInBox": "-# Block {{position}} of {{count}} in box {{box}} of **{{name}}**",
+      "place": "Move it into a box or out of one",
+      "placeOutside": "Not in a box",
+      "placeBox": "In box {{position}}"
+    },
+    "box": {
+      "title": "### {{icon}} Box {{position}}",
+      "blocks_one": "{{count, number}} block",
+      "blocks_other": "{{count, number}} blocks",
+      "hidden": "Hidden until clicked",
+      "add": "Add a block to the box",
+      "spoiler": "**Hidden**",
+      "spoilerDescription": "Whether the box is blurred until someone clicks it, like a spoiler.",
+      "remove": "Remove with its blocks"
     },
     "text": {
       "title": "Text",
@@ -953,7 +968,7 @@
       },
       "color": {
         "label": "Color",
-        "description": "The bar at the side of the message, as a hex code like `#3B4CCA`. Leave it empty for none. Like the blocks, it changes once you post."
+        "description": "The bar at the side of the message's boxes, as a hex code like `#3B4CCA`, for all of them. Leave it empty for none. Like the blocks, it changes once you post."
       },
       "tips": [
         "Right-click a posted message and pick Apps > Edit message to open its editor right away.",

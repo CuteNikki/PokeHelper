@@ -1,6 +1,6 @@
-import type { Block, BlockOf } from '../utility/messages/types';
+import type { Block, BlockOf, Content } from '../utility/messages/types';
 
-export type { ButtonAction, ButtonColor, MessageButton, Picture } from '../utility/messages/types';
+export type { Box, ButtonAction, ButtonColor, MessageButton, Part, Picture } from '../utility/messages/types';
 
 /**
  * What the bot's API and the dashboard send each other. Only types, and only relative imports, as the dashboard uses this file too and is
@@ -12,13 +12,10 @@ export type WelcomeText = Omit<BlockOf<'text'>, 'text'> & { text: string | null 
 export type WelcomeBlock = WelcomeText | Exclude<Block, { type: 'text' }>;
 
 /**
- * What a welcome or leave message is made of: the message builder's blocks, with placeholders in the texts and in place of the links of
- * pictures. Without a color it's the one of its kind.
+ * What a welcome or leave message is made of: the message builder's parts, with placeholders in the texts and in place of the links of
+ * pictures. A box without a color has the one of its kind.
  */
-export interface WelcomeContent {
-  color: number | null;
-  blocks: WelcomeBlock[];
-}
+export type WelcomeContent = Content<WelcomeBlock>;
 
 export type WelcomeKind = 'welcome' | 'leave';
 

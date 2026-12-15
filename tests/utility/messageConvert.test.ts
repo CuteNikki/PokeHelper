@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { ButtonStyle, ComponentType, SeparatorSpacingSize, type APIEmbed } from 'discord.js';
 
-import type { Block } from 'utility/messages/content';
+import { blocksOf, type MessageContent, type Part } from 'utility/messages/content';
 import { convertMessage, isDiscordFile, splitText, suggestName, type MessageSource } from 'utility/messages/convert';
 
 const source = (parts: Partial<MessageSource>): MessageSource => ({
@@ -15,11 +15,13 @@ const source = (parts: Partial<MessageSource>): MessageSource => ({
 });
 const convert = (parts: Partial<MessageSource>) => convertMessage(source(parts), [{ id: '123456789012345678', name: 'ours', animated: false }]);
 const embed = (value: APIEmbed) => convert({ embeds: [value] });
-/** Blocks without the random IDs of them and what's in them. */
-const plain = (blocks: Block[]) => JSON.parse(JSON.stringify(blocks, (key, value: unknown) => (key === 'id' ? undefined : value))) as unknown[];
+/** Parts without the random IDs of them and what's in them. */
+const plain = (parts: Part[]) => JSON.parse(JSON.stringify(parts, (key, value: unknown) => (key === 'id' ? undefined : value))) as unknown[];
+/** The blocks of a message, wherever they are. */
+const flat = (content: MessageContent) => plain(blocksOf(content));
+const box = (blocks: unknown[], color: number | null = null, spoiler = false) => ({ type: 'box', color, spoiler, blocks });
 const text = (value: string, accessory: unknown = null) => ({ type: 'text', text: value, accessory });
 const picture = (url: string, description: string | null = null, spoiler = false) => ({ source: { url }, description, spoiler });
-const GAP = { type: 'divider', line: true, spacing: 'large' };
 const CDN = 'https://cdn.discordapp.com/attachments/1/2/a.png?ex=1';
 
 describe('embeds', () => {
@@ -39,22 +41,26 @@ describe('embeds', () => {
       footer: { text: 'Thanks' },
       timestamp: '2026-01-01T00:00:00.000Z',
     });
-    expect(content.color).toBe(0x3b4cca);
-    expect(plain(content.blocks)).toEqual([
-      text('-# [Staff](https://example.com/staff)\n### [Rules](https://example.com)\nBe kind.', {
-        type: 'picture',
-        picture: picture('https://example.com/logo.png'),
-      }),
-      text('**One**\nFirst\n\nNo name'),
-      { type: 'pictures', pictures: [picture(CDN)] },
-      text('-# Thanks • <t:1767225600:f>'),
+    expect(plain(content.parts)).toEqual([
+      box(
+        [
+          text('-# [Staff](https://example.com/staff)\n### [Rules](https://example.com)\nBe kind.', {
+            type: 'picture',
+            picture: picture('https://example.com/logo.png'),
+          }),
+          text('**One**\nFirst\n\nNo name'),
+          { type: 'pictures', pictures: [picture(CDN)] },
+          text('-# Thanks • <t:1767225600:f>'),
+        ],
+        0x3b4cca,
+      ),
     ]);
     expect(lost.size).toBe(0);
   });
 
-  test('sets several apart, after the text of the message', () => {
-    const { content } = convert({ content: 'Hello', embeds: [{ description: 'A' }, { description: 'B' }] });
-    expect(plain(content.blocks)).toEqual([text('Hello'), GAP, text('A'), GAP, text('B')]);
+  test('puts each in a box of its own, after the text of the message', () => {
+    const { content } = convert({ content: 'Hello', embeds: [{ description: 'A', color: 1 }, { description: 'B' }] });
+    expect(plain(content.parts)).toEqual([text('Hello'), box([text('A')], 1), box([text('B')])]);
   });
 
   test('joins the pictures of embeds with the same link, which Discord shows as one', () => {
@@ -66,15 +72,17 @@ describe('embeds', () => {
         { url, image: image('b') },
       ],
     });
-    expect(plain(content.blocks)).toEqual([
-      text('### [Album](https://example.com)'),
-      { type: 'pictures', pictures: [picture('https://example.com/a.png'), picture('https://example.com/b.png')] },
+    expect(plain(content.parts)).toEqual([
+      box([
+        text('### [Album](https://example.com)'),
+        { type: 'pictures', pictures: [picture('https://example.com/a.png'), picture('https://example.com/b.png')] },
+      ]),
     ]);
   });
 
   test("leaves out the previews of links, which a member's embeds always are", () => {
     const link = 'https://example.com/post';
-    expect(plain(convert({ content: link, embeds: [{ url: link, title: 'Post' }], fromBot: false }).content.blocks)).toEqual([text(link)]);
+    expect(plain(convert({ content: link, embeds: [{ url: link, title: 'Post' }], fromBot: false }).content.parts)).toEqual([text(link)]);
   });
 
   test('names the icons it leaves out', () => {
@@ -83,7 +91,7 @@ describe('embeds', () => {
 
   test('splits a text longer than a block can be, and keeps the thumbnail on the first part', () => {
     const { content } = embed({ description: `${'a'.repeat(3000)}\n${'b'.repeat(1090)}`, thumbnail: { url: 'https://example.com/a.png' } });
-    expect(content.blocks.map((block) => block.type === 'text' && [block.text.length, Boolean(block.accessory)])).toEqual([
+    expect(blocksOf(content).map((block) => block.type === 'text' && [block.text.length, Boolean(block.accessory)])).toEqual([
       [3000, true],
       [1090, false],
     ]);
@@ -98,7 +106,7 @@ describe('pictures', () => {
         { url: CDN.replace('.png', '.pdf'), content_type: 'application/pdf', description: null, spoiler: false },
       ],
     });
-    expect(plain(content.blocks)).toEqual([{ type: 'pictures', pictures: [picture(CDN, 'A map', true)] }]);
+    expect(plain(content.parts)).toEqual([{ type: 'pictures', pictures: [picture(CDN, 'A map', true)] }]);
     expect([...lost]).toEqual(['files']);
   });
 
@@ -107,16 +115,14 @@ describe('pictures', () => {
       attachments: [{ url: CDN, description: null, spoiler: false }],
       embeds: [{ description: 'A', image: { url: CDN.replace('ex=1', 'ex=2') } }],
     });
-    expect(content.blocks.map((block) => block.type)).toEqual(['text', 'pictures']);
+    expect(blocksOf(content).map((block) => block.type)).toEqual(['text', 'pictures']);
   });
 
   test("uses Discord's copy of one the builder can't link, and never any other address", () => {
     const proxy = 'https://images-ext-1.discordapp.net/external/x/http/example.com/a.png';
-    expect(plain(embed({ image: { url: 'http://example.com/a.png', proxy_url: proxy } }).content.blocks)).toEqual([
-      { type: 'pictures', pictures: [picture(proxy)] },
-    ]);
+    expect(flat(embed({ image: { url: 'http://example.com/a.png', proxy_url: proxy } }).content)).toEqual([{ type: 'pictures', pictures: [picture(proxy)] }]);
     const other = embed({ image: { url: 'http://192.168.0.1/a.png', proxy_url: 'https://192.168.0.1/a.png' } });
-    expect(other.content.blocks).toEqual([]);
+    expect(other.content.parts).toEqual([]);
     expect([...other.lost]).toEqual(['pictures']);
   });
 
@@ -147,7 +153,7 @@ describe('components', () => {
       ],
     });
     const button = (label: string, emoji: string | null) => ({ label, emoji, color: 'secondary', action: { type: 'link', url: link.url } });
-    expect(plain(content.blocks)).toEqual([
+    expect(plain(content.parts)).toEqual([
       text('Roles'),
       { type: 'buttons', buttons: [button('Website', '<:ours:123456789012345678>'), button('example.com', null)] },
     ]);
@@ -175,16 +181,20 @@ describe('components', () => {
         },
       ],
     });
-    expect(content.color).toBe(0xff0000);
-    expect(plain(content.blocks)).toEqual([
-      text('A\nB', { type: 'picture', picture: picture('https://example.com/a.png', 'Logo') }),
-      { type: 'divider', line: false, spacing: 'small' },
-      { type: 'pictures', pictures: [picture('https://example.com/b.png')] },
+    expect(plain(content.parts)).toEqual([
+      box(
+        [
+          text('A\nB', { type: 'picture', picture: picture('https://example.com/a.png', 'Logo') }),
+          { type: 'divider', line: false, spacing: 'small' },
+          { type: 'pictures', pictures: [picture('https://example.com/b.png')] },
+        ],
+        0xff0000,
+      ),
     ]);
   });
 });
 
-test('keeps the pictures of a spoiler box hidden, and says its texts are not', () => {
+test('keeps a box a spoiler', () => {
   const { content, lost } = convert({
     components: [
       {
@@ -194,13 +204,13 @@ test('keeps the pictures of a spoiler box hidden, and says its texts are not', (
       },
     ],
   });
-  expect(plain(content.blocks)).toEqual([{ type: 'pictures', pictures: [picture('https://example.com/b.png', null, true)] }]);
-  expect([...lost]).toEqual(['spoiler']);
+  expect(plain(content.parts)).toEqual([box([{ type: 'pictures', pictures: [picture('https://example.com/b.png')] }], null, true)]);
+  expect(lost.size).toBe(0);
 });
 
-test('has no blocks when nothing can be copied', () => {
+test('has no parts when nothing can be copied', () => {
   const { content, lost } = convert({ hasExtras: true });
-  expect(content.blocks).toEqual([]);
+  expect(content.parts).toEqual([]);
   expect([...lost]).toEqual(['extras']);
 });
 

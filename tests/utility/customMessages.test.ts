@@ -36,7 +36,9 @@ const blocks: Block[] = [
   },
   { id: 'r1', type: 'buttons', buttons: [linkButton, roleButton] },
 ];
-const content: MessageContent = { color: 0x3b4cca, blocks };
+const content: MessageContent = { parts: [{ id: 'x1', type: 'box', color: 0x3b4cca, spoiler: false, blocks }] };
+/** A message of blocks on their own. */
+const free = (...parts: Block[]): MessageContent => ({ parts });
 const files = new Map<string, LoadedFile>([['f1', { id: 'f1', name: 'Logo.PNG', data: new Uint8Array([1, 2, 3]) }]]);
 
 const containerOf = (components: readonly unknown[] | undefined) =>
@@ -62,9 +64,9 @@ describe('contentProblem', () => {
   });
 
   test('refuses an empty message, a missing upload, and too much text or uploads', () => {
-    expect(contentProblem({ color: null, blocks: [] }, new Map())).toBe('empty');
+    expect(contentProblem(free(), new Map())).toBe('empty');
     expect(contentProblem(content, new Map())).toBe('missingFiles');
-    expect(contentProblem({ color: null, blocks: [{ id: 'x', type: 'text', text: 'a'.repeat(4001), accessory: null }] }, new Map())).toBe('text');
+    expect(contentProblem(free({ id: 'x', type: 'text', text: 'a'.repeat(4001), accessory: null }), new Map())).toBe('text');
     expect(contentProblem(content, new Map([['f1', DiscordLimits.uploadSize + 1]]))).toBe('fileSize');
   });
 
@@ -73,13 +75,27 @@ describe('contentProblem', () => {
       { id: 'p', type: 'pictures', pictures: [] },
       { id: 'b', type: 'buttons', buttons: [] },
     ];
-    expect(contentProblem({ color: null, blocks: empty }, new Map())).toBe('empty');
-    expect(contentProblem({ color: null, blocks: [...empty, { id: 'd', type: 'divider', line: true, spacing: 'small' }] }, new Map())).toBeNull();
+    expect(contentProblem(free(...empty), new Map())).toBe('empty');
+    expect(contentProblem(free(...empty, { id: 'd', type: 'divider', line: true, spacing: 'small' }), new Map())).toBeNull();
+  });
+
+  test('counts each box as a component too', () => {
+    const many: Block[] = Array.from({ length: 21 }, (_, index) => ({ id: `d${index}`, type: 'divider', line: false, spacing: 'small' }));
+    const boxes = many.map((divider, index): MessageContent['parts'][number] => ({
+      id: `x${index}`,
+      type: 'box',
+      color: null,
+      spoiler: false,
+      blocks: [divider],
+    }));
+    expect(contentProblem(free(...many), new Map())).toBeNull();
+    expect(contentProblem({ parts: boxes }, new Map())).toBe('components');
+    expect(countComponents({ parts: [{ id: 'x', type: 'box', color: null, spoiler: false, blocks: [] }] })).toBe(0);
   });
 
   test('refuses more than 40 components', () => {
-    const many: Block[] = Array.from({ length: 40 }, (_, index) => ({ id: `d${index}`, type: 'divider', line: false, spacing: 'small' }));
-    expect(contentProblem({ color: null, blocks: many }, new Map())).toBe('components');
+    const many: Block[] = Array.from({ length: 41 }, (_, index) => ({ id: `d${index}`, type: 'divider', line: false, spacing: 'small' }));
+    expect(contentProblem(free(...many), new Map())).toBe('components');
   });
 });
 
@@ -120,6 +136,25 @@ describe('buildCustomMessage', () => {
     expect(role && 'custom_id' in role && role.custom_id).toBe(customButtonId('msg', 'b2', true));
   });
 
+  test('puts blocks on their own beside the boxes, leaves out empty boxes, and hides a spoiler box', () => {
+    const divider: Block = { id: 'd2', type: 'divider', line: true, spacing: 'large' };
+    const payload = buildCustomMessage(
+      'msg',
+      {
+        parts: [
+          divider,
+          { id: 'x2', type: 'box', color: null, spoiler: false, blocks: [] },
+          { id: 'x3', type: 'box', color: null, spoiler: true, blocks: [divider] },
+        ],
+      },
+      files,
+    );
+    const top = payload.components!.map((component) => (component as { toJSON(): APIMessageTopLevelComponent }).toJSON());
+    expect(top.map((component) => component.type)).toEqual([ComponentType.Separator, ComponentType.Container]);
+    expect(top[1]).toMatchObject({ spoiler: true, components: [{ type: ComponentType.Separator }] });
+    expect((top[1] as APIContainerComponent).accent_color).toBeUndefined();
+  });
+
   test("doesn't ping anyone", () => {
     expect(buildCustomMessage('msg', content, files).allowedMentions).toEqual({ parse: [] });
   });
@@ -139,8 +174,13 @@ describe('custom IDs', () => {
 
 describe('asContent', () => {
   test('falls back to an empty message for anything that is not content', () => {
-    expect(asContent(null)).toEqual({ color: null, blocks: [] });
-    expect(asContent({ color: 'red', blocks: 'none' })).toEqual({ color: null, blocks: [] });
+    expect(asContent(null)).toEqual({ parts: [] });
+    expect(asContent({ color: 'red', blocks: 'none' })).toEqual({ parts: [] });
+  });
+
+  test('puts a message from before boxes into one, with its color', () => {
+    expect(asContent({ color: 0x3b4cca, blocks })).toEqual({ parts: [{ id: 'box', type: 'box', color: 0x3b4cca, spoiler: false, blocks }] });
+    expect(asContent({ color: 'red', blocks })).toEqual({ parts: [{ id: 'box', type: 'box', color: null, spoiler: false, blocks }] });
   });
 });
 

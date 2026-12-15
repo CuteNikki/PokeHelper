@@ -4,7 +4,7 @@ import { getCustomMessage, updateCustomMessage, type CustomMessage } from 'datab
 
 import { buttonIcon } from 'utility/emojis';
 import { CUSTOM_MESSAGE_CONFIG_ID } from 'utility/messages/editor';
-import { MAX_NAME_LENGTH } from 'utility/messages/content';
+import { boxesOf, MAX_NAME_LENGTH } from 'utility/messages/content';
 import { CUSTOM_MESSAGE_CHANNEL_PERMISSIONS, moveCustomMessage, moveRefusal, setDraftColor } from 'utility/messages/manage';
 import { createSettingsPanel, type SettingsPanel } from 'utility/settings';
 
@@ -75,7 +75,11 @@ export function getCustomMessageSettings(messageId: string): SettingsPanel {
         placeholder: () => '#3B4CCA',
         formatValue: (value) => inlineCode(value),
         validate: (text, t) => (parseColor(text) === null ? t('welcome.settings.color.invalid') : null),
-        get: (message) => (message.draft.color === null ? null : formatColor(message.draft.color)),
+        // The first box's, which is what all of them have unless the dashboard gave them their own
+        get: (message) => {
+          const color = boxesOf(message.draft)[0]?.color ?? null;
+          return color === null ? null : formatColor(color);
+        },
         set: (guildId, text) => setDraftColor(guildId, messageId, text ? parseColor(text) : null),
       },
     ],

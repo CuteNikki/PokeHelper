@@ -32,10 +32,13 @@ import type { Translate } from 'utility/i18next';
 import { logger } from 'utility/logger';
 import { buildCustomMessage, type LoadedFile } from 'utility/messages/build';
 import {
+  blocksOf,
   contentProblem,
+  mapBlocks,
   MAX_MESSAGE_FILES,
   PICTURE_TYPES,
   picturesOf,
+  withColor,
   uploadsOf,
   type Block,
   type ContentProblem,
@@ -188,7 +191,7 @@ async function keepDiscordPictures(guildId: string, content: MessageContent): Pr
     const upload = kept.get(picture.source.url);
     return upload ? [{ ...picture, source: { upload } }] : [];
   };
-  const blocks = content.blocks.flatMap((block): Block[] => {
+  const withUploads = mapBlocks(content, (block): Block[] => {
     if (block.type === 'text' && block.accessory?.type === 'picture') {
       const [picture] = keep(block.accessory.picture);
       return [{ ...block, accessory: picture ? { type: 'picture', picture } : null }];
@@ -197,7 +200,7 @@ async function keepDiscordPictures(guildId: string, content: MessageContent): Pr
     const pictures = block.pictures.flatMap(keep);
     return pictures.length > 0 ? [{ ...block, pictures }] : [];
   });
-  return { content: { ...content, blocks }, complete: kept.size === links.size };
+  return { content: withUploads, complete: kept.size === links.size };
 }
 
 /**
@@ -232,7 +235,7 @@ async function takeDown(guild: Guild, message: CustomMessage) {
 
 /** The role mentions of a message's texts. */
 const mentionedRoles = (content: MessageContent) => [
-  ...new Set(content.blocks.flatMap((block) => (block.type === 'text' ? [...block.text.matchAll(/<@&(\d+)>/g)].map((match) => match[1]!) : []))),
+  ...new Set(blocksOf(content).flatMap((block) => (block.type === 'text' ? [...block.text.matchAll(/<@&(\d+)>/g)].map((match) => match[1]!) : []))),
 ];
 
 /**
@@ -349,10 +352,10 @@ export async function deleteCustomMessageAndPost(guild: Guild, messageId: string
   });
 }
 
-/** Set the color bar of a message's draft, or take it away with null. */
+/** Set the color bar of every box of a message's draft, putting one around everything when it has none, or take it away with null. */
 export async function setDraftColor(guildId: string, messageId: string, color: number | null) {
   return queue.run(guildId, async () => {
     const message = await getCustomMessage(messageId);
-    if (message?.guildId === guildId) await saveDraft(message.id, { ...message.draft, color });
+    if (message?.guildId === guildId) await saveDraft(message.id, withColor(message.draft, color));
   });
 }

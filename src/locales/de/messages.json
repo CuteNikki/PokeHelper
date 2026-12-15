@@ -1743,7 +1743,6 @@
         "files": "Videos und Dateien, die keine Bilder sind",
         "pictures": "Bilder, die nicht geladen werden konnten oder mit den anderen nicht in eine Nachricht passen",
         "icons": "Die kleinen Icons neben Autor und Fußzeile eines Embeds",
-        "spoiler": "Der Spoiler über der ganzen Nachricht. Bilder behalten ihn, Texte nicht",
         "extras": "Sticker und Umfragen"
       },
       "pings": "Beim Posten werden alle gepingt, die in den Texten erwähnt sind. Nimm die Erwähnungen raus, wenn du das nicht willst.",
@@ -1769,7 +1768,7 @@
       "components": "Komponenten: **{{count}}/{{max}}**",
       "text": "Text: **{{count}}/{{max}}** Zeichen",
       "uploads": "Uploads: **{{size}}/{{max}} MB**",
-      "empty": "Noch keine Blöcke. Füg mit dem Menü unten einen Text, Bilder, eine Trennlinie oder Buttons hinzu.",
+      "empty": "Noch nichts hier. Füg mit dem Menü unten eine Box, einen Text, Bilder, eine Trennlinie oder Buttons hinzu.",
       "block": "**{{icon}} {{position}}. {{type}}**",
       "open": "Bearbeiten",
       "edit": "Bearbeiten",
@@ -1789,7 +1788,9 @@
       "picturesDescription": "Bis zu 10 Bilder, hochgeladen oder verlinkt",
       "divider": "Trennlinie",
       "dividerDescription": "Eine Linie oder etwas Abstand zwischen Blöcken",
-      "buttons": "Buttons"
+      "buttons": "Buttons",
+      "box": "Box",
+      "boxDescription": "Eine Box mit farbigem Balken, in die Blöcke kommen, wie die Nachrichten hier"
     },
     "buttonTypes": {
       "link": "Link-Button",
@@ -1834,7 +1835,21 @@
       "moveDown": "Nach unten",
       "remove": "Entfernen",
       "back": "Zurück",
-      "rowFull": "Diese Reihe ist voll, sie hat Platz für {{max}} Buttons."
+      "rowFull": "Diese Reihe ist voll, sie hat Platz für {{max}} Buttons.",
+      "positionInBox": "-# Block {{position}} von {{count}} in Box {{box}} von **{{name}}**",
+      "place": "In eine Box verschieben oder heraus",
+      "placeOutside": "In keiner Box",
+      "placeBox": "In Box {{position}}"
+    },
+    "box": {
+      "title": "### {{icon}} Box {{position}}",
+      "blocks_one": "{{count, number}} Block",
+      "blocks_other": "{{count, number}} Blöcke",
+      "hidden": "Versteckt, bis man draufklickt",
+      "add": "Block zur Box hinzufügen",
+      "spoiler": "**Versteckt**",
+      "spoilerDescription": "Ob die Box verschwommen ist, bis jemand draufklickt, wie ein Spoiler.",
+      "remove": "Mit ihren Blöcken entfernen"
     },
     "text": {
       "title": "Text",
@@ -1945,7 +1960,7 @@
       },
       "color": {
         "label": "Farbe",
-        "description": "Der Balken an der Seite der Nachricht, als Hex-Code wie `#3B4CCA`. Leer lassen für keinen. Wie die Blöcke ändert er sich, sobald du postest."
+        "description": "Der Balken an der Seite der Boxen der Nachricht, als Hex-Code wie `#3B4CCA`, für alle. Leer lassen für keinen. Wie die Blöcke ändert er sich, sobald du postest."
       },
       "tips": [
         "Klick mit rechts auf eine gepostete Nachricht und wähl Apps > Nachricht bearbeiten, um gleich ihren Editor zu öffnen.",

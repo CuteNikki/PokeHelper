@@ -8,6 +8,7 @@ import {
   ContainerBuilder,
   MediaGalleryBuilder,
   MediaGalleryItemBuilder,
+  MessageFlags,
   SectionBuilder,
   SeparatorBuilder,
   SeparatorSpacingSize,
@@ -16,8 +17,8 @@ import {
 } from 'discord.js';
 
 import { DiscordLimits } from 'utility/discordLimits';
-import type { ButtonColor, MessageButton, MessageContent, Picture } from 'utility/messages/content';
-import { quietMessageOf, type ResponsePayload } from 'utility/response';
+import { type Block, type ButtonColor, isBox, type MessageButton, type MessageContent, type Picture } from 'utility/messages/content';
+import type { ResponsePayload } from 'utility/response';
 
 /** Custom IDs of the buttons on custom messages: `cmsg:<message>:<button>`, with `:d` after it on a preview of the draft. */
 export const CUSTOM_BUTTON_PREFIX = 'cmsg:';
@@ -65,14 +66,15 @@ function buildButton(messageId: string, button: MessageButton, draft: boolean): 
   return builder.setStyle(BUTTON_STYLES[button.color]).setCustomId(customButtonId(messageId, button.id, draft));
 }
 
+type BlockComponent = TextDisplayBuilder | SectionBuilder | MediaGalleryBuilder | SeparatorBuilder | ActionRowBuilder<ButtonBuilder>;
+
 /**
- * Build a custom message from its blocks. Its buttons carry the message's ID, so they find what they do. A picture whose upload is gone is
- * left out. Nobody is pinged: posting it decides that.
+ * Build a custom message from its parts: a box as a container, a block on its own as what it is. Its buttons carry the message's ID, so
+ * they find what they do. A picture whose upload is gone is left out, and so is what ends up showing nothing. Nobody is pinged: posting
+ * it decides that.
  * @param draft Whether it's a preview of the draft, whose buttons do what the draft says rather than the posted version.
  */
 export function buildCustomMessage(messageId: string, content: MessageContent, files: Map<string, LoadedFile>, draft = false): ResponsePayload {
-  const container = new ContainerBuilder();
-  if (content.color !== null) container.setAccentColor(content.color);
   const used = new Map<string, LoadedFile>();
   const urlOf = (picture: Picture) => {
     const url = pictureUrl(picture, files);
@@ -80,7 +82,7 @@ export function buildCustomMessage(messageId: string, content: MessageContent, f
     return url;
   };
 
-  for (const block of content.blocks) {
+  const component = (block: Block): BlockComponent | null => {
     switch (block.type) {
       case 'text': {
         const text = new TextDisplayBuilder().setContent(block.text);
@@ -89,15 +91,12 @@ export function buildCustomMessage(messageId: string, content: MessageContent, f
         if (accessory?.type === 'picture' && url) {
           const thumbnail = new ThumbnailBuilder().setURL(url).setSpoiler(accessory.picture.spoiler);
           if (accessory.picture.description) thumbnail.setDescription(accessory.picture.description);
-          container.addSectionComponents(new SectionBuilder().addTextDisplayComponents(text).setThumbnailAccessory(thumbnail));
-        } else if (accessory?.type === 'button') {
-          container.addSectionComponents(
-            new SectionBuilder().addTextDisplayComponents(text).setButtonAccessory(buildButton(messageId, accessory.button, draft)),
-          );
-        } else {
-          container.addTextDisplayComponents(text);
+          return new SectionBuilder().addTextDisplayComponents(text).setThumbnailAccessory(thumbnail);
         }
-        break;
+        if (accessory?.type === 'button') {
+          return new SectionBuilder().addTextDisplayComponents(text).setButtonAccessory(buildButton(messageId, accessory.button, draft));
+        }
+        return text;
       }
       case 'pictures': {
         const items = block.pictures.flatMap((picture) => {
@@ -106,24 +105,30 @@ export function buildCustomMessage(messageId: string, content: MessageContent, f
           const item = new MediaGalleryItemBuilder().setURL(url).setSpoiler(picture.spoiler);
           return [picture.description ? item.setDescription(picture.description) : item];
         });
-        if (items.length > 0) container.addMediaGalleryComponents(new MediaGalleryBuilder().addItems(items));
-        break;
+        return items.length > 0 ? new MediaGalleryBuilder().addItems(items) : null;
       }
       case 'divider':
-        container.addSeparatorComponents(
-          new SeparatorBuilder().setDivider(block.line).setSpacing(block.spacing === 'large' ? SeparatorSpacingSize.Large : SeparatorSpacingSize.Small),
-        );
-        break;
+        return new SeparatorBuilder().setDivider(block.line).setSpacing(block.spacing === 'large' ? SeparatorSpacingSize.Large : SeparatorSpacingSize.Small);
       case 'buttons':
-        if (block.buttons.length > 0) {
-          container.addActionRowComponents(
-            new ActionRowBuilder<ButtonBuilder>().addComponents(block.buttons.map((button) => buildButton(messageId, button, draft))),
-          );
-        }
-        break;
+        if (block.buttons.length === 0) return null;
+        return new ActionRowBuilder<ButtonBuilder>().addComponents(block.buttons.map((button) => buildButton(messageId, button, draft)));
     }
-  }
+  };
+  const components = (blocks: Block[]) => blocks.flatMap((block) => component(block) ?? []);
 
-  const payload = quietMessageOf(container);
-  return { ...payload, files: [...used.values()].map((file) => new AttachmentBuilder(Buffer.from(file.data), { name: attachmentName(file) })) };
+  const top = content.parts.flatMap((part): (BlockComponent | ContainerBuilder)[] => {
+    if (!isBox(part)) return components([part]);
+    const inside = components(part.blocks);
+    // Discord refuses an empty container
+    if (inside.length === 0) return [];
+    const container = new ContainerBuilder({ components: inside.map((child) => child.toJSON()) }).setSpoiler(part.spoiler);
+    return [part.color === null ? container : container.setAccentColor(part.color)];
+  });
+
+  return {
+    components: top,
+    flags: [MessageFlags.IsComponentsV2],
+    allowedMentions: { parse: [] },
+    files: [...used.values()].map((file) => new AttachmentBuilder(Buffer.from(file.data), { name: attachmentName(file) })),
+  };
 }

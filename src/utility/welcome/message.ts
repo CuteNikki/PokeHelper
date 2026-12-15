@@ -14,7 +14,7 @@ import { getWelcomeMessage, type WelcomeKind } from 'database/welcome';
 
 import { guildTranslate, type Translate } from 'utility/i18next';
 import { buildCustomMessage } from 'utility/messages/build';
-import { countText, isEmptyContent } from 'utility/messages/content';
+import { countText, isEmptyContent, replaceBoxes } from 'utility/messages/content';
 import { logFailure, type ResponsePayload } from 'utility/response';
 import { missingBotPermissions } from 'utility/settings';
 import { ThemeColors } from 'utility/theme';
@@ -103,8 +103,12 @@ export async function buildWelcomeMessage(
   const shown = isEmptyContent(filled.content) ? fillWelcomeContent(defaultWelcomeContent(), kind, values, t).content : filled.content;
 
   return {
-    // Its buttons are found by the kind of message, and it has no uploaded pictures
-    payload: buildCustomMessage(kind, { ...shown, color: content.color ?? DEFAULT_WELCOME_COLORS[kind] }, new Map()),
+    // Its buttons are found by the kind of message, and it has no uploaded pictures. A box without a color has the one of its kind
+    payload: buildCustomMessage(
+      kind,
+      replaceBoxes(shown, (box) => ({ ...box, color: box.color ?? DEFAULT_WELCOME_COLORS[kind] })),
+      new Map(),
+    ),
     unknown: filled.unknown,
     missingPictures: filled.missingPictures,
     textLength: countText(shown),

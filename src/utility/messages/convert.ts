@@ -12,6 +12,8 @@ import {
 import { DiscordLimits } from 'utility/discordLimits';
 import { parseEmoji, type CustomEmoji } from 'utility/emoji';
 import {
+  blocksOf,
+  isBox,
   isButtonLink,
   MAX_GALLERY_PICTURES,
   MAX_LINK_LENGTH,
@@ -20,8 +22,10 @@ import {
   newId,
   PICTURE_TYPES,
   type Block,
+  type Box,
   type MessageButton,
   type MessageContent,
+  type Part,
   type Picture,
 } from 'utility/messages/content';
 import { shorten } from 'utility/text';
@@ -31,7 +35,7 @@ import { isHttpsLink } from 'utility/welcome/placeholders';
  * What a copy of a message can't have: buttons and selects only the bot that posted them can answer, files that aren't pictures, pictures
  * that couldn't be kept, the small icons beside an embed's author and footer, the spoiler over a whole box, and stickers or polls.
  */
-export const COPY_LOSSES = ['controls', 'files', 'pictures', 'icons', 'spoiler', 'extras'] as const;
+export const COPY_LOSSES = ['controls', 'files', 'pictures', 'icons', 'extras'] as const;
 export type CopyLoss = (typeof COPY_LOSSES)[number];
 
 /** A picture or other file of a message, as Discord gives it. */
@@ -92,15 +96,26 @@ export function splitText(text: string, max: number = DiscordLimits.messageTextL
 }
 
 /**
- * Make the blocks of a custom message from any message. Text, embeds, pictures and link buttons become blocks, in the order Discord shows
- * them. What can't be copied is left out and named. The result can be longer than a message can be, as embeds hold more text.
+ * Make the parts of a custom message from any message, in the order Discord shows them: text, pictures and link buttons become blocks, and
+ * each embed or container a box of them with its color. What can't be copied is left out and named. The result can be longer than a
+ * message can be, as embeds hold more text.
  * @param emojis The server's emojis, as the bot may not be able to put those of other servers on a button.
  */
 export function convertMessage(source: MessageSource, emojis: Iterable<CustomEmoji>): Conversion {
-  const blocks: Block[] = [];
+  const parts: Part[] = [];
+  /** The box blocks go into while an embed or container is copied, or null for the message itself. */
+  let box: Box | null = null;
   const lost = new Set<CopyLoss>();
   const serverEmojis = [...emojis];
-  let color: number | null = null;
+  const push = (block: Block) => (box ? box.blocks : parts).push(block);
+  /** Copy an embed or container into a box of its own, which is only kept when something ended up in it. */
+  const inBox = (color: number | null, spoiler: boolean, copy: () => void) => {
+    box = { id: newId(), type: 'box', color, spoiler, blocks: [] };
+    const filled = box;
+    copy();
+    box = null;
+    if (filled.blocks.length > 0) parts.push(filled);
+  };
 
   const toPicture = (media: SourceMedia, description?: string | null, spoiler = false): Picture | null => {
     if (media.content_type && !PICTURE_TYPES.includes(media.content_type.split(';')[0]!)) {
@@ -129,33 +144,31 @@ export function convertMessage(source: MessageSource, emojis: Iterable<CustomEmo
   };
 
   const addText = (text: string, accessory: Extract<Block, { type: 'text' }>['accessory'] = null) => {
-    const parts = splitText(text);
-    parts.forEach((part, index) => blocks.push({ id: newId(), type: 'text', text: part, accessory: index === 0 ? accessory : null }));
-    return parts.length > 0;
+    const texts = splitText(text);
+    texts.forEach((part, index) => push({ id: newId(), type: 'text', text: part, accessory: index === 0 ? accessory : null }));
+    return texts.length > 0;
   };
   const addPictures = (pictures: (Picture | null)[]) => {
     const kept = pictures.filter((picture) => picture !== null);
     for (let start = 0; start < kept.length; start += MAX_GALLERY_PICTURES) {
-      blocks.push({ id: newId(), type: 'pictures', pictures: kept.slice(start, start + MAX_GALLERY_PICTURES) });
+      push({ id: newId(), type: 'pictures', pictures: kept.slice(start, start + MAX_GALLERY_PICTURES) });
     }
-  };
-  /** Set what comes next apart from what's there. */
-  const addGap = () => {
-    if (blocks.length > 0 && blocks.at(-1)!.type !== 'divider') blocks.push({ id: newId(), type: 'divider', line: true, spacing: 'large' });
   };
 
   const addEmbed = (embed: APIEmbed, previous: APIEmbed | undefined) => {
     const image = embed.image ? toPicture(embed.image) : null;
     // Embeds with the same link and only a picture each are shown as one with several pictures
-    const last = blocks.at(-1);
+    const lastPart = parts.at(-1);
+    const last = lastPart && isBox(lastPart) ? lastPart.blocks.at(-1) : undefined;
     const isMorePictures = embed.url && embed.url === previous?.url && !embed.title && !embed.description && !embed.fields?.length;
     if (isMorePictures && image && last?.type === 'pictures' && last.pictures.length < MAX_GALLERY_PICTURES) {
       last.pictures.push(image);
       return;
     }
+    inBox(embed.color ?? null, false, () => addEmbedParts(embed, image));
+  };
 
-    addGap();
-    if (embed.color) color ??= embed.color;
+  const addEmbedParts = (embed: APIEmbed, image: Picture | null) => {
     if (embed.author?.icon_url || embed.footer?.icon_url) lost.add('icons');
 
     const linked = (text: string, url?: string) => (url ? `[${text}](${url})` : text);
@@ -178,14 +191,10 @@ export function convertMessage(source: MessageSource, emojis: Iterable<CustomEmo
     if (embed.video) lost.add('files');
   };
 
-  /** @param hidden Whether it's in a box that's a spoiler, which a custom message can only have on its pictures. */
-  const addComponent = (component: APIMessageTopLevelComponent | APIComponentInContainer, hidden = false) => {
+  const addComponent = (component: APIMessageTopLevelComponent | APIComponentInContainer) => {
     switch (component.type) {
       case ComponentType.Container:
-        addGap();
-        color ??= component.accent_color ?? null;
-        if (component.spoiler) lost.add('spoiler');
-        component.components.forEach((child) => addComponent(child, component.spoiler));
+        inBox(component.accent_color ?? null, component.spoiler ?? false, () => component.components.forEach((child) => addComponent(child)));
         break;
       case ComponentType.TextDisplay:
         addText(component.content);
@@ -194,7 +203,7 @@ export function convertMessage(source: MessageSource, emojis: Iterable<CustomEmo
         const { accessory } = component;
         const text = component.components.map((display) => display.content).join('\n');
         if (accessory.type === ComponentType.Thumbnail) {
-          const picture = toPicture(accessory.media, accessory.description, hidden || accessory.spoiler);
+          const picture = toPicture(accessory.media, accessory.description, accessory.spoiler);
           addText(text, picture && { type: 'picture', picture });
         } else if (accessory.type === ComponentType.Button) {
           const button = toButton(accessory);
@@ -206,7 +215,7 @@ export function convertMessage(source: MessageSource, emojis: Iterable<CustomEmo
         break;
       }
       case ComponentType.Separator:
-        blocks.push({
+        push({
           id: newId(),
           type: 'divider',
           line: component.divider ?? true,
@@ -214,7 +223,7 @@ export function convertMessage(source: MessageSource, emojis: Iterable<CustomEmo
         });
         break;
       case ComponentType.MediaGallery:
-        addPictures(component.items.map((item) => toPicture(item.media, item.description, hidden || item.spoiler)));
+        addPictures(component.items.map((item) => toPicture(item.media, item.description, item.spoiler)));
         break;
       case ComponentType.ActionRow: {
         const buttons = component.components.flatMap((item) => {
@@ -222,7 +231,7 @@ export function convertMessage(source: MessageSource, emojis: Iterable<CustomEmo
           lost.add('controls');
           return [];
         });
-        if (buttons.length > 0) blocks.push({ id: newId(), type: 'buttons', buttons });
+        if (buttons.length > 0) push({ id: newId(), type: 'buttons', buttons });
         break;
       }
       case ComponentType.File:
@@ -244,12 +253,13 @@ export function convertMessage(source: MessageSource, emojis: Iterable<CustomEmo
   if (source.hasExtras) lost.add('extras');
 
   // Dividers alone aren't worth a copy, like around buttons that were left out
-  return { content: { color, blocks: blocks.some((block) => block.type !== 'divider') ? blocks : [] }, lost };
+  const content: MessageContent = { parts };
+  return { content: blocksOf(content).some((block) => block.type !== 'divider') ? content : { parts: [] }, lost };
 }
 
 /** A name for a copy in the list of messages: its first heading, or else its first line, without formatting, links and mentions. Empty if it has no text. */
 export function suggestName(content: MessageContent): string {
-  const lines = content.blocks.flatMap((block) => (block.type === 'text' ? block.text.split('\n') : []));
+  const lines = blocksOf(content).flatMap((block) => (block.type === 'text' ? block.text.split('\n') : []));
   const plain = (line = '') =>
     line
       .replace(/^#{1,3}\s+/, '')

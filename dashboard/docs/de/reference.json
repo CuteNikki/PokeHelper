@@ -1858,7 +1858,7 @@
       },
       {
         "label": "Farbe",
-        "description": "Der Balken an der Seite der Nachricht, als Hex-Code wie `#3B4CCA`. Leer lassen für keinen. Wie die Blöcke ändert er sich, sobald du postest."
+        "description": "Der Balken an der Seite der Boxen der Nachricht, als Hex-Code wie `#3B4CCA`, für alle. Leer lassen für keinen. Wie die Blöcke ändert er sich, sobald du postest."
       }
     ],
     "giveaway.settings": [

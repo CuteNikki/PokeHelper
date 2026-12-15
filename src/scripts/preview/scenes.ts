@@ -4,7 +4,7 @@ import { ButtonStyle, ComponentType } from 'discord.js';
 import type { ExtendedClient } from 'classes/base/client';
 import { prisma } from 'database/index';
 
-import type { MessageContent } from 'utility/messages/content';
+import type { Block, Box, MessageContent } from 'utility/messages/content';
 
 import type { MessageBody } from './components';
 import { IDS, USERS, snowflake } from './discord';
@@ -245,45 +245,48 @@ async function seedCustomMessages() {
   ];
   for (const file of files) await prisma.messageFile.create({ data: { ...file, guildId: IDS.guild, contentType: 'image/png', size: file.data.byteLength } });
 
+  const box = (id: string, blocks: Block[]): Box => ({ id, type: 'box', color: 0x3b4cca, spoiler: false, blocks });
   const rules: MessageContent = {
-    color: 0x3b4cca,
-    blocks: [
-      {
-        id: 'intro',
-        type: 'text',
-        text: '## Welcome to Poké Trainers!\nWe trade, battle and raid together. Read the rules below, then grab your roles.',
-        accessory: { type: 'picture', picture: { id: 'logo', source: { upload: 'preview-logo' }, description: 'The server logo', spoiler: false } },
-      },
-      { id: 'line', type: 'divider', line: true, spacing: 'small' },
-      {
-        id: 'rules',
-        type: 'text',
-        text: '### Rules\n1. Be kind to everyone.\n2. No scams: trade in the game only.\n3. Put spoilers in spoiler tags.',
-        accessory: {
-          type: 'button',
-          button: { id: 'german', label: 'Deutsch', emoji: '🇩🇪', color: 'secondary', action: { type: 'message', messageId: 'preview-rules-de' } },
+    parts: [
+      box('box', [
+        {
+          id: 'intro',
+          type: 'text',
+          text: '## Welcome to Poké Trainers!\nWe trade, battle and raid together. Read the rules below, then grab your roles.',
+          accessory: { type: 'picture', picture: { id: 'logo', source: { upload: 'preview-logo' }, description: 'The server logo', spoiler: false } },
         },
-      },
-      { id: 'banner', type: 'pictures', pictures: [{ id: 'banner', source: { upload: 'preview-banner' }, description: null, spoiler: false }] },
-      {
-        id: 'links',
-        type: 'buttons',
-        buttons: [
-          { id: 'site', label: 'Website', emoji: null, color: 'secondary', action: { type: 'link', url: 'https://example.com' } },
-          { id: 'raid', label: 'Raid pings', emoji: '🔔', color: 'success', action: { type: 'role', roleId: IDS.trainerRole, mode: 'toggle' } },
-        ],
-      },
+        { id: 'line', type: 'divider', line: true, spacing: 'small' },
+        {
+          id: 'rules',
+          type: 'text',
+          text: '### Rules\n1. Be kind to everyone.\n2. No scams: trade in the game only.\n3. Put spoilers in spoiler tags.',
+          accessory: {
+            type: 'button',
+            button: { id: 'german', label: 'Deutsch', emoji: '🇩🇪', color: 'secondary', action: { type: 'message', messageId: 'preview-rules-de' } },
+          },
+        },
+        { id: 'banner', type: 'pictures', pictures: [{ id: 'banner', source: { upload: 'preview-banner' }, description: null, spoiler: false }] },
+        {
+          id: 'links',
+          type: 'buttons',
+          buttons: [
+            { id: 'site', label: 'Website', emoji: null, color: 'secondary', action: { type: 'link', url: 'https://example.com' } },
+            { id: 'raid', label: 'Raid pings', emoji: '🔔', color: 'success', action: { type: 'role', roleId: IDS.trainerRole, mode: 'toggle' } },
+          ],
+        },
+      ]),
     ],
   };
   const german: MessageContent = {
-    color: 0x3b4cca,
-    blocks: [
-      {
-        id: 'regeln',
-        type: 'text',
-        text: '### Regeln\n1. Sei nett zu allen.\n2. Kein Betrug: getauscht wird nur im Spiel.\n3. Spoiler gehören in Spoiler-Tags.',
-        accessory: null,
-      },
+    parts: [
+      box('box', [
+        {
+          id: 'regeln',
+          type: 'text',
+          text: '### Regeln\n1. Sei nett zu allen.\n2. Kein Betrug: getauscht wird nur im Spiel.\n3. Spoiler gehören in Spoiler-Tags.',
+          accessory: null,
+        },
+      ]),
     ],
   };
   const json = (content: MessageContent) => content as unknown as object;
@@ -448,9 +451,11 @@ export const SCENES: Scene[] = [
       { click: 'cmsgcfg:open:preview-rules' },
       { click: 'Preview' },
       { click: 'Post' },
+      { click: 'cmsgcfg:box:preview-rules:box' },
       { click: 'cmsgcfg:block:preview-rules:rules' },
       { click: 'cmsgcfg:edit:preview-rules:rules' },
       { submit: { text: '### Rules\n1. Be kind to everyone.\n2. No scams: trade in the game only.\n3. Put spoilers in spoiler tags.\n4. Have fun!' } },
+      { click: 'cmsgcfg:box:preview-rules:box' },
       { click: 'cmsgcfg:open:preview-rules' },
       { click: 'Update' },
     ],
@@ -462,6 +467,7 @@ export const SCENES: Scene[] = [
     steps: [
       { command: '/message-config edit', options: { message: 'preview-rules' } },
       { click: 'Post' },
+      { click: 'cmsgcfg:box:preview-rules:box' },
       { click: 'cmsgcfg:block:preview-rules:links' },
       { click: 'cmsgcfg:item:preview-rules:links:raid' },
       { submit: { mode: 'give' } },
@@ -475,11 +481,30 @@ export const SCENES: Scene[] = [
     seed: seedCustomMessages,
     steps: [
       { command: '/message-config edit', options: { message: 'preview-rules' } },
+      { click: 'cmsgcfg:box:preview-rules:box' },
       { click: 'cmsgcfg:block:preview-rules:banner' },
       { click: 'Add pictures' },
       { submit: { links: [1, 2, 3, 4, 5, 6].map((n) => `https://example.com/raid-${n}.png`).join('\n') } },
       { click: 'cmsgcfg:block:preview-rules:banner:0:' },
       { click: 'cmsgcfg:item:preview-rules:banner:banner' },
+    ],
+  },
+  {
+    name: 'message-builder-boxes',
+    description: 'A box of blocks with its spoiler and a block added to it, a second box, and moving a block out of a box',
+    seed: seedCustomMessages,
+    steps: [
+      { command: '/message-config edit', options: { message: 'preview-rules' } },
+      { click: 'cmsgcfg:box:preview-rules:box' },
+      { click: 'cmsgcfg:box-spoiler:preview-rules:box' },
+      { select: 'Add a block to the box', values: ['text'] },
+      { submit: { text: '-# Questions? Ask the staff team.' } },
+      { click: 'cmsgcfg:open:preview-rules' },
+      { select: 'Add a block', values: ['box'] },
+      { click: 'cmsgcfg:box:preview-rules:box' },
+      { click: 'cmsgcfg:block:preview-rules:links' },
+      { select: 'cmsgcfg:place:preview-rules:links', values: ['outside'] },
+      { click: 'cmsgcfg:open:preview-rules' },
     ],
   },
   {

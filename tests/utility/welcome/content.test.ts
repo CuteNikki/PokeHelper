@@ -1,6 +1,9 @@
 import { beforeAll, describe, expect, test } from 'bun:test';
 
+import type { WelcomeText } from 'api/types';
+
 import { getTranslate, initI18Next } from 'utility/i18next';
+import { blocksOf } from 'utility/messages/content';
 import {
   asWelcomeContent,
   defaultWelcomeContent,
@@ -40,18 +43,33 @@ const fill = (content: WelcomeContent) => fillWelcomeContent(content, 'welcome',
 
 /** A message with more than /welcome-config has settings for. */
 const rich = (): WelcomeContent => ({
-  color: 1,
-  blocks: [
-    { id: 'a', type: 'pictures', pictures: [pictureFrom('p1', 'https://one.example/1.png'), pictureFrom('p2', 'https://two.example/2.png')] },
-    { id: 'b', type: 'text', text: 'First', accessory: null },
-    { id: 'c', type: 'divider', line: true, spacing: 'small' },
+  parts: [
+    {
+      id: 'box',
+      type: 'box',
+      color: 1,
+      spoiler: false,
+      blocks: [
+        { id: 'a', type: 'pictures', pictures: [pictureFrom('p1', 'https://one.example/1.png'), pictureFrom('p2', 'https://two.example/2.png')] },
+        { id: 'b', type: 'text', text: 'First', accessory: null },
+        { id: 'c', type: 'divider', line: true, spacing: 'small' },
+      ],
+    },
     { id: 'd', type: 'text', text: 'Second', accessory: null },
   ],
 });
+/** A message of blocks on their own. */
+const free = (...blocks: WelcomeContent['parts']): WelcomeContent => ({ parts: blocks });
 
 describe('asWelcomeContent', () => {
   test('is the default message for none or anything broken', () => {
     for (const value of [null, undefined, 'text', { blocks: 'none' }]) expect(asWelcomeContent(value)).toEqual(defaultWelcomeContent());
+  });
+
+  test('puts a message from before boxes into one, with its color', () => {
+    const block: WelcomeText = { id: 'b', type: 'text', text: 'Hi', accessory: null };
+    expect(asWelcomeContent({ color: 5, blocks: [block] })).toEqual({ parts: [{ id: 'box', type: 'box', color: 5, spoiler: false, blocks: [block] }] });
+    expect(asWelcomeContent({ color: 5, blocks: [] })).toEqual({ parts: [] });
   });
 });
 
@@ -63,48 +81,56 @@ describe('simple parts', () => {
   test('changes only the first of each and keeps the rest', () => {
     const changed = withSimpleParts(rich(), { text: 'New', image: 'https://new.example/n.png', color: null });
     expect(simpleParts(changed)).toEqual({ text: 'New', thumbnail: null, image: 'https://new.example/n.png', color: null });
-    expect(changed.blocks.map((block) => block.id)).toEqual(['a', 'b', 'c', 'd']);
-    expect(changed.blocks[3]).toEqual(rich().blocks[3]);
-    expect(changed.blocks[0]).toMatchObject({ pictures: [{ source: { url: 'https://new.example/n.png' } }, { id: 'p2' }] });
+    expect(blocksOf(changed).map((block) => block.id)).toEqual(['a', 'b', 'c', 'd']);
+    expect(changed.parts[1]).toEqual(rich().parts[1]);
+    expect(blocksOf(changed)[0]).toMatchObject({ pictures: [{ source: { url: 'https://new.example/n.png' } }, { id: 'p2' }] });
   });
 
   test('takes the pictures out with the last one, and adds them under the text', () => {
     const withImage = withSimpleParts(defaultWelcomeContent(), { image: '{server.banner}' });
-    expect(withImage.blocks.map((block) => block.type)).toEqual(['text', 'pictures']);
+    expect(blocksOf(withImage).map((block) => block.type)).toEqual(['text', 'pictures']);
     expect(withSimpleParts(withImage, { image: null })).toEqual(defaultWelcomeContent());
   });
 
   test('puts a text on top of a message without one', () => {
-    const pictures: WelcomeContent = { color: null, blocks: [rich().blocks[0]!] };
-    expect(withSimpleParts(pictures, { text: 'Hi' }).blocks.map((block) => block.type)).toEqual(['text', 'pictures']);
+    const pictures = free(blocksOf(rich())[0]!);
+    expect(withSimpleParts(pictures, { text: 'Hi' }).parts.map((part) => part.type)).toEqual(['text', 'pictures']);
+  });
+
+  test('gives a message without a box one around everything for a color, and adds new parts to the first box', () => {
+    const text = blocksOf(rich())[3]!;
+    expect(withSimpleParts(free(text), { color: 2 })).toEqual({ parts: [{ id: 'box', type: 'box', color: 2, spoiler: false, blocks: [text] }] });
+    expect(withSimpleParts(free(text), { color: null })).toEqual(free(text));
+    const added = withSimpleParts({ parts: [...defaultWelcomeContent().parts, text] }, { image: 'https://new.example/n.png' });
+    expect(added.parts).toMatchObject([{ type: 'box', blocks: [{ type: 'text' }, { id: 'pictures' }] }, text]);
   });
 });
 
 describe('fillWelcomeContent', () => {
   test('writes out the default text and the avatar beside it', () => {
     const { content, unknown, missingPictures } = fill(defaultWelcomeContent());
-    expect(content.blocks[0]).toMatchObject({ type: 'text', accessory: { picture: { source: { url: 'https://cdn.example/a.png' } } } });
-    expect(content.blocks[0]?.type === 'text' && content.blocks[0].text).toContain('A wild Red appeared!');
+    const [first] = blocksOf(content);
+    expect(first).toMatchObject({ type: 'text', accessory: { picture: { source: { url: 'https://cdn.example/a.png' } } } });
+    expect(first?.type === 'text' && first.text).toContain('A wild Red appeared!');
     expect([unknown, missingPictures]).toEqual([[], []]);
   });
 
   test('leaves out what ends up empty, and says what is wrong', () => {
-    const filled = fill({
-      color: null,
-      blocks: [
+    const filled = fill(
+      free(
         { id: 'a', type: 'text', text: '{server.description}', accessory: null },
         { id: 'b', type: 'text', text: 'Hi {nope}', accessory: { type: 'picture', picture: pictureFrom('p', '{server.icon}') } },
         { id: 'c', type: 'pictures', pictures: [pictureFrom('q', '{server.banner}')] },
-      ],
-    });
-    expect(filled.content.blocks).toEqual([{ id: 'b', type: 'text', text: 'Hi {nope}', accessory: null }]);
+      ),
+    );
+    expect(filled.content.parts).toEqual([{ id: 'b', type: 'text', text: 'Hi {nope}', accessory: null }]);
     expect(filled.unknown).toEqual(['{nope}']);
     expect(filled.missingPictures).toEqual(['{server.icon}', '{server.banner}']);
   });
 
   test('keeps all texts together within what Discord takes', () => {
     const long = (id: string) => ({ id, type: 'text' as const, text: 'x'.repeat(2500), accessory: null });
-    const { content } = fill({ color: null, blocks: [long('a'), long('b'), long('c')] });
-    expect(content.blocks.map((block) => (block.type === 'text' ? block.text.length : 0))).toEqual([2500, 1500]);
+    const { content } = fill(free(long('a'), long('b'), long('c')));
+    expect(blocksOf(content).map((block) => (block.type === 'text' ? block.text.length : 0))).toEqual([2500, 1500]);
   });
 });

@@ -13,7 +13,7 @@ import { getCustomMessageByMessageId, type CustomMessage } from 'database/custom
 
 import { fetchChannel, formatPermissions, isMessageGone } from 'utility/discord';
 import type { Translate } from 'utility/i18next';
-import { isEmptyContent, type MessageContent } from 'utility/messages/content';
+import { blocksOf, isEmptyContent, type MessageContent } from 'utility/messages/content';
 import { convertMessage, COPY_LOSSES, type CopyLoss, type MessageSource } from 'utility/messages/convert';
 import { postProblem } from 'utility/messages/manage';
 
@@ -104,7 +104,7 @@ export async function copyNotice({ guildId, channelId, draft }: CustomMessage, l
   }
   const problem = await postProblem(guildId, draft);
   // One without a channel is only shown by buttons, which never ping
-  const hasPings = channelId !== null && draft.blocks.some((block) => block.type === 'text' && PINGS.test(block.text));
+  const hasPings = channelId !== null && blocksOf(draft).some((block) => block.type === 'text' && PINGS.test(block.text));
   if (problem || hasPings) lines.push('');
   if (problem) lines.push(t('settings.warning', { warning: t(`customMessages.problems.${problem}`) }));
   if (hasPings) lines.push(t('settings.warning', { warning: t('customMessages.copy.pings') }));
