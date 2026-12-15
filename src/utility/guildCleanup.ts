@@ -10,7 +10,10 @@ import { ownsGuild } from 'utility/shards';
 /** How long a guild's data is kept after the bot was removed, in case it's added back. */
 const KEEP_DATA_AFTER_LEAVING = 30 * DAY;
 
-/** Catch up on removals and re-adds while offline, of the guilds on this process's shards. Guilds unavailable in an outage are still cached, so they don't count as left. */
+/**
+ * Catch up on removals and re-adds while offline, of the guilds on this process's shards. Guilds unavailable in an outage are still
+ * cached, so they don't count as left.
+ */
 async function reconcileGuilds(client: Client<true>) {
   const present = [...client.guilds.cache.keys()];
   // An empty cache means the guilds haven't loaded, not that the bot was removed from all of them
