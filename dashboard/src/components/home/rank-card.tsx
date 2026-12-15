@@ -54,7 +54,7 @@ export function RankCard() {
           <div className='mt-3 flex justify-between text-sm text-white/60 tabular-nums'>
             <p>
               LEVEL{' '}
-              <span key={level} className='inline-block animate-arrive font-bold text-white'>
+              <span key={level} className='inline-block animate-arrive font-bold text-white motion-reduce:animate-none'>
                 {level}
               </span>
             </p>

@@ -31,7 +31,7 @@ export function LivelyMascot({ className }: { className?: string }) {
 
   return (
     <button ref={ref} type='button' tabIndex={-1} aria-hidden onClick={() => setHops(hops + 1)} className={className}>
-      <span key={hops} className={hops > 0 ? 'block animate-hop' : 'block'}>
+      <span key={hops} className={hops > 0 ? 'block animate-hop motion-reduce:animate-none' : 'block'}>
         <Mascot className='w-full' />
       </span>
     </button>

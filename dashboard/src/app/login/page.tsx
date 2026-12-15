@@ -17,13 +17,13 @@ export default async function Page({ searchParams }: PageProps<'/login'>) {
 
   return (
     <Center title='Log in'>
-      <p className='text-sm text-muted-foreground'>Log in with Discord to change the bot&apos;s settings on the servers you manage.</p>
+      <p className='text-muted-foreground'>Log in with Discord to change the bot&apos;s settings on the servers you manage.</p>
       {problem && (
         <p role='alert' className='text-sm text-destructive'>
           {problem}
         </p>
       )}
-      <Button asChild size='lg'>
+      <Button asChild className='h-11 rounded-xl px-6 text-base'>
         <a href={`/api/auth/login${query}`}>Log in with Discord</a>
       </Button>
       <p className='text-xs text-muted-foreground'>It only sees your name, your picture and which servers you&apos;re on.</p>

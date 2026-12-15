@@ -6,7 +6,6 @@
 
 @theme inline {
   --animate-blink: blink 6s infinite;
-  --animate-drift: drift 24s ease-in-out infinite alternate;
   --animate-twinkle: twinkle 4s ease-in-out infinite;
 
   @keyframes blink {
@@ -17,11 +16,6 @@
     }
     97.5% {
       scale: 1 0.1;
-    }
-  }
-  @keyframes drift {
-    to {
-      translate: 3rem 0;
     }
   }
   @keyframes twinkle {
@@ -169,14 +163,7 @@
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: var(--ring);
 
-  /* The bot's world, with the colors of its profile picture and banner */
-  --sky: linear-gradient(115deg, #3b4cca 0%, #4560dc 45%, #6fa8ff 100%);
-  --cloud: #f3f7ff;
-  --hill-far: #9ccfc0;
-  --hill-near: #6dbb8b;
-  --grass-back: #2f8f5b;
-  --grass-middle: #3fae6a;
-  --grass-front: #5cc97f;
+  /* The mascot, with the colors of the bot's profile picture */
   --sun: #ffcb05;
   --sun-foreground: #2d1b3d;
   --mascot: #ffdf6b;
@@ -185,7 +172,7 @@
   --mascot-face: #2d1b3d;
   --mascot-blush: #ff9fb8;
 
-  /* The home page's landscape, in tints of the bot's blue that end in the page's background */
+  /* The landscape, in tints of the bot's blue that end in the page's background */
   --dawn: #cfdfff;
   --ridge-far: #c9dafd;
   --ridge-near: #e2ebfe;
@@ -228,14 +215,6 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
 
-  --sky: linear-gradient(115deg, #0e1136 0%, #1a2058 45%, #35408f 100%);
-  --cloud: #4b5699;
-  --moon: #fff3c4;
-  --hill-far: #2c4a66;
-  --hill-near: #234a50;
-  --grass-back: #17442f;
-  --grass-middle: #1f5a3b;
-  --grass-front: #2a7049;
   --mascot: #ecca62;
   --mascot-shade: #c4953a;
 
@@ -281,6 +260,26 @@
 @utility reveal-load {
   animation: var(--animate-arrive);
   animation-delay: calc(var(--i, 0) * 110ms);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* A card that leads somewhere, which rises a little under the pointer */
+@utility lift {
+  transition:
+    translate 0.25s ease-out,
+    border-color 0.25s ease-out;
+
+  &:hover {
+    translate: 0 -0.25rem;
+    border-color: var(--ring);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 }
 
 /* Comes in after the pieces before it (`--i`) once the `Reveal` around it is scrolled to. Without scripts it's just there. */
@@ -318,18 +317,13 @@
 }
 
 @layer base {
-  /* On large screens everything on the site grows with them, instead of staying small in the middle */
-  html:has([data-site]) {
+  /* On large screens everything grows with them, instead of staying small in the middle */
+  html {
     @media (width >= 120rem) {
       font-size: 112.5%;
     }
     @media (width >= 150rem) {
       font-size: 131.25%;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    [data-site] * {
-      animation: none !important;
     }
   }
 }

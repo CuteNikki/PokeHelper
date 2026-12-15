@@ -7,8 +7,10 @@ import { Button } from '@/components/ui/button';
 export default function ErrorPage({ retry }: { retry: () => void }) {
   return (
     <Center title="That didn't load">
-      <p className='text-sm text-muted-foreground'>The bot may be restarting, or Discord has trouble. Nothing you saved is lost.</p>
-      <Button onClick={() => retry()}>Try again</Button>
+      <p className='text-muted-foreground'>The bot may be restarting, or Discord has trouble. Nothing you saved is lost.</p>
+      <Button className='h-11 rounded-xl px-6 text-base' onClick={() => retry()}>
+        Try again
+      </Button>
     </Center>
   );
 }

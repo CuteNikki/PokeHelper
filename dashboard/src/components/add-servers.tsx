@@ -18,7 +18,7 @@ export function AddServers({ servers }: { servers: OtherServer[] }) {
             href={server.invite}
             target='_blank'
             rel='noreferrer'
-            className='flex items-center gap-4 rounded-xl border border-dashed p-4 outline-none hover:border-ring focus-visible:ring-3 focus-visible:ring-ring/50'
+            className='flex lift items-center gap-4 rounded-2xl border border-dashed bg-background p-5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50'
             onClick={() => onReturn(() => router.refresh())}
           >
             <ServerIcon name={server.name} icon={server.icon} className='rounded-lg' />

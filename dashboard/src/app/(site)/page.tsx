@@ -4,14 +4,15 @@ import Link from 'next/link';
 
 import { CountingChat, GeneralChat, TicketChat } from '@/components/home/chats';
 import { GuessGame } from '@/components/home/guess-game';
-import { Landscape } from '@/components/home/landscape';
-import { LivelyMascot } from '@/components/home/lively-mascot';
+import { Landscape } from '@/components/scene/landscape';
+import { LivelyMascot } from '@/components/scene/lively-mascot';
 import { Pokedex } from '@/components/home/pokedex';
 import { RankCard } from '@/components/home/rank-card';
 import { RoleMenu } from '@/components/home/role-menu';
 import { Setup } from '@/components/home/setup';
 import { Reveal } from '@/components/motion';
 import { Button } from '@/components/ui/button';
+import { order } from '@/lib/order';
 
 const MORE: { name: string; text: string; icon: LucideIcon }[] = [
   { name: 'Moderation', text: 'Warns, timeouts and bans, with a case history.', icon: Gavel },
@@ -23,9 +24,6 @@ const MORE: { name: string; text: string; icon: LucideIcon }[] = [
   { name: 'Temporary voice', text: 'A voice channel for whoever wants one.', icon: Volume2 },
   { name: 'Reminders', text: 'Once or repeating, in your own timezone.', icon: AlarmClock },
 ];
-
-/** A piece's place in the order they come in, for `reveal-load` and `reveal-item`. */
-const order = (index: number) => ({ '--i': index }) as React.CSSProperties;
 
 const BIG = 'h-12 rounded-xl px-6 text-base';
 
@@ -105,7 +103,7 @@ export default function Page() {
           <div className='relative reveal-load lg:mt-28' style={order(3)}>
             {/* Cut off where the window starts, so it comes up from behind it */}
             <div className='absolute right-8 bottom-full h-40 w-36 overflow-hidden sm:right-14'>
-              <LivelyMascot className='absolute top-8 w-full animate-peek cursor-pointer' />
+              <LivelyMascot className='absolute top-8 w-full animate-peek cursor-pointer motion-reduce:animate-none' />
             </div>
             <GeneralChat />
           </div>
