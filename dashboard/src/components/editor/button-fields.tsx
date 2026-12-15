@@ -1,17 +1,15 @@
 'use client';
 
-import { cn } from 'cn';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useId } from 'react';
 
-import { toHex } from '@/components/editor/color-picker';
 import { ButtonEmoji } from '@/components/editor/emoji-picker';
+import { RoleName } from '@/components/editor/role-name';
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { type ButtonAction, type ButtonColor, MAX_BUTTON_LABEL, MAX_LINK, type MessageButton, type RoleMode } from '@/lib/message';
-import { twemojiUrl } from '@/lib/discord/markdown';
 import type { MessageData } from '@/lib/placeholders';
 
 /** Discord's button colors, in the order they're offered. */
@@ -45,25 +43,6 @@ function Option({
         ))}
       </SelectContent>
     </Select>
-  );
-}
-
-type Role = MessageData['server']['roles'][number];
-
-/** A role like Discord lists it: a dot in its color, its name and its icon. */
-function RoleName({ role }: { role: Role }) {
-  const icon = role.icon ?? (role.emoji ? twemojiUrl(role.emoji) : null);
-  return (
-    <span className='flex min-w-0 items-center gap-2'>
-      {/* One without a color gets the muted one, like Discord's gray */}
-      <span
-        className={cn('size-2.5 shrink-0 rounded-full', !role.color && 'bg-muted-foreground')}
-        style={role.color ? { backgroundColor: toHex(role.color) } : undefined}
-      />
-      <span className='truncate'>{role.name}</span>
-      {/* eslint-disable-next-line @next/next/no-img-element -- Discord and the Twemoji route already have it in this size */}
-      {icon && <img src={icon} alt='' className='size-4 shrink-0 object-contain' />}
-    </span>
   );
 }
 
