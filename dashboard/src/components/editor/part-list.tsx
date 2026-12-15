@@ -34,7 +34,7 @@ import {
 import { Toggle } from '@/components/ui/toggle';
 import { isBox, placePart, removePart, replaceBlock, replaceBox } from '@/lib/discord/parts';
 import type { Block, Box, MessageContent, Part, PartType } from '@/lib/message';
-import { newBlock, newBox } from '@/lib/message';
+import { MAX_PARTS, newBlock, newBox } from '@/lib/message';
 import type { MessageData } from '@/lib/placeholders';
 
 /**
@@ -96,6 +96,8 @@ interface PartListProps {
   defaultColor: number;
   /** How long all texts of the message are together. */
   textLength: number;
+  /** How many of Discord's components the message takes. */
+  components: number;
   /** The blocks that are open, with their fields shown. */
   open: ReadonlySet<string>;
   /** The part that was just added, which takes the focus. */
@@ -106,7 +108,7 @@ interface PartListProps {
 }
 
 /** The parts of the message, which are sorted by dragging them, also into and out of boxes, and changed by opening them. */
-export function PartList({ content, data, defaultText, defaultColor, textLength, open, added, onToggle, onAdd, onChange }: PartListProps) {
+export function PartList({ content, data, defaultText, defaultColor, textLength, components, open, added, onToggle, onAdd, onChange }: PartListProps) {
   const [active, setActive] = useState<Row | null>(null);
   const [overId, setOverId] = useState<string | null>(null);
   const sensors = useSensors(useSensor(PointerSensor), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
@@ -187,7 +189,7 @@ export function PartList({ content, data, defaultText, defaultColor, textLength,
       </DndContext>
       {content.parts.length === 0 && <p className='text-sm text-muted-foreground'>The message has nothing in it yet.</p>}
       {/* A button for each, as in one click is how most is added */}
-      <div className='flex flex-wrap gap-2'>
+      <div className='flex flex-wrap items-center gap-2'>
         {ADDABLE.map((type) => {
           const { label, icon: Icon } = PART_TYPES[type];
           return (
@@ -197,6 +199,9 @@ export function PartList({ content, data, defaultText, defaultColor, textLength,
             </Button>
           );
         })}
+        <span className={cn('ml-auto text-xs text-muted-foreground tabular-nums', components > MAX_PARTS && 'text-destructive')}>
+          {components}/{MAX_PARTS} components
+        </span>
       </div>
     </div>
   );

@@ -130,44 +130,44 @@ function MessageTab({ data, kind, settings, defaults, onChange }: MessageTabProp
 
   return (
     <>
-      {/* As wide as the page is without the preview beside the editor */}
-      <FieldGroup className='max-w-3xl'>
-        <Field orientation='horizontal'>
-          <FieldLabel htmlFor={id('enabled')}>{KINDS[kind].enabled}</FieldLabel>
-          <Switch id={id('enabled')} checked={settings.enabled} onCheckedChange={(enabled) => onChange({ enabled })} />
-        </Field>
-        <Field orientation='horizontal'>
-          <FieldLabel htmlFor={id('channel')}>Channel</FieldLabel>
-          <Select value={channel?.id ?? ''} onValueChange={(channelId) => onChange({ channelId })}>
-            <SelectTrigger id={id('channel')} className='w-48'>
-              <SelectValue placeholder='Pick a channel' />
-            </SelectTrigger>
-            <SelectContent>
-              {channels.map((entry) => (
-                <SelectItem key={entry.id} value={entry.id} disabled={!entry.canPost}>
-                  <Hash />
-                  {entry.name}
-                  {!entry.canPost && <span className='text-xs'>(no access)</span>}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
-        <Field orientation='horizontal'>
-          <FieldContent>
-            <FieldLabel htmlFor={id('bots')}>For bots too</FieldLabel>
-            <FieldDescription>Otherwise only people get a message.</FieldDescription>
-          </FieldContent>
-          <Switch id={id('bots')} checked={settings.bots} onCheckedChange={(bots) => onChange({ bots })} />
-        </Field>
-      </FieldGroup>
-
       <MessageEditor
         data={data}
         kind={kind}
         content={settings.content}
         defaults={defaults}
-        caption={`How it looks when ${server.member.name} ${KINDS[kind].event}. Change it in the list, or click a part to open it there.`}
+        caption={`How it looks when ${server.member.name} ${KINDS[kind].event}. Click a part in the preview to open it here.`}
+        settings={
+          <FieldGroup>
+            <Field orientation='horizontal'>
+              <FieldLabel htmlFor={id('enabled')}>{KINDS[kind].enabled}</FieldLabel>
+              <Switch id={id('enabled')} checked={settings.enabled} onCheckedChange={(enabled) => onChange({ enabled })} />
+            </Field>
+            <Field orientation='horizontal'>
+              <FieldLabel htmlFor={id('channel')}>Channel</FieldLabel>
+              <Select value={channel?.id ?? ''} onValueChange={(channelId) => onChange({ channelId })}>
+                <SelectTrigger id={id('channel')} className='w-48'>
+                  <SelectValue placeholder='Pick a channel' />
+                </SelectTrigger>
+                <SelectContent>
+                  {channels.map((entry) => (
+                    <SelectItem key={entry.id} value={entry.id} disabled={!entry.canPost}>
+                      <Hash />
+                      {entry.name}
+                      {!entry.canPost && <span className='text-xs'>(no access)</span>}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Field>
+            <Field orientation='horizontal'>
+              <FieldContent>
+                <FieldLabel htmlFor={id('bots')}>For bots too</FieldLabel>
+                <FieldDescription>Otherwise only people get a message.</FieldDescription>
+              </FieldContent>
+              <Switch id={id('bots')} checked={settings.bots} onCheckedChange={(bots) => onChange({ bots })} />
+            </Field>
+          </FieldGroup>
+        }
         onChange={(content) => onChange({ content })}
       >
         {unknown.length > 0 && (

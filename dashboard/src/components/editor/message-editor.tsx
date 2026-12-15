@@ -1,7 +1,6 @@
 'use client';
 
 import type { WelcomeAnswer } from 'bot/api';
-import { cn } from 'cn';
 import { LayoutTemplate } from 'lucide-react';
 import { useLocale } from 'next-intl';
 import { useState } from 'react';
@@ -15,7 +14,7 @@ import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { blocksOf, findBlock } from '@/lib/discord/parts';
 import { namesOf } from '@/lib/discord/names';
-import { countComponents, examplesFor, MAX_PARTS, type MessageContent, type MessageKind } from '@/lib/message';
+import { countComponents, examplesFor, type MessageContent, type MessageKind } from '@/lib/message';
 import type { MessageData } from '@/lib/placeholders';
 
 interface MessageEditorProps {
@@ -25,13 +24,15 @@ interface MessageEditorProps {
   /** What the bot uses where nothing was picked. */
   defaults: WelcomeAnswer['defaults'];
   caption: string;
+  /** The page's settings for the message, over the editor and beside the preview. */
+  settings: React.ReactNode;
   onChange: (content: MessageContent) => void;
   /** Shown under the preview. */
   children: React.ReactNode;
 }
 
 /** The message as Discord shows it, on top of the list of its parts, where it's changed: the preview follows every change right away. */
-export function MessageEditor({ data, kind, content, defaults, caption, onChange, children }: MessageEditorProps) {
+export function MessageEditor({ data, kind, content, defaults, caption, settings, onChange, children }: MessageEditorProps) {
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   /** The part that was just added, which takes the focus. */
   const [added, setAdded] = useState<string | null>(null);
@@ -63,56 +64,56 @@ export function MessageEditor({ data, kind, content, defaults, caption, onChange
   }
 
   return (
-    <section aria-label='Message' className='flex flex-col gap-4'>
-      <div className='flex flex-wrap items-center justify-between gap-x-4 gap-y-2'>
-        <p className='text-sm text-muted-foreground'>{caption}</p>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant='outline'>
-              <LayoutTemplate />
-              Examples
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align='end' className='w-64'>
-            {examplesFor(kind, defaults).map((example) => (
-              <DropdownMenuItem key={example.name} className='flex-col items-start gap-0' onSelect={() => startFrom(example.content)}>
-                {example.name}
-                <span className='text-xs text-muted-foreground'>{example.description}</span>
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
+    // One grid for the page's settings and the message, so their edges line up: the settings and the list on the left, the preview
+    // on the right from the top, where it stays in sight while the list scrolls. On narrow screens it's between the two
+    <div className='grid grid-cols-1 items-start gap-x-8 gap-y-8 xl:grid-cols-[minmax(0,1fr)_28rem]'>
+      {settings}
+      <div className='flex flex-col gap-4 xl:sticky xl:top-18 xl:col-start-2 xl:row-span-2 xl:row-start-1'>
+        <MessagePreview content={content} data={data} names={names} defaultText={defaultText} defaultColor={defaults.color[kind]} onOpen={show} />
+        {children}
       </div>
-      <div className='grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_28rem]'>
-        {/* On top on narrow screens, and beside the list on wide ones, where it stays in sight while the list scrolls */}
-        <div className='flex flex-col gap-4 xl:sticky xl:top-18 xl:order-last'>
-          <MessagePreview content={content} data={data} names={names} defaultText={defaultText} defaultColor={defaults.color[kind]} onOpen={show} />
-          {children}
-        </div>
-        <div className='flex flex-col gap-2'>
-          <div className='flex flex-wrap items-baseline justify-between gap-x-4'>
-            <h3 className='text-sm font-medium'>Parts</h3>
-            <p className={cn('text-xs text-muted-foreground tabular-nums', components > MAX_PARTS && 'text-destructive')}>
-              {components}/{MAX_PARTS} components
-            </p>
+      <section aria-labelledby={`${kind}-message`} className='flex flex-col gap-3'>
+        <div className='flex items-center justify-between gap-4'>
+          <div className='flex min-w-0 flex-col gap-0.5'>
+            <h3 id={`${kind}-message`} className='text-sm font-medium'>
+              Message
+            </h3>
+            <p className='text-sm text-muted-foreground'>{caption}</p>
           </div>
-          <PartList
-            content={content}
-            data={data}
-            defaultText={defaultText}
-            defaultColor={defaults.color[kind]}
-            textLength={textLength}
-            open={open}
-            added={added}
-            onToggle={toggle}
-            onAdd={(id) => {
-              setAdded(id);
-              setOpen((current) => new Set(current).add(id));
-            }}
-            onChange={onChange}
-          />
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant='outline' className='shrink-0'>
+                <LayoutTemplate />
+                Examples
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align='end' className='w-64'>
+              {examplesFor(kind, defaults).map((example) => (
+                <DropdownMenuItem key={example.name} className='flex-col items-start gap-0' onSelect={() => startFrom(example.content)}>
+                  {example.name}
+                  <span className='text-xs text-muted-foreground'>{example.description}</span>
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
-      </div>
-    </section>
+        <PartList
+          content={content}
+          data={data}
+          defaultText={defaultText}
+          defaultColor={defaults.color[kind]}
+          textLength={textLength}
+          components={components}
+          open={open}
+          added={added}
+          onToggle={toggle}
+          onAdd={(id) => {
+            setAdded(id);
+            setOpen((current) => new Set(current).add(id));
+          }}
+          onChange={onChange}
+        />
+      </section>
+    </div>
   );
 }
