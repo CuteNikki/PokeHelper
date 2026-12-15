@@ -18,6 +18,7 @@ const COLUMNS = [
     links: [
       { href: LINKS.privacy, label: 'Privacy' },
       { href: LINKS.terms, label: 'Terms' },
+      { href: LINKS.imprint, label: 'Imprint' },
     ],
   },
   { title: 'Project', links: [{ href: LINKS.github, label: 'GitHub' }] },

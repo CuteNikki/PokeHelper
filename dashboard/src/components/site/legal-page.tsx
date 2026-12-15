@@ -4,13 +4,22 @@ import path from 'node:path';
 import Link from 'next/link';
 import Markdown, { type Components } from 'react-markdown';
 
-import { LINKS } from '@/lib/site';
+const FOLDER = path.join(process.cwd(), 'legal');
 
-/** Where the texts are, next to the bot's code. They're read when the site is built. */
-const FOLDER = path.join(process.cwd(), '..');
+/** A new line within a paragraph. */
+const BREAK = '\\\n';
 
-/** Links between the texts are to their files, which are pages here. */
-const PAGES: Record<string, string> = { 'PRIVACY.md': LINKS.privacy, 'TERMS.md': LINKS.terms };
+/** What the texts leave open, as it shouldn't be in a public repository: the settings it's from, with lines separated by semicolons. */
+const DETAILS = { address: process.env.LEGAL_ADDRESS, phone: process.env.LEGAL_PHONE };
+
+/** Fill in the details. The line of one that isn't set is left out. */
+function fillIn(text: string) {
+  return Object.entries(DETAILS).reduce((filled, [name, value]) => {
+    if (!value) return filled.replace(new RegExp(`(\\\\\\n)?.*\\{${name}\\}`, 'g'), '');
+    const lines = value.split(';').map((line) => line.trim());
+    return filled.replaceAll(`{${name}}`, () => lines.join(BREAK));
+  }, text);
+}
 
 const idOf = (title: string) =>
   title
@@ -31,15 +40,15 @@ const COMPONENTS: Components = {
   em: ({ children }) => <em className='text-sm not-italic'>{children}</em>,
   code: ({ children }) => <code className='rounded-sm bg-muted px-1 py-0.5 font-mono text-sm text-foreground'>{children}</code>,
   a: ({ href = '', children }) => (
-    <Link href={PAGES[href] ?? href} className='font-medium text-primary underline underline-offset-4 hover:no-underline dark:text-ring'>
+    <Link href={href} className='font-medium text-primary underline underline-offset-4 hover:no-underline dark:text-ring'>
       {children}
     </Link>
   ),
 };
 
-/** One of the legal texts, with its parts listed beside it where there's room. */
-export async function LegalPage({ file }: { file: 'PRIVACY.md' | 'TERMS.md' }) {
-  const text = await readFile(path.join(FOLDER, file), 'utf8');
+/** One of the legal texts, read when the site is built, with its parts listed beside it where there's room. */
+export async function LegalPage({ file }: { file: 'imprint' | 'privacy' | 'terms' }) {
+  const text = fillIn(await readFile(path.join(FOLDER, `${file}.md`), 'utf8'));
   const titles = [...text.matchAll(/^## (.+)$/gm)].map(([, title]) => title);
 
   return (
