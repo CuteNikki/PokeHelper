@@ -20,7 +20,15 @@ function fillIn(text: string) {
 
 /** One of the legal texts, with its parts listed beside it where there's room. */
 export async function LegalPage({ file }: { file: 'imprint' | 'privacy' | 'terms' }) {
-  const text = fillIn(await readText('legal', file, await getLocale()));
+  return <TextPage text={fillIn(await readText('legal', file, await getLocale()))} />;
+}
+
+/** One of the site's long texts, like the changelog or the FAQ, with its parts listed beside it where there's room. */
+export async function SiteText({ file }: { file: 'changelog' | 'faq' }) {
+  return <TextPage text={await readText('texts', file, await getLocale())} />;
+}
+
+function TextPage({ text }: { text: string }) {
   return (
     <div className='shell grid gap-16 py-12 sm:py-20 lg:grid-cols-[14rem_minmax(0,1fr)]'>
       <Contents titles={titlesOf(text)} className='max-lg:hidden' />
