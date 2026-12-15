@@ -27,6 +27,15 @@ export interface BotAnswer {
   invite: string;
 }
 
+/** GET /status: how the bot is doing, for the status page. A bot that's offline or starting answers nothing or 'unavailable'. */
+export interface StatusAnswer {
+  /** How long Discord took to answer its last heartbeat, in milliseconds, or null before the first one. */
+  ping: number | null;
+  /** When it last connected to Discord, as an ISO time. */
+  since: string;
+  servers: number;
+}
+
 /** GET /servers: the bot, and the servers it's on out of the ones that were asked about. */
 export interface ServersAnswer {
   bot: BotAnswer;

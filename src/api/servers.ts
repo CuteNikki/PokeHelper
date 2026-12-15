@@ -1,7 +1,7 @@
 import { ChannelType, type Client, type Guild, type GuildMember, OAuth2Scopes, type PermissionsString } from 'discord.js';
 
 import type { Access } from 'api/access';
-import type { BotAnswer, ServerAnswer, ServerMember, ServersAnswer, ServerSummary } from 'api/types';
+import type { BotAnswer, ServerAnswer, ServerMember, ServersAnswer, ServerSummary, StatusAnswer } from 'api/types';
 
 import { mentionTargets } from 'utility/welcome/mentions';
 import { WELCOME_CHANNEL_PERMISSIONS } from 'utility/welcome/message';
@@ -40,6 +40,13 @@ export const describeBot = (client: Client<true>): BotAnswer => ({
   name: client.user.displayName,
   avatar: client.user.displayAvatarURL({ size: ICON_SIZE }),
   invite: client.generateInvite({ scopes: [OAuth2Scopes.Bot, OAuth2Scopes.ApplicationsCommands], permissions: INVITE_PERMISSIONS }),
+});
+
+export const describeStatus = (client: Client<true>): StatusAnswer => ({
+  // -1 until the first heartbeat is answered
+  ping: client.ws.ping >= 0 ? client.ws.ping : null,
+  since: client.readyAt.toISOString(),
+  servers: client.guilds.cache.size,
 });
 
 /** The bot, and the servers it's on out of the ones asked about, which the dashboard knows from Discord. */

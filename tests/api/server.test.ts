@@ -23,7 +23,7 @@ function fakeClient({ member, available = true, ready = true }: { member?: strin
     return Promise.resolve({ id: USER, permissions: { has: (name: string) => member.includes(name) } });
   };
   const guild = { id: GUILD, available, members: { fetch } };
-  return { isReady: () => ready, guilds: { cache: new Map([[GUILD, guild]]) } } as unknown as Client;
+  return { isReady: () => ready, readyAt: new Date(0), ws: { ping: -1 }, guilds: { cache: new Map([[GUILD, guild]]) } } as unknown as Client;
 }
 
 async function ask(path: string, client: Client, headers: Record<string, string> = {}) {
@@ -48,6 +48,12 @@ describe('handleApiRequest', () => {
     expect(await ask(`/servers/${GUILD}`, fakeClient())).toEqual([503, 'unavailable']);
     expect(await ask(`/servers/${GUILD}`, fakeClient({ member: ['ManageGuild'], available: false }))).toEqual([503, 'unavailable']);
     expect(await ask(`/servers/${GUILD}`, fakeClient({ ready: false }))).toEqual([503, 'unavailable']);
+  });
+
+  test('says how the bot is doing', async () => {
+    const response = await handleApiRequest(new Request('http://bot/status', { headers: { Authorization: `Bearer ${SECRET}` } }), fakeClient(), SECRET);
+    expect(await response.json()).toEqual({ ping: null, since: new Date(0).toISOString(), servers: 1 });
+    expect(await ask('/status', fakeClient({ ready: false }))).toEqual([503, 'unavailable']);
   });
 
   test('refuses what it does not know', async () => {
