@@ -11,7 +11,7 @@ import { PageHeader } from '@/components/page-header';
 import { SaveBar } from '@/components/save-bar';
 import { Button } from '@/components/ui/button';
 import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useUnsaved } from '@/components/unsaved-provider';
@@ -105,7 +105,10 @@ interface MessageTabProps {
 function MessageTab({ data, kind, settings, defaults, onChange }: MessageTabProps) {
   const { server } = data;
   const [isTesting, startTesting] = useTransition();
-  const channels = server.channels.filter((entry) => entry.isText);
+  // Ones the bot can't even see aren't worth listing
+  const channels = server.channels.filter((entry) => entry.isText && entry.canView);
+  /** The channels by their category, in Discord's order, which keeps them together. */
+  const groups = Map.groupBy(channels, (entry) => entry.category);
   // One that was deleted isn't there, so a new one has to be picked
   const channel = channels.find((entry) => entry.id === settings.channelId);
   const problem = messageProblem(settings.content);
@@ -149,12 +152,18 @@ function MessageTab({ data, kind, settings, defaults, onChange }: MessageTabProp
                   <SelectValue placeholder='Pick a channel' />
                 </SelectTrigger>
                 <SelectContent>
-                  {channels.map((entry) => (
-                    <SelectItem key={entry.id} value={entry.id} disabled={!entry.canPost}>
-                      <Hash />
-                      {entry.name}
-                      {!entry.canPost && <span className='text-xs'>(no access)</span>}
-                    </SelectItem>
+                  {[...groups].map(([category, list], index) => (
+                    <SelectGroup key={category ?? ''}>
+                      {index > 0 && <SelectSeparator />}
+                      {category && <SelectLabel className='uppercase'>{category}</SelectLabel>}
+                      {list.map((entry) => (
+                        <SelectItem key={entry.id} value={entry.id} disabled={!entry.canPost}>
+                          <Hash />
+                          {entry.name}
+                          {!entry.canPost && <span className='text-xs'>(no access)</span>}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
                   ))}
                 </SelectContent>
               </Select>
