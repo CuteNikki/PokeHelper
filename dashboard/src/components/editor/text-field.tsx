@@ -1,0 +1,173 @@
+'use client';
+
+import { cn } from 'cn';
+import { type KeyboardEvent, type Ref, useId, useImperativeHandle, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+
+import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
+import { isKnownPlaceholder, PLACEHOLDER_PATTERN, PLACEHOLDERS } from '@/lib/placeholders';
+import type { Server } from '@/lib/sample';
+
+/** What the toolbar does to the text that's being written. */
+export interface TextActions {
+  focus: () => void;
+  /** Put marks like ** around what's selected. */
+  wrap: (mark: string) => void;
+  insert: (text: string) => void;
+}
+
+interface TextFieldProps {
+  ref: Ref<TextActions>;
+  text: string;
+  server: Server;
+  onChange: (text: string) => void;
+}
+
+/** A placeholder that's being typed, up to the cursor. */
+const TYPING = /\{([\w.]*)$/;
+
+function suggestionsFor(query: string) {
+  const search = query.toLowerCase();
+  const matches = PLACEHOLDERS.filter((entry) => entry.name.toLowerCase().includes(search));
+  const startsWith = (name: string) => name.toLowerCase().startsWith(search);
+  return matches.toSorted((a, b) => Number(startsWith(b.name)) - Number(startsWith(a.name)));
+}
+
+/** The text with its placeholders marked, the ones that don't exist in red. */
+function highlighted(text: string, server: Server) {
+  const parts: React.ReactNode[] = [];
+  let end = 0;
+  for (const match of text.matchAll(PLACEHOLDER_PATTERN)) {
+    const isKnown = isKnownPlaceholder(match[1], match[2], server);
+    parts.push(
+      text.slice(end, match.index),
+      <span key={match.index} className={cn('rounded-sm', isKnown ? 'bg-discord-mention text-discord-mention-text' : 'bg-destructive/20 text-destructive')}>
+        {match[0]}
+      </span>,
+    );
+    end = match.index + match[0].length;
+  }
+  return [...parts, text.slice(end)];
+}
+
+/** A text as it's typed, in the message itself. The field is see-through, over the same text with its placeholders marked. */
+export function TextField({ ref, text, server, onChange }: TextFieldProps) {
+  const field = useRef<HTMLTextAreaElement>(null);
+  const listId = useId();
+  const [caret, setCaret] = useState(text.length);
+  const [active, setActive] = useState(0);
+  /** Where a placeholder starts whose suggestions were closed with Escape. */
+  const [dismissed, setDismissed] = useState<number | null>(null);
+
+  const typing = TYPING.exec(text.slice(0, caret));
+  const suggestions = typing && typing.index !== dismissed ? suggestionsFor(typing[1]) : [];
+  const isOpen = suggestions.length > 0;
+  const start = typing?.index ?? caret;
+
+  function replace(from: number, to: number, value: string, selectFrom: number, selectTo = selectFrom) {
+    // Shown right away, as the cursor can only be put into text that's there
+    flushSync(() => {
+      onChange(text.slice(0, from) + value + text.slice(to));
+      setCaret(selectTo);
+      setActive(0);
+    });
+    field.current?.focus();
+    field.current?.setSelectionRange(selectFrom, selectTo);
+  }
+
+  function accept(name: string) {
+    // The rest of a placeholder the cursor is in is replaced with it
+    const rest = /^[\w.]*\}?/.exec(text.slice(caret))?.[0].length ?? 0;
+    const value = `{${name}}`;
+    replace(start, caret + rest, value, start + value.length);
+  }
+
+  useImperativeHandle(ref, () => ({
+    focus: () => field.current?.focus(),
+    wrap: (mark) => {
+      const { selectionStart: from = caret, selectionEnd: to = caret } = field.current ?? {};
+      replace(from, to, mark + text.slice(from, to) + mark, from + mark.length, to + mark.length);
+    },
+    insert: (value) => {
+      const { selectionStart: from = caret, selectionEnd: to = caret } = field.current ?? {};
+      setDismissed(null);
+      replace(from, to, value, from + value.length);
+    },
+  }));
+
+  function onKeyDown(event: KeyboardEvent) {
+    if (!isOpen) return;
+    const steps: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 };
+    if (event.key in steps) setActive((active + steps[event.key] + suggestions.length) % suggestions.length);
+    else if (event.key === 'Enter' || event.key === 'Tab') accept(suggestions[active].name);
+    else if (event.key === 'Escape') setDismissed(start);
+    else return;
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
+  return (
+    <div className='grid *:col-start-1 *:row-start-1 *:min-w-0 *:wrap-break-word *:whitespace-pre-wrap'>
+      <div aria-hidden>
+        {highlighted(text.slice(0, start), server)}
+        <Popover open={isOpen}>
+          <PopoverAnchor asChild>
+            <span />
+          </PopoverAnchor>
+          <PopoverContent
+            align='start'
+            sideOffset={24}
+            className='max-h-64 w-72 gap-0 overflow-y-auto p-1'
+            id={listId}
+            role='listbox'
+            aria-label='Placeholders'
+            onOpenAutoFocus={(event) => event.preventDefault()}
+            onCloseAutoFocus={(event) => event.preventDefault()}
+          >
+            {suggestions.map((entry, index) => (
+              <button
+                key={entry.name}
+                type='button'
+                id={`${listId}-${index}`}
+                role='option'
+                aria-selected={index === active}
+                tabIndex={-1}
+                ref={index === active ? (element) => element?.scrollIntoView({ block: 'nearest' }) : undefined}
+                className='rounded-md px-2 py-1.5 text-left hover:bg-muted aria-selected:bg-muted'
+                onPointerDown={(event) => event.preventDefault()}
+                onClick={() => accept(entry.name)}
+              >
+                <span className='block font-mono text-xs'>{`{${entry.name}}`}</span>
+                <span className='block text-xs text-muted-foreground'>{entry.description}</span>
+              </button>
+            ))}
+          </PopoverContent>
+        </Popover>
+        {highlighted(text.slice(start), server)}
+        {/* Keeps the height of a last line that's still empty */}
+        {'​'}
+      </div>
+      <textarea
+        ref={field}
+        autoFocus
+        rows={1}
+        value={text}
+        aria-label='Text'
+        aria-autocomplete='list'
+        aria-controls={isOpen ? listId : undefined}
+        aria-activedescendant={isOpen ? `${listId}-${active}` : undefined}
+        className='resize-none overflow-hidden bg-transparent text-transparent caret-discord-text outline-none'
+        onFocus={(event) => {
+          if (event.target.selectionEnd === 0) event.target.setSelectionRange(text.length, text.length);
+        }}
+        onChange={(event) => {
+          setCaret(event.target.selectionEnd);
+          setActive(0);
+          onChange(event.target.value);
+        }}
+        onSelect={(event) => setCaret(event.currentTarget.selectionEnd)}
+        onKeyDown={onKeyDown}
+      />
+    </div>
+  );
+}

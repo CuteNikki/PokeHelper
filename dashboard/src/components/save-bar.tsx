@@ -1,0 +1,36 @@
+import { cn } from 'cn';
+
+import { Button } from '@/components/ui/button';
+
+interface SaveBarProps {
+  isOpen: boolean;
+  /** Why it can't be saved yet. */
+  problem: string | null;
+  onDiscard: () => void;
+  onSave: () => void;
+}
+
+/** Slides up once something changed. Its room is always kept, so nothing on the page moves when it comes and goes. */
+export function SaveBar({ isOpen, problem, onDiscard, onSave }: SaveBarProps) {
+  return (
+    <div className='pointer-events-none sticky bottom-0 z-20 overflow-clip p-4'>
+      <div
+        inert={!isOpen}
+        className={cn(
+          'mx-auto flex w-full max-w-3xl items-center gap-2 rounded-xl border bg-popover p-2 pl-4 shadow-lg transition-[translate,opacity] duration-200 motion-reduce:transition-none',
+          isOpen ? 'pointer-events-auto' : 'translate-y-full opacity-0',
+        )}
+      >
+        <p role='status' className={cn('min-w-0 flex-1 text-sm', problem && 'text-destructive')}>
+          {problem ?? 'Unsaved changes'}
+        </p>
+        <Button variant='ghost' onClick={onDiscard}>
+          Discard
+        </Button>
+        <Button disabled={problem !== null} onClick={onSave}>
+          Save
+        </Button>
+      </div>
+    </div>
+  );
+}
