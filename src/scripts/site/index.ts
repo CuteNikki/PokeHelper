@@ -130,6 +130,9 @@ async function scopedStyles(): Promise<string> {
 ${SCOPE} .chat { padding: ${DISCORD_ROOT_PX}px 0; }
 ${SCOPE} .chat > :first-child, ${SCOPE} .chat > :first-child .message { margin-top: 0; }
 ${SCOPE} { font-family: var(--font-noto-sans), 'Noto Sans', sans-serif; text-align: left; }
+/* Role colors are made for Discord's dark theme, and some are too light to read on its light one: there they're darkened
+   as far as they need to be readable (4.5:1), keeping their hue */
+:root:not(.dark) ${SCOPE} .username { color: oklch(from var(--name-color, var(--text-strong)) min(l, 0.5) c h); }
 @media (width < ${NARROW[0]}) { ${SCOPE} { zoom: ${NARROW[1]}; } }
 ${ROOT_STEPS.map(([width, scale]) => `@media (width >= ${width}) { ${SCOPE} { zoom: ${scale}; } }`).join('\n')}`;
   return `/* Made by \`bun run site-messages\` in the bot's folder from src/scripts/preview/page.css. Don't change it here. */\n${styles}\n${site}\n`;
