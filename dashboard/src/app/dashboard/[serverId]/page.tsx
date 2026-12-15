@@ -9,6 +9,7 @@ import { Landscape } from '@/components/scene/landscape';
 import { PeekingMascot } from '@/components/scene/peeking-mascot';
 import { ServerIcon } from '@/components/server-icon';
 import { fetchFeatures } from '@/lib/bot';
+import { guideFor } from '@/lib/docs';
 import { countOf, membersOf } from '@/lib/format';
 import { order } from '@/lib/order';
 import { FEATURE_GROUPS, type FeaturePage, serverPath } from '@/lib/pages';
@@ -46,15 +47,18 @@ function FeatureCard({ serverId, page, state }: { serverId: string; page: Featur
           </span>
         ) : (
           <span className='mt-2 text-sm text-muted-foreground'>
-            In Discord: <code className='font-mono text-xs text-foreground'>{page.command}</code>
+            Set up in Discord: <code className='font-mono text-xs text-foreground'>{page.command}</code>
           </span>
         )}
       </span>
     </>
   );
-  if (!page.path) return <div className={CARD}>{content}</div>;
   return (
-    <Link href={serverPath(serverId, page.path)} prefetch={false} className={cn(CARD, 'lift outline-none focus-visible:ring-3 focus-visible:ring-ring/50')}>
+    <Link
+      href={page.path ? serverPath(serverId, page.path) : (guideFor(page.feature) ?? '/docs')}
+      prefetch={false}
+      className={cn(CARD, 'lift outline-none focus-visible:ring-3 focus-visible:ring-ring/50')}
+    >
       {content}
     </Link>
   );

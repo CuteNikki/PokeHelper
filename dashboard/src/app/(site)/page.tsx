@@ -1,4 +1,4 @@
-import { AlarmClock, Cake, Gavel, Gift, Lightbulb, type LucideIcon, ScrollText, Star, Volume2 } from 'lucide-react';
+import { AlarmClock, ArrowRight, Cake, Gavel, Gift, Lightbulb, type LucideIcon, ScrollText, Star, Volume2 } from 'lucide-react';
 import { cn } from 'cn';
 import Link from 'next/link';
 
@@ -12,17 +12,18 @@ import { RoleMenu } from '@/components/home/role-menu';
 import { Setup } from '@/components/home/setup';
 import { Reveal } from '@/components/motion';
 import { Button } from '@/components/ui/button';
+import { guidePath } from '@/lib/docs';
 import { order } from '@/lib/order';
 
-const MORE: { name: string; text: string; icon: LucideIcon }[] = [
-  { name: 'Moderation', text: 'Warns, timeouts and bans, with a case history.', icon: Gavel },
-  { name: 'Server logs', text: 'Who changed, deleted or joined what, and when.', icon: ScrollText },
-  { name: 'Giveaways', text: 'Prizes, entries and draws, with a way to claim.', icon: Gift },
-  { name: 'Birthdays', text: 'Announcements and a role for the day.', icon: Cake },
-  { name: 'Starboard', text: 'The messages everyone liked most, in one place.', icon: Star },
-  { name: 'Suggestions', text: 'Ideas your members vote on, with an answer.', icon: Lightbulb },
-  { name: 'Temporary voice', text: 'A voice channel for whoever wants one.', icon: Volume2 },
-  { name: 'Reminders', text: 'Once or repeating, in your own timezone.', icon: AlarmClock },
+const MORE: { name: string; guide: string; text: string; icon: LucideIcon }[] = [
+  { name: 'Moderation', guide: 'moderation', text: 'Warns, timeouts and bans, with a case history.', icon: Gavel },
+  { name: 'Server logs', guide: 'logs', text: 'Who changed, deleted or joined what, and when.', icon: ScrollText },
+  { name: 'Giveaways', guide: 'giveaways', text: 'Prizes, entries and draws, with a way to claim.', icon: Gift },
+  { name: 'Birthdays', guide: 'birthdays', text: 'Announcements and a role for the day.', icon: Cake },
+  { name: 'Starboard', guide: 'starboard', text: 'The messages everyone liked most, in one place.', icon: Star },
+  { name: 'Suggestions', guide: 'suggestions', text: 'Ideas your members vote on, with an answer.', icon: Lightbulb },
+  { name: 'Temporary voice', guide: 'temporary-voice', text: 'A voice channel for whoever wants one.', icon: Volume2 },
+  { name: 'Reminders', guide: 'reminders', text: 'Once or repeating, in your own timezone.', icon: AlarmClock },
 ];
 
 const BIG = 'h-12 rounded-xl px-6 text-base';
@@ -34,9 +35,7 @@ function Buttons({ outline }: { outline: string }) {
         <a href='/invite'>Add to Discord</a>
       </Button>
       <Button asChild variant='outline' className={cn(BIG, outline)}>
-        <Link href='/dashboard' prefetch={false}>
-          Open the dashboard
-        </Link>
+        <Link href='/docs'>Read the guides</Link>
       </Button>
     </div>
   );
@@ -53,12 +52,14 @@ function Title({ children, highlight }: { children: React.ReactNode; highlight: 
 /** A feature with a demo of it, beside its text where the card is wide enough for both. */
 function Feature({
   title,
+  guide,
   text,
   wide = false,
   className,
   children,
 }: {
   title: string;
+  guide: string;
   text: string;
   wide?: boolean;
   className?: string;
@@ -75,6 +76,13 @@ function Feature({
         <div>
           <h3 className='font-heading text-2xl leading-tight font-extrabold sm:text-3xl'>{title}</h3>
           <p className='mt-2 text-pretty text-muted-foreground'>{text}</p>
+          <Link
+            href={guidePath(guide)}
+            aria-label={`Guide: ${title}`}
+            className='mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline dark:text-ring'
+          >
+            Read the guide <ArrowRight className='size-3.5' />
+          </Link>
         </div>
         <div className='my-auto min-w-0'>{children}</div>
       </section>
@@ -114,40 +122,51 @@ export default function Page() {
         <div className='mt-12 grid gap-5 lg:grid-cols-12'>
           <Feature
             title="Who's that Pokémon?"
+            guide='guess'
             text="Guess it from its silhouette, in any language, with hints when you're stuck. Go on, try it."
             wide
             className='lg:col-span-7'
           >
             <GuessGame />
           </Feature>
-          <Feature title='Count up together' text='With lives, math and records. Just not twice in a row.' className='lg:col-span-5'>
+          <Feature title='Count up together' guide='counting' text='With lives, math and records. Just not twice in a row.' className='lg:col-span-5'>
             <CountingChat />
           </Feature>
-          <Feature title='Level up by chatting' text='XP for messages and voice, with rank cards, role rewards and leaderboards.' className='lg:col-span-5'>
+          <Feature
+            title='Level up by chatting'
+            guide='leveling'
+            text='XP for messages and voice, with rank cards, role rewards and leaderboards.'
+            className='lg:col-span-5'
+          >
             <RankCard />
           </Feature>
           <Feature
             title='Look up any Pokémon'
+            guide='pokedex'
             text='Types, stats, matchups, moves and where to find it, right in the chat, in English and German.'
             wide
             className='lg:col-span-7'
           >
             <Pokedex />
           </Feature>
-          <Feature title='Help in private' text='Tickets with questions first, claiming, transcripts and ratings.' className='lg:col-span-6'>
+          <Feature title='Help in private' guide='tickets' text='Tickets with questions first, claiming, transcripts and ratings.' className='lg:col-span-6'>
             <TicketChat />
           </Feature>
-          <Feature title='Roles at a click' text='Members pick their own. This menu works, too.' className='lg:col-span-6'>
+          <Feature title='Roles at a click' guide='role-menus' text='Members pick their own. This menu works, too.' className='lg:col-span-6'>
             <RoleMenu />
           </Feature>
         </div>
 
         <Reveal>
           <ul className='mt-16 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4'>
-            {MORE.map(({ name, text, icon: Icon }, index) => (
+            {MORE.map(({ name, guide, text, icon: Icon }, index) => (
               <li key={name} className='reveal-item' style={order(index)}>
                 <Icon className='size-6 text-primary dark:text-ring' />
-                <h3 className='mt-3 font-heading text-lg font-extrabold'>{name}</h3>
+                <h3 className='mt-3 font-heading text-lg font-extrabold'>
+                  <Link href={guidePath(guide)} className='underline-offset-4 hover:underline'>
+                    {name}
+                  </Link>
+                </h3>
                 <p className='mt-1 text-pretty text-muted-foreground'>{text}</p>
               </li>
             ))}
