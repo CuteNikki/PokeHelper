@@ -220,6 +220,9 @@ const FORWARD =
 const MORE =
   '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M4 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm10-2a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm8 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z" clip-rule="evenodd"/></svg>';
 
+/** What Discord says under a message only its reader sees, in German. Not checked against Discord's German yet. */
+const EPHEMERAL_GERMAN = ['Nur du kannst das sehen', 'Nachricht verwerfen'];
+
 /** The emojis the toolbar offers first, the ones the one looking used most. */
 const RECENT_EMOJIS = ['👍', '❤️', '😂'];
 
@@ -255,7 +258,8 @@ function message(value: PreviewMessage, names: Names, time: string, grouped = fa
   // A text message says it was edited at the end of its text, others under their components
   const text = messageText(value.body, names);
   const edited = value.edited && !text ? '<div class="edited">(edited)</div>' : '';
-  const ephemeral = value.ephemeral ? `<div class="ephemeral">${EYE}Only you can see this • <span class="dismiss">Dismiss message</span></div>` : '';
+  const [onlyYou, dismiss] = names.locale.startsWith('de') ? EPHEMERAL_GERMAN : ['Only you can see this', 'Dismiss message'];
+  const ephemeral = value.ephemeral ? `<div class="ephemeral">${EYE}${onlyYou} • <span class="dismiss">${dismiss}</span></div>` : '';
   const content = `${value.edited && text ? withEdited(text) : text}<div class="accessories">${forwarded(value, names, time)}${messageComponents(value.body, names, value.attachments, value.openSelect)}${edited}${ephemeral}${reactions(value, names)}${thread(value, names)}</div>`;
   const hovered = value.hovered ? ' hovered' : '';
   if (grouped) return `<div class="message grouped${hovered}">${content}${toolbar(value, names)}</div>`;
