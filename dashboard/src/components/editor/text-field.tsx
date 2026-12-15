@@ -2,7 +2,7 @@
 
 import { Hash } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { type KeyboardEvent, type ReactNode, type Ref, useId, useImperativeHandle, useRef, useState } from 'react';
+import { type KeyboardEvent, type ReactNode, type Ref, useEffect, useEffectEvent, useId, useImperativeHandle, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
 import { RoleName } from '@/components/editor/role-name';
@@ -13,6 +13,7 @@ import { formatTimestamp, twemojiUrl } from '@/lib/discord/markdown';
 import { type StandardEmoji, useStandardEmojis } from '@/lib/emoji-data';
 import { continueList, type Edit, indentLines, wrap } from '@/lib/markdown-edit';
 import { mentionRanges } from '@/lib/mentions';
+import { type Snapshot, TextHistory } from '@/lib/text-history';
 import { isKnownPlaceholder, type MessageData, PLACEHOLDER_NAMES, PLACEHOLDER_PATTERN } from '@/lib/placeholders';
 
 /** A change from markdown-edit, made where the cursor is, or nothing for one that doesn't apply there. */
@@ -242,6 +243,37 @@ export function TextField({ ref, text, data, autoFocus = false, onChange }: Text
   const [active, setActive] = useState(0);
   /** Where a placeholder starts whose suggestions were closed with Escape. */
   const [dismissed, setDismissed] = useState<number | null>(null);
+  const [history] = useState(() => new TextHistory());
+  /** What was selected before the last change, which typing doesn't tell anymore once it's made. */
+  const selection = useRef({ from: text.length, to: text.length });
+  /** The text as the field last made it, to tell when it was changed somewhere else, like by Discard. */
+  const own = useRef(text);
+
+  useEffect(() => {
+    if (text === own.current) return;
+    history.clear();
+    own.current = text;
+  }, [text, history]);
+
+  const current = (): Snapshot => ({ text, ...selection.current });
+
+  /** Shows a text with what's selected in it right away, as the cursor can only be put into text that's there. */
+  function show({ text: shown, from, to }: Snapshot) {
+    own.current = shown;
+    flushSync(() => {
+      onChange(shown);
+      setCaret(to);
+      setActive(0);
+    });
+    field.current?.focus();
+    field.current?.setSelectionRange(from, to);
+    selection.current = { from, to };
+  }
+
+  function step(back: boolean) {
+    const snapshot = back ? history.undo(current()) : history.redo(current());
+    if (snapshot) show(snapshot);
+  }
 
   const example = (filled: string) => {
     const timestamp = TIMESTAMP.exec(filled);
@@ -258,14 +290,8 @@ export function TextField({ ref, text, data, autoFocus = false, onChange }: Text
   const marks = marksOf(text, data);
 
   function replace(from: number, to: number, value: string, selectFrom: number, selectTo = selectFrom) {
-    // Shown right away, as the cursor can only be put into text that's there
-    flushSync(() => {
-      onChange(text.slice(0, from) + value + text.slice(to));
-      setCaret(selectTo);
-      setActive(0);
-    });
-    field.current?.focus();
-    field.current?.setSelectionRange(selectFrom, selectTo);
+    history.record(current(), 'edit');
+    show({ text: text.slice(0, from) + value + text.slice(to), from: selectFrom, to: selectTo });
   }
 
   function accept(value: string) {
@@ -303,7 +329,34 @@ export function TextField({ ref, text, data, autoFocus = false, onChange }: Text
     return false;
   }
 
+  /** Ctrl+Z and the like, which always use the field's own history, as the browser's would skip what the page changed. */
+  function onHistoryKey(event: KeyboardEvent) {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey) return false;
+    const key = event.key.toLowerCase();
+    if (key === 'z') step(!event.shiftKey);
+    else if (key === 'y' && !event.shiftKey) step(false);
+    else return false;
+    return true;
+  }
+
+  // Undo and redo from the browser's own menus, like the one on right-click
+  const onHistoryInput = useEffectEvent((event: InputEvent) => {
+    if (event.inputType !== 'historyUndo' && event.inputType !== 'historyRedo') return;
+    event.preventDefault();
+    step(event.inputType === 'historyUndo');
+  });
+  useEffect(() => {
+    const element = field.current;
+    element?.addEventListener('beforeinput', onHistoryInput);
+    return () => element?.removeEventListener('beforeinput', onHistoryInput);
+  }, []);
+
   function onKeyDown(event: KeyboardEvent) {
+    if (onHistoryKey(event)) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
     if (!isOpen) {
       if (onEditingKey(event)) {
         event.preventDefault();
@@ -391,11 +444,21 @@ export function TextField({ ref, text, data, autoFocus = false, onChange }: Text
           if (event.target.selectionEnd === 0) event.target.setSelectionRange(text.length, text.length);
         }}
         onChange={(event) => {
+          const { data, inputType } = event.nativeEvent as InputEvent;
+          // A space or a new line ends a word, which is undone on its own
+          const endsWord = /\s/.test(data ?? '') || inputType === 'insertLineBreak';
+          history.record(current(), 'typing', Date.now(), endsWord);
+          own.current = event.target.value;
+          selection.current = { from: event.target.selectionStart, to: event.target.selectionEnd };
           setCaret(event.target.selectionEnd);
           setActive(0);
           onChange(event.target.value);
         }}
-        onSelect={(event) => setCaret(event.currentTarget.selectionEnd)}
+        onSelect={(event) => {
+          const { selectionStart, selectionEnd } = event.currentTarget;
+          selection.current = { from: selectionStart, to: selectionEnd };
+          setCaret(selectionEnd);
+        }}
         onKeyDown={onKeyDown}
       />
     </div>
