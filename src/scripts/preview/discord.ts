@@ -33,6 +33,7 @@ import {
   type User,
   type RESTPostAPIChatInputApplicationCommandsJSONBody,
   SnowflakeUtil,
+  MessageContextMenuCommandInteraction,
 } from 'discord.js';
 
 import { STATUSES } from 'art/statuses';
@@ -54,6 +55,8 @@ import type { PreviewMessage, Sidebar } from './page';
 /** Fixed made-up IDs, so the pictures stay the same between runs. Snowflakes from 2024, which only matters for default avatars. */
 export const IDS = {
   bot: '1240000000000000001',
+  /** Another bot, whose messages are only there to be copied. It isn't in the member list. */
+  otherBot: '1240000000000000002',
   guild: '1240000000000000100',
   everyone: '1240000000000000100',
   botRole: '1240000000000000101',
@@ -102,6 +105,7 @@ const CHANNELS: { id: string; name: string; type: ChannelType; parent?: string }
 ];
 
 const BOT_NAME = 'Poke Helper';
+const OTHER_BOT_NAME = 'Announcer';
 /** The role color the bot's name has in Discord. */
 const BOT_COLOR = '#1abc9c';
 /** Apps keep a discriminator after their username, the bot's is this. */
@@ -333,7 +337,7 @@ export async function profileOf(guild: Guild, memberId: string, viewerId: string
 
 /** What mentions in the messages stand for: the server's members, channels and roles, and the command IDs. */
 export function namesOf(guild: Guild, commands: Map<string, string>, emojis: Record<string, string>): Names {
-  const users: Names['users'] = { [IDS.bot]: { name: BOT_NAME, color: BOT_COLOR, bot: true } };
+  const users: Names['users'] = { [IDS.bot]: { name: BOT_NAME, color: BOT_COLOR, bot: true }, [IDS.otherBot]: { name: OTHER_BOT_NAME, bot: true } };
   for (const user of USERS) users[user.id] = { name: user.name, color: user.color };
   return {
     users,
@@ -467,8 +471,11 @@ function dataUrls(files: { name: string; data: unknown; contentType?: string }[]
   return attachments;
 }
 
-const authorOf = (userId: string) =>
-  userId === IDS.bot ? rawUser({ id: IDS.bot, name: BOT_NAME }, true) : rawUser(USERS.find((user) => user.id === userId) ?? { id: userId, name: 'Someone' });
+function authorOf(userId: string) {
+  if (userId === IDS.bot) return rawUser({ id: IDS.bot, name: BOT_NAME }, true);
+  if (userId === IDS.otherBot) return rawUser({ id: IDS.otherBot, name: OTHER_BOT_NAME }, true);
+  return rawUser(USERS.find((user) => user.id === userId) ?? { id: userId, name: 'Someone' });
+}
 
 /** A kept message as Discord sends it, for handlers that fetch it or use what sending it returned. */
 function rawMessage(id: string, message: PreviewMessage) {
@@ -638,6 +645,35 @@ export function memberSays(guild: Guild, chat: Chat, content: string, userId: st
   return messageFor(guild, id, chat.messages.get(id)!);
 }
 
+/** Another bot posts a message, like one with embeds. */
+export const otherBotPosts = (chat: Chat, body: MessageBody) =>
+  chat.set(snowflake(), { body, ephemeral: false, authorId: IDS.otherBot, attachments: {}, channelId: IDS.general });
+
+/** Use a command from the Apps menu of the newest message with the given text, as the first member unless another is given. */
+export function runMessageCommand(
+  client: ExtendedClient,
+  guild: Guild,
+  chat: Chat,
+  name: string,
+  match: string,
+  { userId = USERS[0]!.id, locale = 'en-US' }: { userId?: string; locale?: string } = {},
+) {
+  const id = chat.find(match);
+  const raw = {
+    ...baseInteraction(InteractionType.ApplicationCommand, userId, locale),
+    data: {
+      id: snowflake(),
+      name,
+      type: ApplicationCommandType.Message,
+      target_id: id,
+      resolved: { messages: { [id]: rawMessage(id, chat.messages.get(id)!) } },
+    },
+  };
+  const interaction = construct<MessageContextMenuCommandInteraction>(MessageContextMenuCommandInteraction, client, raw);
+  capture(interaction, chat, client, guild, { ephemeral: false });
+  return interaction;
+}
+
 /** A member edits their message, the newest with the given text: the message before and after, for the event. */
 export function memberEdits(guild: Guild, chat: Chat, match: string, content: string): [Message<true>, Message<true>] {
   const id = chat.find(match);
@@ -791,6 +827,7 @@ function capture(interaction: Interaction, chat: Chat, client: ExtendedClient, g
     return Promise.resolve();
   };
   target.showModal = (modal: { toJSON?: () => unknown }) => {
+    target.replied = true;
     const data = (modal.toJSON?.() ?? modal) as APIModalInteractionResponseCallbackData;
     chat.set(snowflake(), { body: {}, modal: data, modalFrom: state.messageId, ephemeral: false, authorId: IDS.bot, attachments: {} });
     return Promise.resolve();
@@ -1117,9 +1154,10 @@ export function submitForm(
   const from = form.modalFrom ? chat.messages.get(form.modalFrom) : undefined;
   const raw = {
     ...baseInteraction(InteractionType.ModalSubmit, userId, locale),
-    message:
-      form.modalFrom && from
-        ? {
+    // discord.js checks whether the message exists, which a form opened by a command doesn't have
+    ...(form.modalFrom && from
+      ? {
+          message: {
             id: form.modalFrom,
             channel_id: IDS.general,
             guild_id: IDS.guild,
@@ -1137,8 +1175,9 @@ export function submitForm(
             mention_roles: [],
             pinned: false,
             type: 0,
-          }
-        : undefined,
+          },
+        }
+      : {}),
     data: { custom_id: modal.custom_id, ...formFields(guild, modal, fields) },
   };
   const interaction = construct<ModalSubmitInteraction>(ModalSubmitInteraction, client, raw);

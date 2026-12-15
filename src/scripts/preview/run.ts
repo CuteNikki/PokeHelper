@@ -127,6 +127,12 @@ for (const scene of scenes) {
       label = isButton ? name : `${name}: ${step.values.join(', ')}`;
       const interaction = discord.useComponent(client, guild, chat, found, { values: isButton ? [] : step.values, locale: step.locale });
       await (isButton ? events.button : events.select).options.execute(client, interaction);
+    } else if ('app' in step) {
+      label = `Apps > ${step.app}`;
+      await events.command.options.execute(client, discord.runMessageCommand(client, guild, chat, step.app, step.on, { locale: step.locale }));
+    } else if ('post' in step) {
+      label = 'Another bot posts';
+      discord.otherBotPosts(chat, step.post);
     } else if ('say' in step) {
       label = `${nameOf(as)}: ${step.say}`;
       await dispatch(client, handlers, chat, Events.MessageCreate, discord.memberSays(guild, chat, step.say, as, step.channel));

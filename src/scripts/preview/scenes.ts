@@ -4,6 +4,7 @@ import { prisma } from 'database/index';
 
 import type { MessageContent } from 'utility/messages/content';
 
+import type { MessageBody } from './components';
 import { IDS, USERS, snowflake } from './discord';
 
 /**
@@ -28,6 +29,10 @@ export type Step =
   | { submit: Record<string, string>; as?: string; locale?: string }
   | { select: string; values: string[]; locale?: string }
   | { say: string; as?: string; channel?: string }
+  /** Another bot posts a message, as Discord's API takes it. */
+  | { post: MessageBody }
+  /** A command from the Apps menu of the newest message with some text. */
+  | { app: string; on: string; locale?: string }
   | { react: string; on: string; as?: string }
   | { edit: string; to: string }
   | { delete: string }
