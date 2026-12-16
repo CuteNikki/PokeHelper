@@ -1,5 +1,7 @@
 import { cn } from 'cn';
 
+import { InStep } from '@/components/scene/in-step';
+
 /** The puffs of a cloud, as circles on a flat base. */
 const PUFFS = [
   [-4, 4, 22],
@@ -52,8 +54,7 @@ const STARS = [
  */
 export function Landscape({ banner = false, under = false }: { banner?: boolean; under?: boolean }) {
   return (
-    <div
-      aria-hidden
+    <InStep
       className={cn(
         'pointer-events-none absolute inset-0 -z-10 overflow-hidden bg-linear-to-b from-dawn to-background',
         banner ? 'rounded-[inherit] to-130%' : 'to-85%',
@@ -111,6 +112,6 @@ export function Landscape({ banner = false, under = false }: { banner?: boolean;
           </svg>
         )}
       </div>
-    </div>
+    </InStep>
   );
 }

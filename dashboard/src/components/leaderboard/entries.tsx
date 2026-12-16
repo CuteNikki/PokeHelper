@@ -5,6 +5,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import Link from 'next/link';
 
 import { ServerIcon } from '@/components/server-icon';
+import { order } from '@/lib/order';
 
 /** Someone's or a server's place on a leaderboard, with everything already in words. */
 export interface Standing {
@@ -23,7 +24,11 @@ export interface Standing {
 }
 
 /** How many stand on the podium. */
-export const PODIUM = 3;
+const PODIUM = 3;
+/** How many places in the list one step of the podium takes to come in. */
+const STEP_GAP = 2;
+/** The places after this one come in together with it, so nobody waits for the end of a long list. */
+const MAX_WAITING = 8;
 
 /** Each place's color and how tall its step is. The list is in order, but the first stands in the middle. */
 const STEPS = [
@@ -83,7 +88,7 @@ export function Progress({ level, progress }: { level: number; progress: number 
       aria-valuemax={100}
       className='block h-1.5 max-w-60 overflow-hidden rounded-full bg-muted'
     >
-      <span className='block h-full rounded-full bg-primary' style={{ width: `${percent}%` }} />
+      <span className='block h-full reveal-place rounded-full bg-primary [--place:var(--animate-fill)]' style={{ width: `${percent}%` }} />
     </span>
   );
 }
@@ -95,19 +100,30 @@ function Podium({ standings }: { standings: Standing[] }) {
       {standings.map(({ rank, who, value, detail, note, href, isViewer }, index) => (
         <li
           key={rank}
+          // The third comes in first, and the winner last
+          style={order((PODIUM - 1 - index) * STEP_GAP)}
           className={cn(
-            'relative flex min-w-0 flex-col items-center rounded-2xl border bg-card px-2 text-center shadow-lg shadow-primary/5 sm:px-4 dark:shadow-black/20',
+            'group relative flex min-w-0 reveal-place flex-col items-center rounded-2xl border bg-card px-2 text-center shadow-lg shadow-primary/5 sm:px-4 dark:shadow-black/20',
             STEPS[index].place,
-            href && 'transition-colors hover:border-primary',
+            href && 'lift',
             isViewer && 'border-primary',
           )}
         >
           <span className='relative -mt-8'>
-            {index === 0 && <Crown aria-hidden className='absolute -top-7 left-1/2 size-7 -translate-x-1/2 fill-amber-400 text-amber-500' />}
+            {index === 0 && (
+              <span
+                aria-hidden
+                style={order(PODIUM * STEP_GAP + STEP_GAP)}
+                className='absolute inset-x-0 -top-7 flex reveal-place justify-center [--place:var(--animate-crown)]'
+              >
+                <Crown className='size-7 origin-bottom fill-amber-400 text-amber-500 group-hover:animate-hop motion-reduce:animate-none' />
+              </span>
+            )}
             <Picture who={who} className={cn('size-16 ring-4 sm:size-20', isServer(who) && 'rounded-2xl text-xl', STEPS[index].ring)} />
             <span
+              style={order((PODIUM - index) * STEP_GAP)}
               className={cn(
-                'absolute -bottom-2 left-1/2 grid size-6 -translate-x-1/2 place-items-center rounded-full text-xs font-bold tabular-nums',
+                'absolute -bottom-2 left-1/2 grid size-6 -translate-x-1/2 reveal-place place-items-center rounded-full text-xs font-bold tabular-nums [--place:var(--animate-pop)]',
                 STEPS[index].badge,
               )}
             >
@@ -125,11 +141,16 @@ function Podium({ standings }: { standings: Standing[] }) {
 }
 
 /** A place in the list under the podium. */
-function Row({ rank, who, value, detail, note, href, isViewer }: Standing) {
+function Row({ rank, who, value, detail, note, href, isViewer, index }: Standing & { index: number }) {
   const format = useFormatter();
   return (
     <li
-      className={cn('relative flex items-center gap-3 px-4 py-3 sm:gap-4 sm:px-5', href && 'transition-colors hover:bg-muted/50', isViewer && 'bg-primary/10')}
+      style={order(index)}
+      className={cn(
+        'relative flex reveal-place items-center gap-3 px-4 py-3 sm:gap-4 sm:px-5',
+        href && 'transition-colors hover:bg-muted/50',
+        isViewer && 'bg-primary/10',
+      )}
     >
       <span className='w-8 shrink-0 text-right text-sm font-medium text-muted-foreground tabular-nums'>{format.number(rank)}</span>
       <Picture who={who} className='size-10' />
@@ -157,12 +178,16 @@ export function Standings({ label, standings, children }: { label: string; stand
     <>
       {podium.length > 0 && <Podium standings={podium} />}
       {(rows.length > 0 || children) && (
-        <section aria-label={label} className='mt-6 overflow-hidden rounded-2xl border bg-card shadow-lg shadow-primary/5 dark:shadow-black/20'>
+        <section
+          aria-label={label}
+          style={order(podium.length)}
+          className='mt-6 reveal-place overflow-hidden rounded-2xl border bg-card shadow-lg shadow-primary/5 dark:shadow-black/20'
+        >
           {children}
           {rows.length > 0 && (
             <ol start={rows[0].rank} className='divide-y'>
-              {rows.map((standing) => (
-                <Row key={standing.rank} {...standing} />
+              {rows.map((standing, index) => (
+                <Row key={standing.rank} {...standing} index={(podium.length > 0 ? PODIUM * STEP_GAP : 0) + Math.min(index, MAX_WAITING)} />
               ))}
             </ol>
           )}

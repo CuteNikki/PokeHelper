@@ -8,6 +8,7 @@ import { Empty, Pages, ServerStage, Viewer } from '@/components/leaderboard/part
 import { fetchCounting } from '@/lib/bot';
 import { countingHref, countingPath, single } from '@/lib/leaderboard';
 import { pageMetadata } from '@/lib/metadata';
+import { order } from '@/lib/order';
 import { orNotFound } from '@/lib/servers';
 import { getSession } from '@/lib/session';
 
@@ -46,8 +47,9 @@ export default async function Page(props: Props) {
         <Empty title={t('empty.title')} text={t('counting.empty')} />
       ) : (
         <>
-          <h2 className='mt-10 font-heading text-2xl font-extrabold'>{t('counting.counters')}</h2>
+          <h2 className='mt-10 reveal-place font-heading text-2xl font-extrabold'>{t('counting.counters')}</h2>
           <Standings
+            key={page}
             label={t('counting.counters')}
             standings={entries.map(({ rank, person, counted, accuracy }) => ({
               rank,
@@ -90,8 +92,8 @@ async function Game({ game }: { game: PublicCountingAnswer['game'] }) {
   ];
   return (
     <dl className='grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4'>
-      {facts.map(({ label, value, note }) => (
-        <div key={label} className='min-w-0 rounded-2xl border bg-card p-4 shadow-lg shadow-primary/5 dark:shadow-black/20'>
+      {facts.map(({ label, value, note }, index) => (
+        <div key={label} style={order(index)} className='min-w-0 reveal-place rounded-2xl border bg-card p-4 shadow-lg shadow-primary/5 dark:shadow-black/20'>
           <dt className='text-sm text-muted-foreground'>{label}</dt>
           <dd className='mt-1 font-heading text-2xl font-black tabular-nums sm:text-3xl'>{value}</dd>
           <dd className='mt-1 text-xs text-muted-foreground'>{note}</dd>

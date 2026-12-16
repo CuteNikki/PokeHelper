@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { getFormatter, getTranslations } from 'next-intl/server';
 
 import { type Standing, Standings } from '@/components/leaderboard/entries';
-import { Empty, GlobalStage, Join, Pages, Tabs } from '@/components/leaderboard/parts';
+import { Controls, Empty, GlobalStage, Join, Pages } from '@/components/leaderboard/parts';
+import { Tabs } from '@/components/leaderboard/tabs';
 import { fetchGlobalLeaderboard } from '@/lib/bot';
 import { countingPath, GLOBAL_BOARDS, GLOBAL_PATH, globalHref, single } from '@/lib/leaderboard';
 import { pageMetadata } from '@/lib/metadata';
@@ -48,17 +49,17 @@ export default async function Page({ searchParams }: PageProps<'/leaderboard'>) 
 
   return (
     <GlobalStage board='counting' about={t(`leaderboard.global.about.${board}`)}>
-      <div className='flex flex-wrap items-center justify-between gap-x-6 gap-y-3'>
+      <Controls className='justify-between gap-x-6 gap-y-3'>
         <Tabs
           label={t('leaderboard.global.label')}
           tabs={GLOBAL_BOARDS.map((entry) => ({ label: t(`leaderboard.global.boards.${entry}`), href: globalHref(entry), isOpen: entry === board }))}
         />
         <p className='text-sm text-foreground/75'>{t(`leaderboard.global.${board === 'members' ? 'people' : 'servers'}`, { count: total })}</p>
-      </div>
+      </Controls>
       {total === 0 ? (
-        <Empty title={t('leaderboard.empty.title')} text={t('leaderboard.global.empty')} />
+        <Empty key={`${board}-${page}`} title={t('leaderboard.empty.title')} text={t('leaderboard.global.empty')} />
       ) : (
-        <Standings label={t('leaderboard.global.title')} standings={standings} />
+        <Standings key={`${board}-${page}`} label={t('leaderboard.global.title')} standings={standings} />
       )}
       <Pages page={page} pages={pages} hrefOf={(target) => globalHref(board, target)} />
       <Join board='counting' />

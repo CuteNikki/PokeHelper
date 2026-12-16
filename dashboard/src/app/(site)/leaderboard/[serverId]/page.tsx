@@ -5,7 +5,8 @@ import { redirect } from 'next/navigation';
 import { cache } from 'react';
 
 import { Progress, Standings } from '@/components/leaderboard/entries';
-import { Empty, Pages, ServerStage, Tabs, Viewer } from '@/components/leaderboard/parts';
+import { Controls, Empty, Pages, ServerStage, Viewer } from '@/components/leaderboard/parts';
+import { Tabs } from '@/components/leaderboard/tabs';
 import { BotError, fetchCounting, fetchLeaderboard } from '@/lib/bot';
 import { countingPath, leaderboardHref, leaderboardPath, PERIODS, single } from '@/lib/leaderboard';
 import { pageMetadata } from '@/lib/metadata';
@@ -54,18 +55,19 @@ export default async function Page(props: Props) {
 
   return (
     <ServerStage server={server} boards={boards} board='leveling'>
-      <div className='flex flex-wrap items-center justify-between gap-x-6 gap-y-3'>
+      <Controls className='justify-between gap-x-6 gap-y-3'>
         <Tabs
           label={t('periods.label')}
           tabs={PERIODS.map((entry) => ({ label: t(`periods.${entry}`), href: leaderboardHref(server.id, { period: entry }), isOpen: entry === period }))}
         />
         <Reset board={board} />
-      </div>
+      </Controls>
       {board.total === 0 ? (
-        <Empty title={t('empty.title')} text={t('empty.text')} />
+        <Empty key={`${period}-${page}`} title={t('empty.title')} text={t('empty.text')} />
       ) : (
         <>
           <Standings
+            key={`${period}-${page}`}
             label={t('boards.leveling')}
             standings={entries.map(({ rank, person, level, xp, progress }) => ({
               rank,

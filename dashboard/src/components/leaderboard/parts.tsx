@@ -4,13 +4,18 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 
+import { Tabs } from '@/components/leaderboard/tabs';
 import { Hero } from '@/components/scene/hero';
 import { PeekingMascot } from '@/components/scene/peeking-mascot';
 import { ServerIcon } from '@/components/server-icon';
 import { Button } from '@/components/ui/button';
 import { guidePath } from '@/lib/docs';
 import { countingPath, GLOBAL_LEVELING_PATH, GLOBAL_PATH, leaderboardPath } from '@/lib/leaderboard';
+import { order } from '@/lib/order';
 import { getSession } from '@/lib/session';
+
+/** Comes in when a leaderboard is opened, but not when going on to another one. */
+const ENTER = 'reveal-load group-data-settled/entrance:animate-none';
 
 const LINK = 'shrink-0 font-medium text-primary underline-offset-4 hover:underline dark:text-foreground';
 
@@ -44,12 +49,12 @@ export async function ServerStage({
           <Link
             href={GLOBAL_PATHS[board]}
             prefetch={false}
-            className='mb-4 -ml-1 inline-flex items-center gap-1 rounded-md text-sm font-medium text-foreground/75 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50'
+            className={`${ENTER} mb-4 -ml-1 inline-flex items-center gap-1 rounded-md text-sm font-medium text-foreground/75 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50`}
           >
             <ChevronLeft className='size-4' />
             {t('allServers')}
           </Link>
-          <header className='flex items-center gap-4 sm:gap-5'>
+          <header style={order(1)} className={`${ENTER} flex items-center gap-4 sm:gap-5`}>
             <ServerIcon name={server.name} icon={server.icon} className='size-16 rounded-2xl text-xl shadow-lg sm:size-20' />
             <div className='min-w-0'>
               <h1 className='font-heading text-3xl leading-tight font-black tracking-tight wrap-break-word sm:text-5xl'>{server.name}</h1>
@@ -60,7 +65,7 @@ export async function ServerStage({
       }
     >
       {boards.length > 1 && (
-        <div className='mb-3'>
+        <div style={order(2)} className={`${ENTER} mb-3`}>
           <Tabs
             label={t('boards.label')}
             tabs={boards.map((entry) => ({ label: t(`boards.${entry}`), href: BOARD_PATHS[entry](server.id), isOpen: entry === board }))}
@@ -83,12 +88,14 @@ export async function GlobalStage({ board, about, children }: { board: PublicBoa
       raised
       heading={
         <>
-          <h1 className='font-heading text-4xl leading-tight font-black tracking-tight sm:text-5xl'>{t('pages.leaderboard.title')}</h1>
-          <p className='mt-2 text-lg text-pretty text-foreground/75'>{about}</p>
+          <h1 className={`${ENTER} font-heading text-4xl leading-tight font-black tracking-tight sm:text-5xl`}>{t('pages.leaderboard.title')}</h1>
+          <p style={order(1)} className={`${ENTER} mt-2 text-lg text-pretty text-foreground/75`}>
+            {about}
+          </p>
         </>
       }
     >
-      <div className='mb-3'>
+      <div style={order(2)} className={`${ENTER} mb-3`}>
         <Tabs
           label={t('leaderboard.boards.label')}
           tabs={GLOBALS.map((entry) => ({ label: t(`leaderboard.boards.${entry}`), href: GLOBAL_PATHS[entry], isOpen: entry === board }))}
@@ -99,6 +106,18 @@ export async function GlobalStage({ board, about, children }: { board: PublicBoa
   );
 }
 
+/** When what's under the places comes in: once those are there. */
+const LAST = 7;
+
+/** The row above the places, with what they can be sorted by. */
+export function Controls({ className, children }: { className?: string; children: React.ReactNode }) {
+  return (
+    <div style={order(3)} className={cn(ENTER, 'flex flex-wrap items-center', className)}>
+      {children}
+    </div>
+  );
+}
+
 /**
  * How a server gets on a leaderboard.
  * @param children What else there's to know about it.
@@ -106,7 +125,7 @@ export async function GlobalStage({ board, about, children }: { board: PublicBoa
 export async function Join({ board, children }: { board: PublicBoard; children?: React.ReactNode }) {
   const t = await getTranslations('leaderboard.join');
   return (
-    <p className='mt-8 text-center text-sm text-pretty text-muted-foreground'>
+    <p style={order(LAST)} className={cn(ENTER, 'mt-8 text-center text-sm text-pretty text-muted-foreground')}>
       {children}{' '}
       {t.rich(board, {
         link: (text) => (
@@ -116,29 +135,6 @@ export async function Join({ board, children }: { board: PublicBoard; children?:
         ),
       })}
     </p>
-  );
-}
-
-/** Links that look like tabs. They go onto another line where there's no room for all of them. */
-export function Tabs({ label, tabs }: { label: string; tabs: { label: string; href: string; isOpen: boolean }[] }) {
-  return (
-    <nav aria-label={label} className='inline-flex flex-wrap rounded-lg border bg-card p-1 text-sm font-medium'>
-      {tabs.map((tab) => (
-        <Link
-          key={tab.href}
-          href={tab.href}
-          scroll={false}
-          prefetch={false}
-          aria-current={tab.isOpen ? 'page' : undefined}
-          className={cn(
-            'rounded-md px-3 py-1.5 transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
-            tab.isOpen ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground',
-          )}
-        >
-          {tab.label}
-        </Link>
-      ))}
-    </nav>
   );
 }
 
@@ -194,7 +190,7 @@ export async function Pages({ page, pages, hrefOf }: { page: number; pages: numb
     );
   };
   return (
-    <nav aria-label={t('label')} className='mt-6 flex items-center justify-between gap-3'>
+    <nav aria-label={t('label')} style={order(LAST)} className={cn(ENTER, 'mt-6 flex items-center justify-between gap-3')}>
       {step(page - 1, t('previous'), <ChevronLeft key='icon' />, false)}
       <p className='text-sm text-muted-foreground tabular-nums'>{t('current', { page, pages })}</p>
       {step(page + 1, t('next'), <ChevronRight key='icon' />, true)}
@@ -205,7 +201,7 @@ export async function Pages({ page, pages, hrefOf }: { page: number; pages: numb
 /** What's there before anyone is on a leaderboard. */
 export function Empty({ title, text }: { title: string; text: string }) {
   return (
-    <div className='mt-6 flex flex-col items-center rounded-2xl border bg-card px-6 pt-12 text-center shadow-lg shadow-primary/5 dark:shadow-black/20'>
+    <div className='mt-6 flex reveal-place flex-col items-center rounded-2xl border bg-card px-6 pt-12 text-center shadow-lg shadow-primary/5 dark:shadow-black/20'>
       <h2 className='font-heading text-2xl font-extrabold'>{title}</h2>
       <p className='mt-2 mb-10 text-pretty text-muted-foreground'>{text}</p>
       <PeekingMascot />

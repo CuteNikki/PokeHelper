@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { getFormatter, getTranslations } from 'next-intl/server';
 
 import { type Standing, Standings } from '@/components/leaderboard/entries';
-import { Empty, GlobalStage, Join, Pages, Tabs } from '@/components/leaderboard/parts';
+import { Controls, Empty, GlobalStage, Join, Pages } from '@/components/leaderboard/parts';
+import { Tabs } from '@/components/leaderboard/tabs';
 import { fetchGlobalLeveling } from '@/lib/bot';
 import { GLOBAL_LEVELING_PATH, globalLevelingHref, leaderboardPath, LEVELING_BOARDS, PERIODS, single } from '@/lib/leaderboard';
 import { pageMetadata } from '@/lib/metadata';
@@ -42,7 +43,7 @@ export default async function Page({ searchParams }: PageProps<'/leaderboard/lev
 
   return (
     <GlobalStage board='leveling' about={t(`globalLeveling.about.${board}`)}>
-      <div className='flex flex-wrap items-center gap-3'>
+      <Controls className='gap-3'>
         <Tabs
           label={t('global.label')}
           tabs={LEVELING_BOARDS.map((entry) => ({
@@ -60,11 +61,11 @@ export default async function Page({ searchParams }: PageProps<'/leaderboard/lev
             ? t(`global.${board === 'members' ? 'people' : 'servers'}`, { count: total })
             : t('resets', { time: format.relativeTime(new Date(resetsAt)) })}
         </p>
-      </div>
+      </Controls>
       {total === 0 ? (
-        <Empty title={t('empty.title')} text={t('globalLeveling.empty')} />
+        <Empty key={`${board}-${period}-${page}`} title={t('empty.title')} text={t('globalLeveling.empty')} />
       ) : (
-        <Standings label={t('globalLeveling.title')} standings={standings} />
+        <Standings key={`${board}-${period}-${page}`} label={t('globalLeveling.title')} standings={standings} />
       )}
       <Pages page={page} pages={pages} hrefOf={(target) => globalLevelingHref({ board, period, page: target })} />
       <Join board='leveling'>{t('globalLeveling.fair')}</Join>
