@@ -4,6 +4,8 @@ Was es Neues bei Poke Helper gibt, das Neueste zuerst. Kleine Fehlerbehebungen s
 
 ## 16. Dezember 2026
 
+**[Giveaways](/docs/giveaways) im Dashboard.** Richte ein Giveaway mit Regeln, Extra-Losen und Preisen nach Platz ein, sieh seinen Post so, wie Discord ihn zeigt, und starte es, wenn es fertig ist. Laufende kannst du ändern, beenden oder abbrechen, und für beendete neu ziehen.
+
 **Bestenlisten von der Übersicht aus.** Unter dem Server oben in der Übersicht findest du die Leveling- und Zähl-Bestenlisten des Servers auf der Website, sobald sie öffentlich sind.
 
 **Alle Emojis des Bots, in einer Auswahl wie bei Discord.** Neben den blauen Icons kannst du jetzt auch die grauen für Buttons, die Typ-Icons und die Schalter auswählen, und Buttons und Rollenmenüs können sie haben. Die Emoji-Auswahl zeigt alles in einer Liste, mit einer Leiste an der Seite, um zwischen den Bereichen zu springen, und dem Namen des Emojis, auf das du zeigst, darunter.

@@ -1,0 +1,501 @@
+'use client';
+
+import type { GiveawayAnswer, GiveawayPlacePrize, GiveawaySettings, ServerAnswer } from 'bot/api';
+import { Plus, X } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
+import { useId } from 'react';
+
+import { deleteGiveaway, saveGiveaway } from '@/app/dashboard/[serverId]/giveaways/actions';
+import { IconButton } from '@/components/editor/icon-button';
+import { MessagePreview } from '@/components/editor/message-preview';
+import { GiveawayStatus } from '@/components/giveaways/giveaway-status';
+import { useTimeZone } from '@/components/local-time';
+import { PageHeader } from '@/components/page-header';
+import { SaveBar } from '@/components/save-bar';
+import { ChannelSelect } from '@/components/settings/channel-select';
+import { DeleteItem } from '@/components/settings/delete-item';
+import { DurationInput, isDuration } from '@/components/settings/duration-input';
+import { ListSetting } from '@/components/settings/list-setting';
+import { PREVIEW_PAGE, PreviewColumns } from '@/components/settings/preview-columns';
+import { RoleSelect } from '@/components/settings/role-select';
+import { Section, SELECT_WIDTH, Setting } from '@/components/settings/section';
+import { Count, EntryList, NumberInput, TargetList } from '@/components/settings/target-list';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Switch } from '@/components/ui/switch';
+import { Textarea } from '@/components/ui/textarea';
+import { useDraft } from '@/hooks/use-draft';
+import { namesOf } from '@/lib/discord/names';
+import { endsAtIn, GIVEAWAY_CHANNELS, giveawayProblem, isWinnerCount, minutesLeft } from '@/lib/giveaways';
+import { serverPath } from '@/lib/pages';
+import type { MessageData } from '@/lib/placeholders';
+
+type Control =
+  | 'prize'
+  | 'description'
+  | 'host'
+  | 'winnerCount'
+  | 'durationMinutes'
+  | 'endsAt'
+  | 'channelId'
+  | 'pingRoleId'
+  | 'requiredRoleIds'
+  | 'requireAllRoles'
+  | 'blockedRoleIds'
+  | 'minLevel'
+  | 'minMemberMinutes'
+  | 'minAccountMinutes'
+  | 'bonusRoles'
+  | 'placePrizes'
+  | 'claimMinutes'
+  | 'winnerRoleId'
+  | 'dmWinners'
+  | 'delete';
+
+/** The controls a giveaway can have, which depend on where it is: a draft has its channel and duration, a running one its end. */
+type Controls = Partial<Record<Control, React.ReactNode>>;
+
+interface LayoutProps {
+  controls: Controls;
+  /** Who won, for one that's over, which can't be changed anymore. */
+  results?: React.ReactNode;
+  preview: React.ReactNode;
+  idOf: (control: Control) => string;
+  limits: { winners: number; bonus: number; roles: number };
+}
+
+function Layout({ controls, results, preview, idOf, limits }: LayoutProps) {
+  const t = useTranslations('giveawaysPage');
+  const setting = (key: Exclude<Control, 'delete'>, wide = true) =>
+    controls[key] !== undefined && (
+      <Setting key={key} id={idOf(key)} label={t(`settings.${key}.label`)} hint={t(`settings.${key}.hint`, limits)} wide={wide}>
+        {controls[key]}
+      </Setting>
+    );
+  const list = (key: Exclude<Control, 'delete'>) =>
+    controls[key] !== undefined && (
+      <ListSetting key={key} label={t(`settings.${key}.label`)} hint={t(`settings.${key}.hint`, limits)}>
+        {controls[key]}
+      </ListSetting>
+    );
+  const hasSettings = controls.prize !== undefined;
+
+  return (
+    <div className={PREVIEW_PAGE}>
+      <PreviewColumns
+        settings={
+          hasSettings ? (
+            <Section title={t('sections.basics')}>
+              {setting('prize')}
+              {list('description')}
+              {setting('host')}
+              {setting('winnerCount', false)}
+              {setting('channelId')}
+              {setting('durationMinutes')}
+              {setting('endsAt')}
+              {setting('pingRoleId')}
+            </Section>
+          ) : (
+            <Section title={t('sections.results')}>{results}</Section>
+          )
+        }
+        hint={t('preview.hint')}
+        preview={preview}
+      >
+        <div className='grid grid-cols-1 gap-6'>
+          {hasSettings && (
+            <>
+              <Section title={t('sections.rules')} hint={t('rulesHint')}>
+                {list('requiredRoleIds')}
+                {setting('requireAllRoles')}
+                {list('blockedRoleIds')}
+                {setting('minLevel', false)}
+                {setting('minMemberMinutes')}
+                {setting('minAccountMinutes')}
+              </Section>
+              <Section title={t('sections.bonus')} hint={t('bonusHint', limits)}>
+                {controls.bonusRoles}
+              </Section>
+              <Section title={t('sections.winners')}>
+                {list('placePrizes')}
+                {setting('claimMinutes')}
+                {setting('winnerRoleId')}
+                {setting('dmWinners', false)}
+              </Section>
+            </>
+          )}
+          {controls.delete !== undefined && (
+            <Section title={t('sections.delete')}>
+              <Setting id={idOf('delete')} label={t('delete.label')} hint={t('delete.hint')}>
+                {controls.delete}
+              </Setting>
+            </Section>
+          )}
+        </div>
+      </PreviewColumns>
+    </div>
+  );
+}
+
+/** The prizes of the first places, in order, each with how many winners get it. */
+function PlacePrizes({
+  prizes,
+  limits,
+  onChange,
+}: {
+  prizes: GiveawayPlacePrize[];
+  limits: GiveawayAnswer['limits'];
+  onChange: (prizes: GiveawayPlacePrize[]) => void;
+}) {
+  const t = useTranslations('giveawaysPage.settings.placePrizes');
+  const tPickers = useTranslations('pickers');
+  const setAt = (index: number, change: Partial<GiveawayPlacePrize>) => onChange(prizes.map((prize, at) => (at === index ? { ...prize, ...change } : prize)));
+  return (
+    <div className='grid grid-cols-1 gap-2'>
+      {prizes.length > 0 && (
+        <ol className='grid grid-cols-1 divide-y rounded-xl border'>
+          {prizes.map((prize, index) => (
+            // By place, as they have no ID, and a changed name is the same prize
+            <li key={index} className='flex items-center gap-2 py-2 pr-2 pl-3 text-sm'>
+              <NumberInput
+                label={t('count')}
+                value={prize.count}
+                isValid={isWinnerCount(prize.count, limits.winners)}
+                suffix='x'
+                onChange={(count) => setAt(index, { count })}
+              />
+              <Input
+                aria-label={t('name')}
+                value={prize.name}
+                maxLength={limits.placePrize}
+                placeholder={t('placeholder')}
+                aria-invalid={!prize.name.trim()}
+                className='min-w-0 flex-1'
+                onChange={(event) => setAt(index, { name: event.target.value })}
+              />
+              <IconButton icon={X} label={tPickers('remove')} onClick={() => onChange(prizes.filter((_, at) => at !== index))} />
+            </li>
+          ))}
+        </ol>
+      )}
+      <div className='flex items-center gap-2'>
+        <Button variant='outline' size='sm' disabled={prizes.length >= limits.placePrizes} onClick={() => onChange([...prizes, { name: '', count: 1 }])}>
+          <Plus />
+          {t('add')}
+        </Button>
+        <Count count={prizes.length} max={limits.placePrizes} />
+      </div>
+    </div>
+  );
+}
+
+/** Who won what, and whether they claimed it. */
+function Results({ giveaway, data }: { giveaway: GiveawayAnswer; data: MessageData }) {
+  const t = useTranslations('giveawaysPage.results');
+  const nameOf = (userId: string | null) => (userId ? (data.people?.find((person) => person.id === userId)?.name ?? t('unknown')) : t('deleted'));
+  if (giveaway.status === 'cancelled') return <p className='text-sm text-muted-foreground'>{t('cancelled')}</p>;
+  if (giveaway.winners.length === 0) return <p className='text-sm text-muted-foreground'>{t('none')}</p>;
+  return (
+    <ul className='grid grid-cols-1 divide-y rounded-xl border'>
+      {giveaway.winners.map((winner, index) => (
+        <li key={`${winner.userId}-${index}`} className='flex flex-wrap items-center justify-between gap-x-3 gap-y-1 p-3 text-sm'>
+          <span className='min-w-0 font-medium wrap-break-word'>{nameOf(winner.userId)}</span>
+          <span className='text-muted-foreground'>
+            {winner.prize}
+            {winner.claimed !== null && ` · ${t(winner.claimed ? 'claimed' : 'notClaimed')}`}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+interface GiveawayPageProps {
+  server: ServerAnswer;
+  bot: MessageData['bot'];
+  giveaway: GiveawayAnswer;
+}
+
+export function GiveawayPage({ server, bot, giveaway }: GiveawayPageProps) {
+  const t = useTranslations('giveawaysPage');
+  const id = useId();
+  const locale = useLocale();
+  const timeZone = useTimeZone();
+  const { answer, setAnswer, settings, change, bar } = useDraft({
+    loaded: giveaway,
+    settingsOf: (loaded) => loaded.settings,
+    problemOf: (draft, loaded) => {
+      const problem = giveawayProblem(draft, loaded);
+      const { winners, level, bonus } = loaded.limits;
+      return problem && t(`problems.${problem}`, { winners, level, bonus });
+    },
+    save: (draft, { version }) => saveGiveaway(server.id, giveaway.id, { settings: draft, version }),
+  });
+  const set = (changes: Partial<GiveawaySettings>) => change((before) => ({ ...before, ...changes }));
+  const idOf = (control: Control) => `${id}-${control}`;
+  const { limits, status } = answer;
+  const isOpen = status === 'draft' || status === 'active';
+  const name = answer.number ? t('name', { prize: answer.settings.prize, number: answer.number }) : answer.settings.prize;
+  const data: MessageData = {
+    server,
+    bot,
+    placeholders: {},
+    people: answer.people,
+    customMessages: [],
+    now: answer.now,
+    descriptions: { placeholders: {}, styles: {} },
+  };
+  const age = { min: 1, max: limits.age };
+  const roleIds = (key: 'requiredRoleIds' | 'blockedRoleIds') => (
+    <TargetList kind='role' server={server} max={limits.roles} ids={settings[key]} onChange={(ids) => set({ [key]: ids })} />
+  );
+  const optionalDuration = (key: 'minMemberMinutes' | 'minAccountMinutes' | 'claimMinutes', range: { min: number; max: number }) => (
+    <DurationInput
+      id={idOf(key)}
+      label={t(`settings.${key}.label`)}
+      value={settings[key]}
+      isValid={isDuration(settings[key], range, true)}
+      isOptional
+      onChange={(minutes) => set({ [key]: minutes })}
+    />
+  );
+
+  const controls: Controls = isOpen
+    ? {
+        prize: (
+          <Input
+            id={idOf('prize')}
+            value={settings.prize}
+            maxLength={limits.prize}
+            autoComplete='off'
+            aria-invalid={!settings.prize.trim()}
+            className={SELECT_WIDTH}
+            onChange={(event) => set({ prize: event.target.value })}
+          />
+        ),
+        description: (
+          <Textarea
+            id={idOf('description')}
+            aria-label={t('settings.description.label')}
+            value={settings.description ?? ''}
+            maxLength={limits.description}
+            placeholder={t('settings.description.placeholder')}
+            onChange={(event) => set({ description: event.target.value || null })}
+          />
+        ),
+        host: (
+          <Input
+            id={idOf('host')}
+            value={settings.host ?? ''}
+            maxLength={limits.host}
+            placeholder={answer.people.find((person) => person.id === server.member.id)?.name ?? t('settings.host.placeholder')}
+            autoComplete='off'
+            className={SELECT_WIDTH}
+            onChange={(event) => set({ host: event.target.value || null })}
+          />
+        ),
+        winnerCount: (
+          <NumberInput
+            id={idOf('winnerCount')}
+            label={t('settings.winnerCount.label')}
+            value={settings.winnerCount}
+            isValid={isWinnerCount(settings.winnerCount, limits.winners)}
+            onChange={(winnerCount) => set({ winnerCount })}
+          />
+        ),
+        ...(status === 'draft'
+          ? {
+              channelId: (
+                <ChannelSelect
+                  id={idOf('channelId')}
+                  server={server}
+                  value={settings.channelId}
+                  kinds={GIVEAWAY_CHANNELS}
+                  blocked={answer.blockedChannels}
+                  className={SELECT_WIDTH}
+                  onChange={(channelId) => channelId && set({ channelId })}
+                />
+              ),
+              durationMinutes: (
+                <DurationInput
+                  id={idOf('durationMinutes')}
+                  label={t('settings.durationMinutes.label')}
+                  value={settings.durationMinutes}
+                  isValid={isDuration(settings.durationMinutes, limits.duration)}
+                  onChange={(minutes) => set({ durationMinutes: minutes ?? Number.NaN })}
+                />
+              ),
+              pingRoleId: (
+                <RoleSelect
+                  id={idOf('pingRoleId')}
+                  server={server}
+                  value={settings.pingRoleId}
+                  givable={false}
+                  className={SELECT_WIDTH}
+                  onChange={(pingRoleId) => set({ pingRoleId })}
+                />
+              ),
+            }
+          : {
+              endsAt: (
+                <DurationInput
+                  id={idOf('endsAt')}
+                  label={t('settings.endsAt.label')}
+                  value={settings.endsAt === null ? null : minutesLeft(settings.endsAt, answer.now)}
+                  isValid={settings.endsAt === answer.settings.endsAt || isDuration(minutesLeft(settings.endsAt ?? Number.NaN, answer.now), limits.duration)}
+                  onChange={(minutes) => set({ endsAt: endsAtIn(minutes ?? Number.NaN, answer.now) })}
+                />
+              ),
+            }),
+        requiredRoleIds: roleIds('requiredRoleIds'),
+        ...(settings.requiredRoleIds.length > 1 && {
+          requireAllRoles: (
+            <Select value={settings.requireAllRoles ? 'all' : 'any'} onValueChange={(value) => set({ requireAllRoles: value === 'all' })}>
+              <SelectTrigger id={idOf('requireAllRoles')} className={SELECT_WIDTH}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value='any'>{t('settings.requireAllRoles.any')}</SelectItem>
+                <SelectItem value='all'>{t('settings.requireAllRoles.all')}</SelectItem>
+              </SelectContent>
+            </Select>
+          ),
+        }),
+        blockedRoleIds: roleIds('blockedRoleIds'),
+        // There are no levels to go by with leveling off, but one that's set can still be taken away
+        minLevel: (
+          <NumberInput
+            id={idOf('minLevel')}
+            label={t('settings.minLevel.label')}
+            value={settings.minLevel ?? Number.NaN}
+            isValid={settings.minLevel === null || (Number.isInteger(settings.minLevel) && settings.minLevel >= 1 && settings.minLevel <= limits.level)}
+            disabled={!answer.isLevelingOn && settings.minLevel === null}
+            onChange={(level) => set({ minLevel: Number.isNaN(level) ? null : level })}
+          />
+        ),
+        minMemberMinutes: optionalDuration('minMemberMinutes', age),
+        minAccountMinutes: optionalDuration('minAccountMinutes', age),
+        bonusRoles: (
+          <EntryList
+            kind='role'
+            server={server}
+            max={limits.roles}
+            entries={settings.bonusRoles.map(({ roleId, bonus }) => ({ id: roleId, value: bonus }))}
+            initial={1}
+            isValid={(bonus) => Number.isInteger(bonus) && bonus >= 1 && bonus <= limits.bonus}
+            valueLabel={t('settings.bonusRoles.value')}
+            prefix='+'
+            onChange={(entries) => set({ bonusRoles: entries.map(({ id: roleId, value }) => ({ roleId, bonus: value })) })}
+          />
+        ),
+        placePrizes: <PlacePrizes prizes={settings.placePrizes} limits={limits} onChange={(placePrizes) => set({ placePrizes })} />,
+        claimMinutes: optionalDuration('claimMinutes', limits.claim),
+        winnerRoleId: (
+          <RoleSelect
+            id={idOf('winnerRoleId')}
+            server={server}
+            value={settings.winnerRoleId}
+            className={SELECT_WIDTH}
+            onChange={(winnerRoleId) => set({ winnerRoleId })}
+          />
+        ),
+        dmWinners: <Switch id={idOf('dmWinners')} checked={settings.dmWinners} onCheckedChange={(dmWinners) => set({ dmWinners })} />,
+      }
+    : {};
+  // A running one has to be ended or cancelled first, so nobody's entry disappears without a word
+  if (status !== 'active') {
+    controls.delete = (
+      <DeleteItem
+        id={idOf('delete')}
+        texts={{
+          button: t('delete.button'),
+          title: t('delete.title', { name }),
+          hint: t('delete.hint'),
+          confirm: t('delete.confirm'),
+          cancel: t('delete.cancel'),
+          done: t('delete.done'),
+        }}
+        listPath={serverPath(server.id, 'giveaways')}
+        onDelete={() => deleteGiveaway(server.id, giveaway.id)}
+      />
+    );
+  }
+
+  return (
+    <>
+      <PageHeader title={name} back={{ href: serverPath(server.id, 'giveaways'), label: t('back') }} />
+      <Layout
+        controls={controls}
+        idOf={idOf}
+        limits={limits}
+        results={<Results giveaway={answer} data={data} />}
+        preview={
+          <>
+            <MessagePreview
+              content={answer.post}
+              data={data}
+              names={namesOf(data, locale, timeZone)}
+              defaultText={() => null}
+              defaultColor={null}
+              slots={{}}
+              onOpen={() => undefined}
+            />
+            <GiveawayStatus server={server} botName={bot.name} giveaway={answer} isChanged={bar.isOpen} onAnswer={setAnswer} />
+          </>
+        }
+      />
+      <SaveBar {...bar} />
+    </>
+  );
+}
+
+/** A giveaway while it loads, as a draft, which is what's opened most. */
+export function GiveawaySkeleton() {
+  const t = useTranslations('giveawaysPage');
+  const select = <Skeleton className={`h-8 rounded-lg ${SELECT_WIDTH}`} />;
+  const duration = <Skeleton className='h-8 w-58 rounded-lg' />;
+  const number = <Skeleton className='h-8 w-28 rounded-lg' />;
+  const picker = <Skeleton className='h-7 w-28 rounded-lg' />;
+  return (
+    <div aria-busy>
+      <PageHeader title='' back={{ label: t('back') }} />
+      <Layout
+        idOf={(control) => control}
+        limits={{ winners: 25, bonus: 10, roles: 5 }}
+        controls={{
+          prize: select,
+          description: <Skeleton className='h-16 rounded-lg' />,
+          host: select,
+          winnerCount: number,
+          channelId: select,
+          durationMinutes: duration,
+          pingRoleId: select,
+          requiredRoleIds: picker,
+          blockedRoleIds: picker,
+          minLevel: number,
+          minMemberMinutes: duration,
+          minAccountMinutes: duration,
+          bonusRoles: picker,
+          placePrizes: picker,
+          claimMinutes: duration,
+          winnerRoleId: select,
+          dmWinners: <Skeleton className='h-[1.15rem] w-8 shrink-0 rounded-full' />,
+          delete: <Skeleton className='h-8 w-24 shrink-0 rounded-lg' />,
+        }}
+        preview={
+          <>
+            <Skeleton className='h-82 rounded-xl' />
+            <div className='flex flex-col gap-3'>
+              <div className='flex h-5 items-center'>
+                <Skeleton className='h-4 w-56' />
+              </div>
+              <Skeleton className='h-8 w-24 rounded-lg' />
+            </div>
+          </>
+        }
+      />
+    </div>
+  );
+}

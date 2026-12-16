@@ -417,7 +417,13 @@
     "deletedChannel": "Gelöschter Kanal",
     "count": "{count} von {max}",
     "pickCategory": "Kategorie auswählen",
-    "searchCategory": "Kategorien suchen"
+    "searchCategory": "Kategorien suchen",
+    "units": {
+      "label": "Einheit",
+      "minutes": "Minuten",
+      "hours": "Stunden",
+      "days": "Tage"
+    }
   },
   "legal": {
     "imprint": {
@@ -2139,6 +2145,211 @@
         "placeholder": "Schreib, was unten bleiben soll, wie die Regeln dieses Kanals."
       },
       "preview": "Vorschau"
+    }
+  },
+  "giveawaysPage": {
+    "back": "Giveaways",
+    "name": "{prize} #{number}",
+    "sections": {
+      "general": "Allgemein",
+      "drafts": "Entwürfe",
+      "running": "Laufend",
+      "ended": "Beendet",
+      "basics": "Giveaway",
+      "rules": "Wer mitmachen kann",
+      "bonus": "Bonus-Teilnahmen",
+      "winners": "Gewinner",
+      "results": "Gewinner",
+      "delete": "Löschen"
+    },
+    "list": {
+      "enabled": {
+        "label": "Giveaways",
+        "hint": "Ausgeschaltet warten laufende Giveaways mit der Ziehung, bis sie wieder an sind, und neue können nicht starten."
+      },
+      "draftsHint": "Richte hier ein Giveaway ein, sieh dir seinen Post an und starte es, wenn es fertig ist. Entwürfe werden nach einem Tag gelöscht.",
+      "endedHint": "Die neuesten, für die du neu ziehen oder die du löschen kannst.",
+      "noDrafts": "Keine Entwürfe. Erstell ein neues Giveaway, um eins zu starten.",
+      "noRunning": "Gerade läuft kein Giveaway.",
+      "noEnded": "Noch keins ist beendet.",
+      "draft": "Nicht gestartet, in #{channel}",
+      "ends": "Endet {time}, {count, plural, one {# Teilnahme} other {# Teilnahmen}}",
+      "ended": "Beendet {time}, {count, plural, one {# Teilnahme} other {# Teilnahmen}}",
+      "deletedChannel": "gelöschter Kanal"
+    },
+    "states": {
+      "draft": "Entwurf",
+      "active": "Läuft",
+      "ended": "Beendet",
+      "cancelled": "Abgebrochen"
+    },
+    "new": {
+      "button": "Neues Giveaway",
+      "title": "Neues Giveaway",
+      "text": "Was du verlost, wo, an wie viele und wie lange. Der Rest, wie wer mitmachen kann, kommt auf seiner Seite, bevor du es startest.",
+      "prizePlaceholder": "Shiny Glurak",
+      "create": "Erstellen",
+      "cancel": "Abbrechen"
+    },
+    "preview": {
+      "hint": "So sieht der Post in Discord aus, wie er gespeichert ist. Ein Entwurf wird gezeigt, als würde er jetzt starten."
+    },
+    "rulesHint": "Alle können mitmachen, außer du legst Regeln fest. Wer sie nicht erfüllt, erfährt beim Versuch, warum.",
+    "bonusHint": "Mitglieder mit diesen Rollen haben mehr Gewinnchancen, bis zu {bonus} zusätzliche Teilnahmen pro Rolle.",
+    "settings": {
+      "prize": {
+        "label": "Preis",
+        "hint": "Was verlost wird, der Titel des Posts."
+      },
+      "description": {
+        "label": "Beschreibung",
+        "hint": "Mehr zum Preis oder wie er vergeben wird, unter dem Titel.",
+        "placeholder": "Was es zu gewinnen gibt"
+      },
+      "host": {
+        "label": "Von",
+        "hint": "Von wem es ist, wie einem Team oder Sponsor. Leer ist es, wer es eingerichtet hat.",
+        "placeholder": "Wer es eingerichtet hat"
+      },
+      "winnerCount": {
+        "label": "Gewinner",
+        "hint": "Wie viele gezogen werden, höchstens {winners}."
+      },
+      "channelId": {
+        "label": "Kanal",
+        "hint": "Wo es gepostet wird, wenn du es startest."
+      },
+      "durationMinutes": {
+        "label": "Läuft für",
+        "hint": "Ab dem Start gezählt."
+      },
+      "endsAt": {
+        "label": "Endet in",
+        "hint": "Ab jetzt. Änder es, um es früher zu beenden oder länger laufen zu lassen."
+      },
+      "pingRoleId": {
+        "label": "Ping",
+        "hint": "Eine Rolle, die beim Start erwähnt wird, damit ihre Mitglieder es nicht verpassen."
+      },
+      "requiredRoleIds": {
+        "label": "Benötigte Rollen",
+        "hint": "Nur Mitglieder mit diesen Rollen können mitmachen."
+      },
+      "requireAllRoles": {
+        "label": "Benötigte Rollen nötig",
+        "hint": "Ob Mitglieder alle brauchen, oder eine reicht.",
+        "any": "Eine davon",
+        "all": "Alle davon"
+      },
+      "blockedRoleIds": {
+        "label": "Gesperrte Rollen",
+        "hint": "Mitglieder mit einer dieser Rollen können nicht mitmachen."
+      },
+      "minLevel": {
+        "label": "Mindest-Level",
+        "hint": "Das Level, das Mitglieder brauchen, wenn Leveling an ist. Leer für jedes."
+      },
+      "minMemberMinutes": {
+        "label": "Auf dem Server seit",
+        "hint": "Wie lange Mitglieder auf dem Server sein müssen. Leer für keine Grenze."
+      },
+      "minAccountMinutes": {
+        "label": "Account-Alter",
+        "hint": "Wie alt Discord-Accounts sein müssen. Leer für keine Grenze."
+      },
+      "bonusRoles": {
+        "label": "Bonus-Rollen",
+        "hint": "",
+        "value": "Zusätzliche Teilnahmen"
+      },
+      "placePrizes": {
+        "label": "Preise nach Platz",
+        "hint": "Andere Preise für die ersten Gezogenen, der Reihe nach. Der Rest bekommt den Preis oben.",
+        "count": "Gewinner, die ihn bekommen",
+        "name": "Preis",
+        "placeholder": "Sonderbonbon",
+        "add": "Preis hinzufügen"
+      },
+      "claimMinutes": {
+        "label": "Zeit zum Abholen",
+        "hint": "Wie lange Gewinner Zeit haben, ihren Preis abzuholen, bevor neu gezogen wird. Leer, wenn sie nichts abholen müssen."
+      },
+      "winnerRoleId": {
+        "label": "Gewinner-Rolle",
+        "hint": "Eine Rolle, die Gewinner bekommen."
+      },
+      "dmWinners": {
+        "label": "Gewinner anschreiben",
+        "hint": "Gewinner per Direktnachricht benachrichtigen, neben der Antwort auf den Post."
+      }
+    },
+    "status": {
+      "unsaved": "Speicher zuerst deine Änderungen.",
+      "draft": "Noch nicht gestartet. Beim Start wird es in #{channel} gepostet.",
+      "active": "Läuft bis {time}, {count, plural, one {# Mitglied macht mit} other {# Mitglieder machen mit}}.",
+      "ended": "Beendet, {count, plural, one {# Mitglied hat mitgemacht} other {# Mitglieder haben mitgemacht}}.",
+      "cancelled": "Abgebrochen, ohne Gewinner.",
+      "permissions": "{bot} kann nicht in #{channel} posten. Es muss den Kanal sehen, Nachrichten senden und den Verlauf lesen können.",
+      "channelGone": "Sein Kanal wurde gelöscht. Wähl einen anderen.",
+      "featureOff": "Giveaways sind ausgeschaltet. Schalte sie ein, um dieses zu starten.",
+      "featureOffRunning": "Giveaways sind ausgeschaltet, also wartet dieses mit der Ziehung, bis sie wieder an sind.",
+      "open": "In Discord öffnen",
+      "start": "Starten",
+      "started": "Gestartet und gepostet.",
+      "endedNow": "Beendet, und die Gewinner sind gezogen.",
+      "cancelledNow": "Abgebrochen.",
+      "rerolled": "Neue Gewinner gezogen.",
+      "endNow": {
+        "button": "Jetzt beenden",
+        "title": "Giveaway jetzt beenden?",
+        "text": "Die Gewinner werden sofort gezogen und unter dem Post bekanntgegeben.",
+        "confirm": "Jetzt beenden",
+        "keep": "Weiterlaufen lassen"
+      },
+      "cancel": {
+        "button": "Abbrechen",
+        "title": "Giveaway abbrechen?",
+        "text": "Es endet ohne Gewinner, und der Post sagt, dass es abgebrochen wurde. Das lässt sich nicht rückgängig machen.",
+        "confirm": "Abbrechen",
+        "keep": "Weiterlaufen lassen"
+      },
+      "reroll": {
+        "button": "Neu ziehen",
+        "title": "Neue Gewinner ziehen?",
+        "text": "Alle Gewinner werden durch neue aus allen anderen Teilnehmern ersetzt. Die neuen bekommen dieselben Preise.",
+        "confirm": "Neu ziehen",
+        "keep": "Behalten"
+      }
+    },
+    "results": {
+      "none": "Niemand hat gewonnen, da niemand von den Teilnehmern gewinnen konnte.",
+      "cancelled": "Es wurde abgebrochen, also gibt es keine Gewinner.",
+      "claimed": "abgeholt",
+      "notClaimed": "noch nicht abgeholt",
+      "unknown": "Jemand, der gegangen ist",
+      "deleted": "Jemand, der seine Daten gelöscht hat"
+    },
+    "delete": {
+      "label": "Giveaway löschen",
+      "hint": "Es wird mit seinen Teilnahmen gelöscht, und sein Post mit.",
+      "button": "Löschen",
+      "title": "{name} löschen?",
+      "confirm": "Löschen",
+      "cancel": "Behalten",
+      "done": "Giveaway gelöscht."
+    },
+    "problems": {
+      "prize": "Das Giveaway braucht einen Preis.",
+      "winners": "Gewinner ist eine ganze Zahl von 1 bis {winners}.",
+      "duration": "Es läuft mindestens eine Minute und höchstens 60 Tage.",
+      "endsAt": "Es endet frühestens in einer Minute und spätestens in 60 Tagen.",
+      "level": "Das Mindest-Level ist eine ganze Zahl von 1 bis {level}.",
+      "memberAge": "Wie lange Mitglieder auf dem Server sein müssen, ist eine ganze Zahl an Minuten, oder leer.",
+      "accountAge": "Das Account-Alter ist eine ganze Zahl an Minuten, oder leer.",
+      "bonus": "Bonus-Rollen geben 1 bis {bonus} zusätzliche Teilnahmen.",
+      "placePrizes": "Jeder Preis nach Platz braucht einen Namen und ist für 1 bis {winners} Gewinner.",
+      "claim": "Die Zeit zum Abholen ist mindestens 5 Minuten und höchstens 30 Tage, oder leer.",
+      "sameRole": "Eine Rolle kann nur benötigt, gesperrt oder eine Bonus-Rolle sein, nicht mehreres."
     }
   }
 }

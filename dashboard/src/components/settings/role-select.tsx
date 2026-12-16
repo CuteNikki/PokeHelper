@@ -13,15 +13,17 @@ interface RoleSelectProps {
   id: string;
   server: ServerAnswer;
   value: string | null;
+  /** Whether only roles that can be given are offered, or all of them, like for one that's only mentioned. */
+  givable?: boolean;
   className?: string;
   onChange: (roleId: string | null) => void;
 }
 
-/** One of the server's roles that can be given, or none. */
-export function RoleSelect({ id, server, value, className, onChange }: RoleSelectProps) {
+/** One of the server's roles, which can be given unless asked otherwise, or none. */
+export function RoleSelect({ id, server, value, givable = true, className, onChange }: RoleSelectProps) {
   const t = useTranslations('pickers');
   // One that's already picked stays in the list, even if it can't be given anymore
-  const roles = server.roles.filter((role) => role.canGive || role.id === value);
+  const roles = server.roles.filter((role) => !givable || role.canGive || role.id === value);
 
   return (
     <SearchSelect

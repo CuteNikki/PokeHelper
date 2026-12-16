@@ -4,6 +4,8 @@ What's new in Poke Helper, newest first. Small fixes aren't listed.
 
 ## December 16, 2026
 
+**[Giveaways](/docs/giveaways) in the dashboard.** Set up a giveaway with its rules, bonus entries and prizes by place, see its post as Discord shows it and start it when it's ready. Running ones can be changed, ended or cancelled, and ended ones drawn again.
+
 **Leaderboards from the overview.** Below the server at the top of the overview are links to its leveling and counting leaderboards on the website, once they're public.
 
 **All of the bot's emojis, in a picker like Discord's.** Besides the blue icons, the grey ones made for buttons, the type icons and the switches can be picked too, and buttons and role menus can have them. The emoji picker shows everything in one list, with a bar on the side to jump between sections and the name of the emoji you point at below.

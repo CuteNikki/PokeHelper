@@ -417,7 +417,13 @@
     "deletedChannel": "Deleted channel",
     "count": "{count} of {max}",
     "pickCategory": "Pick a category",
-    "searchCategory": "Search categories"
+    "searchCategory": "Search categories",
+    "units": {
+      "label": "Unit",
+      "minutes": "minutes",
+      "hours": "hours",
+      "days": "days"
+    }
   },
   "legal": {
     "imprint": {
@@ -2139,6 +2145,211 @@
         "placeholder": "Write what stays at the bottom, like the rules of this channel."
       },
       "preview": "Preview"
+    }
+  },
+  "giveawaysPage": {
+    "back": "Giveaways",
+    "name": "{prize} #{number}",
+    "sections": {
+      "general": "General",
+      "drafts": "Drafts",
+      "running": "Running",
+      "ended": "Ended",
+      "basics": "Giveaway",
+      "rules": "Who can enter",
+      "bonus": "Bonus entries",
+      "winners": "Winners",
+      "results": "Winners",
+      "delete": "Delete"
+    },
+    "list": {
+      "enabled": {
+        "label": "Giveaways",
+        "hint": "Turned off, running giveaways wait with their draw until they're on again, and new ones can't start."
+      },
+      "draftsHint": "Set up a giveaway here, see its post, and start it when it's ready. Drafts are deleted after a day.",
+      "endedHint": "The newest ones, which can be rerolled or deleted.",
+      "noDrafts": "No drafts. Make a new giveaway to start one.",
+      "noRunning": "No giveaways running right now.",
+      "noEnded": "None have ended yet.",
+      "draft": "Not started, in #{channel}",
+      "ends": "Ends {time}, {count, plural, one {# entered} other {# entered}}",
+      "ended": "Ended {time}, {count, plural, one {# entered} other {# entered}}",
+      "deletedChannel": "deleted channel"
+    },
+    "states": {
+      "draft": "Draft",
+      "active": "Running",
+      "ended": "Ended",
+      "cancelled": "Cancelled"
+    },
+    "new": {
+      "button": "New giveaway",
+      "title": "New giveaway",
+      "text": "What you give away, where, to how many and for how long. The rest, like who can enter, comes on its page before you start it.",
+      "prizePlaceholder": "Shiny Charizard",
+      "create": "Create",
+      "cancel": "Cancel"
+    },
+    "preview": {
+      "hint": "How the post looks in Discord, as it's saved. A draft is shown as if it started now."
+    },
+    "rulesHint": "Everyone can enter unless you set rules. Members who don't meet them are told why when they try.",
+    "bonusHint": "Members with these roles get more chances to win, up to {bonus} extra entries each.",
+    "settings": {
+      "prize": {
+        "label": "Prize",
+        "hint": "What's given away, the title of the post."
+      },
+      "description": {
+        "label": "Description",
+        "hint": "More about the prize or how it's given, under the title.",
+        "placeholder": "What winners get, and how"
+      },
+      "host": {
+        "label": "Host",
+        "hint": "Who it's from, like a team or a sponsor. Empty, it's whoever set it up.",
+        "placeholder": "Whoever set it up"
+      },
+      "winnerCount": {
+        "label": "Winners",
+        "hint": "How many are drawn, up to {winners}."
+      },
+      "channelId": {
+        "label": "Channel",
+        "hint": "Where it's posted when you start it."
+      },
+      "durationMinutes": {
+        "label": "Runs for",
+        "hint": "Counted from when you start it."
+      },
+      "endsAt": {
+        "label": "Ends in",
+        "hint": "From now. Change it to end it earlier or let it run longer."
+      },
+      "pingRoleId": {
+        "label": "Ping",
+        "hint": "A role that's mentioned when it starts, so its members don't miss it."
+      },
+      "requiredRoleIds": {
+        "label": "Required roles",
+        "hint": "Only members with these roles can enter."
+      },
+      "requireAllRoles": {
+        "label": "Required roles needed",
+        "hint": "Whether members need all of them, or one is enough.",
+        "any": "Any one of them",
+        "all": "All of them"
+      },
+      "blockedRoleIds": {
+        "label": "Blocked roles",
+        "hint": "Members with any of these roles can't enter."
+      },
+      "minLevel": {
+        "label": "Lowest level",
+        "hint": "The level members need, once leveling is on. Empty for any."
+      },
+      "minMemberMinutes": {
+        "label": "On the server for",
+        "hint": "How long members have to be on the server. Empty for no limit."
+      },
+      "minAccountMinutes": {
+        "label": "Account age",
+        "hint": "How old members' Discord accounts have to be. Empty for no limit."
+      },
+      "bonusRoles": {
+        "label": "Bonus roles",
+        "hint": "",
+        "value": "Extra entries"
+      },
+      "placePrizes": {
+        "label": "Prizes by place",
+        "hint": "Other prizes for the first winners drawn, in order. The rest get the prize above.",
+        "count": "Winners who get it",
+        "name": "Prize",
+        "placeholder": "Rare Candy",
+        "add": "Add a prize"
+      },
+      "claimMinutes": {
+        "label": "Time to claim",
+        "hint": "How long winners have to claim their prize before it's rerolled. Empty for no claiming."
+      },
+      "winnerRoleId": {
+        "label": "Winner role",
+        "hint": "A role winners get."
+      },
+      "dmWinners": {
+        "label": "Message winners",
+        "hint": "Tell winners in a direct message, besides the reply to the post."
+      }
+    },
+    "status": {
+      "unsaved": "Save your changes first.",
+      "draft": "Not started yet. Starting posts it in #{channel}.",
+      "active": "Running until {time}, {count, plural, one {# member entered} other {# members entered}}.",
+      "ended": "Ended, {count, plural, one {# member entered} other {# members entered}}.",
+      "cancelled": "Cancelled, without winners.",
+      "permissions": "{bot} can't post in #{channel}. It needs to see the channel, send messages and read the history there.",
+      "channelGone": "Its channel was deleted. Pick another one.",
+      "featureOff": "Giveaways are turned off. Turn them on to start this one.",
+      "featureOffRunning": "Giveaways are turned off, so this one waits with its draw until they're on again.",
+      "open": "Open in Discord",
+      "start": "Start",
+      "started": "Started and posted.",
+      "endedNow": "Ended, and the winners are drawn.",
+      "cancelledNow": "Cancelled.",
+      "rerolled": "New winners drawn.",
+      "endNow": {
+        "button": "End now",
+        "title": "End the giveaway now?",
+        "text": "The winners are drawn right away and announced under the post.",
+        "confirm": "End now",
+        "keep": "Keep running"
+      },
+      "cancel": {
+        "button": "Cancel",
+        "title": "Cancel the giveaway?",
+        "text": "It ends without winners, and the post says it was cancelled. This can't be undone.",
+        "confirm": "Cancel it",
+        "keep": "Keep running"
+      },
+      "reroll": {
+        "button": "Reroll",
+        "title": "Draw new winners?",
+        "text": "All winners are replaced with new ones from everyone else who entered. The new ones get the same prizes.",
+        "confirm": "Reroll",
+        "keep": "Keep them"
+      }
+    },
+    "results": {
+      "none": "Nobody won, as nobody who entered could.",
+      "cancelled": "It was cancelled, so there are no winners.",
+      "claimed": "claimed",
+      "notClaimed": "not claimed yet",
+      "unknown": "Someone who left",
+      "deleted": "Someone who deleted their data"
+    },
+    "delete": {
+      "label": "Delete giveaway",
+      "hint": "It's deleted with its entries, and its post with it.",
+      "button": "Delete",
+      "title": "Delete {name}?",
+      "confirm": "Delete",
+      "cancel": "Keep it",
+      "done": "Giveaway deleted."
+    },
+    "problems": {
+      "prize": "The giveaway needs a prize.",
+      "winners": "Winners is a whole number from 1 to {winners}.",
+      "duration": "It runs at least a minute and at most 60 days.",
+      "endsAt": "It ends at least a minute and at most 60 days from now.",
+      "level": "The lowest level is a whole number from 1 to {level}.",
+      "memberAge": "How long members have to be on the server is a whole number of minutes, or empty.",
+      "accountAge": "The account age is a whole number of minutes, or empty.",
+      "bonus": "Bonus roles give 1 to {bonus} extra entries.",
+      "placePrizes": "Every prize by place needs a name, and is for 1 to {winners} winners.",
+      "claim": "The time to claim is at least 5 minutes and at most 30 days, or empty.",
+      "sameRole": "A role can only be required, blocked or give bonus entries, not more than one."
     }
   }
 }

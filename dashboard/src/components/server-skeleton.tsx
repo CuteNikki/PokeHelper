@@ -8,6 +8,8 @@ import { CustomMessageSkeleton } from '@/components/custom-messages/message-page
 import { LevelingMessagesSkeleton } from '@/components/leveling-messages-page';
 import { LevelingSkeleton } from '@/components/leveling-page';
 import { LogsSkeleton } from '@/components/logs-page';
+import { GiveawaySkeleton } from '@/components/giveaways/giveaway-page';
+import { GiveawaysSkeleton } from '@/components/giveaways/list-page';
 import { RoleMenuSkeleton } from '@/components/role-menus/menu-page';
 import { RoleMenusSkeleton } from '@/components/role-menus/list-page';
 import { StarboardSkeleton } from '@/components/starboard-page';
@@ -36,6 +38,8 @@ export function ServerSkeleton() {
             counting: <CountingSkeleton />,
             'custom-messages': <CustomMessagesSkeleton />,
             'custom-messages/*': <CustomMessageSkeleton />,
+            giveaways: <GiveawaysSkeleton />,
+            'giveaways/*': <GiveawaySkeleton />,
             'role-menus': <RoleMenusSkeleton />,
             'role-menus/*': <RoleMenuSkeleton />,
             logs: <LogsSkeleton />,

@@ -59,11 +59,12 @@ interface NumberInputProps {
   /** Short text in front of or after the number, which says what it does. */
   prefix?: string;
   suffix?: string;
+  disabled?: boolean;
   onChange: (value: number) => void;
 }
 
 /** A small field for a number, in the page's language. What isn't one is NaN. */
-export function NumberInput({ id, label, value, isValid, prefix, suffix, onChange }: NumberInputProps) {
+export function NumberInput({ id, label, value, isValid, prefix, suffix, disabled, onChange }: NumberInputProps) {
   const format = new Intl.NumberFormat(useLocale(), { useGrouping: false });
   const written = Number.isNaN(value) ? '' : format.format(value);
   const [text, setText] = useState(written);
@@ -77,6 +78,7 @@ export function NumberInput({ id, label, value, isValid, prefix, suffix, onChang
         inputMode='decimal'
         aria-label={label}
         aria-invalid={!isValid}
+        disabled={disabled}
         value={shown}
         // Right beside what follows it, so they read as one, like 2x
         className={cn(suffix && 'pr-px! text-right')}

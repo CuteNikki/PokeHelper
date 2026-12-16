@@ -26,6 +26,12 @@ import type {
   GlobalLevelingAnswer,
   PublicCountingAnswer,
   PublicLeaderboardAnswer,
+  GiveawayAnswer,
+  GiveawayCreateAnswer,
+  GiveawayCreateInput,
+  GiveawaySaveInput,
+  GiveawaysAnswer,
+  GiveawaysSettings,
   RoleMenuAnswer,
   RoleMenuCreateAnswer,
   RoleMenuCreateInput,
@@ -185,6 +191,21 @@ export const fetchTicketType = (userId: string, serverId: string, typeId: string
 export const putTicketType = (userId: string, serverId: string, typeId: string, input: TicketTypeSaveInput) =>
   ask<TicketTypeAnswer>(userId, ticketTypePath(serverId, typeId), 'PUT', input);
 export const deleteTicketType = (userId: string, serverId: string, typeId: string) => ask<null>(userId, ticketTypePath(serverId, typeId), 'DELETE');
+const giveawaysPath = (serverId: string) => `${serverPath(serverId)}/giveaways`;
+const giveawayPath = (serverId: string, giveawayId: string) => `${giveawaysPath(serverId)}/${encodeURIComponent(giveawayId)}`;
+export const fetchGiveaways = (userId: string, serverId: string) => ask<GiveawaysAnswer>(userId, giveawaysPath(serverId));
+export const putGiveaways = (userId: string, serverId: string, input: GiveawaysSettings) => ask<GiveawaysAnswer>(userId, giveawaysPath(serverId), 'PUT', input);
+export const postGiveaway = (userId: string, serverId: string, input: GiveawayCreateInput) =>
+  ask<GiveawayCreateAnswer>(userId, giveawaysPath(serverId), 'POST', input);
+export const fetchGiveaway = (userId: string, serverId: string, giveawayId: string) => ask<GiveawayAnswer>(userId, giveawayPath(serverId, giveawayId));
+export const putGiveaway = (userId: string, serverId: string, giveawayId: string, input: GiveawaySaveInput) =>
+  ask<GiveawayAnswer>(userId, giveawayPath(serverId, giveawayId), 'PUT', input);
+export const deleteGiveaway = (userId: string, serverId: string, giveawayId: string) => ask<null>(userId, giveawayPath(serverId, giveawayId), 'DELETE');
+/** What can be done with a giveaway besides changing it. */
+export type GiveawayAction = 'start' | 'end' | 'cancel' | 'reroll';
+export const actOnGiveaway = (userId: string, serverId: string, giveawayId: string, action: GiveawayAction) =>
+  ask<GiveawayAnswer>(userId, `${giveawayPath(serverId, giveawayId)}/${action}`, 'POST');
+
 const roleMenusPath = (serverId: string) => `${serverPath(serverId)}/role-menus`;
 const roleMenuPath = (serverId: string, menuId: string) => `${roleMenusPath(serverId)}/${encodeURIComponent(menuId)}`;
 export const fetchRoleMenus = (userId: string, serverId: string) => ask<RoleMenusAnswer>(userId, roleMenusPath(serverId));
