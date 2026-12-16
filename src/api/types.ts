@@ -1018,3 +1018,40 @@ export interface BirthdaysSaveInput {
   settings: BirthdaySettings;
   version: string;
 }
+
+/** A voice channel that gives whoever joins it one of their own. */
+export interface TempVoiceCreatorSettings {
+  /** Made up by the page for a new one. */
+  id: string;
+  enabled: boolean;
+  channelId: string;
+  /** Where the new channels go. Null for the same category as the join channel. */
+  categoryId: string | null;
+  /** What the names of the new channels start with. */
+  prefix: string;
+}
+
+export interface TempVoicePageSettings {
+  enabled: boolean;
+  creators: TempVoiceCreatorSettings[];
+}
+
+/** GET and PUT /servers/:id/temporary-voice. */
+export interface TempVoiceAnswer {
+  settings: TempVoicePageSettings;
+  version: string;
+  limits: { creators: number; prefix: number };
+  /** Voice channels the bot isn't allowed to move people out of. */
+  blockedChannels: string[];
+  /** People's own voice channels, which can't be join channels. */
+  temporaryChannels: string[];
+  /** Categories the bot isn't allowed to make voice channels in. */
+  blockedCategories: string[];
+  /** Whether it may make them outside of any category. */
+  canUseServer: boolean;
+}
+
+export interface TempVoiceSaveInput {
+  settings: TempVoicePageSettings;
+  version: string;
+}

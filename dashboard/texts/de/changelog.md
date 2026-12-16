@@ -26,6 +26,8 @@ Was es Neues bei Poke Helper gibt, das Neueste zuerst. Kleine Fehlerbehebungen s
 
 **[Geburtstage](/docs/birthdays) im Dashboard.** Such den Kanal und die Rolle für den Tag aus, und schreib deine eigene Geburtstagsnachricht, mit Bildern und Buttons.
 
+**[Temporäre Sprachkanäle](/docs/temporary-voice) im Dashboard.** Ändere alle Beitrittskanäle an einem Ort, und sieh gleich, wie die neuen Kanäle heißen.
+
 **Schalter auf der Übersicht.** Schalte jede Funktion direkt auf ihrer Karte im Dashboard aus und wieder ein, und öffne von dort ihre Anleitung.
 
 Im Nachrichten-Editor schreibt es sich leichter:

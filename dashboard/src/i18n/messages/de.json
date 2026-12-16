@@ -1767,5 +1767,40 @@
       "text": "Der Satz über das Alter, wie du ihn unten schreibst",
       "birthday": "Der Tag, wie 1. Mai"
     }
+  },
+  "temporaryVoicePage": {
+    "general": "Allgemein",
+    "enabled": {
+      "label": "Temporäre Sprachkanäle",
+      "hint": "Wer einem der Kanäle unten beitritt, bekommt einen eigenen Sprachkanal. Vorhandene Kanäle bleiben, wenn es aus ist."
+    },
+    "none": "Es gibt noch keine Beitrittskanäle.",
+    "add": "Beitrittskanal hinzufügen",
+    "noChannel": "Jeder Beitrittskanal braucht einen Sprachkanal.",
+    "creator": {
+      "title": "Beitrittskanal {position}",
+      "remove": "Entfernen",
+      "enabled": {
+        "label": "Aktiviert",
+        "hint": "Ausgeschaltet passiert beim Beitreten nichts."
+      },
+      "channel": {
+        "label": "Sprachkanal",
+        "hint": "Der, dem man beitritt, zum Beispiel \"Kanal erstellen\".",
+        "gone": "Der Sprachkanal wurde gelöscht. Wähl einen anderen aus."
+      },
+      "category": {
+        "label": "Kategorie",
+        "hint": "Wo die neuen Kanäle hinkommen.",
+        "none": "Wie der Kanal"
+      },
+      "prefix": {
+        "label": "Namensanfang",
+        "hint": "Womit die Namen der neuen Kanäle anfangen. Besitzer benennen nur, was danach kommt."
+      },
+      "example": "Deiner wäre",
+      "blocked": "Poke Helper darf in {category} keine Kanäle erstellen.",
+      "blockedServer": "Poke Helper darf außerhalb der Kategorien keine Kanäle erstellen."
+    }
   }
 }

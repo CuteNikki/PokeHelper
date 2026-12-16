@@ -55,7 +55,7 @@ const page = createSettingsPage<GuildStarboard, StarboardSettings>({
     checkKnownChannels(guild, settings.ignoredChannels, current.ignoredChannels);
   },
   // The defaults are saved as none, like by the command, so they're the bot's if it ever changes them
-  save: (guildId, { emoji, threshold, ignoredChannels, ...settings }, loadedAt) =>
+  save: (guildId, { emoji, threshold, ignoredChannels, ...settings }, { updatedAt }) =>
     saveGuildStarboard(
       guildId,
       {
@@ -64,7 +64,7 @@ const page = createSettingsPage<GuildStarboard, StarboardSettings>({
         threshold: threshold === DEFAULT_THRESHOLD ? null : threshold,
         ignoredChannelIds: ignoredChannels,
       },
-      loadedAt,
+      updatedAt,
     ),
 });
 

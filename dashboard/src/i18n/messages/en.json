@@ -1767,5 +1767,40 @@
       "text": "The sentence about their age, as you write it below",
       "birthday": "The day, like May 1"
     }
+  },
+  "temporaryVoicePage": {
+    "general": "General",
+    "enabled": {
+      "label": "Temporary voice",
+      "hint": "Joining one of the channels below gives you a voice channel of your own. Channels people have stay when it is off."
+    },
+    "none": "There are no join channels yet.",
+    "add": "Add join channel",
+    "noChannel": "Every join channel needs a voice channel.",
+    "creator": {
+      "title": "Join channel {position}",
+      "remove": "Remove",
+      "enabled": {
+        "label": "Enabled",
+        "hint": "Turned off, joining it does nothing."
+      },
+      "channel": {
+        "label": "Voice channel",
+        "hint": "The one people join, like \"Join to create\".",
+        "gone": "The voice channel was deleted. Pick another one."
+      },
+      "category": {
+        "label": "Category",
+        "hint": "Where the new channels go.",
+        "none": "Same as the channel"
+      },
+      "prefix": {
+        "label": "Name prefix",
+        "hint": "What the names of the new channels start with. Owners only name what comes after it."
+      },
+      "example": "Yours would be",
+      "blocked": "Poke Helper isn't allowed to make channels in {category}.",
+      "blockedServer": "Poke Helper isn't allowed to make channels outside of the categories."
+    }
   }
 }

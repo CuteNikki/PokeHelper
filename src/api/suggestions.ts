@@ -53,7 +53,7 @@ const page = createSettingsPage<GuildSuggestions, SuggestionSettings>({
     checkOpenChannel(guild, settings.channelId, current.channelId, suggestionChannelPermissions(false));
     checkKnownRoles(guild, settings.staffRoles, current.staffRoles);
   },
-  save: (guildId, { staffRoles, ...settings }, loadedAt) => saveGuildSuggestions(guildId, { ...settings, staffRoleIds: staffRoles }, loadedAt),
+  save: (guildId, { staffRoles, ...settings }, { updatedAt }) => saveGuildSuggestions(guildId, { ...settings, staffRoleIds: staffRoles }, updatedAt),
 });
 
 const withServer = ({ guild }: Access, saved: Awaited<ReturnType<typeof page.get>>): SuggestionsAnswer => ({

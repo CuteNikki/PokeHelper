@@ -50,9 +50,9 @@ const page = createSettingsPage<GuildLogs, LogSettings>({
     checkKnownChannels(guild, settings.ignoredChannels, current.ignoredChannels);
     checkKnownRoles(guild, settings.ignoredRoles, current.ignoredRoles);
   },
-  async save(guildId, { channels, ignoredChannels, ignoredRoles, ...settings }, loadedAt) {
+  async save(guildId, { channels, ignoredChannels, ignoredRoles, ...settings }, { updatedAt }) {
     const fields = Object.fromEntries(LOG_GROUPS.map((group) => [CHANNEL_FIELDS[group], channels[group]]));
-    const isSaved = await saveGuildLogs(guildId, { ...settings, ...fields, ignoredChannelIds: ignoredChannels, ignoredRoleIds: ignoredRoles }, loadedAt);
+    const isSaved = await saveGuildLogs(guildId, { ...settings, ...fields, ignoredChannelIds: ignoredChannels, ignoredRoleIds: ignoredRoles }, updatedAt);
     // They're read from a cache, which has to forget the old ones
     forgetLogConfig(guildId);
     return isSaved;

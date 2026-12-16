@@ -4,7 +4,7 @@ import type { Access } from 'api/access';
 import { asFields, asText } from 'api/content';
 import { ApiError } from 'api/error';
 
-interface SettingsPage<Row extends { updatedAt: Date }, Settings> {
+interface SettingsPage<Row, Settings> {
   /** What's saved, made with the defaults if there's nothing yet. */
   load: (guildId: string) => Promise<Row>;
   /** The saved settings as the page gets them, always in the same order. */
@@ -15,19 +15,12 @@ interface SettingsPage<Row extends { updatedAt: Date }, Settings> {
   check: (access: Access, settings: Settings, current: Settings) => void;
   /** The settings as they're saved, for ones that have to be looked at with what they were before, like a message with roles on its buttons. */
   resolve?: (access: Access, settings: Settings, current: Settings) => Promise<Settings>;
-  /** Saves them, unless they were changed since they were loaded. Whether they were saved. */
-  save: (guildId: string, settings: Settings, loadedAt: Date) => Promise<boolean>;
+  /** Saves them, unless they were changed since the row was loaded. Whether they were saved. */
+  save: (guildId: string, settings: Settings, row: Row) => Promise<boolean>;
 }
 
-/** A page of settings with a row of their own in the database, which are all saved at once. */
-export function createSettingsPage<Row extends { updatedAt: Date }, Settings>({
-  load,
-  settingsOf,
-  asSettings,
-  check,
-  resolve,
-  save,
-}: SettingsPage<Row, Settings>) {
+/** A page of settings which are all saved at once. */
+export function createSettingsPage<Row, Settings>({ load, settingsOf, asSettings, check, resolve, save }: SettingsPage<Row, Settings>) {
   const versionOf = (row: Row, access: Access) =>
     createHash('sha256')
       .update(JSON.stringify(settingsOf(row, access)))
@@ -48,7 +41,7 @@ export function createSettingsPage<Row extends { updatedAt: Date }, Settings>({
       const current = settingsOf(row, access);
       check(access, settings, current);
       const resolved = resolve ? await resolve(access, settings, current) : settings;
-      if (!(await save(access.guild.id, resolved, row.updatedAt))) throw new ApiError('outdated');
+      if (!(await save(access.guild.id, resolved, row))) throw new ApiError('outdated');
       return get(access);
     },
   };

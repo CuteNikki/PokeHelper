@@ -1,10 +1,10 @@
 'use client';
 
 import type { ServerAnswer, ServerChannel } from 'bot/api';
-import { Hash } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { type SearchGroup, SearchSelect } from '@/components/search-select';
+import { CHANNEL_ICONS } from '@/components/settings/targets';
 
 /** The value of the option for no channel, which can't be empty, as that's one that was deleted. */
 const NONE = 'none';
@@ -21,7 +21,9 @@ interface ChannelSelectProps {
   none?: string;
   /** The kinds of channels it can be, or all that messages can be posted in. */
   kinds?: ServerChannel['kind'][];
-  /** Channels the bot can post in, but is missing something else it needs there. */
+  /** Whether it's for posting in, which the bot then has to be allowed to. */
+  isForPosts?: boolean;
+  /** Channels where the bot is missing something else it needs there. */
   blocked?: string[];
   disabled?: boolean;
   className?: string;
@@ -29,27 +31,30 @@ interface ChannelSelectProps {
 }
 
 /** One of the server's channels that messages are posted in, by their categories. */
-export function ChannelSelect({ id, server, value, none, kinds, blocked, disabled, className, onChange }: ChannelSelectProps) {
+export function ChannelSelect({ id, server, value, none, kinds, isForPosts = true, blocked, disabled, className, onChange }: ChannelSelectProps) {
   const t = useTranslations('pickers');
   // Ones the bot can't even see aren't worth listing
-  const channels = server.channels.filter((channel) => channel.isText && channel.canView && (kinds?.includes(channel.kind) ?? true));
-  const canUse = (channel: ServerChannel) => channel.canPost && !blocked?.includes(channel.id);
+  const channels = server.channels.filter((channel) => (channel.isText || !isForPosts) && channel.canView && (kinds?.includes(channel.kind) ?? true));
+  const canUse = (channel: ServerChannel) => (channel.canPost || !isForPosts) && !blocked?.includes(channel.id);
   /** The channels by their category, in Discord's order, which keeps them together. */
   const groups = [...Map.groupBy(channels, (channel) => channel.categoryId)].map(([categoryId, list]): SearchGroup => ({
     id: categoryId ?? '',
     title: server.categories.find((category) => category.id === categoryId)?.name,
-    options: list.map((channel) => ({
-      value: channel.id,
-      name: channel.name,
-      disabled: !canUse(channel),
-      label: (
-        <>
-          <Hash />
-          <span className='truncate'>{channel.name}</span>
-          {!canUse(channel) && <span className='shrink-0 text-xs'>{t('noAccess')}</span>}
-        </>
-      ),
-    })),
+    options: list.map((channel) => {
+      const Icon = CHANNEL_ICONS[channel.kind];
+      return {
+        value: channel.id,
+        name: channel.name,
+        disabled: !canUse(channel),
+        label: (
+          <>
+            <Icon />
+            <span className='truncate'>{channel.name}</span>
+            {!canUse(channel) && <span className='shrink-0 text-xs'>{t('noAccess')}</span>}
+          </>
+        ),
+      };
+    }),
   }));
   if (none) groups.unshift({ id: NONE, options: [{ value: NONE, name: none }] });
 

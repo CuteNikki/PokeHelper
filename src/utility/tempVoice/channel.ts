@@ -140,7 +140,11 @@ export function creatorCategory(guild: Guild, creator: TempVoiceCreator): Catego
 /** The permissions the bot is missing to make channels for a join channel, in its category or on the server. */
 export function missingCreatorPermissions(guild: Guild, creator: TempVoiceCreator): PermissionsString[] {
   const category = creatorCategory(guild, creator);
-  if (category) return missingBotPermissions(guild, category.id, TEMP_VOICE_PERMISSIONS);
+  return category ? missingBotPermissions(guild, category.id, TEMP_VOICE_PERMISSIONS) : missingServerPermissions(guild);
+}
+
+/** The permissions the bot is missing to make channels outside of any category. */
+export function missingServerPermissions(guild: Guild): PermissionsString[] {
   const me = guild.members.me;
   return me ? TEMP_VOICE_PERMISSIONS.filter((permission) => !me.permissions.has(permission)) : TEMP_VOICE_PERMISSIONS;
 }

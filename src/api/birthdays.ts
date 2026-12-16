@@ -77,8 +77,8 @@ const page = createSettingsPage<GuildBirthday, BirthdaySettings>({
     content: await checkedSlotContent(access, settings.content, current.content, DiscordLimits.messageTextLength),
     ageLine: settings.ageLine && namesToMentions(settings.ageLine, mentionTargets(access.guild)),
   }),
-  save: (guildId, { content, ageLine, ...settings }, loadedAt) =>
-    saveGuildBirthday(guildId, { ...settings, message: storedBirthdayMessage({ content, ageLine }) }, loadedAt),
+  save: (guildId, { content, ageLine, ...settings }, { updatedAt }) =>
+    saveGuildBirthday(guildId, { ...settings, message: storedBirthdayMessage({ content, ageLine }) }, updatedAt),
 });
 
 async function withServer({ guild, member }: Access, saved: Awaited<ReturnType<typeof page.get>>): Promise<BirthdaysAnswer> {

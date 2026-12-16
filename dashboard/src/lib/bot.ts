@@ -34,6 +34,8 @@ import type {
   RoleMenuSaveInput,
   RoleMenusSettings,
   TicketCreateAnswer,
+  TempVoiceAnswer,
+  TempVoiceSaveInput,
   TicketPanelAnswer,
   TicketPanelCreateInput,
   TicketPanelSaveInput,
@@ -126,6 +128,9 @@ export const putSuggestions = (userId: string, serverId: string, input: Suggesti
 export const fetchBirthdays = (userId: string, serverId: string) => ask<BirthdaysAnswer>(userId, `${serverPath(serverId)}/birthdays`);
 export const putBirthdays = (userId: string, serverId: string, input: BirthdaysSaveInput) =>
   ask<BirthdaysAnswer>(userId, `${serverPath(serverId)}/birthdays`, 'PUT', input);
+export const fetchTempVoice = (userId: string, serverId: string) => ask<TempVoiceAnswer>(userId, `${serverPath(serverId)}/temporary-voice`);
+export const putTempVoice = (userId: string, serverId: string, input: TempVoiceSaveInput) =>
+  ask<TempVoiceAnswer>(userId, `${serverPath(serverId)}/temporary-voice`, 'PUT', input);
 export const fetchCountingSettings = (userId: string, serverId: string) => ask<CountingAnswer>(userId, `${serverPath(serverId)}/counting`);
 export const putCountingSettings = (userId: string, serverId: string, input: CountingSaveInput) =>
   ask<CountingAnswer>(userId, `${serverPath(serverId)}/counting`, 'PUT', input);

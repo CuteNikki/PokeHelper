@@ -14,7 +14,13 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 /** What settings are picked for: the server's channels, with their categories, or its roles. */
 export type TargetKind = 'channel' | 'role';
 
-const ICONS: Record<ServerChannel['kind'], LucideIcon> = { text: Hash, announcement: Megaphone, voice: Volume2, stage: Radio, forum: MessagesSquare };
+export const CHANNEL_ICONS: Record<ServerChannel['kind'], LucideIcon> = {
+  text: Hash,
+  announcement: Megaphone,
+  voice: Volume2,
+  stage: Radio,
+  forum: MessagesSquare,
+};
 
 function Named({ icon: Icon, name }: { icon: LucideIcon; name: string }) {
   return (
@@ -33,7 +39,7 @@ export function TargetName({ kind, id, server }: { kind: TargetKind; id: string;
     return role ? <RoleName role={role} /> : <span className='truncate text-muted-foreground italic'>{t('deletedRole')}</span>;
   }
   const channel = server.channels.find((entry) => entry.id === id);
-  if (channel) return <Named icon={ICONS[channel.kind]} name={channel.name} />;
+  if (channel) return <Named icon={CHANNEL_ICONS[channel.kind]} name={channel.name} />;
   const category = server.categories.find((entry) => entry.id === id);
   if (category) return <Named icon={Folder} name={category.name} />;
   return <span className='truncate text-muted-foreground italic'>{t('deletedChannel')}</span>;

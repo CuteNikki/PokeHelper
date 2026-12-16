@@ -36,7 +36,7 @@ export const FEATURE_GROUPS: { label: keyof Messages['dashboard']['groups']; pag
     label: 'server',
     pages: [
       { feature: 'tickets', path: 'tickets', command: '/ticket-config' },
-      { feature: 'temp-voice', command: '/voice-config' },
+      { feature: 'temp-voice', path: 'temporary-voice', command: '/voice-config' },
       { feature: 'logs', path: 'logs', command: '/logs-config' },
     ],
   },

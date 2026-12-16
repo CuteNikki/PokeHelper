@@ -26,6 +26,8 @@ What's new in Poke Helper, newest first. Small fixes aren't listed.
 
 **[Birthdays](/docs/birthdays) in the dashboard.** Pick the channel and the role for the day, and write your own birthday message, with pictures and buttons.
 
+**[Temporary voice](/docs/temporary-voice) in the dashboard.** Change all your join channels in one place, and see what the new channels will be called.
+
 **Switches on the overview.** Turn any feature off and on again right from its card in the dashboard, and open its guide from there.
 
 The message editor got easier to write in:

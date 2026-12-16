@@ -1,9 +1,10 @@
 import type { SlotContent } from 'api/types';
 
+import { isUniqueViolation } from 'database/errors';
 import { prisma } from 'database/index';
 import { withJson } from 'database/json';
 
-import { Prisma, type ReactionRoleMenu, type RoleMenuStyle } from 'generated/prisma/client';
+import { type ReactionRoleMenu, type RoleMenuStyle } from 'generated/prisma/client';
 
 import { RecentCache } from 'utility/cache';
 
@@ -17,7 +18,7 @@ export const getRoleMenu = async (id: string) => prisma.reactionRoleMenu.findUni
 export const getRoleMenuByMessageId = async (messageId: string) => prisma.reactionRoleMenu.findUnique({ where: { messageId }, include: withRoles });
 
 /** Whether saving a menu failed as its message already has another menu, like one set up at the same moment. */
-export const isMessageTaken = (error: unknown) => error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002';
+export const isMessageTaken = isUniqueViolation;
 
 export const getRoleMenus = async (guildId: string) =>
   prisma.reactionRoleMenu.findMany({ where: { guildId }, include: withRoles, orderBy: { createdAt: 'asc' } });

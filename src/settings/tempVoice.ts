@@ -6,6 +6,7 @@ import {
   ChannelType,
   ContainerBuilder,
   type Guild,
+  type PermissionsString,
   SeparatorBuilder,
   SeparatorSpacingSize,
   StringSelectMenuBuilder,
@@ -49,7 +50,9 @@ export const TEMP_VOICE_CONFIG_ID = {
 
 /** The most join channels a server can have. */
 export const MAX_TEMP_VOICE_CREATORS = 10;
-const MAX_PREFIX_LENGTH = 20;
+export const MAX_PREFIX_LENGTH = 20;
+/** What the bot needs in a join channel, to move people out of it into their own. */
+export const JOIN_CHANNEL_PERMISSIONS: PermissionsString[] = ['ViewChannel', 'MoveMembers'];
 
 /** How a join channel is called for admins: by its channel's name. */
 export const creatorName = (creator: TempVoiceCreator, guild: Guild, t: Translate) => {
@@ -108,8 +111,7 @@ export function getTempVoiceSettings(creatorId: string): SettingsPanel {
         key: 'channel',
         channelTypes: [ChannelType.GuildVoice],
         required: true,
-        // To move people out of it into their channel
-        botPermissions: ['ViewChannel', 'MoveMembers'],
+        botPermissions: JOIN_CHANNEL_PERMISSIONS,
         label: (t) => t('tempVoice.config.channel.label'),
         description: (t) => t('tempVoice.config.channel.description'),
         get: (creator) => creator.channelId,
