@@ -5,6 +5,7 @@ import { t } from 'i18next';
 
 import { requireAccess } from 'api/access';
 import { asSnowflake } from 'api/content';
+import { getBirthdays, saveBirthdays } from 'api/birthdays';
 import { getCountingSettings, saveCountingSettings } from 'api/counting';
 import { getGlobalLeaderboard, getPublicCounting } from 'api/countingLeaderboard';
 import {
@@ -198,6 +199,10 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
       return getSuggestionSettings(access);
     case 'PUT suggestions':
       return saveSuggestionSettings(access, await body());
+    case 'GET birthdays':
+      return getBirthdays(access);
+    case 'PUT birthdays':
+      return saveBirthdays(access, await body());
     case 'GET counting':
       return getCountingSettings(access);
     case 'PUT counting':

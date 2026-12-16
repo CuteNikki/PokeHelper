@@ -1,7 +1,7 @@
 import { prisma } from 'database/index';
 import { ensureUser } from 'database/user';
 
-import type { BirthdayTask, BirthdayTaskKind, GuildBirthday, UserBirthday } from 'generated/prisma/client';
+import type { BirthdayTask, BirthdayTaskKind, GuildBirthday, Prisma, UserBirthday } from 'generated/prisma/client';
 
 export const getGuildBirthdayConfiguration = async (guildId: string) =>
   prisma.guildBirthday.findUnique({
@@ -16,7 +16,11 @@ export const getOrCreateGuildBirthdayConfiguration = async (guildId: string) =>
     create: { guildId },
   });
 
-export const updateGuildBirthdayConfiguration = async (guildId: string, query: Partial<Omit<GuildBirthday, 'guildId'>>) =>
+/** Save all settings at once, unless they were changed since they were loaded. Whether they were saved. */
+export const saveGuildBirthday = async (guildId: string, data: Prisma.GuildBirthdayUpdateManyMutationInput, loadedAt: Date) =>
+  (await prisma.guildBirthday.updateMany({ where: { guildId, updatedAt: loadedAt }, data })).count > 0;
+
+export const updateGuildBirthdayConfiguration = async (guildId: string, query: Partial<Omit<GuildBirthday, 'guildId' | 'message'>>) =>
   prisma.guildBirthday.update({
     where: { guildId },
     data: query,

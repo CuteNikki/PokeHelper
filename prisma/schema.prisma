@@ -256,6 +256,8 @@ model GuildBirthday {
   enabled   Boolean @default(false)
   channelId String?
   roleId    String?
+  // What's announced: the parts of the message and the line about the age, made on the dashboard. Null is the default one
+  message   Json?
 
   // Timestamps
   createdAt DateTime @default(now())

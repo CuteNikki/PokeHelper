@@ -1,6 +1,12 @@
-Members enter their birthday once, and every server they pick congratulates them, at midnight in their own timezone.
+Members enter their birthday once, and every server they pick congratulates them, in the morning of their own timezone.
 
-## Set it up
+## In the dashboard
+
+Open your server in the [dashboard](/dashboard) and pick **Birthdays**. Choose a channel, and a role for the day if you like, and save.
+
+The message is yours to write, with pictures and buttons. `{age.text}` puts in a sentence about the age, which you write too. It's left out for members who don't show how old they are.
+
+## In Discord
 
 1. Open `/birthday-config settings` and turn **Birthdays** on.
 2. Pick the **Announcement Channel**.
@@ -18,6 +24,7 @@ birthday.settings
 
 ## Good to know
 
+- The role is there from midnight, the message comes at 8 in the morning, both in the member's timezone.
 - Birthdays on February 29 are celebrated on February 28 in other years.
 - Birthdays missed while the bot was offline are announced once it's back.
 

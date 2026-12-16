@@ -39,6 +39,8 @@ export interface PlaceholderValues {
   now: number;
   /** The ticket it's the first message of, which has placeholders of its own. */
   ticket?: { number: number; type: string; staffRoleIds: string[] };
+  /** The birthday it announces. */
+  birthday?: BirthdayValues;
   /** The level up it announces. The user's level is the one that was reached. */
   levelUp?: LevelUpValues;
   /** The week or month it announces the winner of, who is the user. */
@@ -47,6 +49,15 @@ export interface PlaceholderValues {
   rewards?: { roleIds: string[] };
   /** The place in a ranking its line is about, which the user has. */
   place?: { position: number; xp: number; totalXp: number };
+}
+
+export interface BirthdayValues {
+  /** The date they were born, of which only the day is told. */
+  date: Date;
+  /** How old they turn, or null for someone who doesn't show it. */
+  age: number | null;
+  /** What's said about the age, or null for the default. */
+  line: string | null;
 }
 
 export interface LevelUpValues {
@@ -170,6 +181,20 @@ export const TICKET_PLACEHOLDERS = {
   'ticket.staff': text(({ ticket }) => ticket?.staffRoleIds.map(roleMention).join(' ') ?? null),
 } as const satisfies Record<string, Placeholder>;
 
+/** The ones about a birthday, which only its announcement has. */
+export const BIRTHDAY_PLACEHOLDERS = {
+  age: count(({ birthday }) => birthday?.age ?? null),
+  'age.text': text((values, t) => {
+    const { birthday } = values;
+    // A whole sentence, so there's nothing left of it for someone who doesn't show their age
+    if (!birthday || birthday.age === null) return null;
+    // It's in {age.text} itself, so it can't have that again
+    return fillPlaceholders(birthday.line ?? defaultAgeLine(t), { ...values, birthday: { ...birthday, line: '' } }, t).text.trim();
+  }),
+  birthday: text(({ birthday }, t) => birthday?.date.toLocaleDateString(t('locale'), { month: 'long', day: 'numeric', timeZone: 'UTC' }) ?? null),
+} as const satisfies Record<string, Placeholder>;
+export const defaultAgeLine = (t: Translate) => t('birthday.announcement.age', { age: '{age}' });
+
 /** The ones about a level up, which only its announcement has. */
 export const LEVEL_UP_PLACEHOLDERS = {
   level: count(({ user }) => user.level),
@@ -258,6 +283,7 @@ const byLowerName = byLowerNameOf(PLACEHOLDERS);
 const OWN_PLACEHOLDERS = (
   [
     ['ticket', TICKET_PLACEHOLDERS],
+    ['birthday', BIRTHDAY_PLACEHOLDERS],
     ['rewards', REWARDS_LINE_PLACEHOLDERS],
     ['place', PLACE_PLACEHOLDERS],
     ['levelUp', LEVEL_UP_PLACEHOLDERS],

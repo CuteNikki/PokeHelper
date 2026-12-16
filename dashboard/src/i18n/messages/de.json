@@ -464,6 +464,10 @@
       "steps": {
         "name": "Erste Schritte",
         "about": "Ein Bild, wo man anfängt, und ein Button"
+      },
+      "portrait": {
+        "name": "Mit Bild",
+        "about": "Ein Titel mit dem Avatar daneben"
       }
     },
     "slotExample": {
@@ -488,7 +492,9 @@
       "stepsButton": "Unsere Website",
       "levelUpLine": "{user} ist jetzt **Level {level}**! {level.rewards}",
       "weeklyLine": "{winner} hat letzte Woche mit **{winner.xp}** XP gewonnen!",
-      "monthlyLine": "{winner} hat letzten Monat mit **{winner.xp}** XP gewonnen!"
+      "monthlyLine": "{winner} hat letzten Monat mit **{winner.xp}** XP gewonnen!",
+      "birthdayLine": "{user} hat heute Geburtstag! 🥳 {age.text}",
+      "birthdayPortrait": "## Alles Gute, {user.name}! 🎂\n{age.text} Hab einen tollen Tag, {user}, und viele schillernde Pokémon."
     },
     "types": {
       "text": "Text",
@@ -1732,6 +1738,34 @@
       "hint": "Wie lange ein Vorschlag zur Grenze zählt.",
       "hours": "{count, plural, one {# Stunde} other {# Stunden}}",
       "days": "{count, plural, one {# Tag} other {# Tage}}"
+    }
+  },
+  "birthdaysPage": {
+    "general": "Allgemein",
+    "enabled": {
+      "label": "Geburtstage",
+      "hint": "Mitglieder tragen ihren mit /birthday ein."
+    },
+    "channel": {
+      "label": "Kanal",
+      "hint": "Wo gratuliert wird, um 8 Uhr morgens in der Zeitzone des Geburtstagskinds.",
+      "none": "Kein Kanal"
+    },
+    "role": {
+      "label": "Geburtstagsrolle",
+      "hint": "Mitglieder haben sie an dem Tag."
+    },
+    "previewHint": "Ein Beispiel, in dem du heute 21 wirst.",
+    "age": {
+      "title": "Alter",
+      "hint": "Was {placeholder} in der Nachricht sagt. Es steht nur da, wenn jemand das Alter zeigt.",
+      "length": "Zeichen in der Zeile",
+      "tooLong": "Die Zeile über das Alter kann höchstens {max} Zeichen haben."
+    },
+    "placeholders": {
+      "age": "Wie alt jemand wird, wenn das Alter gezeigt wird",
+      "text": "Der Satz über das Alter, wie du ihn unten schreibst",
+      "birthday": "Der Tag, wie 1. Mai"
     }
   }
 }

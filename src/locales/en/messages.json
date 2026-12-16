@@ -219,8 +219,8 @@
   },
   "birthday": {
     "announcement": {
-      "message": "🎉 Happy birthday, {{user}}! 🎂🎈",
-      "withAge": "🎉 Happy birthday, {{user}}! {{age}} today! 🎂🎈"
+      "message": "🎉 Happy birthday, {{user}}! 🎂🎈 {{age}}",
+      "age": "{{age}} today!"
     },
     "settings": {
       "title": "### {{icon.cake}} Birthday Settings",

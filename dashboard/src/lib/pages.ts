@@ -25,7 +25,7 @@ export const FEATURE_GROUPS: { label: keyof Messages['dashboard']['groups']; pag
     label: 'community',
     pages: [
       { feature: 'leveling', path: 'leveling', command: '/leveling-config' },
-      { feature: 'birthday', command: '/birthday-config' },
+      { feature: 'birthday', path: 'birthdays', command: '/birthday-config' },
       { feature: 'giveaway', command: '/giveaway' },
       { feature: 'starboard', path: 'starboard', command: '/starboard-config' },
       { feature: 'suggestions', path: 'suggestions', command: '/suggestion-config' },

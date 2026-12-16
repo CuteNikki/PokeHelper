@@ -4,12 +4,14 @@ import { welcomeButtonsOf } from 'api/content';
 import type { SlotContent } from 'api/types';
 import { Button } from 'classes/base/button';
 
+import { getGuildBirthdayConfiguration } from 'database/birthday';
 import { getCustomMessage } from 'database/customMessages';
 import { getGuildLevelingConfiguration } from 'database/leveling';
 import { getRoleMenu } from 'database/roleMenu';
 import { getTicketPanel, getTicketType } from 'database/tickets';
 import { getWelcomeMessage } from 'database/welcome';
 
+import { BIRTHDAY_MESSAGE_ID, birthdayMessageOf } from 'utility/birthday/message';
 import { fetchMember } from 'utility/discord';
 import { getTranslate } from 'utility/i18next';
 import { levelingMessageKind, levelingMessageOf } from 'utility/leveling/messages';
@@ -24,9 +26,13 @@ import { canGiveRole } from 'utility/roles';
 import { panelContentOf, TICKET_MESSAGE_ID, ticketContentOf } from 'utility/tickets/content';
 import { isWelcomeKind } from 'utility/welcome/message';
 
-/** What a welcome message, an announcement of leveling, a message around tickets or a role menu has now, or null if it's gone. Undefined if the ID is a custom message's. */
+/** What a welcome message, an announcement of leveling or a birthday, a message around tickets or a role menu has now, or null if it's gone. Undefined if the ID is a custom message's. */
 async function findContent(guildId: string, messageId: string): Promise<SlotContent | null | undefined> {
   if (isWelcomeKind(messageId)) return (await getWelcomeMessage(guildId, messageId))?.content ?? null;
+  if (messageId === BIRTHDAY_MESSAGE_ID) {
+    const config = await getGuildBirthdayConfiguration(guildId);
+    return config && birthdayMessageOf(config).content;
+  }
   const levelingKind = levelingMessageKind(messageId);
   if (levelingKind) {
     const config = await getGuildLevelingConfiguration(guildId);
@@ -64,7 +70,7 @@ async function findButton(guildId: string, customId: string) {
 }
 
 /**
- * The buttons on custom messages, and on welcome messages, leveling's announcements, the messages around tickets and role menus: one that shows another message only to whoever presses it, or one that gives or takes a role.
+ * The buttons on custom messages, and on welcome messages, the announcements of leveling and birthdays, the messages around tickets and role menus: one that shows another message only to whoever presses it, or one that gives or takes a role.
  * They do what the posted version says, or the draft on a preview of it, which only staff see.
  */
 export default new Button({

@@ -464,6 +464,10 @@
       "steps": {
         "name": "First steps",
         "about": "A picture, where to go first and a button"
+      },
+      "portrait": {
+        "name": "With their picture",
+        "about": "A title, with their avatar beside it"
       }
     },
     "slotExample": {
@@ -488,7 +492,9 @@
       "stepsButton": "Our website",
       "levelUpLine": "{user} is now **level {level}**! {level.rewards}",
       "weeklyLine": "{winner} won last week with **{winner.xp}** XP!",
-      "monthlyLine": "{winner} won last month with **{winner.xp}** XP!"
+      "monthlyLine": "{winner} won last month with **{winner.xp}** XP!",
+      "birthdayLine": "It's {user}'s birthday! 🥳 {age.text}",
+      "birthdayPortrait": "## Happy birthday, {user.name}! 🎂\n{age.text} Have a great day, {user}, and lots of shiny Pokémon."
     },
     "types": {
       "text": "Text",
@@ -1732,6 +1738,34 @@
       "hint": "How long a suggestion counts toward the limit.",
       "hours": "{count, plural, one {# hour} other {# hours}}",
       "days": "{count, plural, one {# day} other {# days}}"
+    }
+  },
+  "birthdaysPage": {
+    "general": "General",
+    "enabled": {
+      "label": "Birthdays",
+      "hint": "Members enter theirs with /birthday."
+    },
+    "channel": {
+      "label": "Channel",
+      "hint": "Where birthdays are announced, at 8 in the morning for whoever has it.",
+      "none": "No channel"
+    },
+    "role": {
+      "label": "Birthday role",
+      "hint": "Members have it for the day."
+    },
+    "previewHint": "An example with you turning 21 today.",
+    "age": {
+      "title": "Age",
+      "hint": "What {placeholder} says in the message. It's only there for members who show their age.",
+      "length": "characters in the line",
+      "tooLong": "The line about the age can have {max} characters at most."
+    },
+    "placeholders": {
+      "age": "How old they turn, for members who show it",
+      "text": "The sentence about their age, as you write it below",
+      "birthday": "The day, like May 1"
     }
   }
 }

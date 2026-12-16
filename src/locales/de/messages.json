@@ -2025,8 +2025,8 @@
   },
   "birthday": {
     "announcement": {
-      "message": "🎉 Alles Gute zum Geburtstag, {{user}}! 🎂🎈",
-      "withAge": "🎉 Alles Gute zum {{age}}. Geburtstag, {{user}}! 🎂🎈"
+      "message": "🎉 Alles Gute zum Geburtstag, {{user}}! 🎂🎈 {{age}}",
+      "age": "Heute {{age}} geworden!"
     },
     "settings": {
       "title": "### {{icon.cake}} Geburtstags-Einstellungen",

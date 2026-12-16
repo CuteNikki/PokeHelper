@@ -1,14 +1,14 @@
-import { userMention, type Client, type Guild } from 'discord.js';
+import type { Client, Guild } from 'discord.js';
 
 import { addBirthdayTasks, deleteBirthdayTask, endBirthdayRole, getActiveGuildBirthdays, getBirthdayTasks } from 'database/birthday';
 import { prisma } from 'database/index';
 
 import type { GuildBirthday } from 'generated/prisma/client';
 import { ageInYear, getBirthdayActions, isStillBirthday } from 'utility/birthday/dates';
+import { buildBirthdayMessage } from 'utility/birthday/message';
 import { fetchMember } from 'utility/discord';
 import { guildTranslate } from 'utility/i18next';
 import { logger } from 'utility/logger';
-import { createResponse } from 'utility/response';
 import { canGiveRole } from 'utility/roles';
 import { ownsGuild } from 'utility/shards';
 
@@ -63,7 +63,7 @@ async function celebrateBirthdays(client: Client, guildConfigs: Map<string, Guil
       if (!guild?.available) continue;
 
       if (task.kind === 'role') await giveBirthdayRole(guild, task, config.roleId);
-      else await announceBirthday(guild, task, config.channelId);
+      else await announceBirthday(guild, task, config);
     } catch (error) {
       logger.error(error, `Failed to celebrate the birthday of ${task.userId} in guild ${task.guildId}`);
     }
@@ -88,7 +88,8 @@ async function giveBirthdayRole(guild: Guild, task: BirthdayTask, roleId: string
 }
 
 /** Announce a birthday, if they're on the server. Tried again next time when Discord couldn't be asked about them. */
-async function announceBirthday(guild: Guild, task: BirthdayTask, channelId: string | null) {
+async function announceBirthday(guild: Guild, task: BirthdayTask, config: GuildBirthday) {
+  const { channelId } = config;
   const channel = channelId ? guild.channels.cache.get(channelId) : undefined;
   const member = channel?.isSendable() ? (guild.members.cache.get(task.userId) ?? (await fetchMember(guild, task.userId))) : null;
   if (member === undefined) return warnUnreachable(guild, task);
@@ -97,15 +98,12 @@ async function announceBirthday(guild: Guild, task: BirthdayTask, channelId: str
   const isStillThere = await deleteBirthdayTask(task);
   if (!isStillThere || !member || !channel?.isSendable()) return;
 
+  const { date, showAge } = task.birthday;
+  const age = showAge ? ageInYear(date, task.year) : null;
   // Everyone in the channel sees it, so it's in the server's language
-  const t = guildTranslate(guild);
-  const { userId, birthday } = task;
-  const content = birthday.showAge
-    ? t('birthday.announcement.withAge', { user: userMention(userId), age: ageInYear(birthday.date, task.year) })
-    : t('birthday.announcement.message', { user: userMention(userId) });
   await channel
-    .send({ ...createResponse(content, 'success'), allowedMentions: { users: [userId] } })
-    .catch((error: unknown) => logger.error(error, `Failed to announce the birthday of ${userId} in guild ${guild.id}`));
+    .send(await buildBirthdayMessage(member, config, { date, age }, guildTranslate(guild)))
+    .catch((error: unknown) => logger.error(error, `Failed to announce the birthday of ${task.userId} in guild ${guild.id}`));
 }
 
 const warnUnreachable = (guild: Guild, task: BirthdayTask) =>

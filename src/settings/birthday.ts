@@ -6,9 +6,9 @@ import type { GuildBirthday } from 'generated/prisma/client';
 import { createSettingsPanel } from 'utility/settings';
 
 /** What the bot needs in the birthday announcement channel. */
-const ANNOUNCEMENT_CHANNEL_PERMISSIONS: PermissionsString[] = ['ViewChannel', 'SendMessages'];
+export const ANNOUNCEMENT_CHANNEL_PERMISSIONS: PermissionsString[] = ['ViewChannel', 'SendMessages'];
 
-const update = (guildId: string, query: Partial<Omit<GuildBirthday, 'guildId'>>) => updateGuildBirthdayConfiguration(guildId, query);
+const update = (guildId: string, query: Partial<Omit<GuildBirthday, 'guildId' | 'message'>>) => updateGuildBirthdayConfiguration(guildId, query);
 
 export const birthdaySettings = createSettingsPanel<GuildBirthday>({
   id: 'birthday',

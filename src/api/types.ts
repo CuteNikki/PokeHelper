@@ -982,3 +982,39 @@ export interface SuggestionsSaveInput {
   settings: SuggestionSettings;
   version: string;
 }
+
+/** The announcement of a birthday. */
+export interface BirthdayMessage {
+  content: SlotContent;
+  /** What {age.text} says, which is left out for someone who doesn't show their age. Null is the default. */
+  ageLine: string | null;
+}
+
+export interface BirthdaySettings extends BirthdayMessage {
+  enabled: boolean;
+  /** Nothing is announced without one. */
+  channelId: string | null;
+  /** The role members have on their birthday. */
+  roleId: string | null;
+}
+
+/** GET and PUT /servers/:id/birthdays. */
+export interface BirthdaysAnswer {
+  settings: BirthdaySettings;
+  version: string;
+  /** What each placeholder is filled with on the birthday of whoever asks, by its name. */
+  placeholders: Record<string, PlaceholderAnswer>;
+  customMessages: CustomMessageInfo[];
+  /** When the placeholders were filled, in milliseconds. */
+  now: number;
+  defaults: SlotMessageDefaults & { ageLine: string };
+  /** How long the line about the age can be. */
+  limits: { line: number };
+  /** Channels where the bot is missing a permission it needs for the announcement. */
+  blockedChannels: string[];
+}
+
+export interface BirthdaysSaveInput {
+  settings: BirthdaySettings;
+  version: string;
+}

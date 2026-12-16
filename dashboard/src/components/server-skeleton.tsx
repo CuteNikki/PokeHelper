@@ -1,5 +1,6 @@
 import { AppSidebarSkeleton } from '@/components/app-sidebar';
 import { OverviewSkeleton } from '@/components/dashboard-skeletons';
+import { BirthdaysSkeleton } from '@/components/birthdays-page';
 import { ByPage } from '@/components/by-page';
 import { CountingSkeleton } from '@/components/counting-page';
 import { CustomMessagesSkeleton } from '@/components/custom-messages/list-page';
@@ -28,6 +29,7 @@ export function ServerSkeleton() {
             welcome: <WelcomeSkeleton />,
             leveling: <LevelingSkeleton />,
             'leveling/*': <LevelingMessagesSkeleton />,
+            birthdays: <BirthdaysSkeleton />,
             counting: <CountingSkeleton />,
             'custom-messages': <CustomMessagesSkeleton />,
             'custom-messages/*': <CustomMessageSkeleton />,

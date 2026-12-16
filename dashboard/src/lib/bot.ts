@@ -3,6 +3,8 @@ import 'server-only';
 import type {
   ApiErrorAnswer,
   ApiErrorCode,
+  BirthdaysAnswer,
+  BirthdaysSaveInput,
   BotAnswer,
   CustomMessageAnswer,
   CustomMessageCreateAnswer,
@@ -121,6 +123,9 @@ export const putStarboard = (userId: string, serverId: string, input: StarboardS
 export const fetchSuggestions = (userId: string, serverId: string) => ask<SuggestionsAnswer>(userId, `${serverPath(serverId)}/suggestions`);
 export const putSuggestions = (userId: string, serverId: string, input: SuggestionsSaveInput) =>
   ask<SuggestionsAnswer>(userId, `${serverPath(serverId)}/suggestions`, 'PUT', input);
+export const fetchBirthdays = (userId: string, serverId: string) => ask<BirthdaysAnswer>(userId, `${serverPath(serverId)}/birthdays`);
+export const putBirthdays = (userId: string, serverId: string, input: BirthdaysSaveInput) =>
+  ask<BirthdaysAnswer>(userId, `${serverPath(serverId)}/birthdays`, 'PUT', input);
 export const fetchCountingSettings = (userId: string, serverId: string) => ask<CountingAnswer>(userId, `${serverPath(serverId)}/counting`);
 export const putCountingSettings = (userId: string, serverId: string, input: CountingSaveInput) =>
   ask<CountingAnswer>(userId, `${serverPath(serverId)}/counting`, 'PUT', input);
