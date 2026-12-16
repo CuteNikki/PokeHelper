@@ -1,6 +1,12 @@
 Ankündigungen, Regeln oder Info-Kanäle, vom Bot gepostet und aus Blöcken gebaut. Du kannst sie später ändern, ohne etwas zu löschen.
 
-## Eine bauen
+## Im Dashboard
+
+1. Öffne deinen Server im [Dashboard](/dashboard), wähl **Eigene Nachrichten** und dann **Neue Nachricht**.
+2. Gib ihr einen Namen und einen Kanal und bau sie aus Texten, Bildern, Buttons und Boxen, oder fang mit einem Beispiel an. Bilder kannst du hochladen.
+3. Schau dir die Vorschau an und poste sie. Was du später speicherst, bleibt ein Entwurf, bis du **Aktualisieren** wählst.
+
+## Eine in Discord bauen
 
 1. Schreib `/message-config create` mit einem Namen und dem Kanal, in den sie soll.
 2. Füg Blöcke hinzu: Texte, Bilder, Trenner und Reihen mit Buttons. Neben einem Text kann ein Bild oder ein Button stehen.

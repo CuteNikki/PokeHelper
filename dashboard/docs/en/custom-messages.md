@@ -1,6 +1,12 @@
 Announcements, rules or info channels, posted by the bot and built from blocks. You can change them later without deleting anything.
 
-## Build one
+## In the dashboard
+
+1. Open your server in the [dashboard](/dashboard), pick **Custom messages**, then **New message**.
+2. Give it a name and a channel, and build it from texts, pictures, buttons and boxes, or start from an example. Pictures can be uploaded.
+3. Look at the preview, then post it. Changes you save later stay a draft until you pick **Update**.
+
+## Build one in Discord
 
 1. Type `/message-config create` with a name and the channel it's for.
 2. Add blocks: texts, pictures, dividers and rows of buttons. A text can have a picture or a button beside it.

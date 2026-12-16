@@ -4,6 +4,8 @@ What's new in Poke Helper, newest first. Small fixes aren't listed.
 
 ## December 16, 2026
 
+**[Custom messages](/docs/custom-messages) in the dashboard.** Write rules, announcements or info with uploaded pictures and buttons, see them as Discord shows them, and post or update them when they're ready.
+
 **[Role menus](/docs/role-menus) in the dashboard.** Create menus with buttons or reactions, drag their roles into order and write their text, with a preview of how Discord shows them.
 
 **[Leveling](/docs/leveling) in the dashboard.** Turn it on, pick reward roles, multipliers, winner roles and which channels and roles earn XP, all on one page.

@@ -18,8 +18,8 @@ The name of the server at the top left opens a list of all your servers. Picking
 
 If you leave with changes you haven't saved, you're asked what to do with them. And if someone else saved something in the meantime, you're told instead of overwriting it.
 
-## What you can change so far
+## What you can change
 
-[Welcome and leave messages](/docs/welcome) and [leveling](/docs/leveling). For every other feature, the overview shows whether it's on and links to its guide, as they're set up in Discord for now.
+The overview shows for every feature whether it's on. Whatever isn't in the dashboard yet leads to its guide, as that's set up in Discord.
 
 > On a shared computer, log out from the menu behind your picture when you're done. Otherwise you stay logged in for up to a week.

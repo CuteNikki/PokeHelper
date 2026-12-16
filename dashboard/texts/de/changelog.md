@@ -4,6 +4,8 @@ Was es Neues bei Poke Helper gibt, das Neueste zuerst. Kleine Fehlerbehebungen s
 
 ## 16. Dezember 2026
 
+**[Eigene Nachrichten](/docs/custom-messages) im Dashboard.** Schreib Regeln, Ankündigungen oder Infos mit hochgeladenen Bildern und Buttons, sieh sie so, wie Discord sie zeigt, und poste oder aktualisier sie, wenn sie fertig sind.
+
 **[Rollenmenüs](/docs/role-menus) im Dashboard.** Erstell Menüs mit Buttons oder Reaktionen, zieh ihre Rollen in die richtige Reihenfolge und schreib ihren Text, mit einer Vorschau, wie Discord sie zeigt.
 
 **[Leveling](/docs/leveling) im Dashboard.** Schalte es ein und wähl Belohnungsrollen, Multiplikatoren, Siegerrollen und welche Kanäle und Rollen XP geben, alles auf einer Seite.

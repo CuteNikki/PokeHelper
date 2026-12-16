@@ -15,7 +15,7 @@ A good one to start with is the counting game:
 1. Type `/counting-config setup` and pick a channel.
 2. Send `1` in it.
 
-From there, pick what your server needs from the guides on this site. Welcome messages and leveling can also be changed in the [dashboard](/docs/dashboard), with more features to come.
+From there, pick what your server needs from the guides on this site. Some of it can also be changed in the [dashboard](/docs/dashboard).
 
 ## Turn a feature off
 
