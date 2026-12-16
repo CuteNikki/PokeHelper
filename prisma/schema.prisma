@@ -438,6 +438,8 @@ model GuildLeveling {
   // Whether level ups are announced. Members level up and get their rewards either way
   levelUpMessages  Boolean               @default(true)
   levelUpChannelId String?
+  // What the announcement is made of: { parts }, with placeholders. Null is the default message
+  levelUpMessage   Json?
   rewards          GuildLevelingReward[]
   multipliers      LevelingMultiplier[]
 
@@ -452,6 +454,7 @@ model GuildLeveling {
   weeklyLastResetAt   DateTime?
   weeklyLastWinner    String? // userId of the last weekly winner
   weeklyWinnerRole    String? // the role the last weekly winner got, which is taken away at the next reset even if the setting changed
+  weeklyMessage       Json? // what the announcement is made of, like levelUpMessage
 
   // Monthly winner
   monthlyReward        String? // roleId of the monthly reward
@@ -460,6 +463,7 @@ model GuildLeveling {
   monthlyLastResetAt   DateTime?
   monthlyLastWinner    String? // userId of the last monthly winner
   monthlyWinnerRole    String? // the role the last monthly winner got, which is taken away at the next reset even if the setting changed
+  monthlyMessage       Json? // what the announcement is made of, like levelUpMessage
 
   // Filters
   ignoredChannels String[] @default([]) // messages here don't earn XP
@@ -988,16 +992,16 @@ model TicketPanel {
   id String @id @default(cuid())
 
   // Configuration
-  channelId   String
+  channelId String
   // Null until the panel has types and its message is posted
-  messageId   String?
+  messageId String?
   // Only shown to admins, to tell panels apart
-  name        String
+  name      String
   // What its message is made of, with a place for the types: { parts }. Null is the default message
-  message     Json?
+  message   Json?
   // A select to pick the type from instead of a button per type
-  useSelect   Boolean @default(false)
-  enabled     Boolean @default(true)
+  useSelect Boolean @default(false)
+  enabled   Boolean @default(true)
 
   // Timestamps
   createdAt DateTime @default(now())

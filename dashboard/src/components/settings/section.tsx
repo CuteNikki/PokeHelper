@@ -34,7 +34,7 @@ interface SettingProps {
   /** The ID of its control. */
   id?: string;
   label: string;
-  hint?: string;
+  hint?: React.ReactNode;
   /** Whether the control needs room, so it goes under the text where there's little, unlike a switch. */
   wide?: boolean;
   children: React.ReactNode;

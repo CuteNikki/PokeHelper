@@ -13,6 +13,8 @@ import type {
   CountingAnswer,
   CountingSaveInput,
   LevelingAnswer,
+  LevelingMessagesAnswer,
+  LevelingMessagesSaveInput,
   LevelingSaveInput,
   GlobalLeaderboardAnswer,
   GlobalLevelingAnswer,
@@ -107,6 +109,9 @@ export const putCountingSettings = (userId: string, serverId: string, input: Cou
 export const fetchLeveling = (userId: string, serverId: string) => ask<LevelingAnswer>(userId, `${serverPath(serverId)}/leveling`);
 export const putLeveling = (userId: string, serverId: string, input: LevelingSaveInput) =>
   ask<LevelingAnswer>(userId, `${serverPath(serverId)}/leveling`, 'PUT', input);
+export const fetchLevelingMessages = (userId: string, serverId: string) => ask<LevelingMessagesAnswer>(userId, `${serverPath(serverId)}/leveling-messages`);
+export const putLevelingMessages = (userId: string, serverId: string, input: LevelingMessagesSaveInput) =>
+  ask<LevelingMessagesAnswer>(userId, `${serverPath(serverId)}/leveling-messages`, 'PUT', input);
 const customMessagesPath = (serverId: string) => `${serverPath(serverId)}/messages`;
 const customMessagePath = (serverId: string, messageId: string) => `${customMessagesPath(serverId)}/${encodeURIComponent(messageId)}`;
 export const fetchCustomMessages = (userId: string, serverId: string) => ask<CustomMessagesAnswer>(userId, customMessagesPath(serverId));

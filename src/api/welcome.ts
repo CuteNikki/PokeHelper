@@ -28,7 +28,7 @@ import { isEmptyContent } from 'utility/messages/content';
 import { defaultWelcomeContent } from 'utility/welcome/content';
 import { mentionsToNames, namesToMentions } from 'utility/welcome/mentions';
 import { DEFAULT_WELCOME_COLORS, placeholderValues, postWelcomeMessage, WELCOME_KINDS, welcomeChannelProblem } from 'utility/welcome/message';
-import { filledStyles, PLACEHOLDER_NAMES } from 'utility/welcome/placeholders';
+import { ALL_PLACEHOLDERS, filledPlaceholders } from 'utility/welcome/placeholders';
 
 /** Posting to try a message out: a few in a row, but not enough to flood a channel. */
 const TEST_LIMIT = { uses: 3, window: 30 * SECOND };
@@ -55,10 +55,7 @@ export async function getWelcome({ guild, member }: Access): Promise<WelcomeAnsw
   const [messages, customMessages] = await Promise.all([getOrCreateWelcomeMessages(guild.id), customMessagesOf(guild)]);
   const t = guildTranslate(guild);
   // With all of them, so the level is looked up too
-  const values = await placeholderValues(
-    member,
-    PLACEHOLDER_NAMES.map((name) => `{${name}}`),
-  );
+  const values = await placeholderValues(member, ALL_PLACEHOLDERS);
 
   return {
     messages: forKinds((kind) => {
@@ -67,7 +64,7 @@ export async function getWelcome({ guild, member }: Access): Promise<WelcomeAnsw
     }),
     version: versionOf(messages),
     defaults: { text: forKinds((kind) => t(`welcome.defaults.${kind}`)), color: DEFAULT_WELCOME_COLORS, content: defaultWelcomeContent() },
-    placeholders: Object.fromEntries(PLACEHOLDER_NAMES.map((name) => [name, filledStyles(name, values, t)])),
+    placeholders: filledPlaceholders(values, t),
     customMessages,
     now: values.now,
   };

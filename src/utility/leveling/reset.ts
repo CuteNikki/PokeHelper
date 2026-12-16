@@ -1,16 +1,15 @@
-import { ContainerBuilder, MessageFlags, TextDisplayBuilder, userMention, type Client, type Guild } from 'discord.js';
+import type { Client, Guild } from 'discord.js';
 
-import { getActiveLevelingConfigs, getLevelFromXP, getTopUsersByXP, processResetTransaction, type ResetPeriod } from 'database/leveling';
+import { getActiveLevelingConfigs, getTopUsersByXP, getXpTotals, processResetTransaction, type ResetPeriod } from 'database/leveling';
 
 import type { GuildLeveling } from 'generated/prisma/client';
 import { fetchMember, findMember } from 'utility/discord';
-import { formatNumber } from 'utility/duration';
 import { guildTranslate } from 'utility/i18next';
+import { buildWinnerMessage, MAX_PLACES } from 'utility/leveling/messages';
 import { isResetDue } from 'utility/leveling/rules';
 import { logger } from 'utility/logger';
 import { canGiveRole } from 'utility/roles';
 import { ownsGuild } from 'utility/shards';
-import { ThemeColors } from 'utility/theme';
 
 /** A server's settings and state of the weekly or monthly winner. */
 function resetState(config: GuildLeveling, period: ResetPeriod) {
@@ -70,7 +69,6 @@ export async function runResetJob(client: Client, period: ResetPeriod) {
 
       const guild = await client.guilds.fetch(guildId).catch(() => null);
       if (!guild) continue;
-      const t = guildTranslate(guild);
       const canGiveRewardRole = roleId !== null && canGiveRole(guild, roleId);
 
       // The role the last winner got, which may not be the one set now. Winners from before that was remembered got the one set now
@@ -80,7 +78,9 @@ export async function runResetJob(client: Client, period: ResetPeriod) {
       const keptByOther = other.lastWinner === state.lastWinner && (other.winnerRole ?? other.reward) === previousRole;
       if (previousRole && state.lastWinner && !keptByOther) await takeWinnerRole(guild, period, state.lastWinner, previousRole);
 
-      const topUsers = await getTopUsersByXP(guildId, period, 5, 0, 'desc');
+      const topUsers = await getTopUsersByXP(guildId, period, MAX_PLACES);
+      // Before the reset below, which starts everyone over
+      const totals = await getXpTotals(guildId, period);
       const topUser = topUsers[0]?.xp ? topUsers[0] : undefined;
 
       // Always recorded, also without a winner, so the reset isn't due again until the next week or month
@@ -100,28 +100,10 @@ export async function runResetJob(client: Client, period: ResetPeriod) {
 
       const channel = config.winnersChannelId ? guild.channels.cache.get(config.winnersChannelId) : undefined;
       if (!channel?.isSendable()) continue;
-      const ranking = topUsers.map((entry, index) =>
-        t('leveling.leaderboard.entry', {
-          user: userMention(entry.userId),
-          level: formatNumber(getLevelFromXP(entry.xp), t),
-          xp: formatNumber(entry.xp, t),
-          position: formatNumber(index + 1, t),
-        }),
-      );
-      await channel
-        .send({
-          components: [
-            new ContainerBuilder()
-              .setAccentColor(ThemeColors.warning)
-              .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(
-                  [t(`leveling.${period}Reset.message`, { winner: userMention(topUser.userId), xp: formatNumber(topUser.xp, t) }), ...ranking].join('\n'),
-                ),
-              ),
-          ],
-          flags: [MessageFlags.IsComponentsV2],
-          allowedMentions: { users: [] },
-        })
+      const [winner, ...others] = topUsers;
+      if (!winner) continue;
+      await buildWinnerMessage(guild, config, period, { top: [winner, ...others], ...totals, roleId: gaveRole ? roleId : null }, guildTranslate(guild))
+        .then((message) => channel.send(message))
         .catch((err: unknown) => logger.error(err, `Failed to send ${period} winner announcement in guild ${guildId}:`));
     } catch (error) {
       logger.error(error, `Error processing ${period} reset for guild ${config.guildId}:`);

@@ -1,8 +1,15 @@
 import { prisma } from 'database/index';
 
-import type { LevelingSettings } from 'api/types';
+import type { LevelingMessage, LevelingMessageKind, LevelingMessages, LevelingSettings } from 'api/types';
 
 import { type GuildLeveling, type MultiplierTarget, Prisma } from 'generated/prisma/client';
+
+/** Where each message is stored, which {@link saveLevelingMessages} writes. */
+export const LEVELING_MESSAGE_COLUMNS = { levelUp: 'levelUpMessage', weekly: 'weeklyMessage', monthly: 'monthlyMessage' } as const satisfies Record<
+  LevelingMessageKind,
+  keyof GuildLeveling
+>;
+type MessageColumn = (typeof LEVELING_MESSAGE_COLUMNS)[LevelingMessageKind];
 
 export const getLevelFromXP = (xp: number) => Math.floor(0.1 * Math.sqrt(xp));
 export const getXPForLevel = (level: number) => Math.pow(level / 0.1, 2);
@@ -13,7 +20,7 @@ export const getGuildLevelingConfiguration = async (guildId: string) =>
     include: { rewards: true, multipliers: true },
   });
 
-export const updateGuildLevelingConfiguration = async (guildId: string, query: Partial<Omit<GuildLeveling, 'guildId'>>) =>
+export const updateGuildLevelingConfiguration = async (guildId: string, query: Partial<Omit<GuildLeveling, 'guildId' | MessageColumn>>) =>
   prisma.guildLeveling.upsert({
     where: { guildId },
     update: query,
@@ -64,6 +71,12 @@ export const getTopUsersByXP = (guildId: string, period: LevelPeriod, take: numb
     take,
     skip,
   });
+
+/** How many members earned any XP in a period, and how much together. */
+export async function getXpTotals(guildId: string, period: LevelPeriod): Promise<{ members: number; membersXp: number }> {
+  const { _count, _sum } = await levelTable(period).aggregate({ where: { guildId, xp: { gt: 0 } }, _count: true, _sum: { xp: true } });
+  return { members: _count, membersXp: _sum.xp ?? 0 };
+}
 
 /** Where someone is on a period's leaderboard, in the order it's shown, or null when they aren't on it. */
 export async function getLeaderboardPosition(guildId: string, userId: string, period: LevelPeriod, sortOrder: 'asc' | 'desc'): Promise<number | null> {
@@ -175,6 +188,25 @@ export const saveLevelingSettings = async (guildId: string, settings: LevelingSe
         create: { guildId, targetId, type, multiplier },
       });
     }
+    return true;
+  });
+
+/**
+ * Save the announcements, each with its other settings next to the parts of its content, unless they were changed since they were loaded.
+ * @param isCurrent Whether the saved messages are still the ones that were loaded.
+ * @returns Whether they were saved.
+ */
+export const saveLevelingMessages = async (guildId: string, messages: Partial<LevelingMessages>, isCurrent: (config: GuildLeveling) => boolean) =>
+  prisma.$transaction(async (tx) => {
+    // One at a time, so two pages can't both find the messages unchanged
+    await tx.$queryRaw`SELECT 1 FROM "GuildLeveling" WHERE "guildId" = ${guildId} FOR UPDATE`;
+    const before = await tx.guildLeveling.findUnique({ where: { guildId } });
+    if (!before || !isCurrent(before)) return false;
+    const columns = (Object.entries(messages) as [LevelingMessageKind, LevelingMessage][]).map(([kind, { content, ...rest }]) => [
+      LEVELING_MESSAGE_COLUMNS[kind],
+      { ...content, ...rest },
+    ]);
+    await tx.guildLeveling.update({ where: { guildId }, data: Object.fromEntries(columns) as Prisma.GuildLevelingUpdateInput });
     return true;
   });
 

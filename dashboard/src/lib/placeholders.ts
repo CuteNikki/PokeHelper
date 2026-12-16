@@ -18,6 +18,8 @@ export interface MessageData {
   placeholders: Record<string, PlaceholderAnswer>;
   /** The server's custom messages, which a button can show. */
   customMessages: CustomMessageInfo[];
+  /** Who else the placeholders mention, besides who is logged in. */
+  people?: { id: string; name: string }[];
   /** Pictures from files, or none for messages that only take links. */
   uploads?: Uploads;
   /** When the placeholders were filled, in milliseconds. */
@@ -29,11 +31,8 @@ export interface MessageData {
 /** Whether the message takes placeholders at all, which only those about a member do. */
 export const hasPlaceholders = ({ placeholders }: MessageData) => Object.keys(placeholders).length > 0;
 
-/** The bot's placeholders, in the order they're suggested, as far as the message has them. What each is comes with the page. */
-export const PLACEHOLDER_NAMES = [
-  'ticket.number',
-  'ticket.type',
-  'ticket.staff',
+/** The general placeholders, in the order they're suggested. What each is comes with the page. */
+const GENERAL_PLACEHOLDERS = [
   'user',
   'user.name',
   'user.username',
@@ -62,6 +61,16 @@ export const PLACEHOLDER_NAMES = [
   'now',
 ];
 
+/** The same as another one. */
+const isDuplicate = (name: string, placeholders: MessageData['placeholders']) =>
+  name === 'server.name' || ('winner' in placeholders && /^user(\.|$)/.test(name));
+
+/** The placeholders a text has, as they're suggested: the ones only texts like it have first, in the bot's order. */
+export function placeholderNames({ placeholders }: MessageData) {
+  const own = Object.keys(placeholders).filter((name) => !GENERAL_PLACEHOLDERS.includes(name));
+  return [...own, ...GENERAL_PLACEHOLDERS.filter((name) => name in placeholders)].filter((name) => !isDuplicate(name, placeholders));
+}
+
 /** The placeholders that are pictures, for the picture picker, with their names in editor.pictures. */
 export const PICTURE_SOURCES = [
   { value: '{user.avatar}', label: 'avatar' },
@@ -76,7 +85,7 @@ export const isHttpsLink = (text: string) => !/\s/.test(text) && URL.canParse(te
 export const PLACEHOLDER_PATTERN = /\\\{|\{([\w.]+)(?::(\w+))?\}/g;
 
 /** One placeholder filled in, or null if it doesn't exist or doesn't take that style. */
-function fill(name: string, style: string | undefined, { placeholders }: MessageData): string | null {
+function fill(name: string, style: string | undefined, { placeholders }: Pick<MessageData, 'placeholders'>): string | null {
   const entry = Object.entries(placeholders).find(([candidate]) => candidate.toLowerCase() === name.toLowerCase());
   return entry?.[1][style?.toLowerCase() ?? ''] ?? null;
 }
@@ -85,7 +94,7 @@ function fill(name: string, style: string | undefined, { placeholders }: Message
 export const isKnownPlaceholder = ([, name, style]: RegExpExecArray, data: MessageData) => name === undefined || fill(name, style, data) !== null;
 
 /** Fill in the placeholders of a text. Ones that don't exist stay as they were typed, so a mistake shows. */
-export const fillPlaceholders = (text: string, data: MessageData) =>
+export const fillPlaceholders = (text: string, data: Pick<MessageData, 'placeholders'>) =>
   text.replace(PLACEHOLDER_PATTERN, (match, name: string | undefined, style: string | undefined) =>
     name === undefined ? '{' : (fill(name, style, data) ?? match),
   );

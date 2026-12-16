@@ -29,12 +29,19 @@ export function asSlotContent(value: unknown, slots: readonly SlotName[], fallba
  * Build one of these messages. It pings nobody, as its texts can mention roles, which mustn't ping everyone who has them.
  * @param messageId What its buttons have in their custom IDs in place of a custom message's ID.
  * @param texts What texts that are null say, by their IDs.
+ * @param color The color of boxes without one.
  */
-export function buildSlotMessage(messageId: string, content: SlotContent, texts: Record<string, string>, slots: SlotComponents): ResponsePayload {
+export function buildSlotMessage(
+  messageId: string,
+  content: SlotContent,
+  texts: Record<string, string>,
+  slots: SlotComponents = {},
+  color: number = ThemeColors.info,
+): ResponsePayload {
   const filled = mapBlocks(content, (block): (Block | SlotBlock)[] => [
     block.type === 'text' ? { ...block, text: block.text ?? texts[block.id] ?? '' } : block,
   ]);
-  const colored = replaceBoxes(filled, (box) => ({ ...box, color: box.color ?? ThemeColors.info }));
+  const colored = replaceBoxes(filled, (box) => ({ ...box, color: box.color ?? color }));
   return buildCustomMessage(messageId, colored, new Map(), false, slots);
 }
 

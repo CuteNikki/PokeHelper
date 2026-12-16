@@ -39,6 +39,43 @@ export interface PlaceholderValues {
   now: number;
   /** The ticket it's the first message of, which has placeholders of its own. */
   ticket?: { number: number; type: string; staffRoleIds: string[] };
+  /** The level up it announces. The user's level is the one that was reached. */
+  levelUp?: LevelUpValues;
+  /** The week or month it announces the winner of, who is the user. */
+  winner?: WinnerValues;
+  /** The roles that came with a level, in the line about them. */
+  rewards?: { roleIds: string[] };
+  /** The place in a ranking its line is about, which the user has. */
+  place?: { position: number; xp: number; totalXp: number };
+}
+
+export interface LevelUpValues {
+  oldLevel: number;
+  /** All the XP they have, and how much more the next level takes. */
+  totalXp: number;
+  missingXp: number;
+  /** Their place on the server's leaderboard, or null where nothing asked for it. */
+  rank: number | null;
+  /** Where they leveled up. */
+  channelId: string;
+  rewardRoleIds: string[];
+  /** What's said about the roles, or null for the default. */
+  line: string | null;
+}
+
+export interface WinnerValues {
+  xp: number;
+  totalXp: number;
+  /** The role they got for it. */
+  roleId: string | null;
+  /** Who earned the most, the winner first, which can be more than the ranking shows, each with the values of their own line. */
+  ranking: (PlaceholderValues & Required<Pick<PlaceholderValues, 'place'>>)[];
+  /** How many earned any XP, and how much together. */
+  members: number;
+  membersXp: number;
+  /** How each line of the ranking looks, or null for the default, and how many it has. */
+  line: string | null;
+  places: number;
 }
 
 /** How a date is written: as one of Discord's timestamps, shown in each reader's own timezone and language, or how long ago it was. */
@@ -123,6 +160,8 @@ export const PLACEHOLDERS = {
 
 export type PlaceholderName = keyof typeof PLACEHOLDERS;
 export const PLACEHOLDER_NAMES = Object.keys(PLACEHOLDERS) as PlaceholderName[];
+/** Each as it's written, for looking up what all of them need. */
+export const ALL_PLACEHOLDERS = PLACEHOLDER_NAMES.map((name) => `{${name}}`);
 
 /** The ones about a ticket, which only its first message has. */
 export const TICKET_PLACEHOLDERS = {
@@ -131,13 +170,106 @@ export const TICKET_PLACEHOLDERS = {
   'ticket.staff': text(({ ticket }) => ticket?.staffRoleIds.map(roleMention).join(' ') ?? null),
 } as const satisfies Record<string, Placeholder>;
 
-export type TicketPlaceholderName = keyof typeof TICKET_PLACEHOLDERS;
-export const TICKET_PLACEHOLDER_NAMES = Object.keys(TICKET_PLACEHOLDERS) as TicketPlaceholderName[];
+/** The ones about a level up, which only its announcement has. */
+export const LEVEL_UP_PLACEHOLDERS = {
+  level: count(({ user }) => user.level),
+  'level.rewards': text((values, t) => {
+    const roleIds = values.levelUp?.rewardRoleIds ?? [];
+    // A whole sentence, so there's nothing left of it without any
+    if (roleIds.length === 0) return null;
+    return fillPlaceholders(values.levelUp?.line ?? defaultRewardsLine(roleIds.length, t), rewardsLineValues(values, roleIds), t).text.trim();
+  }),
+  'level.roles': text(({ levelUp }) => levelUp?.rewardRoleIds.map(roleMention).join(', ') ?? null),
+  'level.old': count(({ levelUp }) => levelUp?.oldLevel ?? null),
+  'level.next': count(({ user }) => (user.level ?? 0) + 1),
+  'level.xp': count(({ levelUp }) => levelUp?.totalXp ?? null),
+  'level.missingXp': count(({ levelUp }) => levelUp?.missingXp ?? null),
+  'level.rank': count(({ levelUp }) => levelUp?.rank ?? null),
+  'level.channel': text(({ levelUp }) => (levelUp ? channelMention(levelUp.channelId) : null)),
+} as const satisfies Record<string, Placeholder>;
+
+/** Everything about the user under another name, like {winner.joinedAt}. */
+const userPlaceholdersAs = (name: string) =>
+  Object.fromEntries(
+    Object.entries<Placeholder>(PLACEHOLDERS)
+      .filter(([placeholder]) => /^user(\.|$)/.test(placeholder))
+      .map(([placeholder, value]) => [placeholder.replace('user', name), value]),
+  );
+/** Someone further down in the ranking, who may not be there. */
+const runnerUpPlaceholders = (name: string, index: number): Record<string, Placeholder> => {
+  const of = (values: PlaceholderValues) => values.winner?.ranking[index];
+  return {
+    [name]: text((values) => (of(values) ? userMention(of(values)!.user.id) : null)),
+    [`${name}.name`]: text((values) => (of(values) ? escapeMarkdown(of(values)!.user.name) : null)),
+    [`${name}.xp`]: count((values) => of(values)?.place.xp ?? null),
+  };
+};
+
+/** The ones about a week or month, which only the announcements of its winner have. */
+export const WINNER_PLACEHOLDERS: Record<string, Placeholder> = {
+  winner: userPlaceholdersAs('winner').winner!,
+  'winner.xp': count(({ winner }) => winner?.xp ?? null),
+  ...userPlaceholdersAs('winner'),
+  'winner.totalXp': count(({ winner }) => winner?.totalXp ?? null),
+  'winner.role': text(({ winner }) => (winner?.roleId ? roleMention(winner.roleId) : null)),
+  ranking: text(
+    ({ winner }, t) =>
+      winner?.ranking
+        .slice(0, winner.places)
+        .map((values) => fillPlaceholders(winner.line ?? defaultRankingLine(t), values, t).text.trim())
+        .join('\n') ?? null,
+  ),
+  'ranking.members': count(({ winner }) => winner?.members ?? null),
+  'ranking.xp': count(({ winner }) => winner?.membersXp ?? null),
+  ...runnerUpPlaceholders('second', 1),
+  ...runnerUpPlaceholders('third', 2),
+};
+
+// Two placeholders put in lines that can be written differently too, which take the general placeholders and some of their own
+
+/** In the sentence about the roles that came with a level. */
+const REWARDS_LINE_PLACEHOLDERS = {
+  roles: text(({ rewards }) => rewards?.roleIds.map(roleMention).join(', ') ?? null),
+  'roles.count': count(({ rewards }) => rewards?.roleIds.length ?? null),
+} as const satisfies Record<string, Placeholder>;
+export const defaultRewardsLine = (roles: number, t: Translate) => t('leveling.levelUp.rewards', { roles: '{roles}', count: roles });
+/** It's in {level.rewards} itself, so it can't have that again. */
+export const rewardsLineValues = (values: PlaceholderValues, roleIds: string[]): PlaceholderValues => ({
+  ...values,
+  levelUp: values.levelUp && { ...values.levelUp, rewardRoleIds: [] },
+  rewards: { roleIds },
+});
+
+const MEDALS = ['🥇', '🥈', '🥉'];
+/** In each line of a ranking, whose user is whoever has that place. */
+const PLACE_PLACEHOLDERS = {
+  position: count(({ place }) => place?.position ?? null),
+  medal: text(({ place }, t) => (place ? (MEDALS[place.position - 1] ?? `${formatNumber(place.position, t)}.`) : null)),
+  xp: count(({ place }) => place?.xp ?? null),
+  level: count(({ user }) => user.level),
+  totalXp: count(({ place }) => place?.totalXp ?? null),
+} as const satisfies Record<string, Placeholder>;
+export const defaultRankingLine = (t: Translate) => t('leveling.leaderboard.entry', { position: '{position}', user: '{user}', xp: '{xp}', level: '{level}' });
 
 const byLowerNameOf = (placeholders: Record<string, Placeholder>) =>
   new Map(Object.entries(placeholders).map(([name, placeholder]) => [name.toLowerCase(), placeholder]));
 const byLowerName = byLowerNameOf(PLACEHOLDERS);
-const ticketsByLowerName = byLowerNameOf(TICKET_PLACEHOLDERS);
+/** The placeholders only some texts have, by what's in the values for them. */
+const OWN_PLACEHOLDERS = (
+  [
+    ['ticket', TICKET_PLACEHOLDERS],
+    ['rewards', REWARDS_LINE_PLACEHOLDERS],
+    ['place', PLACE_PLACEHOLDERS],
+    ['levelUp', LEVEL_UP_PLACEHOLDERS],
+    ['winner', WINNER_PLACEHOLDERS],
+  ] as const
+).map(([key, placeholders]) => ({ key, names: Object.keys(placeholders), byLowerName: byLowerNameOf(placeholders) }));
+
+/** The placeholder with that name, if the message the values are for has it. */
+function findPlaceholder(name: string, values: PlaceholderValues): Placeholder | undefined {
+  const lowerName = name.toLowerCase();
+  return byLowerName.get(lowerName) ?? OWN_PLACEHOLDERS.find((own) => values[own.key] && own.byLowerName.has(lowerName))?.byLowerName.get(lowerName);
+}
 const dateStyles = new Map<string, DateStyle>(Object.keys(DATE_STYLES).map((style) => [style.toLowerCase(), style as DateStyle]));
 const ORDINAL = 'ordinal';
 
@@ -156,7 +288,7 @@ function formatDate(value: number, style: DateStyle, now: number, t: Translate):
 
 /** One placeholder filled in, or null if there's no such placeholder or it can't take that style. */
 function fill(name: string, style: string | undefined, values: PlaceholderValues, t: Translate): string | null {
-  const placeholder = byLowerName.get(name.toLowerCase()) ?? (values.ticket && ticketsByLowerName.get(name.toLowerCase()));
+  const placeholder = findPlaceholder(name, values);
   if (!placeholder) return null;
   const value = placeholder.value(values, t);
 
@@ -171,15 +303,24 @@ function fill(name: string, style: string | undefined, values: PlaceholderValues
     }
     case 'count': {
       if (style !== undefined && style.toLowerCase() !== ORDINAL) return null;
-      const number = typeof value === 'number' ? value : 0;
-      const formatted = formatNumber(number, t);
-      return style === undefined ? formatted : t('welcome.placeholders.nth', { count: number, ordinal: true, number: formatted });
+      if (typeof value !== 'number') return '';
+      const formatted = formatNumber(value, t);
+      return style === undefined ? formatted : t('welcome.placeholders.nth', { count: value, ordinal: true, number: formatted });
     }
   }
 }
 
+/** What every placeholder a text with these values has is filled with, by its name, its own first, for the dashboard's preview. */
+export const filledPlaceholders = (values: PlaceholderValues, t: Translate) =>
+  Object.fromEntries(
+    [...OWN_PLACEHOLDERS.filter(({ key }) => values[key]).flatMap(({ names }) => names), ...PLACEHOLDER_NAMES].map((name) => [
+      name,
+      filledStyles(name, values, t),
+    ]),
+  );
+
 /** What a placeholder is filled with in each style it takes, by the style in lower case, and by '' without one. */
-export function filledStyles(name: PlaceholderName | TicketPlaceholderName, values: PlaceholderValues, t: Translate): Record<string, string> {
+export function filledStyles(name: string, values: PlaceholderValues, t: Translate): Record<string, string> {
   const filled = [undefined, ...dateStyles.keys(), ORDINAL].map((style) => [style ?? '', fill(name, style, values, t)] as const);
   return Object.fromEntries(filled.filter((entry): entry is [string, string] => entry[1] !== null));
 }

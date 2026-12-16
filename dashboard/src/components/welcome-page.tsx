@@ -1,56 +1,27 @@
 'use client';
 
 import type { ServerAnswer, WelcomeAnswer } from 'bot/api';
-import { Send, TriangleAlert } from 'lucide-react';
+import { Send } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { saveWelcome, testWelcome } from '@/app/dashboard/[serverId]/welcome/actions';
 import { EditorLayout, MessageEditor } from '@/components/editor/message-editor';
+import { MessageTabs } from '@/components/editor/message-tabs';
+import { UnknownPlaceholders } from '@/components/editor/unknown-placeholders';
 import { PageHeader } from '@/components/page-header';
 import { SaveBar } from '@/components/save-bar';
 import { ChannelSelect } from '@/components/settings/channel-select';
-import { PREVIEW_PAGE } from '@/components/settings/preview-columns';
 import { Section, SELECT_WIDTH, Setting } from '@/components/settings/section';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useDraft } from '@/hooks/use-draft';
 import { useProblemText } from '@/hooks/use-problem-text';
 import { examplesFor, KIND_NAMES, type MessageKind, messageProblem, type MessageSettings, problemOf, textsOf } from '@/lib/message';
 import { withoutSlots } from '@/lib/discord/parts';
-import { type MessageData, unknownPlaceholders } from '@/lib/placeholders';
-
-/** Both messages behind tabs. */
-function KindTabs({
-  kind,
-  onChange,
-  children,
-}: {
-  kind: MessageKind;
-  onChange?: (kind: MessageKind) => void;
-  children: (kind: MessageKind) => React.ReactNode;
-}) {
-  const t = useTranslations('welcomePage.tabs');
-  return (
-    <Tabs value={kind} onValueChange={(value) => onChange?.(value as MessageKind)} className={`gap-6 ${PREVIEW_PAGE}`}>
-      <TabsList>
-        {KIND_NAMES.map((entry) => (
-          <TabsTrigger key={entry} value={entry} className='px-4'>
-            {t(entry)}
-          </TabsTrigger>
-        ))}
-      </TabsList>
-      {KIND_NAMES.map((entry) => (
-        <TabsContent key={entry} value={entry}>
-          {children(entry)}
-        </TabsContent>
-      ))}
-    </Tabs>
-  );
-}
+import type { MessageData } from '@/lib/placeholders';
 
 interface GeneralSectionProps {
   kind: MessageKind;
@@ -109,11 +80,11 @@ export function WelcomePage({ server, bot, welcome, descriptions }: WelcomePageP
   return (
     <>
       <PageHeader title={t('guides.welcome.title')} />
-      <KindTabs kind={kind} onChange={setKind}>
+      <MessageTabs kinds={KIND_NAMES} labelOf={(entry) => t(`welcomePage.tabs.${entry}`)} kind={kind} onChange={setKind}>
         {(entry) => (
           <MessageTab data={data} kind={entry} settings={settings[entry]} defaults={defaults} onChange={(changes) => changeMessage(entry, changes)} />
         )}
-      </KindTabs>
+      </MessageTabs>
       <SaveBar {...bar} />
     </>
   );
@@ -137,7 +108,6 @@ function MessageTab({ data, kind, settings, defaults, onChange }: MessageTabProp
   const channel = server.channels.find((entry) => entry.id === settings.channelId);
   const found = messageProblem(settings.content);
   const problem = found && problemText(found);
-  const unknown = unknownPlaceholders(textsOf(settings.content), data);
 
   function test() {
     startTesting(async () => {
@@ -184,12 +154,7 @@ function MessageTab({ data, kind, settings, defaults, onChange }: MessageTabProp
       }
       onChange={(content) => onChange({ content: withoutSlots(content) })}
     >
-      {unknown.length > 0 && (
-        <p role='status' className='flex gap-2 text-sm'>
-          <TriangleAlert className='mt-0.5 size-4 shrink-0 text-destructive' />
-          <span className='min-w-0 wrap-break-word'>{t('welcomePage.unknown', { list: unknown.join(', '), count: unknown.length })}</span>
-        </p>
-      )}
+      <UnknownPlaceholders texts={textsOf(settings.content)} data={data} />
       <div className='flex flex-wrap items-center gap-x-3 gap-y-2'>
         <Button variant='outline' disabled={!channel?.canPost || problem !== null || isTesting} onClick={test}>
           <Send />
@@ -208,7 +173,7 @@ export function WelcomeSkeleton() {
   return (
     <div aria-busy>
       <PageHeader title={t('guides.welcome.title')} />
-      <KindTabs kind='welcome'>
+      <MessageTabs kinds={KIND_NAMES} labelOf={(entry) => t(`welcomePage.tabs.${entry}`)} kind='welcome'>
         {(kind) => (
           <EditorLayout
             previewHint={t('editor.preview.hint')}
@@ -226,7 +191,7 @@ export function WelcomeSkeleton() {
             message={<Skeleton className='h-59 rounded-lg sm:h-44' />}
           />
         )}
-      </KindTabs>
+      </MessageTabs>
     </div>
   );
 }

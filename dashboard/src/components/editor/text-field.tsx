@@ -14,7 +14,7 @@ import { type StandardEmoji, useStandardEmojis } from '@/lib/emoji-data';
 import { continueList, type Edit, indentLines, wrap } from '@/lib/markdown-edit';
 import { mentionRanges } from '@/lib/mentions';
 import { type Snapshot, TextHistory } from '@/lib/text-history';
-import { hasPlaceholders, isKnownPlaceholder, type MessageData, PLACEHOLDER_NAMES, PLACEHOLDER_PATTERN } from '@/lib/placeholders';
+import { hasPlaceholders, isKnownPlaceholder, type MessageData, PLACEHOLDER_PATTERN, placeholderNames } from '@/lib/placeholders';
 
 /** A change from markdown-edit, made where the cursor is, or nothing for one that doesn't apply there. */
 export type TextChange = (text: string, from: number, to: number) => Edit | null;
@@ -113,8 +113,7 @@ function placeholderSuggestions([, query, styleQuery]: RegExpExecArray, data: Me
         }),
       );
   }
-  const names = PLACEHOLDER_NAMES.filter((name) => name in data.placeholders);
-  return matching(names, query, (name) => name).map((name) =>
+  return matching(placeholderNames(data), query, (name) => name).map((name) =>
     placeholder(name, { description: data.descriptions.placeholders[name] ?? '', takesStyles: stylesOf(name, data).length > 0 }),
   );
 }

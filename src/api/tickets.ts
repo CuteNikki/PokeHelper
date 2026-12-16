@@ -82,7 +82,7 @@ import {
 } from 'utility/tickets/panel';
 import { mentionsToNames } from 'utility/welcome/mentions';
 import { placeholderValues } from 'utility/welcome/message';
-import { filledStyles, PLACEHOLDER_NAMES, TICKET_PLACEHOLDER_NAMES } from 'utility/welcome/placeholders';
+import { ALL_PLACEHOLDERS, filledPlaceholders } from 'utility/welcome/placeholders';
 
 /** Posting a panel again: a few in a row, but not enough to flood a channel. */
 const POST_LIMIT = { uses: 3, window: 30 * SECOND };
@@ -345,10 +345,7 @@ export async function getTicketTypePage({ guild, member }: Access, typeId: strin
   const settings = typeSettingsOf(type);
   // With all of them, so the level is looked up too
   const values = {
-    ...(await placeholderValues(
-      member,
-      PLACEHOLDER_NAMES.map((name) => `{${name}}`),
-    )),
+    ...(await placeholderValues(member, ALL_PLACEHOLDERS)),
     ticket: { number: EXAMPLE_NUMBER, type: type.name, staffRoleIds: type.staffRoleIds },
   };
 
@@ -363,7 +360,7 @@ export async function getTicketTypePage({ guild, member }: Access, typeId: strin
     },
     blockedCategories: blockedChannels(guild, [ChannelType.GuildCategory], TICKET_CHANNEL_PERMISSIONS),
     blockedLogChannels: blockedChannels(guild, POST_CHANNEL_TYPES, TICKET_LOG_PERMISSIONS),
-    placeholders: Object.fromEntries([...TICKET_PLACEHOLDER_NAMES, ...PLACEHOLDER_NAMES].map((name) => [name, filledStyles(name, values, t)])),
+    placeholders: filledPlaceholders(values, t),
     customMessages,
     now: values.now,
     defaults: { content: defaultTicketContent(), texts: ticketDefaultTexts(t), color: ThemeColors.info, nameFormat: t('tickets.defaults.nameFormat') },

@@ -22,7 +22,15 @@ import { createResponse, quietMessageOf, sendError, sendResponse } from 'utility
 import { shorten } from 'utility/text';
 import { ThemeColors } from 'utility/theme';
 import { buildWelcomeMessage, placeholderValues, isWelcomeKind, postWelcomeMessage, welcomeChannelProblem } from 'utility/welcome/message';
-import { DATE_STYLES, type DateStyle, fillPlaceholders, PLACEHOLDER_NAMES, type PlaceholderName, type PlaceholderValues } from 'utility/welcome/placeholders';
+import {
+  ALL_PLACEHOLDERS,
+  DATE_STYLES,
+  type DateStyle,
+  fillPlaceholders,
+  PLACEHOLDER_NAMES,
+  type PlaceholderName,
+  type PlaceholderValues,
+} from 'utility/welcome/placeholders';
 
 /** Preview: the message as it would be posted, with the one who pressed it as the member, only for them and without pinging anyone. */
 export async function handleWelcomePreview(interaction: ButtonInteraction): Promise<unknown> {
@@ -76,10 +84,7 @@ export async function handleWelcomePlaceholders(interaction: ButtonInteraction):
 
   await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
   // With all of them, so the level is looked up too
-  const values = await placeholderValues(
-    interaction.member,
-    PLACEHOLDER_NAMES.map((name) => `{${name}}`),
-  );
+  const values = await placeholderValues(interaction.member, ALL_PLACEHOLDERS);
 
   const userNames = PLACEHOLDER_NAMES.filter((name) => name === 'user' || name.startsWith('user.'));
   const serverNames = PLACEHOLDER_NAMES.filter((name) => name === 'server' || name.startsWith('server.') || name === 'memberCount');

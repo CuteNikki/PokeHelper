@@ -1,4 +1,3 @@
-import { ContainerBuilder, MessageFlags, roleMention, SectionBuilder, TextDisplayBuilder, ThumbnailBuilder, userMention } from 'discord.js';
 import type { GuildMember, GuildTextBasedChannel } from 'discord.js';
 import { t } from 'i18next';
 
@@ -6,13 +5,12 @@ import { addXpToUser, getLevelFromXP } from 'database/leveling';
 import { ensureUser } from 'database/user';
 
 import type { GuildLeveling, GuildLevelingReward, LevelingMultiplier } from 'generated/prisma/client';
-import { formatNumber } from 'utility/duration';
 import { guildTranslate } from 'utility/i18next';
+import { buildLevelUpMessage } from 'utility/leveling/messages';
 import { syncRewardRoles } from 'utility/leveling/rewards';
 import { applyMultiplier, getMultiplier, type XpContext } from 'utility/leveling/rules';
 import { logger } from 'utility/logger';
 import { logFailure } from 'utility/response';
-import { ThemeColors } from 'utility/theme';
 
 type LevelingConfig = GuildLeveling & { rewards: GuildLevelingReward[]; multipliers: LevelingMultiplier[] };
 
@@ -46,24 +44,13 @@ export async function awardXp(member: GuildMember, config: LevelingConfig, conte
   const targetChannel = member.guild.channels.cache.get(config.levelUpChannelId ?? channel.id) ?? channel;
   if (!targetChannel.isSendable()) return;
 
-  const translate = guildTranslate(member.guild);
-  const text = [translate('leveling.levelUp.body', { user: userMention(member.id), level: formatNumber(newLevel, translate) })];
-  if (givenRoles.length > 0) text.push(translate('leveling.levelUp.rewards', { roles: givenRoles.map(roleMention).join(', '), count: givenRoles.length }));
-
-  await targetChannel
-    .send({
-      components: [
-        new ContainerBuilder()
-          .setAccentColor(ThemeColors.success)
-          .addSectionComponents(
-            new SectionBuilder()
-              .addTextDisplayComponents(new TextDisplayBuilder().setContent(text.join('\n')))
-              .setThumbnailAccessory(new ThumbnailBuilder().setURL(member.displayAvatarURL({ extension: 'png', size: 128 }))),
-          ),
-      ],
-      flags: [MessageFlags.IsComponentsV2],
-      // Ping the member who leveled up, but not the reward roles
-      allowedMentions: { users: [member.id] },
-    })
+  // The rewards are above either way, so a message that couldn't be built is only logged too
+  await buildLevelUpMessage(
+    member,
+    config,
+    { level: newLevel, oldLevel, totalXp: levelingData.xp, channelId: channel.id, rewardRoleIds: givenRoles },
+    guildTranslate(member.guild),
+  )
+    .then((message) => targetChannel.send(message))
     .catch(logFailure(t('system.leveling.failedMessage', { level: newLevel, user: member.user.tag, id: member.id, guild: member.guild.id })));
 }

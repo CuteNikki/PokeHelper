@@ -206,7 +206,7 @@ export function examplesFor(kind: MessageKind, defaults: WelcomeAnswer['defaults
     content,
   });
   // Raw, as the texts have the placeholders' braces
-  const line = example('line', { parts: [textBlock('line', t.raw(kind === 'welcome' ? 'exampleText.welcomeLine' : 'exampleText.leaveLine') as string)] });
+  const line = example('line', { parts: [textBlock('line', t.raw(`exampleText.${kind}Line`) as string)] });
   const steps = example('steps', {
     parts: [
       boxOf('steps-box', 0x3b4cca, [

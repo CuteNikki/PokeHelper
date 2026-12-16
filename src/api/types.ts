@@ -359,6 +359,51 @@ export interface LevelingSaveInput {
   version: string;
 }
 
+/** The announcements of leveling: someone's level up, and who won the week or month. */
+export type LevelingMessageKind = 'levelUp' | ResetPeriod;
+export type ResetPeriod = 'weekly' | 'monthly';
+export interface LevelingMessage {
+  /** It has no slots. Its texts take the placeholders of welcome messages and some of their own. Mentions are written by name. */
+  content: SlotContent;
+  /**
+   * How the line looks that one of its placeholders puts in: the sentence about the roles of a level, or each line of a ranking. It has
+   * placeholders of its own. Null is the default.
+   */
+  line: string | null;
+  /** How many places the ranking has. A level up has none, so it does nothing there. */
+  places: number;
+}
+export type LevelingMessages = Record<LevelingMessageKind, LevelingMessage>;
+
+/** GET and PUT /servers/:id/leveling-messages. */
+export interface LevelingMessagesAnswer {
+  messages: LevelingMessages;
+  /** Which version of the messages this is, like a welcome message's. */
+  version: string;
+  /** Where each is posted, from the leveling settings: null for where a level up happened. Off when it isn't announced at all. */
+  channels: Record<LevelingMessageKind, { isOn: boolean; channelId: string | null }>;
+  /** What each placeholder is filled with for whoever asks, by its name, in an example of each. */
+  placeholders: Record<LevelingMessageKind, Record<string, PlaceholderAnswer>>;
+  /**
+   * What the placeholders of the line are filled with in each line of the example. Those about the server
+   * aren't in there, as they're the same as the message's.
+   */
+  lines: Record<LevelingMessageKind, Record<string, PlaceholderAnswer>[]>;
+  /** Who else is mentioned in the examples. */
+  people: { id: string; name: string }[];
+  customMessages: CustomMessageInfo[];
+  /** When the placeholders were filled, in milliseconds. */
+  now: number;
+  defaults: Record<LevelingMessageKind, SlotMessageDefaults & { line: string }>;
+  /** How long the line can be, and how many places a ranking can have. */
+  limits: { line: number; places: number };
+}
+
+export interface LevelingMessagesSaveInput {
+  messages: LevelingMessages;
+  version: string;
+}
+
 /** Everything of /counting-config. */
 export interface CountingSettings {
   enabled: boolean;

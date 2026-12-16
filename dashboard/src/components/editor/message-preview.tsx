@@ -20,9 +20,10 @@ export function MessageFrame({ bot, time, children }: { bot: MessageData['bot'];
   return (
     <div className='discord-view overflow-hidden rounded-xl border'>
       <div className='chat'>
-        <div className='message'>
+        {/* A narrow window has no room for the avatar beside the message */}
+        <div className='message max-sm:pl-4!'>
           {/* eslint-disable-next-line @next/next/no-img-element -- Discord already has it in this size */}
-          <img className='avatar' src={bot.avatar} alt='' />
+          <img className='avatar max-sm:hidden' src={bot.avatar} alt='' />
           <div className='header'>
             {/* The bot's name on the server can be long, which in a narrow window would run under the time */}
             <span className='username min-w-0 truncate'>{bot.name}</span>

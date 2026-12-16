@@ -481,7 +481,10 @@
       "leaveLine": "**{user.name}** hat den Server verlassen.",
       "stepsTitle": "# Willkommen auf {server}!\nSchön, dass du da bist, {user}.",
       "stepsList": "**Deine ersten Schritte**\n- Lies die Regeln in {server.rules}\n- Such dir deinen Starter aus\n- Sag den anderen Trainern Hallo",
-      "stepsButton": "Unsere Website"
+      "stepsButton": "Unsere Website",
+      "levelUpLine": "{user} ist jetzt **Level {level}**! {level.rewards}",
+      "weeklyLine": "{winner} hat letzte Woche mit **{winner.xp}** XP gewonnen!",
+      "monthlyLine": "{winner} hat letzten Monat mit **{winner.xp}** XP gewonnen!"
     },
     "types": {
       "text": "Text",
@@ -811,6 +814,87 @@
     "problems": {
       "level": "Ein Level muss eine ganze Zahl von 1 bis {max, number} sein.",
       "multiplier": "Ein Multiplikator muss über 0 und höchstens {max, number} sein."
+    },
+    "message": {
+      "label": "Nachricht",
+      "hint": {
+        "levelUp": "Was bei einem Level-Up da steht, gern mit Bildern und Buttons.",
+        "winners": "Was bei den Ankündigungen der Sieger da steht."
+      },
+      "edit": "Bearbeiten"
+    }
+  },
+  "levelingMessagesPage": {
+    "title": "Leveling-Nachrichten",
+    "tabs": {
+      "levelUp": "Level-Up",
+      "weekly": "Wochensieg",
+      "monthly": "Monatssieg"
+    },
+    "place": {
+      "title": "Ankündigung",
+      "label": {
+        "levelUp": "Level-Ups",
+        "weekly": "Wochensieger",
+        "monthly": "Monatssieger"
+      },
+      "off": "Wird gerade nicht angekündigt.",
+      "anywhere": "Wird dort angekündigt, wo es passiert.",
+      "channel": "Wird in #{channel} angekündigt.",
+      "gone": "Der Kanal wurde gelöscht, such einen anderen aus.",
+      "change": "Einstellungen"
+    },
+    "previewHint": {
+      "levelUp": "Ein Beispiel, in dem du ein Level mit einer Rolle erreichst.",
+      "weekly": "Ein Beispiel, in dem du gewinnst.",
+      "monthly": "Ein Beispiel, in dem du gewinnst."
+    },
+    "placeholders": {
+      "level": "Das erreichte Level",
+      "level-rewards": "Der Satz über die Rollen, wie du ihn unten schreibst",
+      "level-roles": "Nur die Rollen, die es dafür gab",
+      "level-old": "Das Level davor",
+      "level-next": "Das Level danach",
+      "level-xp": "Alle XP, die das Mitglied hat",
+      "level-missingXp": "Wie viele XP bis zum nächsten Level fehlen",
+      "level-rank": "Der Platz in der Bestenliste",
+      "level-channel": "Der Kanal, in dem es passiert ist",
+      "winner": "Erwähnung von wem gewonnen hat",
+      "winner-xp": "Mit wie vielen XP",
+      "winner-level": "Das Level",
+      "winner-totalXp": "Alle XP, die das Mitglied hat",
+      "winner-role": "Die Rolle, die es dafür gab",
+      "ranking": "Wer am meisten gesammelt hat, mit Zeilen, wie du sie unten schreibst",
+      "ranking-members": "Wie viele Mitglieder XP gesammelt haben",
+      "ranking-xp": "Wie viele XP alle zusammen gesammelt haben",
+      "second": "Erwähnung vom zweiten Platz",
+      "second-name": "Der Name dazu",
+      "second-xp": "Die XP dazu",
+      "third": "Erwähnung vom dritten Platz",
+      "third-name": "Der Name dazu",
+      "third-xp": "Die XP dazu",
+      "roles": "Die Rollen, die es für das Level gab",
+      "roles-count": "Wie viele Rollen",
+      "position": "Der Platz, wie 1",
+      "medal": "Eine Medaille für die ersten drei, danach der Platz",
+      "xp": "Die XP aus dieser Zeit",
+      "totalXp": "Alle XP, die das Mitglied hat"
+    },
+    "line": {
+      "length": "Zeichen in der Zeile",
+      "tooLong": "die Zeile kann höchstens {max} Zeichen haben",
+      "rewards": {
+        "title": "Rollen für ein Level",
+        "hint": "Was {placeholder} in der Nachricht sagt. Es steht nur da, wenn es für das Level eine Rolle gibt."
+      },
+      "ranking": {
+        "title": "Rangliste",
+        "hint": "Wie jede Zeile von {placeholder} in der Nachricht aussieht."
+      },
+      "places": {
+        "label": "Plätze",
+        "hint": "Wie viele Mitglieder darin stehen, wenn so viele XP gesammelt haben."
+      }
     }
   },
   "countingPage": {

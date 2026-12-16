@@ -481,7 +481,10 @@
       "leaveLine": "**{user.name}** left the server.",
       "stepsTitle": "# Welcome to {server}!\nGood to have you here, {user}.",
       "stepsList": "**Your first steps**\n- Read the rules in {server.rules}\n- Pick your starter\n- Say hi to the other trainers",
-      "stepsButton": "Our website"
+      "stepsButton": "Our website",
+      "levelUpLine": "{user} is now **level {level}**! {level.rewards}",
+      "weeklyLine": "{winner} won last week with **{winner.xp}** XP!",
+      "monthlyLine": "{winner} won last month with **{winner.xp}** XP!"
     },
     "types": {
       "text": "Text",
@@ -811,6 +814,87 @@
     "problems": {
       "level": "A level needs to be a whole number from 1 to {max, number}.",
       "multiplier": "A multiplier needs to be above 0 and at most {max, number}."
+    },
+    "message": {
+      "label": "Message",
+      "hint": {
+        "levelUp": "What a level up says, with pictures and buttons if you like.",
+        "winners": "What the announcements of the winners say."
+      },
+      "edit": "Edit message"
+    }
+  },
+  "levelingMessagesPage": {
+    "title": "Leveling messages",
+    "tabs": {
+      "levelUp": "Level up",
+      "weekly": "Weekly winner",
+      "monthly": "Monthly winner"
+    },
+    "place": {
+      "title": "Announcement",
+      "label": {
+        "levelUp": "Level ups",
+        "weekly": "The weekly winner",
+        "monthly": "The monthly winner"
+      },
+      "off": "Not announced right now.",
+      "anywhere": "Announced where they happen.",
+      "channel": "Announced in #{channel}.",
+      "gone": "The channel was deleted, so pick another one.",
+      "change": "Settings"
+    },
+    "previewHint": {
+      "levelUp": "An example with you reaching a level that comes with a role.",
+      "weekly": "An example with you as the winner.",
+      "monthly": "An example with you as the winner."
+    },
+    "placeholders": {
+      "level": "The level that was reached",
+      "level-rewards": "The sentence about the roles, as you write it below",
+      "level-roles": "Only the roles that came with it",
+      "level-old": "The level before",
+      "level-next": "The level after",
+      "level-xp": "All the XP they have",
+      "level-missingXp": "How much XP the next level takes",
+      "level-rank": "Their place on the leaderboard",
+      "level-channel": "The channel where it happened",
+      "winner": "Mention of the winner",
+      "winner-xp": "How much XP they won with",
+      "winner-level": "Their level",
+      "winner-totalXp": "All the XP they have",
+      "winner-role": "The role they got for it",
+      "ranking": "Who earned the most, with lines as you write them below",
+      "ranking-members": "How many members earned XP",
+      "ranking-xp": "How much XP everyone earned together",
+      "second": "Mention of whoever came second",
+      "second-name": "Their name",
+      "second-xp": "Their XP",
+      "third": "Mention of whoever came third",
+      "third-name": "Their name",
+      "third-xp": "Their XP",
+      "roles": "The roles that came with the level",
+      "roles-count": "How many roles",
+      "position": "Their place, like 1",
+      "medal": "A medal for the first three, then the place",
+      "xp": "The XP they earned in that time",
+      "totalXp": "All the XP they have"
+    },
+    "line": {
+      "length": "characters in the line",
+      "tooLong": "the line can have {max} characters at most",
+      "rewards": {
+        "title": "Roles for a level",
+        "hint": "What {placeholder} says in the message. It's only there when the level comes with a role."
+      },
+      "ranking": {
+        "title": "Ranking",
+        "hint": "How each line of {placeholder} looks in the message."
+      },
+      "places": {
+        "label": "Places",
+        "hint": "How many members are in it, if that many earned XP."
+      }
     }
   },
   "countingPage": {

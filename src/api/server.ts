@@ -22,6 +22,7 @@ import { ApiError } from 'api/error';
 import { getPublicLeaderboard } from 'api/leaderboard';
 import { getGlobalLeveling } from 'api/levelingLeaderboard';
 import { getLeveling, saveLeveling } from 'api/leveling';
+import { getLevelingMessages, saveLevelingMessagesHere } from 'api/levelingMessages';
 import {
   createRoleMenuHere,
   getRoleMenuList,
@@ -184,6 +185,10 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
       return getLeveling(access);
     case 'PUT leveling':
       return saveLeveling(access, await body());
+    case 'GET leveling-messages':
+      return getLevelingMessages(access);
+    case 'PUT leveling-messages':
+      return saveLevelingMessagesHere(access, await body());
     case 'GET messages':
       return getCustomMessageList(access);
     case 'POST messages':

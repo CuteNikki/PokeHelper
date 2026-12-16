@@ -1,4 +1,5 @@
 import {
+  calculateUserDefaultAvatarIndex,
   type Guild,
   type GuildMember,
   type Message,
@@ -6,12 +7,14 @@ import {
   type PartialGuildMember,
   type PermissionsString,
   type SendableChannels,
+  SnowflakeUtil,
 } from 'discord.js';
 import { t } from 'i18next';
 
 import { getLevelFromXP, getUserLevelingData } from 'database/leveling';
 import { getWelcomeMessage, type WelcomeKind } from 'database/welcome';
 
+import { findMember } from 'utility/discord';
 import { guildTranslate, type Translate } from 'utility/i18next';
 import { buildCustomMessage } from 'utility/messages/build';
 import { countText, isEmptyContent, replaceBoxes } from 'utility/messages/content';
@@ -34,15 +37,36 @@ export const WELCOME_CHANNEL_PERMISSIONS: PermissionsString[] = ['ViewChannel', 
 const IMAGE_SIZE = 1024;
 
 /** The level of a member, only looked up when the text asks for it. */
-async function levelOf(member: GuildMember | PartialGuildMember): Promise<number> {
-  const data = await getUserLevelingData(member.guild.id, member.id).catch(() => null);
+async function levelOf(guildId: string, userId: string): Promise<number> {
+  const data = await getUserLevelingData(guildId, userId).catch(() => null);
   return data ? getLevelFromXP(data.xp) : 0;
 }
+
+/** Whether any of the texts asks for the level. */
+const needsLevel = (texts: string[]) => texts.some((text) => text.toLowerCase().includes('{user.level'));
+
+/** Everything the placeholders can say about a server. */
+const serverValues = (guild: Guild): PlaceholderValues['server'] => ({
+  id: guild.id,
+  name: guild.name,
+  description: guild.description,
+  icon: guild.iconURL({ size: IMAGE_SIZE }),
+  banner: guild.bannerURL({ size: IMAGE_SIZE }),
+  ownerId: guild.ownerId,
+  createdAt: guild.createdTimestamp,
+  rulesChannelId: guild.rulesChannelId,
+  vanityCode: guild.vanityURLCode,
+  boosts: guild.premiumSubscriptionCount ?? 0,
+  boostLevel: guild.premiumTier,
+  channels: guild.channels.cache.filter((channel) => !channel.isThread()).size,
+  roles: guild.roles.cache.size,
+  emojis: guild.emojis.cache.size,
+  memberCount: guild.memberCount,
+});
 
 /** Everything the placeholders can say about a member and their server. */
 export async function placeholderValues(member: GuildMember | PartialGuildMember, texts: string[]): Promise<PlaceholderValues> {
   const { guild } = member;
-  const needsLevel = texts.some((text) => text.toLowerCase().includes('{user.level'));
   // Someone who left while the bot didn't know them comes without roles
   const roleIds = member.partial
     ? []
@@ -60,25 +84,30 @@ export async function placeholderValues(member: GuildMember | PartialGuildMember
       createdAt: member.user.createdTimestamp,
       joinedAt: member.joinedTimestamp,
       roleIds,
-      level: needsLevel ? await levelOf(member) : null,
+      level: needsLevel(texts) ? await levelOf(guild.id, member.id) : null,
     },
-    server: {
-      id: guild.id,
-      name: guild.name,
-      description: guild.description,
-      icon: guild.iconURL({ size: IMAGE_SIZE }),
-      banner: guild.bannerURL({ size: IMAGE_SIZE }),
-      ownerId: guild.ownerId,
-      createdAt: guild.createdTimestamp,
-      rulesChannelId: guild.rulesChannelId,
-      vanityCode: guild.vanityURLCode,
-      boosts: guild.premiumSubscriptionCount ?? 0,
-      boostLevel: guild.premiumTier,
-      channels: guild.channels.cache.filter((channel) => !channel.isThread()).size,
-      roles: guild.roles.cache.size,
-      emojis: guild.emojis.cache.size,
-      memberCount: guild.memberCount,
+    server: serverValues(guild),
+    now: Date.now(),
+  };
+}
+
+/** The same about someone who may have left the server since, or deleted their account, as far as Discord still knows them. */
+export async function placeholderValuesOf(guild: Guild, userId: string, texts: string[]): Promise<PlaceholderValues> {
+  const member = await findMember(guild, userId);
+  if (member) return placeholderValues(member, texts);
+  const user = await guild.client.users.fetch(userId).catch(() => null);
+  return {
+    user: {
+      id: userId,
+      name: user?.displayName ?? userId,
+      username: user?.username ?? userId,
+      avatar: user?.displayAvatarURL({ size: IMAGE_SIZE }) ?? guild.client.rest.cdn.defaultAvatar(calculateUserDefaultAvatarIndex(userId)),
+      createdAt: SnowflakeUtil.timestampFrom(userId),
+      joinedAt: null,
+      roleIds: [],
+      level: needsLevel(texts) ? await levelOf(guild.id, userId) : null,
     },
+    server: serverValues(guild),
     now: Date.now(),
   };
 }
