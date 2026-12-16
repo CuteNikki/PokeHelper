@@ -44,12 +44,15 @@ const READ_ONLY = PermissionFlagsBits.ViewChannel | PermissionFlagsBits.ReadMess
 /** What the bot needs on every ticket channel, as a member overwrite so no role overwrite can lock it out. */
 const BOT = MEMBER | PermissionFlagsBits.ManageChannels;
 
+/** A ticket's number as it's in its name, like `0042`. */
+export const ticketNumber = (number: number) => String(number).padStart(NUMBER_DIGITS, '0');
+
 /** A ticket's name from its type's format, like `support-0042`. */
 export function ticketName(format: string, values: { number: number; type: string; user: string }): string {
   const name = format.replace(/\{(number|type|user)\}/gi, (_match, key: string) => {
     switch (key.toLowerCase()) {
       case 'number':
-        return String(values.number).padStart(NUMBER_DIGITS, '0');
+        return ticketNumber(values.number);
       case 'type':
         return values.type;
       default:

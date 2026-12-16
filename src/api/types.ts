@@ -478,6 +478,174 @@ export interface RoleMenuMoveInput {
   link: string;
 }
 
+/** Why a panel isn't there for members. */
+export type TicketPanelProblem =
+  /** It has no ticket types yet, so there's nothing to post. */
+  | 'noTypes'
+  /** Its channel was deleted. */
+  | 'channelGone'
+  /** The bot isn't allowed to post in its channel. */
+  | 'permissions'
+  | 'notPosted';
+
+export interface TicketPanelStatus {
+  problem: TicketPanelProblem | null;
+  /** The posted message, if there's one. */
+  url: string | null;
+}
+
+export interface TicketPanelSummary extends TicketPanelStatus {
+  id: string;
+  name: string;
+  channelId: string;
+  /** How many ticket types it has. */
+  types: number;
+  enabled: boolean;
+}
+
+/** GET and PUT /servers/:id/tickets. */
+export interface TicketsAnswer {
+  settings: TicketsSettings;
+  /** In the order they were created. */
+  panels: TicketPanelSummary[];
+  limits: { panels: number; name: number };
+}
+
+export interface TicketsSettings {
+  /** Whether tickets can be opened from any of the panels. */
+  enabled: boolean;
+}
+
+/** POST /servers/:id/tickets. */
+export interface TicketPanelCreateInput {
+  name: string;
+  channelId: string;
+}
+
+/** The ID of the panel or ticket type that was created. */
+export interface TicketCreateAnswer {
+  id: string;
+}
+
+export interface TicketPanelSettings {
+  /** Only for admins. */
+  name: string;
+  /** Null is the default one, like for the description. Mentions are written by name, like #rules. */
+  title: string | null;
+  description: string | null;
+  channelId: string;
+  enabled: boolean;
+  /** Whether the types are picked from a dropdown instead of a button each. */
+  useSelect: boolean;
+  /** All of its types, in the order of their buttons. */
+  typeIds: string[];
+}
+
+/** A channel per ticket, or a private thread under the panel's channel. */
+export type TicketMode = 'channel' | 'thread';
+
+/** Why tickets can't be opened: the bot is missing permissions, or the panel's channel can't have private threads. */
+export type TicketTypeProblem = 'permissions' | 'noThreads';
+
+export interface TicketTypeSummary {
+  id: string;
+  name: string;
+  emoji: string | null;
+  description: string | null;
+  mode: TicketMode;
+  staffRoleIds: string[];
+  problem: TicketTypeProblem | null;
+}
+
+/** GET and PUT /servers/:id/tickets/:panel, and POST to .../post. */
+export interface TicketPanelAnswer {
+  id: string;
+  settings: TicketPanelSettings;
+  /** Which version of the settings this is, like a welcome message's. */
+  version: string;
+  status: TicketPanelStatus;
+  types: TicketTypeSummary[];
+  /** Whether tickets are turned on for the server at all. */
+  isFeatureOn: boolean;
+  /** When it was asked, in milliseconds, which dates are shown relative to. */
+  now: number;
+  /** What the posted message says where nothing was changed, in the server's language, and its color. */
+  defaults: { title: string; description: string; disabled: string; placeholder: string; color: number };
+  limits: { types: number; name: number; title: number; description: number };
+}
+
+export interface TicketPanelSaveInput {
+  settings: TicketPanelSettings;
+  version: string;
+}
+
+/** POST /servers/:id/tickets/:panel/types. */
+export interface TicketTypeCreateInput {
+  name: string;
+}
+
+export interface TicketTypeSettings {
+  name: string;
+  emoji: string | null;
+  /** Shown in the dropdown of a panel that uses one. */
+  description: string | null;
+  mode: TicketMode;
+  /** Where its channels open, or null for the category the panel's channel is in. */
+  categoryId: string | null;
+  /** What tickets are called, with placeholders like {number}. Null is the default. */
+  nameFormat: string | null;
+  staffRoleIds: string[];
+  pingStaff: boolean;
+  /** How many open tickets someone can have at once. */
+  maxOpen: number;
+  logChannelId: string | null;
+  /** The first message of a ticket, with the placeholders of welcome messages. Null is the default. Mentions are written by name. */
+  openingText: string | null;
+  /** Asked in a popup before a ticket opens. */
+  questions: string[];
+  /** Hours without a message after which a ticket is closed, or null for never. */
+  autoCloseHours: number | null;
+  rating: boolean;
+  dmTranscript: boolean;
+}
+
+/** GET, PUT and DELETE /servers/:id/ticket-types/:type. */
+export interface TicketTypeAnswer {
+  id: string;
+  panel: { id: string; name: string };
+  settings: TicketTypeSettings;
+  version: string;
+  /** What keeps tickets from opening, by where they'd open: in the panel's category, or as a thread. */
+  problems: { panelCategory: TicketTypeProblem | null; thread: TicketTypeProblem | null };
+  /** Categories the bot isn't allowed to make ticket channels in. */
+  blockedCategories: string[];
+  /** Channels the bot isn't allowed to post logs in. */
+  blockedLogChannels: string[];
+  /** What each placeholder is filled with for whoever asks, by its name. */
+  placeholders: Record<string, PlaceholderAnswer>;
+  now: number;
+  /**
+   * What a ticket says where nothing was changed, and what's always the same, in the server's language. The footer has {type} where the
+   * type's name goes, and the number is the one tickets are shown with.
+   */
+  defaults: {
+    nameFormat: string;
+    openingText: string;
+    footer: string;
+    number: string;
+    close: { label: string; emoji: string };
+    claim: { label: string; emoji: string };
+    color: number;
+  };
+  choices: { maxOpen: number[]; autoCloseHours: number[] };
+  limits: { name: number; description: number; nameFormat: number; staffRoles: number; openingText: number; questions: number; question: number };
+}
+
+export interface TicketTypeSaveInput {
+  settings: TicketTypeSettings;
+  version: string;
+}
+
 /**
  * How far a custom message is: only a draft, up to date, with changes members don't see yet, or with its post deleted in Discord. One without
  * a channel is posted once buttons show it.

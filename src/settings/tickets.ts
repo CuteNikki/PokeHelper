@@ -66,25 +66,25 @@ export const TICKET_CONFIG_ID = {
 } as const;
 
 export const MAX_NAME_LENGTH = 50;
-const MAX_TITLE_LENGTH = 100;
-const MAX_DESCRIPTION_LENGTH = 1000;
+export const MAX_TITLE_LENGTH = 100;
+export const MAX_DESCRIPTION_LENGTH = 1000;
 /** As long as a select option's description, where it's shown. */
-const MAX_TYPE_DESCRIPTION_LENGTH = DiscordLimits.optionLabelLength;
+export const MAX_TYPE_DESCRIPTION_LENGTH = DiscordLimits.optionLabelLength;
 /** Channel and thread names can be 100 characters long, which is plenty for a format with placeholders. */
-const MAX_NAME_FORMAT_LENGTH = 50;
+export const MAX_NAME_FORMAT_LENGTH = 50;
 /** Short enough that the answers to the questions still fit in the same message. */
 export const MAX_OPENING_TEXT_LENGTH = 1000;
 /** The most questions asked before a ticket opens, as a popup can have 5 fields. */
 export const MAX_QUESTIONS = 5;
 /** The most staff roles of a type. */
-const MAX_STAFF_ROLES = 10;
+export const MAX_STAFF_ROLES = 10;
 const BUTTONS = 'buttons';
 const SELECT = 'select';
 /** Hours of inactivity after which tickets can be closed. */
-const AUTO_CLOSE_HOURS = [12, 24, 48, 72, 168];
+export const AUTO_CLOSE_HOURS = [12, 24, 48, 72, 168];
 const NEVER = 'never';
 /** How many open tickets someone can have of a type. */
-const MAX_OPEN_CHOICES = [1, 2, 3, 5];
+export const MAX_OPEN_CHOICES = [1, 2, 3, 5];
 
 /** Where a panel is posted, or why it isn't. */
 function panelStatus(panel: TicketPanel, guild: Guild, t: Translate): string {

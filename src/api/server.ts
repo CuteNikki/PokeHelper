@@ -33,6 +33,19 @@ import {
   saveRoleMenusSwitch,
 } from 'api/roleMenus';
 import { describeBot, describeServer, describeStatus, listServers } from 'api/servers';
+import {
+  createTicketPanelHere,
+  createTicketTypeHere,
+  getTicketPanelList,
+  getTicketPanelPage,
+  getTicketTypePage,
+  postTicketPanelAgain,
+  removeTicketPanel,
+  removeTicketType,
+  saveTicketPanelPage,
+  saveTicketsSwitch,
+  saveTicketTypePage,
+} from 'api/tickets';
 import { getWelcome, saveWelcome, testWelcome } from 'api/welcome';
 
 import { getFeatureStates } from 'database/features';
@@ -110,6 +123,36 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
     }
   }
 
+  if (page === 'tickets' && action) {
+    switch ([request.method, step].filter(Boolean).join(' ')) {
+      case 'GET':
+        return getTicketPanelPage(access, action);
+      case 'PUT':
+        return saveTicketPanelPage(access, action, await body());
+      case 'DELETE':
+        return removeTicketPanel(access, action);
+      case 'POST post':
+        return postTicketPanelAgain(access, action);
+      case 'POST types':
+        return createTicketTypeHere(access, action, await body());
+      default:
+        throw new ApiError('notFound');
+    }
+  }
+
+  if (page === 'ticket-types' && action && !step) {
+    switch (request.method) {
+      case 'GET':
+        return getTicketTypePage(access, action);
+      case 'PUT':
+        return saveTicketTypePage(access, action, await body());
+      case 'DELETE':
+        return removeTicketType(access, action);
+      default:
+        throw new ApiError('notFound');
+    }
+  }
+
   if (page === 'messages' && action) {
     switch ([request.method, step].filter(Boolean).join(' ')) {
       case 'GET':
@@ -153,6 +196,12 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
       return saveRoleMenusSwitch(access, await body());
     case 'POST role-menus':
       return createRoleMenuHere(access, await body());
+    case 'GET tickets':
+      return getTicketPanelList(access);
+    case 'PUT tickets':
+      return saveTicketsSwitch(access, await body());
+    case 'POST tickets':
+      return createTicketPanelHere(access, await body());
     case 'GET welcome':
       return getWelcome(access);
     case 'PUT welcome':
