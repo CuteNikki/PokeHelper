@@ -9,11 +9,11 @@ import { startLogin } from '@/lib/session';
 
 const HOME = '/dashboard';
 
-/** The page to come back to, if it's one of the dashboard's. */
+/** The page to come back to, if it's one of the site's. */
 function ownPath(returnTo: string | null) {
   if (!returnTo || !URL.canParse(returnTo, env.dashboardUrl)) return HOME;
   const url = new URL(returnTo, env.dashboardUrl);
-  return url.origin === new URL(env.dashboardUrl).origin ? url.pathname : HOME;
+  return url.origin === new URL(env.dashboardUrl).origin ? `${url.pathname}${url.search}` : HOME;
 }
 
 export async function GET(request: NextRequest) {
