@@ -26,6 +26,8 @@ Ein Button kann einen Link öffnen, eine Rolle geben oder nehmen oder eine ander
 
 `/message-config edit` zeigt alle deine Nachrichten. Du kannst auch eine gepostete rechtsklicken und **Apps > Nachricht bearbeiten** wählen. Änderungen bleiben ein Entwurf, bis du sie postest, und die Nachricht wird an Ort und Stelle geändert.
 
+Ein Server kann 25 Nachrichten haben. Brauchst du Platz, lösch eine, die du nicht mehr ändern musst, zum Beispiel eine alte Ankündigung, und behalte ihren Post: Er bleibt mit Bildern und Link-Buttons im Kanal, aber seine anderen Buttons funktionieren nicht mehr.
+
 ## Eine Nachricht kopieren
 
 Rechtsklick irgendeine Nachricht, zum Beispiel von einem anderen Bot, und wähl **Apps > Nachricht bearbeiten**, um sie in eine neue zu kopieren. Texte, Bilder und Link-Buttons kommen mit, und du erfährst, was nicht ging.

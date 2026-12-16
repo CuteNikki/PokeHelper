@@ -26,6 +26,8 @@ A button can open a link, give or take a role, or show another of your messages,
 
 `/message-config edit` lists all your messages. You can also right-click a posted one and pick **Apps > Edit message**. Your changes stay a draft until you post them, and the message is edited where it is.
 
+A server can have 25 messages. To make room, delete one you don't need to change anymore, like an old announcement, and keep its post: it stays in the channel with its pictures and link buttons, but its other buttons stop working.
+
 ## Copy a message
 
 Right-click any message, like another bot's, and pick **Apps > Edit message** to copy it into a new one. Texts, pictures and link buttons come along, and you're told what couldn't.

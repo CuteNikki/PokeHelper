@@ -4,7 +4,7 @@ Was es Neues bei Poke Helper gibt, das Neueste zuerst. Kleine Fehlerbehebungen s
 
 ## 16. Dezember 2026
 
-**[Eigene Nachrichten](/docs/custom-messages) im Dashboard.** Schreib Regeln, Ankündigungen oder Infos mit hochgeladenen Bildern und Buttons, sieh sie so, wie Discord sie zeigt, und poste oder aktualisier sie, wenn sie fertig sind.
+**[Eigene Nachrichten](/docs/custom-messages) im Dashboard.** Schreib Regeln, Ankündigungen oder Infos mit hochgeladenen Bildern und Buttons, sieh sie so, wie Discord sie zeigt, und poste oder aktualisier sie, wenn sie fertig sind. Beim Löschen kann ihr Post jetzt im Kanal bleiben, was Platz für neue schafft.
 
 **[Rollenmenüs](/docs/role-menus) im Dashboard.** Erstell Menüs mit Buttons oder Reaktionen, zieh ihre Rollen in die richtige Reihenfolge und schreib ihren Text, mit einer Vorschau, wie Discord sie zeigt.
 
