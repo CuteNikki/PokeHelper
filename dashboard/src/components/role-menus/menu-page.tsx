@@ -6,11 +6,11 @@ import { useId } from 'react';
 
 import { deleteRoleMenu, saveRoleMenu } from '@/app/dashboard/[serverId]/role-menus/actions';
 import { TextEditor } from '@/components/editor/text-editor';
+import { TitleField } from '@/components/editor/title-field';
 import { PageHeader } from '@/components/page-header';
 import { MenuPreview } from '@/components/role-menus/menu-preview';
 import { MenuStatus } from '@/components/role-menus/menu-status';
 import { RoleList } from '@/components/role-menus/role-list';
-import { TitleField } from '@/components/role-menus/title-field';
 import { SaveBar } from '@/components/save-bar';
 import { ChannelSelect, POST_CHANNELS } from '@/components/settings/channel-select';
 import { DeleteItem } from '@/components/settings/delete-item';
