@@ -34,7 +34,8 @@ function replaceNames<T extends Named>(text: string, finder: RegExp | null, item
 }
 
 export function namesToMentions(text: string, { channels, roles, emojis: own, botEmojis }: ServerAnswer) {
-  const emojis = [...own, ...botEmojis];
+  // Locked ones stay written by name, as Discord would show them that way anyway
+  const emojis = [...own.filter((emoji) => !emoji.isLocked), ...botEmojis];
   if (!/[#@:]/.test(text)) return text;
   const replacements: ((part: string) => string)[] = [
     (part) => replaceNames(part, nameFinder('#', channels), channels, ({ id }) => `<#${id}>`),

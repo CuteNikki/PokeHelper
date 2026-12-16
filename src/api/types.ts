@@ -103,6 +103,8 @@ export interface ServerEmoji {
   id: string;
   name: string;
   animated: boolean;
+  /** Locked since the server lost the boosts it had for it, so nothing can use it, not even the bot. */
+  isLocked?: boolean;
 }
 
 export interface ServerMember {

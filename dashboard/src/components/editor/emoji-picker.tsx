@@ -1,6 +1,7 @@
 'use client';
 
-import { Apple, Bike, Flag, Gamepad2, Heart, Lamp, Leaf, Search, Smile, SmilePlus, type LucideIcon } from 'lucide-react';
+import { Apple, Bike, Flag, Gamepad2, Heart, Lamp, Leaf, Lock, Search, Smile, SmilePlus, type LucideIcon } from 'lucide-react';
+import { cn } from 'cn';
 import { useLocale, useTranslations } from 'next-intl';
 import { type KeyboardEvent, type ReactNode, useMemo, useRef, useState } from 'react';
 
@@ -57,6 +58,8 @@ interface Item {
   value: string | ServerEmoji;
   picture: string;
   names: string;
+  /** Shown, but can't be picked, like an emoji locked since the server lost boosts. */
+  isLocked?: boolean;
 }
 
 interface Section {
@@ -67,7 +70,13 @@ interface Section {
   items: Item[];
 }
 
-const customItem = (emoji: ServerEmoji): Item => ({ key: emoji.id, value: emoji, picture: emojiPicture(written(emoji)), names: `:${emoji.name}:` });
+const customItem = (emoji: ServerEmoji): Item => ({
+  key: emoji.id,
+  value: emoji,
+  picture: emojiPicture(written(emoji)),
+  names: `:${emoji.name}:`,
+  isLocked: emoji.isLocked,
+});
 const standardItem = (emoji: StandardEmoji): Item => ({
   key: emoji.emoji,
   value: emoji.emoji,
@@ -125,7 +134,8 @@ export function EmojiPicker({ children, server, bot = true, onPick, onRemove, ke
       customSection(
         'server',
         server.name,
-        server.emojis.filter((emoji) => matches(query, emoji.name)),
+        // Locked ones last, like on Discord. Sorting keeps the order within each
+        server.emojis.filter((emoji) => matches(query, emoji.name)).toSorted((a, b) => Number(a.isLocked ?? false) - Number(b.isLocked ?? false)),
         <ServerIcon name={server.name} icon={server.icon} className='size-6 rounded-md' />,
       ),
       customSection(
@@ -156,6 +166,7 @@ export function EmojiPicker({ children, server, bot = true, onPick, onRemove, ke
     return result.filter((section) => section.items.length > 0);
   }, [server, bot, standard, query, t]);
   const items = sections.flatMap((section) => section.items);
+  const first = items.find((item) => !item.isLocked);
   const shown = hovered ?? items[0];
   const active = current ?? sections[0]?.key;
 
@@ -211,9 +222,9 @@ export function EmojiPicker({ children, server, bot = true, onPick, onRemove, ke
                 if (list.current) list.current.scrollTop = 0;
               }}
               onKeyDown={(event) => {
-                if (event.key === 'Enter' && items[0]) {
+                if (event.key === 'Enter' && first) {
                   event.preventDefault();
-                  pick(items[0].value);
+                  pick(first.value);
                 }
                 if (event.key === 'ArrowDown') {
                   event.preventDefault();
@@ -257,14 +268,17 @@ export function EmojiPicker({ children, server, bot = true, onPick, onRemove, ke
                       type='button'
                       data-cell
                       tabIndex={item === items[0] ? 0 : -1}
-                      title={item.names}
-                      aria-label={item.names}
-                      onClick={() => pick(item.value)}
+                      title={item.isLocked ? `${item.names} ${t('lockedHint')}` : item.names}
+                      aria-label={item.isLocked ? `${item.names} ${t('lockedHint')}` : item.names}
+                      // Still focusable, so the footer can say why it can't be picked
+                      aria-disabled={item.isLocked || undefined}
+                      onClick={() => !item.isLocked && pick(item.value)}
                       onMouseEnter={() => setHovered(item)}
                       onFocus={() => setHovered(item)}
-                      className='flex aspect-square items-center justify-center rounded-md outline-none hover:bg-accent focus-visible:bg-accent'
+                      className='relative flex aspect-square items-center justify-center rounded-md outline-none hover:bg-accent focus-visible:bg-accent aria-disabled:cursor-not-allowed'
                     >
-                      <img src={item.picture} alt='' className='size-3/4 object-contain' loading='lazy' />
+                      <img src={item.picture} alt='' className={cn('size-3/4 object-contain', item.isLocked && 'opacity-40 grayscale')} loading='lazy' />
+                      {item.isLocked && <Lock aria-hidden className='absolute size-1/3 text-foreground' />}
                     </button>
                   ))}
                 </div>
@@ -278,6 +292,12 @@ export function EmojiPicker({ children, server, bot = true, onPick, onRemove, ke
             <>
               <img src={shown.picture} alt='' className='size-7 shrink-0 object-contain' />
               <span className='min-w-0 truncate font-medium'>{shown.names}</span>
+              {shown.isLocked && (
+                <span className='flex shrink-0 items-center gap-1 text-sm text-muted-foreground'>
+                  <Lock aria-hidden className='size-3.5 shrink-0' />
+                  {t('locked')}
+                </span>
+              )}
             </>
           )}
           {onRemove && (

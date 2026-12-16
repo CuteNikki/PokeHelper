@@ -801,6 +801,8 @@
       "bot": "Poke Helper",
       "botButtons": "Poke Helper for buttons",
       "botMore": "Poke Helper types and more",
+      "locked": "Locked",
+      "lockedHint": "Locked, as the server lost the boosts it needs for it",
       "sections": "Emoji sections",
       "groups": {
         "people": "People",
