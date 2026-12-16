@@ -35,7 +35,8 @@ export const getAllCountings = async () => prisma.guildCounting.findMany();
 /** Create a guild's counting configuration. `lastCheckedMessageId` is where checking starts, so older messages are left alone. */
 export const createCounting = async (
   guildId: string,
-  data: Pick<GuildCounting, 'channelId' | 'maxLives' | 'livesLeft' | 'regenerateLives' | 'allowMath' | 'lastCheckedMessageId'>,
+  data: Pick<GuildCounting, 'channelId' | 'maxLives' | 'livesLeft' | 'regenerateLives' | 'allowMath' | 'lastCheckedMessageId'> &
+    Partial<Pick<GuildCounting, 'enabled' | 'milestoneReactions' | 'publicLeaderboard'>>,
 ) => {
   const counting = await prisma.guildCounting.create({
     data: { guildId, ...data },

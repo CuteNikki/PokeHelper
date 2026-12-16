@@ -341,6 +341,37 @@ export interface LevelingSaveInput {
   version: string;
 }
 
+/** Everything of /counting-config. */
+export interface CountingSettings {
+  enabled: boolean;
+  /** Null while there's no game yet. One gets started by saving a channel. */
+  channelId: string | null;
+  /** How many wrong numbers a run survives, or null for unlimited. */
+  maxLives: number | null;
+  /** Whether milestones give back a life. */
+  regenerateLives: boolean;
+  allowMath: boolean;
+  milestoneReactions: boolean;
+  /** Whether everyone can see the game on the website. */
+  publicLeaderboard: boolean;
+}
+
+/** GET and PUT /servers/:id/counting. */
+export interface CountingAnswer {
+  settings: CountingSettings;
+  /** Which version of the settings this is, like a welcome message's. */
+  version: string;
+  /** What `maxLives` can be, besides null. */
+  lives: number[];
+  /** The text channels the bot is missing permissions in to run the game, which are more than for posting. */
+  blockedChannels: string[];
+}
+
+export interface CountingSaveInput {
+  settings: CountingSettings;
+  version: string;
+}
+
 /** Buttons on a message the bot posts, or reactions on one that's already there. */
 export type RoleMenuStyle = 'buttons' | 'reactions';
 

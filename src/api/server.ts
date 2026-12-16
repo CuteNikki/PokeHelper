@@ -5,6 +5,7 @@ import { t } from 'i18next';
 
 import { requireAccess } from 'api/access';
 import { asSnowflake } from 'api/content';
+import { getCountingSettings, saveCountingSettings } from 'api/counting';
 import { getGlobalLeaderboard, getPublicCounting } from 'api/countingLeaderboard';
 import {
   createCustomMessageHere,
@@ -132,6 +133,10 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
       return describeServer(access);
     case 'GET features':
       return getFeatureStates(access.guild.id);
+    case 'GET counting':
+      return getCountingSettings(access);
+    case 'PUT counting':
+      return saveCountingSettings(access, await body());
     case 'GET leveling':
       return getLeveling(access);
     case 'PUT leveling':
