@@ -16,6 +16,8 @@ import {
   TextDisplayBuilder,
 } from 'discord.js';
 
+import type { TicketContent } from 'api/types';
+
 import { getFeatureSwitches } from 'database/features';
 import {
   getTicketPanel,
@@ -35,8 +37,10 @@ import { buttonIcon } from 'utility/emojis';
 import type { Translate } from 'utility/i18next';
 import { messageOf, quietMessageOf, type ResponsePayload } from 'utility/response';
 import { buildSwitchSection, createSettingsPanel, missingBotPermissions, type Setting, type SettingsPanel } from 'utility/settings';
+import { ticketPageUrl } from 'utility/site';
 import { ThemeColors } from 'utility/theme';
 import { missingTicketPermissions, TICKET_CHANNEL_PERMISSIONS, TICKET_LOG_PERMISSIONS, ticketCategory } from 'utility/tickets/access';
+import { PANEL_TEXT_ID, panelContentOf, simpleText, simpleTitle, TICKET_TEXT_ID, ticketContentOf, withText, withTitle } from 'utility/tickets/content';
 import { MAX_PANEL_TYPES, MAX_TICKET_PANELS, moveTicketPanel, syncTicketPanelMessage, TICKET_PANEL_PERMISSIONS } from 'utility/tickets/panel';
 
 /** Each panel and each type has its own settings, with its ID after these. */
@@ -116,6 +120,23 @@ export function typeStatus(type: TicketTypeWithPanel, guild: Guild, t: Translate
   return lines.join('\n');
 }
 
+// The words of the default messages can be changed here. A message made into something else on the dashboard is changed there
+
+const titleOf = (panel: TicketPanel) => simpleTitle(panelContentOf(panel), MAX_TITLE_LENGTH);
+const descriptionOf = (panel: TicketPanel) => simpleText(panelContentOf(panel), PANEL_TEXT_ID.description, MAX_DESCRIPTION_LENGTH);
+const openingTextOf = (type: TicketTypeWithPanel) => simpleText(ticketContentOf(type), TICKET_TEXT_ID.opening, MAX_OPENING_TEXT_LENGTH);
+const madeInDashboard = (url: string, t: Translate) => subtext(t('tickets.config.madeInDashboard', { url }));
+
+async function changePanelMessage(panelId: string, change: (content: TicketContent) => TicketContent) {
+  const panel = await getTicketPanel(panelId);
+  if (panel) await updateTicketPanel(panelId, { message: change(panelContentOf(panel)) });
+}
+
+async function changeTypeMessage(typeId: string, change: (content: TicketContent) => TicketContent) {
+  const type = await getTicketType(typeId);
+  if (type) await updateTicketType(typeId, { message: change(ticketContentOf(type)) });
+}
+
 /** The settings of one panel. Every change is also made to the posted message right away. */
 export function getTicketPanelSettings(panelId: string): SettingsPanel {
   return createSettingsPanel<TicketPanel>({
@@ -128,7 +149,11 @@ export function getTicketPanelSettings(panelId: string): SettingsPanel {
       return panel?.guildId === guildId ? panel : null;
     },
     notConfigured: (t) => t('tickets.config.notFound'),
-    header: (panel, { guild }, t) => (guild ? panelStatus(panel, guild, t) : null),
+    header: (panel, { guild }, t) => {
+      if (!guild) return null;
+      const isSimple = titleOf(panel) !== null && descriptionOf(panel) !== null;
+      return isSimple ? panelStatus(panel, guild, t) : `${panelStatus(panel, guild, t)}\n${madeInDashboard(ticketPageUrl(guild.id, panel.id), t)}`;
+    },
     footer: (panel, t) => [
       new ButtonBuilder()
         .setCustomId(`${TICKET_CONFIG_ID.types}${panel.id}`)
@@ -172,8 +197,9 @@ export function getTicketPanelSettings(panelId: string): SettingsPanel {
         label: (t) => t('tickets.config.messageTitle.label'),
         description: (t) => t('tickets.config.messageTitle.description'),
         defaultText: (t) => t('tickets.panel.title'),
-        get: (panel) => panel.title,
-        set: (_guildId, title) => updateTicketPanel(panelId, { title }),
+        hidden: (panel) => titleOf(panel) === null,
+        get: (panel) => titleOf(panel)?.text ?? null,
+        set: (_guildId, title) => changePanelMessage(panelId, (content) => withTitle(content, title)),
       },
       {
         type: 'text',
@@ -183,8 +209,9 @@ export function getTicketPanelSettings(panelId: string): SettingsPanel {
         label: (t) => t('tickets.config.messageDescription.label'),
         description: (t) => t('tickets.config.messageDescription.description'),
         defaultText: (t) => t('tickets.panel.description'),
-        get: (panel) => panel.description,
-        set: (_guildId, description) => updateTicketPanel(panelId, { description }),
+        hidden: (panel) => descriptionOf(panel) === null,
+        get: (panel) => descriptionOf(panel)?.text ?? null,
+        set: (_guildId, description) => changePanelMessage(panelId, (content) => withText(content, PANEL_TEXT_ID.description, description)),
       },
       {
         type: 'channel',
@@ -272,8 +299,12 @@ export function getTicketTypeSettings(typeId: string): SettingsPanel {
       return type?.guildId === guildId ? type : null;
     },
     notConfigured: (t) => t('tickets.config.type.notFound'),
-    header: (type, { guild }, t) =>
-      guild ? `${t('tickets.config.type.of', { name: type.name, panel: type.panel.name })}\n${typeStatus(type, guild, t)}` : null,
+    header: (type, { guild }, t) => {
+      if (!guild) return null;
+      const lines = [t('tickets.config.type.of', { name: type.name, panel: type.panel.name }), typeStatus(type, guild, t)];
+      if (openingTextOf(type) === null) lines.push(madeInDashboard(ticketPageUrl(guild.id, type.panelId, type.id), t));
+      return lines.join('\n');
+    },
     footer: (type, t) => [
       new ButtonBuilder()
         .setCustomId(`${TICKET_CONFIG_ID.deleteType}${type.id}`)
@@ -412,8 +443,9 @@ export function getTicketTypeSettings(typeId: string): SettingsPanel {
         label: (t) => t('tickets.config.type.openingText.label'),
         description: (t) => t('tickets.config.type.openingText.description'),
         defaultText: (t) => t('tickets.defaults.openingText'),
-        get: (type) => type.openingText,
-        set: (_guildId, openingText) => update({ openingText }),
+        hidden: (type) => openingTextOf(type) === null,
+        get: (type) => openingTextOf(type)?.text ?? null,
+        set: (_guildId, openingText) => changeTypeMessage(typeId, (content) => withText(content, TICKET_TEXT_ID.opening, openingText)),
       },
       ...questionSettings(typeId),
       {

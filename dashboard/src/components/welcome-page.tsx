@@ -20,6 +20,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useDraft } from '@/hooks/use-draft';
 import { useProblemText } from '@/hooks/use-problem-text';
 import { examplesFor, KIND_NAMES, type MessageKind, messageProblem, type MessageSettings, problemOf, textsOf } from '@/lib/message';
+import { withoutSlots } from '@/lib/discord/parts';
 import { type MessageData, unknownPlaceholders } from '@/lib/placeholders';
 
 /** Both messages behind tabs. */
@@ -161,7 +162,7 @@ function MessageTab({ data, kind, settings, defaults, onChange }: MessageTabProp
     <MessageEditor
       data={data}
       content={settings.content}
-      defaultText={defaults.text[kind]}
+      defaultText={() => defaults.text[kind]}
       defaultColor={defaults.color[kind]}
       examples={examplesFor(kind, defaults, tEditor)}
       previewHint={tEditor('preview.hint')}
@@ -181,7 +182,7 @@ function MessageTab({ data, kind, settings, defaults, onChange }: MessageTabProp
           bots={<Switch id={idOf(kind, 'bots')} checked={settings.bots} onCheckedChange={(bots) => onChange({ bots })} />}
         />
       }
-      onChange={(content) => onChange({ content })}
+      onChange={(content) => onChange({ content: withoutSlots(content) })}
     >
       {unknown.length > 0 && (
         <p role='status' className='flex gap-2 text-sm'>

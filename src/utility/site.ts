@@ -5,3 +5,7 @@ export const PRIVACY_POLICY_URL = `${SITE_URL}/privacy`;
 /** A server's leaderboards on the website, which are only there while the server has them turned on. */
 export const leaderboardUrl = (guildId: string) => `${SITE_URL}/leaderboard/${guildId}`;
 export const countingUrl = (guildId: string) => `${leaderboardUrl(guildId)}/counting`;
+
+/** The page of a server's dashboard where a ticket panel is set up, or one of its types. */
+export const ticketPageUrl = (guildId: string, panelId: string, typeId?: string) =>
+  `${SITE_URL}/dashboard/${guildId}/tickets/${panelId}${typeId ? `/${typeId}` : ''}`;

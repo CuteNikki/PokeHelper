@@ -113,7 +113,8 @@ function placeholderSuggestions([, query, styleQuery]: RegExpExecArray, data: Me
         }),
       );
   }
-  return matching([...PLACEHOLDER_NAMES], query, (name) => name).map((name) =>
+  const names = PLACEHOLDER_NAMES.filter((name) => name in data.placeholders);
+  return matching(names, query, (name) => name).map((name) =>
     placeholder(name, { description: data.descriptions.placeholders[name] ?? '', takesStyles: stylesOf(name, data).length > 0 }),
   );
 }

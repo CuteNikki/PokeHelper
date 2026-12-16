@@ -1,19 +1,15 @@
 'use client';
 
-import type { TicketPanelAnswer, TicketPanelSettings, TicketTypeSummary } from 'bot/api';
+import type { TicketPanelAnswer, TicketTypeSummary } from 'bot/api';
 import { cn } from 'cn';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
-import { toHex } from '@/components/editor/color-picker';
-import { MessageFrame } from '@/components/editor/message-preview';
 import { useTimeZone } from '@/components/local-time';
 import { emojiImage, markdown } from '@/lib/discord/markdown';
 import { namesOf } from '@/lib/discord/names';
-import { namesToMentions } from '@/lib/mentions';
 import type { MessageData } from '@/lib/placeholders';
-import { ticketPanelText } from '@/lib/tickets';
 
 /** As many buttons as Discord puts in a row. */
 const ROW = 5;
@@ -53,7 +49,11 @@ function TypeSelect({ types, emojiOf, isOn, placeholder }: TypesProps & { placeh
         aria-expanded={isOpen}
         disabled={!isOn}
         className={cn('select text-left', isOn ? 'cursor-pointer' : 'disabled')}
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={(event) => {
+          // It opens here, so its part of the list isn't scrolled to
+          event.stopPropagation();
+          setIsOpen(!isOpen);
+        }}
       >
         <span className='placeholder'>{placeholder}</span>
         <Chevron className='chevron' />
@@ -76,36 +76,32 @@ function TypeSelect({ types, emojiOf, isOn, placeholder }: TypesProps & { placeh
   );
 }
 
-interface PanelPreviewProps {
+interface PanelTypesProps {
   data: MessageData;
-  settings: TicketPanelSettings;
-  defaults: TicketPanelAnswer['defaults'];
   /** In the order they're shown in. */
   types: TicketTypeSummary[];
+  useSelect: boolean;
+  /** What it says while it's off, and in the dropdown before a type is picked. */
+  words: TicketPanelAnswer['words'];
   /** Whether tickets can be opened from it, which a posted panel says when they can't. */
   isOn: boolean;
 }
 
-/** A panel as Discord shows it. */
-export function PanelPreview({ data, settings, defaults, types, isOn }: PanelPreviewProps) {
+/** What tickets are opened with, as Discord shows it on a panel. */
+export function PanelTypes({ data, types, useSelect, words, isOn }: PanelTypesProps) {
   const t = useTranslations('ticketsPage.preview');
   const names = namesOf(data, useLocale(), useTimeZone());
-  const text = markdown(namesToMentions(ticketPanelText(settings, defaults, isOn), data.server), names);
   const emojiOf = (emoji: string) => <span className='contents' dangerouslySetInnerHTML={{ __html: emojiImage(emoji, names) }} />;
   return (
-    <MessageFrame bot={data.bot} time={data.now}>
-      <div className='components'>
-        <div className='accent container' style={{ '--accent': toHex(defaults.color) } as React.CSSProperties}>
-          <div className='markup text-display' dangerouslySetInnerHTML={{ __html: text }} />
-          {types.length === 0 && <p className='markup text-(--text-muted)'>{t('none')}</p>}
-          {types.length > 0 &&
-            (settings.useSelect ? (
-              <TypeSelect types={types} emojiOf={emojiOf} isOn={isOn} placeholder={defaults.placeholder} />
-            ) : (
-              <TypeButtons types={types} emojiOf={emojiOf} isOn={isOn} />
-            ))}
-        </div>
-      </div>
-    </MessageFrame>
+    <div className='grid grid-cols-1 gap-2'>
+      {!isOn && <div className='markup text-display' dangerouslySetInnerHTML={{ __html: markdown(`-# ${words.disabled}`, names) }} />}
+      {types.length === 0 && <p className='markup text-(--text-muted)'>{t('none')}</p>}
+      {types.length > 0 &&
+        (useSelect ? (
+          <TypeSelect types={types} emojiOf={emojiOf} isOn={isOn} placeholder={words.placeholder} />
+        ) : (
+          <TypeButtons types={types} emojiOf={emojiOf} isOn={isOn} />
+        ))}
+    </div>
   );
 }

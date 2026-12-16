@@ -2,10 +2,7 @@ import {
   ActionRowBuilder,
   ButtonBuilder,
   ButtonStyle,
-  ContainerBuilder,
   type Guild,
-  heading,
-  HeadingLevel,
   type Message,
   type PermissionsString,
   StringSelectMenuBuilder,
@@ -21,9 +18,12 @@ import { isMessageGone } from 'utility/discord';
 import { DiscordLimits } from 'utility/discordLimits';
 import { guildTranslate, type Translate } from 'utility/i18next';
 import { logger } from 'utility/logger';
+import { buildCustomMessage } from 'utility/messages/build';
+import { type Block, mapBlocks, replaceBoxes, type SlotBlock } from 'utility/messages/content';
 import { KeyedQueue } from 'utility/queue';
-import { quietMessageOf, type ResponsePayload } from 'utility/response';
+import type { ResponsePayload } from 'utility/response';
 import { ThemeColors } from 'utility/theme';
+import { panelContentOf, panelDefaultTexts, TICKET_MESSAGE_ID } from 'utility/tickets/content';
 
 /** The most ticket panels a server can have. */
 export const MAX_TICKET_PANELS = 10;
@@ -39,9 +39,24 @@ const queue = new KeyedQueue();
 
 /** The message members open tickets from. It's public, so pass the server's language. */
 export function buildTicketPanelMessage(panel: TicketPanel, t: Translate): ResponsePayload {
-  const lines = [heading(panel.title ?? t('tickets.panel.title'), HeadingLevel.Three), panel.description ?? t('tickets.panel.description')];
-  if (!panel.enabled) lines.push('', subtext(t('tickets.panel.disabled')));
-  const container = new ContainerBuilder().setAccentColor(ThemeColors.info).addTextDisplayComponents(new TextDisplayBuilder().setContent(lines.join('\n')));
+  const texts = panelDefaultTexts(t);
+  const content = mapBlocks(panelContentOf(panel), (block): (Block | SlotBlock)[] => [
+    block.type === 'text' ? { ...block, text: block.text ?? texts[block.id] ?? '' } : block,
+  ]);
+  // Its texts can mention roles, which mustn't ping everyone who has them. The message is built that way
+  return buildCustomMessage(
+    `${TICKET_MESSAGE_ID.panel}${panel.id}`,
+    replaceBoxes(content, (box) => ({ ...box, color: box.color ?? ThemeColors.info })),
+    new Map(),
+    false,
+    { ticketTypes: typeComponents(panel, t) },
+  );
+}
+
+/** What tickets are opened with: a select or a button per type, turned off with a note while the panel is. */
+function typeComponents(panel: TicketPanel, t: Translate) {
+  const note = panel.enabled ? [] : [new TextDisplayBuilder().setContent(subtext(t('tickets.panel.disabled')))];
+  if (panel.types.length === 0) return note;
 
   if (panel.useSelect) {
     const select = new StringSelectMenuBuilder()
@@ -55,26 +70,25 @@ export function buildTicketPanelMessage(panel: TicketPanel, t: Translate): Respo
           return type.emoji ? option.setEmoji(type.emoji) : option;
         }),
       );
-    container.addActionRowComponents(new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(select));
-  } else {
-    for (let i = 0; i < panel.types.length; i += DiscordLimits.buttonsPerRow) {
-      container.addActionRowComponents(
-        new ActionRowBuilder<ButtonBuilder>().addComponents(
-          panel.types.slice(i, i + DiscordLimits.buttonsPerRow).map((type) => {
-            const button = new ButtonBuilder()
-              .setCustomId(`${TICKET_OPEN_ID.button}${type.id}`)
-              .setLabel(type.name.slice(0, DiscordLimits.buttonLabelLength))
-              .setStyle(ButtonStyle.Secondary)
-              .setDisabled(!panel.enabled);
-            return type.emoji ? button.setEmoji(type.emoji) : button;
-          }),
-        ),
-      );
-    }
+    return [...note, new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(select)];
   }
 
-  // The description can mention roles, which mustn't ping everyone who has them
-  return quietMessageOf(container);
+  const rows: ActionRowBuilder<ButtonBuilder>[] = [];
+  for (let i = 0; i < panel.types.length; i += DiscordLimits.buttonsPerRow) {
+    rows.push(
+      new ActionRowBuilder<ButtonBuilder>().addComponents(
+        panel.types.slice(i, i + DiscordLimits.buttonsPerRow).map((type) => {
+          const button = new ButtonBuilder()
+            .setCustomId(`${TICKET_OPEN_ID.button}${type.id}`)
+            .setLabel(type.name.slice(0, DiscordLimits.buttonLabelLength))
+            .setStyle(ButtonStyle.Secondary)
+            .setDisabled(!panel.enabled);
+          return type.emoji ? button.setEmoji(type.emoji) : button;
+        }),
+      ),
+    );
+  }
+  return [...note, ...rows];
 }
 
 /** The posted message of a panel, or null if it was deleted. Other problems, like Discord being down, are thrown, so a working panel isn't posted twice. */

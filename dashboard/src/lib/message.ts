@@ -3,23 +3,32 @@ import type {
   MessageButton,
   Picture,
   PictureSource,
+  SlotBlock,
+  SlotName,
+  TicketContent as MessageContent,
   WelcomeAnswer,
-  WelcomeBlock as Block,
-  WelcomeContent as MessageContent,
+  WelcomeBlock,
   WelcomeKind as MessageKind,
   WelcomeMessageInput as MessageSettings,
   WelcomeMessages as ServerSettings,
 } from 'bot/api';
 import type { Messages, useTranslations } from 'next-intl';
 
-import { blocksOf, isBox, mapBlocks } from '@/lib/discord/parts';
+import { blocksOf, isBox, mapBlocks, SLOT_COMPONENTS } from '@/lib/discord/parts';
 import { isHttpsLink, type MessageData, pictureSource, pictureUrl } from '@/lib/placeholders';
 
-export type { Block, MessageButton, MessageContent, MessageKind, MessageSettings, Picture, ServerSettings };
+/** A block of a message. Only those around tickets have slots, so the pages of others take them out again when they save what the editor made. */
+export type Block = WelcomeBlock | SlotBlock;
+export type { MessageButton, MessageContent, MessageKind, MessageSettings, Picture, ServerSettings };
 export type { ButtonAction, ButtonColor, RoleMode } from 'bot/api';
 export type Box = BoxOf<Block>;
 export type Part = MessageContent['parts'][number];
-export type BlockType = Block['type'];
+/** What a block can be added as, which a slot can't be. */
+export type BlockType = WelcomeBlock['type'];
+/** What a text that wasn't changed says, by its ID, or null if each is written. */
+export type DefaultText = (id: string) => string | null;
+/** The bot's own parts of a message, by their names: how Discord shows them, and what's said about them in the list. */
+export type SlotViews = Partial<Record<SlotName, { view: React.ReactNode; summary: string }>>;
 /** What can be added: a block, or a box for blocks. */
 export type PartType = BlockType | 'box';
 
@@ -105,6 +114,7 @@ export const textsOf = (content: MessageContent) => blocksOf(content).flatMap((b
 
 /** How many of Discord's parts a block takes: a text beside something is three, and a row counts with its buttons. */
 function componentsOf(block: Block) {
+  if (block.type === 'slot') return SLOT_COMPONENTS[block.slot];
   if (block.type === 'text') return block.accessory ? 3 : 1;
   return block.type === 'buttons' ? 1 + block.buttons.length : 1;
 }
@@ -134,8 +144,8 @@ export const isEmpty = (content: MessageContent) =>
   });
 
 /** Why something of a message isn't right yet, or null if all is, which it also is with nothing in it. The bot checks it again. */
-export function partsProblem(content: MessageContent, takesPlaceholders: boolean): Problem | null {
-  if (textsOf(content).reduce((sum, text) => sum + text.length, 0) > MAX_TEXT) return 'tooLong';
+export function partsProblem(content: MessageContent, takesPlaceholders: boolean, maxText = MAX_TEXT): Problem | null {
+  if (textsOf(content).reduce((sum, text) => sum + text.length, 0) > maxText) return 'tooLong';
   if (countComponents(content) > MAX_PARTS) return 'tooMany';
   const sources = picturesOf(content).map((picture) => picture.source);
   if (sources.some((source) => 'upload' in source && !source.upload)) return 'pictureFile';

@@ -1,10 +1,11 @@
 'use client';
 
-import { Folder, GalleryHorizontalEnd, type LucideIcon, MousePointerClick, SeparatorHorizontal, Type } from 'lucide-react';
+import { Folder, GalleryHorizontalEnd, Lock, type LucideIcon, MessageSquareQuote, MousePointerClick, SeparatorHorizontal, Ticket, Type } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import type { SlotName } from 'bot/api';
 import type { BlockType, PartType } from '@/lib/message';
 
 /** Each kind of part's icon. Their names are in editor.types. */
@@ -15,6 +16,8 @@ export const PART_ICONS: Record<PartType, LucideIcon> = {
   divider: SeparatorHorizontal,
   box: Folder,
 };
+/** Each slot's icon. Their names are in editor.slots. */
+export const SLOT_ICONS: Record<SlotName, LucideIcon> = { ticketTypes: Ticket, ticketAnswers: MessageSquareQuote, ticketButtons: Lock };
 const BLOCK_TYPES: BlockType[] = ['text', 'pictures', 'buttons', 'divider'];
 
 interface AddMenuProps {

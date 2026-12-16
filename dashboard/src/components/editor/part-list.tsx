@@ -16,12 +16,12 @@ import {
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { cn } from 'cn';
-import { ChevronDown, EyeOff, GripVertical, LogOut, MoreHorizontal, PackageOpen, Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, EyeOff, GripVertical, Lock, LogOut, MoreHorizontal, PackageOpen, Plus, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
-import { AddMenu, PART_ICONS } from '@/components/editor/add-menu';
-import { BlockFields } from '@/components/editor/block-fields';
+import { AddMenu, PART_ICONS, SLOT_ICONS } from '@/components/editor/add-menu';
+import { BlockFields, type EditableBlock } from '@/components/editor/block-fields';
 import { ColorDot, ColorPicker } from '@/components/editor/color-picker';
 import { Button } from '@/components/ui/button';
 import {
@@ -33,8 +33,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Toggle } from '@/components/ui/toggle';
-import { isBox, placePart, removePart, replaceBlock, replaceBox } from '@/lib/discord/parts';
-import type { Block, Box, MessageContent, Part, PartType } from '@/lib/message';
+import { isBox, isSlot, placePart, removePart, replaceBlock, replaceBox } from '@/lib/discord/parts';
+import type { Block, Box, DefaultText, MessageContent, Part, PartType, SlotViews } from '@/lib/message';
 import { MAX_PARTS, newBlock, newBox } from '@/lib/message';
 import type { MessageData } from '@/lib/placeholders';
 
@@ -93,10 +93,12 @@ function boxWhenMoved(rows: Row[], activeId: string, overId: string): Box | null
 interface PartListProps {
   content: MessageContent;
   data: MessageData;
-  defaultText: string | null;
+  defaultText: DefaultText;
   defaultColor: number | null;
+  slots: SlotViews;
   /** How long all texts of the message are together. */
   textLength: number;
+  maxText: number;
   /** How many of Discord's components the message takes. */
   components: number;
   /** The blocks that are open, with their fields shown. */
@@ -109,7 +111,21 @@ interface PartListProps {
 }
 
 /** The parts of the message, which are sorted by dragging them, also into and out of boxes, and changed by opening them. */
-export function PartList({ content, data, defaultText, defaultColor, textLength, components, open, added, onToggle, onAdd, onChange }: PartListProps) {
+export function PartList({
+  content,
+  data,
+  defaultText,
+  defaultColor,
+  slots,
+  textLength,
+  maxText,
+  components,
+  open,
+  added,
+  onToggle,
+  onAdd,
+  onChange,
+}: PartListProps) {
   const t = useTranslations('editor');
   const [active, setActive] = useState<Row | null>(null);
   const [overId, setOverId] = useState<string | null>(null);
@@ -138,7 +154,11 @@ export function PartList({ content, data, defaultText, defaultColor, textLength,
     onToggle: () => onToggle(row.id),
     onChange: (block: Block) => onChange(replaceBlock(content, block.id, () => block)),
     onBoxChange: (box: Box) => onChange(replaceBox(content, box.id, () => box)),
-    onRemove: () => onChange(removePart(content, row.id)),
+    onRemove: () => {
+      if (row.kind !== 'box') return onChange(removePart(content, row.id));
+      // The bot's own parts in a box stay, where the box was
+      onChange({ parts: content.parts.flatMap((part): Part[] => (part.id === row.id ? row.box.blocks.filter(isSlot) : [part])) });
+    },
     onPlace: (block: Block, box: Box | null) => {
       // Out of its box, it goes right after it
       const after = row.kind === 'block' && row.box ? content.parts.findIndex((part) => part.id === row.box?.id) + 1 : undefined;
@@ -177,7 +197,9 @@ export function PartList({ content, data, defaultText, defaultColor, textLength,
                   data={data}
                   defaultText={defaultText}
                   defaultColor={defaultColor}
+                  slots={slots}
                   textLength={textLength}
+                  maxText={maxText}
                   // Closed while something is dragged, so the rows are short and the same height, also for the steps of the keyboard
                   isOpen={open.has(row.id) && !active}
                   isAdded={added === row.id}
@@ -187,7 +209,7 @@ export function PartList({ content, data, defaultText, defaultColor, textLength,
             })}
           </ul>
         </SortableContext>
-        <DragOverlay>{active && <RowHeader row={active} isOverlay defaultColor={defaultColor} />}</DragOverlay>
+        <DragOverlay>{active && <RowHeader row={active} isOverlay defaultText={defaultText} defaultColor={defaultColor} slots={slots} />}</DragOverlay>
       </DndContext>
       {content.parts.length === 0 && <p className='text-sm text-muted-foreground'>{t('list.empty')}</p>}
       {/* A button for each, as in one click is how most is added */}
@@ -215,9 +237,11 @@ interface RowProps {
   box: Box | null;
   boxes: Box[];
   data: MessageData;
-  defaultText: string | null;
+  defaultText: DefaultText;
   defaultColor: number | null;
+  slots: SlotViews;
   textLength: number;
+  maxText: number;
   isOpen: boolean;
   isAdded: boolean;
   onToggle: () => void;
@@ -262,13 +286,14 @@ function SortableRow(props: RowProps) {
       ) : (
         <div className='rounded-lg border bg-card'>
           <RowHeader {...props} handle={{ ref: setActivatorNodeRef, ...attributes, ...listeners }} />
-          {row.kind === 'block' && props.isOpen && (
+          {row.kind === 'block' && !isSlot(row.block) && props.isOpen && (
             <div id={`part-${row.id}-fields`} className='border-t p-3'>
               <BlockFields
                 block={row.block}
                 data={props.data}
-                defaultText={props.defaultText}
+                defaultText={props.defaultText(row.block.id)}
                 textLength={props.textLength}
+                maxText={props.maxText}
                 autoFocus={props.isAdded}
                 onChange={props.onChange}
               />
@@ -283,10 +308,10 @@ function SortableRow(props: RowProps) {
 const rowNumber = (boxes: Box[], box: Box) => boxes.findIndex((entry) => entry.id === box.id) + 1;
 
 /** What's said about a block when it's closed. */
-function summaryOf(block: Block, defaultText: string | null, t: ReturnType<typeof useTranslations<'editor.summary'>>) {
+function summaryOf(block: EditableBlock, defaultText: DefaultText, t: ReturnType<typeof useTranslations<'editor.summary'>>) {
   switch (block.type) {
     case 'text':
-      return (block.text ?? defaultText ?? '').split('\n').find((line) => line.trim()) ?? t('empty');
+      return (block.text ?? defaultText(block.id) ?? '').split('\n').find((line) => line.trim()) ?? t('empty');
     case 'pictures':
       return t('pictures', { count: block.pictures.length });
     case 'divider':
@@ -296,35 +321,39 @@ function summaryOf(block: Block, defaultText: string | null, t: ReturnType<typeo
   }
 }
 
-type HeaderProps = Partial<RowProps> & {
-  row: Row;
-  defaultColor: number | null;
-  /** The copy that follows the pointer while it's dragged. */
-  isOverlay?: boolean;
-  handle?: React.ComponentProps<'button'> & { ref?: React.Ref<HTMLButtonElement> };
-};
+type HeaderProps = Partial<RowProps> &
+  Pick<RowProps, 'row' | 'defaultText' | 'defaultColor' | 'slots'> & {
+    /** The copy that follows the pointer while it's dragged. */
+    isOverlay?: boolean;
+    handle?: React.ComponentProps<'button'> & { ref?: React.Ref<HTMLButtonElement> };
+  };
 
 /** The row's name, what's in it, and what can be done with it. */
-function RowHeader({ row, boxes = [], defaultText = null, defaultColor, isOpen, isAdded, isOverlay, handle, ...props }: HeaderProps) {
+function RowHeader({ row, boxes = [], defaultText, defaultColor, slots, isOpen, isAdded, isOverlay, handle, ...props }: HeaderProps) {
   const t = useTranslations('editor');
   const summaryTexts = useTranslations('editor.summary');
   if (row.kind === 'end') return null;
-  const type = row.kind === 'box' ? 'box' : row.block.type;
-  const Icon = PART_ICONS[type];
-  const title = row.kind === 'box' ? t('list.boxTitle', { number: row.number }) : t(`types.${type}`);
-  const summary =
-    row.kind === 'box'
-      ? row.box.blocks.length === 0
-        ? summaryTexts('empty')
-        : summaryTexts('blocks', { count: row.box.blocks.length })
-      : summaryOf(row.block, defaultText, summaryTexts);
+  const slot = row.kind === 'block' && isSlot(row.block) ? row.block.slot : null;
+
+  /** The row's icon, name and what's in it. */
+  function describe(shown: Exclude<Row, { kind: 'end' }>) {
+    if (shown.kind === 'box') {
+      const { blocks } = shown.box;
+      const summary = blocks.length === 0 ? summaryTexts('empty') : summaryTexts('blocks', { count: blocks.length });
+      return { Icon: PART_ICONS.box, title: t('list.boxTitle', { number: shown.number }), summary };
+    }
+    const { block } = shown;
+    if (isSlot(block)) return { Icon: SLOT_ICONS[block.slot], title: t(`slots.${block.slot}`), summary: slots[block.slot]?.summary };
+    return { Icon: PART_ICONS[block.type], title: t(`types.${block.type}`), summary: summaryOf(block, defaultText, summaryTexts) };
+  }
+  const { Icon, title, summary } = describe(row);
 
   return (
     <div className={cn('flex items-center gap-1 p-1.5', isOverlay && 'rounded-lg border bg-card shadow-lg')}>
       <Button variant='ghost' size='icon-sm' aria-label={t('list.move', { part: title })} className='cursor-grab touch-none' {...handle}>
         <GripVertical />
       </Button>
-      {row.kind === 'block' ? (
+      {row.kind === 'block' && !slot ? (
         <button
           type='button'
           aria-expanded={isOpen}
@@ -376,10 +405,17 @@ function RowHeader({ row, boxes = [], defaultText = null, defaultColor, isOpen, 
                 {t('list.unbox')}
               </DropdownMenuItem>
             )}
-            <DropdownMenuItem variant='destructive' onSelect={props.onRemove}>
-              <Trash2 />
-              {row.kind === 'box' ? t('list.deleteBox') : t('list.delete')}
-            </DropdownMenuItem>
+            {slot ? (
+              <DropdownMenuItem disabled>
+                <Lock />
+                {t('list.required')}
+              </DropdownMenuItem>
+            ) : (
+              <DropdownMenuItem variant='destructive' onSelect={props.onRemove}>
+                <Trash2 />
+                {row.kind === 'box' ? t('list.deleteBox') : t('list.delete')}
+              </DropdownMenuItem>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
       )}

@@ -992,9 +992,8 @@ model TicketPanel {
   messageId   String?
   // Only shown to admins, to tell panels apart
   name        String
-  // Null to use the default text
-  title       String?
-  description String?
+  // What its message is made of, with a place for the types: { parts }. Null is the default message
+  message     Json?
   // A select to pick the type from instead of a button per type
   useSelect   Boolean @default(false)
   enabled     Boolean @default(true)
@@ -1037,8 +1036,8 @@ model TicketType {
   maxOpen        Int        @default(1)
   // Where openings, closes, transcripts and ratings are posted. Null is nowhere
   logChannelId   String?
-  // The first message in a ticket, with placeholders. Null is the default text in the server's language
-  openingText    String?
+  // What the first message in a ticket is made of, with places for the answers and buttons: { parts }. Null is the default message
+  message        Json?
   // Asked in a popup before the ticket opens, at most 5
   questions      String[]   @default([])
   // Hours without a message after which a ticket is closed, after a warning. Null never closes them

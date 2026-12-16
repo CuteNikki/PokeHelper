@@ -1,28 +1,18 @@
-import {
-  ActionRowBuilder,
-  bold,
-  ButtonBuilder,
-  ButtonStyle,
-  ContainerBuilder,
-  type GuildMember,
-  roleMention,
-  SeparatorBuilder,
-  SeparatorSpacingSize,
-  subtext,
-  TextDisplayBuilder,
-  userMention,
-} from 'discord.js';
+import { ActionRowBuilder, bold, ButtonBuilder, ButtonStyle, type GuildMember, TextDisplayBuilder } from 'discord.js';
 
 import type { TicketAnswer, TicketType } from 'database/tickets';
 
 import { DiscordLimits } from 'utility/discordLimits';
 import { buttonIcon } from 'utility/emojis';
 import type { Translate } from 'utility/i18next';
-import { messageOf, type ResponsePayload } from 'utility/response';
+import { buildCustomMessage } from 'utility/messages/build';
+import { replaceBoxes, withoutSlot } from 'utility/messages/content';
+import type { ResponsePayload } from 'utility/response';
 import { quote, shorten } from 'utility/text';
 import { ThemeColors } from 'utility/theme';
+import { ANSWER_ROOM, TICKET_MESSAGE_ID, ticketContentOf, ticketDefaultTexts } from 'utility/tickets/content';
+import { fillContent, templatesOf } from 'utility/welcome/content';
 import { placeholderValues } from 'utility/welcome/message';
-import { fillPlaceholders } from 'utility/welcome/placeholders';
 
 /** Custom IDs of the buttons in tickets. They find their ticket by the channel they're used in. */
 export const TICKET_BUTTON_ID = {
@@ -34,12 +24,14 @@ export const TICKET_BUTTON_ID = {
   confirmDelete: 'ticket:confirm-delete:',
 } as const;
 
-/** The most characters of an answer, short enough that all 5 and the opening text fit in one message. */
+/** The most characters of an answer, short enough that all 5 and some text of the message's own fit in it. */
 export const MAX_ANSWER_LENGTH = 500;
 
-/** The questions with what was answered, each as a heading with its answer quoted under it. */
+const BETWEEN_ANSWERS = '\n\n';
+
+/** The questions with what was answered, each as a heading with its answer quoted under it, which makes one with many lines longer. */
 const formatAnswers = (answers: TicketAnswer[]) =>
-  answers.map((entry) => `${bold(entry.question)}\n${quote(shorten(entry.answer, MAX_ANSWER_LENGTH))}`).join('\n\n');
+  answers.map((entry) => shorten(`${bold(entry.question)}\n${quote(entry.answer)}`, ANSWER_ROOM - BETWEEN_ANSWERS.length)).join(BETWEEN_ANSWERS);
 
 /** The buttons of an open ticket. */
 export const openTicketButtons = (t: Translate) =>
@@ -60,41 +52,31 @@ export const closedTicketButtons = (t: Translate) =>
   );
 
 /**
- * The first message of a ticket: who it's for and which staff, the type's opening text, the answers and the buttons. It's public, so
- * pass the server's language. Only whoever opened it is pinged, and the staff roles if the type says so.
+ * The first message of a ticket, as the type has it, with the answers and the buttons in it. It's public, so pass the server's language.
+ * Only whoever opened it is pinged, and the staff roles if the type says so.
  */
 export async function buildTicketOpeningMessage(
   member: GuildMember,
-  type: Pick<TicketType, 'name' | 'openingText' | 'staffRoleIds' | 'pingStaff'>,
+  type: Pick<TicketType, 'id' | 'name' | 'message' | 'staffRoleIds' | 'pingStaff'>,
   number: number,
   answers: TicketAnswer[],
   t: Translate,
 ): Promise<ResponsePayload> {
-  const staff = type.staffRoleIds.filter((id) => member.guild.roles.cache.has(id));
-  const mentions = [userMention(member.id), ...staff.map((id) => roleMention(id))].join(' ');
-  const footer = subtext(t('tickets.message.footer', { number, type: type.name }));
+  const staffRoleIds = type.staffRoleIds.filter((id) => member.guild.roles.cache.has(id));
+  const texts = ticketDefaultTexts(t);
+  const defaultText = (id: string) => texts[id] ?? '';
+  const content = answers.length > 0 ? ticketContentOf(type) : withoutSlot(ticketContentOf(type), 'ticketAnswers');
+  const values = { ...(await placeholderValues(member, templatesOf(content, defaultText))), ticket: { number, type: type.name, staffRoleIds } };
+
+  // Placeholders can make the texts longer than they were typed, so they get what the answers leave of the message's limit
   const answersText = formatAnswers(answers);
-
-  const template = type.openingText ?? t('tickets.defaults.openingText');
-  const values = await placeholderValues(member, [template]);
-  // A text that only had placeholders without a value would be empty, which Discord refuses
-  const filled = fillPlaceholders(template, values, t).text.trim() || fillPlaceholders(t('tickets.defaults.openingText'), values, t).text;
-  // Placeholders can make the text longer than it was typed, so it gets what's left of the message's limit
-  const room = DiscordLimits.messageTextLength - mentions.length - footer.length - answersText.length;
-  const text = shorten(filled, room);
-
-  const container = new ContainerBuilder()
-    .setAccentColor(ThemeColors.info)
-    .addTextDisplayComponents(new TextDisplayBuilder().setContent(mentions), new TextDisplayBuilder().setContent(text));
-  if (answersText) {
-    container
-      .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small))
-      .addTextDisplayComponents(new TextDisplayBuilder().setContent(answersText));
-  }
-  container
-    .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small))
-    .addTextDisplayComponents(new TextDisplayBuilder().setContent(footer))
-    .addActionRowComponents(openTicketButtons(t));
-
-  return { ...messageOf(container), allowedMentions: { users: [member.id], roles: type.pingStaff ? staff : [] } };
+  const filled = fillContent(content, defaultText, values, t, DiscordLimits.messageTextLength - answersText.length).content;
+  const payload = buildCustomMessage(
+    `${TICKET_MESSAGE_ID.type}${type.id}`,
+    replaceBoxes(filled, (box) => ({ ...box, color: box.color ?? ThemeColors.info })),
+    new Map(),
+    false,
+    { ticketAnswers: answersText ? [new TextDisplayBuilder().setContent(answersText)] : [], ticketButtons: [openTicketButtons(t)] },
+  );
+  return { ...payload, allowedMentions: { users: [member.id], roles: type.pingStaff ? staffRoleIds : [] } };
 }

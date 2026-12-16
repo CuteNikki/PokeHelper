@@ -4,6 +4,7 @@ import {
   type Guild,
   type GuildMember,
   LabelBuilder,
+  type Message,
   MessageFlags,
   ModalBuilder,
   type ModalSubmitInteraction,
@@ -107,6 +108,24 @@ async function openTicket(member: GuildMember, typeId: string, answers: TicketAn
   });
 }
 
+/** Post a ticket's first message. When Discord refuses the one a server made, it's the default one, so a ticket always has its buttons. */
+async function postOpeningMessage(
+  channel: TicketChannel,
+  member: GuildMember,
+  type: TicketTypeWithPanel,
+  number: number,
+  answers: TicketAnswer[],
+  t: Translate,
+): Promise<Message> {
+  try {
+    return await channel.send(await buildTicketOpeningMessage(member, type, number, answers, t));
+  } catch (error) {
+    if (type.message === null) throw error;
+    logger.warn(error, `Failed to post the message of ticket type ${type.id}, posting the default one`);
+    return channel.send(await buildTicketOpeningMessage(member, { ...type, message: null }, number, answers, t));
+  }
+}
+
 /** Make a ticket's channel, save it and post its first message, or null if Discord refused to make the channel. */
 async function makeTicket(guild: Guild, member: GuildMember, type: TicketTypeWithPanel, answers: TicketAnswer[]): Promise<TicketChannel | null> {
   // Everything in the ticket is in the server's language, as the staff read it too
@@ -135,7 +154,7 @@ async function makeTicket(guild: Guild, member: GuildMember, type: TicketTypeWit
 
   // The ticket works without its first message, so a problem with it only gets logged
   try {
-    const message = await channel.send(await buildTicketOpeningMessage(member, type, number, answers, gt));
+    const message = await postOpeningMessage(channel, member, type, number, answers, gt);
     await updateTicket(ticketId, { messageId: message.id });
   } catch (error) {
     logger.error(error, `Failed to post the first message of ticket #${number} in guild ${guild.id}`);

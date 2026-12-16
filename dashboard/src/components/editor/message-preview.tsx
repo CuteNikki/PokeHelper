@@ -10,7 +10,7 @@ import { AppTag, ExternalIcon } from '@/components/editor/discord-icons';
 import { LocalTime } from '@/components/local-time';
 import { emojiImage, markdown, type Names } from '@/lib/discord/markdown';
 import { isBox } from '@/lib/discord/parts';
-import type { Block, Box, MessageButton, MessageContent, Picture } from '@/lib/message';
+import type { Block, Box, DefaultText, MessageButton, MessageContent, Picture, SlotViews } from '@/lib/message';
 import { urlOf } from '@/lib/message';
 import { namesToMentions } from '@/lib/mentions';
 import { fillPlaceholders, type MessageData } from '@/lib/placeholders';
@@ -42,20 +42,20 @@ interface MessagePreviewProps {
   content: MessageContent;
   data: MessageData;
   names: Names;
-  /** What a text says that wasn't changed, or null if each is written. */
-  defaultText: string | null;
+  defaultText: DefaultText;
   /** The color of a box that has none picked, or null if it then has none. */
   defaultColor: number | null;
+  slots: SlotViews;
   /** Opens a part in the list under the preview. */
   onOpen: (id: string) => void;
 }
 
 /** The message as Discord shows it, which only shows it: it's changed in the list under it, and clicking a part opens it there. */
-export function MessagePreview({ content, data, names, defaultText, defaultColor, onOpen }: MessagePreviewProps) {
+export function MessagePreview({ content, data, names, defaultText, defaultColor, slots, onOpen }: MessagePreviewProps) {
   /** The boxes that are spoilers which were clicked, as Discord shows them then. */
   const t = useTranslations('editor.preview');
   const [revealed, setRevealed] = useState<ReadonlySet<string>>(new Set());
-  const view = { data, names, defaultText, onOpen };
+  const view = { data, names, defaultText, slots, onOpen };
 
   return (
     <MessageFrame bot={data.bot} time={data.now}>
@@ -88,7 +88,8 @@ export function MessagePreview({ content, data, names, defaultText, defaultColor
 interface ViewProps {
   data: MessageData;
   names: Names;
-  defaultText: string | null;
+  defaultText: DefaultText;
+  slots: SlotViews;
   onOpen: (id: string) => void;
 }
 
@@ -227,11 +228,11 @@ function Gallery({ pictures, data }: { pictures: Picture[]; data: MessageData })
   );
 }
 
-function BlockContent({ block, data, names, defaultText }: Omit<ViewProps, 'onOpen'> & { block: Block }) {
+function BlockContent({ block, data, names, defaultText, slots }: Omit<ViewProps, 'onOpen'> & { block: Block }) {
   const t = useTranslations('editor.preview');
   switch (block.type) {
     case 'text': {
-      const text = <TextView text={block.text ?? defaultText ?? ''} data={data} names={names} />;
+      const text = <TextView text={block.text ?? defaultText(block.id) ?? ''} data={data} names={names} />;
       const { accessory } = block;
       if (!accessory) return text;
       return (
@@ -250,6 +251,8 @@ function BlockContent({ block, data, names, defaultText }: Omit<ViewProps, 'onOp
     case 'pictures':
       if (block.pictures.length === 0) return <p className='markup text-(--text-muted)'>{t('noPictures')}</p>;
       return <Gallery pictures={block.pictures} data={data} />;
+    case 'slot':
+      return slots[block.slot]?.view;
     case 'divider':
       return <div className={cn('separator', block.spacing, block.line && 'divider')} />;
     case 'buttons':

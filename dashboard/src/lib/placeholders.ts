@@ -29,8 +29,11 @@ export interface MessageData {
 /** Whether the message takes placeholders at all, which only those about a member do. */
 export const hasPlaceholders = ({ placeholders }: MessageData) => Object.keys(placeholders).length > 0;
 
-/** The bot's placeholders, in the order they're suggested. What each is comes with the page, from the bot's reference. */
+/** The bot's placeholders, in the order they're suggested, as far as the message has them. What each is comes with the page. */
 export const PLACEHOLDER_NAMES = [
+  'ticket.number',
+  'ticket.type',
+  'ticket.staff',
   'user',
   'user.name',
   'user.username',

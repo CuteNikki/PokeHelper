@@ -548,9 +548,8 @@ export interface TicketCreateAnswer {
 export interface TicketPanelSettings {
   /** Only for admins. */
   name: string;
-  /** Null is the default one, like for the description. Mentions are written by name, like #rules. */
-  title: string | null;
-  description: string | null;
+  /** Its message, with the slot ticketTypes. Mentions are written by name, like #rules. */
+  message: TicketContent;
   channelId: string;
   enabled: boolean;
   /** Whether the types are picked from a dropdown instead of a button each. */
@@ -575,6 +574,15 @@ export interface TicketTypeSummary {
   problem: TicketTypeProblem | null;
 }
 
+/** What a message around tickets has where nothing was changed, in the server's language. */
+export interface TicketMessageDefaults {
+  content: TicketContent;
+  /** What texts that are null say, by their IDs. */
+  texts: Record<string, string>;
+  /** The color of boxes without one. */
+  color: number;
+}
+
 /** GET and PUT /servers/:id/tickets/:panel, and POST to .../post. */
 export interface TicketPanelAnswer {
   id: string;
@@ -585,11 +593,13 @@ export interface TicketPanelAnswer {
   types: TicketTypeSummary[];
   /** Whether tickets are turned on for the server at all. */
   isFeatureOn: boolean;
+  customMessages: CustomMessageInfo[];
   /** When it was asked, in milliseconds, which dates are shown relative to. */
   now: number;
-  /** What the posted message says where nothing was changed, in the server's language, and its color. */
-  defaults: { title: string; description: string; disabled: string; placeholder: string; color: number };
-  limits: { types: number; name: number; title: number; description: number };
+  defaults: TicketMessageDefaults;
+  /** What the slot of the types says, in the server's language: the note while they're off, and what's in the dropdown before one is picked. */
+  words: { disabled: string; placeholder: string };
+  limits: { types: number; name: number };
 }
 
 export interface TicketPanelSaveInput {
@@ -617,8 +627,11 @@ export interface TicketTypeSettings {
   /** How many open tickets someone can have at once. */
   maxOpen: number;
   logChannelId: string | null;
-  /** The first message of a ticket, with the placeholders of welcome messages. Null is the default. Mentions are written by name. */
-  openingText: string | null;
+  /**
+   * The first message of a ticket, with the slots ticketAnswers and ticketButtons. Its texts take the placeholders of welcome messages and
+   * those about the ticket. Mentions are written by name.
+   */
+  message: TicketContent;
   /** Asked in a popup before a ticket opens. */
   questions: string[];
   /** Hours without a message after which a ticket is closed, or null for never. */
@@ -639,24 +652,25 @@ export interface TicketTypeAnswer {
   blockedCategories: string[];
   /** Channels the bot isn't allowed to post logs in. */
   blockedLogChannels: string[];
-  /** What each placeholder is filled with for whoever asks, by its name. */
+  /** What each placeholder is filled with for whoever asks, by its name, in an example of a ticket. */
   placeholders: Record<string, PlaceholderAnswer>;
+  customMessages: CustomMessageInfo[];
   now: number;
-  /**
-   * What a ticket says where nothing was changed, and what's always the same, in the server's language. The footer has {type} where the
-   * type's name goes, and the number is the one tickets are shown with.
-   */
-  defaults: {
-    nameFormat: string;
-    openingText: string;
-    footer: string;
-    number: string;
-    close: { label: string; emoji: string };
-    claim: { label: string; emoji: string };
-    color: number;
-  };
+  defaults: TicketMessageDefaults & { nameFormat: string };
+  /** The number of the example as it's in its name, and the buttons every ticket has, in the server's language. */
+  example: { number: string; close: { label: string; emoji: string }; claim: { label: string; emoji: string } };
   choices: { maxOpen: number[]; autoCloseHours: number[] };
-  limits: { name: number; description: number; nameFormat: number; staffRoles: number; openingText: number; questions: number; question: number };
+  limits: {
+    name: number;
+    description: number;
+    nameFormat: number;
+    staffRoles: number;
+    questions: number;
+    question: number;
+    /** How long the message's texts can be together, of which each question takes some for its answer. */
+    text: number;
+    answer: number;
+  };
 }
 
 export interface TicketTypeSaveInput {

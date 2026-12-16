@@ -1,9 +1,17 @@
 import { ensureGuild } from 'database/guild';
 import { prisma } from 'database/index';
 
+import type { TicketContent } from 'api/types';
+
 import type { Prisma, Ticket, TicketMode, TicketPriority, TicketStatus, TicketType } from 'generated/prisma/client';
 
 export type { Ticket, TicketMode, TicketPriority, TicketStatus, TicketType };
+
+/** Columns with their message as it's saved, if it's one of them. Plain data, which Prisma's type for JSON can't tell from an interface. */
+const withJson = <D extends { message?: TicketContent }>({ message, ...columns }: D) => ({
+  ...columns,
+  ...(message && { message: message as unknown as Prisma.InputJsonObject }),
+});
 
 // Types are listed in the order of their buttons. Two added in the same moment can have the same position
 const withTypes = { types: { orderBy: [{ position: 'asc' }, { createdAt: 'asc' }] } } satisfies Prisma.TicketPanelInclude;
@@ -50,11 +58,12 @@ export async function createTicketPanel(guildId: string, channelId: string, name
 
 export const updateTicketPanel = async (
   id: string,
-  data: Partial<Pick<TicketPanel, 'channelId' | 'messageId' | 'name' | 'title' | 'description' | 'useSelect' | 'enabled'>>,
-) => prisma.ticketPanel.update({ where: { id }, data, include: withTypes });
+  data: Partial<Pick<TicketPanel, 'channelId' | 'messageId' | 'name' | 'useSelect' | 'enabled'> & { message: TicketContent }>,
+) => prisma.ticketPanel.update({ where: { id }, data: withJson(data), include: withTypes });
 
 /** What can be changed of a panel all at once. Its message is moved and posted on its own. */
-export type TicketPanelChanges = Pick<TicketPanel, 'name' | 'title' | 'description' | 'useSelect' | 'enabled'> & {
+export type TicketPanelChanges = Pick<TicketPanel, 'name' | 'useSelect' | 'enabled'> & {
+  message: TicketContent;
   /** All of its types, in their new order. */
   typeIds: string[];
 };
@@ -71,7 +80,7 @@ export const saveTicketPanel = async (id: string, { typeIds, ...columns }: Ticke
     const before = await tx.ticketPanel.findUnique({ where: { id }, include: withTypes });
     if (!before || !isCurrent(before)) return false;
 
-    await tx.ticketPanel.update({ where: { id }, data: columns });
+    await tx.ticketPanel.update({ where: { id }, data: withJson(columns) });
     for (const [position, typeId] of typeIds.entries()) {
       await tx.ticketType.updateMany({ where: { id: typeId, panelId: id, position: { not: position } }, data: { position } });
     }
@@ -99,9 +108,12 @@ export async function createTicketType(panel: Pick<TicketPanel, 'id' | 'guildId'
 }
 
 /** What can be changed of a type. Its position is the panel's to change. */
-export type TicketTypeChanges = Omit<TicketType, 'id' | 'guildId' | 'panelId' | 'position' | 'createdAt' | 'updatedAt'>;
+export type TicketTypeChanges = Omit<TicketType, 'id' | 'guildId' | 'panelId' | 'position' | 'message' | 'createdAt' | 'updatedAt'> & {
+  message: TicketContent;
+};
 
-export const updateTicketType = async (id: string, data: Partial<TicketTypeChanges>) => prisma.ticketType.update({ where: { id }, data, include: withPanel });
+export const updateTicketType = async (id: string, data: Partial<TicketTypeChanges>) =>
+  prisma.ticketType.update({ where: { id }, data: withJson(data), include: withPanel });
 
 /** Save all settings of a type at once, unless they were changed since they were loaded, like {@link saveTicketPanel}. */
 export const saveTicketType = async (id: string, data: TicketTypeChanges, isCurrent: (type: TicketTypeWithPanel) => boolean) =>
@@ -109,7 +121,7 @@ export const saveTicketType = async (id: string, data: TicketTypeChanges, isCurr
     await tx.$queryRaw`SELECT 1 FROM "TicketType" WHERE "id" = ${id} FOR UPDATE`;
     const before = await tx.ticketType.findUnique({ where: { id }, include: withPanel });
     if (!before || !isCurrent(before)) return false;
-    await tx.ticketType.update({ where: { id }, data });
+    await tx.ticketType.update({ where: { id }, data: withJson(data) });
     return true;
   });
 

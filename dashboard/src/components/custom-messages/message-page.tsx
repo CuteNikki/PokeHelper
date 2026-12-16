@@ -21,6 +21,7 @@ import { useUploads } from '@/hooks/use-uploads';
 import { customMessageExamples, customMessageProblem } from '@/lib/custom-messages';
 import { setPictureSource } from '@/lib/message';
 import { serverPath } from '@/lib/pages';
+import { withoutSlots } from '@/lib/discord/parts';
 import type { MessageData } from '@/lib/placeholders';
 
 function GeneralSection({ id, name, channel }: { id?: string; name: React.ReactNode; channel: React.ReactNode }) {
@@ -62,7 +63,7 @@ export function CustomMessagePage({ server, bot, message }: CustomMessagePagePro
   const uploadsWith = useUploads({
     serverId: server.id,
     maxSize: limits.uploadSize,
-    onUploaded: (pictureId, upload) => change((before) => ({ ...before, content: setPictureSource(before.content, pictureId, { upload }) })),
+    onUploaded: (pictureId, upload) => change((before) => ({ ...before, content: withoutSlots(setPictureSource(before.content, pictureId, { upload })) })),
   });
   const { answer, setAnswer, settings, change, save, bar } = useDraft({
     loaded: message,
@@ -96,7 +97,7 @@ export function CustomMessagePage({ server, bot, message }: CustomMessagePagePro
         <MessageEditor
           data={data}
           content={settings.content}
-          defaultText={null}
+          defaultText={() => null}
           defaultColor={null}
           examples={customMessageExamples(t)}
           previewHint={t('previewHint')}
@@ -152,7 +153,7 @@ export function CustomMessagePage({ server, bot, message }: CustomMessagePagePro
               />
             </DeleteSection>
           }
-          onChange={(content) => set({ content })}
+          onChange={(content) => set({ content: withoutSlots(content) })}
         >
           <MessageStatus
             server={server}

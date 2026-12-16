@@ -3,10 +3,26 @@ import { createHash } from 'node:crypto';
 import { ChannelType, type Guild, messageLink, type PermissionsString } from 'discord.js';
 
 import type { Access } from 'api/access';
-import { checkPostChannel } from 'api/checks';
-import { asBoolean, asFields, asListOf, asOneOf, asSnowflake, asText, asUniqueList, orNull } from 'api/content';
+import { checkPostChannel, checkRoles } from 'api/checks';
+import {
+  asBoolean,
+  asFields,
+  asListOf,
+  asOneOf,
+  asSnowflake,
+  asText,
+  asTicketContentInput,
+  asUniqueList,
+  buttonRolesOf,
+  checkShownMessages,
+  checkTextLength,
+  mapTexts,
+  orNull,
+  withButtonEmojis,
+} from 'api/content';
 import { ApiError } from 'api/error';
 import type {
+  TicketContent,
   TicketCreateAnswer,
   TicketMode,
   TicketPanelAnswer,
@@ -18,6 +34,7 @@ import type {
   TicketTypeProblem,
   TicketTypeSettings,
 } from 'api/types';
+import { customMessagesOf } from 'api/welcome';
 
 import { getFeatureSwitches } from 'database/features';
 import {
@@ -37,14 +54,11 @@ import {
 
 import {
   AUTO_CLOSE_HOURS,
-  MAX_DESCRIPTION_LENGTH,
   MAX_NAME_FORMAT_LENGTH,
   MAX_NAME_LENGTH,
   MAX_OPEN_CHOICES,
-  MAX_OPENING_TEXT_LENGTH,
   MAX_QUESTIONS,
   MAX_STAFF_ROLES,
-  MAX_TITLE_LENGTH,
   MAX_TYPE_DESCRIPTION_LENGTH,
 } from 'settings/tickets';
 
@@ -59,6 +73,20 @@ import { ThemeColors } from 'utility/theme';
 import { canHaveTicketThreads, missingTicketPermissions, TICKET_CHANNEL_PERMISSIONS, TICKET_LOG_PERMISSIONS } from 'utility/tickets/access';
 import { ticketNumber } from 'utility/tickets/channel';
 import {
+  ANSWER_ROOM,
+  defaultPanelContent,
+  defaultTicketContent,
+  PANEL_SLOTS,
+  PANEL_TEXT_ID,
+  panelContentOf,
+  panelDefaultTexts,
+  TICKET_SLOTS,
+  TICKET_TEXT_ID,
+  ticketContentOf,
+  ticketDefaultTexts,
+  ticketTextLength,
+} from 'utility/tickets/content';
+import {
   deleteTicketPanel,
   MAX_PANEL_TYPES,
   MAX_TICKET_PANELS,
@@ -67,9 +95,9 @@ import {
   syncTicketPanelMessage,
   TICKET_PANEL_PERMISSIONS,
 } from 'utility/tickets/panel';
-import { mentionsToNames, mentionTargets, namesToMentions } from 'utility/welcome/mentions';
+import { mentionsToNames, namesToMentions } from 'utility/welcome/mentions';
 import { placeholderValues } from 'utility/welcome/message';
-import { filledStyles, PLACEHOLDER_NAMES } from 'utility/welcome/placeholders';
+import { filledStyles, PLACEHOLDER_NAMES, TICKET_PLACEHOLDER_NAMES } from 'utility/welcome/placeholders';
 
 /** Posting a panel again: a few in a row, but not enough to flood a channel. */
 const POST_LIMIT = { uses: 3, window: 30 * SECOND };
@@ -113,6 +141,19 @@ function asNewName(value: unknown): string {
   return name;
 }
 
+const asPanelMessage = asTicketContentInput({ slots: PANEL_SLOTS, defaultTexts: Object.values(PANEL_TEXT_ID), hasMember: false });
+const asTypeMessage = asTicketContentInput({ slots: TICKET_SLOTS, defaultTexts: Object.values(TICKET_TEXT_ID), hasMember: true });
+
+/** A message as it's saved, with everything in it checked against the server and what the message was before. */
+async function messageOf(access: Access, sent: TicketContent, current: TicketContent, maxLength: number): Promise<TicketContent> {
+  const { guild } = access;
+  const content = withButtonEmojis(mapTexts(sent, namesToMentions, guild), guild.emojis.cache.values());
+  checkTextLength(content, maxLength);
+  checkRoles(access, buttonRolesOf(content), buttonRolesOf(current));
+  checkShownMessages(content, current, await customMessagesOf(guild));
+  return content;
+}
+
 // Panels
 
 /** The settings as the page sends them, with everything in them checked except for whether they fit the server. */
@@ -120,8 +161,7 @@ export function asTicketPanelSettings(value: unknown): TicketPanelSettings {
   const sent = asFields(value);
   return {
     name: asFilledText(sent.name),
-    title: asOptionalText(sent.title),
-    description: asOptionalText(sent.description),
+    message: asPanelMessage(sent.message),
     channelId: asSnowflake(sent.channelId),
     enabled: asBoolean(sent.enabled),
     useSelect: asBoolean(sent.useSelect),
@@ -132,8 +172,7 @@ export function asTicketPanelSettings(value: unknown): TicketPanelSettings {
 /** The saved settings, with mentions as they're saved. */
 const panelSettingsOf = (panel: TicketPanel): TicketPanelSettings => ({
   name: panel.name,
-  title: panel.title,
-  description: panel.description,
+  message: panelContentOf(panel),
   channelId: panel.channelId,
   enabled: panel.enabled,
   useSelect: panel.useSelect,
@@ -198,18 +237,13 @@ async function loadPanel(guild: Guild, panelId: string): Promise<TicketPanel> {
 }
 
 export async function getTicketPanelPage({ guild }: Access, panelId: string): Promise<TicketPanelAnswer> {
-  const [panel, { ticketsEnabled }] = await Promise.all([loadPanel(guild, panelId), getFeatureSwitches(guild.id)]);
+  const [panel, { ticketsEnabled }, customMessages] = await Promise.all([loadPanel(guild, panelId), getFeatureSwitches(guild.id), customMessagesOf(guild)]);
   const t = guildTranslate(guild);
-  const targets = mentionTargets(guild);
   const settings = panelSettingsOf(panel);
 
   return {
     id: panel.id,
-    settings: {
-      ...settings,
-      title: settings.title && mentionsToNames(settings.title, targets),
-      description: settings.description && mentionsToNames(settings.description, targets),
-    },
+    settings: { ...settings, message: mapTexts(settings.message, mentionsToNames, guild) },
     version: panelVersionOf(panel),
     status: statusOf(guild, panel),
     types: panel.types.map((type) => ({
@@ -222,15 +256,11 @@ export async function getTicketPanelPage({ guild }: Access, panelId: string): Pr
       problem: typeProblem(guild, { ...type, panel }),
     })),
     isFeatureOn: ticketsEnabled,
+    customMessages,
     now: Date.now(),
-    defaults: {
-      title: t('tickets.panel.title'),
-      description: t('tickets.panel.description'),
-      disabled: t('tickets.panel.disabled'),
-      placeholder: t('tickets.panel.placeholder'),
-      color: ThemeColors.info,
-    },
-    limits: { types: MAX_PANEL_TYPES, name: MAX_NAME_LENGTH, title: MAX_TITLE_LENGTH, description: MAX_DESCRIPTION_LENGTH },
+    defaults: { content: defaultPanelContent(), texts: panelDefaultTexts(t), color: ThemeColors.info },
+    words: { disabled: t('tickets.panel.disabled'), placeholder: t('tickets.panel.placeholder') },
+    limits: { types: MAX_PANEL_TYPES, name: MAX_NAME_LENGTH },
   };
 }
 
@@ -246,15 +276,8 @@ export async function saveTicketPanelPage(access: Access, panelId: string, body:
   if (settings.typeIds.length !== panel.types.length || panel.types.some(({ id }) => !settings.typeIds.includes(id))) throw invalid();
   checkPostChannel(guild, channelId, panel.channelId);
 
-  const targets = mentionTargets(guild);
-  const changes = {
-    ...settings,
-    title: settings.title && namesToMentions(settings.title, targets),
-    description: settings.description && namesToMentions(settings.description, targets),
-  };
+  const changes = { ...settings, message: await messageOf(access, settings.message, panelContentOf(panel), DiscordLimits.messageTextLength) };
   checkLength(changes.name, MAX_NAME_LENGTH);
-  checkLength(changes.title, MAX_TITLE_LENGTH);
-  checkLength(changes.description, MAX_DESCRIPTION_LENGTH);
   if (!(await saveTicketPanel(panel.id, changes, (saved) => panelVersionOf(saved) === version))) throw new ApiError('outdated');
 
   if (channelId !== panel.channelId) await moveTicketPanel(guild, panel.id, channelId);
@@ -301,7 +324,7 @@ export function asTicketTypeSettings(value: unknown): TicketTypeSettings {
     pingStaff: asBoolean(sent.pingStaff),
     maxOpen: asChoice(sent.maxOpen, MAX_OPEN_CHOICES),
     logChannelId: orNull(asSnowflake)(sent.logChannelId),
-    openingText: asOptionalText(sent.openingText),
+    message: asTypeMessage(sent.message),
     questions: asListOf(asFilledText, MAX_QUESTIONS)(sent.questions),
     autoCloseHours: orNull((hours) => asChoice(hours, AUTO_CLOSE_HOURS))(sent.autoCloseHours),
     rating: asBoolean(sent.rating),
@@ -321,7 +344,7 @@ const typeSettingsOf = (type: TicketTypeWithPanel): TicketTypeSettings => ({
   pingStaff: type.pingStaff,
   maxOpen: type.maxOpen,
   logChannelId: type.logChannelId,
-  openingText: type.openingText,
+  message: ticketContentOf(type),
   questions: type.questions,
   autoCloseHours: type.autoCloseHours,
   rating: type.rating,
@@ -342,19 +365,22 @@ const blockedChannels = (guild: Guild, types: ChannelType[], permissions: Permis
   guild.channels.cache.filter(({ id, type }) => types.includes(type) && missingBotPermissions(guild, id, permissions).length > 0).map(({ id }) => id);
 
 export async function getTicketTypePage({ guild, member }: Access, typeId: string): Promise<TicketTypeAnswer> {
-  const type = await loadType(guild, typeId);
+  const [type, customMessages] = await Promise.all([loadType(guild, typeId), customMessagesOf(guild)]);
   const t = guildTranslate(guild);
   const settings = typeSettingsOf(type);
   // With all of them, so the level is looked up too
-  const values = await placeholderValues(
-    member,
-    PLACEHOLDER_NAMES.map((name) => `{${name}}`),
-  );
+  const values = {
+    ...(await placeholderValues(
+      member,
+      PLACEHOLDER_NAMES.map((name) => `{${name}}`),
+    )),
+    ticket: { number: EXAMPLE_NUMBER, type: type.name, staffRoleIds: type.staffRoleIds },
+  };
 
   return {
     id: type.id,
     panel: { id: type.panel.id, name: type.panel.name },
-    settings: { ...settings, openingText: settings.openingText && mentionsToNames(settings.openingText, mentionTargets(guild)) },
+    settings: { ...settings, message: mapTexts(settings.message, mentionsToNames, guild) },
     version: typeVersionOf(type),
     problems: {
       panelCategory: typeProblem(guild, { ...type, mode: 'channel', categoryId: null }),
@@ -362,16 +388,14 @@ export async function getTicketTypePage({ guild, member }: Access, typeId: strin
     },
     blockedCategories: blockedChannels(guild, [ChannelType.GuildCategory], TICKET_CHANNEL_PERMISSIONS),
     blockedLogChannels: blockedChannels(guild, POST_CHANNEL_TYPES, TICKET_LOG_PERMISSIONS),
-    placeholders: Object.fromEntries(PLACEHOLDER_NAMES.map((name) => [name, filledStyles(name, values, t)])),
+    placeholders: Object.fromEntries([...TICKET_PLACEHOLDER_NAMES, ...PLACEHOLDER_NAMES].map((name) => [name, filledStyles(name, values, t)])),
+    customMessages,
     now: values.now,
-    defaults: {
-      nameFormat: t('tickets.defaults.nameFormat'),
-      openingText: t('tickets.defaults.openingText'),
-      footer: t('tickets.message.footer', { number: EXAMPLE_NUMBER, type: '{type}' }),
+    defaults: { content: defaultTicketContent(), texts: ticketDefaultTexts(t), color: ThemeColors.info, nameFormat: t('tickets.defaults.nameFormat') },
+    example: {
       number: ticketNumber(EXAMPLE_NUMBER),
       close: { label: t('tickets.buttons.close'), emoji: buttonIcon('lock') },
       claim: { label: t('tickets.buttons.claim'), emoji: buttonIcon('hand') },
-      color: ThemeColors.info,
     },
     choices: { maxOpen: MAX_OPEN_CHOICES, autoCloseHours: AUTO_CLOSE_HOURS },
     limits: {
@@ -379,9 +403,10 @@ export async function getTicketTypePage({ guild, member }: Access, typeId: strin
       description: MAX_TYPE_DESCRIPTION_LENGTH,
       nameFormat: MAX_NAME_FORMAT_LENGTH,
       staffRoles: MAX_STAFF_ROLES,
-      openingText: MAX_OPENING_TEXT_LENGTH,
       questions: MAX_QUESTIONS,
       question: DiscordLimits.modalLabelLength,
+      text: ticketTextLength(0),
+      answer: ANSWER_ROOM,
     },
   };
 }
@@ -417,12 +442,11 @@ export async function saveTicketTypePage(access: Access, typeId: string, body: u
   const changes = {
     ...settings,
     emoji: emojiOf(guild, settings.emoji, type.emoji),
-    openingText: settings.openingText && namesToMentions(settings.openingText, mentionTargets(guild)),
+    message: await messageOf(access, settings.message, ticketContentOf(type), ticketTextLength(settings.questions.length)),
   };
   checkLength(changes.name, MAX_NAME_LENGTH);
   checkLength(changes.description, MAX_TYPE_DESCRIPTION_LENGTH);
   checkLength(changes.nameFormat, MAX_NAME_FORMAT_LENGTH);
-  checkLength(changes.openingText, MAX_OPENING_TEXT_LENGTH);
   for (const question of changes.questions) checkLength(question, DiscordLimits.modalLabelLength);
   if (!(await saveTicketType(type.id, changes, (saved) => typeVersionOf(saved) === version))) throw new ApiError('outdated');
 

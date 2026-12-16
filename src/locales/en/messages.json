@@ -3311,6 +3311,7 @@
         "label": "Description",
         "description": "The text under the heading. You can use Discord formatting, like **bold** or links."
       },
+      "madeInDashboard": "The message was changed on the [dashboard]({{url}}), so its texts are there too.",
       "channel": {
         "label": "Channel",
         "description": "Where the panel is posted. Picking another channel moves it there."

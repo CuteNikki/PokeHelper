@@ -2,14 +2,16 @@ import { describe, expect, test } from 'bun:test';
 
 import { ApiError } from 'api/error';
 import { asTicketPanelSettings, asTicketTypeSettings } from 'api/tickets';
+import type { TicketPanelSettings, TicketTypeSettings } from 'api/types';
+
+import { defaultPanelContent, defaultTicketContent } from 'utility/tickets/content';
 
 const ROLE = '30000000000000003';
 const CHANNEL = '40000000000000004';
 
-const panel = (changes: Record<string, unknown> = {}) => ({
+const panel = (changes: Record<string, unknown> = {}): TicketPanelSettings => ({
   name: 'Support',
-  title: null,
-  description: 'Need help?',
+  message: defaultPanelContent(),
   channelId: CHANNEL,
   enabled: true,
   useSelect: false,
@@ -17,7 +19,7 @@ const panel = (changes: Record<string, unknown> = {}) => ({
   ...changes,
 });
 
-const type = (changes: Record<string, unknown> = {}) => ({
+const type = (changes: Record<string, unknown> = {}): TicketTypeSettings => ({
   name: 'Questions',
   emoji: '❓',
   description: null,
@@ -28,7 +30,7 @@ const type = (changes: Record<string, unknown> = {}) => ({
   pingStaff: true,
   maxOpen: 1,
   logChannelId: CHANNEL,
-  openingText: null,
+  message: defaultTicketContent(),
   questions: ['What is it about?'],
   autoCloseHours: 24,
   rating: false,
@@ -43,8 +45,8 @@ describe('asTicketPanelSettings', () => {
     expect(asTicketPanelSettings({ ...panel(), messageId: CHANNEL, guildId: 'x' })).toEqual(panel());
   });
 
-  test('takes a text with nothing in it as none, so the panel shows the default', () => {
-    expect(asTicketPanelSettings(panel({ name: ' Support ', title: '  ', description: '' }))).toEqual(panel({ title: null, description: null }));
+  test('takes the name without what is around it', () => {
+    expect(asTicketPanelSettings(panel({ name: ' Support ' }))).toEqual(panel());
   });
 
   test('refuses anything else', () => {
@@ -54,8 +56,9 @@ describe('asTicketPanelSettings', () => {
       // A panel always has a name
       panel({ name: ' ' }),
       panel({ name: null }),
-      panel({ title: 5 }),
-      panel({ description: 'a'.repeat(4001) }),
+      // Nobody could open a ticket from it
+      panel({ message: { parts: [] } }),
+      panel({ message: defaultTicketContent() }),
       panel({ channelId: 'general' }),
       panel({ useSelect: 'yes' }),
       panel({ typeIds: ['one', 'one'] }),
@@ -67,12 +70,12 @@ describe('asTicketPanelSettings', () => {
 
 describe('asTicketTypeSettings', () => {
   test('takes what the page sends, and copies only what it knows', () => {
-    expect(asTicketTypeSettings({ ...type(), position: 3, panelId: 'x' })).toEqual(type() as ReturnType<typeof asTicketTypeSettings>);
+    expect(asTicketTypeSettings({ ...type(), position: 3, panelId: 'x' })).toEqual(type());
   });
 
   test('takes a text with nothing in it as none', () => {
-    const sent = asTicketTypeSettings(type({ description: ' ', nameFormat: '', openingText: '\n' }));
-    expect([sent.description, sent.nameFormat, sent.openingText]).toEqual([null, null, null]);
+    const sent = asTicketTypeSettings(type({ description: ' ', nameFormat: '' }));
+    expect([sent.description, sent.nameFormat]).toEqual([null, null]);
   });
 
   test('refuses anything else', () => {
@@ -82,6 +85,8 @@ describe('asTicketTypeSettings', () => {
       type({ name: '' }),
       type({ emoji: 'a'.repeat(65) }),
       type({ mode: 'forum' }),
+      type({ message: null }),
+      type({ message: defaultPanelContent() }),
       type({ categoryId: 'tickets' }),
       type({ staffRoleIds: [ROLE, ROLE] }),
       type({ staffRoleIds: manyIds }),

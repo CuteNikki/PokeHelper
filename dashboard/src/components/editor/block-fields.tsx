@@ -13,30 +13,36 @@ import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { type Block, firstSource, MAX_BUTTONS, MAX_PICTURES, MAX_TEXT, newButton, newPicture } from '@/lib/message';
+import { type Block, type BlockType, firstSource, MAX_BUTTONS, MAX_PICTURES, newButton, newPicture } from '@/lib/message';
 import type { MessageData } from '@/lib/placeholders';
 
 const replaceById = <T extends { id: string }>(list: T[], changed: T) => list.map((entry) => (entry.id === changed.id ? changed : entry));
 const withoutId = <T extends { id: string }>(list: T[], id: string) => list.filter((entry) => entry.id !== id);
 
+/** A block that has something to change, which a slot doesn't. */
+export type EditableBlock = Extract<Block, { type: BlockType }>;
+
 interface BlockFieldsProps {
-  block: Block;
+  block: EditableBlock;
   data: MessageData;
   /** What a text says that wasn't changed, or null if each is written. */
   defaultText: string | null;
   /** How long all texts of the message are together, which Discord limits. */
   textLength: number;
+  maxText: number;
   /** Whether its first field takes the focus, as it was just added. */
   autoFocus: boolean;
   onChange: (block: Block) => void;
 }
 
 /** Everything a block has, to change it. */
-export function BlockFields({ block, data, defaultText, textLength, autoFocus, onChange }: BlockFieldsProps) {
+export function BlockFields({ block, data, defaultText, textLength, maxText, autoFocus, onChange }: BlockFieldsProps) {
   const t = useTranslations('editor');
   switch (block.type) {
     case 'text':
-      return <TextFields block={block} data={data} defaultText={defaultText} textLength={textLength} autoFocus={autoFocus} onChange={onChange} />;
+      return (
+        <TextFields block={block} data={data} defaultText={defaultText} textLength={textLength} maxText={maxText} autoFocus={autoFocus} onChange={onChange} />
+      );
     case 'pictures':
       return (
         <div className='flex flex-col gap-2'>
@@ -95,7 +101,7 @@ export function BlockFields({ block, data, defaultText, textLength, autoFocus, o
 /** What can be beside a text, by its name in editor.text. */
 const BESIDE = { none: 'besideNothing', picture: 'besidePicture', button: 'besideButton' } as const;
 
-function TextFields({ block, data, defaultText, textLength, autoFocus, onChange }: BlockFieldsProps & { block: Extract<Block, { type: 'text' }> }) {
+function TextFields({ block, data, defaultText, textLength, maxText, autoFocus, onChange }: BlockFieldsProps & { block: Extract<Block, { type: 'text' }> }) {
   const t = useTranslations('editor');
   const id = useId();
   const text = block.text ?? defaultText ?? '';
@@ -114,7 +120,7 @@ function TextFields({ block, data, defaultText, textLength, autoFocus, onChange 
           text={text}
           data={data}
           length={textLength}
-          max={MAX_TEXT}
+          max={maxText}
           lengthLabel={t('text.length')}
           autoFocus={autoFocus}
           onChange={(changed) => onChange({ ...block, text: changed === defaultText ? null : changed })}

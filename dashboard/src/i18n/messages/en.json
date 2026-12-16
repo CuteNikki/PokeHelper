@@ -476,6 +476,11 @@
       "divider": "Divider",
       "box": "Box"
     },
+    "slots": {
+      "ticketTypes": "Ticket types",
+      "ticketAnswers": "Answers",
+      "ticketButtons": "Ticket buttons"
+    },
     "list": {
       "label": "Parts of the message",
       "empty": "The message has nothing in it yet.",
@@ -490,7 +495,8 @@
       "delete": "Delete",
       "deleteBox": "Delete with its blocks",
       "moveInto": "Move into",
-      "takeOut": "Take it out of the box"
+      "takeOut": "Take it out of the box",
+      "required": "Can't be removed"
     },
     "summary": {
       "empty": "Empty",
@@ -991,9 +997,8 @@
       "general": "General",
       "panels": "Panels",
       "types": "Ticket types",
-      "text": "Text",
       "staff": "Staff",
-      "opening": "Opening",
+      "questions": "Questions",
       "closing": "Closing",
       "delete": "Delete"
     },
@@ -1038,7 +1043,6 @@
       }
     },
     "cancel": "Cancel",
-    "characters": "characters",
     "types": {
       "hint": "Each has its own staff, questions and place for its tickets. Drag them into the order members see.",
       "none": "No ticket types yet. The panel is posted once it has one.",
@@ -1079,12 +1083,6 @@
         "hint": "A dropdown shows their descriptions too.",
         "buttons": "Buttons",
         "select": "Dropdown"
-      },
-      "title": {
-        "label": "Title"
-      },
-      "description": {
-        "label": "Description"
       },
       "typeName": {
         "label": "Name",
@@ -1128,12 +1126,7 @@
         "none": "No log"
       },
       "questions": {
-        "label": "Questions",
         "hint": "Asked in a popup before the ticket opens. The answers are in its first message."
-      },
-      "openingText": {
-        "label": "First message",
-        "hint": "What the ticket starts with. Left empty, it's a short welcome."
       },
       "autoCloseHours": {
         "label": "Close inactive tickets",
@@ -1151,7 +1144,6 @@
         "hint": "Whoever opened the ticket can give 1 to 5 stars by DM once it's closed."
       }
     },
-    "textHint": "Left empty, the panel says what it does by itself.",
     "preview": {
       "hint": "How Discord shows it.",
       "typeHint": "How a ticket starts.",
@@ -1172,7 +1164,8 @@
         "channel": "{bot} can't open tickets there. It needs View Channel, Manage Channels, Manage Permissions, Send Messages and Read Message History.",
         "thread": "{bot} can't open threads in the panel's channel. It needs View Channel, Send Messages, Create Private Threads, Send Messages in Threads, Manage Threads and Read Message History.",
         "noThreads": "The panel is in an announcement channel, which can't have private threads. Let tickets open as channels, or move the panel.",
-        "noStaff": "Without staff roles, only admins see the tickets."
+        "noStaff": "Without staff roles, only admins see the tickets.",
+        "noPing": "Staff aren't pinged, as no text mentions them. Put '{ticket.staff}' in one."
       }
     },
     "open": "Open in Discord",
@@ -1197,9 +1190,30 @@
     },
     "problems": {
       "name": "It needs a name.",
-      "description": "The description is longer than {max, number} characters.",
-      "openingText": "The first message is longer than {max, number} characters.",
       "question": "One of the questions is empty. Fill it in or remove it."
+    },
+    "placeholders": {
+      "number": "The ticket's number, like 42",
+      "type": "The type's name",
+      "staff": "Mentions all of the type's staff roles"
+    },
+    "slots": {
+      "answers": "To {count, plural, one {# question} other {# questions}}",
+      "noAnswers": "Only there with questions"
+    },
+    "examples": {
+      "default": {
+        "name": "Default",
+        "about": "Everything in one box"
+      },
+      "below": {
+        "name": "Buttons below",
+        "about": "Under the box instead of in it"
+      },
+      "plain": {
+        "name": "Without a box",
+        "about": "Like a message anyone wrote"
+      }
     }
   },
   "customMessagesPage": {

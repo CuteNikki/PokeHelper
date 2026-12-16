@@ -3225,6 +3225,7 @@
         "label": "Beschreibung",
         "description": "Der Text unter der Überschrift. Du kannst Discord-Formatierung nutzen, wie **fett** oder Links."
       },
+      "madeInDashboard": "Die Nachricht wurde im [Dashboard]({{url}}) geändert, also sind ihre Texte auch dort.",
       "channel": {
         "label": "Kanal",
         "description": "Wo das Panel gepostet wird. Wählst du einen anderen Kanal, zieht es dorthin um."

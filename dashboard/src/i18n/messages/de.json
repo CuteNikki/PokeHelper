@@ -476,6 +476,11 @@
       "divider": "Trennlinie",
       "box": "Box"
     },
+    "slots": {
+      "ticketTypes": "Ticket-Typen",
+      "ticketAnswers": "Antworten",
+      "ticketButtons": "Ticket-Buttons"
+    },
     "list": {
       "label": "Teile der Nachricht",
       "empty": "In der Nachricht ist noch nichts.",
@@ -490,7 +495,8 @@
       "delete": "Löschen",
       "deleteBox": "Mit den Blöcken löschen",
       "moveInto": "Verschieben in",
-      "takeOut": "Aus der Box nehmen"
+      "takeOut": "Aus der Box nehmen",
+      "required": "Kann nicht entfernt werden"
     },
     "summary": {
       "empty": "Leer",
@@ -991,9 +997,8 @@
       "general": "Allgemein",
       "panels": "Panels",
       "types": "Ticket-Typen",
-      "text": "Text",
       "staff": "Team",
-      "opening": "Öffnen",
+      "questions": "Fragen",
       "closing": "Schließen",
       "delete": "Löschen"
     },
@@ -1038,7 +1043,6 @@
       }
     },
     "cancel": "Abbrechen",
-    "characters": "Zeichen",
     "types": {
       "hint": "Jeder hat sein eigenes Team, eigene Fragen und einen Ort für seine Tickets. Zieh sie in die Reihenfolge, die Mitglieder sehen.",
       "none": "Noch keine Ticket-Typen. Das Panel wird gepostet, sobald es einen hat.",
@@ -1079,12 +1083,6 @@
         "hint": "Ein Dropdown zeigt auch ihre Beschreibungen.",
         "buttons": "Buttons",
         "select": "Dropdown"
-      },
-      "title": {
-        "label": "Titel"
-      },
-      "description": {
-        "label": "Beschreibung"
       },
       "typeName": {
         "label": "Name",
@@ -1128,12 +1126,7 @@
         "none": "Kein Log"
       },
       "questions": {
-        "label": "Fragen",
         "hint": "Kommen in einem Popup, bevor sich das Ticket öffnet. Die Antworten stehen in seiner ersten Nachricht."
-      },
-      "openingText": {
-        "label": "Erste Nachricht",
-        "hint": "Damit fängt das Ticket an. Bleibt sie leer, ist es eine kurze Begrüßung."
       },
       "autoCloseHours": {
         "label": "Inaktive Tickets schließen",
@@ -1151,7 +1144,6 @@
         "hint": "Wer das Ticket geöffnet hat, kann per DM 1 bis 5 Sterne geben, sobald es geschlossen ist."
       }
     },
-    "textHint": "Bleibt etwas leer, erklärt sich das Panel von selbst.",
     "preview": {
       "hint": "So zeigt Discord es an.",
       "typeHint": "So fängt ein Ticket an.",
@@ -1172,7 +1164,8 @@
         "channel": "{bot} kann dort keine Tickets öffnen. Nötig sind die Rechte Kanal ansehen, Kanäle verwalten, Berechtigungen verwalten, Nachrichten senden und Nachrichtenverlauf anzeigen.",
         "thread": "{bot} kann im Kanal des Panels keine Threads öffnen. Nötig sind die Rechte Kanal ansehen, Nachrichten senden, Private Threads erstellen, Nachrichten in Threads senden, Threads verwalten und Nachrichtenverlauf anzeigen.",
         "noThreads": "Das Panel ist in einem Ankündigungskanal, und der kann keine privaten Threads haben. Lass Tickets als Kanäle öffnen oder verschieb das Panel.",
-        "noStaff": "Ohne Team-Rollen sehen nur Admins die Tickets."
+        "noStaff": "Ohne Team-Rollen sehen nur Admins die Tickets.",
+        "noPing": "Das Team wird nicht angepingt, weil kein Text es erwähnt. Setz '{ticket.staff}' in einen ein."
       }
     },
     "open": "In Discord öffnen",
@@ -1197,9 +1190,30 @@
     },
     "problems": {
       "name": "Es fehlt noch ein Name.",
-      "description": "Die Beschreibung ist länger als {max, number} Zeichen.",
-      "openingText": "Die erste Nachricht ist länger als {max, number} Zeichen.",
       "question": "Eine der Fragen ist leer. Füll sie aus oder entfern sie."
+    },
+    "placeholders": {
+      "number": "Die Nummer des Tickets, wie 42",
+      "type": "Der Name des Typs",
+      "staff": "Erwähnt alle Team-Rollen des Typs"
+    },
+    "slots": {
+      "answers": "Auf {count, plural, one {# Frage} other {# Fragen}}",
+      "noAnswers": "Nur mit Fragen da"
+    },
+    "examples": {
+      "default": {
+        "name": "Standard",
+        "about": "Alles in einer Box"
+      },
+      "below": {
+        "name": "Buttons darunter",
+        "about": "Unter der Box statt darin"
+      },
+      "plain": {
+        "name": "Ohne Box",
+        "about": "Wie eine normale Nachricht"
+      }
     }
   },
   "customMessagesPage": {

@@ -1,9 +1,11 @@
 import { MessageFlags, roleMention } from 'discord.js';
 
 import { welcomeButtonsOf } from 'api/content';
+import type { TicketContent } from 'api/types';
 import { Button } from 'classes/base/button';
 
 import { getCustomMessage } from 'database/customMessages';
+import { getTicketPanel, getTicketType } from 'database/tickets';
 import { getWelcomeMessage } from 'database/welcome';
 
 import { fetchMember } from 'utility/discord';
@@ -15,17 +17,32 @@ import { buildVersion } from 'utility/messages/manage';
 import { createResponse } from 'utility/response';
 import { rolePicks } from 'utility/roleMenu';
 import { canGiveRole } from 'utility/roles';
+import { panelContentOf, TICKET_MESSAGE_ID, ticketContentOf } from 'utility/tickets/content';
 import { isWelcomeKind } from 'utility/welcome/message';
+
+/** What a welcome message or a message around tickets has now, or null if it's gone. Undefined if the ID is a custom message's. */
+async function findContent(guildId: string, messageId: string): Promise<TicketContent | null | undefined> {
+  if (isWelcomeKind(messageId)) return (await getWelcomeMessage(guildId, messageId))?.content ?? null;
+  if (messageId.startsWith(TICKET_MESSAGE_ID.panel)) {
+    const panel = await getTicketPanel(messageId.slice(TICKET_MESSAGE_ID.panel.length));
+    return panel?.guildId === guildId ? panelContentOf(panel) : null;
+  }
+  if (messageId.startsWith(TICKET_MESSAGE_ID.type)) {
+    const type = await getTicketType(messageId.slice(TICKET_MESSAGE_ID.type.length));
+    return type?.guildId === guildId ? ticketContentOf(type) : null;
+  }
+  return undefined;
+}
 
 /** The button that was pressed, as the message it's on has it now. */
 async function findButton(guildId: string, customId: string) {
   const parsed = parseCustomButtonId(customId);
   if (!parsed) return null;
   const { messageId, buttonId, draft } = parsed;
-  if (isWelcomeKind(messageId)) {
-    const content = (await getWelcomeMessage(guildId, messageId))?.content;
+  const found = await findContent(guildId, messageId);
+  if (found !== undefined) {
     // Buttons beside a text too, which the dashboard can make
-    const buttons = content ? welcomeButtonsOf(content) : [];
+    const buttons = found ? welcomeButtonsOf(found) : [];
     return { button: buttons.find((candidate) => candidate.id === buttonId), draft };
   }
   const message = await getCustomMessage(messageId);
@@ -34,7 +51,7 @@ async function findButton(guildId: string, customId: string) {
 }
 
 /**
- * The buttons on custom messages, and on welcome and leave messages: one that shows another message only to whoever presses it, or one that gives or takes a role.
+ * The buttons on custom messages, and on welcome messages and those around tickets: one that shows another message only to whoever presses it, or one that gives or takes a role.
  * They do what the posted version says, or the draft on a preview of it, which only staff see.
  */
 export default new Button({

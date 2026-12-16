@@ -1,15 +1,17 @@
 /// <reference types="bun" />
 import { describe, expect, test } from 'bun:test';
+import type { WelcomeContent } from 'bot/api';
 
 import { customMessageProblem, MEGABYTE } from './custom-messages';
-import { type MessageContent, newPicture, setPictureSource, uploadsOf } from './message';
+import { withoutSlots } from './discord/parts';
+import { newPicture, setPictureSource, uploadsOf } from './message';
 
 const limits = { name: 50, uploads: 2, uploadSize: 10 * MEGABYTE };
 const files = new Map(['a', 'b', 'c'].map((id, index) => [id, { id, name: `${id}.png`, size: (index + 1) * 4 * MEGABYTE }]));
-const gallery = (...uploads: string[]): MessageContent => ({
+const gallery = (...uploads: string[]): WelcomeContent => ({
   parts: [{ id: 'gallery', type: 'pictures', pictures: uploads.map((upload, index) => newPicture({ upload }, `picture-${index}`)) }],
 });
-const problem = (content: MessageContent, name = 'Rules') => customMessageProblem({ name, channelId: null, content }, files, limits);
+const problem = (content: WelcomeContent, name = 'Rules') => customMessageProblem({ name, channelId: null, content }, files, limits);
 
 describe('customMessageProblem', () => {
   test('lets an empty message be saved, but not one without a name', () => {
@@ -20,7 +22,7 @@ describe('customMessageProblem', () => {
   test('wants a file or a full link for every picture, as there are no placeholders', () => {
     expect(problem(gallery('a'))).toBeNull();
     expect(problem(gallery(''))).toEqual({ part: 'pictureFile' });
-    expect(problem(setPictureSource(gallery(''), 'picture-0', { url: '{server.banner}' }))).toEqual({ part: 'pictureLink' });
+    expect(problem(withoutSlots(setPictureSource(gallery(''), 'picture-0', { url: '{server.banner}' })))).toEqual({ part: 'pictureLink' });
   });
 
   test('counts a picture that is in it twice once', () => {
@@ -33,7 +35,7 @@ describe('customMessageProblem', () => {
 describe('setPictureSource', () => {
   test('changes only that picture, also in a box or beside a text', () => {
     expect(uploadsOf(setPictureSource(gallery('a', 'b'), 'picture-1', { upload: 'c' }))).toEqual(['a', 'c']);
-    const beside: MessageContent = {
+    const beside: WelcomeContent = {
       parts: [
         {
           id: 'box',

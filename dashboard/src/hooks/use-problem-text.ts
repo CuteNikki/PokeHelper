@@ -8,5 +8,5 @@ import { MAX_TEXT, type Problem } from '@/lib/message';
 export function useProblemText() {
   const t = useTranslations('editor.problems');
   const locale = useLocale();
-  return (problem: Problem) => t(problem, { max: MAX_TEXT.toLocaleString(locale) });
+  return (problem: Problem, maxText = MAX_TEXT) => t(problem, { max: maxText.toLocaleString(locale) });
 }

@@ -6,27 +6,30 @@ import { useId } from 'react';
 
 import { deleteTicketType, saveTicketType } from '@/app/dashboard/[serverId]/tickets/actions';
 import { ButtonEmoji } from '@/components/editor/emoji-picker';
-import { TextEditor } from '@/components/editor/text-editor';
+import { EditorLayout, MessageEditor } from '@/components/editor/message-editor';
 import { PageHeader } from '@/components/page-header';
 import { SaveBar } from '@/components/save-bar';
 import { ChannelSelect, POST_CHANNELS } from '@/components/settings/channel-select';
 import { DeleteItem } from '@/components/settings/delete-item';
-import { PREVIEW_PAGE, PreviewColumns } from '@/components/settings/preview-columns';
+import { PREVIEW_PAGE } from '@/components/settings/preview-columns';
 import { Section, SELECT_WIDTH, Setting } from '@/components/settings/section';
 import { TargetList } from '@/components/settings/target-list';
 import { CategorySelect } from '@/components/tickets/category-select';
 import { type Note, Notes } from '@/components/tickets/notes';
 import { QuestionList } from '@/components/tickets/question-list';
-import { TypePreview } from '@/components/tickets/type-preview';
+import { staffOf, TicketAnswers, TicketButtons, TicketPlace } from '@/components/tickets/type-slots';
 import { Input } from '@/components/ui/input';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { useDraft } from '@/hooks/use-draft';
+import { useProblemText } from '@/hooks/use-problem-text';
+import { withoutSlot } from '@/lib/discord/parts';
+import { textsOf } from '@/lib/message';
 import { serverPath } from '@/lib/pages';
-import type { MessageData } from '@/lib/placeholders';
-import { openingProblem, ticketTypeProblem } from '@/lib/tickets';
+import { type MessageData, unknownPlaceholders } from '@/lib/placeholders';
+import { escapeName, mentionsStaff, openingProblem, ticketExamples, ticketTextLength, ticketTypeProblem } from '@/lib/tickets';
 
 /** The value of the option for never closing tickets, which is saved as null. */
 const NEVER = 'never';
@@ -34,37 +37,31 @@ const HOURS_PER_DAY = 24;
 
 type ToggleKey = 'pingStaff' | 'rating' | 'dmTranscript';
 type WideKey = 'typeName' | 'typeDescription' | 'mode' | 'categoryId' | 'nameFormat' | 'maxOpen' | 'logChannelId' | 'autoCloseHours';
-type BlockKey = 'staffRoleIds' | 'openingText' | 'questions';
-type Control = ToggleKey | WideKey | BlockKey | 'delete';
+type Control = ToggleKey | WideKey | 'staffRoleIds' | 'questions' | 'delete';
+
+/** The sections around the message, which its editor puts in their places. */
+type Sections = Pick<React.ComponentProps<typeof EditorLayout>, 'settings' | 'before' | 'more' | 'previewHint'>;
 
 interface LayoutProps {
   /** The controls, which are skeletons while the type loads, so nothing moves when they come. */
   controls: Record<Control, React.ReactNode>;
-  preview: React.ReactNode;
+  /** The message's editor, or a skeleton of it. */
+  editor: (sections: Sections) => React.ReactNode;
   idOf: (control: Control) => string;
 }
 
-function Layout({ controls, preview, idOf }: LayoutProps) {
+function Layout({ controls, editor, idOf }: LayoutProps) {
   const t = useTranslations('ticketsPage');
   const setting = (key: ToggleKey | WideKey, wide?: boolean) => (
     <Setting id={idOf(key)} label={t(`settings.${key}.label`)} hint={t(`settings.${key}.hint`)} wide={wide}>
       {controls[key]}
     </Setting>
   );
-  /** A setting whose control takes the whole width, under its text. */
-  const block = (key: BlockKey) => (
-    <div className='grid grid-cols-1 gap-2'>
-      <div>
-        <h3 className='text-sm font-medium'>{t(`settings.${key}.label`)}</h3>
-        <p className='text-sm text-muted-foreground'>{t(`settings.${key}.hint`)}</p>
-      </div>
-      {controls[key]}
-    </div>
-  );
   return (
     <div className={PREVIEW_PAGE}>
-      <PreviewColumns
-        settings={
+      {editor({
+        previewHint: t('preview.typeHint'),
+        settings: (
           <Section title={t('sections.general')}>
             {setting('typeName', true)}
             {setting('typeDescription', true)}
@@ -72,33 +69,42 @@ function Layout({ controls, preview, idOf }: LayoutProps) {
             {setting('categoryId', true)}
             {setting('nameFormat', true)}
           </Section>
-        }
-        hint={t('preview.typeHint')}
-        preview={preview}
-      >
-        <div className='grid grid-cols-1 gap-6'>
-          <Section title={t('sections.staff')}>
-            {block('staffRoleIds')}
-            {setting('pingStaff')}
-            {setting('maxOpen', true)}
-            {setting('logChannelId', true)}
-          </Section>
-          <Section title={t('sections.opening')}>
-            {block('questions')}
-            {block('openingText')}
-          </Section>
-          <Section title={t('sections.closing')}>
-            {setting('autoCloseHours', true)}
-            {setting('dmTranscript')}
-            {setting('rating')}
-          </Section>
-          <Section title={t('sections.delete')}>
-            <Setting id={idOf('delete')} label={t('delete.type.label')} hint={t('delete.type.hint')}>
-              {controls.delete}
-            </Setting>
-          </Section>
-        </div>
-      </PreviewColumns>
+        ),
+        before: (
+          <>
+            <Section title={t('sections.staff')}>
+              {/* Its control takes the whole width, under its text */}
+              <div className='grid grid-cols-1 gap-2'>
+                <div>
+                  <h3 className='text-sm font-medium'>{t('settings.staffRoleIds.label')}</h3>
+                  <p className='text-sm text-muted-foreground'>{t('settings.staffRoleIds.hint')}</p>
+                </div>
+                {controls.staffRoleIds}
+              </div>
+              {setting('pingStaff')}
+              {setting('maxOpen', true)}
+              {setting('logChannelId', true)}
+            </Section>
+            <Section title={t('sections.questions')} hint={t('settings.questions.hint')}>
+              {controls.questions}
+            </Section>
+          </>
+        ),
+        more: (
+          <>
+            <Section title={t('sections.closing')}>
+              {setting('autoCloseHours', true)}
+              {setting('dmTranscript')}
+              {setting('rating')}
+            </Section>
+            <Section title={t('sections.delete')}>
+              <Setting id={idOf('delete')} label={t('delete.type.label')} hint={t('delete.type.hint')}>
+                {controls.delete}
+              </Setting>
+            </Section>
+          </>
+        ),
+      })}
     </div>
   );
 }
@@ -111,28 +117,62 @@ interface TicketTypePageProps {
 }
 
 export function TicketTypePage({ server, bot, type, descriptions }: TicketTypePageProps) {
+  const t = useTranslations();
   const tPage = useTranslations('ticketsPage');
+  const problemText = useProblemText();
   const id = useId();
-  const { limits, defaults, choices } = type;
+  const { limits, defaults, choices, example } = type;
   const { answer, settings, change, bar } = useDraft({
     loaded: type,
     settingsOf: (loaded) => loaded.settings,
     problemOf: (draft) => {
       const problem = ticketTypeProblem(draft, limits);
-      return problem && tPage(`problems.${problem}`, { max: limits[problem] });
+      if (!problem) return null;
+      return 'part' in problem ? problemText(problem.part, problem.maxText) : tPage(`problems.${problem.message}`);
     },
     save: (draft, { version }) => saveTicketType(server.id, type.id, { settings: draft, version }),
   });
   const set = (changes: Partial<TicketTypeSettings>) => change((before) => ({ ...before, ...changes }));
   const idOf = (control: Control) => `${id}-${control}`;
   const panelPath = serverPath(server.id, `tickets/${type.panel.id}`);
-  const data: MessageData = { server, bot, placeholders: answer.placeholders, customMessages: [], now: answer.now, descriptions };
-  const openingText = settings.openingText ?? '';
+  const staff = staffOf(server, settings);
+  const questions = settings.questions.filter((question) => question.trim());
+  const data: MessageData = {
+    server,
+    bot,
+    // As the page has them, saved or not
+    placeholders: {
+      ...answer.placeholders,
+      'ticket.type': { '': escapeName(settings.name.trim()) },
+      'ticket.staff': { '': staff.map((role) => `<@&${role.id}>`).join(' ') },
+    },
+    customMessages: answer.customMessages,
+    now: answer.now,
+    descriptions: {
+      ...descriptions,
+      placeholders: {
+        ...descriptions.placeholders,
+        'ticket.number': tPage('placeholders.number'),
+        'ticket.type': tPage('placeholders.type'),
+        'ticket.staff': tPage('placeholders.staff'),
+      },
+    },
+  };
+  const unknown = unknownPlaceholders(textsOf(settings.message), data);
 
   const problem = openingProblem(settings, answer);
   const notes: Note[] = [
+    ...(unknown.length > 0 ? [{ text: t('welcomePage.unknown', { list: unknown.join(', '), count: unknown.length }), isWarning: true }] : []),
     ...(problem ? [{ text: tPage(`status.type.${problem === 'permissions' ? settings.mode : problem}`, { bot: bot.name }), isWarning: true }] : []),
     ...(settings.staffRoleIds.length === 0 ? [{ text: tPage('status.type.noStaff'), isWarning: true }] : []),
+    ...(settings.pingStaff &&
+    staff.length > 0 &&
+    !mentionsStaff(
+      settings.message,
+      staff.map((role) => role.name),
+    )
+      ? [{ text: tPage('status.type.noPing'), isWarning: true }]
+      : []),
   ];
 
   const toggle = (key: ToggleKey) => <Switch id={idOf(key)} checked={settings[key]} onCheckedChange={(checked) => set({ [key]: checked })} />;
@@ -142,12 +182,33 @@ export function TicketTypePage({ server, bot, type, descriptions }: TicketTypePa
       <PageHeader title={settings.name} back={{ href: panelPath, label: type.panel.name }} />
       <Layout
         idOf={idOf}
-        preview={
-          <>
-            <TypePreview data={data} settings={settings} defaults={defaults} />
+        editor={(sections) => (
+          <MessageEditor
+            {...sections}
+            data={data}
+            content={settings.message}
+            // Without questions, the bot leaves the answers out, with the divider above them
+            shown={questions.length > 0 ? settings.message : withoutSlot(settings.message, 'ticketAnswers')}
+            defaultText={(textId) => defaults.texts[textId] ?? null}
+            defaultColor={defaults.color}
+            slots={{
+              ticketAnswers: {
+                view: <TicketAnswers data={data} questions={questions} />,
+                summary: questions.length > 0 ? tPage('slots.answers', { count: questions.length }) : tPage('slots.noAnswers'),
+              },
+              ticketButtons: {
+                view: <TicketButtons data={data} example={example} />,
+                summary: `${example.close.label}, ${example.claim.label}`,
+              },
+            }}
+            maxText={ticketTextLength(settings, limits)}
+            examples={ticketExamples(defaults.content, 'ticketButtons', tPage)}
+            above={<TicketPlace data={data} settings={settings} defaults={defaults} example={example} />}
+            onChange={(message) => set({ message })}
+          >
             {notes.length > 0 && <Notes notes={notes} />}
-          </>
-        }
+          </MessageEditor>
+        )}
         controls={{
           typeName: (
             <InputGroup className={SELECT_WIDTH}>
@@ -242,17 +303,6 @@ export function TicketTypePage({ server, bot, type, descriptions }: TicketTypePa
           questions: (
             <QuestionList questions={settings.questions} max={limits.questions} maxLength={limits.question} onChange={(questions) => set({ questions })} />
           ),
-          openingText: (
-            <TextEditor
-              text={openingText}
-              data={data}
-              length={openingText.length}
-              max={limits.openingText}
-              lengthLabel={tPage('characters')}
-              placeholder={defaults.openingText}
-              onChange={(text) => set({ openingText: text || null })}
-            />
-          ),
           autoCloseHours: (
             <Select value={String(settings.autoCloseHours ?? NEVER)} onValueChange={(value) => set({ autoCloseHours: value === NEVER ? null : Number(value) })}>
               <SelectTrigger id={idOf('autoCloseHours')} className={SELECT_WIDTH}>
@@ -304,14 +354,21 @@ export function TicketTypeSkeleton() {
       <PageHeader title='' />
       <Layout
         idOf={(control) => control}
-        preview={
-          <div className='grid grid-cols-1 gap-2'>
-            <div className='flex h-5 items-center'>
-              <Skeleton className='h-4 w-32' />
-            </div>
-            <Skeleton className='h-93 rounded-xl sm:h-75' />
-          </div>
-        }
+        editor={(sections) => (
+          <EditorLayout
+            {...sections}
+            preview={
+              <>
+                <div className='flex h-5 items-center'>
+                  <Skeleton className='h-4 w-32' />
+                </div>
+                <Skeleton className='h-93 rounded-xl sm:h-75' />
+              </>
+            }
+            action={<Skeleton className='h-8 w-28 shrink-0 rounded-lg' />}
+            message={<Skeleton className='h-134 rounded-lg sm:h-119' />}
+          />
+        )}
         controls={{
           typeName: select,
           typeDescription: select,
@@ -323,7 +380,6 @@ export function TicketTypeSkeleton() {
           maxOpen: select,
           logChannelId: select,
           questions: picker,
-          openingText: <Skeleton className='h-46 rounded-lg sm:h-32' />,
           autoCloseHours: select,
           dmTranscript: toggle,
           rating: toggle,
