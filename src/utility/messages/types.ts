@@ -64,6 +64,16 @@ export type Block =
   | { id: string; type: 'divider'; line: boolean; spacing: DividerSpacing }
   | { id: string; type: 'buttons'; buttons: MessageButton[] };
 
+/** Something of the bot's own that a message has to have, like the buttons of a ticket. */
+export type SlotName = 'ticketTypes' | 'ticketAnswers' | 'ticketButtons';
+
+/** Where in a message that is. It can be moved, but not changed or taken out. */
+export interface SlotBlock {
+  id: string;
+  type: 'slot';
+  slot: SlotName;
+}
+
 export type BlockType = Block['type'];
 export type DividerSpacing = 'small' | 'large';
 export type BlockOf<T extends BlockType> = Extract<Block, { type: T }>;

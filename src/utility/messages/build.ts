@@ -12,12 +12,13 @@ import {
   SectionBuilder,
   SeparatorBuilder,
   SeparatorSpacingSize,
+  type StringSelectMenuBuilder,
   TextDisplayBuilder,
   ThumbnailBuilder,
 } from 'discord.js';
 
 import { DiscordLimits } from 'utility/discordLimits';
-import { type Block, type ButtonColor, isBox, type MessageButton, type MessageContent, type Picture } from 'utility/messages/content';
+import { type Block, type ButtonColor, type Content, isBox, type MessageButton, type Picture, type SlotBlock, type SlotName } from 'utility/messages/content';
 import type { ResponsePayload } from 'utility/response';
 
 /** Custom IDs of the buttons on custom messages: `cmsg:<message>:<button>`, with `:d` after it on a preview of the draft. */
@@ -66,15 +67,26 @@ function buildButton(messageId: string, button: MessageButton, draft: boolean): 
   return builder.setStyle(BUTTON_STYLES[button.color]).setCustomId(customButtonId(messageId, button.id, draft));
 }
 
-type BlockComponent = TextDisplayBuilder | SectionBuilder | MediaGalleryBuilder | SeparatorBuilder | ActionRowBuilder<ButtonBuilder>;
+type BlockComponent =
+  TextDisplayBuilder | SectionBuilder | MediaGalleryBuilder | SeparatorBuilder | ActionRowBuilder<ButtonBuilder> | ActionRowBuilder<StringSelectMenuBuilder>;
+
+/** What each of the bot's own parts in a message is, which is nothing for the ones that aren't given. */
+export type SlotComponents = Partial<Record<SlotName, BlockComponent[]>>;
 
 /**
  * Build a custom message from its parts: a box as a container, a block on its own as what it is. Its buttons carry the message's ID, so
  * they find what they do. A picture whose upload is gone is left out, and so is what ends up showing nothing. Nobody is pinged: posting
  * it decides that.
  * @param draft Whether it's a preview of the draft, whose buttons do what the draft says rather than the posted version.
+ * @param slots The bot's own parts, for messages that have some.
  */
-export function buildCustomMessage(messageId: string, content: MessageContent, files: Map<string, LoadedFile>, draft = false): ResponsePayload {
+export function buildCustomMessage(
+  messageId: string,
+  content: Content<Block | SlotBlock>,
+  files: Map<string, LoadedFile>,
+  draft = false,
+  slots: SlotComponents = {},
+): ResponsePayload {
   const used = new Map<string, LoadedFile>();
   const urlOf = (picture: Picture) => {
     const url = pictureUrl(picture, files);
@@ -114,7 +126,8 @@ export function buildCustomMessage(messageId: string, content: MessageContent, f
         return new ActionRowBuilder<ButtonBuilder>().addComponents(block.buttons.map((button) => buildButton(messageId, button, draft)));
     }
   };
-  const components = (blocks: Block[]) => blocks.flatMap((block) => component(block) ?? []);
+  const components = (blocks: (Block | SlotBlock)[]) =>
+    blocks.flatMap((block) => (block.type === 'slot' ? (slots[block.slot] ?? []) : (component(block) ?? [])));
 
   const top = content.parts.flatMap((part): (BlockComponent | ContainerBuilder)[] => {
     if (!isBox(part)) return components([part]);

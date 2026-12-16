@@ -9,14 +9,14 @@ import {
   asSnowflake,
   asText,
   asWelcomeContentInput,
+  buttonRolesOf,
   checkShownMessages,
   mapTexts,
   orNull,
-  welcomeButtonsOf,
   withButtonEmojis,
 } from 'api/content';
 import { ApiError } from 'api/error';
-import type { CustomMessageInfo, WelcomeAnswer, WelcomeContent, WelcomeMessageInput, WelcomeTestAnswer } from 'api/types';
+import type { CustomMessageInfo, WelcomeAnswer, WelcomeMessageInput, WelcomeTestAnswer } from 'api/types';
 
 import { getCustomMessages } from 'database/customMessages';
 import { getOrCreateWelcomeMessages, saveWelcomeMessages, type WelcomeKind, type WelcomeMessages } from 'database/welcome';
@@ -77,9 +77,6 @@ export async function getWelcome({ guild, member }: Access): Promise<WelcomeAnsw
 const contentOf = (value: unknown, guild: Guild) =>
   withButtonEmojis(mapTexts(asWelcomeContentInput(value), namesToMentions, guild), guild.emojis.cache.values());
 
-/** The roles the buttons give or take. */
-const rolesOf = (content: WelcomeContent) => welcomeButtonsOf(content).flatMap(({ action }) => (action.type === 'role' ? [action.roleId] : []));
-
 export async function saveWelcome(access: Access, body: unknown): Promise<WelcomeAnswer> {
   const { guild } = access;
   const input = asFields(body);
@@ -92,7 +89,7 @@ export async function saveWelcome(access: Access, body: unknown): Promise<Welcom
     const channelId = orNull(asSnowflake)(message.channelId);
     const content = contentOf(message.content, guild);
     checkChannel(guild, channelId, current[kind].channelId);
-    checkRoles(access, rolesOf(content), rolesOf(current[kind].content));
+    checkRoles(access, buttonRolesOf(content), buttonRolesOf(current[kind].content));
     checkShownMessages(content, current[kind].content, customMessages);
     return { enabled: asBoolean(message.enabled), channelId, bots: asBoolean(message.bots), content };
   });
@@ -108,7 +105,7 @@ export async function testWelcome(access: Access, body: unknown): Promise<Welcom
   const kind = asOneOf(WELCOME_KINDS)(input.kind);
   const content = contentOf(input.content, guild);
   const current = (await getOrCreateWelcomeMessages(guild.id))[kind].content;
-  checkRoles(access, rolesOf(content), rolesOf(current));
+  checkRoles(access, buttonRolesOf(content), buttonRolesOf(current));
   checkShownMessages(content, current, await customMessagesOf(guild));
 
   const target = welcomeChannelProblem(guild, orNull(asSnowflake)(input.channelId));

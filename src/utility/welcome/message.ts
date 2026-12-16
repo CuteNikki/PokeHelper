@@ -18,7 +18,7 @@ import { countText, isEmptyContent, replaceBoxes } from 'utility/messages/conten
 import { logFailure, type ResponsePayload } from 'utility/response';
 import { missingBotPermissions } from 'utility/settings';
 import { ThemeColors } from 'utility/theme';
-import { defaultWelcomeContent, type FilledWelcomeContent, fillWelcomeContent, templatesOf, type WelcomeContent } from 'utility/welcome/content';
+import { defaultWelcomeContent, type FilledContent, fillWelcomeContent, templatesOf, type WelcomeContent, welcomeDefaultText } from 'utility/welcome/content';
 import type { PlaceholderValues } from 'utility/welcome/placeholders';
 
 export const WELCOME_KINDS: WelcomeKind[] = ['welcome', 'leave'];
@@ -84,7 +84,7 @@ export async function placeholderValues(member: GuildMember | PartialGuildMember
 }
 
 /** A built message, with what's wrong in its settings, which the preview warns about. */
-export interface BuiltWelcomeMessage extends Pick<FilledWelcomeContent, 'unknown' | 'missingPictures'> {
+export interface BuiltWelcomeMessage extends Pick<FilledContent, 'unknown' | 'missingPictures'> {
   payload: ResponsePayload;
   /** How long the text is, which counts toward the limit of the whole message. */
   textLength: number;
@@ -97,7 +97,7 @@ export async function buildWelcomeMessage(
   content: WelcomeContent,
   t: Translate,
 ): Promise<BuiltWelcomeMessage> {
-  const values = await placeholderValues(member, templatesOf(content, kind, t));
+  const values = await placeholderValues(member, templatesOf(content, welcomeDefaultText(kind, t)));
   const filled = fillWelcomeContent(content, kind, values, t);
   // One that only had placeholders without a value would be empty, which Discord refuses
   const shown = isEmptyContent(filled.content) ? fillWelcomeContent(defaultWelcomeContent(), kind, values, t).content : filled.content;

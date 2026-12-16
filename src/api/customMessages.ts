@@ -4,7 +4,7 @@ import { type Guild, messageLink } from 'discord.js';
 
 import type { Access } from 'api/access';
 import { checkPostChannel, checkRoles } from 'api/checks';
-import { asDraftInput, asFields, asSnowflake, asText, checkShownMessages, mapTexts, orNull, withButtonEmojis } from 'api/content';
+import { asDraftInput, asFields, asSnowflake, asText, buttonRolesOf, checkShownMessages, mapTexts, orNull, withButtonEmojis } from 'api/content';
 import { ApiError } from 'api/error';
 import type {
   ApiErrorCode,
@@ -35,14 +35,12 @@ import { DiscordLimits } from 'utility/discordLimits';
 import { MINUTE, SECOND } from 'utility/duration';
 import { getTranslate } from 'utility/i18next';
 import {
-  buttonsOf,
   contentProblem,
   type ContentProblem,
   hasBotButtons,
   MAX_CUSTOM_MESSAGES,
   MAX_MESSAGE_FILES,
   MAX_NAME_LENGTH,
-  type MessageContent,
   uploadsOf,
 } from 'utility/messages/content';
 import { discardChanges, missingPostPermissions, moveCustomMessage, postCustomMessage, removeCustomMessage, replaceDraft } from 'utility/messages/manage';
@@ -146,9 +144,6 @@ const CONTENT_ERRORS: Record<ContentProblem, ApiErrorCode> = {
 
 const sizesOf = (files: Map<string, UploadedPicture>) => new Map([...files].map(([id, { size }]) => [id, size]));
 
-/** The roles the buttons give or take. */
-const rolesOf = (content: MessageContent) => buttonsOf(content).flatMap(({ action }) => (action.type === 'role' ? [action.roleId] : []));
-
 export async function saveCustomMessagePage(access: Access, messageId: string, body: unknown): Promise<CustomMessageAnswer> {
   const { guild } = access;
   const input = asFields(body);
@@ -167,7 +162,7 @@ export async function saveCustomMessagePage(access: Access, messageId: string, b
   );
   const problem = contentProblem(content, sizesOf(files));
   if (problem && problem !== 'empty') throw new ApiError(CONTENT_ERRORS[problem]);
-  checkRoles(access, rolesOf(content), rolesOf(message.draft));
+  checkRoles(access, buttonRolesOf(content), buttonRolesOf(message.draft));
   checkShownMessages(content, message.draft, customMessages);
 
   checkPostChannel(guild, channelId, message.channelId);

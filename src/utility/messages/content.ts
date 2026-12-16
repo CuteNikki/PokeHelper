@@ -1,8 +1,8 @@
 import { randomBytes } from 'node:crypto';
 
 import { DiscordLimits } from 'utility/discordLimits';
-import { blocksOf, fromBoxlessContent, isBox } from 'utility/messages/parts';
-import type { Block, BlockType, ButtonActionType, ButtonColor, MessageButton, MessageContent, Picture, RoleMode } from 'utility/messages/types';
+import { blocksOf, fromBoxlessContent, isBox, SLOT_COMPONENTS } from 'utility/messages/parts';
+import type { Block, BlockType, ButtonActionType, ButtonColor, MessageButton, MessageContent, Picture, RoleMode, SlotBlock } from 'utility/messages/types';
 
 export type * from 'utility/messages/types';
 export * from 'utility/messages/parts';
@@ -44,8 +44,10 @@ export function asContent(value: unknown): MessageContent {
 }
 
 /** How many components a block takes: a text beside something is a section with the text and the thing in it. */
-export function blockComponents(block: Block): number {
+export function blockComponents(block: Block | SlotBlock): number {
   switch (block.type) {
+    case 'slot':
+      return SLOT_COMPONENTS[block.slot];
     case 'text':
       return block.accessory ? 3 : 1;
     case 'pictures':

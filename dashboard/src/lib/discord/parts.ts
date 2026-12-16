@@ -1,5 +1,5 @@
 // Made by `bun run site-code` in the bot's folder from src/utility/messages/parts.ts. Don't change it here.
-import type { Box, Content, Part } from 'bot/api';
+import type { Box, Content, Part, SlotBlock, SlotName } from 'bot/api';
 
 /**
  * Walking and changing a message's parts: blocks on their own and boxes of blocks. Only relative imports and nothing the dashboard can't
@@ -10,6 +10,11 @@ interface Identified {
   id: string;
   type: string;
 }
+
+/** How many components a slot takes at most: the types with all their buttons and the note that they're off, the answers, the buttons of a ticket. */
+export const SLOT_COMPONENTS: Record<SlotName, number> = { ticketTypes: 13, ticketAnswers: 1, ticketButtons: 3 };
+
+export const isSlot = (part: Identified): part is SlotBlock => part.type === 'slot';
 
 export const isBox = <B extends Identified>(part: Part<B>): part is Box<B> => part.type === 'box';
 
@@ -77,6 +82,26 @@ export function withColor<B extends Identified>(content: Content<B>, color: numb
   if (boxesOf(content).length > 0) return replaceBoxes(content, (box) => ({ ...box, color }));
   return color === null || content.parts.length === 0 ? content : inOneBox(content, color);
 }
+
+/** The content without any slots, as messages that are all of the server's own making have none. */
+export const withoutSlots = <B extends Identified>(content: Content<B>): Content<Exclude<B, SlotBlock>> =>
+  mapBlocks(content, (block) => (isSlot(block) ? [] : [block as Exclude<B, SlotBlock>]));
+
+/** The content without a slot that has nothing to show, and without the divider that sets it apart from what's above it. */
+export function withoutSlot<B extends Identified>(content: Content<B | SlotBlock>, slot: SlotName): Content<B | SlotBlock> {
+  const found = blocksOf(content).find((block) => isSlot(block) && block.slot === slot);
+  const at = found && listOf(content, found.id);
+  if (!found || !at) return content;
+  const before = at.list[at.list.findIndex((part) => part.id === found.id) - 1];
+  const without = removePart(content, found.id);
+  return before?.type === 'divider' ? removePart(without, before.id) : without;
+}
+
+/** The content with every slot it has to have, where one that's missing goes to the end. */
+export const withSlots = <B extends Identified>(content: Content<B | SlotBlock>, slots: readonly SlotName[]): Content<B | SlotBlock> =>
+  slots
+    .filter((slot) => !blocksOf(content).some((block) => isSlot(block) && block.slot === slot))
+    .reduce((result, slot) => placePart(result, { id: slot, type: 'slot', slot }, null), content);
 
 /** The content without a block or a box, a box with all its blocks. */
 export function removePart<B extends Identified>(content: Content<B>, id: string): Content<B> {

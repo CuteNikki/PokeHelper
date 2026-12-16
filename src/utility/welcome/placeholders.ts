@@ -37,6 +37,8 @@ export interface PlaceholderValues {
     memberCount: number;
   };
   now: number;
+  /** The ticket it's the first message of, which has placeholders of its own. */
+  ticket?: { number: number; type: string; staffRoleIds: string[] };
 }
 
 /** How a date is written: as one of Discord's timestamps, shown in each reader's own timezone and language, or how long ago it was. */
@@ -122,7 +124,20 @@ export const PLACEHOLDERS = {
 export type PlaceholderName = keyof typeof PLACEHOLDERS;
 export const PLACEHOLDER_NAMES = Object.keys(PLACEHOLDERS) as PlaceholderName[];
 
-const byLowerName = new Map<string, Placeholder>(Object.entries(PLACEHOLDERS).map(([name, placeholder]) => [name.toLowerCase(), placeholder]));
+/** The ones about a ticket, which only its first message has. */
+export const TICKET_PLACEHOLDERS = {
+  'ticket.number': text(({ ticket }) => ticket?.number ?? null),
+  'ticket.type': text(({ ticket }) => (ticket ? escapeMarkdown(ticket.type) : null)),
+  'ticket.staff': text(({ ticket }) => ticket?.staffRoleIds.map(roleMention).join(' ') ?? null),
+} as const satisfies Record<string, Placeholder>;
+
+export type TicketPlaceholderName = keyof typeof TICKET_PLACEHOLDERS;
+export const TICKET_PLACEHOLDER_NAMES = Object.keys(TICKET_PLACEHOLDERS) as TicketPlaceholderName[];
+
+const byLowerNameOf = (placeholders: Record<string, Placeholder>) =>
+  new Map(Object.entries(placeholders).map(([name, placeholder]) => [name.toLowerCase(), placeholder]));
+const byLowerName = byLowerNameOf(PLACEHOLDERS);
+const ticketsByLowerName = byLowerNameOf(TICKET_PLACEHOLDERS);
 const dateStyles = new Map<string, DateStyle>(Object.keys(DATE_STYLES).map((style) => [style.toLowerCase(), style as DateStyle]));
 const ORDINAL = 'ordinal';
 
@@ -141,7 +156,7 @@ function formatDate(value: number, style: DateStyle, now: number, t: Translate):
 
 /** One placeholder filled in, or null if there's no such placeholder or it can't take that style. */
 function fill(name: string, style: string | undefined, values: PlaceholderValues, t: Translate): string | null {
-  const placeholder = byLowerName.get(name.toLowerCase());
+  const placeholder = byLowerName.get(name.toLowerCase()) ?? (values.ticket && ticketsByLowerName.get(name.toLowerCase()));
   if (!placeholder) return null;
   const value = placeholder.value(values, t);
 
@@ -164,7 +179,7 @@ function fill(name: string, style: string | undefined, values: PlaceholderValues
 }
 
 /** What a placeholder is filled with in each style it takes, by the style in lower case, and by '' without one. */
-export function filledStyles(name: PlaceholderName, values: PlaceholderValues, t: Translate): Record<string, string> {
+export function filledStyles(name: PlaceholderName | TicketPlaceholderName, values: PlaceholderValues, t: Translate): Record<string, string> {
   const filled = [undefined, ...dateStyles.keys(), ORDINAL].map((style) => [style ?? '', fill(name, style, values, t)] as const);
   return Object.fromEntries(filled.filter((entry): entry is [string, string] => entry[1] !== null));
 }

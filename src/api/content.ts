@@ -1,7 +1,7 @@
 import type { Guild } from 'discord.js';
 
 import { ApiError } from 'api/error';
-import type { Box, CustomMessageInfo, Part, WelcomeBlock, WelcomeContent } from 'api/types';
+import type { Box, CustomMessageInfo, Part, SlotBlock, SlotName, TicketContent, WelcomeBlock, WelcomeContent } from 'api/types';
 
 import { DiscordLimits } from 'utility/discordLimits';
 import { type CustomEmoji, MAX_EMOJI_LENGTH, parseEmoji } from 'utility/emoji';
@@ -13,6 +13,7 @@ import {
   type ButtonAction,
   isBox,
   isButtonLink,
+  isSlot,
   mapBlocks,
   MAX_GALLERY_PICTURES,
   MAX_LINK_LENGTH,
@@ -24,6 +25,7 @@ import {
   type PictureSource,
   ROLE_MODES,
   type TextAccessory,
+  withoutSlots,
 } from 'utility/messages/content';
 import { type MentionTargets, mentionTargets } from 'utility/welcome/mentions';
 import { isHttpsLink, isImageInput } from 'utility/welcome/placeholders';
@@ -164,8 +166,14 @@ const asAccessory =
     throw invalid();
   };
 
+/** What a message takes: where its pictures can be from, and which of the bot's own parts it has to have. */
+interface ContentRules {
+  asSource: Check<PictureSource>;
+  slots: readonly SlotName[];
+}
+
 const asBlock =
-  (asSource: Check<PictureSource>): Check<WelcomeBlock> =>
+  ({ asSource, slots }: ContentRules): Check<WelcomeBlock | SlotBlock> =>
   (value) => {
     const block = asFields(value);
     const id = asId(block.id);
@@ -184,24 +192,29 @@ const asBlock =
         return { id, type: 'divider', line: asBoolean(block.line), spacing: asOneOf(['small', 'large'])(block.spacing) };
       case 'buttons':
         return { id, type: 'buttons', buttons: asListOf(asButton, DiscordLimits.buttonsPerRow)(block.buttons) };
+      case 'slot':
+        return { id, type: 'slot', slot: asOneOf(slots)(block.slot) };
       default:
         throw invalid();
     }
   };
 
 /** Every button of the content, in order. */
-export const welcomeButtonsOf = (content: WelcomeContent): MessageButton[] =>
+export const welcomeButtonsOf = (content: TicketContent): MessageButton[] =>
   blocksOf(content).flatMap((block) => {
     if (block.type === 'buttons') return block.buttons;
     return block.type === 'text' && block.accessory?.type === 'button' ? [block.accessory.button] : [];
   });
+
+/** The roles the buttons give or take. */
+export const buttonRolesOf = (content: TicketContent) => welcomeButtonsOf(content).flatMap(({ action }) => (action.type === 'role' ? [action.roleId] : []));
 
 /**
  * Every button's emoji as Discord takes it: a standard one, or one of the server's written in full. Anything else, like one of another
  * server or a name that isn't one, is refused, as Discord wouldn't post the message.
  * @param current Content whose emoji may stay as they are, like ones of a copied message.
  */
-export function withButtonEmojis<C extends WelcomeContent>(content: C, emojis: Iterable<CustomEmoji>, current?: WelcomeContent): C {
+export function withButtonEmojis<C extends TicketContent>(content: C, emojis: Iterable<CustomEmoji>, current?: TicketContent): C {
   const list = [...emojis];
   const kept = new Set(current && welcomeButtonsOf(current).map((button) => button.emoji));
   const checked = (button: MessageButton): MessageButton => {
@@ -211,7 +224,7 @@ export function withButtonEmojis<C extends WelcomeContent>(content: C, emojis: I
     return { ...button, emoji };
   };
   // Only buttons change, so it stays the kind of content it was
-  return mapBlocks(content, (block): WelcomeBlock[] => {
+  return mapBlocks(content, (block): (WelcomeBlock | SlotBlock)[] => {
     if (block.type === 'buttons') return [{ ...block, buttons: block.buttons.map(checked) }];
     if (block.type === 'text' && block.accessory?.type === 'button')
       return [{ ...block, accessory: { type: 'button', button: checked(block.accessory.button) } }];
@@ -220,29 +233,29 @@ export function withButtonEmojis<C extends WelcomeContent>(content: C, emojis: I
 }
 
 /** Refuse buttons that show a message which isn't the server's or isn't posted yet, besides the ones that were already there. */
-export function checkShownMessages(content: WelcomeContent, current: WelcomeContent, messages: CustomMessageInfo[]) {
-  const shownBy = (from: WelcomeContent) => welcomeButtonsOf(from).flatMap(({ action }) => (action.type === 'message' ? [action.messageId] : []));
+export function checkShownMessages(content: TicketContent, current: TicketContent, messages: CustomMessageInfo[]) {
+  const shownBy = (from: TicketContent) => welcomeButtonsOf(from).flatMap(({ action }) => (action.type === 'message' ? [action.messageId] : []));
   const allowed = new Set([...shownBy(current), ...messages.filter((message) => message.isPosted).map((message) => message.id)]);
   if (shownBy(content).some((id) => !allowed.has(id))) throw new ApiError('message');
 }
 
 /** Change every text of the content, like between mentions and names. */
-export function mapTexts<C extends WelcomeContent>(content: C, change: (text: string, targets: MentionTargets) => string, guild: Guild): C {
+export function mapTexts<C extends TicketContent>(content: C, change: (text: string, targets: MentionTargets) => string, guild: Guild): C {
   const targets = mentionTargets(guild);
-  return mapBlocks(content, (block): WelcomeBlock[] => [
+  return mapBlocks(content, (block): (WelcomeBlock | SlotBlock)[] => [
     block.type === 'text' && block.text !== null ? { ...block, text: change(block.text, targets) } : block,
   ]) as C;
 }
 
 /** Whether a block shows anything, which one that doesn't isn't kept for. */
-const showsSomething = (block: WelcomeBlock) => {
+const showsSomething = (block: WelcomeBlock | SlotBlock) => {
   if (block.type === 'text') return block.text === null || block.text.trim() !== '';
   if (block.type === 'pictures') return block.pictures.length > 0;
   return block.type !== 'buttons' || block.buttons.length > 0;
 };
 
 const asBox =
-  (asSource: Check<PictureSource>): Check<Box<WelcomeBlock>> =>
+  (rules: ContentRules): Check<Box<WelcomeBlock | SlotBlock>> =>
   (value) => {
     const box = asFields(value);
     return {
@@ -250,28 +263,37 @@ const asBox =
       type: 'box',
       color: orNull(asColor)(box.color),
       spoiler: asBoolean(box.spoiler),
-      blocks: asListOf(asBlock(asSource), MAX_MESSAGE_COMPONENTS)(box.blocks).filter(showsSomething),
+      blocks: asListOf(asBlock(rules), MAX_MESSAGE_COMPONENTS)(box.blocks).filter(showsSomething),
     };
   };
 
 const asPart =
-  (asSource: Check<PictureSource>): Check<Part<WelcomeBlock>> =>
+  (rules: ContentRules): Check<Part<WelcomeBlock | SlotBlock>> =>
   (value) =>
-    asFields(value).type === 'box' ? asBox(asSource)(value) : asBlock(asSource)(value);
+    asFields(value).type === 'box' ? asBox(rules)(value) : asBlock(rules)(value);
 
-/** Content that fits in a message, though it may be empty. */
+/** Refuse texts that are longer together than they can be. */
+export function checkTextLength(content: TicketContent, max: number) {
+  const length = blocksOf(content).reduce((sum, block) => sum + (block.type === 'text' ? (block.text?.length ?? 0) : 0), 0);
+  if (length > max) throw new ApiError('tooLong');
+}
+
+/** Content that fits in a message and has all slots it needs, though it may be empty. */
 const asAnyContent =
-  (asSource: Check<PictureSource>): Check<WelcomeContent> =>
+  (rules: ContentRules): Check<TicketContent> =>
   (value) => {
     const parts = asListOf(
-      asPart(asSource),
+      asPart(rules),
       MAX_MESSAGE_COMPONENTS,
     )(asFields(value).parts)
       // What shows nothing isn't kept, like an empty box
       .filter((part) => (isBox(part) ? part.blocks.length > 0 : showsSomething(part)));
-    const content: WelcomeContent = { parts };
+    const content: TicketContent = { parts };
 
     const blocks = blocksOf(content);
+    // Each of them once. Ones it can't have were refused above
+    const slots = blocks.filter(isSlot).map(({ slot }) => slot);
+    if (slots.length !== rules.slots.length || rules.slots.some((slot) => !slots.includes(slot))) throw invalid();
     // Parts are found by their IDs
     const ids = [...parts.map((part) => part.id), ...blocks.filter((block) => !parts.includes(block)).map((block) => block.id)];
     if (new Set(ids).size !== ids.length) throw invalid();
@@ -282,18 +304,34 @@ const asAnyContent =
       0,
     );
     if (components > MAX_MESSAGE_COMPONENTS) throw new ApiError('tooMany');
-    if (blocks.reduce((sum, block) => sum + (block.type === 'text' ? (block.text?.length ?? 0) : 0), 0) > DiscordLimits.messageTextLength) {
-      throw new ApiError('tooLong');
-    }
+    checkTextLength(content, DiscordLimits.messageTextLength);
     return content;
   };
 
 /** The content of a welcome or leave message, which Discord would take. */
 export const asWelcomeContentInput: Check<WelcomeContent> = (value) => {
-  const content = asAnyContent(asWelcomeSource)(value);
+  const content = withoutSlots(asAnyContent({ asSource: asWelcomeSource, slots: [] })(value));
   if (blocksOf(content).length === 0) throw new ApiError('empty');
   return content;
 };
+
+/** What the messages around tickets take, besides their parts. */
+interface TicketRules {
+  slots: readonly SlotName[];
+  /** The texts that have a default, which is what null is, by their IDs. */
+  defaultTexts: readonly string[];
+  /** Whether it's about a member, so a picture can be a placeholder like {user.avatar}. */
+  hasMember: boolean;
+}
+
+/** The content of a message around tickets, with the bot's own parts in it, so it's never empty. */
+export const asTicketContentInput =
+  ({ slots, defaultTexts, hasMember }: TicketRules): Check<TicketContent> =>
+  (value) => {
+    const content = asAnyContent({ asSource: hasMember ? asWelcomeSource : asCustomSource(new Set()), slots })(value);
+    if (blocksOf(content).some((block) => block.type === 'text' && block.text === null && !defaultTexts.includes(block.id))) throw invalid();
+    return content;
+  };
 
 /**
  * The draft of a custom message, which may still be empty. It has no default texts.
@@ -302,11 +340,11 @@ export const asWelcomeContentInput: Check<WelcomeContent> = (value) => {
 export const asDraftInput =
   (uploads: ReadonlySet<string>): Check<MessageContent> =>
   (value) =>
-    mapBlocks(asAnyContent(asCustomSource(uploads))(value), (block): Block[] => {
+    mapBlocks(withoutSlots(asAnyContent({ asSource: asCustomSource(uploads), slots: [] })(value)), (block): Block[] => {
       if (block.type !== 'text') return [block];
       if (block.text === null) throw invalid();
       return [{ ...block, text: block.text }];
     });
 
 /** A block as the message builder's, for counting its components: a text's words don't change how many it takes. */
-const withoutText = (block: WelcomeBlock): Block => (block.type === 'text' ? { ...block, text: '' } : block);
+const withoutText = (block: WelcomeBlock | SlotBlock): Block | SlotBlock => (block.type === 'text' ? { ...block, text: '' } : block);

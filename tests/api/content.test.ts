@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { asDraftInput, asWelcomeContentInput, checkShownMessages, withButtonEmojis } from 'api/content';
+import { asDraftInput, asTicketContentInput, asWelcomeContentInput, checkShownMessages, withButtonEmojis } from 'api/content';
 import { ApiError } from 'api/error';
 
 const picture = (url: string) => ({ id: 'p', source: { url }, description: null, spoiler: false });
@@ -162,5 +162,29 @@ describe('withButtonEmojis with the content there was', () => {
     const sent = asWelcomeContentInput(content(buttons(button({ type: 'link', url: 'https://example.com' }, { emoji: '<:gone:12345678901234567>' }))));
     expect(withButtonEmojis(sent, [], sent)).toEqual(sent);
     expect(() => withButtonEmojis(sent, [])).toThrow(new ApiError('emoji'));
+  });
+});
+
+describe('asTicketContentInput', () => {
+  const take = asTicketContentInput({ slots: ['ticketAnswers', 'ticketButtons'], defaultTexts: ['opening'], hasMember: true });
+  const slot = (name: string, id = name) => ({ id, type: 'slot', slot: name });
+  const both = [slot('ticketAnswers'), slot('ticketButtons')];
+
+  test("takes the bot's own parts anywhere, with or without anything else", () => {
+    for (const parts of [both, [slot('ticketButtons'), text('Hi'), box([slot('ticketAnswers')])]])
+      expect(take(content(...parts)).parts).toHaveLength(parts.length);
+  });
+
+  test('wants each of them once, and no others', () => {
+    for (const parts of [[], [text('Hi')], [both[0]], [...both, slot('ticketButtons', 'again')], [...both, slot('ticketTypes')]]) {
+      expect(() => take(content(...parts))).toThrow(new ApiError('invalid'));
+    }
+    expect(() => asWelcomeContentInput(content(text('Hi'), slot('ticketButtons')))).toThrow(new ApiError('invalid'));
+  });
+
+  test('takes no text only where there is a default', () => {
+    const none = (id: string) => ({ id, type: 'text', text: null, accessory: null });
+    expect(take(content(none('opening'), ...both)).parts).toHaveLength(3);
+    expect(() => take(content(none('other'), ...both))).toThrow(new ApiError('invalid'));
   });
 });

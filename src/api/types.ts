@@ -1,6 +1,18 @@
-import type { Block, BlockOf, Content } from '../utility/messages/types';
+import type { Block, BlockOf, Content, SlotBlock } from '../utility/messages/types';
 
-export type { Box, ButtonAction, ButtonColor, Content, MessageButton, Part, Picture, PictureSource, RoleMode } from '../utility/messages/types';
+export type {
+  Box,
+  ButtonAction,
+  ButtonColor,
+  Content,
+  MessageButton,
+  Part,
+  Picture,
+  PictureSource,
+  RoleMode,
+  SlotBlock,
+  SlotName,
+} from '../utility/messages/types';
 
 /**
  * What the bot's API and the dashboard send each other. Only types, and only relative imports, as the dashboard uses this file too and is
@@ -16,6 +28,12 @@ export type WelcomeBlock = WelcomeText | Exclude<Block, { type: 'text' }>;
  * pictures. A box without a color has the one of its kind.
  */
 export type WelcomeContent = Content<WelcomeBlock>;
+
+/**
+ * A welcome message's parts with slots for the bot's own, like the buttons of a ticket: what the messages around tickets are made of. Which
+ * texts can be null, as they have a default, is told by their IDs.
+ */
+export type TicketContent = Content<WelcomeBlock | SlotBlock>;
 
 export type WelcomeKind = 'welcome' | 'leave';
 

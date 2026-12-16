@@ -1,4 +1,4 @@
-import type { WelcomeBlock, WelcomeContent, WelcomeKind, WelcomeText } from 'api/types';
+import type { Content, SlotBlock, TicketContent, WelcomeBlock, WelcomeContent, WelcomeKind, WelcomeText } from 'api/types';
 
 import { DiscordLimits } from 'utility/discordLimits';
 import type { Translate } from 'utility/i18next';
@@ -15,6 +15,7 @@ import {
   placePart,
   replaceBlock,
   replaceBox,
+  withoutSlots,
 } from 'utility/messages/content';
 import { shorten } from 'utility/text';
 import { fillPlaceholders, isHttpsLink, type PlaceholderValues } from 'utility/welcome/placeholders';
@@ -106,31 +107,47 @@ export function withSimpleParts(content: WelcomeContent, parts: Partial<SimplePa
   return result;
 }
 
-/** Every text with placeholders in the content: the texts, with the default one written out, and the links of pictures. */
-export function templatesOf(content: WelcomeContent, kind: WelcomeKind, t: Translate): string[] {
+/** What a text that wasn't changed says, by its ID. */
+export type DefaultText = (id: string) => string;
+export const welcomeDefaultText =
+  (kind: WelcomeKind, t: Translate): DefaultText =>
+  () =>
+    t(`welcome.defaults.${kind}`);
+
+/** Every text with placeholders in the content: the texts, with the default ones written out, and the links of pictures. */
+export function templatesOf(content: TicketContent, defaultText: DefaultText): string[] {
   return blocksOf(content).flatMap((block) => {
     if (block.type === 'pictures') return block.pictures.flatMap((picture) => linkOf(picture) ?? []);
     if (block.type !== 'text') return [];
     const beside = block.accessory?.type === 'picture' ? linkOf(block.accessory.picture) : null;
-    return [block.text ?? t(`welcome.defaults.${kind}`), ...(beside ? [beside] : [])];
+    return [block.text ?? defaultText(block.id), ...(beside ? [beside] : [])];
   });
 }
 
 /** Content filled in for a member, with what's wrong in it, which the preview warns about. */
-export interface FilledWelcomeContent {
-  content: MessageContent;
+export interface FilledContent<C = MessageContent> {
+  content: C;
   /** Placeholders that don't exist, or with a style they don't take. */
   unknown: string[];
   /** The pictures that gave none, like {server.banner} on a server without a banner, as they were written. */
   missingPictures: string[];
 }
 
-/** Fill in the placeholders, leaving out what ends up empty, as Discord refuses a message with an empty text or a picture without a link. */
-export function fillWelcomeContent(content: WelcomeContent, kind: WelcomeKind, values: PlaceholderValues, t: Translate): FilledWelcomeContent {
+/**
+ * Fill in the placeholders, leaving out what ends up empty, as Discord refuses a message with an empty text or a picture without a link.
+ * @param maxLength How long all texts can be together.
+ */
+export function fillContent(
+  content: TicketContent,
+  defaultText: DefaultText,
+  values: PlaceholderValues,
+  t: Translate,
+  maxLength: number = DiscordLimits.messageTextLength,
+): FilledContent<Content<Block | SlotBlock>> {
   const unknown = new Set<string>();
   const missingPictures = new Set<string>();
   /** What's left of the length all texts of a message can have together, as names can make them longer than they were written. */
-  let room: number = DiscordLimits.messageTextLength;
+  let room = maxLength;
 
   const fill = (template: string) => {
     const filled = fillPlaceholders(template, values, t);
@@ -145,14 +162,14 @@ export function fillWelcomeContent(content: WelcomeContent, kind: WelcomeKind, v
     return [];
   };
 
-  const filled = mapBlocks(content, (block): Block[] => {
+  const filled = mapBlocks(content, (block): (Block | SlotBlock)[] => {
     if (block.type === 'pictures') {
       const pictures = block.pictures.flatMap(fillPicture);
       return pictures.length > 0 ? [{ ...block, pictures }] : [];
     }
     if (block.type !== 'text') return [block];
 
-    const written = fill(block.text ?? t(`welcome.defaults.${kind}`));
+    const written = fill(block.text ?? defaultText(block.id));
     if (!written || room <= 0) return [];
     const text = shorten(written, room);
     room -= text.length;
@@ -162,4 +179,9 @@ export function fillWelcomeContent(content: WelcomeContent, kind: WelcomeKind, v
   });
 
   return { content: filled, unknown: [...unknown], missingPictures: [...missingPictures] };
+}
+
+export function fillWelcomeContent(content: WelcomeContent, kind: WelcomeKind, values: PlaceholderValues, t: Translate): FilledContent {
+  const filled = fillContent(content, welcomeDefaultText(kind, t), values, t);
+  return { ...filled, content: withoutSlots(filled.content) };
 }
