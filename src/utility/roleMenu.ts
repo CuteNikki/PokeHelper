@@ -2,10 +2,7 @@ import {
   ActionRowBuilder,
   ButtonBuilder,
   ButtonStyle,
-  ContainerBuilder,
   type Guild,
-  heading,
-  HeadingLevel,
   channelMention,
   type Message,
   type PermissionsString,
@@ -31,11 +28,11 @@ import { DiscordLimits } from 'utility/discordLimits';
 import { customEmojiId } from 'utility/emoji';
 import { guildTranslate, type Translate } from 'utility/i18next';
 import { logger } from 'utility/logger';
+import { buildSlotMessage, hasButtonEmoji, withoutButtonEmoji } from 'utility/messages/slots';
 import { KeyedQueue } from 'utility/queue';
-import { quietMessageOf, type ResponsePayload } from 'utility/response';
+import type { ResponsePayload } from 'utility/response';
+import { fittingContent, ROLE_MENU_MESSAGE_ID, roleMenuContentOf, roleMenuDefaultTexts, roleMenuTextLength } from 'utility/roleMenuContent';
 import { missingBotPermissions } from 'utility/settings';
-import { shorten } from 'utility/text';
-import { ThemeColors } from 'utility/theme';
 
 /** The most role menus a server can have. */
 export const MAX_ROLE_MENUS = 20;
@@ -45,6 +42,10 @@ export const MAX_MENU_ROLES = 20;
 export const ROLE_MENU_CHANNEL_PERMISSIONS: PermissionsString[] = ['ViewChannel', 'SendMessages'];
 /** What the bot needs in the channel of a reaction menu: to read the message, react to it, and take members' reactions back. */
 export const REACTION_MENU_PERMISSIONS: PermissionsString[] = ['ViewChannel', 'ReadMessageHistory', 'AddReactions', 'ManageMessages'];
+/** What the bot needs to run a menu where it is. */
+export const menuPermissions = ({ style, ownMessage }: Pick<RoleMenu, 'style' | 'ownMessage'>): PermissionsString[] => [
+  ...new Set([...(ownMessage ? ROLE_MENU_CHANNEL_PERMISSIONS : []), ...(style === 'reactions' ? REACTION_MENU_PERMISSIONS : [])]),
+];
 /** Custom IDs of the buttons members pick their roles with, followed by the role ID. Kept from the first role menus, so their buttons keep working. */
 export const ROLE_BUTTON_PREFIX = 'rr_sel_';
 
@@ -65,33 +66,35 @@ export const reactionKey = (emoji: { id: string | null; name: string | null }) =
 
 /** Build the message members pick their roles from. It's public, so pass the server's language. */
 export function buildRoleMenuMessage(menu: RoleMenu, t: Translate): ResponsePayload {
-  const title = heading(menu.title ?? t('roleMenu.message.title'), HeadingLevel.Three);
-  // Mentions always show the role's current name, so the list never goes out of date
-  const rest = ['', ...menu.roles.map((role) => t('roleMenu.message.item', { emoji: role.emoji, role: roleMention(role.roleId) }))];
-  if (!menu.enabled) rest.push('', subtext(t('roleMenu.message.disabled')));
-  // A long description with many roles of long emoji could go past what Discord takes, so it gives way to the roles. The 2 are its line breaks
-  const room = DiscordLimits.messageTextLength - title.length - rest.join('\n').length - 2;
-  const lines = [title, shorten(menu.description ?? t('roleMenu.message.description'), room), ...rest];
+  const content = fittingContent(roleMenuContentOf(menu), roleMenuTextLength(menu.roles));
+  // The note is with what roles are picked with, which the list is for reactions
+  const note = menu.enabled ? [] : [new TextDisplayBuilder().setContent(subtext(t('roleMenu.message.disabled')))];
+  const list = menu.roles.length > 0 ? [new TextDisplayBuilder().setContent(roleLines(menu, t))] : [];
+  return buildSlotMessage(`${ROLE_MENU_MESSAGE_ID}${menu.id}`, content, roleMenuDefaultTexts(menu.style, t), {
+    roleList: menu.style === 'reactions' ? [...list, ...note] : list,
+    roleButtons: [...note, ...roleButtons(menu)],
+  });
+}
 
-  const container = new ContainerBuilder().setAccentColor(ThemeColors.info).addTextDisplayComponents(new TextDisplayBuilder().setContent(lines.join('\n')));
-  for (let i = 0; i < menu.roles.length; i += DiscordLimits.buttonsPerRow) {
-    container.addActionRowComponents(
+/** Which emoji is which role. Mentions always show the role's current name, so the list never goes out of date. */
+const roleLines = ({ roles }: RoleMenu, t: Translate) =>
+  roles.map((role) => t('roleMenu.message.item', { emoji: role.emoji, role: roleMention(role.roleId) })).join('\n');
+
+/** A button for each role, turned off while the menu is. */
+function roleButtons({ roles, enabled }: RoleMenu) {
+  const rows: ActionRowBuilder<ButtonBuilder>[] = [];
+  for (let i = 0; i < roles.length; i += DiscordLimits.buttonsPerRow) {
+    rows.push(
       new ActionRowBuilder<ButtonBuilder>().addComponents(
-        menu.roles
+        roles
           .slice(i, i + DiscordLimits.buttonsPerRow)
           .map((role) =>
-            new ButtonBuilder()
-              .setCustomId(`${ROLE_BUTTON_PREFIX}${role.roleId}`)
-              .setEmoji(role.emoji)
-              .setStyle(ButtonStyle.Secondary)
-              .setDisabled(!menu.enabled),
+            new ButtonBuilder().setCustomId(`${ROLE_BUTTON_PREFIX}${role.roleId}`).setEmoji(role.emoji).setStyle(ButtonStyle.Secondary).setDisabled(!enabled),
           ),
       ),
     );
   }
-
-  // Listing the roles mustn't ping everyone who has them
-  return quietMessageOf(container);
+  return rows;
 }
 
 /** The posted message of a menu, or null if it was deleted. Other problems, like Discord being down, are thrown, so a working menu isn't posted twice. */
@@ -107,15 +110,14 @@ async function fetchMenuMessage(guild: Guild, channelId: string, messageId: stri
 }
 
 /**
- * Take a menu off its message: delete the bot's own post of a button menu, or take the bot's reactions off the message of a reaction menu,
- * which isn't the bot's to delete. A message that's already gone, or can't be changed, is left as it is.
+ * Take a menu off its message: delete the bot's own post, or take the bot's reactions off a message that isn't the bot's to delete. A message that's already gone, or can't be changed, is left as it is.
  */
-async function takeDownMenu(guild: Guild, menu: Pick<RoleMenu, 'style' | 'channelId' | 'messageId'>) {
+async function takeDownMenu(guild: Guild, menu: Pick<RoleMenu, 'ownMessage' | 'channelId' | 'messageId'>) {
   if (!menu.messageId) return;
   const message = await fetchMenuMessage(guild, menu.channelId, menu.messageId).catch(() => null);
   if (!message) return;
 
-  if (menu.style === 'buttons') {
+  if (menu.ownMessage) {
     await message.delete().catch((error: unknown) => logger.warn(error, `Failed to delete the role menu message ${message.id}`));
     return;
   }
@@ -136,7 +138,7 @@ async function syncNow(guild: Guild, menuId: string, force: boolean) {
   try {
     const menu = await getRoleMenu(menuId);
     if (!menu || menu.guildId !== guild.id) return;
-    if (menu.style === 'reactions') return await syncReactions(guild, menu);
+    if (!menu.ownMessage) return await syncOtherMessage(guild, menu);
 
     if (menu.roles.length === 0 || force) {
       await takeDownMenu(guild, menu);
@@ -150,6 +152,7 @@ async function syncNow(guild: Guild, menuId: string, force: boolean) {
     const message = menu.messageId && !force ? await fetchMenuMessage(guild, menu.channelId, menu.messageId) : null;
     if (message) {
       await message.edit(payload);
+      if (menu.style === 'reactions') await syncReactions(message, menu);
       return;
     }
 
@@ -157,23 +160,28 @@ async function syncNow(guild: Guild, menuId: string, force: boolean) {
     if (!channel?.isTextBased()) return;
     const sent = await channel.send(payload);
     await updateRoleMenu(menu.id, { messageId: sent.id });
+    if (menu.style === 'reactions') await syncReactions(sent, menu);
   } catch (error) {
     logger.error(error, `Failed to update the role menu ${menuId} in guild ${guild.id}`);
   }
 }
 
-/**
- * Make the bot's reactions on the message of a reaction menu match its roles. The reactions of roles taken out go first, which makes room
- * for new ones, as a message can only have 20 different reactions. A message that's gone is forgotten, so the panel says so.
- */
-async function syncReactions(guild: Guild, menu: RoleMenu) {
+/** Put a menu's reactions on a message that isn't the bot's. One that's gone is forgotten, so the panel says so. */
+async function syncOtherMessage(guild: Guild, menu: RoleMenu) {
   if (!menu.messageId) return;
   const message = await fetchMenuMessage(guild, menu.channelId, menu.messageId);
   if (!message) {
     await updateRoleMenu(menu.id, { messageId: null });
     return;
   }
+  await syncReactions(message, menu);
+}
 
+/**
+ * Make the bot's reactions on a menu's message match its roles. The reactions of roles taken out go first, which makes room for new ones,
+ * as a message can only have 20 different reactions.
+ */
+async function syncReactions(message: Message, menu: RoleMenu) {
   const wanted = new Set(menu.roles.map((role) => emojiKey(role.emoji)));
   const own = message.reactions.cache.filter((reaction) => reaction.me);
   for (const reaction of own.filter((reaction) => !wanted.has(reactionKey(reaction.emoji))).values()) await reaction.users.remove();
@@ -252,20 +260,20 @@ export async function setRoleMenusEnabled(guild: Guild, isEnabled: boolean) {
 export async function moveRoleMenu(guild: Guild, menuId: string, channelId: string) {
   return queue.run(menuId, async () => {
     const menu = await getRoleMenu(menuId);
-    if (!menu || menu.guildId !== guild.id || menu.channelId === channelId) return;
+    if (!menu || menu.guildId !== guild.id || !menu.ownMessage || menu.channelId === channelId) return;
     await takeDownMenu(guild, menu);
     await updateRoleMenu(menuId, { channelId, messageId: null });
   });
 }
 
 /**
- * Move a reaction menu to another message, checked with {@link reactionTargetProblem}: the bot's reactions go from the old one to it. The
+ * Move a menu on someone's message to another one, checked with {@link reactionTargetProblem}: the bot's reactions go from the old one to it. The
  * new message is taken first, so a menu set up on it meanwhile, which throws (see `isMessageTaken`), leaves this one where it was.
  */
 export async function moveReactionMenu(guild: Guild, menuId: string, channelId: string, messageId: string) {
   return queue.run(menuId, async () => {
     const menu = await getRoleMenu(menuId);
-    if (!menu || menu.guildId !== guild.id || menu.messageId === messageId) return;
+    if (!menu || menu.guildId !== guild.id || menu.ownMessage || menu.messageId === messageId) return;
     await updateRoleMenu(menuId, { channelId, messageId });
     await takeDownMenu(guild, menu);
     await syncNow(guild, menuId, false);
@@ -282,9 +290,19 @@ export async function deleteRoleMenu(guild: Guild, menu: RoleMenu) {
 /** What roles get instead of an emoji that's deleted, until it's changed. */
 const REPLACED_EMOJI = '🏷️';
 
-/** Give the roles with a deleted emoji another one, and update their menus' messages, which Discord wouldn't take with it anymore. */
+/**
+ * Give the roles with a deleted emoji another one, take it off the other buttons on the menus, and update their messages, which Discord
+ * wouldn't take with it anymore.
+ */
 export async function handleDeletedEmoji(guild: Guild, emojiId: string) {
-  const menuIds = await replaceRoleMenuEmoji(guild.id, (emoji) => customEmojiId(emoji) === emojiId, REPLACED_EMOJI);
+  const isDeleted = (emoji: string) => customEmojiId(emoji) === emojiId;
+  const menuIds = new Set(await replaceRoleMenuEmoji(guild.id, isDeleted, REPLACED_EMOJI));
+  for (const menu of await getRoleMenus(guild.id)) {
+    const content = roleMenuContentOf(menu);
+    if (!hasButtonEmoji(content, isDeleted)) continue;
+    await updateRoleMenu(menu.id, { message: withoutButtonEmoji(content, isDeleted) });
+    menuIds.add(menu.id);
+  }
   for (const menuId of menuIds) await syncRoleMenuMessage(guild, menuId);
 }
 

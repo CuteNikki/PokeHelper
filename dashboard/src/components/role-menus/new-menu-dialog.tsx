@@ -1,6 +1,6 @@
 'use client';
 
-import type { RoleMenuStyle, ServerAnswer } from 'bot/api';
+import type { RoleMenuCreateInput, ServerAnswer } from 'bot/api';
 import { cn } from 'cn';
 import { Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -18,7 +18,9 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useLeaving } from '@/components/unsaved-provider';
 import { serverPath } from '@/lib/pages';
 
-const STYLES: RoleMenuStyle[] = ['buttons', 'reactions'];
+/** What members pick with, and whether the bot posts the message or reacts to one that's already there. */
+const KINDS = ['buttons', 'reactions', 'other'] as const;
+type Kind = (typeof KINDS)[number];
 
 /** Asks for what a menu can't be without, then opens its page, where everything else is. */
 export function NewMenuDialog({ server, maxName, isFull }: { server: ServerAnswer; maxName: number; isFull: boolean }) {
@@ -29,10 +31,15 @@ export function NewMenuDialog({ server, maxName, isFull }: { server: ServerAnswe
   const [isOpen, setIsOpen] = useState(false);
   const [isCreating, startCreating] = useTransition();
   const [name, setName] = useState('');
-  const [style, setStyle] = useState<RoleMenuStyle>('buttons');
+  const [kind, setKind] = useState<Kind>('buttons');
   const [channelId, setChannelId] = useState<string | null>(null);
   const [link, setLink] = useState('');
-  const target = style === 'buttons' ? channelId && { style, channelId } : link.trim() && { style, link: link.trim() };
+  const target = getTarget();
+
+  function getTarget(): RoleMenuCreateInput['target'] | null {
+    if (kind === 'other') return link.trim() ? { style: 'reactions', link: link.trim() } : null;
+    return channelId ? { style: kind, channelId } : null;
+  }
 
   function create(event: React.FormEvent) {
     event.preventDefault();
@@ -79,32 +86,31 @@ export function NewMenuDialog({ server, maxName, isFull }: { server: ServerAnswe
             <ToggleGroup
               type='single'
               variant='outline'
+              orientation='vertical'
               aria-labelledby={`${id}-style`}
               className='w-full'
-              value={style}
-              onValueChange={(value) => value && setStyle(value as RoleMenuStyle)}
+              value={kind}
+              onValueChange={(value) => value && setKind(value as Kind)}
             >
-              {STYLES.map((entry) => (
-                <ToggleGroupItem key={entry} value={entry} className='flex-1'>
+              {KINDS.map((entry) => (
+                <ToggleGroupItem
+                  key={entry}
+                  value={entry}
+                  className='h-auto flex-col items-start gap-0 py-2 text-left whitespace-normal data-[state=on]:border-primary'
+                >
                   {tNew(entry)}
+                  <span className='font-normal text-muted-foreground'>{tNew(`${entry}Hint`)}</span>
                 </ToggleGroupItem>
               ))}
             </ToggleGroup>
-            {/* Both are there, one unseen, so the dialog keeps its height when the other is picked */}
-            <div className='grid *:col-start-1 *:row-start-1'>
-              {STYLES.map((entry) => (
-                <FieldDescription key={entry} className={entry === style ? undefined : 'invisible'}>
-                  {tNew(`${entry}Hint`)}
-                </FieldDescription>
-              ))}
-            </div>
           </Field>
+          {/* Both are there, one unseen, so the dialog keeps its height when another kind is picked */}
           <div className='grid *:col-start-1 *:row-start-1'>
-            <Field className={cn('gap-1.5', style !== 'buttons' && 'invisible')}>
+            <Field className={cn('gap-1.5', kind === 'other' && 'invisible')}>
               <FieldLabel htmlFor={`${id}-channel`}>{t('roleMenusPage.settings.channelId.label')}</FieldLabel>
               <ChannelSelect id={`${id}-channel`} server={server} value={channelId} kinds={POST_CHANNELS} className='w-full' onChange={setChannelId} />
             </Field>
-            <LinkField value={link} isUnseen={style !== 'reactions'} onChange={setLink} />
+            <LinkField value={link} isUnseen={kind !== 'other'} onChange={setLink} />
           </div>
           <DialogFooter>
             <DialogClose asChild>

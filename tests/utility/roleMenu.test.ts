@@ -5,7 +5,9 @@ import type { RoleMenu } from 'database/roleMenu';
 
 import { getTranslate, initI18Next } from 'utility/i18next';
 import { parseEmoji } from 'utility/emoji';
-import { buildRoleMenuMessage, emojiKey, reactionKey, ROLE_BUTTON_PREFIX } from 'utility/roleMenu';
+import { withText, withTitle } from 'utility/messages/slots';
+import { defaultRoleMenuContent } from 'utility/roleMenuContent';
+import { buildRoleMenuMessage, emojiKey, menuPermissions, REACTION_MENU_PERMISSIONS, reactionKey, ROLE_BUTTON_PREFIX } from 'utility/roleMenu';
 import { parseMessageLink } from 'utility/discord';
 
 beforeAll(() => initI18Next());
@@ -43,8 +45,9 @@ describe('buildRoleMenuMessage', () => {
       guildId: 'guild',
       channelId: 'channel',
       messageId: null,
-      title: null,
-      description: null,
+      message: null,
+      style: 'buttons',
+      ownMessage: true,
       enabled: true,
       singleChoice: false,
       requiredRoleIds: [],
@@ -60,6 +63,10 @@ describe('buildRoleMenuMessage', () => {
       })),
       ...changes,
     }) as RoleMenu;
+
+  /** A menu's message with a title and description of its own, as it's stored. */
+  const written = (title: string, description: string) =>
+    withText(withTitle(defaultRoleMenuContent('buttons'), title), 'description', description) as unknown as RoleMenu['message'];
 
   const render = (roleMenu: RoleMenu) =>
     (buildRoleMenuMessage(roleMenu, getTranslate('en')).components ?? []).map((component) =>
@@ -79,19 +86,32 @@ describe('buildRoleMenuMessage', () => {
   });
 
   test('uses the custom title and description', () => {
-    const text = JSON.stringify(render(menu({ title: 'Teams', description: 'Pick **one**' })));
+    const text = JSON.stringify(render(menu({ message: written('Teams', 'Pick **one**') })));
     expect(text).toContain('### Teams');
     expect(text).toContain('Pick **one**');
     expect(text).not.toContain('Pick your roles');
   });
 
+  test('has its list and buttons where they were put, and buttons of its own that find the menu', () => {
+    const button = { id: 'rules', label: 'Rules', emoji: null, color: 'primary', action: { type: 'message', messageId: 'm' } };
+    const parts = [
+      { id: 'roleButtons', type: 'slot', slot: 'roleButtons' },
+      { id: 'row', type: 'buttons', buttons: [button] },
+      { id: 'roleList', type: 'slot', slot: 'roleList' },
+    ];
+    const components = render(menu({ message: { parts } })) as unknown as { type: ComponentType; components?: { custom_id: string }[]; content?: string }[];
+    expect(components.map(({ type }) => type)).toEqual([ComponentType.ActionRow, ComponentType.ActionRow, ComponentType.ActionRow, ComponentType.TextDisplay]);
+    expect(components[2]!.components![0]!.custom_id).toBe('cmsg:rolemenu-menu:rules');
+    expect(components[3]!.content).toContain('🔴 <@&role0>');
+  });
+
   test('a long description, like rules, fits with all roles, and gives way only when long emoji need the room', () => {
     const textOf = (changes: Partial<RoleMenu>) => {
       const [container] = render(menu(changes));
-      return (container!.components.find((component) => component.type === ComponentType.TextDisplay) as { content: string }).content;
+      return container!.components.flatMap((component) => (component.type === ComponentType.TextDisplay ? [component.content] : [])).join('');
     };
     const rules = 'Be kind. '.repeat(333);
-    expect(textOf({ description: rules })).toContain(rules);
+    expect(textOf({ message: written('Rules', rules) })).toContain(rules);
 
     // The longest emoji there can be, on every role of a full menu, while the menu is off and says so
     const emoji = `<a:${'x'.repeat(32)}:12345678901234567890>`;
@@ -103,16 +123,33 @@ describe('buildRoleMenuMessage', () => {
       createdAt: new Date(),
       updatedAt: new Date(),
     }));
-    const text = textOf({ title: 'T'.repeat(100), description: rules, roles, enabled: false });
+    const text = textOf({ message: written('T'.repeat(100), rules), roles, enabled: false });
     expect(text.length).toBeLessThanOrEqual(4000);
     expect(text).toContain('…');
     expect(text).toContain(emoji);
+  });
+
+  test("a menu with reactions lists the roles, has no buttons, and says under the list when it's off", () => {
+    const [container] = render(menu({ style: 'reactions', enabled: false }));
+    expect(buttons(container!)).toEqual([]);
+    const texts = container!.components.flatMap((component) => (component.type === ComponentType.TextDisplay ? [component.content] : []));
+    expect(texts).toHaveLength(4);
+    expect(texts[1]).toContain('React');
+    expect(texts[3]).toContain('turned off');
   });
 
   test("a menu that's off says so and disables its buttons", () => {
     const [container] = render(menu({ enabled: false }));
     expect(JSON.stringify(container)).toContain('turned off');
     expect(buttons(container!).every((button) => button.disabled)).toBe(true);
+  });
+});
+
+describe('menuPermissions', () => {
+  test('has what the bot needs for its own message and for reactions', () => {
+    expect(menuPermissions({ style: 'buttons', ownMessage: true })).toEqual(['ViewChannel', 'SendMessages']);
+    expect(menuPermissions({ style: 'reactions', ownMessage: false })).toEqual(REACTION_MENU_PERMISSIONS);
+    expect(menuPermissions({ style: 'reactions', ownMessage: true }).toSorted()).toEqual([...REACTION_MENU_PERMISSIONS, 'SendMessages'].toSorted() as never);
   });
 });
 

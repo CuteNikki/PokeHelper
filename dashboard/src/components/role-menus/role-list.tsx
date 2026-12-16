@@ -10,6 +10,7 @@ import { Sortable, SortableRow } from '@/components/settings/sortable';
 import { Count } from '@/components/settings/target-list';
 import { TargetName, TargetPicker } from '@/components/settings/targets';
 import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import { nextEmoji } from '@/lib/role-menus';
 
 type MenuRole = RoleMenuSettings['roles'][number];
@@ -81,5 +82,24 @@ function RoleRow({ server, role: { roleId, emoji }, onEmoji, onRemove }: RoleRow
       </span>
       <IconButton icon={X} label={t('pickers.remove')} onClick={onRemove} />
     </SortableRow>
+  );
+}
+
+const SKELETON_ROWS = 3;
+
+/** The list while it loads, with as many roles as a menu usually has at least. */
+export function RoleListSkeleton() {
+  return (
+    <div className='grid grid-cols-1 gap-2'>
+      <div className='grid grid-cols-1 divide-y rounded-xl border'>
+        {Array.from({ length: SKELETON_ROWS }, (_, index) => (
+          <div key={index} className='flex items-center gap-4 p-1.5 pl-10'>
+            <Skeleton className='size-7 rounded-lg' />
+            <Skeleton className='h-4 w-32' />
+          </div>
+        ))}
+      </div>
+      <Skeleton className='h-7 w-28 rounded-lg' />
+    </div>
   );
 }

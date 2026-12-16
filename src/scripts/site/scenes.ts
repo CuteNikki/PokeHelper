@@ -5,9 +5,12 @@ import { ChannelType } from 'discord.js';
 
 import { prisma } from 'database/index';
 import { getXPForLevel } from 'database/leveling';
+import { updateRoleMenu } from 'database/roleMenu';
 
 import { runBirthdayJob } from 'utility/birthday/job';
+import { withTitle } from 'utility/messages/slots';
 import { syncRoleMenuMessage } from 'utility/roleMenu';
+import { defaultRoleMenuContent } from 'utility/roleMenuContent';
 import { syncTicketPanelMessage } from 'utility/tickets/panel';
 
 import { IDS, type FixtureUser, type ServerOptions } from '../preview/discord';
@@ -140,10 +143,10 @@ async function seedRoleMenu() {
       guildId: guild,
       channelId: CHANNELS.roles,
       name: text('Games', 'Spiele'),
-      title: text('Pick your roles', 'Hol dir deine Rollen'),
       roles: { create: roles.map(([emoji, roleId]) => ({ emoji, roleId })) },
     },
   });
+  await updateRoleMenu('site-menu', { message: withTitle(defaultRoleMenuContent('buttons'), text('Pick your roles', 'Hol dir deine Rollen')) });
 }
 
 const DAY = 24 * 60 * 60 * 1000;

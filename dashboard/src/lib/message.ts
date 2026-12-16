@@ -14,10 +14,10 @@ import type {
 } from 'bot/api';
 import type { Messages, useTranslations } from 'next-intl';
 
-import { blocksOf, isBox, mapBlocks, SLOT_COMPONENTS } from '@/lib/discord/parts';
+import { blocksOf, boxesOf, isBox, mapBlocks, SLOT_COMPONENTS } from '@/lib/discord/parts';
 import { isHttpsLink, type MessageData, pictureSource, pictureUrl } from '@/lib/placeholders';
 
-/** A block of a message. Only those around tickets have slots, so the pages of others take them out again when they save what the editor made. */
+/** A block of a message. Only those around tickets and role menus have slots, so the pages of others take them out again when they save what the editor made. */
 export type Block = WelcomeBlock | SlotBlock;
 export type { MessageButton, MessageContent, MessageKind, MessageSettings, Picture, ServerSettings };
 export type { ButtonAction, ButtonColor, RoleMode } from 'bot/api';
@@ -29,6 +29,8 @@ export type BlockType = WelcomeBlock['type'];
 export type DefaultText = (id: string) => string | null;
 /** The bot's own parts of a message, by their names: how Discord shows them, and what's said about them in the list. */
 export type SlotViews = Partial<Record<SlotName, { view: React.ReactNode; summary: string }>>;
+/** A text of the bot as a field can show it, without emoji of the bot's own, which only Discord draws. */
+export const withoutCustomEmoji = (text: string) => text.replaceAll(/<a?:\w+:\d+>\s*/g, '');
 /** What can be added: a block, or a box for blocks. */
 export type PartType = BlockType | 'box';
 
@@ -174,6 +176,22 @@ export interface Example {
   name: string;
   description: string;
   content: MessageContent;
+}
+
+/** Messages of the bot's own to start from: the default one, and the same with one of its slots under the box, if there's one that can be, or without a box. */
+export function slotExamples(content: MessageContent, slot: SlotName | null, t: EditorTexts): Example[] {
+  const example = (name: 'default' | 'below' | 'plain', made: MessageContent): Example => ({
+    name: t(`slotExample.${name}.name`),
+    description: t(`slotExample.${name}.about`),
+    content: made,
+  });
+  const [box] = boxesOf(content);
+  const isOwn = (block: Block) => block.type === 'slot' && block.slot === slot;
+  return [
+    example('default', content),
+    ...(slot ? [example('below', { parts: [{ ...box, blocks: box.blocks.filter((block) => !isOwn(block)) }, ...box.blocks.filter(isOwn)] })] : []),
+    example('plain', { parts: blocksOf(content) }),
+  ];
 }
 
 /** The parts of examples, with IDs of their own. */

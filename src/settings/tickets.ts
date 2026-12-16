@@ -126,7 +126,7 @@ export function typeStatus(type: TicketTypeWithPanel, guild: Guild, t: Translate
 const titleOf = (panel: TicketPanel) => simpleTitle(panelContentOf(panel), MAX_TITLE_LENGTH);
 const descriptionOf = (panel: TicketPanel) => simpleText(panelContentOf(panel), HEAD_TEXT_ID.description, MAX_DESCRIPTION_LENGTH);
 const openingTextOf = (type: TicketTypeWithPanel) => simpleText(ticketContentOf(type), TICKET_TEXT_ID.opening, MAX_OPENING_TEXT_LENGTH);
-const madeInDashboard = (url: string, t: Translate) => subtext(t('tickets.config.madeInDashboard', { url }));
+const madeInDashboard = (url: string, t: Translate) => subtext(t('settings.madeInDashboard', { url }));
 
 async function changePanelMessage(panelId: string, change: (content: SlotContent) => SlotContent) {
   const panel = await getTicketPanel(panelId);

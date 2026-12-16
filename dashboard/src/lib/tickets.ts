@@ -1,8 +1,7 @@
-import type { SlotName, SlotContent, TicketPanelSettings, TicketTypeAnswer, TicketTypeProblem, TicketTypeSettings } from 'bot/api';
-import type { Messages, useTranslations } from 'next-intl';
+import type { SlotContent, TicketPanelSettings, TicketTypeAnswer, TicketTypeProblem, TicketTypeSettings } from 'bot/api';
+import type { Messages } from 'next-intl';
 
-import { blocksOf, boxesOf } from '@/lib/discord/parts';
-import { type Example, partsProblem, type Problem, textsOf } from '@/lib/message';
+import { partsProblem, type Problem, textsOf } from '@/lib/message';
 
 /** Why a panel or type can't be saved yet: something of its message, or one of these, by its text in ticketsPage.problems. */
 export type TicketProblem = { part: Problem; maxText?: number } | { message: keyof Messages['ticketsPage']['problems'] };
@@ -30,22 +29,6 @@ export function ticketTypeProblem(settings: TicketTypeSettings, limits: TicketTy
 export function mentionsStaff(content: SlotContent, staffNames: string[]) {
   const texts = textsOf(content).map((text) => text.toLowerCase());
   return ['{ticket.staff}', ...staffNames.map((name) => `@${name.toLowerCase()}`)].some((mention) => texts.some((text) => text.includes(mention)));
-}
-
-/** Messages to start from: the default one, and the same with the bot's own part under the box, or without a box. */
-export function ticketExamples(content: SlotContent, slot: SlotName, t: ReturnType<typeof useTranslations<'ticketsPage'>>): Example[] {
-  const example = (name: 'default' | 'below' | 'plain', made: SlotContent): Example => ({
-    name: t(`examples.${name}.name`),
-    description: t(`examples.${name}.about`),
-    content: made,
-  });
-  const [box] = boxesOf(content);
-  const isOwn = (block: (typeof box.blocks)[number]) => block.type === 'slot' && block.slot === slot;
-  return [
-    example('default', content),
-    example('below', { parts: [{ ...box, blocks: box.blocks.filter((block) => !isOwn(block)) }, ...box.blocks.filter(isOwn)] }),
-    example('plain', { parts: blocksOf(content) }),
-  ];
 }
 
 /** A name as it's put in a text, where nothing in it is read as formatting, like the bot does it. */

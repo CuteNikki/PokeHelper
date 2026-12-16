@@ -440,8 +440,8 @@ export interface RoleMenusSettings {
 /** POST /servers/:id/role-menus. */
 export interface RoleMenuCreateInput {
   name: string;
-  /** The channel buttons are posted in, or the link of the message that gets reactions. */
-  target: { style: 'buttons'; channelId: string } | { style: 'reactions'; link: string };
+  /** The channel the bot posts it in, or the link of a message that's already there and gets reactions. */
+  target: { style: RoleMenuStyle; channelId: string } | { style: 'reactions'; link: string };
 }
 
 export interface RoleMenuCreateAnswer {
@@ -451,10 +451,12 @@ export interface RoleMenuCreateAnswer {
 export interface RoleMenuSettings {
   /** Only for admins. Null for menus from before they had names. */
   name: string | null;
-  /** Null is the default one, like for the description. Mentions are written by name, like #rules. Reaction menus don't show either. */
-  title: string | null;
-  description: string | null;
-  /** Reaction menus are moved with their message instead. */
+  /**
+   * With the slots roleList, and roleButtons for buttons. Mentions are written by name. A menu on a message that isn't the bot's has the
+   * default one, which nothing shows.
+   */
+  message: SlotContent;
+  /** Menus on a message that isn't the bot's are moved with their message instead. */
   channelId: string;
   enabled: boolean;
   /** Whether members can only have one of the roles at a time. */
@@ -471,6 +473,8 @@ export interface RoleMenuSettings {
 export interface RoleMenuAnswer {
   id: string;
   style: RoleMenuStyle;
+  /** Whether the bot posts the message. Reactions can also be on one that's already there. */
+  ownMessage: boolean;
   /** What it's called for admins, also when it has no name of its own. */
   shownName: string;
   settings: RoleMenuSettings;
@@ -479,11 +483,14 @@ export interface RoleMenuAnswer {
   status: RoleMenuStatus;
   /** Whether role menus are turned on for the server at all. */
   isFeatureOn: boolean;
+  customMessages: CustomMessageInfo[];
   /** When it was asked, in milliseconds, which dates are shown relative to. */
   now: number;
-  /** What the posted message says where nothing was changed, in the server's language, and its color. */
-  defaults: { title: string; description: string; disabled: string; color: number };
-  limits: { roles: number; name: number; title: number; description: number };
+  defaults: SlotMessageDefaults;
+  /** What the menu says while it's off, in the server's language. */
+  words: { disabled: string };
+  /** The message's texts can be `text` long together, of which each role takes its emoji's length and `role`. */
+  limits: { roles: number; name: number; text: number; role: number };
 }
 
 export interface RoleMenuSaveInput {

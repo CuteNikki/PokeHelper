@@ -27,9 +27,10 @@ import { useDraft } from '@/hooks/use-draft';
 import { useProblemText } from '@/hooks/use-problem-text';
 import { withoutSlot } from '@/lib/discord/parts';
 import { textsOf } from '@/lib/message';
+import { slotExamples } from '@/lib/message';
 import { serverPath } from '@/lib/pages';
 import { type MessageData, unknownPlaceholders } from '@/lib/placeholders';
-import { escapeName, mentionsStaff, openingProblem, ticketExamples, ticketTextLength, ticketTypeProblem } from '@/lib/tickets';
+import { escapeName, mentionsStaff, openingProblem, ticketTextLength, ticketTypeProblem } from '@/lib/tickets';
 
 /** The value of the option for never closing tickets, which is saved as null. */
 const NEVER = 'never';
@@ -119,6 +120,7 @@ interface TicketTypePageProps {
 export function TicketTypePage({ server, bot, type, descriptions }: TicketTypePageProps) {
   const t = useTranslations();
   const tPage = useTranslations('ticketsPage');
+  const tEditor = useTranslations('editor');
   const problemText = useProblemText();
   const id = useId();
   const { limits, defaults, choices, example } = type;
@@ -202,7 +204,7 @@ export function TicketTypePage({ server, bot, type, descriptions }: TicketTypePa
               },
             }}
             maxText={ticketTextLength(settings, limits)}
-            examples={ticketExamples(defaults.content, 'ticketButtons', tPage)}
+            examples={slotExamples(defaults.content, 'ticketButtons', tEditor)}
             above={<TicketPlace data={data} settings={settings} defaults={defaults} example={example} />}
             onChange={(message) => set({ message })}
           >

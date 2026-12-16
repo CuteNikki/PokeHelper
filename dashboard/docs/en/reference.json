@@ -1417,7 +1417,7 @@
         {
           "id": "create",
           "name": "create",
-          "description": "Create a role menu with buttons in a channel, or with reactions on a message",
+          "description": "Create a role menu in a channel, or with reactions on a message that is already there",
           "options": [
             {
               "name": "name",
@@ -1426,7 +1426,12 @@
             },
             {
               "name": "channel",
-              "description": "The channel the bot posts the menu in, with a button for each role",
+              "description": "The channel the bot posts the menu in",
+              "required": false
+            },
+            {
+              "name": "style",
+              "description": "What members pick their roles with in that channel, which is buttons if left out",
               "required": false
             },
             {

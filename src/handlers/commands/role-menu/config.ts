@@ -9,6 +9,7 @@ import {
   SlashCommandBuilder,
 } from 'discord.js';
 
+import type { RoleMenuStyle } from 'api/types';
 import { Command } from 'classes/base/command';
 
 import { countRoleMenus, createRoleMenu, getRoleMenu, getRoleMenus } from 'database/roleMenu';
@@ -20,7 +21,7 @@ import { formatNumber } from 'utility/duration';
 import { DiscordLimits } from 'utility/discordLimits';
 import { getTranslate } from 'utility/i18next';
 import { createResponse, sendResponse } from 'utility/response';
-import { MAX_ROLE_MENUS, ROLE_MENU_CHANNEL_PERMISSIONS } from 'utility/roleMenu';
+import { MAX_ROLE_MENUS, menuPermissions } from 'utility/roleMenu';
 import { createReactionMenuFromLink } from 'utility/roleMenuSetup';
 import { missingBotPermissions, settingsContext } from 'utility/settings';
 
@@ -34,7 +35,7 @@ export default new Command({
     .addSubcommand((cmd) =>
       cmd
         .setName('create')
-        .setDescription('Create a role menu with buttons in a channel, or with reactions on a message')
+        .setDescription('Create a role menu in a channel, or with reactions on a message that is already there')
         .addStringOption((option) =>
           option
             .setName('name')
@@ -45,8 +46,14 @@ export default new Command({
         .addChannelOption((option) =>
           option
             .setName('channel')
-            .setDescription('The channel the bot posts the menu in, with a button for each role')
+            .setDescription('The channel the bot posts the menu in')
             .addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement),
+        )
+        .addStringOption((option) =>
+          option
+            .setName('style')
+            .setDescription('What members pick their roles with in that channel, which is buttons if left out')
+            .addChoices({ name: 'Buttons', value: 'buttons' }, { name: 'Reactions', value: 'reactions' }),
         )
         .addStringOption((option) =>
           option.setName('message').setDescription('Or a link to a message, like your rules, that members react to for their roles'),
@@ -90,6 +97,7 @@ async function handleCreate(interaction: ChatInputCommandInteraction<'cached'>):
   const t = getTranslate(interaction.locale);
   const name = interaction.options.getString('name', true).trim();
   const channel = interaction.options.getChannel('channel', false, [ChannelType.GuildText, ChannelType.GuildAnnouncement]);
+  const style = (interaction.options.getString('style') ?? 'buttons') as RoleMenuStyle;
   const link = interaction.options.getString('message');
 
   if (link && !channel) {
@@ -105,7 +113,7 @@ async function handleCreate(interaction: ChatInputCommandInteraction<'cached'>):
   }
 
   // The option lists the channels the user can see, which may include ones the bot can't post in
-  const missing = missingBotPermissions(interaction.guild, channel.id, ROLE_MENU_CHANNEL_PERMISSIONS);
+  const missing = missingBotPermissions(interaction.guild, channel.id, menuPermissions({ style, ownMessage: true }));
   if (missing.length > 0) {
     return sendResponse(
       interaction,
@@ -114,7 +122,7 @@ async function handleCreate(interaction: ChatInputCommandInteraction<'cached'>):
     );
   }
 
-  const menu = await createRoleMenu(interaction.guildId, name, { channelId: channel.id });
+  const menu = await createRoleMenu(interaction.guildId, name, { channelId: channel.id, style });
   return sendResponse(interaction, await getRoleMenuSettings(menu.id).render(settingsContext(interaction), t), { ephemeral: true });
 }
 

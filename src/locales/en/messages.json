@@ -61,6 +61,7 @@
     "lessThanMinute": "<1m"
   },
   "settings": {
+    "madeInDashboard": "The message was changed on the [dashboard]({{url}}), so its texts are there too.",
     "warning": "{{icon.triangle-alert}} {{warning}}",
     "default": "Default: {{value}}",
     "none": "None",
@@ -582,12 +583,13 @@
     "message": {
       "title": "{{icon.drama}} Pick your roles",
       "description": "Click a button to get its role, and click it again to remove it.",
+      "descriptionReactions": "React with a role's emoji to get that role.",
       "item": "{{emoji}} {{role}}",
       "disabled": "This menu is turned off right now."
     },
     "create": {
       "maximum": "This server already has {{max}} role menus, the most there can be. Delete one before creating a new one.",
-      "channelOrMessage": "Pick a channel for a menu with buttons, or paste a message link for a menu with reactions. Just one of them.",
+      "channelOrMessage": "Pick a channel for the bot to post the menu in, or paste a link to a message that's already there. Just one of them.",
       "modalTitle": "Add a role menu",
       "namePlaceholder": "Only admins see it, like Rules"
     },
@@ -3311,7 +3313,6 @@
         "label": "Description",
         "description": "The text under the heading. You can use Discord formatting, like **bold** or links."
       },
-      "madeInDashboard": "The message was changed on the [dashboard]({{url}}), so its texts are there too.",
       "channel": {
         "label": "Channel",
         "description": "Where the panel is posted. Picking another channel moves it there."

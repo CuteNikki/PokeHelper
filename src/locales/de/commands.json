@@ -23,7 +23,7 @@
     "options": {
       "create": {
         "name": "erstellen",
-        "description": "Erstell ein Rollenmenü mit Buttons in einem Kanal oder mit Reaktionen auf einer Nachricht",
+        "description": "Erstell ein Rollenmenü in einem Kanal oder mit Reaktionen auf einer Nachricht, die es schon gibt",
         "options": {
           "name": {
             "name": "name",
@@ -31,7 +31,15 @@
           },
           "channel": {
             "name": "kanal",
-            "description": "Der Kanal, in dem der Bot das Menü postet, mit einem Button für jede Rolle"
+            "description": "Der Kanal, in dem der Bot das Menü postet"
+          },
+          "style": {
+            "name": "art",
+            "description": "Womit man sich in dem Kanal Rollen aussucht, ohne Angabe mit Buttons",
+            "choices": {
+              "buttons": "Buttons",
+              "reactions": "Reaktionen"
+            }
           },
           "message": {
             "name": "nachricht",

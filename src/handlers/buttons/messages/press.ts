@@ -5,6 +5,7 @@ import type { SlotContent } from 'api/types';
 import { Button } from 'classes/base/button';
 
 import { getCustomMessage } from 'database/customMessages';
+import { getRoleMenu } from 'database/roleMenu';
 import { getTicketPanel, getTicketType } from 'database/tickets';
 import { getWelcomeMessage } from 'database/welcome';
 
@@ -16,11 +17,12 @@ import { buttonsOf, isEmptyContent } from 'utility/messages/content';
 import { buildVersion } from 'utility/messages/manage';
 import { createResponse } from 'utility/response';
 import { rolePicks } from 'utility/roleMenu';
+import { ROLE_MENU_MESSAGE_ID, roleMenuContentOf } from 'utility/roleMenuContent';
 import { canGiveRole } from 'utility/roles';
 import { panelContentOf, TICKET_MESSAGE_ID, ticketContentOf } from 'utility/tickets/content';
 import { isWelcomeKind } from 'utility/welcome/message';
 
-/** What a welcome message or a message around tickets has now, or null if it's gone. Undefined if the ID is a custom message's. */
+/** What a welcome message, a message around tickets or a role menu has now, or null if it's gone. Undefined if the ID is a custom message's. */
 async function findContent(guildId: string, messageId: string): Promise<SlotContent | null | undefined> {
   if (isWelcomeKind(messageId)) return (await getWelcomeMessage(guildId, messageId))?.content ?? null;
   if (messageId.startsWith(TICKET_MESSAGE_ID.panel)) {
@@ -30,6 +32,10 @@ async function findContent(guildId: string, messageId: string): Promise<SlotCont
   if (messageId.startsWith(TICKET_MESSAGE_ID.type)) {
     const type = await getTicketType(messageId.slice(TICKET_MESSAGE_ID.type.length));
     return type?.guildId === guildId ? ticketContentOf(type) : null;
+  }
+  if (messageId.startsWith(ROLE_MENU_MESSAGE_ID)) {
+    const menu = await getRoleMenu(messageId.slice(ROLE_MENU_MESSAGE_ID.length));
+    return menu?.guildId === guildId ? roleMenuContentOf(menu) : null;
   }
   return undefined;
 }
@@ -51,7 +57,7 @@ async function findButton(guildId: string, customId: string) {
 }
 
 /**
- * The buttons on custom messages, and on welcome messages and those around tickets: one that shows another message only to whoever presses it, or one that gives or takes a role.
+ * The buttons on custom messages, and on welcome messages, those around tickets and role menus: one that shows another message only to whoever presses it, or one that gives or takes a role.
  * They do what the posted version says, or the draft on a preview of it, which only staff see.
  */
 export default new Button({

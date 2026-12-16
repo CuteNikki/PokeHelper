@@ -50,8 +50,8 @@ export default new Button({
 
     switch (action) {
       case ROLE_MENU_CUSTOM_ID.repost: {
-        // Only button menus have the button, but an out-of-date panel may still show it
-        if (menu.style === 'buttons') await syncRoleMenuMessage(interaction.guild, menu.id, true);
+        // Only menus on the bot's own message have the button, but an out-of-date panel may still show it
+        if (menu.ownMessage) await syncRoleMenuMessage(interaction.guild, menu.id, true);
         return interaction.editReply(await getRoleMenuSettings(menu.id).render(settingsContext(interaction), t));
       }
 
@@ -59,7 +59,7 @@ export default new Button({
         return interaction.editReply(
           buildQuestion(
             {
-              question: t(menu.style === 'reactions' ? 'roleMenu.delete.questionReactions' : 'roleMenu.delete.question', {
+              question: t(menu.ownMessage ? 'roleMenu.delete.question' : 'roleMenu.delete.questionReactions', {
                 name: roleMenuName(menu, interaction.guild, t),
               }),
               confirm: t('roleMenu.delete.confirm'),
@@ -71,7 +71,7 @@ export default new Button({
 
       case ROLE_MENU_CUSTOM_ID.confirmDelete: {
         await deleteRoleMenu(interaction.guild, menu);
-        const success = t(menu.style === 'reactions' ? 'roleMenu.delete.successReactions' : 'roleMenu.delete.success');
+        const success = t(menu.ownMessage ? 'roleMenu.delete.success' : 'roleMenu.delete.successReactions');
         return interaction.editReply(withNotice(success, 'success', await renderRoleMenuList(interaction.guild, t)));
       }
 

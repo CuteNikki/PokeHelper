@@ -99,7 +99,7 @@ export async function handleMoveReactionMenuModal(interaction: ModalSubmitIntera
 
   await interaction.deferUpdate();
   const menu = await getRoleMenu(interaction.customId.slice(ROLE_MENU_CUSTOM_ID.moveTo.length));
-  if (menu?.guildId !== interaction.guildId || menu.style !== 'reactions') return interaction.editReply(createResponse(t('roleMenu.notFound'), 'error'));
+  if (menu?.guildId !== interaction.guildId || menu.ownMessage) return interaction.editReply(createResponse(t('roleMenu.notFound'), 'error'));
 
   const target = parseMessageLink(interaction.fields.getTextInputValue(LINK_INPUT_ID));
   if (target?.guildId !== interaction.guildId) return sendError(interaction, t('roleMenu.target.invalidLink'));

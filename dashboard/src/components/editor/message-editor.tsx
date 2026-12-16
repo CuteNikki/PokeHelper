@@ -15,9 +15,8 @@ import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { blocksOf, findBlock, isSlot } from '@/lib/discord/parts';
 import { namesOf } from '@/lib/discord/names';
-import { countComponents, type DefaultText, type Example, MAX_TEXT, type MessageContent, type SlotViews } from '@/lib/message';
+import { countComponents, type DefaultText, type Example, MAX_TEXT, type MessageContent, type SlotViews, withoutCustomEmoji } from '@/lib/message';
 import type { MessageData } from '@/lib/placeholders';
-import { withoutCustomEmoji } from '@/lib/role-menus';
 
 interface MessageEditorProps {
   data: MessageData;
@@ -40,6 +39,8 @@ interface MessageEditorProps {
   onChange: (content: MessageContent) => void;
   /** Shown over the message in the preview. */
   above?: React.ReactNode;
+  /** What Discord shows under the message, like its reactions. */
+  below?: React.ReactNode;
   /** Shown under the preview. */
   children: React.ReactNode;
   /** More sections, before and after the message. */
@@ -88,6 +89,7 @@ export function MessageEditor({
   settings,
   onChange,
   above,
+  below,
   children,
   before,
   more,
@@ -134,7 +136,16 @@ export function MessageEditor({
       preview={
         <>
           {above}
-          <MessagePreview content={shown} data={data} names={names} defaultText={defaultText} defaultColor={defaultColor} slots={slots} onOpen={show} />
+          <MessagePreview
+            content={shown}
+            data={data}
+            names={names}
+            defaultText={defaultText}
+            defaultColor={defaultColor}
+            slots={slots}
+            below={below}
+            onOpen={show}
+          />
           {children}
         </>
       }

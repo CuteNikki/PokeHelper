@@ -4,8 +4,8 @@ import { describe, expect, test } from 'bun:test';
 import type { SlotContent } from 'bot/api';
 
 import { blocksOf } from './discord/parts';
-import { countComponents } from './message';
-import { escapeName, mentionsStaff, openingProblem, ticketExamples, ticketName, ticketTypeProblem } from './tickets';
+import { countComponents, slotExamples } from './message';
+import { escapeName, mentionsStaff, openingProblem, ticketName, ticketTypeProblem } from './tickets';
 
 const values = { number: '0042', type: 'Report a member', user: 'mira' };
 
@@ -37,8 +37,8 @@ const content: SlotContent = {
   ],
 };
 
-test('ticketExamples all have the same parts, with the buttons in other places', () => {
-  const examples = ticketExamples(content, 'ticketButtons', ((key: string) => key) as Parameters<typeof ticketExamples>[2]);
+test('slotExamples all have the same parts, with the buttons in other places', () => {
+  const examples = slotExamples(content, 'ticketButtons', ((key: string) => key) as Parameters<typeof slotExamples>[2]);
   expect(examples.map((example) => example.content.parts.map((part) => part.id))).toEqual([
     ['box'],
     ['box', 'ticketButtons'],

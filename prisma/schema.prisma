@@ -368,19 +368,20 @@ model ReactionRoleMenu {
 
   // Configuration
   channelId       String
-  // Null until a button menu has roles and its message is posted, or when the message of a reaction menu was deleted
+  // Null until a menu has roles and the bot's message is posted, or when the message it was on was deleted
   // One menu per message, also when two are set up on it at once
   messageId       String?       @unique
   // Only shown to admins, to tell menus apart. Menus from before names fall back to their title or roles
   name            String?
-  // Null to use the default text
-  title           String?
-  description     String?
+  // What the bot's own message is made of, with places for the roles and their buttons: { parts }. Null is the default message
+  message         Json?
   enabled         Boolean       @default(true)
   singleChoice    Boolean       @default(false)
   requiredRoleIds String[]      @default([])
-  // Buttons on a message the bot posts, or reactions on an existing message, like a rules post
+  // Buttons, or reactions
   style           RoleMenuStyle @default(buttons)
+  // Whether the bot posts the message. Reactions can also be on one that's already there, like a rules post
+  ownMessage      Boolean       @default(true)
   // For reaction menus: whether taking a reaction back also takes the role back
   removeOnUnreact Boolean       @default(true)
 

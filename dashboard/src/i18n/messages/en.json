@@ -462,6 +462,20 @@
         "about": "A picture, where to go first and a button"
       }
     },
+    "slotExample": {
+      "default": {
+        "name": "Default",
+        "about": "Everything in one box"
+      },
+      "below": {
+        "name": "Buttons below",
+        "about": "Under the box instead of in it"
+      },
+      "plain": {
+        "name": "Without a box",
+        "about": "Like a message anyone wrote"
+      }
+    },
     "exampleText": {
       "welcomeLine": "Welcome to **{server}**, {user}!",
       "leaveLine": "**{user.name}** left the server.",
@@ -479,7 +493,9 @@
     "slots": {
       "ticketTypes": "Ticket types",
       "ticketAnswers": "Answers",
-      "ticketButtons": "Ticket buttons"
+      "ticketButtons": "Ticket buttons",
+      "roleList": "List of roles",
+      "roleButtons": "Role buttons"
     },
     "list": {
       "label": "Parts of the message",
@@ -850,7 +866,6 @@
       "general": "General",
       "menus": "Menus",
       "roles": "Roles",
-      "text": "Text",
       "rules": "Who can pick what",
       "delete": "Delete"
     },
@@ -884,9 +899,11 @@
       "namePlaceholder": "Like Colors",
       "style": "How members pick",
       "buttons": "Buttons",
-      "reactions": "Reactions",
       "buttonsHint": "The bot posts a message with a button for each role.",
-      "reactionsHint": "Members react to a message that's already there, like your rules.",
+      "reactions": "Reactions",
+      "reactionsHint": "The bot posts a message that members react to.",
+      "other": "Reactions on your message",
+      "otherHint": "Members react to a message that's already there, like your rules.",
       "create": "Create"
     },
     "link": {
@@ -920,16 +937,8 @@
       "requiredRoleIds": {
         "label": "Required roles",
         "hint": "Members need one of them to use the menu. Without any, everyone can."
-      },
-      "title": {
-        "label": "Title"
-      },
-      "description": {
-        "label": "Description",
-        "length": "characters"
       }
     },
-    "textHint": "Left empty, the menu says what it does by itself.",
     "rolesHint": {
       "buttons": "Each gets a button with its emoji. Only roles below the bot's and yours can be given.",
       "reactions": "Each gets a reaction with its emoji, and the same emoji on several gives them all. Only roles below the bot's and yours can be given."
@@ -941,6 +950,7 @@
     "preview": {
       "hint": "How Discord shows it.",
       "hintReactions": "The reactions on your message.",
+      "noList": "Roles are listed here with their emoji.",
       "none": "Add a role to see its button here.",
       "noReactions": "Add a role to see its reaction here."
     },
@@ -950,16 +960,17 @@
       "reacting": "On a message in #{channel}.",
       "featureOff": "Role menus are turned off for the whole server, so this one gives out no roles.",
       "noRoles": {
-        "buttons": "The menu is posted once it has a role.",
-        "reactions": "The bot reacts to the message once the menu has a role."
+        "own": "The menu is posted once it has a role.",
+        "other": "The bot reacts to the message once the menu has a role."
       },
       "channelGone": {
-        "buttons": "The menu's channel was deleted. Pick another one.",
-        "reactions": "The message's channel was deleted. Pick another message."
+        "own": "The menu's channel was deleted. Pick another one.",
+        "other": "The message's channel was deleted. Pick another message."
       },
       "permissions": {
         "buttons": "{bot} can't post in #{channel}. It needs View Channel and Send Messages there.",
-        "reactions": "{bot} needs View Channel, Read Message History, Add Reactions and Manage Messages in #{channel}."
+        "reactions": "{bot} needs View Channel, Read Message History, Add Reactions and Manage Messages in #{channel}.",
+        "ownReactions": "{bot} needs View Channel, Send Messages, Read Message History, Add Reactions and Manage Messages in #{channel}."
       },
       "notPosted": "The menu isn't posted right now. Post it again.",
       "messageGone": "The message was deleted. Pick another one.",
@@ -980,16 +991,16 @@
     "delete": {
       "label": "Delete this menu",
       "hint": {
-        "buttons": "Its message is deleted too. Members keep their roles.",
-        "reactions": "Your message stays, only without the bot's reactions. Members keep their roles."
+        "own": "Its message is deleted too. Members keep their roles.",
+        "other": "Your message stays, only without the bot's reactions. Members keep their roles."
       },
       "button": "Delete",
       "title": "Delete {name}?",
       "confirm": "Delete menu",
       "done": "Role menu deleted"
     },
-    "problems": {
-      "description": "The description is longer than {max, number} characters."
+    "slots": {
+      "count": "{count, plural, =0 {No roles yet} one {# role} other {# roles}}"
     }
   },
   "ticketsPage": {
@@ -1200,20 +1211,6 @@
     "slots": {
       "answers": "To {count, plural, one {# question} other {# questions}}",
       "noAnswers": "Only there with questions"
-    },
-    "examples": {
-      "default": {
-        "name": "Default",
-        "about": "Everything in one box"
-      },
-      "below": {
-        "name": "Buttons below",
-        "about": "Under the box instead of in it"
-      },
-      "plain": {
-        "name": "Without a box",
-        "about": "Like a message anyone wrote"
-      }
     }
   },
   "customMessagesPage": {

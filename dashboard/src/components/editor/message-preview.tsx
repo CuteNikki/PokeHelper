@@ -46,12 +46,14 @@ interface MessagePreviewProps {
   /** The color of a box that has none picked, or null if it then has none. */
   defaultColor: number | null;
   slots: SlotViews;
+  /** What Discord shows under the message, like its reactions. */
+  below?: React.ReactNode;
   /** Opens a part in the list under the preview. */
   onOpen: (id: string) => void;
 }
 
 /** The message as Discord shows it, which only shows it: it's changed in the list under it, and clicking a part opens it there. */
-export function MessagePreview({ content, data, names, defaultText, defaultColor, slots, onOpen }: MessagePreviewProps) {
+export function MessagePreview({ content, data, names, defaultText, defaultColor, slots, below, onOpen }: MessagePreviewProps) {
   /** The boxes that are spoilers which were clicked, as Discord shows them then. */
   const t = useTranslations('editor.preview');
   const [revealed, setRevealed] = useState<ReadonlySet<string>>(new Set());
@@ -81,6 +83,7 @@ export function MessagePreview({ content, data, names, defaultText, defaultColor
         })}
         {content.parts.length === 0 && <p className='markup text-(--text-muted)'>{t('nothing')}</p>}
       </div>
+      {below}
     </MessageFrame>
   );
 }

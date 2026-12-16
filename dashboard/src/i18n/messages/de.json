@@ -462,6 +462,20 @@
         "about": "Ein Bild, wo man anfängt, und ein Button"
       }
     },
+    "slotExample": {
+      "default": {
+        "name": "Standard",
+        "about": "Alles in einer Box"
+      },
+      "below": {
+        "name": "Buttons darunter",
+        "about": "Unter der Box statt darin"
+      },
+      "plain": {
+        "name": "Ohne Box",
+        "about": "Wie eine normale Nachricht"
+      }
+    },
     "exampleText": {
       "welcomeLine": "Willkommen auf **{server}**, {user}!",
       "leaveLine": "**{user.name}** hat den Server verlassen.",
@@ -479,7 +493,9 @@
     "slots": {
       "ticketTypes": "Ticket-Typen",
       "ticketAnswers": "Antworten",
-      "ticketButtons": "Ticket-Buttons"
+      "ticketButtons": "Ticket-Buttons",
+      "roleList": "Liste der Rollen",
+      "roleButtons": "Rollen-Buttons"
     },
     "list": {
       "label": "Teile der Nachricht",
@@ -850,7 +866,6 @@
       "general": "Allgemein",
       "menus": "Menüs",
       "roles": "Rollen",
-      "text": "Text",
       "rules": "Wer was auswählen kann",
       "delete": "Löschen"
     },
@@ -884,9 +899,11 @@
       "namePlaceholder": "Zum Beispiel Farben",
       "style": "So wird ausgewählt",
       "buttons": "Buttons",
-      "reactions": "Reaktionen",
       "buttonsHint": "Der Bot postet eine Nachricht mit einem Button für jede Rolle.",
-      "reactionsHint": "Mitglieder reagieren auf eine Nachricht, die es schon gibt, wie deine Regeln.",
+      "reactions": "Reaktionen",
+      "reactionsHint": "Der Bot postet eine Nachricht, auf die Mitglieder reagieren.",
+      "other": "Reaktionen auf deiner Nachricht",
+      "otherHint": "Mitglieder reagieren auf eine Nachricht, die es schon gibt, wie deine Regeln.",
       "create": "Erstellen"
     },
     "link": {
@@ -920,16 +937,8 @@
       "requiredRoleIds": {
         "label": "Benötigte Rollen",
         "hint": "Mitglieder brauchen eine davon, um das Menü zu benutzen. Ohne Auswahl können es alle."
-      },
-      "title": {
-        "label": "Titel"
-      },
-      "description": {
-        "label": "Beschreibung",
-        "length": "Zeichen"
       }
     },
-    "textHint": "Bleibt etwas leer, erklärt sich das Menü von selbst.",
     "rolesHint": {
       "buttons": "Jede bekommt einen Button mit ihrem Emoji. Nur Rollen unter der des Bots und deiner können vergeben werden.",
       "reactions": "Jede bekommt eine Reaktion mit ihrem Emoji, und dasselbe Emoji bei mehreren gibt alle davon. Nur Rollen unter der des Bots und deiner können vergeben werden."
@@ -941,6 +950,7 @@
     "preview": {
       "hint": "So zeigt Discord es an.",
       "hintReactions": "Die Reaktionen auf deiner Nachricht.",
+      "noList": "Hier stehen die Rollen mit ihrem Emoji.",
       "none": "Füg eine Rolle hinzu, um hier ihren Button zu sehen.",
       "noReactions": "Füg eine Rolle hinzu, um hier ihre Reaktion zu sehen."
     },
@@ -950,16 +960,17 @@
       "reacting": "Auf einer Nachricht in #{channel}.",
       "featureOff": "Rollenmenüs sind für den ganzen Server ausgeschaltet, also vergibt auch dieses keine Rollen.",
       "noRoles": {
-        "buttons": "Das Menü wird gepostet, sobald es eine Rolle hat.",
-        "reactions": "Der Bot reagiert auf die Nachricht, sobald das Menü eine Rolle hat."
+        "own": "Das Menü wird gepostet, sobald es eine Rolle hat.",
+        "other": "Der Bot reagiert auf die Nachricht, sobald das Menü eine Rolle hat."
       },
       "channelGone": {
-        "buttons": "Der Kanal des Menüs wurde gelöscht. Wähl einen anderen aus.",
-        "reactions": "Der Kanal der Nachricht wurde gelöscht. Wähl eine andere Nachricht aus."
+        "own": "Der Kanal des Menüs wurde gelöscht. Wähl einen anderen aus.",
+        "other": "Der Kanal der Nachricht wurde gelöscht. Wähl eine andere Nachricht aus."
       },
       "permissions": {
         "buttons": "{bot} kann in #{channel} nicht posten. Dort fehlen die Rechte Kanal ansehen oder Nachrichten senden.",
-        "reactions": "{bot} braucht in #{channel} die Rechte Kanal ansehen, Nachrichtenverlauf anzeigen, Reaktionen hinzufügen und Nachrichten verwalten."
+        "reactions": "{bot} braucht in #{channel} die Rechte Kanal ansehen, Nachrichtenverlauf anzeigen, Reaktionen hinzufügen und Nachrichten verwalten.",
+        "ownReactions": "{bot} braucht in #{channel} die Rechte Kanal ansehen, Nachrichten senden, Nachrichtenverlauf anzeigen, Reaktionen hinzufügen und Nachrichten verwalten."
       },
       "notPosted": "Das Menü ist gerade nicht gepostet. Poste es nochmal.",
       "messageGone": "Die Nachricht wurde gelöscht. Wähl eine andere aus.",
@@ -980,16 +991,16 @@
     "delete": {
       "label": "Dieses Menü löschen",
       "hint": {
-        "buttons": "Seine Nachricht wird auch gelöscht. Mitglieder behalten ihre Rollen.",
-        "reactions": "Deine Nachricht bleibt, nur ohne die Reaktionen des Bots. Mitglieder behalten ihre Rollen."
+        "own": "Seine Nachricht wird auch gelöscht. Mitglieder behalten ihre Rollen.",
+        "other": "Deine Nachricht bleibt, nur ohne die Reaktionen des Bots. Mitglieder behalten ihre Rollen."
       },
       "button": "Löschen",
       "title": "{name} löschen?",
       "confirm": "Menü löschen",
       "done": "Rollenmenü gelöscht"
     },
-    "problems": {
-      "description": "Die Beschreibung ist länger als {max, number} Zeichen."
+    "slots": {
+      "count": "{count, plural, =0 {Noch keine Rollen} one {# Rolle} other {# Rollen}}"
     }
   },
   "ticketsPage": {
@@ -1200,20 +1211,6 @@
     "slots": {
       "answers": "Auf {count, plural, one {# Frage} other {# Fragen}}",
       "noAnswers": "Nur mit Fragen da"
-    },
-    "examples": {
-      "default": {
-        "name": "Standard",
-        "about": "Alles in einer Box"
-      },
-      "below": {
-        "name": "Buttons darunter",
-        "about": "Unter der Box statt darin"
-      },
-      "plain": {
-        "name": "Ohne Box",
-        "about": "Wie eine normale Nachricht"
-      }
     }
   },
   "customMessagesPage": {

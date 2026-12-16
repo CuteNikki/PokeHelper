@@ -65,7 +65,7 @@ export type Block =
   | { id: string; type: 'buttons'; buttons: MessageButton[] };
 
 /** Something of the bot's own that a message has to have, like the buttons of a ticket. */
-export type SlotName = 'ticketTypes' | 'ticketAnswers' | 'ticketButtons';
+export type SlotName = 'ticketTypes' | 'ticketAnswers' | 'ticketButtons' | 'roleList' | 'roleButtons';
 
 /** Where in a message that is. It can be moved, but not changed or taken out. */
 export interface SlotBlock {

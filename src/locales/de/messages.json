@@ -61,6 +61,7 @@
     "lessThanMinute": "<1min"
   },
   "settings": {
+    "madeInDashboard": "Die Nachricht wurde im [Dashboard]({{url}}) geändert, also sind ihre Texte auch dort.",
     "warning": "{{icon.triangle-alert}} {{warning}}",
     "default": "Standard: {{value}}",
     "none": "Keine",
@@ -1581,12 +1582,13 @@
     "message": {
       "title": "{{icon.drama}} Such dir deine Rollen aus",
       "description": "Klick auf einen Button, um seine Rolle zu bekommen, und nochmal, um sie wieder loszuwerden.",
+      "descriptionReactions": "Reagiere mit dem Emoji einer Rolle, um sie zu bekommen.",
       "item": "{{emoji}} {{role}}",
       "disabled": "Dieses Menü ist gerade ausgeschaltet."
     },
     "create": {
       "maximum": "Dieser Server hat schon {{max}} Rollenmenüs, mehr gehen nicht. Lösch eins, bevor du ein neues erstellst.",
-      "channelOrMessage": "Wähl einen Kanal für ein Menü mit Buttons oder füg einen Nachrichtenlink für ein Menü mit Reaktionen ein. Nur eins von beiden.",
+      "channelOrMessage": "Wähl einen Kanal, in dem der Bot das Menü postet, oder füg den Link einer Nachricht ein, die es schon gibt. Nur eins von beiden.",
       "modalTitle": "Rollenmenü hinzufügen",
       "namePlaceholder": "Nur Admins sehen ihn, z. B. Regeln"
     },
@@ -3225,7 +3227,6 @@
         "label": "Beschreibung",
         "description": "Der Text unter der Überschrift. Du kannst Discord-Formatierung nutzen, wie **fett** oder Links."
       },
-      "madeInDashboard": "Die Nachricht wurde im [Dashboard]({{url}}) geändert, also sind ihre Texte auch dort.",
       "channel": {
         "label": "Kanal",
         "description": "Wo das Panel gepostet wird. Wählst du einen anderen Kanal, zieht es dorthin um."

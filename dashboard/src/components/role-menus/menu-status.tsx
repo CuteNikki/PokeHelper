@@ -26,19 +26,20 @@ export function MenuStatus({ server, botName, menu, isChanged, onAnswer }: MenuS
   const t = useTranslations();
   const tStatus = useTranslations('roleMenusPage.status');
   const [isPosting, startPosting] = useTransition();
-  const { style, status, settings } = menu;
+  const { style, ownMessage, status, settings } = menu;
+  const place = ownMessage ? 'own' : 'other';
   const { problem, url } = status;
   const channel = server.channels.find((entry) => entry.id === settings.channelId)?.name ?? '';
 
   function describe() {
     switch (problem) {
       case null:
-        return tStatus(style === 'buttons' ? 'posted' : 'reacting', { channel });
+        return tStatus(ownMessage ? 'posted' : 'reacting', { channel });
       case 'permissions':
-        return tStatus(`permissions.${style}`, { bot: botName, channel });
+        return tStatus(`permissions.${ownMessage && style === 'reactions' ? 'ownReactions' : style}`, { bot: botName, channel });
       case 'noRoles':
       case 'channelGone':
-        return tStatus(`${problem}.${style}`);
+        return tStatus(`${problem}.${place}`);
       default:
         return tStatus(problem);
     }
@@ -80,7 +81,7 @@ export function MenuStatus({ server, botName, menu, isChanged, onAnswer }: MenuS
             </a>
           </Button>
         )}
-        {style === 'buttons' && (
+        {ownMessage && problem !== 'missingReactions' && (
           <Tooltip>
             <TooltipTrigger asChild>
               <Button variant='outline' disabled={isChanged || isPosting || settings.roles.length === 0} onClick={post}>
@@ -97,7 +98,7 @@ export function MenuStatus({ server, botName, menu, isChanged, onAnswer }: MenuS
             {t('roleMenusPage.retry')}
           </Button>
         )}
-        {style === 'reactions' && <MoveDialog serverId={server.id} menuId={menu.id} isDisabled={isChanged} onAnswer={onAnswer} />}
+        {!ownMessage && <MoveDialog serverId={server.id} menuId={menu.id} isDisabled={isChanged} onAnswer={onAnswer} />}
       </div>
     </div>
   );
@@ -110,7 +111,7 @@ interface MoveDialogProps {
   onAnswer: (menu: RoleMenuAnswer) => void;
 }
 
-/** Puts a reaction menu on another message. */
+/** Puts a menu on another message that's already there. */
 function MoveDialog({ serverId, menuId, isDisabled, onAnswer }: MoveDialogProps) {
   const t = useTranslations();
   const tMove = useTranslations('roleMenusPage.move');

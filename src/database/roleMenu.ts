@@ -1,6 +1,9 @@
-import { prisma } from 'database/index';
+import type { SlotContent } from 'api/types';
 
-import { Prisma, type ReactionRoleMenu } from 'generated/prisma/client';
+import { prisma } from 'database/index';
+import { withJson } from 'database/json';
+
+import { Prisma, type ReactionRoleMenu, type RoleMenuStyle } from 'generated/prisma/client';
 
 import { RecentCache } from 'utility/cache';
 
@@ -36,18 +39,25 @@ export const mayHaveReactionMenu = async (guildId: string, messageId: string) =>
     })
   ).has(messageId);
 
-/** Create a menu. A reaction menu starts on its message right away, a button menu once it has roles to post. */
-export async function createRoleMenu(guildId: string, name: string, at: { channelId: string } | { channelId: string; messageId: string }) {
+/** Create a menu. One on a message that's already there starts on it right away, the bot's own is posted once it has roles. */
+export async function createRoleMenu(
+  guildId: string,
+  name: string,
+  at: { channelId: string; style: RoleMenuStyle } | { channelId: string; messageId: string },
+) {
   const menu = await prisma.reactionRoleMenu.create({
-    data: { guildId, name, ...at, ...('messageId' in at && { style: 'reactions' }) },
+    data: { guildId, name, ...at, ...('messageId' in at && { style: 'reactions', ownMessage: false }) },
     include: withRoles,
   });
   reactionMenuMessages.forget(guildId);
   return menu;
 }
 
-export async function updateRoleMenu(id: string, data: Partial<Omit<ReactionRoleMenu, 'id' | 'guildId' | 'style'>>) {
-  const menu = await prisma.reactionRoleMenu.update({ where: { id }, data, include: withRoles });
+export async function updateRoleMenu(
+  id: string,
+  data: Partial<Omit<ReactionRoleMenu, 'id' | 'guildId' | 'style' | 'ownMessage' | 'message'> & { message: SlotContent }>,
+) {
+  const menu = await prisma.reactionRoleMenu.update({ where: { id }, data: withJson(data), include: withRoles });
   reactionMenuMessages.forget(menu.guildId);
   return menu;
 }
@@ -55,7 +65,9 @@ export async function updateRoleMenu(id: string, data: Partial<Omit<ReactionRole
 export const deleteRoleMenu = async (id: string) => prisma.reactionRoleMenu.delete({ where: { id } });
 
 /** What can be changed of a menu all at once. Its message is moved and posted on its own. */
-export type RoleMenuChanges = Pick<ReactionRoleMenu, 'name' | 'title' | 'description' | 'enabled' | 'singleChoice' | 'removeOnUnreact' | 'requiredRoleIds'> & {
+export type RoleMenuChanges = Pick<ReactionRoleMenu, 'name' | 'enabled' | 'singleChoice' | 'removeOnUnreact' | 'requiredRoleIds'> & {
+  /** Left as it is without one, as the message may not be the bot's. */
+  message?: SlotContent;
   roles: Pick<RoleMenu['roles'][number], 'roleId' | 'emoji'>[];
 };
 
@@ -71,7 +83,7 @@ export const saveRoleMenu = async (id: string, { roles, ...columns }: RoleMenuCh
     const before = await tx.reactionRoleMenu.findUnique({ where: { id }, include: withRoles });
     if (!before || !isCurrent(before)) return false;
 
-    await tx.reactionRoleMenu.update({ where: { id }, data: columns });
+    await tx.reactionRoleMenu.update({ where: { id }, data: withJson(columns) });
     await tx.reactionRole.deleteMany({ where: { menuId: id } });
     // Their order is when they were added, so each is a moment after the one before, and none later than now
     const now = Date.now();

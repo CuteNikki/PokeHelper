@@ -6,6 +6,9 @@ export const PRIVACY_POLICY_URL = `${SITE_URL}/privacy`;
 export const leaderboardUrl = (guildId: string) => `${SITE_URL}/leaderboard/${guildId}`;
 export const countingUrl = (guildId: string) => `${leaderboardUrl(guildId)}/counting`;
 
+/** The page of a server's dashboard where a role menu is set up. */
+export const roleMenuPageUrl = (guildId: string, menuId: string) => `${SITE_URL}/dashboard/${guildId}/role-menus/${menuId}`;
+
 /** The page of a server's dashboard where a ticket panel is set up, or one of its types. */
 export const ticketPageUrl = (guildId: string, panelId: string, typeId?: string) =>
   `${SITE_URL}/dashboard/${guildId}/tickets/${panelId}${typeId ? `/${typeId}` : ''}`;

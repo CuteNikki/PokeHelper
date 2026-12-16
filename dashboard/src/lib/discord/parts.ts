@@ -11,8 +11,11 @@ interface Identified {
   type: string;
 }
 
-/** How many components a slot takes at most: the types with all their buttons and the note that they're off, the answers, the buttons of a ticket. */
-export const SLOT_COMPONENTS: Record<SlotName, number> = { ticketTypes: 13, ticketAnswers: 1, ticketButtons: 3 };
+/**
+ * How many components a slot takes at most: the types with all their buttons and the note that they're off, the answers, the buttons of a
+ * ticket, the list of a menu's roles with the note that it's off, and its 4 rows of buttons with that note.
+ */
+export const SLOT_COMPONENTS: Record<SlotName, number> = { ticketTypes: 13, ticketAnswers: 1, ticketButtons: 3, roleList: 2, roleButtons: 25 };
 
 export const isSlot = (part: Identified): part is SlotBlock => part.type === 'slot';
 

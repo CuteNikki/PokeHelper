@@ -1,6 +1,18 @@
 'use client';
 
-import { Folder, GalleryHorizontalEnd, Lock, type LucideIcon, MessageSquareQuote, MousePointerClick, SeparatorHorizontal, Ticket, Type } from 'lucide-react';
+import {
+  AtSign,
+  Folder,
+  GalleryHorizontalEnd,
+  List,
+  Lock,
+  type LucideIcon,
+  MessageSquareQuote,
+  MousePointerClick,
+  SeparatorHorizontal,
+  Ticket,
+  Type,
+} from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
 
@@ -17,7 +29,13 @@ export const PART_ICONS: Record<PartType, LucideIcon> = {
   box: Folder,
 };
 /** Each slot's icon. Their names are in editor.slots. */
-export const SLOT_ICONS: Record<SlotName, LucideIcon> = { ticketTypes: Ticket, ticketAnswers: MessageSquareQuote, ticketButtons: Lock };
+export const SLOT_ICONS: Record<SlotName, LucideIcon> = {
+  ticketTypes: Ticket,
+  ticketAnswers: MessageSquareQuote,
+  ticketButtons: Lock,
+  roleList: List,
+  roleButtons: AtSign,
+};
 const BLOCK_TYPES: BlockType[] = ['text', 'pictures', 'buttons', 'divider'];
 
 interface AddMenuProps {

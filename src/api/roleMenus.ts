@@ -4,8 +4,9 @@ import { type Guild, messageLink } from 'discord.js';
 
 import type { Access } from 'api/access';
 import { checkPostChannel, checkRoles } from 'api/checks';
-import { asBoolean, asFields, asOneOf, asSnowflake, asText, asUniqueList, orNull } from 'api/content';
+import { asBoolean, asFields, asOneOf, asSlotContentInput, asSnowflake, asText, asUniqueList, mapTexts, orNull } from 'api/content';
 import { ApiError } from 'api/error';
+import { checkedSlotContent } from 'api/slots';
 import type {
   ApiErrorCode,
   RoleMenuAnswer,
@@ -16,36 +17,46 @@ import type {
   RoleMenuStatus,
   RoleMenuStyle,
 } from 'api/types';
+import { customMessagesOf } from 'api/welcome';
 
 import { getFeatureSwitches } from 'database/features';
 import { ensureGuild } from 'database/guild';
 import { countRoleMenus, createRoleMenu, getRoleMenu, getRoleMenus, isMessageTaken, type RoleMenu, saveRoleMenu } from 'database/roleMenu';
 
-import { MAX_DESCRIPTION_LENGTH, MAX_NAME_LENGTH, MAX_TITLE_LENGTH, roleMenuName } from 'settings/roleMenu';
+import { MAX_NAME_LENGTH, roleMenuName } from 'settings/roleMenu';
 
 import { parseMessageLink } from 'utility/discord';
 import { DiscordLimits } from 'utility/discordLimits';
 import { SECOND } from 'utility/duration';
 import { MAX_EMOJI_LENGTH, parseEmoji } from 'utility/emoji';
 import { guildTranslate } from 'utility/i18next';
+import { HEAD_TEXT_ID } from 'utility/messages/slots';
 import { takeBurst } from 'utility/rateLimit';
 import {
   deleteRoleMenu,
   MAX_MENU_ROLES,
   MAX_ROLE_MENUS,
+  menuPermissions,
   missingMenuReactions,
   moveReactionMenu,
   moveRoleMenu,
-  REACTION_MENU_PERMISSIONS,
   type ReactionTargetProblem,
   reactionTargetProblem,
-  ROLE_MENU_CHANNEL_PERMISSIONS,
   setRoleMenusEnabled,
   syncRoleMenuMessage,
 } from 'utility/roleMenu';
+import {
+  defaultRoleMenuContent,
+  MAX_MENU_TEXT,
+  ROLE_MENU_SLOTS,
+  ROLE_ROOM,
+  roleMenuContentOf,
+  roleMenuDefaultTexts,
+  roleMenuTextLength,
+} from 'utility/roleMenuContent';
 import { missingBotPermissions } from 'utility/settings';
 import { ThemeColors } from 'utility/theme';
-import { mentionsToNames, mentionTargets, namesToMentions } from 'utility/welcome/mentions';
+import { mentionsToNames } from 'utility/welcome/mentions';
 
 /** Posting a menu again: a few in a row, but not enough to flood a channel. */
 const POST_LIMIT = { uses: 3, window: 30 * SECOND };
@@ -60,16 +71,18 @@ const asSettingsText = asText(DiscordLimits.messageTextLength);
 /** Wait for a menu's message, but not longer than the answer can: it goes on either way. */
 const settle = async (change: Promise<unknown>) => Promise.race([change, Bun.sleep(MESSAGE_WAIT)]);
 
+const asMenuMessage = (style: RoleMenuStyle) =>
+  asSlotContentInput({ slots: ROLE_MENU_SLOTS[style], defaultTexts: Object.values(HEAD_TEXT_ID), hasMember: false });
+
 /** A text without what's around it, where one that's empty is none. */
 const asOptionalText = (value: unknown) => orNull(asSettingsText)(value)?.trim() || null;
 
 /** The settings as the page sends them, with everything in them checked except for whether they fit the server. */
-export function asRoleMenuSettings(value: unknown): RoleMenuSettings {
+export function asRoleMenuSettings(value: unknown, style: RoleMenuStyle): RoleMenuSettings {
   const sent = asFields(value);
   return {
     name: asOptionalText(sent.name),
-    title: asOptionalText(sent.title),
-    description: asOptionalText(sent.description),
+    message: asMenuMessage(style)(sent.message),
     channelId: asSnowflake(sent.channelId),
     enabled: asBoolean(sent.enabled),
     singleChoice: asBoolean(sent.singleChoice),
@@ -89,8 +102,7 @@ export function asRoleMenuSettings(value: unknown): RoleMenuSettings {
 /** The saved settings, with mentions as they're saved. */
 const settingsOf = (menu: RoleMenu): RoleMenuSettings => ({
   name: menu.name,
-  title: menu.title,
-  description: menu.description,
+  message: roleMenuContentOf(menu),
   channelId: menu.channelId,
   enabled: menu.enabled,
   singleChoice: menu.singleChoice,
@@ -107,13 +119,12 @@ const versionOf = (menu: RoleMenu) =>
 
 /** Where members use a menu, or why they can't. */
 function statusOf(guild: Guild, menu: RoleMenu): RoleMenuStatus {
-  const { channelId, messageId, style } = menu;
+  const { channelId, messageId, ownMessage } = menu;
   const url = messageId && messageLink(channelId, messageId, guild.id);
   const problem = ((): RoleMenuProblem | null => {
     if (!guild.channels.cache.has(channelId)) return 'channelGone';
-    const isReactions = style === 'reactions';
-    if (isReactions && !messageId) return 'messageGone';
-    if (missingBotPermissions(guild, channelId, isReactions ? REACTION_MENU_PERMISSIONS : ROLE_MENU_CHANNEL_PERMISSIONS).length > 0) return 'permissions';
+    if (!ownMessage && !messageId) return 'messageGone';
+    if (missingBotPermissions(guild, channelId, menuPermissions(menu)).length > 0) return 'permissions';
     if (menu.roles.length === 0) return 'noRoles';
     return messageId ? null : 'notPosted';
   })();
@@ -165,6 +176,13 @@ function refuseTaken(error: unknown): never {
   throw isMessageTaken(error) ? new ApiError('taken') : error;
 }
 
+/** Refuse a channel the bot can't post a menu in, or not react in if it needs to. The one it's in stays, as it may only be closed for a while. */
+function checkMenuChannel(guild: Guild, channelId: string, current: string | null, style: RoleMenuStyle) {
+  checkPostChannel(guild, channelId, current);
+  if (channelId === current) return;
+  if (missingBotPermissions(guild, channelId, menuPermissions({ style, ownMessage: true })).length > 0) throw new ApiError('reactions');
+}
+
 export async function createRoleMenuHere({ guild }: Access, body: unknown): Promise<RoleMenuCreateAnswer> {
   const input = asFields(body);
   const name = asText(MAX_NAME_LENGTH)(input.name).trim();
@@ -174,13 +192,14 @@ export async function createRoleMenuHere({ guild }: Access, body: unknown): Prom
   await ensureGuild(guild.id);
   if ((await countRoleMenus(guild.id)) >= MAX_ROLE_MENUS) throw new ApiError('limit');
 
-  if (style === 'reactions') {
+  if ('link' in target) {
+    if (style !== 'reactions') throw invalid();
     const { id } = await createRoleMenu(guild.id, name, await reactionTarget(guild, target.link)).catch(refuseTaken);
     return { id };
   }
   const channelId = asSnowflake(target.channelId);
-  checkPostChannel(guild, channelId, null);
-  const { id } = await createRoleMenu(guild.id, name, { channelId });
+  checkMenuChannel(guild, channelId, null, style);
+  const { id } = await createRoleMenu(guild.id, name, { channelId, style });
   return { id };
 }
 
@@ -192,9 +211,8 @@ async function load(guild: Guild, menuId: string): Promise<RoleMenu> {
 }
 
 export async function getRoleMenuPage({ guild }: Access, menuId: string): Promise<RoleMenuAnswer> {
-  const [menu, { roleMenusEnabled }] = await Promise.all([load(guild, menuId), getFeatureSwitches(guild.id)]);
+  const [menu, { roleMenusEnabled }, customMessages] = await Promise.all([load(guild, menuId), getFeatureSwitches(guild.id), customMessagesOf(guild)]);
   const t = guildTranslate(guild);
-  const targets = mentionTargets(guild);
   const settings = settingsOf(menu);
   const status = statusOf(guild, menu);
   const isIncomplete = status.problem === null && (await missingMenuReactions(guild, menu)).length > 0;
@@ -202,23 +220,17 @@ export async function getRoleMenuPage({ guild }: Access, menuId: string): Promis
   return {
     id: menu.id,
     style: menu.style,
+    ownMessage: menu.ownMessage,
     shownName: roleMenuName(menu, guild, t),
-    settings: {
-      ...settings,
-      title: settings.title && mentionsToNames(settings.title, targets),
-      description: settings.description && mentionsToNames(settings.description, targets),
-    },
+    settings: { ...settings, message: mapTexts(settings.message, mentionsToNames, guild) },
     version: versionOf(menu),
     status: isIncomplete ? { ...status, problem: 'missingReactions' } : status,
     isFeatureOn: roleMenusEnabled,
+    customMessages,
     now: Date.now(),
-    defaults: {
-      title: t('roleMenu.message.title'),
-      description: t('roleMenu.message.description'),
-      disabled: t('roleMenu.message.disabled'),
-      color: ThemeColors.info,
-    },
-    limits: { roles: MAX_MENU_ROLES, name: MAX_NAME_LENGTH, title: MAX_TITLE_LENGTH, description: MAX_DESCRIPTION_LENGTH },
+    defaults: { content: defaultRoleMenuContent(menu.style), texts: roleMenuDefaultTexts(menu.style, t), color: ThemeColors.info },
+    words: { disabled: t('roleMenu.message.disabled') },
+    limits: { roles: MAX_MENU_ROLES, name: MAX_NAME_LENGTH, text: MAX_MENU_TEXT, role: ROLE_ROOM },
   };
 }
 
@@ -236,29 +248,24 @@ export async function saveRoleMenuPage(access: Access, menuId: string, body: unk
   const { guild } = access;
   const input = asFields(body);
   const version = asText(64)(input.version);
-  const { channelId, ...settings } = asRoleMenuSettings(input.settings);
   const menu = await load(guild, menuId);
+  const { channelId, message, ...settings } = asRoleMenuSettings(input.settings, menu.style);
   if (versionOf(menu) !== version) throw new ApiError('outdated');
 
   const idsOf = (roles: { roleId: string }[]) => roles.map(({ roleId }) => roleId);
   checkRoles(access, idsOf(settings.roles), idsOf(menu.roles));
   const isUnknown = (id: string) => id === guild.id || !guild.roles.cache.has(id);
   if (settings.requiredRoleIds.some((id) => isUnknown(id) && !menu.requiredRoleIds.includes(id))) throw invalid();
-  if (menu.style === 'reactions') {
-    if (channelId !== menu.channelId) throw invalid();
-  } else checkPostChannel(guild, channelId, menu.channelId);
+  if (menu.ownMessage) checkMenuChannel(guild, channelId, menu.channelId, menu.style);
+  else if (channelId !== menu.channelId) throw invalid();
 
-  const targets = mentionTargets(guild);
+  const roles = withEmojis(guild, settings.roles, menu.roles);
   const changes = {
     ...settings,
-    title: settings.title && namesToMentions(settings.title, targets),
-    description: settings.description && namesToMentions(settings.description, targets),
-    roles: withEmojis(guild, settings.roles, menu.roles),
+    roles,
+    ...(menu.ownMessage && { message: await checkedSlotContent(access, message, roleMenuContentOf(menu), roleMenuTextLength(roles)) }),
   };
-  const isTooLong = (text: string | null, max: number) => text !== null && text.length > max;
-  if (isTooLong(changes.name, MAX_NAME_LENGTH) || isTooLong(changes.title, MAX_TITLE_LENGTH) || isTooLong(changes.description, MAX_DESCRIPTION_LENGTH)) {
-    throw new ApiError('tooLong');
-  }
+  if (changes.name !== null && changes.name.length > MAX_NAME_LENGTH) throw new ApiError('tooLong');
   if (!(await saveRoleMenu(menu.id, changes, (saved) => versionOf(saved) === version))) throw new ApiError('outdated');
 
   if (channelId !== menu.channelId) await moveRoleMenu(guild, menu.id, channelId);
@@ -271,20 +278,21 @@ export async function removeRoleMenu({ guild }: Access, menuId: string): Promise
   return null;
 }
 
-/** Post a menu again at the bottom of its channel, or try to add a reaction menu's reactions again. */
+/** Post a menu again at the bottom of its channel, or try to add reactions that are missing on its message again. */
 export async function postRoleMenuAgain(access: Access, menuId: string): Promise<RoleMenuAnswer> {
   const { guild, member } = access;
   const menu = await load(guild, menuId);
   if (takeBurst(`role-menu-post:${guild.id}:${member.id}`, POST_LIMIT) !== null) throw new ApiError('tooFast');
-  await settle(syncRoleMenuMessage(guild, menu.id, menu.style === 'buttons'));
+  const isIncomplete = (await missingMenuReactions(guild, menu)).length > 0;
+  await settle(syncRoleMenuMessage(guild, menu.id, menu.ownMessage && !isIncomplete));
   return getRoleMenuPage(access, menu.id);
 }
 
-/** Move a reaction menu to another message. */
+/** Move a menu on someone's message to another one. */
 export async function moveRoleMenuTo(access: Access, menuId: string, body: unknown): Promise<RoleMenuAnswer> {
   const { guild } = access;
   const menu = await load(guild, menuId);
-  if (menu.style !== 'reactions') throw invalid();
+  if (menu.ownMessage) throw invalid();
   const { channelId, messageId } = await reactionTarget(guild, asFields(body).link, menu);
   // The same one again only adds what's missing on it
   if (messageId === menu.messageId) await settle(syncRoleMenuMessage(guild, menu.id));

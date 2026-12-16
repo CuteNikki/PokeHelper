@@ -133,7 +133,7 @@ export type TextSetting<C> = Omit<BaseSetting<C, string | null>, 'defaultValue'>
   paragraph?: boolean;
   placeholder?: (t: Translate) => string;
   /** The text used while none is set, shown in the popup to start from. */
-  defaultText?: (t: Translate) => string;
+  defaultText?: (t: Translate, config: C) => string;
   /** How the text is shown in the panel, like a date in the user's language. */
   formatValue?: (value: string, t: Translate) => string;
   /** Check what was typed, like an emoji against the server's own. Returns why it isn't valid, or null if it is. */
@@ -518,7 +518,7 @@ function addSetting<C>(container: ContainerBuilder, context: SettingsContext, pa
     }
     case 'text': {
       const value = setting.get(config);
-      const text = value ?? setting.defaultText?.(t) ?? null;
+      const text = value ?? setting.defaultText?.(t, config) ?? null;
       const shown = text !== null && setting.formatValue ? setting.formatValue(text, t) : text;
       // Quoted, so the text stands apart from the setting's description, and cut short so long texts don't take over the panel
       const preview = shown === null ? t('settings.none') : quote(shorten(shown, TEXT_PREVIEW_LENGTH));
@@ -667,14 +667,8 @@ function entryModal<C>(
   };
 }
 
-function textModal<C>(
-  context: SettingsContext,
-  scopeId: string,
-  setting: TextSetting<C>,
-  id: ParsedSettingsCustomId,
-  t: Translate,
-  current: string | null,
-): SettingsModal {
+function textModal<C>(context: SettingsContext, scopeId: string, setting: TextSetting<C>, id: ParsedSettingsCustomId, t: Translate, config: C): SettingsModal {
+  const current = setting.get(config);
   return {
     customId: customId(id.panelId, id.page, setting.key, undefined, MODAL_MARK),
     title: setting.label(t).slice(0, DiscordLimits.modalTitleLength),
@@ -682,7 +676,7 @@ function textModal<C>(
     placeholder: setting.placeholder?.(t),
     // Cut to what the field takes, as Discord refuses the popup otherwise, like a welcome text whose mentions can't all turn back
     // into names. Messages are cut at the same length when they're posted, so nothing that shows is lost
-    value: (current !== null ? (setting.editValue?.(current, context) ?? current) : setting.defaultText?.(t))?.slice(0, setting.maxLength),
+    value: (current !== null ? (setting.editValue?.(current, context) ?? current) : setting.defaultText?.(t, config))?.slice(0, setting.maxLength),
     maxLength: setting.maxLength,
     paragraph: setting.paragraph,
     optional: !setting.required,
@@ -691,7 +685,7 @@ function textModal<C>(
       const invalid = text ? setting.validate?.(text, t, context) : null;
       if (invalid) return { error: invalid };
       // Left empty, or the same as the default, it keeps following the default, like when that's translated
-      return { save: () => setting.set(scopeId, text && text !== setting.defaultText?.(t) ? text : null, context) };
+      return { save: () => setting.set(scopeId, text && text !== setting.defaultText?.(t, config) ? text : null, context) };
     },
   };
 }
@@ -864,7 +858,7 @@ export function createSettingsPanel<C>(definition: SettingsPanelDefinition<C>): 
           return { page, save: () => setting.set(scopeId, values, context) };
         }
         case 'text':
-          return { page, modal: textModal(context, scopeId, setting, id, t, setting.get(config)) };
+          return { page, modal: textModal(context, scopeId, setting, id, t, config) };
         case 'entries':
         case 'textEntries':
           return { page, ...handleEntries(requireGuild(context), setting, config, id, input, t, context.member) };
@@ -880,7 +874,7 @@ export function createSettingsPanel<C>(definition: SettingsPanelDefinition<C>): 
 
       const modal =
         setting.type === 'text'
-          ? textModal(context, scopeId, setting, id, t, setting.get(config))
+          ? textModal(context, scopeId, setting, id, t, config)
           : (setting.type === 'entries' || setting.type === 'textEntries') && id.argument
             ? entryModal(requireGuild(context), setting, id, id.argument, t)
             : null;

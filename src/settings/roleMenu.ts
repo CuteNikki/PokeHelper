@@ -14,6 +14,8 @@ import {
   TextDisplayBuilder,
 } from 'discord.js';
 
+import type { SlotContent } from 'api/types';
+
 import { getFeatureSwitches } from 'database/features';
 import { getRoleMenu, getRoleMenus, setRoleMenuRole, updateRoleMenu, type RoleMenu } from 'database/roleMenu';
 
@@ -21,19 +23,23 @@ import { formatPermissions } from 'utility/discord';
 import { buttonIcon } from 'utility/emojis';
 import type { Translate } from 'utility/i18next';
 import { formatNumber } from 'utility/duration';
+import { HEAD_TEXT_ID, simpleText, simpleTitle, withText, withTitle } from 'utility/messages/slots';
 import { messageOf, quietMessageOf, type ResponsePayload } from 'utility/response';
 import { DiscordLimits } from 'utility/discordLimits';
 import { MAX_EMOJI_LENGTH, parseEmoji } from 'utility/emoji';
 import {
   MAX_MENU_ROLES,
   MAX_ROLE_MENUS,
+  menuPermissions,
   missingMenuReactions,
   moveRoleMenu,
   REACTION_MENU_PERMISSIONS,
   ROLE_MENU_CHANNEL_PERMISSIONS,
   syncRoleMenuMessage,
 } from 'utility/roleMenu';
+import { defaultDescription, roleMenuContentOf } from 'utility/roleMenuContent';
 import { buildSwitchSection, createSettingsPanel, missingBotPermissions, POST_CHANNEL_TYPES, type SettingsPanel } from 'utility/settings';
+import { roleMenuPageUrl } from 'utility/site';
 import { ThemeColors } from 'utility/theme';
 
 /** Each menu has its own panel, with the menu's ID after this. */
@@ -64,10 +70,21 @@ const ROLES_IN_NAME = 3;
 const SINGLE = 'single';
 const MULTIPLE = 'multiple';
 
+// The words of the default message can be changed here. A message made into something else on the dashboard is changed there
+
+const titleOf = (menu: RoleMenu) => simpleTitle(roleMenuContentOf(menu), MAX_TITLE_LENGTH);
+const descriptionOf = (menu: RoleMenu) => simpleText(roleMenuContentOf(menu), HEAD_TEXT_ID.description, MAX_DESCRIPTION_LENGTH);
+
+async function changeMessage(menuId: string, change: (content: SlotContent) => SlotContent) {
+  const menu = await getRoleMenu(menuId);
+  if (menu) await updateRoleMenu(menuId, { message: change(roleMenuContentOf(menu)) });
+}
+
 /** How a menu is called for admins: by its name, or for menus from before names, by its title or its first roles. */
 export function roleMenuName(menu: RoleMenu, guild: Guild, t: Translate): string {
   if (menu.name) return menu.name;
-  if (menu.title) return menu.title;
+  const title = titleOf(menu)?.text;
+  if (title) return title;
 
   const roles = menu.roles.map((role) => guild.roles.cache.get(role.roleId)?.name).filter((name) => name !== undefined);
   if (roles.length === 0) return t('roleMenu.list.unnamed');
@@ -78,10 +95,18 @@ export function roleMenuName(menu: RoleMenu, guild: Guild, t: Translate): string
 /** A menu as its panel shows it: with the emoji of a reaction menu that aren't on its message, like when there was no room. */
 type MenuSettings = RoleMenu & { missingReactions: string[] };
 
-/** Whether a menu is reactions on an existing message, rather than buttons on a message the bot posts. */
-const isReactionMenu = (menu: RoleMenu) => menu.style === 'reactions';
+/** Whether a menu is reactions on a message that was already there, rather than on one the bot posts. */
+const isElsewhere = (menu: RoleMenu) => !menu.ownMessage;
+/** Whether none of a menu's texts can be changed here. */
+const hasNoTexts = (menu: RoleMenu) => isElsewhere(menu) || (titleOf(menu) === null && descriptionOf(menu) === null);
 
-/** Which message a reaction menu is on, or why it isn't working. */
+/** That some reactions couldn't be added to the menu's message. */
+const missingReactions = (menu: MenuSettings, url: string, t: Translate) =>
+  t('settings.warning', {
+    warning: t('roleMenu.settings.status.missingReactions', { emojis: menu.missingReactions.join(' '), url, max: DiscordLimits.reactionsPerMessage }),
+  });
+
+/** Which message that isn't the bot's a menu is on, or why it isn't working. */
 function reactionStatus(menu: MenuSettings, guild: Guild, t: Translate): string {
   if (!menu.messageId) return t('settings.warning', { warning: t('roleMenu.settings.status.messageGone') });
   const url = messageLink(menu.channelId, menu.messageId, guild.id);
@@ -92,10 +117,7 @@ function reactionStatus(menu: MenuSettings, guild: Guild, t: Translate): string 
       warning: t('roleMenu.settings.status.missingReactionPermissions', { channel, permissions: formatPermissions(missing, t) }),
     });
   }
-  if (menu.missingReactions.length > 0) {
-    const emojis = menu.missingReactions.join(' ');
-    return t('settings.warning', { warning: t('roleMenu.settings.status.missingReactions', { emojis, url, max: DiscordLimits.reactionsPerMessage }) });
-  }
+  if (menu.missingReactions.length > 0) return missingReactions(menu, url, t);
   return t(menu.roles.length === 0 ? 'roleMenu.settings.status.reactionsNoRoles' : 'roleMenu.settings.status.reactions', { url });
 }
 
@@ -119,12 +141,15 @@ async function loadMenuSettings(menuId: string, guildId: string, guild: Guild | 
 
 /** Where the menu is posted, or why it isn't. */
 function status(menu: MenuSettings, guild: Guild, t: Translate): string {
-  if (isReactionMenu(menu)) return reactionStatus(menu, guild, t);
+  if (isElsewhere(menu)) return reactionStatus(menu, guild, t);
   const channel = channelMention(menu.channelId);
   if (menu.roles.length === 0) return t('roleMenu.settings.status.noRoles', { channel });
-  if (menu.messageId) return t('roleMenu.settings.status.posted', { url: messageLink(menu.channelId, menu.messageId, guild.id) });
+  if (menu.messageId) {
+    const url = messageLink(menu.channelId, menu.messageId, guild.id);
+    return menu.missingReactions.length > 0 ? missingReactions(menu, url, t) : t('roleMenu.settings.status.posted', { url });
+  }
   if (!guild.channels.cache.has(menu.channelId)) return t('settings.warning', { warning: t('roleMenu.settings.status.missingChannel') });
-  const missing = missingBotPermissions(guild, menu.channelId, ROLE_MENU_CHANNEL_PERMISSIONS);
+  const missing = missingBotPermissions(guild, menu.channelId, menuPermissions(menu));
   if (missing.length > 0) {
     return t('settings.warning', { warning: t('roleMenu.settings.status.missingPermissions', { channel, permissions: formatPermissions(missing, t) }) });
   }
@@ -139,17 +164,22 @@ export function getRoleMenuSettings(menuId: string): SettingsPanel {
     permissions: ['ManageGuild'],
     categories: [
       { id: 'roles', label: (t) => t('roleMenu.settings.categories.roles'), icon: 'drama' },
-      // The message of a reaction menu isn't the bot's, so there's no text to change
-      { id: 'text', label: (t) => t('roleMenu.settings.categories.text'), icon: 'file-text', hidden: isReactionMenu },
+      // A message that isn't the bot's has no texts to change, and one made on the dashboard may not have these texts anymore
+      { id: 'text', label: (t) => t('roleMenu.settings.categories.text'), icon: 'file-text', hidden: hasNoTexts },
       { id: 'general', label: (t) => t('roleMenu.settings.categories.general'), icon: 'settings' },
     ],
     // The panel's custom IDs carry the menu's ID, so make sure it's a menu of this server
     load: (guildId, { guild }) => loadMenuSettings(menuId, guildId, guild),
     notConfigured: (t) => t('roleMenu.notFound'),
     // Role menus are server settings, so there's always a server
-    header: (menu, { guild }, t) => (guild ? status(menu, guild, t) : null),
+    header: (menu, { guild }, t) => {
+      if (!guild) return null;
+      const isSimple = isElsewhere(menu) || (titleOf(menu) !== null && descriptionOf(menu) !== null);
+      if (isSimple) return status(menu, guild, t);
+      return `${status(menu, guild, t)}\n${subtext(t('settings.madeInDashboard', { url: roleMenuPageUrl(guild.id, menu.id) }))}`;
+    },
     footer: (menu, t) => [
-      isReactionMenu(menu)
+      isElsewhere(menu)
         ? new ButtonBuilder()
             .setCustomId(`${ROLE_MENU_CUSTOM_ID.move}${menu.id}`)
             .setLabel(t('roleMenu.settings.move'))
@@ -198,26 +228,26 @@ export function getRoleMenuSettings(menuId: string): SettingsPanel {
         type: 'text',
         key: 'title',
         category: 'text',
-        hidden: isReactionMenu,
+        hidden: (menu) => isElsewhere(menu) || titleOf(menu) === null,
         maxLength: MAX_TITLE_LENGTH,
         label: (t) => t('roleMenu.settings.messageTitle.label'),
         description: (t) => t('roleMenu.settings.messageTitle.description'),
         defaultText: (t) => t('roleMenu.message.title'),
-        get: (menu) => menu.title,
-        set: (_guildId, title) => updateRoleMenu(menuId, { title }),
+        get: (menu) => titleOf(menu)?.text ?? null,
+        set: (_guildId, title) => changeMessage(menuId, (content) => withTitle(content, title)),
       },
       {
         type: 'text',
         key: 'description',
         category: 'text',
-        hidden: isReactionMenu,
+        hidden: (menu) => isElsewhere(menu) || descriptionOf(menu) === null,
         maxLength: MAX_DESCRIPTION_LENGTH,
         paragraph: true,
         label: (t) => t('roleMenu.settings.messageDescription.label'),
         description: (t) => t('roleMenu.settings.messageDescription.description'),
-        defaultText: (t) => t('roleMenu.message.description'),
-        get: (menu) => menu.description,
-        set: (_guildId, description) => updateRoleMenu(menuId, { description }),
+        defaultText: (t, menu) => defaultDescription(menu.style, t),
+        get: (menu) => descriptionOf(menu)?.text ?? null,
+        set: (_guildId, description) => changeMessage(menuId, (content) => withText(content, HEAD_TEXT_ID.description, description)),
       },
       {
         type: 'text',
@@ -233,8 +263,8 @@ export function getRoleMenuSettings(menuId: string): SettingsPanel {
         type: 'channel',
         key: 'channel',
         category: 'general',
-        // A reaction menu moves with the button under the settings, to a message rather than a channel
-        hidden: isReactionMenu,
+        // A menu on someone's message moves with the button under the settings, to a message rather than a channel
+        hidden: isElsewhere,
         channelTypes: POST_CHANNEL_TYPES,
         required: true,
         botPermissions: ROLE_MENU_CHANNEL_PERMISSIONS,
@@ -264,7 +294,7 @@ export function getRoleMenuSettings(menuId: string): SettingsPanel {
         key: 'removeOnUnreact',
         category: 'general',
         defaultValue: true,
-        hidden: (menu) => !isReactionMenu(menu),
+        hidden: (menu) => menu.style !== 'reactions',
         label: (t) => t('roleMenu.settings.removeOnUnreact.label'),
         description: (t) => t('roleMenu.settings.removeOnUnreact.description'),
         get: (menu) => menu.removeOnUnreact,
@@ -313,7 +343,7 @@ export async function renderRoleMenuList(guild: Guild, t: Translate): Promise<Re
   }
 
   const lines = menus.map((menu, index) =>
-    t(isReactionMenu(menu) ? 'roleMenu.list.itemReactions' : 'roleMenu.list.item', {
+    t(isElsewhere(menu) ? 'roleMenu.list.itemReactions' : 'roleMenu.list.item', {
       position: index + 1,
       name: roleMenuName(menu, guild, t),
       channel: channelMention(menu.channelId),
@@ -337,7 +367,7 @@ export async function renderRoleMenuList(guild: Guild, t: Translate): Promise<Re
               new StringSelectMenuOptionBuilder()
                 .setLabel(roleMenuName(menu, guild, t).slice(0, DiscordLimits.optionLabelLength))
                 .setDescription(
-                  t(isReactionMenu(menu) ? 'roleMenu.list.optionDescriptionReactions' : 'roleMenu.list.optionDescription', {
+                  t(isElsewhere(menu) ? 'roleMenu.list.optionDescriptionReactions' : 'roleMenu.list.optionDescription', {
                     channel: `#${guild.channels.cache.get(menu.channelId)?.name ?? '?'}`,
                     roles: t('roleMenu.list.roles', { count: menu.roles.length }),
                   }).slice(0, DiscordLimits.optionLabelLength),
