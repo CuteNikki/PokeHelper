@@ -181,29 +181,52 @@ async function syncReactions(guild: Guild, menu: RoleMenu) {
   for (const role of menu.roles) if (!present.has(emojiKey(role.emoji))) await message.react(role.emoji);
 }
 
+/** Why a message can't get a reaction menu. */
+export type ReactionTargetProblem =
+  | { problem: 'notFound' }
+  | { problem: 'taken' }
+  | { problem: 'permissions'; channelId: string; missing: PermissionsString[] }
+  /** It already has as many different reactions as it can. */
+  | { problem: 'noRoom' }
+  /** It has room for fewer reactions than the menu needs. */
+  | { problem: 'full'; needed: number; room: number };
+
 /**
- * Why a message can't get a reaction menu, ready to show, or null if it can. `menu` is the one that's moved there, if one is.
+ * Why a message can't get a reaction menu, or null if it can. `menu` is the one that's moved there, if one is.
  * Problems asking Discord are thrown, so a message isn't called deleted when it's not.
  */
-export async function reactionTargetProblem(guild: Guild, channelId: string, messageId: string, t: Translate, menu?: RoleMenu): Promise<string | null> {
+export async function reactionTargetProblem(guild: Guild, channelId: string, messageId: string, menu?: RoleMenu): Promise<ReactionTargetProblem | null> {
   const channel = guild.channels.cache.get(channelId);
-  if (!channel?.isTextBased()) return t('roleMenu.target.notFound');
+  if (!channel?.isTextBased()) return { problem: 'notFound' };
 
   const missing = missingBotPermissions(guild, channelId, REACTION_MENU_PERMISSIONS);
-  if (missing.length > 0) return t('roleMenu.target.permissions', { channel: channelMention(channelId), permissions: formatPermissions(missing, t) });
+  if (missing.length > 0) return { problem: 'permissions', channelId, missing };
 
   const message = await fetchMenuMessage(guild, channelId, messageId);
-  if (!message) return t('roleMenu.target.notFound');
+  if (!message) return { problem: 'notFound' };
   const existing = await getRoleMenuByMessageId(messageId);
-  if (existing && existing.id !== menu?.id) return t('roleMenu.target.taken');
+  if (existing && existing.id !== menu?.id) return { problem: 'taken' };
 
   // Room for the menu's emoji that aren't on it yet, or for a first one when it's new, as a message takes 20 different ones
   const present = new Set(message.reactions.cache.map((reaction) => reactionKey(reaction.emoji)));
   const needed = menu ? new Set(menu.roles.map((role) => emojiKey(role.emoji)).filter((key) => !present.has(key))).size : 1;
   const room = DiscordLimits.reactionsPerMessage - present.size;
-  if (room <= 0) return t('roleMenu.target.noRoom', { max: DiscordLimits.reactionsPerMessage });
-  if (needed > room) return t('roleMenu.target.full', { count: needed, room, max: DiscordLimits.reactionsPerMessage });
-  return null;
+  if (room <= 0) return { problem: 'noRoom' };
+  return needed > room ? { problem: 'full', needed, room } : null;
+}
+
+/** Why a message can't get a reaction menu, in words. */
+export function describeTargetProblem(target: ReactionTargetProblem, t: Translate): string {
+  switch (target.problem) {
+    case 'permissions':
+      return t('roleMenu.target.permissions', { channel: channelMention(target.channelId), permissions: formatPermissions(target.missing, t) });
+    case 'full':
+      return t('roleMenu.target.full', { count: target.needed, room: target.room, max: DiscordLimits.reactionsPerMessage });
+    case 'noRoom':
+      return t('roleMenu.target.noRoom', { max: DiscordLimits.reactionsPerMessage });
+    default:
+      return t(`roleMenu.target.${target.problem}`);
+  }
 }
 
 /**

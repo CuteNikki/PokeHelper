@@ -9,7 +9,7 @@ import { formatNumber } from 'utility/duration';
 import { getTranslate, type Translate } from 'utility/i18next';
 import { buildTextModal } from 'utility/modal';
 import { createResponse, sendError, sendResponse } from 'utility/response';
-import { MAX_ROLE_MENUS, moveReactionMenu, reactionTargetProblem, syncRoleMenuMessage } from 'utility/roleMenu';
+import { describeTargetProblem, MAX_ROLE_MENUS, moveReactionMenu, reactionTargetProblem, syncRoleMenuMessage } from 'utility/roleMenu';
 import { settingsContext } from 'utility/settings';
 
 const NAME_INPUT_ID = 'name';
@@ -30,8 +30,10 @@ export async function createReactionMenu(
   messageId: string,
   t: Translate,
 ): Promise<{ error: string } | { menu: RoleMenu }> {
-  const problem = (await menuLimitProblem(guild.id, t)) ?? (await reactionTargetProblem(guild, channelId, messageId, t));
-  if (problem) return { error: problem };
+  const limit = await menuLimitProblem(guild.id, t);
+  if (limit) return { error: limit };
+  const problem = await reactionTargetProblem(guild, channelId, messageId);
+  if (problem) return { error: describeTargetProblem(problem, t) };
   try {
     return { menu: await createRoleMenu(guild.id, name, { channelId, messageId }) };
   } catch (error) {
@@ -101,8 +103,8 @@ export async function handleMoveReactionMenuModal(interaction: ModalSubmitIntera
 
   const target = parseMessageLink(interaction.fields.getTextInputValue(LINK_INPUT_ID));
   if (target?.guildId !== interaction.guildId) return sendError(interaction, t('roleMenu.target.invalidLink'));
-  const problem = await reactionTargetProblem(interaction.guild, target.channelId, target.messageId, t, menu);
-  if (problem) return sendError(interaction, problem);
+  const problem = await reactionTargetProblem(interaction.guild, target.channelId, target.messageId, menu);
+  if (problem) return sendError(interaction, describeTargetProblem(problem, t));
 
   try {
     if (target.messageId === menu.messageId) await syncRoleMenuMessage(interaction.guild, menu.id);
