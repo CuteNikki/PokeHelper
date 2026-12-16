@@ -29,7 +29,7 @@ export const PODIUM = 3;
 const STEPS = [
   { place: 'order-2 pb-10', ring: 'ring-amber-400', badge: 'bg-amber-400 text-amber-950' },
   { place: 'order-1 pb-5', ring: 'ring-slate-400', badge: 'bg-slate-300 text-slate-900' },
-  { place: 'order-3 pb-5', ring: 'ring-orange-700', badge: 'bg-orange-700 text-white' },
+  { place: 'order-3 pb-5', ring: 'ring-bronze', badge: 'bg-bronze text-amber-950' },
 ];
 
 const isServer = (who: Standing['who']): who is ServerSummary => typeof who !== 'string' && 'id' in who;

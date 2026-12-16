@@ -5,6 +5,8 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  /* Third place on a podium */
+  --color-bronze: #cd7f32;
   --animate-blink: blink 6s infinite;
   --animate-twinkle: twinkle 4s ease-in-out infinite;
 
