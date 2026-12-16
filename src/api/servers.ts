@@ -8,6 +8,9 @@ import { WELCOME_CHANNEL_PERMISSIONS } from 'utility/welcome/message';
 import { getRoleProblem, isRoleAboveMember } from 'utility/roles';
 import { missingBotPermissions } from 'utility/settings';
 
+/** Like Discord orders names: by each character's code, not by language, so `Z` comes before `a`. */
+const byCharacters = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+
 /** How big the pictures of servers and the bot are asked for, which is sharp at the sizes the dashboard shows them in. */
 const ICON_SIZE = 128;
 /** Role icons sit next to a name in a list, so a small picture is enough. */
@@ -113,9 +116,9 @@ export function describeServer({ guild, member }: Access): ServerAnswer {
         emoji: role.unicodeEmoji,
         canGive: canHandOutRoles && getRoleProblem(guild, role.id) === null && !isRoleAboveMember(member, role.id),
       })),
-    // Locked ones too, and oldest first, to show them like Discord does
+    // Locked ones too, and by name a character at a time, capitals before small letters, like Discord's picker
     emojis: guild.emojis.cache
-      .sorted((a, b) => a.id.length - b.id.length || a.id.localeCompare(b.id))
+      .sorted((a, b) => byCharacters(a.name ?? '', b.name ?? '') || a.id.length - b.id.length || byCharacters(a.id, b.id))
       .map((emoji) => ({ id: emoji.id, name: emoji.name, animated: emoji.animated, isLocked: emoji.available === false })),
     botEmojis: botEmojis(),
     member: memberOf(member),
