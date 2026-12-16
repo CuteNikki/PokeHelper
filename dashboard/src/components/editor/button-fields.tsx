@@ -2,10 +2,11 @@
 
 import type { CustomMessageInfo } from 'bot/api';
 import { useTranslations } from 'next-intl';
-import { type ReactNode, useId } from 'react';
+import { useId } from 'react';
 
 import { ButtonEmoji } from '@/components/editor/emoji-picker';
 import { RoleName } from '@/components/editor/role-name';
+import { SearchSelect } from '@/components/search-select';
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
@@ -34,32 +35,18 @@ function messageHint(messageId: string, messages: CustomMessageInfo[]) {
 
 interface OptionEntry {
   value: string;
-  label: ReactNode;
-  disabled?: boolean;
+  label: string;
 }
 
-function Option({
-  id,
-  value,
-  options,
-  placeholder,
-  onChange,
-}: {
-  id: string;
-  value: string;
-  options: OptionEntry[];
-  placeholder?: string;
-  onChange: (value: string) => void;
-}) {
+function Option({ id, value, options, onChange }: { id: string; value: string; options: OptionEntry[]; onChange: (value: string) => void }) {
   return (
-    // One that's gone, like a deleted role, shows the placeholder, as it has no name anymore
-    <Select value={options.some((option) => option.value === value) ? value : ''} disabled={options.length === 0} onValueChange={onChange}>
+    <Select value={value} onValueChange={onChange}>
       <SelectTrigger id={id} className='w-full'>
-        <SelectValue placeholder={placeholder} />
+        <SelectValue />
       </SelectTrigger>
       <SelectContent>
         {options.map((option) => (
-          <SelectItem key={option.value} value={option.value} disabled={option.disabled}>
+          <SelectItem key={option.value} value={option.value}>
             {option.label}
           </SelectItem>
         ))}
@@ -71,6 +58,7 @@ function Option({
 /** What a button says and does. */
 export function ButtonFields({ button, data, onChange }: { button: MessageButton; data: MessageData; onChange: (button: MessageButton) => void }) {
   const t = useTranslations('editor.buttons');
+  const tPickers = useTranslations('pickers');
   const id = useId();
   const { action } = button;
   // One that's already picked stays in the list, even if it can't be given anymore
@@ -122,11 +110,14 @@ export function ButtonFields({ button, data, onChange }: { button: MessageButton
         <>
           <Field className='gap-1.5'>
             <FieldLabel htmlFor={`${id}-role`}>{t('role')}</FieldLabel>
-            <Option
+            <SearchSelect
               id={`${id}-role`}
               value={action.roleId}
               placeholder={t('pickRole')}
-              options={roles.map((role) => ({ value: role.id, label: <RoleName role={role} /> }))}
+              searchLabel={tPickers('searchRole')}
+              groups={[{ id: 'roles', options: roles.map((role) => ({ value: role.id, name: role.name, label: <RoleName role={role} /> })) }]}
+              disabled={roles.length === 0}
+              className='w-full'
               onChange={(roleId) => onChange({ ...button, action: { ...action, roleId } })}
             />
             <FieldDescription>{t('roleHint')}</FieldDescription>
@@ -146,15 +137,23 @@ export function ButtonFields({ button, data, onChange }: { button: MessageButton
       {action.type === 'message' && (
         <Field className='gap-1.5'>
           <FieldLabel htmlFor={`${id}-message`}>{t('message')}</FieldLabel>
-          <Option
+          <SearchSelect
             id={`${id}-message`}
             value={action.messageId}
             placeholder={t('pickMessage')}
-            options={data.customMessages.map(({ id: messageId, name, isPosted }) => ({
-              value: messageId,
-              label: <span className='truncate'>{isPosted ? name : t('notPosted', { name })}</span>,
-              disabled: !isPosted,
-            }))}
+            searchLabel={t('searchMessage')}
+            groups={[
+              {
+                id: 'messages',
+                options: data.customMessages.map(({ id: messageId, name, isPosted }) => ({
+                  value: messageId,
+                  name: isPosted ? name : t('notPosted', { name }),
+                  disabled: !isPosted,
+                })),
+              },
+            ]}
+            disabled={data.customMessages.length === 0}
+            className='w-full'
             onChange={(messageId) => onChange({ ...button, action: { ...action, messageId } })}
           />
           <FieldDescription>{t(messageHint(action.messageId, data.customMessages))}</FieldDescription>

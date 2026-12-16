@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { cn } from 'cn';
 
 import { RoleName } from '@/components/editor/role-name';
+import { searchByName } from '@/components/search-select';
 import { Button } from '@/components/ui/button';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator } from '@/components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -86,8 +87,7 @@ export function TargetPicker({ kind, server, picked, max, givable = false, onTog
         </Button>
       </PopoverTrigger>
       <PopoverContent align='start' className='w-72 gap-0 p-0'>
-        {/* Searched by name only, not by the IDs that tell the items apart */}
-        <Command filter={(_id, search, keywords) => Number(keywords?.some((name) => name.toLowerCase().includes(search.toLowerCase())) ?? false)}>
+        <Command filter={searchByName}>
           <CommandInput placeholder={t(kind === 'role' ? 'searchRole' : 'searchChannel')} />
           <CommandList>
             <CommandEmpty>{t('none')}</CommandEmpty>

@@ -4,9 +4,9 @@ import type { ServerAnswer } from 'bot/api';
 import { useTranslations } from 'next-intl';
 
 import { RoleName } from '@/components/editor/role-name';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { SearchSelect } from '@/components/search-select';
 
-/** The value of the option for no role, as a select's options can't have an empty one. */
+/** The value of the option for no role, which can't be empty, as that's one that was deleted. */
 const NONE = 'none';
 
 interface RoleSelectProps {
@@ -22,21 +22,19 @@ export function RoleSelect({ id, server, value, className, onChange }: RoleSelec
   const t = useTranslations('pickers');
   // One that's already picked stays in the list, even if it can't be given anymore
   const roles = server.roles.filter((role) => role.canGive || role.id === value);
-  const shown = value === null ? NONE : (roles.find((role) => role.id === value)?.id ?? '');
 
   return (
-    <Select value={shown} onValueChange={(picked) => onChange(picked === NONE ? null : picked)}>
-      <SelectTrigger id={id} className={className}>
-        <SelectValue placeholder={t('pickRole')} />
-      </SelectTrigger>
-      <SelectContent position='popper' align='end' className='max-h-80'>
-        <SelectItem value={NONE}>{t('noRole')}</SelectItem>
-        {roles.map((role) => (
-          <SelectItem key={role.id} value={role.id}>
-            <RoleName role={role} />
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    <SearchSelect
+      id={id}
+      value={value ?? NONE}
+      groups={[
+        { id: NONE, options: [{ value: NONE, name: t('noRole') }] },
+        { id: 'roles', options: roles.map((role) => ({ value: role.id, name: role.name, label: <RoleName role={role} /> })) },
+      ]}
+      placeholder={t('pickRole')}
+      searchLabel={t('searchRole')}
+      className={className}
+      onChange={(picked) => onChange(picked === NONE ? null : picked)}
+    />
   );
 }

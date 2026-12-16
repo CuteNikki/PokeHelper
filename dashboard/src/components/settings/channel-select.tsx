@@ -4,9 +4,9 @@ import type { ServerAnswer } from 'bot/api';
 import { Hash } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { type SearchGroup, SearchSelect } from '@/components/search-select';
 
-/** The value of the option for no channel, as a select's options can't have an empty one. */
+/** The value of the option for no channel, which can't be empty, as that's one that was deleted. */
 const NONE = 'none';
 
 interface ChannelSelectProps {
@@ -26,36 +26,34 @@ export function ChannelSelect({ id, server, value, none, disabled, className, on
   // Ones the bot can't even see aren't worth listing
   const channels = server.channels.filter((channel) => channel.isText && channel.canView);
   /** The channels by their category, in Discord's order, which keeps them together. */
-  const groups = Map.groupBy(channels, (channel) => channel.categoryId);
-  // One that was deleted isn't there, so a new one has to be picked
-  const shown = value === null && none ? NONE : (channels.find((channel) => channel.id === value)?.id ?? '');
+  const groups = [...Map.groupBy(channels, (channel) => channel.categoryId)].map(([categoryId, list]): SearchGroup => ({
+    id: categoryId ?? '',
+    title: server.categories.find((category) => category.id === categoryId)?.name,
+    options: list.map((channel) => ({
+      value: channel.id,
+      name: channel.name,
+      disabled: !channel.canPost,
+      label: (
+        <>
+          <Hash />
+          <span className='truncate'>{channel.name}</span>
+          {!channel.canPost && <span className='shrink-0 text-xs'>{t('noAccess')}</span>}
+        </>
+      ),
+    })),
+  }));
+  if (none) groups.unshift({ id: NONE, options: [{ value: NONE, name: none }] });
 
   return (
-    <Select value={shown} disabled={disabled} onValueChange={(picked) => onChange(picked === NONE ? null : picked)}>
-      <SelectTrigger id={id} className={className}>
-        <SelectValue placeholder={t('pickChannel')} />
-      </SelectTrigger>
-      {/* Under the field and scrolling, as a server's channels would fill the screen */}
-      <SelectContent position='popper' align='end' className='max-h-80'>
-        {none && (
-          <SelectGroup>
-            <SelectItem value={NONE}>{none}</SelectItem>
-          </SelectGroup>
-        )}
-        {[...groups].map(([categoryId, list], index) => (
-          <SelectGroup key={categoryId ?? ''}>
-            {(index > 0 || none) && <SelectSeparator />}
-            {categoryId && <SelectLabel className='uppercase'>{server.categories.find((category) => category.id === categoryId)?.name}</SelectLabel>}
-            {list.map((channel) => (
-              <SelectItem key={channel.id} value={channel.id} disabled={!channel.canPost}>
-                <Hash />
-                <span className='truncate'>{channel.name}</span>
-                {!channel.canPost && <span className='text-xs'>{t('noAccess')}</span>}
-              </SelectItem>
-            ))}
-          </SelectGroup>
-        ))}
-      </SelectContent>
-    </Select>
+    <SearchSelect
+      id={id}
+      value={value ?? (none ? NONE : '')}
+      groups={groups}
+      placeholder={t('pickChannel')}
+      searchLabel={t('searchTextChannel')}
+      disabled={disabled}
+      className={className}
+      onChange={(picked) => onChange(picked === NONE ? null : picked)}
+    />
   );
 }
