@@ -8,7 +8,7 @@ What's new in Poke Helper, newest first. Small fixes aren't listed.
 
 **[Role menus](/docs/role-menus) in the dashboard.** Create menus with buttons or reactions, drag their roles into order and write their text, with a preview of how Discord shows them.
 
-**[Tickets](/docs/tickets) in the dashboard.** Set up panels and their ticket types, drag the types into order, pick staff and questions, and see how the panel and a new ticket look.
+**[Tickets](/docs/tickets) in the dashboard.** Set up panels and their ticket types, drag the types into order, pick staff and questions, and make the panel and the first message of a ticket your own, with texts, pictures and more buttons wherever you like.
 
 **[Counting](/docs/counting) in the dashboard.** Start a game by picking a channel, and set its lives, rules and page on the website.
 

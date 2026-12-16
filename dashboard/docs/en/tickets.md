@@ -5,6 +5,7 @@ Private talks between a member and your team, opened from a panel with one click
 1. Open your server in the [dashboard](/dashboard), pick **Tickets**, then **New panel**.
 2. Add a type for each kind of ticket, like Support or Reports, and drag them into order. The panel is posted once you add the first one.
 3. Open a type to pick its staff roles and questions, where its tickets open and what happens when they close. Beside it you see how a new ticket looks.
+4. Make the messages your own under **Message**, both the panel's and the one a ticket starts with: texts, pictures, boxes and more buttons. The buttons that open, close and claim tickets can go anywhere, but always stay.
 
 ## In Discord
 

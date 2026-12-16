@@ -5,6 +5,7 @@ Private Gespräche zwischen einem Mitglied und deinem Team, mit einem Klick geö
 1. Öffne deinen Server im [Dashboard](/dashboard), wähl **Tickets** und dann **Neues Panel**.
 2. Füg für jede Art von Ticket einen Typ hinzu, wie Support oder Meldungen, und zieh sie in die richtige Reihenfolge. Mit dem ersten wird das Panel gepostet.
 3. Öffne einen Typ und wähl seine Team-Rollen und Fragen, wo sich seine Tickets öffnen und was beim Schließen passiert. Daneben siehst du, wie ein neues Ticket aussieht.
+4. Unter **Nachricht** gestaltest du die Nachrichten selbst, die des Panels und die, mit der ein Ticket anfängt: Texte, Bilder, Boxen und weitere Buttons. Die Buttons zum Öffnen, Schließen und Übernehmen können überall hin, bleiben aber immer da.
 
 ## In Discord
 
