@@ -395,7 +395,9 @@
     "remove": "Entfernen",
     "deletedRole": "Gelöschte Rolle",
     "deletedChannel": "Gelöschter Kanal",
-    "count": "{count} von {max}"
+    "count": "{count} von {max}",
+    "pickCategory": "Kategorie auswählen",
+    "searchCategory": "Kategorien suchen"
   },
   "legal": {
     "imprint": {
@@ -1206,9 +1208,7 @@
       "categoryId": {
         "label": "Kategorie",
         "hint": "Wo die Ticket-Kanäle hinkommen.",
-        "panel": "Wie das Panel",
-        "pick": "Kategorie auswählen",
-        "search": "Kategorien suchen"
+        "panel": "Wie das Panel"
       },
       "nameFormat": {
         "label": "Ticket-Name",

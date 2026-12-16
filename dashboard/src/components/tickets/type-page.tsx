@@ -14,7 +14,7 @@ import { DeleteItem } from '@/components/settings/delete-item';
 import { PREVIEW_PAGE } from '@/components/settings/preview-columns';
 import { Section, SELECT_WIDTH, Setting } from '@/components/settings/section';
 import { TargetList } from '@/components/settings/target-list';
-import { CategorySelect } from '@/components/tickets/category-select';
+import { CategorySelect } from '@/components/settings/category-select';
 import { type Note, Notes } from '@/components/tickets/notes';
 import { QuestionList } from '@/components/tickets/question-list';
 import { staffOf, TicketAnswers, TicketButtons, TicketPlace } from '@/components/tickets/type-slots';
@@ -251,6 +251,7 @@ export function TicketTypePage({ server, bot, type, descriptions }: TicketTypePa
           ),
           categoryId: (
             <CategorySelect
+              none={t('ticketsPage.settings.categoryId.panel')}
               id={idOf('categoryId')}
               server={server}
               value={settings.categoryId}

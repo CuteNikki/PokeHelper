@@ -1,9 +1,9 @@
 import { createHash } from 'node:crypto';
 
-import { ChannelType, type Guild, messageLink, type PermissionsString } from 'discord.js';
+import { ChannelType, type Guild, messageLink } from 'discord.js';
 
 import type { Access } from 'api/access';
-import { checkPostChannel } from 'api/checks';
+import { blockedChannels, blockedPostChannels, checkChannelFor, checkPostChannel } from 'api/checks';
 import { asBoolean, asFields, asListOf, asOneOf, asSnowflake, asText, asSlotContentInput, asUniqueList, mapTexts, orNull } from 'api/content';
 import { ApiError } from 'api/error';
 import { checkedSlotContent } from 'api/slots';
@@ -331,10 +331,6 @@ async function loadType(guild: Guild, typeId: string): Promise<TicketTypeWithPan
   return type;
 }
 
-/** The channels of some kinds where the bot is missing permissions. */
-const blockedChannels = (guild: Guild, types: ChannelType[], permissions: PermissionsString[]) =>
-  guild.channels.cache.filter(({ id, type }) => types.includes(type) && missingBotPermissions(guild, id, permissions).length > 0).map(({ id }) => id);
-
 export async function getTicketTypePage({ guild, member }: Access, typeId: string): Promise<TicketTypeAnswer> {
   const [type, customMessages] = await Promise.all([loadType(guild, typeId), customMessagesOf(guild)]);
   const t = guildTranslate(guild);
@@ -355,7 +351,7 @@ export async function getTicketTypePage({ guild, member }: Access, typeId: strin
       thread: typeProblem(guild, { ...type, mode: 'thread' }),
     },
     blockedCategories: blockedChannels(guild, [ChannelType.GuildCategory], TICKET_CHANNEL_PERMISSIONS),
-    blockedLogChannels: blockedChannels(guild, POST_CHANNEL_TYPES, TICKET_LOG_PERMISSIONS),
+    blockedLogChannels: blockedPostChannels(guild, TICKET_LOG_PERMISSIONS),
     placeholders: filledPlaceholders(values, t),
     customMessages,
     now: values.now,
@@ -385,13 +381,6 @@ function emojiOf(guild: Guild, emoji: string | null, current: string | null): st
   const parsed = parseEmoji(emoji, guild.emojis.cache.values());
   if (!parsed) throw new ApiError('emoji');
   return parsed;
-}
-
-/** Refuse a channel of another kind or where the bot is missing permissions. One that was already picked stays, as it may only be closed for a while. */
-function checkChannelFor(guild: Guild, channelId: string | null, current: string | null, types: ChannelType[], permissions: PermissionsString[]) {
-  if (channelId === null || channelId === current) return;
-  const channel = guild.channels.cache.get(channelId);
-  if (!channel || !types.includes(channel.type) || missingBotPermissions(guild, channelId, permissions).length > 0) throw new ApiError('channel');
 }
 
 export async function saveTicketTypePage(access: Access, typeId: string, body: unknown): Promise<TicketTypeAnswer> {

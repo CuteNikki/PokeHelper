@@ -1,4 +1,4 @@
-import type { Guild, PermissionsString } from 'discord.js';
+import type { ChannelType, Guild, PermissionsString } from 'discord.js';
 
 import type { Access } from 'api/access';
 import { ApiError } from 'api/error';
@@ -22,14 +22,24 @@ export function checkPostChannel(guild: Guild, channelId: string | null, current
 
 const isBlocked = (guild: Guild, channelId: string, permissions: PermissionsString[]) => missingBotPermissions(guild, channelId, permissions).length > 0;
 
+/** The channels of some kinds where the bot is missing permissions. */
+export const blockedChannels = (guild: Guild, types: ChannelType[], permissions: PermissionsString[]) =>
+  guild.channels.cache.filter(({ id, type }) => types.includes(type) && isBlocked(guild, id, permissions)).map(({ id }) => id);
+
 /** The channels something could be posted in, if the bot wasn't missing a permission it needs for it there. */
-export const blockedPostChannels = (guild: Guild, permissions: PermissionsString[]) =>
-  guild.channels.cache.filter(({ id, type }) => POST_CHANNEL_TYPES.includes(type) && isBlocked(guild, id, permissions)).map(({ id }) => id);
+export const blockedPostChannels = (guild: Guild, permissions: PermissionsString[]) => blockedChannels(guild, POST_CHANNEL_TYPES, permissions);
 
 /** Refuse a channel where the bot is missing a permission it needs there, besides the one that was already picked. */
 export function checkOpenChannel(guild: Guild, channelId: string | null, current: string | null, permissions: PermissionsString[]) {
   checkPostChannel(guild, channelId, current);
   if (channelId !== null && channelId !== current && isBlocked(guild, channelId, permissions)) throw new ApiError('channel');
+}
+
+/** Refuse a channel of another kind or where the bot is missing permissions. One that was already picked stays, as it may only be closed for a while. */
+export function checkChannelFor(guild: Guild, channelId: string | null, current: string | null, types: ChannelType[], permissions: PermissionsString[]) {
+  if (channelId === null || channelId === current) return;
+  const channel = guild.channels.cache.get(channelId);
+  if (!channel || !types.includes(channel.type) || isBlocked(guild, channelId, permissions)) throw new ApiError('channel');
 }
 
 /** Refuse channels and categories the server doesn't have, besides the ones that were already there, which may be deleted by now. */

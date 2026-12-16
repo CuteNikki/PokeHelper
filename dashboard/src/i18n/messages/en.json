@@ -395,7 +395,9 @@
     "remove": "Remove",
     "deletedRole": "Deleted role",
     "deletedChannel": "Deleted channel",
-    "count": "{count} of {max}"
+    "count": "{count} of {max}",
+    "pickCategory": "Pick a category",
+    "searchCategory": "Search categories"
   },
   "legal": {
     "imprint": {
@@ -1206,9 +1208,7 @@
       "categoryId": {
         "label": "Category",
         "hint": "Where the ticket channels go.",
-        "panel": "Same as the panel",
-        "pick": "Pick a category",
-        "search": "Search categories"
+        "panel": "Same as the panel"
       },
       "nameFormat": {
         "label": "Ticket name",
