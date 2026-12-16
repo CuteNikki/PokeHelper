@@ -869,3 +869,60 @@ export type ApiErrorCode =
 export interface ApiErrorAnswer {
   error: ApiErrorCode;
 }
+
+/** The groups logs are sorted into, and what's in them. */
+export type LogGroup = 'messages' | 'members' | 'moderation' | 'server' | 'voice' | 'giveaways';
+export type LogEvent =
+  | 'messageEdited'
+  | 'messageDeleted'
+  | 'messagesBulkDeleted'
+  | 'memberJoined'
+  | 'memberLeft'
+  | 'memberNickname'
+  | 'memberRoles'
+  | 'memberProfile'
+  | 'memberBanned'
+  | 'memberUnbanned'
+  | 'memberKicked'
+  | 'memberTimedOut'
+  | 'channels'
+  | 'roles'
+  | 'server'
+  | 'emojis'
+  | 'threads'
+  | 'invites'
+  | 'voiceJoined'
+  | 'voiceLeft'
+  | 'voiceMoved'
+  | 'giveawayStarted'
+  | 'giveawayEnded'
+  | 'giveawayRerolled'
+  | 'giveawayCancelled'
+  | 'giveawayDeleted'
+  | 'giveawayRulesChanged';
+
+export interface LogSettings {
+  enabled: boolean;
+  /** Where groups without a channel of their own are logged. Null leaves them out. */
+  defaultChannelId: string | null;
+  channels: Record<LogGroup, string | null>;
+  disabledEvents: LogEvent[];
+  /** Channels and categories. */
+  ignoredChannels: string[];
+  ignoredRoles: string[];
+}
+
+/** GET and PUT /servers/:id/logs. */
+export interface LogsAnswer {
+  settings: LogSettings;
+  version: string;
+  /** How many channels and roles can be ignored. */
+  limit: number;
+  /** Channels where the bot is missing a permission it needs for logs. */
+  blockedChannels: string[];
+}
+
+export interface LogsSaveInput {
+  settings: LogSettings;
+  version: string;
+}

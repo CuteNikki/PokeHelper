@@ -17,6 +17,7 @@ import { setWelcomeEnabled } from 'database/welcome';
 
 import { runCountingTask } from 'utility/counting/game';
 import { countingChanges } from 'utility/counting/settings';
+import { forgetLogConfig } from 'utility/logs/send';
 import { setRoleMenusEnabled } from 'utility/roleMenu';
 import { setStickiesEnabled } from 'utility/sticky';
 import { setTicketsEnabled } from 'utility/tickets/panel';
@@ -35,7 +36,7 @@ const SWITCHES: Record<Exclude<FeatureName, 'messages'>, (guild: Guild, enabled:
   starboard: ({ id }, enabled) => updateGuildStarboard(id, { enabled }),
   suggestions: ({ id }, enabled) => updateGuildSuggestions(id, { enabled }),
   welcome: ({ id }, enabled) => setWelcomeEnabled(id, enabled),
-  logs: ({ id }, enabled) => updateGuildLogs(id, { enabled }),
+  logs: ({ id }, enabled) => updateGuildLogs(id, { enabled }).then(() => forgetLogConfig(id)),
   'role-menu': setRoleMenusEnabled,
   'temp-voice': ({ id }, enabled) => setFeatureSwitch(id, 'tempVoiceEnabled', enabled),
   sticky: (guild, enabled) => setStickiesEnabled(guild.client, guild.id, enabled),

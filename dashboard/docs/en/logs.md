@@ -1,6 +1,10 @@
 Who changed, deleted or joined what, and when. Useful when something went wrong and nobody saw it.
 
-## Set it up
+## In the dashboard
+
+Make a channel that only your team can see, open your server in the [dashboard](/dashboard) and pick **Server logs**. With a **Default log channel** everything is logged there. Give busy groups a channel of their own, and turn off what you don't need.
+
+## In Discord
 
 1. Make a channel that only your team can see.
 2. Open `/logs-config settings` and pick it as the **Default log channel**.

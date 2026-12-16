@@ -9,8 +9,10 @@ import { saveLeveling } from '@/app/dashboard/[serverId]/leveling/actions';
 import { PageHeader } from '@/components/page-header';
 import { SaveBar } from '@/components/save-bar';
 import { ChannelSelect } from '@/components/settings/channel-select';
+import { ListSetting, SETTINGS_PAGE } from '@/components/settings/list-setting';
 import { RoleSelect } from '@/components/settings/role-select';
 import { Section, SELECT_WIDTH, Setting } from '@/components/settings/section';
+import { PickerSkeleton, SelectSkeleton, SwitchSkeleton } from '@/components/settings/skeletons';
 import { type Entry, EntryList, TargetList } from '@/components/settings/target-list';
 import type { TargetKind } from '@/components/settings/targets';
 import { WebsiteLink, WebsiteLinkSetting } from '@/components/settings/website-link';
@@ -69,7 +71,7 @@ function Layout({ limits, toggle, channel, role, rewards, multipliers, link, fil
     </Setting>
   );
   return (
-    <div className='mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 p-4 md:py-8'>
+    <div className={SETTINGS_PAGE}>
       <Section title={t('sections.general')}>
         {setting('enabled', toggle('enabled'))}
         {setting('voiceXp', toggle('voiceXp'))}
@@ -84,10 +86,9 @@ function Layout({ limits, toggle, channel, role, rewards, multipliers, link, fil
       </Section>
       <Section title={t('sections.multipliers')} hint={t('multipliersHint', { max: limits.multiplier })}>
         {(['channelMultipliers', 'roleMultipliers'] as const).map((key) => (
-          <div key={key} className='grid grid-cols-1 gap-2'>
-            <h3 className='text-sm font-medium'>{t(key)}</h3>
+          <ListSetting key={key} label={t(key)}>
             {multipliers(key)}
-          </div>
+          </ListSetting>
         ))}
       </Section>
       <Section title={t('sections.winners')} hint={t('winnersHint')}>
@@ -104,13 +105,9 @@ function Layout({ limits, toggle, channel, role, rewards, multipliers, link, fil
       </Section>
       <Section title={t('sections.filters')} hint={t('filtersHint')}>
         {FILTERS.map(({ key, kind }) => (
-          <div key={key} className='grid grid-cols-1 gap-2'>
-            <div>
-              <h3 className='text-sm font-medium'>{t(`settings.${key}.label`)}</h3>
-              <p className='text-sm text-muted-foreground'>{t(`settings.${key}.hint`)}</p>
-            </div>
+          <ListSetting key={key} label={t(`settings.${key}.label`)} hint={t(`settings.${key}.hint`)}>
             {filter(key, kind)}
-          </div>
+          </ListSetting>
         ))}
       </Section>
     </div>
@@ -207,15 +204,15 @@ export function LevelingPage({ server, leveling }: { server: ServerAnswer; level
 /** The leveling page while it loads: the same texts, with skeletons of the controls. */
 export function LevelingSkeleton() {
   const t = useTranslations();
-  const select = <Skeleton className={`h-8 rounded-lg ${SELECT_WIDTH}`} />;
-  const picker = <Skeleton className='h-7 w-28 rounded-lg' />;
+  const select = <SelectSkeleton />;
+  const picker = <PickerSkeleton />;
   return (
     <div aria-busy>
       <PageHeader title={t('guides.leveling.title')} />
       <Layout
         limits={LOADING_LIMITS}
         idOf={(key) => key}
-        toggle={() => <Skeleton className='h-[1.15rem] w-8 shrink-0 rounded-full' />}
+        toggle={() => <SwitchSkeleton />}
         channel={() => select}
         role={() => select}
         rewards={picker}

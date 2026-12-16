@@ -1516,5 +1516,150 @@
       "leveling": "Soll dein Server hier stehen? Schalte die <link>öffentliche Bestenliste</link> ein."
     },
     "allServers": "Alle Server"
+  },
+  "logsPage": {
+    "general": "Allgemein",
+    "ignored": "Was nicht geloggt wird",
+    "enabled": {
+      "label": "Server-Logs",
+      "hint": "Ausgeschaltet behält jede Gruppe ihren Kanal und ihre Schalter."
+    },
+    "defaultChannel": {
+      "label": "Standard-Log-Kanal",
+      "hint": "Für jede Gruppe ohne eigenen Kanal. Am besten einer, den nur dein Team sieht.",
+      "none": "Kein Kanal"
+    },
+    "channel": {
+      "label": "Kanal",
+      "hint": "Ein eigener, oder der Standard-Kanal.",
+      "default": "Standard (#{channel})",
+      "none": "Nicht geloggt"
+    },
+    "groups": {
+      "messages": "Nachrichten",
+      "members": "Mitglieder",
+      "moderation": "Moderation",
+      "server": "Server",
+      "voice": "Sprachkanäle",
+      "giveaways": "Giveaways"
+    },
+    "events": {
+      "messageEdited": {
+        "label": "Bearbeitete Nachrichten",
+        "hint": "Was eine Nachricht vorher und nachher sagte."
+      },
+      "messageDeleted": {
+        "label": "Gelöschte Nachrichten",
+        "hint": "Was eine gelöschte Nachricht sagte, und wer sie gelöscht hat, wenn nicht der Absender."
+      },
+      "messagesBulkDeleted": {
+        "label": "Massenlöschungen",
+        "hint": "Viele auf einmal gelöschte Nachrichten, in einer Textdatei."
+      },
+      "memberJoined": {
+        "label": "Beitritte",
+        "hint": "Wer beigetreten ist, und wie alt das Konto ist."
+      },
+      "memberLeft": {
+        "label": "Abgänge",
+        "hint": "Wer gegangen ist, wie lange die Person hier war und ihre Rollen."
+      },
+      "memberNickname": {
+        "label": "Spitznamen",
+        "hint": "Geänderte Spitznamen, und von wem."
+      },
+      "memberRoles": {
+        "label": "Rollen",
+        "hint": "Vergebene und entzogene Rollen, und von wem."
+      },
+      "memberProfile": {
+        "label": "Profile",
+        "hint": "Geänderte Nutzernamen, Anzeigenamen und Avatare."
+      },
+      "memberBanned": {
+        "label": "Banns",
+        "hint": "Wer gebannt wurde, von wem und warum."
+      },
+      "memberUnbanned": {
+        "label": "Entbannungen",
+        "hint": "Wer entbannt wurde, von wem und warum."
+      },
+      "memberKicked": {
+        "label": "Kicks",
+        "hint": "Wer gekickt wurde, von wem und warum."
+      },
+      "memberTimedOut": {
+        "label": "Stummschaltungen",
+        "hint": "Vergebene und aufgehobene Stummschaltungen, von wem und warum."
+      },
+      "channels": {
+        "label": "Kanäle",
+        "hint": "Erstellte, gelöschte und geänderte Kanäle, auch ihre Berechtigungen."
+      },
+      "roles": {
+        "label": "Rollen",
+        "hint": "Erstellte, gelöschte und geänderte Rollen, auch ihre Berechtigungen."
+      },
+      "server": {
+        "label": "Server-Einstellungen",
+        "hint": "Geänderter Name, Symbol, Kanäle und andere Einstellungen des Servers."
+      },
+      "emojis": {
+        "label": "Emojis und Sticker",
+        "hint": "Hinzugefügte, gelöschte und umbenannte Emojis und Sticker."
+      },
+      "threads": {
+        "label": "Threads",
+        "hint": "Gestartete, gelöschte, umbenannte, gesperrte und archivierte Threads."
+      },
+      "invites": {
+        "label": "Einladungen",
+        "hint": "Erstellte und gelöschte Einladungen."
+      },
+      "voiceJoined": {
+        "label": "Beitritte",
+        "hint": "Wer einem Sprachkanal beigetreten ist."
+      },
+      "voiceLeft": {
+        "label": "Abgänge",
+        "hint": "Wer einen Sprachkanal verlassen hat."
+      },
+      "voiceMoved": {
+        "label": "Wechsel",
+        "hint": "Wer von einem Sprachkanal in einen anderen gewechselt ist."
+      },
+      "giveawayStarted": {
+        "label": "Gestartet",
+        "hint": "Ein Giveaway, das gestartet wurde, und von wem."
+      },
+      "giveawayEnded": {
+        "label": "Beendet",
+        "hint": "Ein Giveaway, das zu Ende ist, mit seinen Gewinnern."
+      },
+      "giveawayRerolled": {
+        "label": "Neu gezogen",
+        "hint": "Gewinner, die ersetzt wurden, von wem oder weil sie nicht rechtzeitig abgeholt haben, und wer stattdessen gewonnen hat."
+      },
+      "giveawayCancelled": {
+        "label": "Abgesagt",
+        "hint": "Ein Giveaway, das abgesagt wurde, und von wem."
+      },
+      "giveawayDeleted": {
+        "label": "Gelöscht",
+        "hint": "Ein Giveaway, das gelöscht wurde, und von wem."
+      },
+      "giveawayRulesChanged": {
+        "label": "Regeln geändert",
+        "hint": "Eine Rolle, die ein laufendes Giveaway verlangt hat, wurde gelöscht, also haben sich die Regeln geändert, wer mitmachen kann."
+      }
+    },
+    "ignoredChannels": {
+      "label": "Ignorierte Kanäle",
+      "hint": "Nachrichten und Sprachkanäle hier, oder in den Kanälen dieser Kategorien, werden nicht geloggt."
+    },
+    "ignoredRoles": {
+      "label": "Ignorierte Rollen",
+      "hint": "Nachrichten und Sprachkanäle von Mitgliedern mit einer dieser Rollen werden nicht geloggt."
+    }
   }
 }

@@ -6,6 +6,7 @@ import { CustomMessagesSkeleton } from '@/components/custom-messages/list-page';
 import { CustomMessageSkeleton } from '@/components/custom-messages/message-page';
 import { LevelingMessagesSkeleton } from '@/components/leveling-messages-page';
 import { LevelingSkeleton } from '@/components/leveling-page';
+import { LogsSkeleton } from '@/components/logs-page';
 import { RoleMenuSkeleton } from '@/components/role-menus/menu-page';
 import { RoleMenusSkeleton } from '@/components/role-menus/list-page';
 import { TicketPanelsSkeleton } from '@/components/tickets/list-page';
@@ -30,6 +31,7 @@ export function ServerSkeleton() {
             'custom-messages/*': <CustomMessageSkeleton />,
             'role-menus': <RoleMenusSkeleton />,
             'role-menus/*': <RoleMenuSkeleton />,
+            logs: <LogsSkeleton />,
             tickets: <TicketPanelsSkeleton />,
             'tickets/*': <TicketPanelSkeleton />,
             'tickets/*/*': <TicketTypeSkeleton />,

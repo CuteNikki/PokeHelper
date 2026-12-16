@@ -1516,5 +1516,150 @@
       "leveling": "Want your server here? Turn on the <link>public leaderboard</link>."
     },
     "allServers": "All servers"
+  },
+  "logsPage": {
+    "general": "General",
+    "ignored": "What isn't logged",
+    "enabled": {
+      "label": "Server logs",
+      "hint": "Turned off, every group keeps its channel and switches."
+    },
+    "defaultChannel": {
+      "label": "Default log channel",
+      "hint": "For every group without a channel of its own. Best one that only your team can see.",
+      "none": "No channel"
+    },
+    "channel": {
+      "label": "Channel",
+      "hint": "One of its own, or the default one.",
+      "default": "Default (#{channel})",
+      "none": "Not logged"
+    },
+    "groups": {
+      "messages": "Messages",
+      "members": "Members",
+      "moderation": "Moderation",
+      "server": "Server",
+      "voice": "Voice",
+      "giveaways": "Giveaways"
+    },
+    "events": {
+      "messageEdited": {
+        "label": "Edited messages",
+        "hint": "What a message said before and after."
+      },
+      "messageDeleted": {
+        "label": "Deleted messages",
+        "hint": "What a deleted message said, and who deleted it if it wasn't its author."
+      },
+      "messagesBulkDeleted": {
+        "label": "Bulk deletes",
+        "hint": "Many messages deleted at once, with them in a text file."
+      },
+      "memberJoined": {
+        "label": "Joins",
+        "hint": "Who joined, with how old their account is."
+      },
+      "memberLeft": {
+        "label": "Leaves",
+        "hint": "Who left, with how long they were here and their roles."
+      },
+      "memberNickname": {
+        "label": "Nicknames",
+        "hint": "Nicknames changed, and by whom."
+      },
+      "memberRoles": {
+        "label": "Roles",
+        "hint": "Roles given and taken, and by whom."
+      },
+      "memberProfile": {
+        "label": "Profiles",
+        "hint": "Usernames, display names and avatars changed."
+      },
+      "memberBanned": {
+        "label": "Bans",
+        "hint": "Who was banned, by whom and why."
+      },
+      "memberUnbanned": {
+        "label": "Unbans",
+        "hint": "Who was unbanned, by whom and why."
+      },
+      "memberKicked": {
+        "label": "Kicks",
+        "hint": "Who was kicked, by whom and why."
+      },
+      "memberTimedOut": {
+        "label": "Timeouts",
+        "hint": "Timeouts given and taken away, by whom and why."
+      },
+      "channels": {
+        "label": "Channels",
+        "hint": "Channels created, deleted and changed, also their permissions."
+      },
+      "roles": {
+        "label": "Roles",
+        "hint": "Roles created, deleted and changed, also their permissions."
+      },
+      "server": {
+        "label": "Server settings",
+        "hint": "The server's name, icon, channels and other settings changed."
+      },
+      "emojis": {
+        "label": "Emojis and stickers",
+        "hint": "Emojis and stickers added, deleted and renamed."
+      },
+      "threads": {
+        "label": "Threads",
+        "hint": "Threads started, deleted, renamed, locked and archived."
+      },
+      "invites": {
+        "label": "Invites",
+        "hint": "Invites made and deleted."
+      },
+      "voiceJoined": {
+        "label": "Joins",
+        "hint": "Who joined a voice channel."
+      },
+      "voiceLeft": {
+        "label": "Leaves",
+        "hint": "Who left a voice channel."
+      },
+      "voiceMoved": {
+        "label": "Moves",
+        "hint": "Who moved from one voice channel to another."
+      },
+      "giveawayStarted": {
+        "label": "Started",
+        "hint": "A giveaway that was started, and by whom."
+      },
+      "giveawayEnded": {
+        "label": "Ended",
+        "hint": "A giveaway that ended, with its winners."
+      },
+      "giveawayRerolled": {
+        "label": "Rerolled",
+        "hint": "Winners who were replaced, by whom or for not claiming in time, and who won instead."
+      },
+      "giveawayCancelled": {
+        "label": "Cancelled",
+        "hint": "A giveaway that was cancelled, and by whom."
+      },
+      "giveawayDeleted": {
+        "label": "Deleted",
+        "hint": "A giveaway that was deleted, and by whom."
+      },
+      "giveawayRulesChanged": {
+        "label": "Rules changed",
+        "hint": "A role a running giveaway required was deleted, so the rules for who can enter changed."
+      }
+    },
+    "ignoredChannels": {
+      "label": "Ignored channels",
+      "hint": "Messages and voice in these channels, or in the channels of these categories, aren't logged."
+    },
+    "ignoredRoles": {
+      "label": "Ignored roles",
+      "hint": "Messages and voice of members with any of these roles aren't logged."
+    }
   }
 }

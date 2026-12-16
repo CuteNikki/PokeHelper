@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import type { Guild } from 'discord.js';
 
 import type { Access } from 'api/access';
-import { checkChannel, checkRoles } from 'api/checks';
+import { checkChannel, checkKnownChannels, checkKnownRoles, checkRoles } from 'api/checks';
 import { asBoolean, asFields, asSnowflake, asText, asUniqueList, orNull } from 'api/content';
 import { ApiError } from 'api/error';
 import type { LevelingAnswer, LevelingMultiplier, LevelingSettings } from 'api/types';
@@ -14,7 +14,6 @@ import { getOrCreateGuildLevelingConfiguration, saveLevelingSettings } from 'dat
 import { grantRewardToQualifiedMembers } from 'utility/leveling/rewards';
 import { MAX_LEVEL, MAX_LIST, MAX_MULTIPLIER, MAX_MULTIPLIERS } from 'utility/leveling/rules';
 import { logFailure } from 'utility/response';
-import { MESSAGE_CHANNEL_TYPES } from 'utility/settings';
 
 type Configuration = Awaited<ReturnType<typeof getOrCreateGuildLevelingConfiguration>>;
 
@@ -121,14 +120,8 @@ export async function getLeveling({ guild }: Access): Promise<LevelingAnswer> {
 function checkTargets(guild: Guild, settings: LevelingSettings, current: LevelingSettings) {
   const channelsOf = (from: LevelingSettings) => [...from.ignoredChannels, ...from.enabledChannels, ...from.channelMultipliers.map(({ id }) => id)];
   const rolesOf = (from: LevelingSettings) => [...from.ignoredRoles, ...from.enabledRoles, ...from.roleMultipliers.map(({ id }) => id)];
-  const isChannel = (id: string) => MESSAGE_CHANNEL_TYPES.some((type) => guild.channels.cache.get(id)?.type === type);
-  const isRole = (id: string) => id !== guild.id && guild.roles.cache.has(id);
-
-  const unknown = [
-    ...channelsOf(settings).filter((id) => !isChannel(id) && !channelsOf(current).includes(id)),
-    ...rolesOf(settings).filter((id) => !isRole(id) && !rolesOf(current).includes(id)),
-  ];
-  if (unknown.length > 0) throw invalid();
+  checkKnownChannels(guild, channelsOf(settings), channelsOf(current));
+  checkKnownRoles(guild, rolesOf(settings), rolesOf(current));
 }
 
 export async function saveLeveling(access: Access, body: unknown): Promise<LevelingAnswer> {

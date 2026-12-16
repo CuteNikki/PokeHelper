@@ -18,6 +18,8 @@ import type {
   LevelingMessagesAnswer,
   LevelingMessagesSaveInput,
   LevelingSaveInput,
+  LogsAnswer,
+  LogsSaveInput,
   GlobalLeaderboardAnswer,
   GlobalLevelingAnswer,
   PublicCountingAnswer,
@@ -107,6 +109,8 @@ export const fetchServer = (userId: string, serverId: string) => ask<ServerAnswe
 export const fetchFeatures = (userId: string, serverId: string) => ask<FeaturesAnswer>(userId, `${serverPath(serverId)}/features`);
 export const putFeature = (userId: string, serverId: string, feature: FeatureName, input: FeatureInput) =>
   ask<FeaturesAnswer>(userId, `${serverPath(serverId)}/features/${feature}`, 'PUT', input);
+export const fetchLogs = (userId: string, serverId: string) => ask<LogsAnswer>(userId, `${serverPath(serverId)}/logs`);
+export const putLogs = (userId: string, serverId: string, input: LogsSaveInput) => ask<LogsAnswer>(userId, `${serverPath(serverId)}/logs`, 'PUT', input);
 export const fetchCountingSettings = (userId: string, serverId: string) => ask<CountingAnswer>(userId, `${serverPath(serverId)}/counting`);
 export const putCountingSettings = (userId: string, serverId: string, input: CountingSaveInput) =>
   ask<CountingAnswer>(userId, `${serverPath(serverId)}/counting`, 'PUT', input);

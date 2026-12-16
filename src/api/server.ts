@@ -24,6 +24,7 @@ import { getPublicLeaderboard } from 'api/leaderboard';
 import { getGlobalLeveling } from 'api/levelingLeaderboard';
 import { getLeveling, saveLeveling } from 'api/leveling';
 import { getLevelingMessages, saveLevelingMessagesHere } from 'api/levelingMessages';
+import { getLogSettings, saveLogSettings } from 'api/logs';
 import {
   createRoleMenuHere,
   getRoleMenuList,
@@ -183,6 +184,10 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
       return describeServer(access);
     case 'GET features':
       return getFeatureStates(access.guild.id);
+    case 'GET logs':
+      return getLogSettings(access);
+    case 'PUT logs':
+      return saveLogSettings(access, await body());
     case 'GET counting':
       return getCountingSettings(access);
     case 'PUT counting':

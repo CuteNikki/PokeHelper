@@ -8,7 +8,9 @@ import { saveCounting } from '@/app/dashboard/[serverId]/counting/actions';
 import { PageHeader } from '@/components/page-header';
 import { SaveBar } from '@/components/save-bar';
 import { ChannelSelect } from '@/components/settings/channel-select';
+import { SETTINGS_PAGE } from '@/components/settings/list-setting';
 import { Section, SELECT_WIDTH, Setting } from '@/components/settings/section';
+import { SelectSkeleton, SwitchSkeleton } from '@/components/settings/skeletons';
 import { WebsiteLink, WebsiteLinkSetting } from '@/components/settings/website-link';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -39,7 +41,7 @@ function Layout({ toggle, channel, lives, link, idOf }: LayoutProps) {
     </Setting>
   );
   return (
-    <div className='mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 p-4 md:py-8'>
+    <div className={SETTINGS_PAGE}>
       <Section title={t('sections.general')}>
         {setting('enabled', toggle('enabled'))}
         {setting('channelId', channel, true)}
@@ -122,15 +124,14 @@ export function CountingPage({ server, counting }: { server: ServerAnswer; count
 /** The counting page while it loads: the same texts, with skeletons of the controls. */
 export function CountingSkeleton() {
   const t = useTranslations();
-  const select = <Skeleton className={`h-8 rounded-lg ${SELECT_WIDTH}`} />;
   return (
     <div aria-busy>
       <PageHeader title={t('guides.counting.title')} />
       <Layout
         idOf={(key) => key}
-        toggle={() => <Skeleton className='h-[1.15rem] w-8 shrink-0 rounded-full' />}
-        channel={select}
-        lives={select}
+        toggle={() => <SwitchSkeleton />}
+        channel={<SelectSkeleton />}
+        lives={<SelectSkeleton />}
         link={<Skeleton className='h-8 w-full rounded-lg @md/field-group:w-52' />}
       />
     </div>

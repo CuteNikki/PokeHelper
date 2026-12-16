@@ -16,6 +16,10 @@ export async function getOrCreateGuildLogs(guildId: string) {
 export const updateGuildLogs = async (guildId: string, data: Partial<Omit<GuildLogs, 'guildId' | 'createdAt' | 'updatedAt'>>) =>
   prisma.guildLogs.update({ where: { guildId }, data });
 
+/** Save all settings at once, unless they were changed since they were loaded. Whether they were saved. */
+export const saveGuildLogs = async (guildId: string, data: Partial<Omit<GuildLogs, 'guildId' | 'createdAt' | 'updatedAt'>>, loadedAt: Date) =>
+  (await prisma.guildLogs.updateMany({ where: { guildId, updatedAt: loadedAt }, data })).count > 0;
+
 /** Turn a log event on or off in the database itself, so two quick toggles can't undo each other by each writing the whole list. */
 export async function setLogEventEnabled(guildId: string, event: string, on: boolean) {
   await getOrCreateGuildLogs(guildId);
