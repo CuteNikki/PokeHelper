@@ -1,6 +1,6 @@
 'use client';
 
-import { Apple, Bike, Flag, Gamepad2, Heart, Lamp, Leaf, Lock, MousePointerClick, Search, Shapes, Smile, SmilePlus, type LucideIcon } from 'lucide-react';
+import { Apple, Bike, Bot, Flag, Gamepad2, Heart, Lamp, Leaf, Lock, MousePointerClick, Search, Shapes, Smile, SmilePlus, type LucideIcon } from 'lucide-react';
 import { cn } from 'cn';
 import { useLocale, useTranslations } from 'next-intl';
 import { type KeyboardEvent, type ReactNode, useMemo, useRef, useState } from 'react';
@@ -49,8 +49,6 @@ const STANDARD_SECTIONS: { key: StandardSection; groups: number[]; icon: LucideI
 /** The bot's emojis that are drawn for buttons, and its type icons, switches and stat arrows, by how their names start. */
 const BOT_BUTTON = /^bot_grey_/;
 const BOT_MORE = /^bot_(type|switch|stat)_/;
-/** The bot's picture, which stands for its emojis like a server's icon does for the server's. */
-const BOT_AVATAR = '/poke-helper.png';
 
 /** An emoji of the list: what's picked, its picture, and the names shown for it. */
 interface Item {
@@ -144,7 +142,7 @@ export function EmojiPicker({ children, server, bot = true, onPick, onRemove, ke
         'bot',
         t('bot'),
         bots.filter((emoji) => !BOT_BUTTON.test(emoji.name) && !BOT_MORE.test(emoji.name)),
-        <img src={BOT_AVATAR} alt='' className='size-6 rounded-full' />,
+        <Bot className='size-5' />,
       ),
       customSection(
         'botButtons',
