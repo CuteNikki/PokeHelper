@@ -364,7 +364,13 @@
     "tooLong": "The text is longer than Discord's limit.",
     "tooMany": "The message has more parts than Discord allows.",
     "postFailed": "Discord didn't take the message. Check its links and pictures.",
-    "failed": "Something went wrong. Try again in a moment."
+    "failed": "Something went wrong. Try again in a moment.",
+    "limit": "There are already as many as there can be. Delete one first.",
+    "gone": "It was deleted in the meantime.",
+    "messageLink": "That's not the link of a message on this server, or the message was deleted.",
+    "reactions": "The bot can't use reactions there. It needs View Channel, Read Message History, Add Reactions and Manage Messages in that channel.",
+    "taken": "That message already has a role menu.",
+    "noRoom": "The message has too many different reactions, so there's no room for the menu's. Take some off it first."
   },
   "pickers": {
     "pickChannel": "Pick a channel",
@@ -781,6 +787,153 @@
       "copy": "Copy",
       "copied": "Link copied",
       "notCopied": "The link couldn't be copied."
+    }
+  },
+  "roleMenusPage": {
+    "sections": {
+      "general": "General",
+      "menus": "Menus",
+      "roles": "Roles",
+      "text": "Text",
+      "rules": "Who can pick what",
+      "delete": "Delete"
+    },
+    "back": "All role menus",
+    "list": {
+      "enabled": {
+        "label": "Role menus",
+        "hint": "When off, none of the menus give out roles. They stay where they are."
+      },
+      "hint": "Members pick their own roles from them, with buttons or by reacting to a message.",
+      "none": "No role menus yet.",
+      "place": "#{channel} · {roles, plural, one {# role} other {# roles}}",
+      "deletedChannel": "deleted channel",
+      "states": {
+        "on": "On",
+        "off": "Off",
+        "noRoles": "No roles yet",
+        "channelGone": "Channel deleted",
+        "permissions": "Missing permissions",
+        "notPosted": "Not posted",
+        "messageGone": "Message deleted",
+        "missingReactions": "Missing reactions"
+      },
+      "buttons": "With buttons",
+      "reactions": "With reactions"
+    },
+    "new": {
+      "button": "New menu",
+      "title": "New role menu",
+      "text": "Its roles come next, once it exists.",
+      "namePlaceholder": "Like Colors",
+      "style": "How members pick",
+      "buttons": "Buttons",
+      "reactions": "Reactions",
+      "buttonsHint": "The bot posts a message with a button for each role.",
+      "reactionsHint": "Members react to a message that's already there, like your rules.",
+      "create": "Create"
+    },
+    "link": {
+      "label": "Message link",
+      "hint": "Right-click the message in Discord and pick Copy Message Link."
+    },
+    "cancel": "Cancel",
+    "settings": {
+      "enabled": {
+        "label": "Turned on",
+        "hint": "When off, the menu stays where it is, but doesn't give out roles."
+      },
+      "name": {
+        "label": "Name",
+        "hint": "Only admins see it."
+      },
+      "channelId": {
+        "label": "Channel",
+        "hint": "Where the menu is posted. It moves when you pick another."
+      },
+      "singleChoice": {
+        "label": "Roles at a time",
+        "hint": "With just one, picking another switches to it.",
+        "several": "Several",
+        "one": "Just one"
+      },
+      "removeOnUnreact": {
+        "label": "Take the role away again",
+        "hint": "When someone takes their reaction back. Turn it off for rules, say."
+      },
+      "requiredRoleIds": {
+        "label": "Required roles",
+        "hint": "Members need one of them to use the menu. Without any, everyone can."
+      },
+      "title": {
+        "label": "Title"
+      },
+      "description": {
+        "label": "Description",
+        "length": "characters"
+      }
+    },
+    "textHint": "Left empty, the menu says what it does by itself.",
+    "rolesHint": {
+      "buttons": "Each gets a button with its emoji. Only roles below the bot's and yours can be given.",
+      "reactions": "Each gets a reaction with its emoji, and the same emoji on several gives them all. Only roles below the bot's and yours can be given."
+    },
+    "role": {
+      "move": "Move {role}",
+      "emoji": "Change the emoji of {role}"
+    },
+    "preview": {
+      "hint": "How Discord shows it.",
+      "hintReactions": "The reactions on your message.",
+      "none": "Add a role to see its button here.",
+      "noReactions": "Add a role to see its reaction here."
+    },
+    "status": {
+      "unsaved": "Changes show up in Discord once you save.",
+      "posted": "Posted in #{channel}.",
+      "reacting": "On a message in #{channel}.",
+      "featureOff": "Role menus are turned off for the whole server, so this one gives out no roles.",
+      "noRoles": {
+        "buttons": "The menu is posted once it has a role.",
+        "reactions": "The bot reacts to the message once the menu has a role."
+      },
+      "channelGone": {
+        "buttons": "The menu's channel was deleted. Pick another one.",
+        "reactions": "The message's channel was deleted. Pick another message."
+      },
+      "permissions": {
+        "buttons": "{bot} can't post in #{channel}. It needs View Channel and Send Messages there.",
+        "reactions": "{bot} needs View Channel, Read Message History, Add Reactions and Manage Messages in #{channel}."
+      },
+      "notPosted": "The menu isn't posted right now. Post it again.",
+      "messageGone": "The message was deleted. Pick another one.",
+      "missingReactions": "Not all reactions are on the message yet. If that stays, it has too many others: take some off, then try again."
+    },
+    "open": "Open in Discord",
+    "post": "Post again",
+    "postHint": "Posts it at the bottom of its channel and deletes the old one.",
+    "retry": "Try again",
+    "posted": "Posted again",
+    "move": {
+      "button": "Other message",
+      "title": "Pick another message",
+      "text": "The bot's reactions move to it. Members keep their roles.",
+      "submit": "Move",
+      "done": "Moved"
+    },
+    "delete": {
+      "label": "Delete this menu",
+      "hint": {
+        "buttons": "Its message is deleted too. Members keep their roles.",
+        "reactions": "Your message stays, only without the bot's reactions. Members keep their roles."
+      },
+      "button": "Delete",
+      "title": "Delete {name}?",
+      "confirm": "Delete menu",
+      "done": "Role menu deleted"
+    },
+    "problems": {
+      "description": "The description is longer than {max, number} characters."
     }
   },
   "leaderboard": {

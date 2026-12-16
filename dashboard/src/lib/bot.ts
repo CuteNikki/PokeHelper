@@ -11,6 +11,13 @@ import type {
   GlobalLevelingAnswer,
   PublicCountingAnswer,
   PublicLeaderboardAnswer,
+  RoleMenuAnswer,
+  RoleMenuCreateAnswer,
+  RoleMenuCreateInput,
+  RoleMenuMoveInput,
+  RoleMenusAnswer,
+  RoleMenuSaveInput,
+  RoleMenusSettings,
   ServerAnswer,
   ServersAnswer,
   StatusAnswer,
@@ -76,6 +83,20 @@ export const fetchFeatures = (userId: string, serverId: string) => ask<FeaturesA
 export const fetchLeveling = (userId: string, serverId: string) => ask<LevelingAnswer>(userId, `${serverPath(serverId)}/leveling`);
 export const putLeveling = (userId: string, serverId: string, input: LevelingSaveInput) =>
   ask<LevelingAnswer>(userId, `${serverPath(serverId)}/leveling`, 'PUT', input);
+const roleMenusPath = (serverId: string) => `${serverPath(serverId)}/role-menus`;
+const roleMenuPath = (serverId: string, menuId: string) => `${roleMenusPath(serverId)}/${encodeURIComponent(menuId)}`;
+export const fetchRoleMenus = (userId: string, serverId: string) => ask<RoleMenusAnswer>(userId, roleMenusPath(serverId));
+export const putRoleMenus = (userId: string, serverId: string, input: RoleMenusSettings) => ask<RoleMenusAnswer>(userId, roleMenusPath(serverId), 'PUT', input);
+export const postRoleMenu = (userId: string, serverId: string, input: RoleMenuCreateInput) =>
+  ask<RoleMenuCreateAnswer>(userId, roleMenusPath(serverId), 'POST', input);
+export const fetchRoleMenu = (userId: string, serverId: string, menuId: string) => ask<RoleMenuAnswer>(userId, roleMenuPath(serverId, menuId));
+export const putRoleMenu = (userId: string, serverId: string, menuId: string, input: RoleMenuSaveInput) =>
+  ask<RoleMenuAnswer>(userId, roleMenuPath(serverId, menuId), 'PUT', input);
+export const deleteRoleMenu = (userId: string, serverId: string, menuId: string) => ask<null>(userId, roleMenuPath(serverId, menuId), 'DELETE');
+export const postRoleMenuAgain = (userId: string, serverId: string, menuId: string) =>
+  ask<RoleMenuAnswer>(userId, `${roleMenuPath(serverId, menuId)}/post`, 'POST');
+export const moveRoleMenu = (userId: string, serverId: string, menuId: string, input: RoleMenuMoveInput) =>
+  ask<RoleMenuAnswer>(userId, `${roleMenuPath(serverId, menuId)}/move`, 'POST', input);
 export const fetchWelcome = (userId: string, serverId: string) => ask<WelcomeAnswer>(userId, `${serverPath(serverId)}/welcome`);
 export const putWelcome = (userId: string, serverId: string, input: WelcomeSaveInput) =>
   ask<WelcomeAnswer>(userId, `${serverPath(serverId)}/welcome`, 'PUT', input);

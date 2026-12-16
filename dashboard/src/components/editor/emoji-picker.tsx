@@ -21,7 +21,7 @@ const COLUMNS = 8;
 const CUSTOM_EMOJI = /^<(a?):(\w+):(\d+)>$/;
 
 /** A server emoji written as Discord takes it in a button. */
-const written = ({ id, name, animated }: ServerEmoji) => `<${animated ? 'a' : ''}:${name}:${id}>`;
+export const written = ({ id, name, animated }: ServerEmoji) => `<${animated ? 'a' : ''}:${name}:${id}>`;
 
 /** The picture of an emoji as it's stored: a server's one written in full, or a standard one. */
 export function emojiPicture(emoji: string) {

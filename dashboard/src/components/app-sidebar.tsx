@@ -43,10 +43,10 @@ function Pages({ serverId }: { serverId?: string }) {
   const { setOpenMobile } = useSidebar();
 
   // A page's link: null for a feature without a page here, undefined while the server loads
-  const item = (name: string, Icon: LucideIcon, href: string | null | undefined) => (
+  const item = (name: string, Icon: LucideIcon, href: string | null | undefined, isActive = pathname === href) => (
     <SidebarMenuItem key={name}>
       {href ? (
-        <SidebarMenuButton asChild isActive={pathname === href}>
+        <SidebarMenuButton asChild isActive={isActive}>
           <a
             href={href}
             aria-current={pathname === href ? 'page' : undefined}
@@ -83,7 +83,9 @@ function Pages({ serverId }: { serverId?: string }) {
             <SidebarMenu>
               {group.pages.map((page) => {
                 const { slug, icon } = guideFor(page.feature);
-                return item(t(`guides.${slug}.title`), icon, page.path ? pathTo(page.path) : null);
+                const href = page.path ? pathTo(page.path) : null;
+                // Also for what's on it, like one of the role menus
+                return item(t(`guides.${slug}.title`), icon, href, pathname === href || pathname.startsWith(`${href}/`));
               })}
             </SidebarMenu>
           </SidebarGroupContent>

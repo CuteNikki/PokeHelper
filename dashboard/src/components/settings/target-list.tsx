@@ -18,7 +18,7 @@ interface ListProps {
 }
 
 /** How many there are of the most there can be, at the end of a list. */
-function Count({ count, max }: { count: number; max: number }) {
+export function Count({ count, max }: { count: number; max: number }) {
   const t = useTranslations('pickers');
   return <span className='ml-auto shrink-0 text-xs text-muted-foreground tabular-nums'>{t('count', { count, max })}</span>;
 }

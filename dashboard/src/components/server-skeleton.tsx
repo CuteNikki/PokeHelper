@@ -2,6 +2,8 @@ import { AppSidebarSkeleton } from '@/components/app-sidebar';
 import { OverviewSkeleton } from '@/components/dashboard-skeletons';
 import { ByPage } from '@/components/by-page';
 import { LevelingSkeleton } from '@/components/leveling-page';
+import { RoleMenuSkeleton } from '@/components/role-menus/menu-page';
+import { RoleMenusSkeleton } from '@/components/role-menus/list-page';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { WelcomeSkeleton } from '@/components/welcome-page';
 
@@ -11,7 +13,15 @@ export function ServerSkeleton() {
     <SidebarProvider>
       <AppSidebarSkeleton />
       <SidebarInset className='min-w-0'>
-        <ByPage pages={{ welcome: <WelcomeSkeleton />, leveling: <LevelingSkeleton /> }} fallback={<OverviewSkeleton />} />
+        <ByPage
+          pages={{
+            welcome: <WelcomeSkeleton />,
+            leveling: <LevelingSkeleton />,
+            'role-menus': <RoleMenusSkeleton />,
+            'role-menus/*': <RoleMenuSkeleton />,
+          }}
+          fallback={<OverviewSkeleton />}
+        />
       </SidebarInset>
     </SidebarProvider>
   );

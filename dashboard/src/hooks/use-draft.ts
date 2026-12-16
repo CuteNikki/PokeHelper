@@ -54,6 +54,8 @@ export function useDraft<Answer, Settings>({ loaded, settingsOf, problemOf, save
 
   return {
     answer,
+    /** For what's done right away instead of with the bar, which answers with the newest settings too. */
+    setAnswer,
     settings: draft ?? saved,
     change,
     /** What the save bar needs. */

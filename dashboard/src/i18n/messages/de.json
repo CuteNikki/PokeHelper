@@ -364,7 +364,13 @@
     "tooLong": "Der Text ist länger, als Discord erlaubt.",
     "tooMany": "Die Nachricht hat mehr Teile, als Discord erlaubt.",
     "postFailed": "Discord hat die Nachricht nicht angenommen. Prüf ihre Links und Bilder.",
-    "failed": "Da ist etwas schiefgelaufen. Versuch es gleich nochmal."
+    "failed": "Da ist etwas schiefgelaufen. Versuch es gleich nochmal.",
+    "limit": "Mehr davon gehen nicht. Lösch zuerst eins.",
+    "gone": "Das wurde inzwischen gelöscht.",
+    "messageLink": "Das ist kein Link zu einer Nachricht auf diesem Server, oder die Nachricht wurde gelöscht.",
+    "reactions": "Der Bot kann dort keine Reaktionen benutzen. Er braucht im Kanal die Rechte Kanal ansehen, Nachrichtenverlauf anzeigen, Reaktionen hinzufügen und Nachrichten verwalten.",
+    "taken": "Die Nachricht hat schon ein Rollenmenü.",
+    "noRoom": "Die Nachricht hat zu viele verschiedene Reaktionen, für die vom Menü ist kein Platz. Nimm zuerst ein paar runter."
   },
   "pickers": {
     "pickChannel": "Kanal auswählen",
@@ -781,6 +787,153 @@
       "copy": "Kopieren",
       "copied": "Link kopiert",
       "notCopied": "Der Link konnte nicht kopiert werden."
+    }
+  },
+  "roleMenusPage": {
+    "sections": {
+      "general": "Allgemein",
+      "menus": "Menüs",
+      "roles": "Rollen",
+      "text": "Text",
+      "rules": "Wer was auswählen kann",
+      "delete": "Löschen"
+    },
+    "back": "Alle Rollenmenüs",
+    "list": {
+      "enabled": {
+        "label": "Rollenmenüs",
+        "hint": "Ausgeschaltet vergibt keins der Menüs Rollen. Sie bleiben, wo sie sind."
+      },
+      "hint": "Mitglieder suchen sich daraus selbst Rollen aus, mit Buttons oder mit Reaktionen auf eine Nachricht.",
+      "none": "Noch keine Rollenmenüs.",
+      "place": "#{channel} · {roles, plural, one {# Rolle} other {# Rollen}}",
+      "deletedChannel": "gelöschter Kanal",
+      "states": {
+        "on": "An",
+        "off": "Aus",
+        "noRoles": "Noch keine Rollen",
+        "channelGone": "Kanal gelöscht",
+        "permissions": "Rechte fehlen",
+        "notPosted": "Nicht gepostet",
+        "messageGone": "Nachricht gelöscht",
+        "missingReactions": "Reaktionen fehlen"
+      },
+      "buttons": "Mit Buttons",
+      "reactions": "Mit Reaktionen"
+    },
+    "new": {
+      "button": "Neues Menü",
+      "title": "Neues Rollenmenü",
+      "text": "Die Rollen kommen danach, sobald es das Menü gibt.",
+      "namePlaceholder": "Zum Beispiel Farben",
+      "style": "So wird ausgewählt",
+      "buttons": "Buttons",
+      "reactions": "Reaktionen",
+      "buttonsHint": "Der Bot postet eine Nachricht mit einem Button für jede Rolle.",
+      "reactionsHint": "Mitglieder reagieren auf eine Nachricht, die es schon gibt, wie deine Regeln.",
+      "create": "Erstellen"
+    },
+    "link": {
+      "label": "Link zur Nachricht",
+      "hint": "Rechtsklick auf die Nachricht in Discord, dann Nachrichtenlink kopieren."
+    },
+    "cancel": "Abbrechen",
+    "settings": {
+      "enabled": {
+        "label": "Eingeschaltet",
+        "hint": "Ausgeschaltet bleibt das Menü, wo es ist, vergibt aber keine Rollen."
+      },
+      "name": {
+        "label": "Name",
+        "hint": "Nur Admins sehen ihn."
+      },
+      "channelId": {
+        "label": "Kanal",
+        "hint": "Wo das Menü gepostet ist. Es zieht um, wenn du einen anderen auswählst."
+      },
+      "singleChoice": {
+        "label": "Rollen gleichzeitig",
+        "hint": "Bei nur einer wechselt sie, wenn man eine andere auswählt.",
+        "several": "Mehrere",
+        "one": "Nur eine"
+      },
+      "removeOnUnreact": {
+        "label": "Rolle wieder wegnehmen",
+        "hint": "Wenn jemand seine Reaktion entfernt. Schalt es zum Beispiel bei Regeln aus."
+      },
+      "requiredRoleIds": {
+        "label": "Benötigte Rollen",
+        "hint": "Mitglieder brauchen eine davon, um das Menü zu benutzen. Ohne Auswahl können es alle."
+      },
+      "title": {
+        "label": "Titel"
+      },
+      "description": {
+        "label": "Beschreibung",
+        "length": "Zeichen"
+      }
+    },
+    "textHint": "Bleibt etwas leer, erklärt sich das Menü von selbst.",
+    "rolesHint": {
+      "buttons": "Jede bekommt einen Button mit ihrem Emoji. Nur Rollen unter der des Bots und deiner können vergeben werden.",
+      "reactions": "Jede bekommt eine Reaktion mit ihrem Emoji, und dasselbe Emoji bei mehreren gibt alle davon. Nur Rollen unter der des Bots und deiner können vergeben werden."
+    },
+    "role": {
+      "move": "{role} verschieben",
+      "emoji": "Emoji von {role} ändern"
+    },
+    "preview": {
+      "hint": "So zeigt Discord es an.",
+      "hintReactions": "Die Reaktionen auf deiner Nachricht.",
+      "none": "Füg eine Rolle hinzu, um hier ihren Button zu sehen.",
+      "noReactions": "Füg eine Rolle hinzu, um hier ihre Reaktion zu sehen."
+    },
+    "status": {
+      "unsaved": "Änderungen sieht man in Discord, sobald du speicherst.",
+      "posted": "Gepostet in #{channel}.",
+      "reacting": "Auf einer Nachricht in #{channel}.",
+      "featureOff": "Rollenmenüs sind für den ganzen Server ausgeschaltet, also vergibt auch dieses keine Rollen.",
+      "noRoles": {
+        "buttons": "Das Menü wird gepostet, sobald es eine Rolle hat.",
+        "reactions": "Der Bot reagiert auf die Nachricht, sobald das Menü eine Rolle hat."
+      },
+      "channelGone": {
+        "buttons": "Der Kanal des Menüs wurde gelöscht. Wähl einen anderen aus.",
+        "reactions": "Der Kanal der Nachricht wurde gelöscht. Wähl eine andere Nachricht aus."
+      },
+      "permissions": {
+        "buttons": "{bot} kann in #{channel} nicht posten. Dort fehlen die Rechte Kanal ansehen oder Nachrichten senden.",
+        "reactions": "{bot} braucht in #{channel} die Rechte Kanal ansehen, Nachrichtenverlauf anzeigen, Reaktionen hinzufügen und Nachrichten verwalten."
+      },
+      "notPosted": "Das Menü ist gerade nicht gepostet. Poste es nochmal.",
+      "messageGone": "Die Nachricht wurde gelöscht. Wähl eine andere aus.",
+      "missingReactions": "Noch sind nicht alle Reaktionen auf der Nachricht. Bleibt das so, hat sie zu viele andere: Nimm ein paar runter und versuch es nochmal."
+    },
+    "open": "In Discord öffnen",
+    "post": "Nochmal posten",
+    "postHint": "Postet es unten im Kanal und löscht die alte Nachricht.",
+    "retry": "Nochmal versuchen",
+    "posted": "Nochmal gepostet",
+    "move": {
+      "button": "Andere Nachricht",
+      "title": "Andere Nachricht auswählen",
+      "text": "Die Reaktionen des Bots ziehen dorthin um. Mitglieder behalten ihre Rollen.",
+      "submit": "Umziehen",
+      "done": "Umgezogen"
+    },
+    "delete": {
+      "label": "Dieses Menü löschen",
+      "hint": {
+        "buttons": "Seine Nachricht wird auch gelöscht. Mitglieder behalten ihre Rollen.",
+        "reactions": "Deine Nachricht bleibt, nur ohne die Reaktionen des Bots. Mitglieder behalten ihre Rollen."
+      },
+      "button": "Löschen",
+      "title": "{name} löschen?",
+      "confirm": "Menü löschen",
+      "done": "Rollenmenü gelöscht"
+    },
+    "problems": {
+      "description": "Die Beschreibung ist länger als {max, number} Zeichen."
     }
   },
   "leaderboard": {

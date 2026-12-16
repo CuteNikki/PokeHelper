@@ -54,7 +54,7 @@ export const getServerList = cache(async (): Promise<ServerList> => {
 /** Run something for a server, showing that there's none if the bot isn't on it or they may not manage it. */
 export async function orNotFound<T>(answer: Promise<T>): Promise<T> {
   return answer.catch((error) => {
-    if (error instanceof BotError && ['notFound', 'forbidden', 'invalid'].includes(error.code)) notFound();
+    if (error instanceof BotError && ['notFound', 'gone', 'forbidden', 'invalid'].includes(error.code)) notFound();
     throw error;
   });
 }

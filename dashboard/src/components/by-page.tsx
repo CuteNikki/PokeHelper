@@ -2,8 +2,14 @@
 
 import { usePathname } from 'next/navigation';
 
-/** One of several things, by the last part of the address: a loading file doesn't know which page is coming otherwise. */
-export function ByPage({ pages, fallback }: { pages: Record<string, React.ReactNode>; fallback: React.ReactNode }) {
-  const last = usePathname().split('/').at(-1) ?? '';
-  return pages[last] ?? fallback;
+interface ByPageProps {
+  /** By the part of the address after the server's, or with /* for one of several things on it, like a role menu. */
+  pages: Record<string, React.ReactNode>;
+  fallback: React.ReactNode;
+}
+
+/** One of a server's pages, by the address: a loading file doesn't know which page is coming otherwise. */
+export function ByPage({ pages, fallback }: ByPageProps) {
+  const [page = '', item] = usePathname().split('/').slice(3);
+  return pages[item ? `${page}/*` : page] ?? fallback;
 }

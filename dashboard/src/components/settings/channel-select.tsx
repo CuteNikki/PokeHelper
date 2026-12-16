@@ -1,6 +1,6 @@
 'use client';
 
-import type { ServerAnswer } from 'bot/api';
+import type { ServerAnswer, ServerChannel } from 'bot/api';
 import { Hash } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
@@ -15,16 +15,18 @@ interface ChannelSelectProps {
   value: string | null;
   /** What picking no channel does, as an option. Without it, one has to be picked. */
   none?: string;
+  /** The kinds of channels it can be, or all that messages can be posted in. */
+  kinds?: ServerChannel['kind'][];
   disabled?: boolean;
   className?: string;
   onChange: (channelId: string | null) => void;
 }
 
 /** One of the server's channels that messages are posted in, by their categories. */
-export function ChannelSelect({ id, server, value, none, disabled, className, onChange }: ChannelSelectProps) {
+export function ChannelSelect({ id, server, value, none, kinds, disabled, className, onChange }: ChannelSelectProps) {
   const t = useTranslations('pickers');
   // Ones the bot can't even see aren't worth listing
-  const channels = server.channels.filter((channel) => channel.isText && channel.canView);
+  const channels = server.channels.filter((channel) => channel.isText && channel.canView && (kinds?.includes(channel.kind) ?? true));
   /** The channels by their category, in Discord's order, which keeps them together. */
   const groups = [...Map.groupBy(channels, (channel) => channel.categoryId)].map(([categoryId, list]): SearchGroup => ({
     id: categoryId ?? '',
