@@ -6,6 +6,7 @@ import { t } from 'i18next';
 import { requireAccess } from 'api/access';
 import { asSnowflake } from 'api/content';
 import { ApiError } from 'api/error';
+import { getLeveling, saveLeveling } from 'api/leveling';
 import { describeBot, describeServer, describeStatus, listServers } from 'api/servers';
 import { getWelcome, saveWelcome, testWelcome } from 'api/welcome';
 
@@ -51,6 +52,10 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
       return describeServer(access);
     case 'GET features':
       return getFeatureStates(access.guild.id);
+    case 'GET leveling':
+      return getLeveling(access);
+    case 'PUT leveling':
+      return saveLeveling(access, await body());
     case 'GET welcome':
       return getWelcome(access);
     case 'PUT welcome':

@@ -12,6 +12,7 @@ import type { GuildLevelingReward, LevelingMultiplier, MultiplierTarget, GuildLe
 import { formatNumber } from 'utility/duration';
 import type { Translate } from 'utility/i18next';
 import { grantRewardToQualifiedMembers } from 'utility/leveling/rewards';
+import { MAX_LEVEL, MAX_LIST, MAX_MULTIPLIER, MAX_MULTIPLIERS } from 'utility/leveling/rules';
 import { logFailure } from 'utility/response';
 import { createSettingsPanel, type EntriesSetting, MESSAGE_CHANNEL_TYPES } from 'utility/settings';
 
@@ -19,12 +20,6 @@ type LevelingConfig = GuildLeveling & { rewards: GuildLevelingReward[]; multipli
 
 /** What the bot needs in the level up channel. */
 const LEVEL_UP_CHANNEL_PERMISSIONS: PermissionsString[] = ['ViewChannel', 'SendMessages'];
-/** The most entries in each list. */
-const MAX_LIST = 20;
-/** Fewer for multipliers, as each gets a row with a button, and a message can only have so many components. */
-const MAX_MULTIPLIERS = 10;
-const MAX_LEVEL = 1000;
-const MAX_MULTIPLIER = 10;
 
 /** Parse a multiplier like `1.5` or `1,5`, which has to be above 0 and at most 10. */
 function parseMultiplier(input: string): number | null {

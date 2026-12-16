@@ -1,7 +1,7 @@
 import { ChannelType, type Client, type Guild, type GuildMember, OAuth2Scopes, type PermissionsString } from 'discord.js';
 
 import type { Access } from 'api/access';
-import type { BotAnswer, ServerAnswer, ServerMember, ServersAnswer, ServerSummary, StatusAnswer } from 'api/types';
+import type { BotAnswer, ServerAnswer, ServerChannel, ServerMember, ServersAnswer, ServerSummary, StatusAnswer } from 'api/types';
 
 import { mentionTargets } from 'utility/welcome/mentions';
 import { WELCOME_CHANNEL_PERMISSIONS } from 'utility/welcome/message';
@@ -62,6 +62,16 @@ export function listServers(client: Client<true>, guildIds: string[]): ServersAn
   };
 }
 
+/** What the dashboard calls the kinds of channels. Media channels are forums of pictures. */
+const CHANNEL_KINDS: Partial<Record<ChannelType, ServerChannel['kind']>> = {
+  [ChannelType.GuildText]: 'text',
+  [ChannelType.GuildAnnouncement]: 'announcement',
+  [ChannelType.GuildVoice]: 'voice',
+  [ChannelType.GuildStageVoice]: 'stage',
+  [ChannelType.GuildForum]: 'forum',
+  [ChannelType.GuildMedia]: 'forum',
+};
+
 /** The channels messages are posted in, like the channel settings take. */
 const TEXT_CHANNELS: ChannelType[] = [ChannelType.GuildText, ChannelType.GuildAnnouncement];
 
@@ -73,6 +83,10 @@ export function describeServer({ guild, member }: Access): ServerAnswer {
   const canHandOutRoles = member.id === guild.ownerId || member.permissions.has('ManageRoles');
   return {
     ...summaryOf(guild),
+    categories: guild.channels.cache
+      .filter((channel) => channel.type === ChannelType.GuildCategory)
+      .sort((a, b) => a.rawPosition - b.rawPosition)
+      .map(({ id, name }) => ({ id, name })),
     channels: guild.channels.cache
       .filter((channel) => !channel.isThread() && channel.type !== ChannelType.GuildCategory)
       // In the order Discord shows them: by category, then by position in it
@@ -83,10 +97,11 @@ export function describeServer({ guild, member }: Access): ServerAnswer {
       .map((channel) => ({
         id: channel.id,
         name: channel.name,
+        kind: CHANNEL_KINDS[channel.type] ?? 'text',
         isText: TEXT_CHANNELS.includes(channel.type),
         canPost: missingBotPermissions(guild, channel.id, WELCOME_CHANNEL_PERMISSIONS).length === 0,
         canView: missingBotPermissions(guild, channel.id, ['ViewChannel']).length === 0,
-        category: channel.isThread() ? null : (channel.parent?.name ?? null),
+        categoryId: channel.isThread() ? null : channel.parentId,
       })),
     roles: guild.roles.cache
       .filter((role) => role.id !== guild.id)

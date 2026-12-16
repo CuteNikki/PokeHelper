@@ -1,6 +1,8 @@
 import { prisma } from 'database/index';
 
-import type { GuildLeveling, MultiplierTarget } from 'generated/prisma/client';
+import type { LevelingSettings } from 'api/types';
+
+import type { GuildLeveling, MultiplierTarget, Prisma } from 'generated/prisma/client';
 
 export const getLevelFromXP = (xp: number) => Math.floor(0.1 * Math.sqrt(xp));
 export const getXPForLevel = (level: number) => Math.pow(level / 0.1, 2);
@@ -123,6 +125,54 @@ export const getOrCreateGuildLevelingConfiguration = async (guildId: string) =>
     update: {},
     create: { guildId },
     include: { rewards: true, multipliers: true },
+  });
+
+const WITH_LISTS = { rewards: true, multipliers: true } as const;
+type LevelingConfiguration = Prisma.GuildLevelingGetPayload<{ include: typeof WITH_LISTS }>;
+
+/**
+ * Save all settings at once, unless they were changed since they were loaded. Only what's different in the lists is touched, so the rest
+ * keeps its order. Turning leveling on starts the week and month now, like {@link enableGuildLeveling}.
+ * @param isCurrent Whether the saved settings are still the ones that were loaded.
+ * @returns Whether they were saved.
+ */
+export const saveLevelingSettings = async (guildId: string, settings: LevelingSettings, isCurrent: (config: LevelingConfiguration) => boolean) =>
+  prisma.$transaction(async (tx) => {
+    // One at a time, so two pages can't both find the settings unchanged
+    await tx.$queryRaw`SELECT 1 FROM "GuildLeveling" WHERE "guildId" = ${guildId} FOR UPDATE`;
+    const before = await tx.guildLeveling.findUnique({ where: { guildId }, include: WITH_LISTS });
+    if (!before || !isCurrent(before)) return false;
+
+    const { rewards, channelMultipliers, roleMultipliers, ...columns } = settings;
+    const isStarting = settings.enabled && !before.enabled;
+    const now = new Date();
+    await tx.guildLeveling.update({ where: { guildId }, data: { ...columns, ...(isStarting && { weeklyLastResetAt: now, monthlyLastResetAt: now }) } });
+    if (isStarting) {
+      await tx.weeklyLevel.deleteMany({ where: { guildId } });
+      await tx.monthlyLevel.deleteMany({ where: { guildId } });
+    }
+
+    const isKept = (saved: { roleId: string; level: number }) => rewards.some(({ roleId, level }) => roleId === saved.roleId && level === saved.level);
+    await tx.guildLevelingReward.deleteMany({ where: { id: { in: before.rewards.filter((reward) => !isKept(reward)).map(({ id }) => id) } } });
+    const isNew = (reward: { roleId: string; level: number }) =>
+      !before.rewards.some(({ roleId, level }) => roleId === reward.roleId && level === reward.level);
+    await tx.guildLevelingReward.createMany({ data: rewards.filter(isNew).map(({ roleId, level }) => ({ guildId, roleId, level })) });
+
+    const multipliers = [
+      ...channelMultipliers.map((entry) => ({ ...entry, type: 'channel' as const })),
+      ...roleMultipliers.map((entry) => ({ ...entry, type: 'role' as const })),
+    ];
+    await tx.levelingMultiplier.deleteMany({ where: { guildId, targetId: { notIn: multipliers.map(({ id }) => id) } } });
+    for (const { id: targetId, type, multiplier } of multipliers) {
+      const saved = before.multipliers.find((entry) => entry.targetId === targetId);
+      if (saved?.multiplier === multiplier && saved.type === type) continue;
+      await tx.levelingMultiplier.upsert({
+        where: { guildId_targetId: { guildId, targetId } },
+        update: { multiplier, type },
+        create: { guildId, targetId, type, multiplier },
+      });
+    }
+    return true;
   });
 
 /** Set the multiplier of a channel, category or role, or remove it with null. */

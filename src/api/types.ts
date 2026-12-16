@@ -49,17 +49,23 @@ export interface ServerSummary {
   members: number;
 }
 
+export interface ServerCategory {
+  id: string;
+  name: string;
+}
+
 export interface ServerChannel {
   id: string;
   name: string;
+  kind: 'text' | 'announcement' | 'voice' | 'stage' | 'forum';
   /** Whether messages can be posted in it at all, which they can't in a forum. */
   isText: boolean;
   /** Whether the bot is allowed to post there. */
   canPost: boolean;
   /** Whether the bot can see it at all, which pickers leave it out without. */
   canView: boolean;
-  /** The name of the category it's in, or null for one that's in none, which Discord shows on top. */
-  category: string | null;
+  /** The ID of the category it's in, or null for one that's in none, which Discord shows on top. */
+  categoryId: string | null;
 }
 
 export interface ServerRole {
@@ -88,6 +94,8 @@ export interface ServerMember {
 
 /** GET /servers/:id: everything of a server the pages pick from. */
 export interface ServerAnswer extends ServerSummary {
+  /** In the order Discord shows them, like the channels and roles. */
+  categories: ServerCategory[];
   channels: ServerChannel[];
   roles: ServerRole[];
   emojis: ServerEmoji[];
@@ -178,6 +186,50 @@ export interface WelcomeTestAnswer {
   url: string;
 }
 
+/** A channel, category or role that earns more or less XP. */
+export interface LevelingMultiplier {
+  id: string;
+  multiplier: number;
+}
+
+/** Everything of /leveling-config. Channel lists can have categories too, which stand for every channel in them. */
+export interface LevelingSettings {
+  enabled: boolean;
+  voiceXp: boolean;
+  levelUpMessages: boolean;
+  /** Null announces level ups where they happen. */
+  levelUpChannelId: string | null;
+  /** A role is the reward for one level at most. */
+  rewards: { roleId: string; level: number }[];
+  channelMultipliers: LevelingMultiplier[];
+  roleMultipliers: LevelingMultiplier[];
+  /** Without one, winners aren't announced. */
+  winnersChannelId: string | null;
+  weeklyReward: string | null;
+  weeklyResetMessages: boolean;
+  monthlyReward: string | null;
+  monthlyResetMessages: boolean;
+  ignoredChannels: string[];
+  /** If there are any, only these earn XP. */
+  enabledChannels: string[];
+  ignoredRoles: string[];
+  enabledRoles: string[];
+}
+
+/** GET and PUT /servers/:id/leveling. */
+export interface LevelingAnswer {
+  settings: LevelingSettings;
+  /** Which version of the settings this is, like a welcome message's. */
+  version: string;
+  /** The most rewards or filters, the most multipliers of a kind, and the highest level and multiplier. */
+  limits: { list: number; multipliers: number; level: number; multiplier: number };
+}
+
+export interface LevelingSaveInput {
+  settings: LevelingSettings;
+  version: string;
+}
+
 /** Why something wasn't done. */
 export type ApiErrorCode =
   | 'unauthorized'
@@ -195,7 +247,7 @@ export type ApiErrorCode =
   | 'noChannel'
   /** The channel is gone, or the bot can't post there. */
   | 'channel'
-  /** A button gives a role that it can't, or that they can't hand out. */
+  /** A role can't be given by the bot, or they can't hand it out. */
   | 'role'
   /** A button shows a message that's gone or isn't posted yet. */
   | 'message'

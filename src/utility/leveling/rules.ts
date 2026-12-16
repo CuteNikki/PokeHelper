@@ -2,6 +2,13 @@ import type { ResetPeriod } from 'database/leveling';
 
 import type { GuildLeveling } from 'generated/prisma/client';
 
+/** The most rewards, and the most channels or roles in each filter. */
+export const MAX_LIST = 20;
+/** The most multipliers of channels, and of roles. Fewer, as each gets a row with a button in the panel, and a message can only have so many components. */
+export const MAX_MULTIPLIERS = 10;
+export const MAX_LEVEL = 1000;
+export const MAX_MULTIPLIER = 10;
+
 /** Where a message was sent and who sent it, which decides whether it earns XP and how much. */
 export interface XpContext {
   /** The channel it was sent in, followed by its parents. Filters and multipliers on any of them apply. */

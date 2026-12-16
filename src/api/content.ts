@@ -55,7 +55,7 @@ export const orNull =
   (value) =>
     value === null ? null : check(value);
 
-const asListOf =
+export const asListOf =
   <T>(check: Check<T>, max: number): Check<T[]> =>
   (value) => {
     if (!Array.isArray(value) || value.length > max) throw invalid();
