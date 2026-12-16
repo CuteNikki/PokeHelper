@@ -333,7 +333,7 @@
     "state": {
       "active": "{count} aktiv",
       "saved": "{count} gespeichert",
-      "notSetUp": "Nicht eingerichtet"
+      "notSetUp": "Ungenutzt"
     },
     "change": "Ändern",
     "changeFeature": "{name} ändern",
