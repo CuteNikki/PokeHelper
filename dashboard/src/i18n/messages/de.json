@@ -470,6 +470,22 @@
       "portrait": {
         "name": "Mit Bild",
         "about": "Ein Titel mit dem Avatar daneben"
+      },
+      "card": {
+        "name": "Level-Karte",
+        "about": "Der Avatar, das neue Level und wie weit es zum nächsten ist"
+      },
+      "quiet": {
+        "name": "Leise",
+        "about": "Eine kleine Zeile, die nicht stört"
+      },
+      "podium": {
+        "name": "Podest",
+        "about": "Wer gewonnen hat, mit Avatar, dann die Rangliste"
+      },
+      "shoutout": {
+        "name": "Shout-out",
+        "about": "Wer gewonnen hat, groß und fett"
       }
     },
     "slotExample": {
@@ -496,7 +512,16 @@
       "weeklyLine": "{winner} hat letzte Woche mit **{winner.xp}** XP gewonnen!",
       "monthlyLine": "{winner} hat letzten Monat mit **{winner.xp}** XP gewonnen!",
       "birthdayLine": "{user} hat heute Geburtstag! 🥳 {age.text}",
-      "birthdayPortrait": "## Alles Gute, {user.name}! 🎂\n{age.text} Hab einen tollen Tag, {user}, und viele schillernde Pokémon."
+      "birthdayPortrait": "## Alles Gute, {user.name}! 🎂\n{age.text} Hab einen tollen Tag, {user}, und viele schillernde Pokémon.",
+      "levelUpCard": "## :bot_sparkles: Level {level}!\n{user} ist von Level {level.old} auf **Level {level}** gestiegen.\n{level.rewards}",
+      "levelUpCardFooter": "-# :bot_trending_up: Noch {level.missingXp} XP bis Level {level.next} · Platz {level.rank} auf dem Server",
+      "levelUpQuiet": "-# :bot_star: {user.name} ist jetzt Level {level}",
+      "weeklyPodium": "## :bot_trophy: {winner.name} gewinnt die Woche!\n{winner} hat am meisten geschrieben, mit **{winner.xp} XP**. {winner.role}",
+      "weeklyPodiumFooter": "-# {ranking.members} Mitglieder haben letzte Woche {ranking.xp} XP gesammelt. Die neue Woche läuft, viel Glück!",
+      "weeklyShoutout": "# :bot_trophy: {winner}\n**Schreiber der Woche** mit {winner.xp} XP. Wir sehen uns in der Rangliste!",
+      "monthlyPodium": "## :bot_trophy: {winner.name} gewinnt den Monat!\n{winner} hat am meisten geschrieben, mit **{winner.xp} XP**. {winner.role}",
+      "monthlyPodiumFooter": "-# {ranking.members} Mitglieder haben letzten Monat {ranking.xp} XP gesammelt. Der neue Monat läuft, viel Glück!",
+      "monthlyShoutout": "# :bot_trophy: {winner}\n**Schreiber des Monats** mit {winner.xp} XP. Wir sehen uns in der Rangliste!"
     },
     "types": {
       "text": "Text",

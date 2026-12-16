@@ -1,6 +1,6 @@
 import type { LevelingAnswer, LevelingMessageKind, LevelingMessages, LevelingMessagesAnswer, LevelingSettings } from 'bot/api';
 
-import { type EditorTexts, type Example, messageProblem, type Problem, slotExamples, textBlock } from '@/lib/message';
+import { type Block, boxOf, type EditorTexts, type Example, messageProblem, type Problem, slotExamples, textBlock } from '@/lib/message';
 import { fillPlaceholders } from '@/lib/placeholders';
 
 type Limits = LevelingAnswer['limits'];
@@ -33,16 +33,50 @@ export function levelingMessagesProblem(messages: LevelingMessages): { kind: Lev
   return null;
 }
 
-/** Announcements to start from: the default one, the same without a box, and one that's a single line. */
-export const levelingExamples = (kind: LevelingMessageKind, defaults: LevelingMessagesAnswer['defaults'], t: EditorTexts): Example[] => [
-  ...slotExamples(defaults[kind].content, null, t),
-  {
-    name: t('example.line.name'),
-    description: t('example.line.about'),
-    // Raw, as the text has the placeholders' braces
-    content: { parts: [textBlock('line', t.raw(`exampleText.${kind}Line`) as string)] },
-  },
-];
+/** A text with a picture of someone beside it, like their avatar. */
+const withPicture = (id: string, text: string, url: string): Block => ({
+  id,
+  type: 'text',
+  text,
+  accessory: { type: 'picture', picture: { id: `${id}-picture`, source: { url }, description: null, spoiler: false } },
+});
+const divider = (id: string): Block => ({ id, type: 'divider', line: true, spacing: 'small' });
+
+/** Announcements to start from: the default one, the same without a box, a single line, and two that make more of it. */
+export function levelingExamples(kind: LevelingMessageKind, defaults: LevelingMessagesAnswer['defaults'], t: EditorTexts): Example[] {
+  // Raw, as the texts have the placeholders' braces
+  const text = (key: 'Line' | 'Card' | 'CardFooter' | 'Quiet' | 'Podium' | 'PodiumFooter' | 'Shoutout') =>
+    t.raw(`exampleText.${kind}${key}` as 'exampleText.levelUpLine') as string;
+  const example = (name: 'line' | 'card' | 'quiet' | 'podium' | 'shoutout', parts: Example['content']['parts']): Example => ({
+    name: t(`example.${name}.name`),
+    description: t(`example.${name}.about`),
+    content: { parts },
+  });
+  const own =
+    kind === 'levelUp'
+      ? [
+          example('card', [
+            boxOf('card-box', null, [
+              withPicture('card-text', text('Card'), '{user.avatar}'),
+              divider('card-divider'),
+              textBlock('card-footer', text('CardFooter')),
+            ]),
+          ]),
+          example('quiet', [textBlock('quiet', text('Quiet'))]),
+        ]
+      : [
+          example('podium', [
+            boxOf('podium-box', null, [
+              withPicture('podium-text', text('Podium'), '{winner.avatar}'),
+              divider('podium-divider'),
+              textBlock('podium-ranking', '{ranking}'),
+              textBlock('podium-footer', text('PodiumFooter')),
+            ]),
+          ]),
+          example('shoutout', [textBlock('shoutout', text('Shoutout'))]),
+        ];
+  return [...slotExamples(defaults[kind].content, null, t), example('line', [textBlock('line', text('Line'))]), ...own];
+}
 
 /** The placeholder that puts the line in the text, which is written below the message: about the roles of a level, or each line of the ranking. */
 export const LINE_PLACEHOLDER: Record<LevelingMessageKind, string> = { levelUp: 'level.rewards', weekly: 'ranking', monthly: 'ranking' };

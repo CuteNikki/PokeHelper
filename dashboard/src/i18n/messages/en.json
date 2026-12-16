@@ -470,6 +470,22 @@
       "portrait": {
         "name": "With their picture",
         "about": "A title, with their avatar beside it"
+      },
+      "card": {
+        "name": "Level card",
+        "about": "Their avatar, the new level and how far to the next one"
+      },
+      "quiet": {
+        "name": "Quiet",
+        "about": "One small line that does not get in the way"
+      },
+      "podium": {
+        "name": "Podium",
+        "about": "The winner with their avatar, then the ranking"
+      },
+      "shoutout": {
+        "name": "Shout-out",
+        "about": "The winner, big and bold"
       }
     },
     "slotExample": {
@@ -496,7 +512,16 @@
       "weeklyLine": "{winner} won last week with **{winner.xp}** XP!",
       "monthlyLine": "{winner} won last month with **{winner.xp}** XP!",
       "birthdayLine": "It's {user}'s birthday! 🥳 {age.text}",
-      "birthdayPortrait": "## Happy birthday, {user.name}! 🎂\n{age.text} Have a great day, {user}, and lots of shiny Pokémon."
+      "birthdayPortrait": "## Happy birthday, {user.name}! 🎂\n{age.text} Have a great day, {user}, and lots of shiny Pokémon.",
+      "levelUpCard": "## :bot_sparkles: Level {level}!\n{user} went from level {level.old} to **level {level}**.\n{level.rewards}",
+      "levelUpCardFooter": "-# :bot_trending_up: {level.missingXp} XP to level {level.next} · rank #{level.rank} on the server",
+      "levelUpQuiet": "-# :bot_star: {user.name} reached level {level}",
+      "weeklyPodium": "## :bot_trophy: {winner.name} won the week!\n{winner} chatted the most, with **{winner.xp} XP**. {winner.role}",
+      "weeklyPodiumFooter": "-# {ranking.members} members earned {ranking.xp} XP last week. The new week has started, good luck!",
+      "weeklyShoutout": "# :bot_trophy: {winner}\n**Chatter of the week** with {winner.xp} XP. See you on the leaderboard!",
+      "monthlyPodium": "## :bot_trophy: {winner.name} won the month!\n{winner} chatted the most, with **{winner.xp} XP**. {winner.role}",
+      "monthlyPodiumFooter": "-# {ranking.members} members earned {ranking.xp} XP last month. The new month has started, good luck!",
+      "monthlyShoutout": "# :bot_trophy: {winner}\n**Chatter of the month** with {winner.xp} XP. See you on the leaderboard!"
     },
     "types": {
       "text": "Text",
