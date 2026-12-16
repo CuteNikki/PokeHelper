@@ -379,7 +379,8 @@
     "full": "Mehr als {max} gehen nicht.",
     "remove": "Entfernen",
     "deletedRole": "Gelöschte Rolle",
-    "deletedChannel": "Gelöschter Kanal"
+    "deletedChannel": "Gelöschter Kanal",
+    "count": "{count} von {max}"
   },
   "legal": {
     "imprint": {
@@ -748,12 +749,12 @@
         "hint": "Wenn welche ausgewählt sind, bekommen nur Mitglieder mit einer davon XP."
       }
     },
-    "rewardsHint": "Rollen, die man bei einem Level bekommt, auch wer es schon erreicht hat. Nur Rollen unter der des Bots und deiner können vergeben werden.",
-    "multipliersHint": "Mehr oder weniger XP in manchen Kanälen oder mit manchen Rollen. Gelten mehrere, zählt der höchste. Sie werden nicht addiert.",
+    "rewardsHint": "Rollen fürs Erreichen eines Levels, bis Level {max, number}. Wer schon so weit ist, bekommt sie auch. Nur Rollen unter der des Bots und deiner können vergeben werden.",
+    "multipliersHint": "Doppelte XP mit 2x oder halbe mit 0,5x, bis zu {max, number}x. Gelten mehrere, zählt nur der höchste.",
     "winnersHint": "Wer am meisten XP gesammelt hat. Wochen und Monate fangen um 00:00 UTC neu an.",
     "filtersHint": "Eine Kategorie gilt für alle Kanäle darin, und ein Thread zählt wie der Kanal, in dem er ist.",
-    "channelMultipliers": "Kanäle",
-    "roleMultipliers": "Rollen",
+    "channelMultipliers": "Multiplikatoren für Kanäle",
+    "roleMultipliers": "Multiplikatoren für Rollen",
     "level": "Level",
     "multiplier": "Multiplikator",
     "problems": {

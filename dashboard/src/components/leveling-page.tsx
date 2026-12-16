@@ -20,6 +20,10 @@ import { isLevel, isMultiplier, levelingProblem, nextRewardLevel } from '@/lib/l
 /** Twice the XP is what most multipliers are for, and what /leveling-config starts with too. */
 const NEW_MULTIPLIER = 2;
 
+type ShownLimits = Pick<LevelingAnswer['limits'], 'level' | 'multiplier'>;
+/** What the texts say while the bot's real limits load, so they're as long as they will be. */
+const LOADING_LIMITS: ShownLimits = { level: 1000, multiplier: 10 };
+
 /** The settings of a type, by name. */
 type KeysOf<T> = { [Key in keyof LevelingSettings]: LevelingSettings[Key] extends T ? Key : never }[keyof LevelingSettings];
 
@@ -32,6 +36,7 @@ const FILTERS: { key: KeysOf<string[]>; kind: TargetKind }[] = [
 
 /** The page with its controls, which are skeletons while the settings load, so nothing moves when they come. */
 interface LayoutProps {
+  limits: ShownLimits;
   toggle: (key: KeysOf<boolean>) => React.ReactNode;
   channel: (key: 'levelUpChannelId' | 'winnersChannelId') => React.ReactNode;
   role: (key: 'weeklyReward' | 'monthlyReward') => React.ReactNode;
@@ -41,7 +46,7 @@ interface LayoutProps {
   idOf: (key: string) => string;
 }
 
-function Layout({ toggle, channel, role, rewards, multipliers, filter, idOf }: LayoutProps) {
+function Layout({ limits, toggle, channel, role, rewards, multipliers, filter, idOf }: LayoutProps) {
   const t = useTranslations('levelingPage');
   const setting = (key: Exclude<keyof LevelingSettings, 'rewards' | 'channelMultipliers' | 'roleMultipliers'>, control: React.ReactNode, wide?: boolean) => (
     <Setting id={idOf(key)} label={t(`settings.${key}.label`)} hint={t(`settings.${key}.hint`)} wide={wide}>
@@ -58,10 +63,10 @@ function Layout({ toggle, channel, role, rewards, multipliers, filter, idOf }: L
         {setting('levelUpMessages', toggle('levelUpMessages'))}
         {setting('levelUpChannelId', channel('levelUpChannelId'), true)}
       </Section>
-      <Section title={t('sections.rewards')} hint={t('rewardsHint')}>
+      <Section title={t('sections.rewards')} hint={t('rewardsHint', { max: limits.level })}>
         {rewards}
       </Section>
-      <Section title={t('sections.multipliers')} hint={t('multipliersHint')}>
+      <Section title={t('sections.multipliers')} hint={t('multipliersHint', { max: limits.multiplier })}>
         {(['channelMultipliers', 'roleMultipliers'] as const).map((key) => (
           <div key={key} className='grid grid-cols-1 gap-2'>
             <h3 className='text-sm font-medium'>{t(key)}</h3>
@@ -117,6 +122,7 @@ export function LevelingPage({ server, leveling }: { server: ServerAnswer; level
     <>
       <PageHeader title={t('guides.leveling.title')} />
       <Layout
+        limits={limits}
         idOf={idOf}
         toggle={(key) => <Switch id={idOf(key)} checked={settings[key]} onCheckedChange={(checked) => set({ [key]: checked })} />}
         channel={(key) => (
@@ -176,6 +182,7 @@ export function LevelingSkeleton() {
     <div aria-busy>
       <PageHeader title={t('guides.leveling.title')} />
       <Layout
+        limits={LOADING_LIMITS}
         idOf={(key) => key}
         toggle={() => <Skeleton className='h-[1.15rem] w-8 shrink-0 rounded-full' />}
         channel={() => select}

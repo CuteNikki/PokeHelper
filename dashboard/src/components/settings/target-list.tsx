@@ -1,6 +1,7 @@
 'use client';
 
 import type { ServerAnswer } from 'bot/api';
+import { cn } from 'cn';
 import { X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -14,6 +15,12 @@ interface ListProps {
   kind: TargetKind;
   server: ServerAnswer;
   max: number;
+}
+
+/** How many there are of the most there can be, at the end of a list. */
+function Count({ count, max }: { count: number; max: number }) {
+  const t = useTranslations('pickers');
+  return <span className='ml-auto shrink-0 text-xs text-muted-foreground tabular-nums'>{t('count', { count, max })}</span>;
 }
 
 interface TargetListProps extends ListProps {
@@ -34,6 +41,7 @@ export function TargetList({ kind, server, max, ids, onChange }: TargetListProps
         </span>
       ))}
       <TargetPicker kind={kind} server={server} picked={ids} max={max} onToggle={toggle} />
+      <Count count={ids.length} max={max} />
     </div>
   );
 }
@@ -45,7 +53,7 @@ interface NumberInputProps {
   label: string;
   value: number;
   isValid: boolean;
-  /** Short text in front of or after the number, like x for a multiplier. */
+  /** Short text in front of or after the number, which says what it does. */
   prefix?: string;
   suffix?: string;
   onChange: (value: number) => void;
@@ -59,13 +67,15 @@ function NumberInput({ label, value, isValid, prefix, suffix, onChange }: Number
   // What was typed, until the number is changed from elsewhere, like by discarding the changes
   const shown = Object.is(parse(text), value) ? text : written;
   return (
-    <InputGroup className='w-28 shrink-0'>
+    <InputGroup className={cn('shrink-0', suffix ? 'w-20' : 'w-28')}>
       {prefix && <InputGroupAddon>{prefix}</InputGroupAddon>}
       <InputGroupInput
         inputMode='decimal'
         aria-label={label}
         aria-invalid={!isValid}
         value={shown}
+        // Right beside what follows it, so they read as one, like 2x
+        className={cn(suffix && 'pr-px! text-right')}
         onChange={(event) => {
           setText(event.target.value);
           onChange(parse(event.target.value));
@@ -122,14 +132,17 @@ export function EntryList({ kind, server, max, entries, givable, initial, isVali
           ))}
         </ul>
       )}
-      <TargetPicker
-        kind={kind}
-        server={server}
-        picked={entries.map(({ id }) => id)}
-        max={max}
-        givable={givable}
-        onToggle={(id) => (entries.some((entry) => entry.id === id) ? remove(id) : onChange([...entries, { id, value: initial }]))}
-      />
+      <div className='flex items-center gap-2'>
+        <TargetPicker
+          kind={kind}
+          server={server}
+          picked={entries.map(({ id }) => id)}
+          max={max}
+          givable={givable}
+          onToggle={(id) => (entries.some((entry) => entry.id === id) ? remove(id) : onChange([...entries, { id, value: initial }]))}
+        />
+        <Count count={entries.length} max={max} />
+      </div>
     </div>
   );
 }

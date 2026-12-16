@@ -379,7 +379,8 @@
     "full": "That's the most there can be: {max}.",
     "remove": "Remove",
     "deletedRole": "Deleted role",
-    "deletedChannel": "Deleted channel"
+    "deletedChannel": "Deleted channel",
+    "count": "{count} of {max}"
   },
   "legal": {
     "imprint": {
@@ -748,12 +749,12 @@
         "hint": "If there are any, only members with one of these earn XP."
       }
     },
-    "rewardsHint": "Roles members get when they reach a level, also those who already have. Only roles below the bot's and yours can be given.",
-    "multipliersHint": "More or less XP in some channels or with some roles. If several apply, the highest one counts. They don't add up.",
+    "rewardsHint": "Roles for reaching a level, up to level {max, number}. Members who are already there get them too. Only roles below the bot's and yours can be given.",
+    "multipliersHint": "Double the XP with 2x or halve it with 0.5x, up to {max, number}x. If several apply, only the highest counts.",
     "winnersHint": "For whoever earned the most XP. Weeks and months start over at 00:00 UTC.",
     "filtersHint": "A category stands for every channel in it, and a thread counts as the channel it is in.",
-    "channelMultipliers": "Channels",
-    "roleMultipliers": "Roles",
+    "channelMultipliers": "Channel multipliers",
+    "roleMultipliers": "Role multipliers",
     "level": "Level",
     "multiplier": "Multiplier",
     "problems": {
