@@ -87,9 +87,10 @@ const WELCOME_ROWS = 4;
 
 /** The welcome page: its tabs and settings rows. A rough frame, since the page is still being rebuilt. */
 export function WelcomeSkeleton() {
+  const t = useTranslations();
   return (
     <>
-      <PageHeader title='Welcome and leave' />
+      <PageHeader title={t('guides.welcome.title')} />
       <div className='mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 p-4 md:py-8' aria-busy>
         <Skeleton className='h-9 w-72 max-w-full rounded-lg' />
         <div className='flex flex-col gap-7'>
