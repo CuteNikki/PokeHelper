@@ -1845,6 +1845,10 @@
       {
         "label": "Meilenstein-Reaktionen",
         "description": "Reagiert mit 🎉, wenn ein Meilenstein wie 100, 250, 500 oder 1000 gezählt wird."
+      },
+      {
+        "label": "Zählen auf der Website",
+        "description": "Alle sehen dort, wie weit ihr seid und wer am meisten gezählt hat, und dein Server steht mit den anderen in der Rangliste. Mitglieder können sich mit `/privacy` verstecken."
       }
     ],
     "customMessages.settings": [
@@ -1958,7 +1962,7 @@
       },
       {
         "label": "Bestenliste auf der Website",
-        "description": "Alle mit dem Link können sie sehen, mit Namen und Bildern. Mitglieder können sich mit `/privacy` verstecken."
+        "description": "Alle können sie sehen, mit Namen und Bildern. Mitglieder können sich mit `/privacy` verstecken."
       },
       {
         "label": "Sieger-Kanal",

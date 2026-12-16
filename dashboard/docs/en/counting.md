@@ -25,6 +25,12 @@ counting.settings
 
 > If someone deletes or edits the last number, the bot posts it again, so nobody can quietly break the count.
 
+## On the website
+
+Turn on **Counting on the Website** in `/counting-config settings`, and your game gets its own page with your highest number, the current run and who counted the most. Your server also joins the [leaderboards of all servers](/leaderboard), where everyone can see its name and icon. It's off until you turn it on.
+
+Members who don't want to be named there can press **Hide me** in `/privacy`. They keep their place, without their name and picture.
+
 ## Good to know
 
 - Numbers sent while the bot was offline still count once it's back.

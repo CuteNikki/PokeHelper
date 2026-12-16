@@ -1,6 +1,7 @@
 import {
   ActionRowBuilder,
   ButtonBuilder,
+  ButtonStyle,
   ContainerBuilder,
   TextDisplayBuilder,
   time,
@@ -17,6 +18,7 @@ import { formatDuration, formatNumber } from 'utility/duration';
 import { getTranslate, type Translate } from 'utility/i18next';
 import { buildPageRow, clampPage, findMeButton, type PageButton, readPageInput } from 'utility/pagination';
 import { quietMessageOf, type ResponsePayload, sendError } from 'utility/response';
+import { countingUrl } from 'utility/site';
 import { ThemeColors } from 'utility/theme';
 
 /** How many members or runs a page shows. */
@@ -50,17 +52,21 @@ function parseCountingPageModalId(customId: string): CountingList | null {
   return LISTS.includes(list as CountingList) ? (list as CountingList) : null;
 }
 
-/** The lines of a page, with page buttons when there's more than one page, and a find-me button on the leaderboard. */
-function buildPage(list: CountingList, lines: string[], page: number, pages: number, t: Translate): ResponsePayload {
+/**
+ * The lines of a page, with page buttons when there's more than one page, and a find-me button on the leaderboard.
+ * @param url The leaderboard on the website, if the server has it there.
+ */
+function buildPage(list: CountingList, lines: string[], page: number, pages: number, t: Translate, url?: string): ResponsePayload {
   const container = new ContainerBuilder().setAccentColor(ThemeColors.info).addTextDisplayComponents(new TextDisplayBuilder().setContent(lines.join('\n')));
   if (pages > 1) {
     const customId = (button: PageButton, target: number) =>
       `${COUNTING_PAGE_PREFIX}${list}:${target}${button === 'prev' || button === 'next' ? '' : `:${button}`}`;
     container.addActionRowComponents(buildPageRow(page, pages, customId, t));
-    if (list === 'leaderboard') {
-      container.addActionRowComponents(new ActionRowBuilder<ButtonBuilder>().addComponents(findMeButton(`${COUNTING_PAGE_PREFIX}${list}:${page}:me`, t)));
-    }
   }
+  const more = new ActionRowBuilder<ButtonBuilder>();
+  if (pages > 1 && list === 'leaderboard') more.addComponents(findMeButton(`${COUNTING_PAGE_PREFIX}${list}:${page}:me`, t));
+  if (url) more.addComponents(new ButtonBuilder().setStyle(ButtonStyle.Link).setURL(url).setLabel(t('leveling.leaderboard.website')));
+  if (more.components.length > 0) container.addActionRowComponents(more);
   return quietMessageOf(container);
 }
 
@@ -93,7 +99,8 @@ export async function buildCountingLeaderboard(guildId: string, requested: numbe
       accuracy: formatNumber(accuracy(counter.counted, counter.mistakes), t, { maximumFractionDigits: 1 }),
     }),
   );
-  return buildPage('leaderboard', [t('counting.leaderboard.title'), ...lines], page, pages, t);
+  const url = (await getCounting(guildId))?.publicLeaderboard ? countingUrl(guildId) : undefined;
+  return buildPage('leaderboard', [t('counting.leaderboard.title'), ...lines], page, pages, t, url);
 }
 
 /** A page of the runs, newest first, with how each ended. */

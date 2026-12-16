@@ -1,14 +1,26 @@
-import type { PublicLeaderboardAnswer } from 'bot/api';
+import type { GlobalBoard, PublicLeaderboardAnswer } from 'bot/api';
 
 type Period = PublicLeaderboardAnswer['period'];
 
 /** How the leaderboards are named in the address. All time is the one without a name. */
 export const PERIODS: Period[] = ['allTime', 'weekly', 'monthly'];
+/** What servers and members are ranked by across all servers. The first one is without a name in the address. */
+export const GLOBAL_BOARDS: GlobalBoard[] = ['highest', 'current', 'counted', 'members'];
 
-export const leaderboardPath = (serverId: string) => `/leaderboard/${serverId}`;
+export const GLOBAL_PATH = '/leaderboard';
+export const leaderboardPath = (serverId: string) => `${GLOBAL_PATH}/${serverId}`;
+export const countingPath = (serverId: string) => `${leaderboardPath(serverId)}/counting`;
 
-/** The address of a page of a leaderboard, with only what isn't the default in it. */
-export function leaderboardHref(serverId: string, { period = 'allTime', page = 1 }: { period?: Period; page?: number } = {}) {
-  const query = new URLSearchParams({ ...(period !== 'allTime' && { period }), ...(page > 1 && { page: String(page) }) }).toString();
-  return `${leaderboardPath(serverId)}${query && `?${query}`}`;
+/** An address with only what isn't the default in it. */
+function withQuery(path: string, page: number, choice: Record<string, string> = {}) {
+  const query = new URLSearchParams({ ...choice, ...(page > 1 && { page: String(page) }) }).toString();
+  return `${path}${query && `?${query}`}`;
 }
+
+export const leaderboardHref = (serverId: string, { period = 'allTime', page = 1 }: { period?: Period; page?: number } = {}) =>
+  withQuery(leaderboardPath(serverId), page, period === 'allTime' ? {} : { period });
+export const countingHref = (serverId: string, page = 1) => withQuery(countingPath(serverId), page);
+export const globalHref = (board: GlobalBoard, page = 1) => withQuery(GLOBAL_PATH, page, board === GLOBAL_BOARDS[0] ? {} : { board });
+
+/** One of the things an address asks for, or null if it's there several times or not at all. */
+export const single = (value: string | string[] | undefined) => (typeof value === 'string' ? value : null);

@@ -1,7 +1,26 @@
-import type { PublicLeaderboardEntry } from 'bot/api';
+import type { PublicPerson, ServerSummary } from 'bot/api';
 import { cn } from 'cn';
 import { Crown, UserRound } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
+import Link from 'next/link';
+
+import { ServerIcon } from '@/components/server-icon';
+
+/** Someone's or a server's place on a leaderboard, with everything already in words. */
+export interface Standing {
+  rank: number;
+  who: PublicPerson | ServerSummary;
+  /** What they're ranked by, like a level. */
+  value: string;
+  /** More about it, next to the value. */
+  detail: string;
+  /** More about it under the name. On the podium, there's only room for a server's. */
+  note?: React.ReactNode;
+  /** Where a click leads. */
+  href?: string;
+  /** Whether it's whoever is looking. */
+  isViewer?: boolean;
+}
 
 /** How many stand on the podium. */
 export const PODIUM = 3;
@@ -13,41 +32,56 @@ const STEPS = [
   { place: 'order-3 pb-5', ring: 'ring-orange-700', badge: 'bg-orange-700 text-white' },
 ];
 
-/** Someone's picture, or a blank one for those who aren't shown. */
-function Avatar({ person, className }: { person: PublicLeaderboardEntry['person']; className?: string }) {
+const isServer = (who: Standing['who']): who is ServerSummary => typeof who !== 'string' && 'id' in who;
+
+/** Someone's picture or a server's icon, or a blank one for those who aren't shown. */
+function Picture({ who, className }: { who: Standing['who']; className?: string }) {
+  if (isServer(who)) return <ServerIcon name={who.name} icon={who.icon} className={className} />;
   return (
     <span className={cn('grid shrink-0 place-items-center overflow-hidden rounded-full bg-muted text-muted-foreground', className)}>
-      {typeof person === 'string' ? (
+      {typeof who === 'string' ? (
         <UserRound className='size-1/2' />
       ) : (
         // eslint-disable-next-line @next/next/no-img-element -- Discord already has it in this size
-        <img src={person.avatar} alt='' referrerPolicy='no-referrer' className='size-full object-cover' />
+        <img src={who.avatar} alt='' referrerPolicy='no-referrer' className='size-full object-cover' />
       )}
     </span>
   );
 }
 
-function Name({ person, className }: { person: PublicLeaderboardEntry['person']; className?: string }) {
+function Name({ who, href, className }: { who: Standing['who']; href?: string; className?: string }) {
   const t = useTranslations('leaderboard.person');
-  return typeof person === 'string' ? (
-    <span className={cn('truncate text-muted-foreground italic', className)}>{t(person)}</span>
-  ) : (
-    <span className={cn('truncate', className)}>{person.name}</span>
+  if (typeof who === 'string') return <span className={cn('truncate text-muted-foreground italic', className)}>{t(who)}</span>;
+  return (
+    <span className={cn('truncate', className)}>
+      {href ? (
+        // The whole place can be clicked, not only the name
+        <Link
+          href={href}
+          prefetch={false}
+          className='outline-none after:absolute after:inset-0 after:rounded-[inherit] focus-visible:after:ring-3 focus-visible:after:ring-ring/50 focus-visible:after:ring-inset'
+        >
+          {who.name}
+        </Link>
+      ) : (
+        who.name
+      )}
+    </span>
   );
 }
 
 /** The way to the next level. What it shows is next to it in words, except for how far it is. */
-function Progress({ entry, className }: { entry: PublicLeaderboardEntry; className?: string }) {
+export function Progress({ level, progress }: { level: number; progress: number }) {
   const t = useTranslations('leaderboard');
-  const percent = Math.floor(entry.progress * 100);
+  const percent = Math.floor(progress * 100);
   return (
     <span
       role='progressbar'
-      aria-label={t('progress', { level: entry.level + 1 })}
+      aria-label={t('progress', { level: level + 1 })}
       aria-valuenow={percent}
       aria-valuemin={0}
       aria-valuemax={100}
-      className={cn('block h-1.5 overflow-hidden rounded-full bg-muted', className)}
+      className='block h-1.5 max-w-60 overflow-hidden rounded-full bg-muted'
     >
       <span className='block h-full rounded-full bg-primary' style={{ width: `${percent}%` }} />
     </span>
@@ -55,57 +89,85 @@ function Progress({ entry, className }: { entry: PublicLeaderboardEntry; classNa
 }
 
 /** The first three, side by side with the first one in the middle and higher. */
-export function Podium({ entries, viewerRank }: { entries: PublicLeaderboardEntry[]; viewerRank?: number }) {
-  const t = useTranslations('leaderboard');
-  const format = useFormatter();
+function Podium({ standings }: { standings: Standing[] }) {
   return (
-    <ol className='mt-14 grid grid-cols-3 items-end gap-2 sm:gap-4'>
-      {entries.map((entry, index) => (
+    <ol className='mt-18 grid grid-cols-3 items-end gap-2 sm:gap-4'>
+      {standings.map(({ rank, who, value, detail, note, href, isViewer }, index) => (
         <li
-          key={entry.rank}
+          key={rank}
           className={cn(
             'relative flex min-w-0 flex-col items-center rounded-2xl border bg-card px-2 text-center shadow-lg shadow-primary/5 sm:px-4 dark:shadow-black/20',
             STEPS[index].place,
-            entry.rank === viewerRank && 'border-primary',
+            href && 'transition-colors hover:border-primary',
+            isViewer && 'border-primary',
           )}
         >
           <span className='relative -mt-8'>
             {index === 0 && <Crown aria-hidden className='absolute -top-7 left-1/2 size-7 -translate-x-1/2 fill-amber-400 text-amber-500' />}
-            <Avatar person={entry.person} className={cn('size-16 ring-4 sm:size-20', STEPS[index].ring)} />
+            <Picture who={who} className={cn('size-16 ring-4 sm:size-20', isServer(who) && 'rounded-2xl text-xl', STEPS[index].ring)} />
             <span
               className={cn(
                 'absolute -bottom-2 left-1/2 grid size-6 -translate-x-1/2 place-items-center rounded-full text-xs font-bold tabular-nums',
                 STEPS[index].badge,
               )}
             >
-              {entry.rank}
+              {rank}
             </span>
           </span>
-          <Name person={entry.person} className='mt-4 max-w-full font-heading font-extrabold sm:text-lg' />
-          <span className='mt-1 text-sm font-medium'>{t('level', { level: entry.level })}</span>
-          <span className='text-xs text-muted-foreground tabular-nums sm:text-sm'>{t('xp', { xp: format.number(entry.xp) })}</span>
+          <Name who={who} href={href} className='mt-4 max-w-full font-heading font-extrabold sm:text-lg' />
+          <span className='mt-1 text-sm font-medium tabular-nums'>{value}</span>
+          <span className='text-xs text-muted-foreground tabular-nums sm:text-sm'>{detail}</span>
+          {isServer(who) && note}
         </li>
       ))}
     </ol>
   );
 }
 
-/** Someone's place in the list under the podium. */
-export function Row({ entry, isViewer }: { entry: PublicLeaderboardEntry; isViewer: boolean }) {
-  const t = useTranslations('leaderboard');
+/** A place in the list under the podium. */
+function Row({ rank, who, value, detail, note, href, isViewer }: Standing) {
   const format = useFormatter();
   return (
-    <li className={cn('flex items-center gap-3 px-4 py-3 sm:gap-4 sm:px-5', isViewer && 'bg-primary/10')}>
-      <span className='w-8 shrink-0 text-right text-sm font-medium text-muted-foreground tabular-nums'>{format.number(entry.rank)}</span>
-      <Avatar person={entry.person} className='size-10' />
+    <li
+      className={cn('relative flex items-center gap-3 px-4 py-3 sm:gap-4 sm:px-5', href && 'transition-colors hover:bg-muted/50', isViewer && 'bg-primary/10')}
+    >
+      <span className='w-8 shrink-0 text-right text-sm font-medium text-muted-foreground tabular-nums'>{format.number(rank)}</span>
+      <Picture who={who} className='size-10' />
       <span className='grid min-w-0 flex-1 gap-1.5'>
-        <Name person={entry.person} className='font-medium' />
-        <Progress entry={entry} className='max-w-60' />
+        <Name who={who} href={href} className='font-medium' />
+        {note}
       </span>
-      <span className='grid shrink-0 text-right'>
-        <span className='text-sm font-medium'>{t('level', { level: entry.level })}</span>
-        <span className='text-xs text-muted-foreground tabular-nums'>{t('xp', { xp: format.number(entry.xp) })}</span>
+      <span className='grid shrink-0 text-right tabular-nums'>
+        <span className='text-sm font-medium'>{value}</span>
+        <span className='text-xs text-muted-foreground'>{detail}</span>
       </span>
     </li>
+  );
+}
+
+/**
+ * A page of a leaderboard, with the first three on a podium.
+ * @param children What's above the list, in the same card.
+ */
+export function Standings({ label, standings, children }: { label: string; standings: Standing[]; children?: React.ReactNode }) {
+  // Only with someone on each step
+  const podium = standings[0]?.rank === 1 && standings.length >= PODIUM ? standings.slice(0, PODIUM) : [];
+  const rows = standings.slice(podium.length);
+  return (
+    <>
+      {podium.length > 0 && <Podium standings={podium} />}
+      {(rows.length > 0 || children) && (
+        <section aria-label={label} className='mt-6 overflow-hidden rounded-2xl border bg-card shadow-lg shadow-primary/5 dark:shadow-black/20'>
+          {children}
+          {rows.length > 0 && (
+            <ol start={rows[0].rank} className='divide-y'>
+              {rows.map((standing) => (
+                <Row key={standing.rank} {...standing} />
+              ))}
+            </ol>
+          )}
+        </section>
+      )}
+    </>
   );
 }

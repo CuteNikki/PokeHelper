@@ -398,6 +398,12 @@
     }
   },
   "pages": {
+    "leaderboard": {
+      "label": "Bestenlisten",
+      "short": "Welcher Server am weitesten gezählt hat",
+      "title": "Bestenlisten im Zählen",
+      "about": "Welcher Server am weitesten gezählt hat und wer am meisten."
+    },
     "changelog": {
       "label": "Changelog",
       "short": "Was es Neues gibt, das Neueste zuerst",
@@ -753,7 +759,7 @@
       },
       "publicLeaderboard": {
         "label": "Öffentliche Bestenliste",
-        "hint": "Alle mit dem Link können sie sehen, mit Namen und Bildern. Mitglieder können sich mit /privacy verstecken."
+        "hint": "Alle können sie sehen, mit Namen und Bildern. Mitglieder können sich mit /privacy verstecken."
       }
     },
     "rewardsHint": "Rollen fürs Erreichen eines Levels, bis Level {max, number}. Wer schon so weit ist, bekommt sie auch. Nur Rollen unter der des Bots und deiner können vergeben werden.",
@@ -780,7 +786,6 @@
   "leaderboard": {
     "title": "Bestenliste von {server}",
     "about": "Wer auf {server} die meisten XP hat, insgesamt, diese Woche und diesen Monat.",
-    "heading": "Bestenliste",
     "periods": {
       "label": "Zeitraum",
       "allTime": "Gesamt",
@@ -816,8 +821,49 @@
     },
     "notFound": {
       "title": "Hier ist keine Bestenliste",
-      "text": "Dieser Server hat seine Bestenliste nur auf Discord. Sein Team kann sie in den Leveling-Einstellungen hierher stellen.",
-      "button": "So funktioniert Leveling"
+      "text": "Dieser Server hat seine Bestenlisten nur auf Discord. Sein Team kann sie in den Einstellungen von Leveling und Zählen hierher stellen.",
+      "button": "Alle Server ansehen"
+    },
+    "boards": {
+      "label": "Bestenlisten",
+      "leveling": "Leveling",
+      "counting": "Zählen"
+    },
+    "counting": {
+      "title": "Zählen auf {server}",
+      "about": "Wie weit {server} gezählt hat und wer am meisten gezählt hat.",
+      "highest": "Höchste Zahl",
+      "current": "Aktuelle Zahl",
+      "counted": "Gezählte Zahlen",
+      "globalRank": "Unter allen Servern",
+      "allServers": "Alle Server",
+      "livesLeft": "{left} von {max} Leben übrig",
+      "noLives": "Unbegrenzte Leben",
+      "runs": "{count, plural, =0 {Erste Runde} one {# Runde davor} other {# Runden davor}}",
+      "counters": "Wer am meisten gezählt hat",
+      "accuracy": "{percent} % richtig",
+      "empty": "Wer zuerst 1 schreibt, geht in Führung."
+    },
+    "global": {
+      "label": "Sortiert nach",
+      "boards": {
+        "highest": "Höchste Zahl",
+        "current": "Aktuelle Zahl",
+        "counted": "Am meisten gezählt",
+        "members": "Mitglieder"
+      },
+      "about": {
+        "highest": "Die höchste Zahl, die jeder Server je erreicht hat.",
+        "current": "Wie weit jeder Server in seiner aktuellen Runde ist.",
+        "counted": "Wie viele Zahlen jeder Server in allen Runden gezählt hat.",
+        "members": "Wer am meisten gezählt hat, auf allen Servern hier zusammen."
+      },
+      "servers": "{count} Server",
+      "people": "{count, plural, one {# Person} other {# Personen}}",
+      "numbers": "Zahlen",
+      "lives": "{count} Leben",
+      "empty": "Noch kein Server hat sein Zählspiel hierher gestellt.",
+      "join": "Soll dein Server hier stehen? Schalte <link>Zählen auf der Website</link> ein."
     }
   }
 }

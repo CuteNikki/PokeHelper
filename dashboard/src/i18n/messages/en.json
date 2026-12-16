@@ -398,6 +398,12 @@
     }
   },
   "pages": {
+    "leaderboard": {
+      "label": "Leaderboards",
+      "short": "Which server counted the furthest",
+      "title": "Counting leaderboards",
+      "about": "Which server counted the furthest, and who counted the most."
+    },
     "changelog": {
       "label": "Changelog",
       "short": "What's new, newest first",
@@ -753,7 +759,7 @@
       },
       "publicLeaderboard": {
         "label": "Public leaderboard",
-        "hint": "Everyone with the link can see it, with names and pictures. Members can hide themselves with /privacy."
+        "hint": "Everyone can see it, with names and pictures. Members can hide themselves with /privacy."
       }
     },
     "rewardsHint": "Roles for reaching a level, up to level {max, number}. Members who are already there get them too. Only roles below the bot's and yours can be given.",
@@ -780,7 +786,6 @@
   "leaderboard": {
     "title": "{server} leaderboard",
     "about": "Who has the most XP on {server}, all time, this week and this month.",
-    "heading": "Leaderboard",
     "periods": {
       "label": "Period",
       "allTime": "All time",
@@ -816,8 +821,49 @@
     },
     "notFound": {
       "title": "No leaderboard here",
-      "text": "This server keeps its leaderboard on Discord. Its staff can put it here in the leveling settings.",
-      "button": "How leveling works"
+      "text": "This server keeps its leaderboards on Discord. Its staff can put them here in the settings of leveling and counting.",
+      "button": "See all servers"
+    },
+    "boards": {
+      "label": "Leaderboards",
+      "leveling": "Leveling",
+      "counting": "Counting"
+    },
+    "counting": {
+      "title": "Counting on {server}",
+      "about": "How far {server} has counted, and who counted the most.",
+      "highest": "Highest number",
+      "current": "Current number",
+      "counted": "Numbers counted",
+      "globalRank": "Among all servers",
+      "allServers": "All servers",
+      "livesLeft": "{left} of {max} lives left",
+      "noLives": "Unlimited lives",
+      "runs": "{count, plural, =0 {First run} one {# run before this} other {# runs before this}}",
+      "counters": "Top counters",
+      "accuracy": "{percent}% right",
+      "empty": "Whoever sends 1 first takes the lead."
+    },
+    "global": {
+      "label": "Ranked by",
+      "boards": {
+        "highest": "Highest number",
+        "current": "Current number",
+        "counted": "Most counted",
+        "members": "Members"
+      },
+      "about": {
+        "highest": "The highest number each server has ever reached.",
+        "current": "How far each server is in its current run.",
+        "counted": "How many numbers each server has counted in all its runs.",
+        "members": "Who counted the most numbers, on all servers here together."
+      },
+      "servers": "{count, plural, one {# server} other {# servers}}",
+      "people": "{count, plural, one {# person} other {# people}}",
+      "numbers": "numbers",
+      "lives": "{count, plural, one {# life} other {# lives}}",
+      "empty": "No server has put its counting game here yet.",
+      "join": "Want your server here? Turn on <link>Counting on the Website</link>."
     }
   }
 }

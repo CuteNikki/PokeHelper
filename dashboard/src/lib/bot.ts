@@ -7,6 +7,8 @@ import type {
   FeaturesAnswer,
   LevelingAnswer,
   LevelingSaveInput,
+  GlobalLeaderboardAnswer,
+  PublicCountingAnswer,
   PublicLeaderboardAnswer,
   ServerAnswer,
   ServersAnswer,
@@ -46,13 +48,21 @@ async function ask<T>(userId: string | null, path: string, method = 'GET', body?
 }
 
 const serverPath = (serverId: string) => `/servers/${encodeURIComponent(serverId)}`;
+const leaderboardsPath = (serverId: string) => `/leaderboards/${encodeURIComponent(serverId)}`;
 
 export const fetchBot = () => ask<BotAnswer>(null, '/bot');
 export const fetchStatus = () => ask<StatusAnswer>(null, '/status');
 /** For everyone, whoever is logged in or nobody. */
 export function fetchLeaderboard(serverId: string, { period, page }: { period: string | null; page: string | null }, userId: string | null) {
   const query = new URLSearchParams({ ...(period && { period }), ...(page && { page }) });
-  return ask<PublicLeaderboardAnswer>(userId, `/leaderboards/${encodeURIComponent(serverId)}?${query}`);
+  return ask<PublicLeaderboardAnswer>(userId, `${leaderboardsPath(serverId)}/leveling?${query}`);
+}
+export const fetchCounting = (serverId: string, page: string | null, userId: string | null) =>
+  ask<PublicCountingAnswer>(userId, `${leaderboardsPath(serverId)}/counting?${new URLSearchParams(page ? { page } : {})}`);
+/** Counting across all servers that are on the website. */
+export function fetchGlobalLeaderboard({ board, page }: { board: string | null; page: string | null }, userId: string | null) {
+  const query = new URLSearchParams({ ...(board && { board }), ...(page && { page }) });
+  return ask<GlobalLeaderboardAnswer>(userId, `/leaderboards?${query}`);
 }
 export const fetchBotServers = (userId: string, ids: string[]) => ask<ServersAnswer>(userId, `/servers?ids=${ids.join(',')}`);
 export const fetchServer = (userId: string, serverId: string) => ask<ServerAnswer>(userId, serverPath(serverId));

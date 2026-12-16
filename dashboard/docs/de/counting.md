@@ -25,6 +25,12 @@ counting.settings
 
 > Löscht oder bearbeitet jemand die letzte Zahl, postet der Bot sie nochmal. So kann niemand heimlich die Runde sabotieren.
 
+## Auf der Website
+
+Schalte **Zählen auf der Website** in `/counting-config settings` ein, und euer Spiel bekommt eine eigene Seite mit eurer höchsten Zahl, der aktuellen Runde und wer am meisten gezählt hat. Dein Server steht dann auch in den [Bestenlisten aller Server](/leaderboard), wo alle seinen Namen und sein Icon sehen. Vorher ist es aus.
+
+Wer dort nicht mit Namen stehen will, drückt **Mich verstecken** in `/privacy`. Der Platz bleibt, nur ohne Name und Bild.
+
 ## Gut zu wissen
 
 - Zahlen, die geschickt wurden, während der Bot offline war, zählen trotzdem, sobald er zurück ist.

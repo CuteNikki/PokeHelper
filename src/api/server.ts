@@ -5,6 +5,7 @@ import { t } from 'i18next';
 
 import { requireAccess } from 'api/access';
 import { asSnowflake } from 'api/content';
+import { getGlobalLeaderboard, getPublicCounting } from 'api/countingLeaderboard';
 import { ApiError } from 'api/error';
 import { getPublicLeaderboard } from 'api/leaderboard';
 import { getLeveling, saveLeveling } from 'api/leveling';
@@ -34,11 +35,15 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
   if (request.method === 'GET' && pathname === '/status') return describeStatus(client);
 
   const [root, guildId, page, action, ...rest] = pathname.slice(1).split('/');
-  if (request.method === 'GET' && root === 'leaderboards' && page === undefined) {
+  if (request.method === 'GET' && root === 'leaderboards' && action === undefined) {
     // Everyone may look, logged in or not
-    const viewer = request.headers.get('X-User-Id');
-    const query = { period: searchParams.get('period'), page: searchParams.get('page') };
-    return getPublicLeaderboard(client, asSnowflake(guildId), query, viewer === null ? null : asSnowflake(viewer));
+    const sender = request.headers.get('X-User-Id');
+    const viewerId = sender === null ? null : asSnowflake(sender);
+    const shown = searchParams.get('page');
+    if (guildId === undefined) return getGlobalLeaderboard(client, { board: searchParams.get('board'), page: shown }, viewerId);
+    if (page === 'leveling') return getPublicLeaderboard(client, asSnowflake(guildId), { period: searchParams.get('period'), page: shown }, viewerId);
+    if (page === 'counting') return getPublicCounting(client, asSnowflake(guildId), shown, viewerId);
+    throw new ApiError('notFound');
   }
 
   const userId = asSnowflake(request.headers.get('X-User-Id'));

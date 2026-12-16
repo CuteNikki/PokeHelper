@@ -192,9 +192,77 @@ export interface LevelingMultiplier {
   multiplier: number;
 }
 
-/** GET /leaderboards/:id: a page of a server's leaderboard, for everyone, if the server has it on the website. */
+/** A server's leaderboards that everyone can see on the website. */
+export type PublicBoard = 'leveling' | 'counting';
+
+/** Who it is on a leaderboard everyone can see, unless they hid themselves or left the server. */
+export type PublicPerson = { name: string; avatar: string } | 'hidden' | 'left';
+
+/** Where whoever is looking is, if they're logged in and on the leaderboard. */
+export type PublicViewer = { rank: number; page: number; isHidden: boolean } | null;
+
+/**
+ * What servers are ranked by in counting: their highest number, how far they are now, or how many numbers were counted there. Or their
+ * members, by how many they counted.
+ */
+export type GlobalBoard = 'highest' | 'current' | 'counted' | 'members';
+
+/** GET /leaderboards: counting across all servers that are on the website. */
+export interface GlobalLeaderboardAnswer {
+  board: GlobalBoard;
+  /** From 1. */
+  page: number;
+  pages: number;
+  /** How many servers or people are on it. */
+  total: number;
+  /** Empty on the members' board, like members on the others. */
+  servers: {
+    rank: number;
+    value: number;
+    /** When they got there. Not known for how many were counted. */
+    at: number | null;
+    /** How many wrong numbers end a run, or null if none do, which makes it a lot easier. */
+    lives: number | null;
+    server: ServerSummary;
+  }[];
+  members: (PublicCounter & { isViewer: boolean })[];
+}
+
+export interface PublicCounter {
+  rank: number;
+  counted: number;
+  /** In percent. */
+  accuracy: number;
+  person: PublicPerson;
+}
+
+/** GET /leaderboards/:id/counting: a server's counting game and who counted the most in it. */
+export interface PublicCountingAnswer {
+  server: ServerSummary;
+  boards: PublicBoard[];
+  page: number;
+  pages: number;
+  total: number;
+  game: {
+    current: number;
+    highest: number;
+    highestAt: number | null;
+    /** How many numbers were counted in all runs together. */
+    counted: number;
+    runs: number;
+    /** Null where wrong numbers don't end a run. */
+    lives: { left: number; max: number } | null;
+    /** Its place among all servers by the highest number, or null before anyone counted. */
+    globalRank: number | null;
+  };
+  viewer: PublicViewer;
+  entries: PublicCounter[];
+}
+
+/** GET /leaderboards/:id/leveling: a page of a server's leaderboard, for everyone, if the server has it on the website. */
 export interface PublicLeaderboardAnswer {
   server: ServerSummary;
+  boards: PublicBoard[];
   period: 'allTime' | 'weekly' | 'monthly';
   /** From 1. */
   page: number;
@@ -203,8 +271,7 @@ export interface PublicLeaderboardAnswer {
   total: number;
   /** When it starts over, or null for the one that doesn't. */
   resetsAt: number | null;
-  /** Where whoever is looking is, if they're logged in and on it. */
-  viewer: { rank: number; page: number; isHidden: boolean } | null;
+  viewer: PublicViewer;
   entries: PublicLeaderboardEntry[];
 }
 
@@ -214,8 +281,7 @@ export interface PublicLeaderboardEntry {
   level: number;
   /** How far they are to the next level, from 0 to 1. */
   progress: number;
-  /** Who it is, unless they hid themselves or left the server. */
-  person: { name: string; avatar: string } | 'hidden' | 'left';
+  person: PublicPerson;
 }
 
 /** Everything of /leveling-config. Channel lists can have categories too, which stand for every channel in them. */

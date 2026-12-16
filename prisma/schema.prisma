@@ -274,6 +274,8 @@ model GuildCounting {
   regenerateLives    Boolean @default(false) // whether milestones give back a life
   allowMath          Boolean @default(false)
   milestoneReactions Boolean @default(false)
+  // Whether everyone can see the game on the website, where it's ranked with the other servers' ones
+  publicLeaderboard  Boolean @default(false)
   channelId          String
 
   // State

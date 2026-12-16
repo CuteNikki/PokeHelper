@@ -105,5 +105,14 @@ export const countingSettings = createSettingsPanel<GuildCounting>({
       get: (config) => config.milestoneReactions,
       set: (guildId, milestoneReactions) => update(guildId, { milestoneReactions }),
     },
+    {
+      type: 'boolean',
+      key: 'publicLeaderboard',
+      defaultValue: false,
+      label: (t) => t('counting.settings.publicLeaderboard.label'),
+      description: (t) => t('counting.settings.publicLeaderboard.description'),
+      get: (config) => config.publicLeaderboard,
+      set: (guildId, publicLeaderboard) => update(guildId, { publicLeaderboard }),
+    },
   ],
 });

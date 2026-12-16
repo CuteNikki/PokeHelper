@@ -1,0 +1,146 @@
+import type { PublicBoard, PublicViewer, ServerSummary } from 'bot/api';
+import { cn } from 'cn';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { getFormatter, getTranslations } from 'next-intl/server';
+import Link from 'next/link';
+
+import { Landscape } from '@/components/scene/landscape';
+import { PeekingMascot } from '@/components/scene/peeking-mascot';
+import { ServerIcon } from '@/components/server-icon';
+import { Button } from '@/components/ui/button';
+import { countingPath, leaderboardPath } from '@/lib/leaderboard';
+import { getSession } from '@/lib/session';
+
+const LINK = 'shrink-0 font-medium text-primary underline-offset-4 hover:underline dark:text-foreground';
+
+/** Where every leaderboard is on: the landscape behind its heading, and everything else under it. */
+export function Stage({ children }: { children: React.ReactNode }) {
+  return (
+    <div className='relative isolate'>
+      <div className='absolute inset-x-0 -top-14 -z-10 h-112'>
+        <Landscape />
+      </div>
+      <div className='shell max-w-4xl py-14 sm:py-20'>{children}</div>
+    </div>
+  );
+}
+
+const BOARD_PATHS: Record<PublicBoard, (serverId: string) => string> = { leveling: leaderboardPath, counting: countingPath };
+
+/** Whose leaderboard it is, with its other ones if there are any. */
+export async function ServerHeading({ server, boards, board }: { server: ServerSummary; boards: PublicBoard[]; board: PublicBoard }) {
+  const t = await getTranslations('leaderboard');
+  return (
+    <>
+      <header className='flex items-center gap-4 sm:gap-5'>
+        <ServerIcon name={server.name} icon={server.icon} className='size-16 rounded-2xl text-xl shadow-lg sm:size-20' />
+        <div className='min-w-0'>
+          <h1 className='font-heading text-3xl leading-tight font-black tracking-tight wrap-break-word sm:text-5xl'>{server.name}</h1>
+          <p className='mt-1 text-lg text-foreground/75'>{t(`boards.${board}`)}</p>
+        </div>
+      </header>
+      {boards.length > 1 && (
+        <div className='mt-8'>
+          <Tabs
+            label={t('boards.label')}
+            tabs={boards.map((entry) => ({ label: t(`boards.${entry}`), href: BOARD_PATHS[entry](server.id), isOpen: entry === board }))}
+          />
+        </div>
+      )}
+    </>
+  );
+}
+
+/** Links that look like tabs. They go onto another line where there's no room for all of them. */
+export function Tabs({ label, tabs }: { label: string; tabs: { label: string; href: string; isOpen: boolean }[] }) {
+  return (
+    <nav aria-label={label} className='inline-flex flex-wrap rounded-lg border bg-card p-1 text-sm font-medium'>
+      {tabs.map((tab) => (
+        <Link
+          key={tab.href}
+          href={tab.href}
+          scroll={false}
+          prefetch={false}
+          aria-current={tab.isOpen ? 'page' : undefined}
+          className={cn(
+            'rounded-md px-3 py-1.5 transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+            tab.isOpen ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground',
+          )}
+        >
+          {tab.label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+/** Where whoever is looking is, or how they find out. */
+export async function Viewer({ viewer, page, hrefOf }: { viewer: PublicViewer; page: number; hrefOf: (page: number) => string }) {
+  const t = await getTranslations('leaderboard.viewer');
+  const format = await getFormatter();
+  const session = await getSession();
+  return (
+    <div className='flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b bg-muted/40 px-4 py-3 text-sm last:border-b-0 sm:px-5'>
+      {viewer ? (
+        <>
+          <p>
+            {t.rich('place', { rank: format.number(viewer.rank), strong: (text) => <strong>{text}</strong> })}
+            {viewer.isHidden && <span className='text-muted-foreground'> {t('hidden')}</span>}
+          </p>
+          {viewer.page !== page && (
+            <Link href={hrefOf(viewer.page)} prefetch={false} className={LINK}>
+              {t('show')}
+            </Link>
+          )}
+        </>
+      ) : (
+        <>
+          <p className='text-muted-foreground'>{t(session ? 'notOnIt' : 'loggedOut')}</p>
+          {!session && (
+            <a href={`/api/auth/login?${new URLSearchParams({ returnTo: hrefOf(1) })}`} className={LINK}>
+              {t('logIn')}
+            </a>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+export async function Pages({ page, pages, hrefOf }: { page: number; pages: number; hrefOf: (page: number) => string }) {
+  const t = await getTranslations('leaderboard.pages');
+  if (pages === 1) return null;
+  const step = (target: number, label: string, icon: React.ReactNode, isAfter: boolean) => {
+    const content = isAfter ? [label, icon] : [icon, label];
+    // Kept in its place at the first and last page, so the other one doesn't move
+    return target < 1 || target > pages ? (
+      <Button variant='outline' disabled>
+        {content}
+      </Button>
+    ) : (
+      <Button asChild variant='outline'>
+        <Link href={hrefOf(target)} prefetch={false}>
+          {content}
+        </Link>
+      </Button>
+    );
+  };
+  return (
+    <nav aria-label={t('label')} className='mt-6 flex items-center justify-between gap-3'>
+      {step(page - 1, t('previous'), <ChevronLeft key='icon' />, false)}
+      <p className='text-sm text-muted-foreground tabular-nums'>{t('current', { page, pages })}</p>
+      {step(page + 1, t('next'), <ChevronRight key='icon' />, true)}
+    </nav>
+  );
+}
+
+/** What's there before anyone is on a leaderboard. */
+export function Empty({ title, text }: { title: string; text: string }) {
+  return (
+    <div className='mt-6 flex flex-col items-center rounded-2xl border bg-card px-6 pt-12 text-center shadow-lg shadow-primary/5 dark:shadow-black/20'>
+      <h2 className='font-heading text-2xl font-extrabold'>{title}</h2>
+      <p className='mt-2 mb-10 text-pretty text-muted-foreground'>{text}</p>
+      <PeekingMascot />
+    </div>
+  );
+}

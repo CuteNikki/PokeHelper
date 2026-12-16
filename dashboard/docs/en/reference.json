@@ -1845,6 +1845,10 @@
       {
         "label": "Milestone Reactions",
         "description": "React with 🎉 when a milestone is counted, like 100, 250, 500 or 1000."
+      },
+      {
+        "label": "Counting on the Website",
+        "description": "Everyone can see your count and who counted the most there, and your server is ranked with the others. Members can hide themselves with `/privacy`."
       }
     ],
     "customMessages.settings": [
@@ -1958,7 +1962,7 @@
       },
       {
         "label": "Leaderboard on the Website",
-        "description": "Everyone with the link can see it, with names and pictures. Members can hide themselves with `/privacy`."
+        "description": "Everyone can see it, with names and pictures. Members can hide themselves with `/privacy`."
       },
       {
         "label": "Winners Channel",

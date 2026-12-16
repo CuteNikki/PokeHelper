@@ -1,0 +1,48 @@
+import type { Client, Guild } from 'discord.js';
+
+import type { PublicPerson } from 'api/types';
+
+import { RecentCache } from 'utility/cache';
+import { fetchMember } from 'utility/discord';
+
+const AVATAR_SIZE = 128;
+
+type Person = Exclude<PublicPerson, string>;
+
+/** Who members are, or null for those who left. Kept for a while, so opening a page over and over doesn't ask Discord each time. */
+const people = new RecentCache<(Person & { global: Person }) | null>(10_000, 5 * 60 * 1000);
+
+const findPerson = (guild: Guild, userId: string) =>
+  people
+    .get(`${guild.id}:${userId}`, async () => {
+      const member = guild.members.cache.get(userId) ?? (await fetchMember(guild, userId));
+      // Thrown, so it isn't kept as someone who left
+      if (member === undefined) throw new Error(`Discord couldn't be asked about ${userId}`);
+      const picture = { extension: 'webp', size: AVATAR_SIZE } as const;
+      return (
+        member && {
+          name: member.displayName,
+          avatar: member.displayAvatarURL(picture),
+          global: { name: member.user.displayName, avatar: member.user.displayAvatarURL(picture) },
+        }
+      );
+    })
+    .catch(() => null);
+
+/** How someone is shown on a server's leaderboard: with their name there, unless they hid themselves or left. */
+export async function describePerson(guild: Guild, userId: string, hidden: ReadonlySet<string>): Promise<PublicPerson> {
+  if (hidden.has(userId)) return 'hidden';
+  const person = await findPerson(guild, userId);
+  return person ? { name: person.name, avatar: person.avatar } : 'left';
+}
+
+/** How someone is shown on a leaderboard of several servers: with their own name, unless they hid themselves or left all of them. */
+export async function describePersonAcross(client: Client, guildIds: string[], userId: string, hidden: ReadonlySet<string>): Promise<PublicPerson> {
+  if (hidden.has(userId)) return 'hidden';
+  for (const guildId of guildIds) {
+    const guild = client.guilds.cache.get(guildId);
+    const person = guild && (await findPerson(guild, userId));
+    if (person) return person.global;
+  }
+  return 'left';
+}

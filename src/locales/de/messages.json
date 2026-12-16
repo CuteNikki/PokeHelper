@@ -200,6 +200,10 @@
       "milestoneReactions": {
         "label": "Meilenstein-Reaktionen",
         "description": "Reagiert mit 🎉, wenn ein Meilenstein wie 100, 250, 500 oder 1000 gezählt wird."
+      },
+      "publicLeaderboard": {
+        "label": "Zählen auf der Website",
+        "description": "Alle sehen dort, wie weit ihr seid und wer am meisten gezählt hat, und dein Server steht mit den anderen in der Rangliste. Mitglieder können sich mit {{command.privacy}} verstecken."
       }
     },
     "info": {
@@ -547,8 +551,8 @@
     },
     "website": {
       "title": "Bestenlisten auf der Website",
-      "shown": "Server können ihre Bestenliste auf die Website stellen, wo alle deinen Namen, dein Bild und deine XP sehen",
-      "hidden": "Dein Name und dein Bild fehlen dort, nur dein Platz und deine XP sind zu sehen",
+      "shown": "Server können ihre Bestenlisten auf die Website stellen, wo alle deinen Namen, dein Bild, deine XP und wie viel du gezählt hast sehen",
+      "hidden": "Dein Name und dein Bild fehlen dort, nur dein Platz und deine Zahlen sind zu sehen",
       "hide": "Mich verstecken",
       "show": "Mich anzeigen"
     },
@@ -1418,7 +1422,7 @@
       },
       "publicLeaderboard": {
         "label": "Bestenliste auf der Website",
-        "description": "Alle mit dem Link können sie sehen, mit Namen und Bildern. Mitglieder können sich mit {{command.privacy}} verstecken."
+        "description": "Alle können sie sehen, mit Namen und Bildern. Mitglieder können sich mit {{command.privacy}} verstecken."
       },
       "winnersChannel": {
         "label": "Sieger-Kanal",

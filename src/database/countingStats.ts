@@ -68,3 +68,34 @@ export const getCountingUser = async (guildId: string, userId: string) => {
 
 /** Get how many runs a guild's counting game had, including the ongoing one. */
 export const getRunCount = async (guildId: string) => prisma.countingRun.count({ where: { guildId } });
+
+/** The games that are on the website, with what they're ranked by. Ones that are turned off aren't. */
+export const getPublicCountings = async () =>
+  prisma.guildCounting.findMany({
+    where: { enabled: true, publicLeaderboard: true },
+    select: { guildId: true, maxLives: true, lastNumber: true, lastNumberAt: true, highestNumber: true, highestNumberAt: true },
+  });
+export type PublicCounting = Awaited<ReturnType<typeof getPublicCountings>>[number];
+
+/** How many numbers were counted in each of these guilds. */
+export const getCountedTotals = async (guildIds: string[]): Promise<ReadonlyMap<string, number>> =>
+  new Map(
+    (await prisma.countingUser.groupBy({ by: ['guildId'], where: { guildId: { in: guildIds } }, _sum: { counted: true } })).map(({ guildId, _sum }) => [
+      guildId,
+      _sum.counted ?? 0,
+    ]),
+  );
+
+/** Who counted the most in these guilds together, in which of them they did, and how many people counted in them at all. */
+export async function getTopCountersAcross(guildIds: string[], take: number, skip: number) {
+  const [counters, [count]] = await Promise.all([
+    prisma.$queryRaw<{ userId: string; counted: number; mistakes: number; servers: string[] }[]>`
+      SELECT "userId", SUM("counted")::int AS "counted", SUM("mistakes")::int AS "mistakes", ARRAY_AGG("guildId" ORDER BY "counted" DESC) AS "servers"
+      FROM "CountingUser" WHERE "guildId" = ANY(${guildIds}) AND "counted" > 0
+      GROUP BY "userId" ORDER BY 2 DESC, 3, 1 LIMIT ${take} OFFSET ${skip}`,
+    prisma.$queryRaw<
+      { total: number }[]
+    >`SELECT COUNT(DISTINCT "userId")::int AS "total" FROM "CountingUser" WHERE "guildId" = ANY(${guildIds}) AND "counted" > 0`,
+  ]);
+  return { counters, total: count?.total ?? 0 };
+}

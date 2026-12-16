@@ -59,8 +59,10 @@ describe('handleApiRequest', () => {
   test("doesn't need someone for a leaderboard, but a server", async () => {
     const request = (path: string) =>
       handleApiRequest(new Request(`http://bot${path}`, { headers: { Authorization: `Bearer ${SECRET}` } }), fakeClient(), SECRET);
-    expect((await request('/leaderboards/30000000000000003')).status).toBe(404);
-    expect((await request('/leaderboards/somewhere')).status).toBe(400);
+    expect((await request('/leaderboards/30000000000000003/leveling')).status).toBe(404);
+    expect((await request('/leaderboards/30000000000000003/counting')).status).toBe(404);
+    expect((await request(`/leaderboards/${GUILD}/nothing`)).status).toBe(404);
+    expect((await request('/leaderboards/somewhere/leveling')).status).toBe(400);
     expect((await request(`/servers/${GUILD}`)).status).toBe(400);
   });
 

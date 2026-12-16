@@ -363,7 +363,7 @@
       },
       "publicLeaderboard": {
         "label": "Leaderboard on the Website",
-        "description": "Everyone with the link can see it, with names and pictures. Members can hide themselves with {{command.privacy}}."
+        "description": "Everyone can see it, with names and pictures. Members can hide themselves with {{command.privacy}}."
       },
       "winnersChannel": {
         "label": "Winners Channel",
@@ -508,6 +508,10 @@
       "milestoneReactions": {
         "label": "Milestone Reactions",
         "description": "React with 🎉 when a milestone is counted, like 100, 250, 500 or 1000."
+      },
+      "publicLeaderboard": {
+        "label": "Counting on the Website",
+        "description": "Everyone can see your count and who counted the most there, and your server is ranked with the others. Members can hide themselves with {{command.privacy}}."
       }
     },
     "info": {
@@ -1447,8 +1451,8 @@
     },
     "website": {
       "title": "Leaderboards on the website",
-      "shown": "Servers can put their leaderboard on the website, where everyone can see your name, picture and XP",
-      "hidden": "Your name and picture are left out, only your place and XP are there",
+      "shown": "Servers can put their leaderboards on the website, where everyone can see your name, picture, XP and how many numbers you counted",
+      "hidden": "Your name and picture are left out, only your place and numbers are there",
       "hide": "Hide me",
       "show": "Show me"
     },

@@ -6,7 +6,9 @@ Was es Neues bei Poke Helper gibt, das Neueste zuerst. Kleine Fehlerbehebungen s
 
 **[Leveling](/docs/leveling) im Dashboard.** Schalte es ein und wähl Belohnungsrollen, Multiplikatoren, Siegerrollen und welche Kanäle und Rollen XP geben, alles auf einer Seite.
 
-**[Bestenlisten auf der Website.](/docs/leveling)** Server können ihrer Bestenliste eine eigene Seite geben, für alle mit dem Link. Sie ist aus, bis du sie einschaltest, und Mitglieder können sich mit `/privacy` verstecken.
+**[Bestenlisten auf der Website.](/docs/leveling)** Server können ihrer Leveling-Bestenliste eine eigene Seite geben, für alle mit dem Link. Sie ist aus, bis du sie einschaltest, und Mitglieder können sich mit `/privacy` verstecken.
+
+**[Welcher Server hat am weitesten gezählt?](/leaderboard)** Server können auch ihr [Zählspiel](/docs/counting) auf die Website stellen, mit ihren Rekorden und wer am meisten gezählt hat, und stehen dort mit allen anderen in der Rangliste.
 
 Im Nachrichten-Editor schreibt es sich leichter:
 
