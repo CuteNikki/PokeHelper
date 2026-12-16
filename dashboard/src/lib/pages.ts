@@ -29,7 +29,7 @@ export const FEATURE_GROUPS: { label: keyof Messages['dashboard']['groups']; pag
       { feature: 'giveaway', command: '/giveaway' },
       { feature: 'starboard', command: '/starboard-config' },
       { feature: 'suggestions', command: '/suggestion-config' },
-      { feature: 'counting', command: '/counting-config' },
+      { feature: 'counting', path: 'counting', command: '/counting-config' },
     ],
   },
   {

@@ -10,6 +10,8 @@ import type {
   CustomMessagesAnswer,
   CustomMessageSaveInput,
   FeaturesAnswer,
+  CountingAnswer,
+  CountingSaveInput,
   LevelingAnswer,
   LevelingSaveInput,
   GlobalLeaderboardAnswer,
@@ -90,6 +92,9 @@ export function fetchGlobalLeveling({ board, period, page }: { board: string | n
 export const fetchBotServers = (userId: string, ids: string[]) => ask<ServersAnswer>(userId, `/servers?ids=${ids.join(',')}`);
 export const fetchServer = (userId: string, serverId: string) => ask<ServerAnswer>(userId, serverPath(serverId));
 export const fetchFeatures = (userId: string, serverId: string) => ask<FeaturesAnswer>(userId, `${serverPath(serverId)}/features`);
+export const fetchCountingSettings = (userId: string, serverId: string) => ask<CountingAnswer>(userId, `${serverPath(serverId)}/counting`);
+export const putCountingSettings = (userId: string, serverId: string, input: CountingSaveInput) =>
+  ask<CountingAnswer>(userId, `${serverPath(serverId)}/counting`, 'PUT', input);
 export const fetchLeveling = (userId: string, serverId: string) => ask<LevelingAnswer>(userId, `${serverPath(serverId)}/leveling`);
 export const putLeveling = (userId: string, serverId: string, input: LevelingSaveInput) =>
   ask<LevelingAnswer>(userId, `${serverPath(serverId)}/leveling`, 'PUT', input);

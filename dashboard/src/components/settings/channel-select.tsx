@@ -21,16 +21,19 @@ interface ChannelSelectProps {
   none?: string;
   /** The kinds of channels it can be, or all that messages can be posted in. */
   kinds?: ServerChannel['kind'][];
+  /** Channels the bot can post in, but is missing something else it needs there. */
+  blocked?: string[];
   disabled?: boolean;
   className?: string;
   onChange: (channelId: string | null) => void;
 }
 
 /** One of the server's channels that messages are posted in, by their categories. */
-export function ChannelSelect({ id, server, value, none, kinds, disabled, className, onChange }: ChannelSelectProps) {
+export function ChannelSelect({ id, server, value, none, kinds, blocked, disabled, className, onChange }: ChannelSelectProps) {
   const t = useTranslations('pickers');
   // Ones the bot can't even see aren't worth listing
   const channels = server.channels.filter((channel) => channel.isText && channel.canView && (kinds?.includes(channel.kind) ?? true));
+  const canUse = (channel: ServerChannel) => channel.canPost && !blocked?.includes(channel.id);
   /** The channels by their category, in Discord's order, which keeps them together. */
   const groups = [...Map.groupBy(channels, (channel) => channel.categoryId)].map(([categoryId, list]): SearchGroup => ({
     id: categoryId ?? '',
@@ -38,12 +41,12 @@ export function ChannelSelect({ id, server, value, none, kinds, disabled, classN
     options: list.map((channel) => ({
       value: channel.id,
       name: channel.name,
-      disabled: !channel.canPost,
+      disabled: !canUse(channel),
       label: (
         <>
           <Hash />
           <span className='truncate'>{channel.name}</span>
-          {!channel.canPost && <span className='shrink-0 text-xs'>{t('noAccess')}</span>}
+          {!canUse(channel) && <span className='shrink-0 text-xs'>{t('noAccess')}</span>}
         </>
       ),
     })),
