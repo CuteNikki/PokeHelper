@@ -1,5 +1,5 @@
 import { ApiError } from 'api/error';
-import type { Box, Part, WelcomeBlock, WelcomeContent } from 'api/types';
+import type { Box, CustomMessageInfo, Part, WelcomeBlock, WelcomeContent } from 'api/types';
 
 import { DiscordLimits } from 'utility/discordLimits';
 import { type CustomEmoji, MAX_EMOJI_LENGTH, parseEmoji } from 'utility/emoji';
@@ -70,8 +70,8 @@ export const asOneOf =
     return option;
   };
 
-/** IDs of parts, which go into custom IDs, so they can't have a colon or be long. */
-const asPartId: Check<string> = (value) => {
+/** IDs of parts and custom messages. Those of parts go into custom IDs, so they can't have a colon or be long. */
+const asId: Check<string> = (value) => {
   if (typeof value !== 'string' || !/^[\w-]{1,32}$/.test(value)) throw invalid();
   return value;
 };
@@ -93,7 +93,7 @@ const asPicture: Check<Picture> = (value) => {
   const url = asText(MAX_LINK_LENGTH)(asFields(picture.source).url).trim();
   if (!isImageInput(url)) throw new ApiError('link');
   return {
-    id: asPartId(picture.id),
+    id: asId(picture.id),
     source: { url },
     description: orNull(asText(MAX_PICTURE_DESCRIPTION_LENGTH))(picture.description),
     spoiler: asBoolean(picture.spoiler),
@@ -103,6 +103,7 @@ const asPicture: Check<Picture> = (value) => {
 const asAction: Check<ButtonAction> = (value) => {
   const action = asFields(value);
   if (action.type === 'role') return { type: 'role', roleId: asSnowflake(action.roleId), mode: asOneOf(ROLE_MODES)(action.mode) };
+  if (action.type === 'message') return { type: 'message', messageId: asId(action.messageId) };
   if (action.type !== 'link') throw invalid();
   const url = asText(MAX_LINK_LENGTH)(action.url).trim();
   if (!isButtonLink(url)) throw new ApiError('link');
@@ -115,7 +116,7 @@ const asButton: Check<MessageButton> = (value) => {
   const emoji = orNull(asText(MAX_EMOJI_LENGTH))(button.emoji);
   // Discord refuses one with neither
   if (!label && !emoji) throw invalid();
-  return { id: asPartId(button.id), label, emoji, color: asOneOf(BUTTON_COLORS)(button.color), action: asAction(button.action) };
+  return { id: asId(button.id), label, emoji, color: asOneOf(BUTTON_COLORS)(button.color), action: asAction(button.action) };
 };
 
 const asAccessory: Check<TextAccessory> = (value) => {
@@ -127,7 +128,7 @@ const asAccessory: Check<TextAccessory> = (value) => {
 
 const asBlock: Check<WelcomeBlock> = (value) => {
   const block = asFields(value);
-  const id = asPartId(block.id);
+  const id = asId(block.id);
   switch (block.type) {
     case 'text':
       if (typeof block.text === 'string' && block.text.length > DiscordLimits.messageTextLength) throw new ApiError('tooLong');
@@ -170,6 +171,13 @@ export function withButtonEmojis(content: WelcomeContent, emojis: Iterable<Custo
   });
 }
 
+/** Refuse buttons that show a message which isn't the server's or isn't posted yet, besides the ones that were already there. */
+export function checkShownMessages(content: WelcomeContent, current: WelcomeContent, messages: CustomMessageInfo[]) {
+  const shownBy = (from: WelcomeContent) => welcomeButtonsOf(from).flatMap(({ action }) => (action.type === 'message' ? [action.messageId] : []));
+  const allowed = new Set([...shownBy(current), ...messages.filter((message) => message.isPosted).map((message) => message.id)]);
+  if (shownBy(content).some((id) => !allowed.has(id))) throw new ApiError('message');
+}
+
 /** Whether a block shows anything, which one that doesn't isn't kept for. */
 const showsSomething = (block: WelcomeBlock) => {
   if (block.type === 'text') return block.text === null || block.text.trim() !== '';
@@ -180,7 +188,7 @@ const showsSomething = (block: WelcomeBlock) => {
 const asBox: Check<Box<WelcomeBlock>> = (value) => {
   const box = asFields(value);
   return {
-    id: asPartId(box.id),
+    id: asId(box.id),
     type: 'box',
     color: orNull(asColor)(box.color),
     spoiler: asBoolean(box.spoiler),

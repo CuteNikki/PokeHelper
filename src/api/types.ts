@@ -140,6 +140,14 @@ export interface WelcomeMessageInput {
 
 export type WelcomeMessages = Record<WelcomeKind, WelcomeMessageInput>;
 
+/** A custom message of the server, which a button can show. */
+export interface CustomMessageInfo {
+  id: string;
+  name: string;
+  /** Whether members can be shown it: it was posted, or made live if only buttons show it. */
+  isPosted: boolean;
+}
+
 /** GET and PUT /servers/:id/welcome. */
 export interface WelcomeAnswer {
   messages: WelcomeMessages;
@@ -148,6 +156,8 @@ export interface WelcomeAnswer {
   /** What messages that weren't changed have, in the server's language. */
   defaults: { text: Record<WelcomeKind, string>; color: Record<WelcomeKind, number>; content: WelcomeContent };
   placeholders: Record<string, PlaceholderAnswer>;
+  /** In the order they were created. */
+  customMessages: CustomMessageInfo[];
   /** When the placeholders were filled, in milliseconds, which dates are shown relative to. */
   now: number;
 }
@@ -187,6 +197,8 @@ export type ApiErrorCode =
   | 'channel'
   /** A button gives a role that it can't, or that they can't hand out. */
   | 'role'
+  /** A button shows a message that's gone or isn't posted yet. */
+  | 'message'
   /** A link or picture isn't one. */
   | 'link'
   /** A button's emoji isn't one, or is one of another server. */

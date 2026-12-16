@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { asWelcomeContentInput, withButtonEmojis } from 'api/content';
+import { asWelcomeContentInput, checkShownMessages, withButtonEmojis } from 'api/content';
 import { ApiError } from 'api/error';
 
 const picture = (url: string) => ({ id: 'p', source: { url }, description: null, spoiler: false });
@@ -32,7 +32,11 @@ describe('asWelcomeContentInput', () => {
         { color: 255, spoiler: true },
       ),
       { id: 'd', type: 'divider', line: true, spacing: 'large' },
-      buttons(button({ type: 'link', url: 'https://example.com' }), button({ type: 'role', roleId: '12345678901234567', mode: 'toggle' }, { id: 'c' })),
+      buttons(
+        button({ type: 'link', url: 'https://example.com' }),
+        button({ type: 'role', roleId: '12345678901234567', mode: 'toggle' }, { id: 'c' }),
+        button({ type: 'message', messageId: 'cm4q1x2y30000abcd1234efgh' }, { id: 'e' }),
+      ),
     );
     expect(asWelcomeContentInput(sent)).toEqual(sent as ReturnType<typeof asWelcomeContentInput>);
   });
@@ -80,11 +84,32 @@ describe('asWelcomeContentInput', () => {
       content({ ...text('Hi'), id: 'a:b' }),
       content({ id: 'x', type: 'html', html: '<b>' }),
       content({ id: 'g', type: 'pictures', pictures: [{ ...picture('https://example.com/a.png'), source: { upload: 'someone-elses' } }] }),
-      content(buttons(button({ type: 'message', messageId: 'x' }))),
+      content(buttons(button({ type: 'message', messageId: 'a:b' }))),
       content(buttons(button({ type: 'role', roleId: 'everyone', mode: 'toggle' }))),
       content(buttons(button({ type: 'link', url: 'https://example.com' }, { label: '' }))),
     ];
     for (const value of others) expect([value, refusal(value)]).toEqual([value, 'invalid']);
+  });
+});
+
+describe('checkShownMessages', () => {
+  const messages = [
+    { id: 'posted', name: 'Rules', isPosted: true },
+    { id: 'draft', name: 'Soon', isPosted: false },
+  ];
+  const showing = (messageId: string) => asWelcomeContentInput(content(buttons(button({ type: 'message', messageId }))));
+  const without = asWelcomeContentInput(content(text('Hi')));
+
+  test('takes a posted one', () => {
+    expect(() => checkShownMessages(showing('posted'), without, messages)).not.toThrow();
+  });
+
+  test('refuses one that is not posted or not there', () => {
+    for (const id of ['draft', 'gone']) expect(() => checkShownMessages(showing(id), without, messages)).toThrow(new ApiError('message'));
+  });
+
+  test('keeps one that was already shown', () => {
+    for (const id of ['draft', 'gone']) expect(() => checkShownMessages(showing(id), showing(id), messages)).not.toThrow();
   });
 });
 

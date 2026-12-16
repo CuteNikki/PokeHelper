@@ -1,17 +1,29 @@
 import type { Guild } from 'discord.js';
 
 import type { Access } from 'api/access';
-import { asBoolean, asFields, asOneOf, asSnowflake, asText, asWelcomeContentInput, orNull, welcomeButtonsOf, withButtonEmojis } from 'api/content';
+import {
+  asBoolean,
+  asFields,
+  asOneOf,
+  asSnowflake,
+  asText,
+  asWelcomeContentInput,
+  checkShownMessages,
+  orNull,
+  welcomeButtonsOf,
+  withButtonEmojis,
+} from 'api/content';
 import { ApiError } from 'api/error';
-import type { WelcomeAnswer, WelcomeContent, WelcomeMessageInput, WelcomeTestAnswer } from 'api/types';
+import type { CustomMessageInfo, WelcomeAnswer, WelcomeContent, WelcomeMessageInput, WelcomeTestAnswer } from 'api/types';
 
+import { getCustomMessages } from 'database/customMessages';
 import { getOrCreateWelcomeMessages, saveWelcomeMessages, type WelcomeKind, type WelcomeMessages } from 'database/welcome';
 
 import { SECOND } from 'utility/duration';
 import { guildTranslate } from 'utility/i18next';
 import { takeBurst } from 'utility/rateLimit';
 import { roleRefusal } from 'utility/settings';
-import { mapBlocks } from 'utility/messages/content';
+import { isEmptyContent, mapBlocks } from 'utility/messages/content';
 import { defaultWelcomeContent } from 'utility/welcome/content';
 import { mentionsToNames, type MentionTargets, mentionTargets, namesToMentions } from 'utility/welcome/mentions';
 import { DEFAULT_WELCOME_COLORS, placeholderValues, postWelcomeMessage, WELCOME_KINDS, welcomeChannelProblem } from 'utility/welcome/message';
@@ -41,8 +53,11 @@ function parseVersion(value: unknown): Record<WelcomeKind, Date> {
   return { welcome, leave };
 }
 
+const customMessagesOf = async (guild: Guild): Promise<CustomMessageInfo[]> =>
+  (await getCustomMessages(guild.id)).map(({ id, name, published }) => ({ id, name, isPosted: published !== null && !isEmptyContent(published) }));
+
 export async function getWelcome({ guild, member }: Access): Promise<WelcomeAnswer> {
-  const messages = await getOrCreateWelcomeMessages(guild.id);
+  const [messages, customMessages] = await Promise.all([getOrCreateWelcomeMessages(guild.id), customMessagesOf(guild)]);
   const t = guildTranslate(guild);
   // With all of them, so the level is looked up too
   const values = await placeholderValues(
@@ -58,6 +73,7 @@ export async function getWelcome({ guild, member }: Access): Promise<WelcomeAnsw
     version: versionOf(messages),
     defaults: { text: forKinds((kind) => t(`welcome.defaults.${kind}`)), color: DEFAULT_WELCOME_COLORS, content: defaultWelcomeContent() },
     placeholders: Object.fromEntries(PLACEHOLDER_NAMES.map((name) => [name, filledStyles(name, values, t)])),
+    customMessages,
     now: values.now,
   };
 }
@@ -68,11 +84,11 @@ function checkChannel(guild: Guild, channelId: string | null, current: string | 
   if (welcomeChannelProblem(guild, channelId).problem !== null) throw new ApiError('channel');
 }
 
-/** Refuse roles the bot or whoever asks can't give, besides the ones that were already there. */
 /** Content as the page sends it, with names turned into mentions and emoji checked against the server's. */
 const contentOf = (value: unknown, guild: Guild) =>
   withButtonEmojis(mapTexts(asWelcomeContentInput(value), namesToMentions, guild), guild.emojis.cache.values());
 
+/** Refuse roles the bot or whoever asks can't give, besides the ones that were already there. */
 function checkRoles({ guild, member }: Access, content: WelcomeContent, current: WelcomeContent) {
   const rolesOf = (from: WelcomeContent) => welcomeButtonsOf(from).flatMap(({ action }) => (action.type === 'role' ? [action.roleId] : []));
   const known = new Set(rolesOf(current));
@@ -85,7 +101,7 @@ export async function saveWelcome(access: Access, body: unknown): Promise<Welcom
   const input = asFields(body);
   const loadedAt = parseVersion(input.version);
   const sent = asFields(input.messages);
-  const current = await getOrCreateWelcomeMessages(guild.id);
+  const [current, customMessages] = await Promise.all([getOrCreateWelcomeMessages(guild.id), customMessagesOf(guild)]);
 
   const messages = forKinds((kind): WelcomeMessageInput => {
     const message = asFields(sent[kind]);
@@ -93,6 +109,7 @@ export async function saveWelcome(access: Access, body: unknown): Promise<Welcom
     const content = contentOf(message.content, guild);
     checkChannel(guild, channelId, current[kind].channelId);
     checkRoles(access, content, current[kind].content);
+    checkShownMessages(content, current[kind].content, customMessages);
     return { enabled: asBoolean(message.enabled), channelId, bots: asBoolean(message.bots), content };
   });
 
@@ -106,7 +123,9 @@ export async function testWelcome(access: Access, body: unknown): Promise<Welcom
   const input = asFields(body);
   const kind = asOneOf(WELCOME_KINDS)(input.kind);
   const content = contentOf(input.content, guild);
-  checkRoles(access, content, (await getOrCreateWelcomeMessages(guild.id))[kind].content);
+  const current = (await getOrCreateWelcomeMessages(guild.id))[kind].content;
+  checkRoles(access, content, current);
+  checkShownMessages(content, current, await customMessagesOf(guild));
 
   const target = welcomeChannelProblem(guild, orNull(asSnowflake)(input.channelId));
   if (target.problem !== null) throw new ApiError(target.problem === 'noChannel' ? 'noChannel' : 'channel');
