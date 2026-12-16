@@ -1,6 +1,12 @@
 Private Gespräche zwischen einem Mitglied und deinem Team, mit einem Klick geöffnet.
 
-## Einrichten
+## Im Dashboard
+
+1. Öffne deinen Server im [Dashboard](/dashboard), wähl **Tickets** und dann **Neues Panel**.
+2. Füg für jede Art von Ticket einen Typ hinzu, wie Support oder Meldungen, und zieh sie in die richtige Reihenfolge. Mit dem ersten wird das Panel gepostet.
+3. Öffne einen Typ und wähl seine Team-Rollen und Fragen, wo sich seine Tickets öffnen und was beim Schließen passiert. Daneben siehst du, wie ein neues Ticket aussieht.
+
+## In Discord
 
 1. Schreib `/ticket-config create` mit dem Kanal für das Panel und einem Namen.
 2. Füg für jede Art von Ticket einen Typ hinzu, wie Support oder Meldungen. Mit dem ersten wird das Panel gepostet.

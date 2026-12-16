@@ -8,6 +8,8 @@ Was es Neues bei Poke Helper gibt, das Neueste zuerst. Kleine Fehlerbehebungen s
 
 **[Rollenmenüs](/docs/role-menus) im Dashboard.** Erstell Menüs mit Buttons oder Reaktionen, zieh ihre Rollen in die richtige Reihenfolge und schreib ihren Text, mit einer Vorschau, wie Discord sie zeigt.
 
+**[Tickets](/docs/tickets) im Dashboard.** Richte Panels und ihre Ticket-Typen ein, zieh die Typen in die richtige Reihenfolge, wähl Team und Fragen, und sieh, wie das Panel und ein neues Ticket aussehen.
+
 **[Zählen](/docs/counting) im Dashboard.** Starte ein Spiel, indem du einen Kanal aussuchst, und stell Leben, Regeln und seine Seite auf der Website ein.
 
 **[Leveling](/docs/leveling) im Dashboard.** Schalte es ein und wähl Belohnungsrollen, Multiplikatoren, Siegerrollen und welche Kanäle und Rollen XP geben, alles auf einer Seite.
