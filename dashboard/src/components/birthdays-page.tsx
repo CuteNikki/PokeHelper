@@ -2,10 +2,12 @@
 
 import type { BirthdaysAnswer, BirthdaySettings, ServerAnswer } from 'bot/api';
 import { useTranslations } from 'next-intl';
+import { toast } from 'sonner';
 import { useId } from 'react';
 
 import { saveBirthdays } from '@/app/dashboard/[serverId]/birthdays/actions';
 import { EditorLayout, MessageEditor } from '@/components/editor/message-editor';
+import { ExamplesMenu } from '@/components/editor/examples-menu';
 import { TextEditor } from '@/components/editor/text-editor';
 import { UnknownPlaceholders } from '@/components/editor/unknown-placeholders';
 import { PageHeader } from '@/components/page-header';
@@ -19,6 +21,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { useDraft } from '@/hooks/use-draft';
 import { useProblemText } from '@/hooks/use-problem-text';
+import { lineExamples } from '@/lib/line-examples';
 import { AGE_LINE, birthdayExamples, birthdayPlaceholders } from '@/lib/birthdays';
 import { messageProblem, textsOf } from '@/lib/message';
 import type { MessageData } from '@/lib/placeholders';
@@ -48,10 +51,10 @@ function GeneralSection({ enabled, channel, role, idOf }: GeneralSectionProps) {
   );
 }
 
-function AgeSection({ children }: { children: React.ReactNode }) {
+function AgeSection({ action, children }: { action: React.ReactNode; children: React.ReactNode }) {
   const t = useTranslations('birthdaysPage.age');
   return (
-    <Section title={t('title')} hint={t('hint', { placeholder: `{${AGE_LINE}}` })}>
+    <Section title={t('title')} hint={t('hint', { placeholder: `{${AGE_LINE}}` })} action={action}>
       {children}
     </Section>
   );
@@ -130,7 +133,17 @@ export function BirthdaysPage({ server, bot, birthdays, descriptions }: Birthday
             />
           }
           more={
-            <AgeSection>
+            <AgeSection
+              action={
+                <ExamplesMenu
+                  examples={lineExamples('age', defaults.ageLine, tEditor)}
+                  onPick={(example) => {
+                    set({ ageLine: example.line === defaults.ageLine ? null : example.line });
+                    toast(tEditor('lineReplaced'), { action: { label: tEditor('undo'), onClick: () => set({ ageLine }) } });
+                  }}
+                />
+              }
+            >
               <TextEditor
                 text={line}
                 data={dataWith(placeholders.line)}
@@ -167,7 +180,7 @@ export function BirthdaysSkeleton() {
           action={<Skeleton className='h-8 w-28 shrink-0 rounded-lg' />}
           message={<Skeleton className='h-59 rounded-lg sm:h-44' />}
           more={
-            <AgeSection>
+            <AgeSection action={<Skeleton className='h-8 w-28 shrink-0 rounded-lg' />}>
               <Skeleton className='h-23 rounded-lg sm:h-22' />
             </AgeSection>
           }

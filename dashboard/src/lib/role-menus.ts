@@ -1,6 +1,18 @@
-import type { RoleMenuAnswer, RoleMenuSettings } from 'bot/api';
+import type { RoleMenuAnswer, RoleMenuSettings, RoleMenuStyle } from 'bot/api';
+import type { Messages } from 'next-intl';
 
-import { partsProblem } from '@/lib/message';
+import {
+  boxOf,
+  dividerBlock,
+  type EditorTexts,
+  type Example,
+  EXAMPLE_COLORS,
+  type MessageContent,
+  partsProblem,
+  slotBlock,
+  slotExamples,
+  textBlock,
+} from '@/lib/message';
 
 /** What new roles start with, so each has a different one right away: colors first, as that's what many menus are for. */
 const FIRST_EMOJI = ['🔴', '🟠', '🟡', '🟢', '🔵', '🟣', '🟤', '⚫', '⚪', '🟥', '🟧', '🟨', '🟩', '🟦', '🟪', '🟫', '⬛', '⬜', '⭐', '❤️'];
@@ -18,4 +30,35 @@ export function roleMenuProblem(settings: RoleMenuSettings, { ownMessage, limits
   const maxText = roleMenuTextLength(settings, limits);
   const part = partsProblem(settings.message, false, maxText);
   return part && { part, maxText };
+}
+
+/** Menus to start from: the bot's own, and ones made for what menus are often for, with the parts every menu has. */
+export function roleMenuExamples(content: MessageContent, style: RoleMenuStyle, t: EditorTexts): Example[] {
+  const example = (name: keyof Messages['editor']['roleMenuExample'], parts: MessageContent['parts']): Example => ({
+    name: t(`roleMenuExample.${name}.name`),
+    description: t(`roleMenuExample.${name}.about`),
+    content: { parts },
+  });
+  const text = (key: keyof Messages['editor']['roleMenuExampleText']) => t(`roleMenuExampleText.${key}`);
+  // Reactions need no buttons, and a menu has its buttons only with them
+  const buttons = style === 'buttons' ? [slotBlock('roleButtons')] : [];
+  return [
+    ...slotExamples(content, style === 'buttons' ? 'roleButtons' : null, t),
+    example('short', [textBlock('short-text', text('short')), slotBlock('roleList'), ...buttons]),
+    example('pings', [
+      boxOf('pings-box', EXAMPLE_COLORS.yellow, [textBlock('pings-title', text('pings')), dividerBlock('pings-divider'), slotBlock('roleList')]),
+      ...buttons,
+      textBlock('pings-footer', text('pingsFooter')),
+    ]),
+    example('games', [
+      boxOf('games-box', EXAMPLE_COLORS.green, [
+        textBlock('games-title', text('games')),
+        slotBlock('roleList'),
+        dividerBlock('games-divider', false),
+        textBlock('games-footer', text('gamesFooter')),
+        ...buttons,
+      ]),
+    ]),
+    example('colors', [boxOf('colors-box', EXAMPLE_COLORS.pink, [textBlock('colors-title', text('colors')), slotBlock('roleList')]), ...buttons]),
+  ];
 }

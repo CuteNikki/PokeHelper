@@ -1,7 +1,7 @@
 import type { CustomMessageAnswer, CustomMessageSettings, UploadedPicture } from 'bot/api';
 import type { Messages, useTranslations } from 'next-intl';
 
-import { boxOf, type Example, type MessageButton, partsProblem, type Problem, textBlock, uploadsOf } from '@/lib/message';
+import { boxOf, dividerBlock, type Example, EXAMPLE_COLORS, type MessageButton, partsProblem, type Problem, textBlock, uploadsOf } from '@/lib/message';
 
 /** Why a message can't be saved yet: something of what it says, or one of these, by its text in customMessagesPage.problems. */
 export type MessageProblem = { part: Problem } | { message: keyof Messages['customMessagesPage']['problems']; max?: number };
@@ -25,12 +25,9 @@ export function customMessageProblem(
   return null;
 }
 
-/** The color of the examples' boxes, the bot's blue. */
-const EXAMPLE_COLOR = 0x3b4cca;
-
 /** Messages to start from, in the page's language. */
 export function customMessageExamples(t: ReturnType<typeof useTranslations<'customMessagesPage'>>): Example[] {
-  const example = (name: 'rules' | 'news' | 'links', parts: Example['content']['parts']): Example => ({
+  const example = (name: keyof Messages['customMessagesPage']['examples'], parts: Example['content']['parts']): Example => ({
     name: t(`examples.${name}.name`),
     description: t(`examples.${name}.about`),
     content: { parts },
@@ -44,15 +41,15 @@ export function customMessageExamples(t: ReturnType<typeof useTranslations<'cust
   });
   return [
     example('rules', [
-      boxOf('rules-box', EXAMPLE_COLOR, [
+      boxOf('rules-box', EXAMPLE_COLORS.blue, [
         textBlock('rules-title', t('exampleText.rulesTitle')),
         textBlock('rules-list', t('exampleText.rulesList')),
-        { id: 'rules-divider', type: 'divider', line: true, spacing: 'small' },
+        dividerBlock('rules-divider'),
         textBlock('rules-end', t('exampleText.rulesEnd')),
       ]),
     ]),
     example('news', [
-      boxOf('news-box', EXAMPLE_COLOR, [textBlock('news-title', t('exampleText.newsTitle')), textBlock('news-text', t('exampleText.newsText'))]),
+      boxOf('news-box', EXAMPLE_COLORS.blue, [textBlock('news-title', t('exampleText.newsTitle')), textBlock('news-text', t('exampleText.newsText'))]),
       { id: 'news-buttons', type: 'buttons', buttons: [link('news-button', t('exampleText.newsButton'))] },
     ]),
     example('links', [
@@ -66,6 +63,29 @@ export function customMessageExamples(t: ReturnType<typeof useTranslations<'cust
           link('links-shop', t('exampleText.linksShop')),
         ],
       },
+    ]),
+    example('event', [
+      boxOf('event-box', EXAMPLE_COLORS.purple, [
+        textBlock('event-title', t('exampleText.eventTitle')),
+        textBlock('event-details', t('exampleText.eventDetails')),
+        dividerBlock('event-divider'),
+        textBlock('event-text', t('exampleText.eventText')),
+      ]),
+      { id: 'event-buttons', type: 'buttons', buttons: [link('event-button', t('exampleText.eventButton'))] },
+    ]),
+    example('faq', [
+      textBlock('faq-title', t('exampleText.faqTitle')),
+      boxOf('faq-box', EXAMPLE_COLORS.blurple, [
+        textBlock('faq-1', t('exampleText.faq1')),
+        dividerBlock('faq-divider-1', false),
+        textBlock('faq-2', t('exampleText.faq2')),
+        dividerBlock('faq-divider-2', false),
+        textBlock('faq-3', t('exampleText.faq3')),
+      ]),
+      textBlock('faq-end', t('exampleText.faqEnd')),
+    ]),
+    example('roles', [
+      boxOf('roles-box', EXAMPLE_COLORS.green, [textBlock('roles-title', t('exampleText.staffTitle')), textBlock('roles-list', t('exampleText.staffList'))]),
     ]),
   ];
 }

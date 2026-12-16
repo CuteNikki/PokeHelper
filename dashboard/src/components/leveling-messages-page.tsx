@@ -3,11 +3,13 @@
 import type { LevelingMessage, LevelingMessageKind, LevelingMessagesAnswer, ServerAnswer } from 'bot/api';
 import { Settings2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { toast } from 'sonner';
 import { useId, useState } from 'react';
 
 import { saveLevelingMessages } from '@/app/dashboard/[serverId]/leveling/messages/actions';
 import { EditorLayout, MessageEditor } from '@/components/editor/message-editor';
 import { MessageTabs } from '@/components/editor/message-tabs';
+import { ExamplesMenu } from '@/components/editor/examples-menu';
 import { TextEditor } from '@/components/editor/text-editor';
 import { UnknownPlaceholders } from '@/components/editor/unknown-placeholders';
 import { PageHeader } from '@/components/page-header';
@@ -19,6 +21,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useLeaving } from '@/components/unsaved-provider';
 import { useDraft } from '@/hooks/use-draft';
 import { useProblemText } from '@/hooks/use-problem-text';
+import { lineExamples } from '@/lib/line-examples';
 import { LEVELING_MESSAGE_KINDS, levelingExamples, levelingMessagesProblem, levelingPlaceholders, LINE_PLACEHOLDER } from '@/lib/leveling';
 import { textsOf } from '@/lib/message';
 import { serverPath } from '@/lib/pages';
@@ -37,11 +40,11 @@ function PlaceSection({ kind, hint, children }: { kind: LevelingMessageKind; hin
 }
 
 /** How the line looks that one of the message's placeholders puts in. */
-function LineSection({ kind, children }: { kind: LevelingMessageKind; children: React.ReactNode }) {
+function LineSection({ kind, action, children }: { kind: LevelingMessageKind; action: React.ReactNode; children: React.ReactNode }) {
   const t = useTranslations('levelingMessagesPage.line');
   const about = kind === 'levelUp' ? 'rewards' : 'ranking';
   return (
-    <Section title={t(`${about}.title`)} hint={t(`${about}.hint`, { placeholder: `{${LINE_PLACEHOLDER[kind]}}` })}>
+    <Section title={t(`${about}.title`)} hint={t(`${about}.hint`, { placeholder: `{${LINE_PLACEHOLDER[kind]}}` })} action={action}>
       {children}
     </Section>
   );
@@ -136,7 +139,21 @@ export function LevelingMessagesPage({ server, bot, messages, descriptions, firs
                 </PlaceSection>
               }
               more={
-                <LineSection kind={entry}>
+                <LineSection
+                  kind={entry}
+                  action={
+                    <ExamplesMenu
+                      examples={lineExamples(entry === 'levelUp' ? 'rewards' : 'ranking', defaultLine, tEditor)}
+                      onPick={(example) => {
+                        set({
+                          line: example.line === defaultLine ? null : example.line,
+                          ...(example.places && { places: Math.min(example.places, limits.places) }),
+                        });
+                        toast(tEditor('lineReplaced'), { action: { label: tEditor('undo'), onClick: () => set({ line, places }) } });
+                      }}
+                    />
+                  }
+                >
                   {entry !== 'levelUp' && (
                     <Setting id={placesId} label={tPage('line.places.label')} hint={tPage('line.places.hint')} wide>
                       <Select value={String(places)} onValueChange={(value) => set({ places: Number(value) })}>
@@ -201,7 +218,7 @@ export function LevelingMessagesSkeleton() {
             action={<Skeleton className='h-8 w-28 shrink-0 rounded-lg' />}
             message={<Skeleton className='h-59 rounded-lg sm:h-44' />}
             more={
-              <LineSection kind={entry}>
+              <LineSection kind={entry} action={<Skeleton className='h-8 w-28 shrink-0 rounded-lg' />}>
                 <Skeleton className='h-23 rounded-lg sm:h-22' />
               </LineSection>
             }

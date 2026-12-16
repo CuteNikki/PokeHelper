@@ -501,6 +501,42 @@
       "shoutout": {
         "name": "Shout-out",
         "about": "The winner, big and bold"
+      },
+      "goodbye": {
+        "name": "Goodbye card",
+        "about": "Their avatar and how long they stayed"
+      },
+      "sendOff": {
+        "name": "Send-off",
+        "about": "A friendly line that wishes them well"
+      },
+      "stats": {
+        "name": "In numbers",
+        "about": "When they joined, how long they stayed, who is left"
+      },
+      "trainerCard": {
+        "name": "Trainer card",
+        "about": "Their avatar with their member number and Discord age"
+      },
+      "milestone": {
+        "name": "Member count",
+        "about": "Which member they are, big, with the server icon"
+      },
+      "spotlight": {
+        "name": "Spotlight",
+        "about": "Their avatar big, with a line under it"
+      },
+      "evolving": {
+        "name": "Evolving",
+        "about": "A level up the way a Pokémon evolves"
+      },
+      "party": {
+        "name": "Party",
+        "about": "A colorful box with their avatar big"
+      },
+      "greetingCard": {
+        "name": "Greeting card",
+        "about": "From the whole server, with its icon"
       }
     },
     "slotExample": {
@@ -536,7 +572,30 @@
       "weeklyShoutout": "# :bot_trophy: {winner}\n**Chatter of the week** with {winner.xp} XP. See you on the leaderboard!",
       "monthlyPodium": "## :bot_trophy: {winner.name} won the month!\n{winner} chatted the most, with **{winner.xp} XP**. {winner.role}",
       "monthlyPodiumFooter": "-# {ranking.members} members earned {ranking.xp} XP last month. The new month has started, good luck!",
-      "monthlyShoutout": "# :bot_trophy: {winner}\n**Chatter of the month** with {winner.xp} XP. See you on the leaderboard!"
+      "monthlyShoutout": "# :bot_trophy: {winner}\n**Chatter of the month** with {winner.xp} XP. See you on the leaderboard!",
+      "welcomeQuiet": "-# :bot_user_plus: {user} joined as our {memberCount:ordinal} member",
+      "welcomeCard": "## :bot_circle_user: {user.name}\n**Trainer** {user}\n**Member** #{memberCount}\n**On Discord since** {user.createdAt:dateLong}",
+      "welcomeCardFooter": "-# Welcome to {server}! Say hi in the chat :bot_hand:",
+      "welcomeMilestone": "# {memberCount:ordinal}\n{user} is our **{memberCount:ordinal} member**! Welcome to {server}, glad you found us.",
+      "welcomeSpotlight": "# Say hi to {user.name}!\n{user} just joined **{server}**. Grab your roles and come say hello.",
+      "welcomeSpotlightRules": "Rules",
+      "welcomeSpotlightRoles": "Roles",
+      "leaveQuiet": "-# :bot_door_open: {user.name} left, {memberCount} members now",
+      "leaveGoodbye": "## Goodbye, {user.name}\nThey were with us for {user.joinedAt:duration}. Thanks for the time together.",
+      "leaveGoodbyeFooter": "-# {server} has {memberCount} members now.",
+      "leaveSendOff": ":bot_hand: **{user.name}** set off on a new adventure. Safe travels, trainer!",
+      "leaveStatsTitle": "### :bot_door_open: {user.name} left",
+      "leaveStatsList": "**Joined** {user.joinedAt:dateLong}\n**Stayed for** {user.joinedAt:duration}\n**Members now** {memberCount}",
+      "levelUpEvolving": "## What? {user.name} is evolving!",
+      "levelUpEvolvingText": "Congratulations! {user} reached **level {level}**. {level.rewards}\n-# {level.missingXp} XP until the next evolution",
+      "weeklySpotlight": "# :bot_trophy: {winner.name}\nMost active of the week, with **{winner.xp} XP**. {winner.role}",
+      "monthlySpotlight": "# :bot_trophy: {winner.name}\nMost active of the month, with **{winner.xp} XP**. {winner.role}",
+      "birthdayQuiet": "-# :bot_cake: It's {user.name}'s birthday today",
+      "birthdayParty": "# :bot_cake: Happy birthday, {user.name}!",
+      "birthdayPartyText": "Everyone, wish {user} a great day! {age.text}",
+      "birthdayPartyFooter": "-# :bot_gift: Leave them a message below",
+      "birthdayCard": "## Happy birthday!\nDear {user}, all of **{server}** wishes you a wonderful day. {age.text}",
+      "birthdayCardWishes": "-# With love, from {memberCount} trainers"
     },
     "types": {
       "text": "Text",
@@ -754,7 +813,151 @@
         "s": "Short date and time",
         "S": "Short, with seconds"
       }
-    }
+    },
+    "roleMenuExample": {
+      "short": {
+        "name": "Short",
+        "about": "One line above the roles, without a box"
+      },
+      "pings": {
+        "name": "Notifications",
+        "about": "For ping roles, with how to stop them"
+      },
+      "games": {
+        "name": "Games",
+        "about": "Find others who play the same"
+      },
+      "colors": {
+        "name": "Colors",
+        "about": "A name color for everyone"
+      }
+    },
+    "roleMenuExampleText": {
+      "short": "**Pick your roles** below :bot_hand:",
+      "pings": "## :bot_megaphone: Notifications\nPick what you want to be pinged for.",
+      "pingsFooter": "-# Changed your mind? Pick it again to take it off.",
+      "games": "## :bot_gamepad_2: What do you play?\nPick your games to find others who play them too.",
+      "gamesFooter": "-# Take as many as you like.",
+      "colors": "## :bot_sparkles: Pick a color\nYour name shows in it everywhere on the server."
+    },
+    "panelExample": {
+      "short": {
+        "name": "Short",
+        "about": "One line above the buttons, without a box"
+      },
+      "helpDesk": {
+        "name": "Help desk",
+        "about": "Who sees a ticket and when the team answers"
+      },
+      "reports": {
+        "name": "Reports",
+        "about": "What to report and what to add"
+      },
+      "apply": {
+        "name": "Applications",
+        "about": "Join the team, with what you need"
+      }
+    },
+    "panelExampleText": {
+      "short": "**Need help?** Open a ticket and the team gets back to you.",
+      "helpDesk": "## :bot_ticket: Support\nOpen a ticket for questions or problems. Only you and the team can see it.",
+      "helpDeskFooter": "-# :bot_clock: The team usually answers within a day.",
+      "reports": "## :bot_shield: Report something\nSomeone breaking the rules? Tell us in private.",
+      "reportsList": "- Who it is about\n- What happened, and where\n- Screenshots, if you have them",
+      "apply": "## :bot_users: Join the team\nWe are looking for helpers! Tell us a bit about yourself.",
+      "applyList": "**You should be**\n- Active a few times a week\n- Kind and patient\n- Familiar with our rules"
+    },
+    "ticketExample": {
+      "short": {
+        "name": "Short",
+        "about": "One line, then the answers, without a box"
+      },
+      "card": {
+        "name": "Ticket card",
+        "about": "Their avatar with the number and type"
+      },
+      "checklist": {
+        "name": "What happens now",
+        "about": "The steps until the ticket is closed"
+      }
+    },
+    "ticketExampleText": {
+      "short": "Thanks for reaching out! Someone from the team will be with you soon.",
+      "card": "## Ticket #{ticket.number}\n**{ticket.type}** from {user}",
+      "cardFooter": "-# Close the ticket when everything is sorted.",
+      "checklist": "## :bot_message_square: What happens now\n1. Tell us everything here\n2. The team answers in this channel\n3. Close the ticket when you are done"
+    },
+    "lineExample": {
+      "ranking": {
+        "default": {
+          "name": "Default",
+          "about": "The place, the member, their XP and level"
+        },
+        "medals": {
+          "name": "Medals",
+          "about": "The top 3, each with a medal",
+          "line": "{medal} **{user.name}** {xp} XP"
+        },
+        "scoreboard": {
+          "name": "Scoreboard",
+          "about": "The top 10, each place as 1st, 2nd and so on",
+          "line": "`{position:ordinal}` {user} **{xp}** XP"
+        },
+        "small": {
+          "name": "Small",
+          "about": "Small gray lines",
+          "line": "-# {position}. {user.name} · {xp} XP"
+        },
+        "levels": {
+          "name": "Levels",
+          "about": "Their level first",
+          "line": "{medal} {user} · level **{level}** · {totalXp} XP in total"
+        }
+      },
+      "rewards": {
+        "default": {
+          "name": "Default",
+          "about": "A sentence with the roles"
+        },
+        "gift": {
+          "name": "Gift",
+          "about": "The roles as a present",
+          "line": "🎁 A gift for you: {roles}!"
+        },
+        "unlocked": {
+          "name": "Unlocked",
+          "about": "Bold, like in a game",
+          "line": "**Unlocked** {roles} ✨"
+        },
+        "bag": {
+          "name": "Bag",
+          "about": "The roles go into the bag",
+          "line": "🎒 {roles} went into the bag!"
+        }
+      },
+      "age": {
+        "default": {
+          "name": "Default",
+          "about": "A sentence with the age"
+        },
+        "candles": {
+          "name": "Candles",
+          "about": "The age as candles on the cake",
+          "line": "{age} candles on the cake this year! 🕯️"
+        },
+        "ordinal": {
+          "name": "Happy 18th",
+          "about": "The age as 1st, 2nd and so on",
+          "line": "Happy **{age:ordinal}** birthday!"
+        },
+        "levelUp": {
+          "name": "Level up",
+          "about": "The age as a level",
+          "line": "Now **level {age}** in real life! 🎮"
+        }
+      }
+    },
+    "lineReplaced": "Line replaced"
   },
   "welcomePage": {
     "tabs": {
@@ -1465,6 +1668,18 @@
       "links": {
         "name": "Links",
         "about": "A short text with a row of buttons"
+      },
+      "event": {
+        "name": "Event",
+        "about": "When, where and a button to join"
+      },
+      "faq": {
+        "name": "FAQ",
+        "about": "Questions with their answers"
+      },
+      "roles": {
+        "name": "Team",
+        "about": "Who is who on the team"
       }
     },
     "exampleText": {
@@ -1477,7 +1692,18 @@
       "linksText": "### Find us elsewhere",
       "linksWebsite": "Website",
       "linksVideos": "Videos",
-      "linksShop": "Shop"
+      "linksShop": "Shop",
+      "eventTitle": "# :bot_calendar: Movie night",
+      "eventDetails": "**When** Friday, 8 pm\n**Where** the Cinema voice channel\n**Bring** snacks and your best movie ideas",
+      "eventText": "Vote for the movie in the chat, we'll pick the winner an hour before.",
+      "eventButton": "I'm in",
+      "faqTitle": "# Frequently asked",
+      "faq1": "**How do I get roles?**\nPick them in the roles channel, as many as you like.",
+      "faq2": "**Can I invite friends?**\nOf course! Everyone is welcome.",
+      "faq3": "**Who do I ask for help?**\nOpen a ticket, the team answers there.",
+      "faqEnd": "-# Still stuck? Ask in the chat.",
+      "staffTitle": "## :bot_shield: Our team",
+      "staffList": "**Owner**\nWrite who it is here\n\n**Moderators**\nWho keeps the chat friendly\n\n**Helpers**\nWho answers questions"
     }
   },
   "leaderboard": {

@@ -23,10 +23,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { useDraft } from '@/hooks/use-draft';
 import { useProblemText } from '@/hooks/use-problem-text';
-import { slotExamples } from '@/lib/message';
 import { serverPath } from '@/lib/pages';
 import type { MessageData } from '@/lib/placeholders';
-import { ticketPanelProblem } from '@/lib/tickets';
+import { ticketPanelExamples, ticketPanelProblem } from '@/lib/tickets';
 
 type SettingKey = 'enabled' | 'name' | 'channelId' | 'useSelect';
 type Control = SettingKey | 'types' | 'newType' | 'delete';
@@ -133,7 +132,7 @@ export function TicketPanelPage({ server, bot, panel }: TicketPanelPageProps) {
                 summary: types.map((type) => type.name).join(', ') || tPage('list.states.noTypes'),
               },
             }}
-            examples={slotExamples(defaults.content, 'ticketTypes', tEditor)}
+            examples={ticketPanelExamples(defaults.content, tEditor)}
             onChange={(message) => set({ message })}
           >
             <PanelStatus server={server} botName={bot.name} panel={answer} isChanged={bar.isOpen} onAnswer={setAnswer} />

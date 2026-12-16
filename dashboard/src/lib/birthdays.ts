@@ -1,6 +1,19 @@
 import type { BirthdaysAnswer } from 'bot/api';
 
-import { boxOf, type EditorTexts, type Example, slotExamples, textBlock } from '@/lib/message';
+import type { Messages } from 'next-intl';
+
+import {
+  boxOf,
+  dividerBlock,
+  type EditorTexts,
+  type Example,
+  EXAMPLE_COLORS,
+  type MessageContent,
+  picturesBlock,
+  slotExamples,
+  textBlock,
+  withPicture,
+} from '@/lib/message';
 import { fillPlaceholders, type MessageData } from '@/lib/placeholders';
 
 /** The placeholder that puts in the line about the age, which is written below the message. */
@@ -12,29 +25,35 @@ export function birthdayPlaceholders(line: string, { placeholders }: BirthdaysAn
   return { message: { ...placeholders, [AGE_LINE]: { '': fillPlaceholders(line, { placeholders: inLine }).trim() } }, line: inLine };
 }
 
-/** Messages to start from: the default one, the same without a box, a single line, and one with their picture. */
-export const birthdayExamples = (defaults: BirthdaysAnswer['defaults'], t: EditorTexts): Example[] => [
-  ...slotExamples(defaults.content, null, t),
-  {
-    name: t('example.line.name'),
-    description: t('example.line.about'),
-    // Raw, as the text has the placeholders' braces
-    content: { parts: [textBlock('line', t.raw('exampleText.birthdayLine') as string)] },
-  },
-  {
-    name: t('example.portrait.name'),
-    description: t('example.portrait.about'),
-    content: {
-      parts: [
-        boxOf('portrait-box', null, [
-          {
-            id: 'portrait-text',
-            type: 'text',
-            text: t.raw('exampleText.birthdayPortrait') as string,
-            accessory: { type: 'picture', picture: { id: 'portrait-picture', source: { url: '{user.avatar}' }, description: null, spoiler: false } },
-          },
-        ]),
-      ],
-    },
-  },
-];
+/** Messages to start from: the default one, the same without a box, and ones from a quiet line to a party. */
+export function birthdayExamples(defaults: BirthdaysAnswer['defaults'], t: EditorTexts): Example[] {
+  const example = (name: keyof Messages['editor']['example'], parts: MessageContent['parts']): Example => ({
+    name: t(`example.${name}.name`),
+    description: t(`example.${name}.about`),
+    content: { parts },
+  });
+  // Raw, as the texts have the placeholders' braces
+  const text = (key: keyof Messages['editor']['exampleText']) => t.raw(`exampleText.${key}`) as string;
+  return [
+    ...slotExamples(defaults.content, null, t),
+    example('line', [textBlock('line', text('birthdayLine'))]),
+    example('quiet', [textBlock('quiet', text('birthdayQuiet'))]),
+    example('portrait', [boxOf('portrait-box', null, [withPicture('portrait-text', text('birthdayPortrait'), '{user.avatar}')])]),
+    example('party', [
+      boxOf('party-box', EXAMPLE_COLORS.pink, [
+        textBlock('party-title', text('birthdayParty')),
+        picturesBlock('party-picture', '{user.avatar}'),
+        textBlock('party-text', text('birthdayPartyText')),
+        dividerBlock('party-divider'),
+        textBlock('party-footer', text('birthdayPartyFooter')),
+      ]),
+    ]),
+    example('greetingCard', [
+      boxOf('card-box', EXAMPLE_COLORS.orange, [
+        withPicture('card-text', text('birthdayCard'), '{server.icon}'),
+        dividerBlock('card-divider', false),
+        textBlock('card-wishes', text('birthdayCardWishes')),
+      ]),
+    ]),
+  ];
+}

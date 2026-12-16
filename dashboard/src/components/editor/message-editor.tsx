@@ -1,18 +1,16 @@
 'use client';
 
-import { LayoutTemplate } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { flushSync } from 'react-dom';
 import { toast } from 'sonner';
 
+import { ExamplesMenu } from '@/components/editor/examples-menu';
 import { MessagePreview } from '@/components/editor/message-preview';
 import { PartList } from '@/components/editor/part-list';
 import { useTimeZone } from '@/components/local-time';
 import { PreviewColumns } from '@/components/settings/preview-columns';
 import { Section } from '@/components/settings/section';
-import { Button } from '@/components/ui/button';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { blocksOf, findBlock, isSlot } from '@/lib/discord/parts';
 import { namesOf } from '@/lib/discord/names';
 import { countComponents, type DefaultText, type Example, MAX_TEXT, type MessageContent, type SlotViews, withEmojiNames } from '@/lib/message';
@@ -149,24 +147,7 @@ export function MessageEditor({
           {children}
         </>
       }
-      action={
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant='outline' className='shrink-0'>
-              <LayoutTemplate />
-              {t('examples')}
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align='end' className='w-64'>
-            {examples.map((example) => (
-              <DropdownMenuItem key={example.name} className='flex-col items-start gap-0' onSelect={() => startFrom(example.content)}>
-                {example.name}
-                <span className='text-xs text-muted-foreground'>{example.description}</span>
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      }
+      action={<ExamplesMenu examples={examples} onPick={(example) => startFrom(example.content)} />}
       message={
         <PartList
           content={content}

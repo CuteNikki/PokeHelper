@@ -28,6 +28,8 @@ What's new in Poke Helper, newest first. Small fixes aren't listed.
 
 **[Temporary voice](/docs/temporary-voice) in the dashboard.** Change all your join channels in one place, and see what the new channels will be called.
 
+**More examples.** Every message in the dashboard has more examples to start from, from a quiet line to a trainer card, and the lines of rankings, level rewards and ages have their own, like medals for the top 3.
+
 **Welcome and farewell apart.** [Welcome and farewell messages](/docs/welcome) have their own pages and switches in the dashboard, and the join roles are set on the Welcome page.
 
 **Switches on the overview.** Turn any feature off and on again right from its card in the dashboard, and open its guide from there.

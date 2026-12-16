@@ -1,6 +1,18 @@
 import type { LevelingAnswer, LevelingMessageKind, LevelingMessages, LevelingMessagesAnswer, LevelingSettings } from 'bot/api';
 
-import { type Block, boxOf, type EditorTexts, type Example, messageProblem, type Problem, slotExamples, textBlock } from '@/lib/message';
+import {
+  boxOf,
+  dividerBlock,
+  type EditorTexts,
+  type Example,
+  EXAMPLE_COLORS,
+  messageProblem,
+  picturesBlock,
+  type Problem,
+  slotExamples,
+  textBlock,
+  withPicture,
+} from '@/lib/message';
 import { fillPlaceholders } from '@/lib/placeholders';
 
 type Limits = LevelingAnswer['limits'];
@@ -34,20 +46,12 @@ export function levelingMessagesProblem(messages: LevelingMessages): { kind: Lev
 }
 
 /** A text with a picture of someone beside it, like their avatar. */
-const withPicture = (id: string, text: string, url: string): Block => ({
-  id,
-  type: 'text',
-  text,
-  accessory: { type: 'picture', picture: { id: `${id}-picture`, source: { url }, description: null, spoiler: false } },
-});
-const divider = (id: string): Block => ({ id, type: 'divider', line: true, spacing: 'small' });
-
-/** Announcements to start from: the default one, the same without a box, a single line, and two that make more of it. */
+/** Announcements to start from: the default one, the same without a box, a single line, and some that make more of it. */
 export function levelingExamples(kind: LevelingMessageKind, defaults: LevelingMessagesAnswer['defaults'], t: EditorTexts): Example[] {
   // Raw, as the texts have the placeholders' braces
-  const text = (key: 'Line' | 'Card' | 'CardFooter' | 'Quiet' | 'Podium' | 'PodiumFooter' | 'Shoutout') =>
+  const text = (key: 'Line' | 'Card' | 'CardFooter' | 'Quiet' | 'Evolving' | 'EvolvingText' | 'Podium' | 'PodiumFooter' | 'Shoutout' | 'Spotlight') =>
     t.raw(`exampleText.${kind}${key}` as 'exampleText.levelUpLine') as string;
-  const example = (name: 'line' | 'card' | 'quiet' | 'podium' | 'shoutout', parts: Example['content']['parts']): Example => ({
+  const example = (name: 'line' | 'card' | 'quiet' | 'evolving' | 'podium' | 'shoutout' | 'spotlight', parts: Example['content']['parts']): Example => ({
     name: t(`example.${name}.name`),
     description: t(`example.${name}.about`),
     content: { parts },
@@ -58,22 +62,34 @@ export function levelingExamples(kind: LevelingMessageKind, defaults: LevelingMe
           example('card', [
             boxOf('card-box', null, [
               withPicture('card-text', text('Card'), '{user.avatar}'),
-              divider('card-divider'),
+              dividerBlock('card-divider'),
               textBlock('card-footer', text('CardFooter')),
             ]),
           ]),
           example('quiet', [textBlock('quiet', text('Quiet'))]),
+          example('evolving', [
+            boxOf('evolving-box', EXAMPLE_COLORS.purple, [
+              textBlock('evolving-title', text('Evolving')),
+              withPicture('evolving-text', text('EvolvingText'), '{user.avatar}'),
+            ]),
+          ]),
         ]
       : [
           example('podium', [
             boxOf('podium-box', null, [
               withPicture('podium-text', text('Podium'), '{winner.avatar}'),
-              divider('podium-divider'),
+              dividerBlock('podium-divider'),
               textBlock('podium-ranking', '{ranking}'),
               textBlock('podium-footer', text('PodiumFooter')),
             ]),
           ]),
           example('shoutout', [textBlock('shoutout', text('Shoutout'))]),
+          example('spotlight', [
+            boxOf('spotlight-box', EXAMPLE_COLORS.yellow, [
+              picturesBlock('spotlight-picture', '{winner.avatar}'),
+              textBlock('spotlight-text', text('Spotlight')),
+            ]),
+          ]),
         ];
   return [...slotExamples(defaults[kind].content, null, t), example('line', [textBlock('line', text('Line'))]), ...own];
 }

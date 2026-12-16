@@ -28,6 +28,8 @@ Was es Neues bei Poke Helper gibt, das Neueste zuerst. Kleine Fehlerbehebungen s
 
 **[Temporäre Sprachkanäle](/docs/temporary-voice) im Dashboard.** Ändere alle Beitrittskanäle an einem Ort, und sieh gleich, wie die neuen Kanäle heißen.
 
+**Mehr Beispiele.** Jede Nachricht im Dashboard hat mehr Beispiele zum Anfangen, von einer leisen Zeile bis zur Trainerkarte, und die Zeilen von Ranglisten, Level-Belohnungen und dem Alter haben eigene, wie Medaillen für die besten 3.
+
 **Willkommen und Abschied getrennt.** [Willkommens- und Abschiedsnachrichten](/docs/welcome) haben im Dashboard eigene Seiten und Schalter, und die Beitrittsrollen stellst du auf der Seite Willkommen ein.
 
 **Schalter auf der Übersicht.** Schalte jede Funktion direkt auf ihrer Karte im Dashboard aus und wieder ein, und öffne von dort ihre Anleitung.

@@ -22,10 +22,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { useDraft } from '@/hooks/use-draft';
 import { useProblemText } from '@/hooks/use-problem-text';
-import { slotExamples } from '@/lib/message';
 import { serverPath } from '@/lib/pages';
 import type { MessageData } from '@/lib/placeholders';
-import { roleMenuProblem, roleMenuTextLength } from '@/lib/role-menus';
+import { roleMenuExamples, roleMenuProblem, roleMenuTextLength } from '@/lib/role-menus';
 
 type SettingKey = 'enabled' | 'name' | 'channelId' | 'singleChoice' | 'removeOnUnreact';
 type Control = SettingKey | 'requiredRoleIds' | 'roles' | 'delete';
@@ -176,7 +175,7 @@ export function RoleMenuPage({ server, bot, menu }: RoleMenuPageProps) {
               }}
               below={style === 'reactions' && <MenuReactions data={data} roles={roles} />}
               maxText={roleMenuTextLength(settings, limits)}
-              examples={slotExamples(defaults.content, style === 'buttons' ? 'roleButtons' : null, tEditor)}
+              examples={roleMenuExamples(defaults.content, style, tEditor)}
               onChange={(message) => set({ message })}
             >
               {status}

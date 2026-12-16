@@ -202,32 +202,94 @@ export function slotExamples(content: MessageContent, slot: SlotName | null, t: 
 /** The parts of examples, with IDs of their own. */
 export const textBlock = (id: string, value: string): Block => ({ id, type: 'text', text: value, accessory: null });
 export const boxOf = (id: string, color: number | null, blocks: Block[]): Box => ({ id, type: 'box', color, spoiler: false, blocks });
+export const withPicture = (id: string, text: string, url: string): Block => ({
+  id,
+  type: 'text',
+  text,
+  accessory: { type: 'picture', picture: { id: `${id}-picture`, source: { url }, description: null, spoiler: false } },
+});
+export const dividerBlock = (id: string, line = true): Block => ({ id, type: 'divider', line, spacing: 'small' });
+export const slotBlock = (slot: SlotName): Block => ({ id: slot, type: 'slot', slot });
+export const picturesBlock = (id: string, url: string): Block => ({ id, type: 'pictures', pictures: [newPicture({ url }, `${id}-picture`)] });
+/** A row of buttons that link somewhere, to be changed to the server's own links. */
+export const linkButtons = (id: string, labels: string[]): Block => ({
+  id,
+  type: 'buttons',
+  buttons: labels.map((label, index) => ({
+    id: `${id}-${index}`,
+    label,
+    emoji: null,
+    color: 'secondary',
+    action: { type: 'link', url: 'https://example.com' },
+  })),
+});
+
+/** The colors of the examples' boxes, Discord's own and the bot's blue. */
+export const EXAMPLE_COLORS = {
+  blue: 0x3b4cca,
+  blurple: 0x5865f2,
+  green: 0x57f287,
+  yellow: 0xfee75c,
+  pink: 0xeb459e,
+  red: 0xed4245,
+  purple: 0x9b59b6,
+  orange: 0xe67e22,
+  gray: 0x80848e,
+} as const;
 
 /** Messages to start from, in the editor's language, so nobody begins with an empty one. The first is the one every server has until it's changed. */
 export function examplesFor(kind: MessageKind, defaults: WelcomeAnswer['defaults'], t: EditorTexts): Example[] {
-  const example = (name: 'default' | 'line' | 'steps', content: MessageContent): Example => ({
+  const example = (name: keyof Messages['editor']['example'], parts: MessageContent['parts']): Example => ({
     name: t(`example.${name}.name`),
     description: t(`example.${name}.about`),
-    content,
+    content: { parts },
   });
   // Raw, as the texts have the placeholders' braces
-  const line = example('line', { parts: [textBlock('line', t.raw(`exampleText.${kind}Line`) as string)] });
-  const steps = example('steps', {
-    parts: [
-      boxOf('steps-box', 0x3b4cca, [
-        { id: 'steps-banner', type: 'pictures', pictures: [newPicture({ url: '{server.banner}' }, 'steps-picture')] },
-        textBlock('steps-title', t.raw('exampleText.stepsTitle') as string),
-        { id: 'steps-divider', type: 'divider', line: true, spacing: 'small' },
-        textBlock('steps-list', t.raw('exampleText.stepsList') as string),
+  const text = (key: keyof Messages['editor']['exampleText']) => t.raw(`exampleText.${key}`) as string;
+  const first = { ...example('default', defaults.content.parts), content: defaults.content };
+  if (kind === 'leave') {
+    return [
+      first,
+      example('line', [textBlock('line', text('leaveLine'))]),
+      example('quiet', [textBlock('quiet', text('leaveQuiet'))]),
+      example('goodbye', [
+        boxOf('goodbye-box', EXAMPLE_COLORS.gray, [
+          withPicture('goodbye-text', text('leaveGoodbye'), '{user.avatar}'),
+          dividerBlock('goodbye-divider'),
+          textBlock('goodbye-footer', text('leaveGoodbyeFooter')),
+        ]),
       ]),
-      {
-        id: 'steps-buttons',
-        type: 'buttons',
-        buttons: [
-          { id: 'steps-button', label: t('exampleText.stepsButton'), emoji: null, color: 'secondary', action: { type: 'link', url: 'https://example.com' } },
-        ],
-      },
-    ],
-  });
-  return [example('default', defaults.content), line, ...(kind === 'welcome' ? [steps] : [])];
+      example('sendOff', [textBlock('send-off', text('leaveSendOff'))]),
+      example('stats', [
+        boxOf('stats-box', EXAMPLE_COLORS.red, [textBlock('stats-title', text('leaveStatsTitle')), textBlock('stats-list', text('leaveStatsList'))]),
+      ]),
+    ];
+  }
+  return [
+    first,
+    example('line', [textBlock('line', text('welcomeLine'))]),
+    example('quiet', [textBlock('quiet', text('welcomeQuiet'))]),
+    example('trainerCard', [
+      boxOf('card-box', EXAMPLE_COLORS.blurple, [
+        withPicture('card-text', text('welcomeCard'), '{user.avatar}'),
+        dividerBlock('card-divider'),
+        textBlock('card-footer', text('welcomeCardFooter')),
+      ]),
+    ]),
+    example('milestone', [boxOf('milestone-box', EXAMPLE_COLORS.yellow, [withPicture('milestone-text', text('welcomeMilestone'), '{server.icon}')])]),
+    example('steps', [
+      boxOf('steps-box', EXAMPLE_COLORS.blue, [
+        picturesBlock('steps-banner', '{server.banner}'),
+        textBlock('steps-title', text('stepsTitle')),
+        dividerBlock('steps-divider'),
+        textBlock('steps-list', text('stepsList')),
+      ]),
+      linkButtons('steps-buttons', [t('exampleText.stepsButton')]),
+    ]),
+    example('spotlight', [
+      picturesBlock('spotlight-picture', '{user.avatar}'),
+      textBlock('spotlight-text', text('welcomeSpotlight')),
+      linkButtons('spotlight-buttons', [t('exampleText.welcomeSpotlightRules'), t('exampleText.welcomeSpotlightRoles')]),
+    ]),
+  ];
 }
