@@ -356,7 +356,7 @@
     "tooFast": "That was a lot at once. Try again in half a minute.",
     "noChannel": "Pick a channel first.",
     "channel": "The bot can't post in that channel, or you can't write there.",
-    "role": "A button has a role that the bot or you can't give.",
+    "role": "One of the roles can't be given by the bot or you.",
     "message": "A button shows a message that's gone or isn't posted yet.",
     "link": "A link or picture isn't a full link.",
     "emoji": "A button's emoji isn't one of the standard ones or this server's.",
@@ -365,6 +365,21 @@
     "tooMany": "The message has more parts than Discord allows.",
     "postFailed": "Discord didn't take the message. Check its links and pictures.",
     "failed": "Something went wrong. Try again in a moment."
+  },
+  "pickers": {
+    "pickChannel": "Pick a channel",
+    "noAccess": "(no access)",
+    "pickRole": "Pick a role",
+    "noRole": "No role",
+    "addRole": "Add a role",
+    "addChannel": "Add a channel",
+    "searchRole": "Search roles",
+    "searchChannel": "Search channels and categories",
+    "none": "Nothing found.",
+    "full": "That's the most there can be: {max}.",
+    "remove": "Remove",
+    "deletedRole": "Deleted role",
+    "deletedChannel": "Deleted channel"
   },
   "legal": {
     "imprint": {
@@ -653,8 +668,6 @@
       "leave": "Simulate a leave"
     },
     "channel": "Channel",
-    "pickChannel": "Pick a channel",
-    "noAccess": "(no access)",
     "bots": "For bots too",
     "botsHint": "Otherwise only people get a message.",
     "unknown": "{list} {count, plural, one {isn't a placeholder, so it stays as typed.} other {aren't placeholders, so they stay as typed.}}",

@@ -356,7 +356,7 @@
     "tooFast": "Das war viel auf einmal. Versuch es in einer halben Minute nochmal.",
     "noChannel": "Wähl zuerst einen Kanal.",
     "channel": "Der Bot kann in dem Kanal nicht posten, oder du darfst dort nicht schreiben.",
-    "role": "Ein Button hat eine Rolle, die der Bot oder du nicht vergeben kannst.",
+    "role": "Eine der Rollen kann der Bot oder du nicht vergeben.",
     "message": "Ein Button zeigt eine Nachricht, die gelöscht wurde oder noch nicht gepostet ist.",
     "link": "Ein Link oder Bild ist kein vollständiger Link.",
     "emoji": "Ein Button hat ein Emoji, das weder ein normales noch eins von diesem Server ist.",
@@ -365,6 +365,21 @@
     "tooMany": "Die Nachricht hat mehr Teile, als Discord erlaubt.",
     "postFailed": "Discord hat die Nachricht nicht angenommen. Prüf ihre Links und Bilder.",
     "failed": "Da ist etwas schiefgelaufen. Versuch es gleich nochmal."
+  },
+  "pickers": {
+    "pickChannel": "Kanal auswählen",
+    "noAccess": "(kein Zugriff)",
+    "pickRole": "Rolle auswählen",
+    "noRole": "Keine Rolle",
+    "addRole": "Rolle hinzufügen",
+    "addChannel": "Kanal hinzufügen",
+    "searchRole": "Rollen suchen",
+    "searchChannel": "Kanäle und Kategorien suchen",
+    "none": "Nichts gefunden.",
+    "full": "Mehr als {max} gehen nicht.",
+    "remove": "Entfernen",
+    "deletedRole": "Gelöschte Rolle",
+    "deletedChannel": "Gelöschter Kanal"
   },
   "legal": {
     "imprint": {
@@ -653,8 +668,6 @@
       "leave": "Abschied ausprobieren"
     },
     "channel": "Kanal",
-    "pickChannel": "Kanal auswählen",
-    "noAccess": "(kein Zugriff)",
     "bots": "Auch für Bots",
     "botsHint": "Sonst bekommen nur Menschen eine Nachricht.",
     "unknown": "{list} {count, plural, one {ist kein Platzhalter und bleibt, wie getippt.} other {sind keine Platzhalter und bleiben, wie getippt.}}",

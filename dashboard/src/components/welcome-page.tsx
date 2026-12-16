@@ -1,7 +1,7 @@
 'use client';
 
 import type { ServerAnswer, WelcomeAnswer } from 'bot/api';
-import { Hash, Send, TriangleAlert } from 'lucide-react';
+import { Send, TriangleAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
@@ -9,24 +9,14 @@ import { toast } from 'sonner';
 import { saveWelcome, testWelcome } from '@/app/dashboard/[serverId]/welcome/actions';
 import { MessageEditor } from '@/components/editor/message-editor';
 import { PageHeader } from '@/components/page-header';
+import { ChannelSelect } from '@/components/settings/channel-select';
 import { SaveBar } from '@/components/save-bar';
 import { Button } from '@/components/ui/button';
 import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field';
-import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useUnsaved } from '@/components/unsaved-provider';
-import {
-  KIND_NAMES,
-  MAX_TEXT,
-  type MessageKind,
-  messageProblem,
-  type MessageSettings,
-  type Problem,
-  problemOf,
-  type ServerSettings,
-  textsOf,
-} from '@/lib/message';
+import { useDraft } from '@/hooks/use-draft';
+import { KIND_NAMES, MAX_TEXT, type MessageKind, messageProblem, type MessageSettings, type Problem, problemOf, textsOf } from '@/lib/message';
 import { type MessageData, unknownPlaceholders } from '@/lib/placeholders';
 
 /** Why a message can't be posted, in words. */
@@ -45,41 +35,21 @@ interface WelcomePageProps {
 export function WelcomePage({ server, bot, welcome, descriptions }: WelcomePageProps) {
   const t = useTranslations();
   const problemText = useProblemText();
-  // What the bot has, which is what it answered last
-  const [{ messages: saved, version, defaults, placeholders, customMessages, now }, setAnswer] = useState(welcome);
-  const [draft, setDraft] = useState<ServerSettings | null>(null);
   const [kind, setKind] = useState<MessageKind>('welcome');
-  const [isSaving, startSaving] = useTransition();
-  const settings = draft ?? saved;
-  const found = draft && problemOf(draft);
-  const problem = found && t('welcomePage.problem', { tab: t(`welcomePage.tabs.${found.kind}`), problem: problemText(found.problem) });
+  const { answer, settings, change, bar } = useDraft({
+    loaded: welcome,
+    settingsOf: ({ messages }) => messages,
+    problemOf: (messages) => {
+      const found = problemOf(messages);
+      return found && t('welcomePage.problem', { tab: t(`welcomePage.tabs.${found.kind}`), problem: problemText(found.problem) });
+    },
+    save: (messages, { version }) => saveWelcome(server.id, { messages, version }),
+  });
+  const { defaults, placeholders, customMessages, now } = answer;
   const data: MessageData = { server, bot, placeholders, customMessages, now, descriptions };
 
-  function change(changed: MessageKind, changes: Partial<MessageSettings>) {
-    // From the newest settings, as an undo in a message can come later than other changes
-    setDraft((current) => {
-      const before = current ?? saved;
-      const next = { ...before, [changed]: { ...before[changed], ...changes } };
-      // Changed back to how it was saved, there's nothing to save
-      return JSON.stringify(next) === JSON.stringify(saved) ? null : next;
-    });
-  }
-
-  async function save() {
-    if (!draft) return true;
-    const result = await saveWelcome(server.id, { messages: draft, version }).catch(() => ({ error: 'unavailable' }) as const);
-    if ('error' in result) {
-      toast.error(t(`errors.${result.error}`));
-      return false;
-    }
-    setAnswer(result.answer);
-    // What was changed while it was saving isn't saved yet
-    setDraft((current) => (current === draft ? null : current));
-    toast.success(t('dashboard.unsaved.saved'));
-    return true;
-  }
-
-  useUnsaved(draft && { problem, save });
+  const changeMessage = (changed: MessageKind, changes: Partial<MessageSettings>) =>
+    change((before) => ({ ...before, [changed]: { ...before[changed], ...changes } }));
 
   return (
     <>
@@ -94,17 +64,11 @@ export function WelcomePage({ server, bot, welcome, descriptions }: WelcomePageP
         </TabsList>
         {KIND_NAMES.map((entry) => (
           <TabsContent key={entry} value={entry} className='flex flex-col gap-8'>
-            <MessageTab data={data} kind={entry} settings={settings[entry]} defaults={defaults} onChange={(changes) => change(entry, changes)} />
+            <MessageTab data={data} kind={entry} settings={settings[entry]} defaults={defaults} onChange={(changes) => changeMessage(entry, changes)} />
           </TabsContent>
         ))}
       </Tabs>
-      <SaveBar
-        isOpen={draft !== null}
-        problem={problem}
-        isSaving={isSaving}
-        onDiscard={() => setDraft(null)}
-        onSave={() => startSaving(async () => void (await save()))}
-      />
+      <SaveBar {...bar} />
     </>
   );
 }
@@ -122,12 +86,8 @@ function MessageTab({ data, kind, settings, defaults, onChange }: MessageTabProp
   const problemText = useProblemText();
   const { server } = data;
   const [isTesting, startTesting] = useTransition();
-  // Ones the bot can't even see aren't worth listing
-  const channels = server.channels.filter((entry) => entry.isText && entry.canView);
-  /** The channels by their category, in Discord's order, which keeps them together. */
-  const groups = Map.groupBy(channels, (entry) => entry.category);
   // One that was deleted isn't there, so a new one has to be picked
-  const channel = channels.find((entry) => entry.id === settings.channelId);
+  const channel = server.channels.find((entry) => entry.id === settings.channelId);
   const found = messageProblem(settings.content);
   const problem = found && problemText(found);
   const unknown = unknownPlaceholders(textsOf(settings.content), data);
@@ -168,27 +128,7 @@ function MessageTab({ data, kind, settings, defaults, onChange }: MessageTabProp
             </Field>
             <Field orientation='horizontal'>
               <FieldLabel htmlFor={id('channel')}>{t('welcomePage.channel')}</FieldLabel>
-              <Select value={channel?.id ?? ''} onValueChange={(channelId) => onChange({ channelId })}>
-                <SelectTrigger id={id('channel')} className='w-48'>
-                  <SelectValue placeholder={t('welcomePage.pickChannel')} />
-                </SelectTrigger>
-                {/* Under the field and scrolling, as a server's channels would fill the screen */}
-                <SelectContent position='popper' align='end' className='max-h-80'>
-                  {[...groups].map(([category, list], index) => (
-                    <SelectGroup key={category ?? ''}>
-                      {index > 0 && <SelectSeparator />}
-                      {category && <SelectLabel className='uppercase'>{category}</SelectLabel>}
-                      {list.map((entry) => (
-                        <SelectItem key={entry.id} value={entry.id} disabled={!entry.canPost}>
-                          <Hash />
-                          {entry.name}
-                          {!entry.canPost && <span className='text-xs'>{t('welcomePage.noAccess')}</span>}
-                        </SelectItem>
-                      ))}
-                    </SelectGroup>
-                  ))}
-                </SelectContent>
-              </Select>
+              <ChannelSelect id={id('channel')} server={server} value={settings.channelId} className='w-48' onChange={(channelId) => onChange({ channelId })} />
             </Field>
             <Field orientation='horizontal'>
               <FieldContent>
