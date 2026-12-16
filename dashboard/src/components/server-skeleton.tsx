@@ -9,6 +9,7 @@ import { LevelingSkeleton } from '@/components/leveling-page';
 import { LogsSkeleton } from '@/components/logs-page';
 import { RoleMenuSkeleton } from '@/components/role-menus/menu-page';
 import { RoleMenusSkeleton } from '@/components/role-menus/list-page';
+import { StarboardSkeleton } from '@/components/starboard-page';
 import { TicketPanelsSkeleton } from '@/components/tickets/list-page';
 import { TicketPanelSkeleton } from '@/components/tickets/panel-page';
 import { TicketTypeSkeleton } from '@/components/tickets/type-page';
@@ -32,6 +33,7 @@ export function ServerSkeleton() {
             'role-menus': <RoleMenusSkeleton />,
             'role-menus/*': <RoleMenuSkeleton />,
             logs: <LogsSkeleton />,
+            starboard: <StarboardSkeleton />,
             tickets: <TicketPanelsSkeleton />,
             'tickets/*': <TicketPanelSkeleton />,
             'tickets/*/*': <TicketTypeSkeleton />,

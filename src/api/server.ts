@@ -36,6 +36,7 @@ import {
   saveRoleMenusSwitch,
 } from 'api/roleMenus';
 import { describeBot, describeServer, describeStatus, listServers } from 'api/servers';
+import { getStarboardSettings, saveStarboardSettings } from 'api/starboard';
 import {
   createTicketPanelHere,
   createTicketTypeHere,
@@ -188,6 +189,10 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
       return getLogSettings(access);
     case 'PUT logs':
       return saveLogSettings(access, await body());
+    case 'GET starboard':
+      return getStarboardSettings(access);
+    case 'PUT starboard':
+      return saveStarboardSettings(access, await body());
     case 'GET counting':
       return getCountingSettings(access);
     case 'PUT counting':

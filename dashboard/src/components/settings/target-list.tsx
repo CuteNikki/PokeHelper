@@ -50,6 +50,7 @@ export function TargetList({ kind, server, max, ids, onChange }: TargetListProps
 const parse = (text: string) => (/^\d+([.,]\d+)?$/.test(text.trim()) ? Number(text.trim().replace(',', '.')) : NaN);
 
 interface NumberInputProps {
+  id?: string;
   label: string;
   value: number;
   isValid: boolean;
@@ -60,7 +61,7 @@ interface NumberInputProps {
 }
 
 /** A small field for a number, in the page's language. What isn't one is NaN. */
-function NumberInput({ label, value, isValid, prefix, suffix, onChange }: NumberInputProps) {
+export function NumberInput({ id, label, value, isValid, prefix, suffix, onChange }: NumberInputProps) {
   const format = new Intl.NumberFormat(useLocale(), { useGrouping: false });
   const written = Number.isNaN(value) ? '' : format.format(value);
   const [text, setText] = useState(written);
@@ -70,6 +71,7 @@ function NumberInput({ label, value, isValid, prefix, suffix, onChange }: Number
     <InputGroup className={cn('shrink-0', suffix ? 'w-20' : 'w-28')}>
       {prefix && <InputGroupAddon>{prefix}</InputGroupAddon>}
       <InputGroupInput
+        id={id}
         inputMode='decimal'
         aria-label={label}
         aria-invalid={!isValid}

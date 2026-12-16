@@ -16,6 +16,10 @@ export async function getOrCreateGuildStarboard(guildId: string) {
 export const updateGuildStarboard = async (guildId: string, data: Partial<Omit<GuildStarboard, 'guildId' | 'createdAt' | 'updatedAt'>>) =>
   prisma.guildStarboard.update({ where: { guildId }, data });
 
+/** Save all settings at once, unless they were changed since they were loaded. Whether they were saved. */
+export const saveGuildStarboard = async (guildId: string, data: Partial<Omit<GuildStarboard, 'guildId' | 'createdAt' | 'updatedAt'>>, loadedAt: Date) =>
+  (await prisma.guildStarboard.updateMany({ where: { guildId, updatedAt: loadedAt }, data })).count > 0;
+
 /** Remove the settings. The posts stay on the starboard, but are forgotten, so they aren't updated anymore. */
 export async function deleteGuildStarboard(guildId: string) {
   await prisma.$transaction([prisma.guildStarboard.deleteMany({ where: { guildId } }), prisma.starboardEntry.deleteMany({ where: { guildId } })]);

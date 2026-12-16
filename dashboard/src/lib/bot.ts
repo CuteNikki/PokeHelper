@@ -42,6 +42,8 @@ import type {
   TicketTypeSaveInput,
   ServerAnswer,
   ServersAnswer,
+  StarboardAnswer,
+  StarboardSaveInput,
   StatusAnswer,
   UploadedPicture,
   WelcomeAnswer,
@@ -111,6 +113,9 @@ export const putFeature = (userId: string, serverId: string, feature: FeatureNam
   ask<FeaturesAnswer>(userId, `${serverPath(serverId)}/features/${feature}`, 'PUT', input);
 export const fetchLogs = (userId: string, serverId: string) => ask<LogsAnswer>(userId, `${serverPath(serverId)}/logs`);
 export const putLogs = (userId: string, serverId: string, input: LogsSaveInput) => ask<LogsAnswer>(userId, `${serverPath(serverId)}/logs`, 'PUT', input);
+export const fetchStarboard = (userId: string, serverId: string) => ask<StarboardAnswer>(userId, `${serverPath(serverId)}/starboard`);
+export const putStarboard = (userId: string, serverId: string, input: StarboardSaveInput) =>
+  ask<StarboardAnswer>(userId, `${serverPath(serverId)}/starboard`, 'PUT', input);
 export const fetchCountingSettings = (userId: string, serverId: string) => ask<CountingAnswer>(userId, `${serverPath(serverId)}/counting`);
 export const putCountingSettings = (userId: string, serverId: string, input: CountingSaveInput) =>
   ask<CountingAnswer>(userId, `${serverPath(serverId)}/counting`, 'PUT', input);

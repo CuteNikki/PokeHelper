@@ -1661,5 +1661,33 @@
       "label": "Ignorierte Rollen",
       "hint": "Nachrichten und Sprachkanäle von Mitgliedern mit einer dieser Rollen werden nicht geloggt."
     }
+  },
+  "starboardPage": {
+    "general": "Allgemein",
+    "stars": "Sterne",
+    "starsHint": "Alle zählen einmal, per Reaktion oder mit dem Button am Post. Der eigene Stern und die von Bots zählen nicht.",
+    "enabled": {
+      "label": "Starboard",
+      "hint": "Was schon gepostet ist, bleibt, solange es aus ist."
+    },
+    "channel": {
+      "label": "Kanal",
+      "hint": "Am besten einer, in dem nur der Bot schreiben darf.",
+      "none": "Kein Kanal"
+    },
+    "emoji": {
+      "label": "Emoji",
+      "hint": "Die Reaktion, die als Stern zählt.",
+      "pick": "Emoji aussuchen"
+    },
+    "threshold": {
+      "label": "Benötigte Sterne",
+      "hint": "Wie viele es braucht, um ins Starboard zu kommen, höchstens {max}."
+    },
+    "ignoredChannels": {
+      "label": "Ignorierte Kanäle",
+      "hint": "Reaktionen in diesen Kanälen, oder in den Kanälen dieser Kategorien, zählen nicht."
+    },
+    "problem": "Benötigte Sterne ist eine ganze Zahl von 1 bis {max}."
   }
 }

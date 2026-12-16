@@ -1,6 +1,10 @@
 The messages everyone liked most, collected in one channel.
 
-## Set it up
+## In the dashboard
+
+Make a channel where only the bot can write, open your server in the [dashboard](/dashboard) and pick **Starboard**. Choose the channel, the emoji and how many stars it takes, and save.
+
+## In Discord
 
 1. Make a channel for it where only the bot can write.
 2. Open `/starboard-config settings` and pick it as the **Starboard Channel**.

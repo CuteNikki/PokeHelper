@@ -1661,5 +1661,33 @@
       "label": "Ignored roles",
       "hint": "Messages and voice of members with any of these roles aren't logged."
     }
+  },
+  "starboardPage": {
+    "general": "General",
+    "stars": "Stars",
+    "starsHint": "Everyone counts once, by reacting or with the button on the post. The author's own star and bots' don't count.",
+    "enabled": {
+      "label": "Starboard",
+      "hint": "Posts that are already there stay while it is off."
+    },
+    "channel": {
+      "label": "Channel",
+      "hint": "Best one where only the bot can write.",
+      "none": "No channel"
+    },
+    "emoji": {
+      "label": "Emoji",
+      "hint": "The reaction that stars a message.",
+      "pick": "Pick the emoji"
+    },
+    "threshold": {
+      "label": "Stars needed",
+      "hint": "How many it takes to get on the starboard, up to {max}."
+    },
+    "ignoredChannels": {
+      "label": "Ignored channels",
+      "hint": "Reactions in these channels, or in the channels of these categories, don't count."
+    },
+    "problem": "Stars needed is a whole number from 1 to {max}."
   }
 }

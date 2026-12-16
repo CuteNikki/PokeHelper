@@ -926,3 +926,29 @@ export interface LogsSaveInput {
   settings: LogSettings;
   version: string;
 }
+
+export interface StarboardSettings {
+  enabled: boolean;
+  /** Nothing is posted without one. */
+  channelId: string | null;
+  /** A standard one, or one of the server's written in full. */
+  emoji: string;
+  /** How many stars it takes. */
+  threshold: number;
+  /** Channels and categories. */
+  ignoredChannels: string[];
+}
+
+/** GET and PUT /servers/:id/starboard. */
+export interface StarboardAnswer {
+  settings: StarboardSettings;
+  version: string;
+  limits: { threshold: number; ignored: number };
+  /** Channels where the bot is missing a permission it needs for the starboard. */
+  blockedChannels: string[];
+}
+
+export interface StarboardSaveInput {
+  settings: StarboardSettings;
+  version: string;
+}

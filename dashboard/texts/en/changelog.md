@@ -20,6 +20,8 @@ What's new in Poke Helper, newest first. Small fixes aren't listed.
 
 **[Server logs](/docs/logs) in the dashboard.** Pick what's logged and where, each with its own switch.
 
+**[Starboard](/docs/starboard) in the dashboard.** Pick its channel, its emoji and how many stars it takes.
+
 **Switches on the overview.** Turn any feature off and on again right from its card in the dashboard, and open its guide from there.
 
 The message editor got easier to write in:
