@@ -25,6 +25,15 @@ import type {
   RoleMenusAnswer,
   RoleMenuSaveInput,
   RoleMenusSettings,
+  TicketCreateAnswer,
+  TicketPanelAnswer,
+  TicketPanelCreateInput,
+  TicketPanelSaveInput,
+  TicketsAnswer,
+  TicketsSettings,
+  TicketTypeAnswer,
+  TicketTypeCreateInput,
+  TicketTypeSaveInput,
   ServerAnswer,
   ServersAnswer,
   StatusAnswer,
@@ -119,6 +128,25 @@ export const fetchPicture = (userId: string, serverId: string, pictureId: string
   request(userId, `${picturesPath(serverId)}/${encodeURIComponent(pictureId)}`, 'GET');
 export const postPicture = async (userId: string, serverId: string, name: string, data: ArrayBuffer): Promise<UploadedPicture> =>
   (await request(userId, `${picturesPath(serverId)}?${new URLSearchParams({ name })}`, 'POST', data)).json();
+const ticketsPath = (serverId: string) => `${serverPath(serverId)}/tickets`;
+const ticketPanelPath = (serverId: string, panelId: string) => `${ticketsPath(serverId)}/${encodeURIComponent(panelId)}`;
+const ticketTypePath = (serverId: string, typeId: string) => `${serverPath(serverId)}/ticket-types/${encodeURIComponent(typeId)}`;
+export const fetchTickets = (userId: string, serverId: string) => ask<TicketsAnswer>(userId, ticketsPath(serverId));
+export const putTickets = (userId: string, serverId: string, input: TicketsSettings) => ask<TicketsAnswer>(userId, ticketsPath(serverId), 'PUT', input);
+export const postTicketPanel = (userId: string, serverId: string, input: TicketPanelCreateInput) =>
+  ask<TicketCreateAnswer>(userId, ticketsPath(serverId), 'POST', input);
+export const fetchTicketPanel = (userId: string, serverId: string, panelId: string) => ask<TicketPanelAnswer>(userId, ticketPanelPath(serverId, panelId));
+export const putTicketPanel = (userId: string, serverId: string, panelId: string, input: TicketPanelSaveInput) =>
+  ask<TicketPanelAnswer>(userId, ticketPanelPath(serverId, panelId), 'PUT', input);
+export const deleteTicketPanel = (userId: string, serverId: string, panelId: string) => ask<null>(userId, ticketPanelPath(serverId, panelId), 'DELETE');
+export const postTicketPanelAgain = (userId: string, serverId: string, panelId: string) =>
+  ask<TicketPanelAnswer>(userId, `${ticketPanelPath(serverId, panelId)}/post`, 'POST');
+export const postTicketType = (userId: string, serverId: string, panelId: string, input: TicketTypeCreateInput) =>
+  ask<TicketCreateAnswer>(userId, `${ticketPanelPath(serverId, panelId)}/types`, 'POST', input);
+export const fetchTicketType = (userId: string, serverId: string, typeId: string) => ask<TicketTypeAnswer>(userId, ticketTypePath(serverId, typeId));
+export const putTicketType = (userId: string, serverId: string, typeId: string, input: TicketTypeSaveInput) =>
+  ask<TicketTypeAnswer>(userId, ticketTypePath(serverId, typeId), 'PUT', input);
+export const deleteTicketType = (userId: string, serverId: string, typeId: string) => ask<null>(userId, ticketTypePath(serverId, typeId), 'DELETE');
 const roleMenusPath = (serverId: string) => `${serverPath(serverId)}/role-menus`;
 const roleMenuPath = (serverId: string, menuId: string) => `${roleMenusPath(serverId)}/${encodeURIComponent(menuId)}`;
 export const fetchRoleMenus = (userId: string, serverId: string) => ask<RoleMenusAnswer>(userId, roleMenusPath(serverId));

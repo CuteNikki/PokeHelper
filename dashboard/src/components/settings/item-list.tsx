@@ -7,7 +7,8 @@ import { useTranslations } from 'next-intl';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useLeaving } from '@/components/unsaved-provider';
 
-const LIST = 'grid grid-cols-1 divide-y overflow-hidden rounded-xl border';
+/** A row that's dragged can reach out of it. */
+const LIST = 'grid grid-cols-1 divide-y overflow-hidden rounded-xl border has-data-dragging:overflow-visible';
 const ROW = 'flex items-center gap-3 p-3';
 const TEXT = 'flex min-w-0 flex-1 gap-x-3 gap-y-1 max-sm:flex-col sm:items-center';
 
@@ -42,6 +43,8 @@ const TONES: Record<Tone, string> = { good: 'bg-discord-green', idle: 'bg-muted-
 interface ItemRowProps {
   href: string;
   icon: LucideIcon;
+  /** A picture instead of the icon, like an emoji's. */
+  picture?: string;
   /** What the icon says, or none if the text does already. */
   iconLabel?: string;
   name: string;
@@ -49,26 +52,36 @@ interface ItemRowProps {
   state: { tone: Tone; label: string };
 }
 
-export function ItemRow({ href, icon: Icon, iconLabel, name, hint, state }: ItemRowProps) {
+export const ItemRow = (props: ItemRowProps) => (
+  <li>
+    <ItemLink {...props} />
+  </li>
+);
+
+/** The link to an item's page, for rows that have something beside it, like a handle to drag them. */
+export function ItemLink({ href, icon: Icon, picture, iconLabel, name, hint, state, className }: ItemRowProps & { className?: string }) {
   const { leaveLink } = useLeaving();
   return (
-    <li>
-      <a href={href} onClick={leaveLink} className={cn(ROW, 'transition-colors outline-none hover:bg-muted/60 focus-visible:bg-muted/60')}>
+    <a href={href} onClick={leaveLink} className={cn(ROW, 'transition-colors outline-none hover:bg-muted/60 focus-visible:bg-muted/60', className)}>
+      {picture ? (
+        // eslint-disable-next-line @next/next/no-img-element -- Emoji pictures are tiny and come in the size they're shown in
+        <img src={picture} alt={iconLabel ?? ''} className='size-5 shrink-0 object-contain' />
+      ) : (
         <Icon {...(iconLabel ? { role: 'img', 'aria-label': iconLabel } : { 'aria-hidden': true })} className='size-5 shrink-0 text-muted-foreground' />
-        {/* On phones the state has a line of its own, as a long one would leave no room for the name */}
-        <span className={TEXT}>
-          <span className='grid min-w-0 flex-1'>
-            <span className='truncate text-sm font-medium'>{name}</span>
-            <span className='truncate text-xs text-muted-foreground'>{hint}</span>
-          </span>
-          <span className='flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground'>
-            <span className={cn('size-2 rounded-full', TONES[state.tone])} />
-            {state.label}
-          </span>
+      )}
+      {/* On phones the state has a line of its own, as a long one would leave no room for the name */}
+      <span className={TEXT}>
+        <span className='grid min-w-0 flex-1'>
+          <span className='truncate text-sm font-medium'>{name}</span>
+          <span className='truncate text-xs text-muted-foreground'>{hint}</span>
         </span>
-        <ChevronRight className='size-4 shrink-0 text-muted-foreground' />
-      </a>
-    </li>
+        <span className='flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground'>
+          <span className={cn('size-2 rounded-full', TONES[state.tone])} />
+          {state.label}
+        </span>
+      </span>
+      <ChevronRight className='size-4 shrink-0 text-muted-foreground' />
+    </a>
   );
 }
 

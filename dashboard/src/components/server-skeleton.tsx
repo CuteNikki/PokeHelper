@@ -7,6 +7,9 @@ import { CustomMessageSkeleton } from '@/components/custom-messages/message-page
 import { LevelingSkeleton } from '@/components/leveling-page';
 import { RoleMenuSkeleton } from '@/components/role-menus/menu-page';
 import { RoleMenusSkeleton } from '@/components/role-menus/list-page';
+import { TicketPanelsSkeleton } from '@/components/tickets/list-page';
+import { TicketPanelSkeleton } from '@/components/tickets/panel-page';
+import { TicketTypeSkeleton } from '@/components/tickets/type-page';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { WelcomeSkeleton } from '@/components/welcome-page';
 
@@ -25,6 +28,9 @@ export function ServerSkeleton() {
             'custom-messages/*': <CustomMessageSkeleton />,
             'role-menus': <RoleMenusSkeleton />,
             'role-menus/*': <RoleMenuSkeleton />,
+            tickets: <TicketPanelsSkeleton />,
+            'tickets/*': <TicketPanelSkeleton />,
+            'tickets/*/*': <TicketTypeSkeleton />,
           }}
           fallback={<OverviewSkeleton />}
         />

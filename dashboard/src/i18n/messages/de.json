@@ -986,6 +986,222 @@
       "description": "Die Beschreibung ist länger als {max, number} Zeichen."
     }
   },
+  "ticketsPage": {
+    "sections": {
+      "general": "Allgemein",
+      "panels": "Panels",
+      "types": "Ticket-Typen",
+      "text": "Text",
+      "staff": "Team",
+      "opening": "Öffnen",
+      "closing": "Schließen",
+      "delete": "Löschen"
+    },
+    "back": {
+      "panels": "Alle Ticket-Panels"
+    },
+    "list": {
+      "enabled": {
+        "label": "Tickets",
+        "hint": "Ausgeschaltet kann niemand neue Tickets öffnen. Offene bleiben, wie sie sind."
+      },
+      "hint": "Mitglieder öffnen Tickets über ein Panel: eine Nachricht mit einem Button für jeden Typ, wie Support oder Meldungen.",
+      "none": "Noch keine Ticket-Panels.",
+      "place": "#{channel} · {types, plural, one {# Typ} other {# Typen}}",
+      "deletedChannel": "gelöschter Kanal",
+      "states": {
+        "on": "An",
+        "off": "Aus",
+        "noTypes": "Noch keine Typen",
+        "channelGone": "Kanal gelöscht",
+        "permissions": "Rechte fehlen",
+        "notPosted": "Nicht gepostet"
+      }
+    },
+    "new": {
+      "create": "Erstellen",
+      "panel": {
+        "button": "Neues Panel",
+        "title": "Neues Ticket-Panel",
+        "text": "Die Ticket-Typen kommen danach, sobald es das Panel gibt.",
+        "name": "Name",
+        "namePlaceholder": "Zum Beispiel Support",
+        "nameHint": "Nur Admins sehen ihn."
+      },
+      "type": {
+        "button": "Neuer Typ",
+        "title": "Neuer Ticket-Typ",
+        "text": "Team, Fragen und der Rest kommen danach, sobald es den Typ gibt.",
+        "name": "Name",
+        "namePlaceholder": "Zum Beispiel Mitglied melden",
+        "nameHint": "Er steht auf dem Button."
+      }
+    },
+    "cancel": "Abbrechen",
+    "characters": "Zeichen",
+    "types": {
+      "hint": "Jeder hat sein eigenes Team, eigene Fragen und einen Ort für seine Tickets. Zieh sie in die Reihenfolge, die Mitglieder sehen.",
+      "none": "Noch keine Ticket-Typen. Das Panel wird gepostet, sobald es einen hat.",
+      "move": "{name} verschieben",
+      "modes": {
+        "channel": "Privater Kanal",
+        "thread": "Privater Thread"
+      },
+      "states": {
+        "ready": "Bereit",
+        "noStaff": "Noch kein Team",
+        "permissions": "Rechte fehlen",
+        "noThreads": "Keine Threads möglich"
+      }
+    },
+    "questions": {
+      "move": "Frage {number} verschieben",
+      "label": "Frage {number}",
+      "placeholder": "Wobei brauchst du Hilfe?",
+      "add": "Frage hinzufügen",
+      "remove": "Entfernen"
+    },
+    "settings": {
+      "enabled": {
+        "label": "Eingeschaltet",
+        "hint": "Ausgeschaltet bleibt das Panel, wo es ist, öffnet aber keine Tickets."
+      },
+      "name": {
+        "label": "Name",
+        "hint": "Nur Admins sehen ihn."
+      },
+      "channelId": {
+        "label": "Kanal",
+        "hint": "Wo das Panel gepostet ist. Es zieht um, wenn du einen anderen auswählst."
+      },
+      "useSelect": {
+        "label": "Typen als",
+        "hint": "Ein Dropdown zeigt auch ihre Beschreibungen.",
+        "buttons": "Buttons",
+        "select": "Dropdown"
+      },
+      "title": {
+        "label": "Titel"
+      },
+      "description": {
+        "label": "Beschreibung"
+      },
+      "typeName": {
+        "label": "Name",
+        "hint": "Steht auf dem Button, auf Wunsch mit Emoji."
+      },
+      "typeDescription": {
+        "label": "Beschreibung",
+        "hint": "Steht unter dem Namen, wenn das Panel ein Dropdown hat."
+      },
+      "mode": {
+        "label": "Öffnet sich als",
+        "hint": "Threads sind im Kanal des Panels und zählen nicht zu den 500 Kanälen, die Discord höchstens erlaubt."
+      },
+      "categoryId": {
+        "label": "Kategorie",
+        "hint": "Wo die Ticket-Kanäle hinkommen.",
+        "panel": "Wie das Panel",
+        "pick": "Kategorie auswählen",
+        "search": "Kategorien suchen"
+      },
+      "nameFormat": {
+        "label": "Ticket-Name",
+        "hint": "Du kannst '{number}', '{type}' und '{user}' benutzen."
+      },
+      "staffRoleIds": {
+        "label": "Team-Rollen",
+        "hint": "Sie sehen die Tickets und können sie übernehmen, schließen und wieder öffnen. Admins können das immer."
+      },
+      "pingStaff": {
+        "label": "Team anpingen",
+        "hint": "Wenn sich ein Ticket öffnet."
+      },
+      "maxOpen": {
+        "label": "Offene Tickets pro Mitglied",
+        "hint": "Wie viele von diesem Typ jemand gleichzeitig haben kann.",
+        "count": "{count, plural, one {# Ticket} other {# Tickets}}"
+      },
+      "logChannelId": {
+        "label": "Log-Kanal",
+        "hint": "Bekommt eine Nachricht, wenn Tickets auf- und zugehen, mit Protokollen und Bewertungen.",
+        "none": "Kein Log"
+      },
+      "questions": {
+        "label": "Fragen",
+        "hint": "Kommen in einem Popup, bevor sich das Ticket öffnet. Die Antworten stehen in seiner ersten Nachricht."
+      },
+      "openingText": {
+        "label": "Erste Nachricht",
+        "hint": "Damit fängt das Ticket an. Bleibt sie leer, ist es eine kurze Begrüßung."
+      },
+      "autoCloseHours": {
+        "label": "Inaktive Tickets schließen",
+        "hint": "Wenn so lange niemand geschrieben hat. Vorher kommt eine Warnung.",
+        "never": "Nie",
+        "hours": "Nach {count, plural, one {# Stunde} other {# Stunden}}",
+        "days": "Nach {count, plural, one {# Tag} other {# Tagen}}"
+      },
+      "dmTranscript": {
+        "label": "Protokoll schicken",
+        "hint": "Wer das Ticket geöffnet hat, bekommt es per DM, sobald es geschlossen ist."
+      },
+      "rating": {
+        "label": "Nach einer Bewertung fragen",
+        "hint": "Wer das Ticket geöffnet hat, kann per DM 1 bis 5 Sterne geben, sobald es geschlossen ist."
+      }
+    },
+    "textHint": "Bleibt etwas leer, erklärt sich das Panel von selbst.",
+    "preview": {
+      "hint": "So zeigt Discord es an.",
+      "typeHint": "So fängt ein Ticket an.",
+      "none": "Füg einen Ticket-Typ hinzu, um hier seinen Button zu sehen.",
+      "answer": "Was geantwortet wurde",
+      "channel": "Privater Kanal",
+      "thread": "Privater Thread"
+    },
+    "status": {
+      "unsaved": "Änderungen sieht man in Discord, sobald du speicherst.",
+      "posted": "Gepostet in #{channel}.",
+      "featureOff": "Tickets sind für den ganzen Server ausgeschaltet, also öffnet auch dieses Panel keine.",
+      "noTypes": "Das Panel wird gepostet, sobald es einen Ticket-Typ hat.",
+      "channelGone": "Der Kanal des Panels wurde gelöscht. Wähl einen anderen aus.",
+      "permissions": "{bot} kann in #{channel} nicht posten. Dort fehlen die Rechte Kanal ansehen oder Nachrichten senden.",
+      "notPosted": "Das Panel ist gerade nicht gepostet. Poste es nochmal.",
+      "type": {
+        "channel": "{bot} kann dort keine Tickets öffnen. Nötig sind die Rechte Kanal ansehen, Kanäle verwalten, Berechtigungen verwalten, Nachrichten senden und Nachrichtenverlauf anzeigen.",
+        "thread": "{bot} kann im Kanal des Panels keine Threads öffnen. Nötig sind die Rechte Kanal ansehen, Nachrichten senden, Private Threads erstellen, Nachrichten in Threads senden, Threads verwalten und Nachrichtenverlauf anzeigen.",
+        "noThreads": "Das Panel ist in einem Ankündigungskanal, und der kann keine privaten Threads haben. Lass Tickets als Kanäle öffnen oder verschieb das Panel.",
+        "noStaff": "Ohne Team-Rollen sehen nur Admins die Tickets."
+      }
+    },
+    "open": "In Discord öffnen",
+    "post": "Nochmal posten",
+    "postHint": "Postet es unten im Kanal und löscht die alte Nachricht.",
+    "posted": "Nochmal gepostet",
+    "delete": {
+      "button": "Löschen",
+      "title": "{name} löschen?",
+      "panel": {
+        "label": "Dieses Panel löschen",
+        "hint": "Seine Nachricht und seine Ticket-Typen werden auch gelöscht. Offene Tickets bleiben offen.",
+        "confirm": "Panel löschen",
+        "done": "Ticket-Panel gelöscht"
+      },
+      "type": {
+        "label": "Diesen Typ löschen",
+        "hint": "Er verschwindet vom Panel. Offene Tickets bleiben offen.",
+        "confirm": "Typ löschen",
+        "done": "Ticket-Typ gelöscht"
+      }
+    },
+    "problems": {
+      "name": "Es fehlt noch ein Name.",
+      "description": "Die Beschreibung ist länger als {max, number} Zeichen.",
+      "openingText": "Die erste Nachricht ist länger als {max, number} Zeichen.",
+      "question": "Eine der Fragen ist leer. Füll sie aus oder entfern sie."
+    }
+  },
   "customMessagesPage": {
     "back": "Alle eigenen Nachrichten",
     "cancel": "Abbrechen",

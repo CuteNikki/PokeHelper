@@ -986,6 +986,222 @@
       "description": "The description is longer than {max, number} characters."
     }
   },
+  "ticketsPage": {
+    "sections": {
+      "general": "General",
+      "panels": "Panels",
+      "types": "Ticket types",
+      "text": "Text",
+      "staff": "Staff",
+      "opening": "Opening",
+      "closing": "Closing",
+      "delete": "Delete"
+    },
+    "back": {
+      "panels": "All ticket panels"
+    },
+    "list": {
+      "enabled": {
+        "label": "Tickets",
+        "hint": "When off, no new tickets can be opened. Open ones stay as they are."
+      },
+      "hint": "Members open a ticket from a panel: a message with a button for each type, like support or reports.",
+      "none": "No ticket panels yet.",
+      "place": "#{channel} · {types, plural, one {# type} other {# types}}",
+      "deletedChannel": "deleted channel",
+      "states": {
+        "on": "On",
+        "off": "Off",
+        "noTypes": "No types yet",
+        "channelGone": "Channel deleted",
+        "permissions": "Missing permissions",
+        "notPosted": "Not posted"
+      }
+    },
+    "new": {
+      "create": "Create",
+      "panel": {
+        "button": "New panel",
+        "title": "New ticket panel",
+        "text": "Its ticket types come next, once it exists.",
+        "name": "Name",
+        "namePlaceholder": "Like Support",
+        "nameHint": "Only admins see it."
+      },
+      "type": {
+        "button": "New type",
+        "title": "New ticket type",
+        "text": "Its staff, questions and the rest come next, once it exists.",
+        "name": "Name",
+        "namePlaceholder": "Like Report a member",
+        "nameHint": "It's what the button says."
+      }
+    },
+    "cancel": "Cancel",
+    "characters": "characters",
+    "types": {
+      "hint": "Each has its own staff, questions and place for its tickets. Drag them into the order members see.",
+      "none": "No ticket types yet. The panel is posted once it has one.",
+      "move": "Move {name}",
+      "modes": {
+        "channel": "Private channel",
+        "thread": "Private thread"
+      },
+      "states": {
+        "ready": "Ready",
+        "noStaff": "No staff yet",
+        "permissions": "Missing permissions",
+        "noThreads": "No threads possible"
+      }
+    },
+    "questions": {
+      "move": "Move question {number}",
+      "label": "Question {number}",
+      "placeholder": "What do you need help with?",
+      "add": "Add a question",
+      "remove": "Remove"
+    },
+    "settings": {
+      "enabled": {
+        "label": "Turned on",
+        "hint": "When off, the panel stays where it is, but doesn't open tickets."
+      },
+      "name": {
+        "label": "Name",
+        "hint": "Only admins see it."
+      },
+      "channelId": {
+        "label": "Channel",
+        "hint": "Where the panel is posted. It moves when you pick another."
+      },
+      "useSelect": {
+        "label": "Types as",
+        "hint": "A dropdown shows their descriptions too.",
+        "buttons": "Buttons",
+        "select": "Dropdown"
+      },
+      "title": {
+        "label": "Title"
+      },
+      "description": {
+        "label": "Description"
+      },
+      "typeName": {
+        "label": "Name",
+        "hint": "What its button says, with an emoji if you like."
+      },
+      "typeDescription": {
+        "label": "Description",
+        "hint": "Shown under the name if the panel has a dropdown."
+      },
+      "mode": {
+        "label": "Opens as",
+        "hint": "Threads are in the panel's channel and don't count toward Discord's limit of 500 channels."
+      },
+      "categoryId": {
+        "label": "Category",
+        "hint": "Where the ticket channels go.",
+        "panel": "Same as the panel",
+        "pick": "Pick a category",
+        "search": "Search categories"
+      },
+      "nameFormat": {
+        "label": "Ticket name",
+        "hint": "You can use '{number}', '{type}' and '{user}'."
+      },
+      "staffRoleIds": {
+        "label": "Staff roles",
+        "hint": "They see the tickets and can claim, close and reopen them. Admins always can."
+      },
+      "pingStaff": {
+        "label": "Ping staff",
+        "hint": "When a ticket opens."
+      },
+      "maxOpen": {
+        "label": "Open tickets per member",
+        "hint": "How many of this type someone can have at once.",
+        "count": "{count, plural, one {# ticket} other {# tickets}}"
+      },
+      "logChannelId": {
+        "label": "Log channel",
+        "hint": "Gets a message when tickets open and close, with transcripts and ratings.",
+        "none": "No log"
+      },
+      "questions": {
+        "label": "Questions",
+        "hint": "Asked in a popup before the ticket opens. The answers are in its first message."
+      },
+      "openingText": {
+        "label": "First message",
+        "hint": "What the ticket starts with. Left empty, it's a short welcome."
+      },
+      "autoCloseHours": {
+        "label": "Close inactive tickets",
+        "hint": "When nobody wrote for this long. There's a warning first.",
+        "never": "Never",
+        "hours": "After {count, plural, one {# hour} other {# hours}}",
+        "days": "After {count, plural, one {# day} other {# days}}"
+      },
+      "dmTranscript": {
+        "label": "Send the transcript",
+        "hint": "Whoever opened the ticket gets it by DM once it's closed."
+      },
+      "rating": {
+        "label": "Ask for a rating",
+        "hint": "Whoever opened the ticket can give 1 to 5 stars by DM once it's closed."
+      }
+    },
+    "textHint": "Left empty, the panel says what it does by itself.",
+    "preview": {
+      "hint": "How Discord shows it.",
+      "typeHint": "How a ticket starts.",
+      "none": "Add a ticket type to see its button here.",
+      "answer": "What they answered",
+      "channel": "Private channel",
+      "thread": "Private thread"
+    },
+    "status": {
+      "unsaved": "Changes show up in Discord once you save.",
+      "posted": "Posted in #{channel}.",
+      "featureOff": "Tickets are turned off for the whole server, so this panel opens none.",
+      "noTypes": "The panel is posted once it has a ticket type.",
+      "channelGone": "The panel's channel was deleted. Pick another one.",
+      "permissions": "{bot} can't post in #{channel}. It needs View Channel and Send Messages there.",
+      "notPosted": "The panel isn't posted right now. Post it again.",
+      "type": {
+        "channel": "{bot} can't open tickets there. It needs View Channel, Manage Channels, Manage Permissions, Send Messages and Read Message History.",
+        "thread": "{bot} can't open threads in the panel's channel. It needs View Channel, Send Messages, Create Private Threads, Send Messages in Threads, Manage Threads and Read Message History.",
+        "noThreads": "The panel is in an announcement channel, which can't have private threads. Let tickets open as channels, or move the panel.",
+        "noStaff": "Without staff roles, only admins see the tickets."
+      }
+    },
+    "open": "Open in Discord",
+    "post": "Post again",
+    "postHint": "Posts it at the bottom of its channel and deletes the old one.",
+    "posted": "Posted again",
+    "delete": {
+      "button": "Delete",
+      "title": "Delete {name}?",
+      "panel": {
+        "label": "Delete this panel",
+        "hint": "Its message and ticket types are deleted too. Open tickets stay open.",
+        "confirm": "Delete panel",
+        "done": "Ticket panel deleted"
+      },
+      "type": {
+        "label": "Delete this type",
+        "hint": "It's taken off the panel. Open tickets stay open.",
+        "confirm": "Delete type",
+        "done": "Ticket type deleted"
+      }
+    },
+    "problems": {
+      "name": "It needs a name.",
+      "description": "The description is longer than {max, number} characters.",
+      "openingText": "The first message is longer than {max, number} characters.",
+      "question": "One of the questions is empty. Fill it in or remove it."
+    }
+  },
   "customMessagesPage": {
     "back": "All custom messages",
     "cancel": "Cancel",
