@@ -945,6 +945,110 @@
       "description": "Die Beschreibung ist länger als {max, number} Zeichen."
     }
   },
+  "customMessagesPage": {
+    "back": "Alle eigenen Nachrichten",
+    "cancel": "Abbrechen",
+    "list": {
+      "title": "Nachrichten",
+      "hint": "Regeln, Ankündigungen oder Infos, gepostet vom Bot. Du kannst sie ändern, wann du willst.",
+      "none": "Noch keine eigenen Nachrichten.",
+      "buttonsOnly": "Nur über Buttons zu sehen",
+      "deletedChannel": "gelöschter Kanal",
+      "states": {
+        "draft": "Entwurf",
+        "posted": "Gepostet",
+        "changed": "Ungepostete Änderungen",
+        "gone": "Nicht gepostet",
+        "channelGone": "Kanal gelöscht",
+        "permissions": "Rechte fehlen"
+      }
+    },
+    "new": {
+      "button": "Neue Nachricht",
+      "title": "Neue Nachricht",
+      "text": "Der Inhalt kommt danach. Bis du sie postest, sieht sie niemand.",
+      "namePlaceholder": "Zum Beispiel Regeln",
+      "create": "Erstellen"
+    },
+    "general": "Allgemein",
+    "name": {
+      "label": "Name",
+      "hint": "Nur Admins sehen ihn."
+    },
+    "channel": {
+      "label": "Kanal",
+      "hint": "Wo sie hinkommt. Eine gepostete zieht um, wenn du einen anderen auswählst.",
+      "none": "Nur über Buttons zu sehen"
+    },
+    "previewHint": "So zeigt Discord sie an.",
+    "status": {
+      "draft": "Noch nicht gepostet.",
+      "draftButtons": "Buttons können sie noch nicht zeigen.",
+      "posted": "Gepostet in #{channel}.",
+      "postedButtons": "Buttons können sie zeigen. Nur wer klickt, sieht sie.",
+      "changed": "Mitglieder sehen deine letzten Änderungen noch nicht.",
+      "gone": "Sie ist gerade nicht in #{channel}. Poste sie nochmal.",
+      "channelGone": "Ihr Kanal wurde gelöscht. Wähl einen anderen aus.",
+      "permissions": "{bot} kann sie in #{channel} nicht posten. Dort fehlen die Rechte Kanal ansehen, Nachrichten senden oder, für hochgeladene Bilder, Dateien anhängen.",
+      "unsaved": "Du hast Änderungen, die noch nicht gespeichert sind. Beim Posten werden sie mitgespeichert.",
+      "ping": "Wer darin erwähnt wird, bekommt beim Posten einen Ping, bei späteren Änderungen nicht."
+    },
+    "post": {
+      "draft": "Posten",
+      "draftButtons": "Freigeben",
+      "update": "Aktualisieren",
+      "done": "Gepostet",
+      "doneButtons": "Buttons können sie jetzt zeigen",
+      "updated": "Aktualisiert"
+    },
+    "open": "In Discord öffnen",
+    "revert": {
+      "button": "Entwurf verwerfen",
+      "hint": "Geht zurück zu dem, was Mitglieder sehen.",
+      "done": "Entwurf verworfen",
+      "undo": "Rückgängig"
+    },
+    "delete": {
+      "section": "Löschen",
+      "label": "Diese Nachricht löschen",
+      "hint": "Ihr Post wird auch gelöscht, und Buttons, die sie zeigen, funktionieren nicht mehr.",
+      "button": "Löschen",
+      "title": "{name} löschen?",
+      "confirm": "Nachricht löschen",
+      "done": "Nachricht gelöscht"
+    },
+    "problems": {
+      "name": "Sie braucht einen Namen.",
+      "uploads": "Sie hat mehr als {max} hochgeladene Bilder.",
+      "uploadSize": "Ihre hochgeladenen Bilder sind zusammen größer als {max} MB."
+    },
+    "examples": {
+      "rules": {
+        "name": "Regeln",
+        "about": "Eine Liste mit dem Wichtigsten"
+      },
+      "news": {
+        "name": "Ankündigung",
+        "about": "Ein Titel, etwas Text und ein Button"
+      },
+      "links": {
+        "name": "Links",
+        "about": "Ein kurzer Text mit einer Reihe Buttons"
+      }
+    },
+    "exampleText": {
+      "rulesTitle": "# Regeln",
+      "rulesList": "1. Seid nett zueinander.\n2. Kein Spam und keine Werbung.\n3. Jedes Thema gehört in seinen Kanal.\n4. Nichts, was gegen die Regeln von Discord verstößt.",
+      "rulesEnd": "-# Fragen? Wende dich ans Team.",
+      "newsTitle": "# Es gibt etwas Neues!",
+      "newsText": "Schreib hier, worum es geht, warum es wichtig ist und wann es losgeht.",
+      "newsButton": "Mehr lesen",
+      "linksText": "### Hier findest du uns auch",
+      "linksWebsite": "Website",
+      "linksVideos": "Videos",
+      "linksShop": "Shop"
+    }
+  },
   "leaderboard": {
     "title": "Bestenliste von {server}",
     "about": "Wer auf {server} die meisten XP hat, insgesamt, diese Woche und diesen Monat.",

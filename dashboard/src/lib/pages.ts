@@ -16,7 +16,7 @@ export const FEATURE_GROUPS: { label: keyof Messages['dashboard']['groups']; pag
     label: 'messages',
     pages: [
       { feature: 'welcome', path: 'welcome', command: '/welcome-config' },
-      { feature: 'messages', command: '/message-config' },
+      { feature: 'messages', path: 'custom-messages', command: '/message-config' },
       { feature: 'role-menu', path: 'role-menus', command: '/role-menu-config' },
       { feature: 'sticky', command: '/sticky' },
     ],

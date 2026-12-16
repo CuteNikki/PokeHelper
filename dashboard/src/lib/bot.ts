@@ -4,6 +4,11 @@ import type {
   ApiErrorAnswer,
   ApiErrorCode,
   BotAnswer,
+  CustomMessageAnswer,
+  CustomMessageCreateAnswer,
+  CustomMessageCreateInput,
+  CustomMessagesAnswer,
+  CustomMessageSaveInput,
   FeaturesAnswer,
   LevelingAnswer,
   LevelingSaveInput,
@@ -21,6 +26,7 @@ import type {
   ServerAnswer,
   ServersAnswer,
   StatusAnswer,
+  UploadedPicture,
   WelcomeAnswer,
   WelcomeSaveInput,
   WelcomeTestAnswer,
@@ -39,21 +45,25 @@ export class BotError extends Error {
   }
 }
 
-async function ask<T>(userId: string | null, path: string, method = 'GET', body?: unknown): Promise<T> {
+/** Ask for something as it's answered, which is all right then. */
+async function request(userId: string | null, path: string, method: string, body?: BodyInit): Promise<Response> {
   const response = await fetch(`${env.botApiUrl}${path}`, {
     method,
     headers: { Authorization: `Bearer ${env.botApiSecret}`, ...(userId && { 'X-User-Id': userId }) },
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body,
     cache: 'no-store',
     signal: AbortSignal.timeout(TIMEOUT),
   }).catch(() => {
     // It's restarting or offline
     throw new BotError('unavailable');
   });
-  if (response.ok) return response.json();
+  if (response.ok) return response;
   const answer = (await response.json().catch(() => null)) as ApiErrorAnswer | null;
   throw new BotError(answer?.error ?? 'failed');
 }
+
+const ask = async <T>(userId: string | null, path: string, method = 'GET', body?: unknown): Promise<T> =>
+  (await request(userId, path, method, body === undefined ? undefined : JSON.stringify(body))).json();
 
 const serverPath = (serverId: string) => `/servers/${encodeURIComponent(serverId)}`;
 const leaderboardsPath = (serverId: string) => `/leaderboards/${encodeURIComponent(serverId)}`;
@@ -83,6 +93,26 @@ export const fetchFeatures = (userId: string, serverId: string) => ask<FeaturesA
 export const fetchLeveling = (userId: string, serverId: string) => ask<LevelingAnswer>(userId, `${serverPath(serverId)}/leveling`);
 export const putLeveling = (userId: string, serverId: string, input: LevelingSaveInput) =>
   ask<LevelingAnswer>(userId, `${serverPath(serverId)}/leveling`, 'PUT', input);
+const customMessagesPath = (serverId: string) => `${serverPath(serverId)}/messages`;
+const customMessagePath = (serverId: string, messageId: string) => `${customMessagesPath(serverId)}/${encodeURIComponent(messageId)}`;
+export const fetchCustomMessages = (userId: string, serverId: string) => ask<CustomMessagesAnswer>(userId, customMessagesPath(serverId));
+export const createCustomMessage = (userId: string, serverId: string, input: CustomMessageCreateInput) =>
+  ask<CustomMessageCreateAnswer>(userId, customMessagesPath(serverId), 'POST', input);
+export const fetchCustomMessage = (userId: string, serverId: string, messageId: string) =>
+  ask<CustomMessageAnswer>(userId, customMessagePath(serverId, messageId));
+export const putCustomMessage = (userId: string, serverId: string, messageId: string, input: CustomMessageSaveInput) =>
+  ask<CustomMessageAnswer>(userId, customMessagePath(serverId, messageId), 'PUT', input);
+export const deleteCustomMessage = (userId: string, serverId: string, messageId: string) => ask<null>(userId, customMessagePath(serverId, messageId), 'DELETE');
+export const postCustomMessage = (userId: string, serverId: string, messageId: string) =>
+  ask<CustomMessageAnswer>(userId, `${customMessagePath(serverId, messageId)}/post`, 'POST');
+export const discardCustomMessage = (userId: string, serverId: string, messageId: string) =>
+  ask<CustomMessageAnswer>(userId, `${customMessagePath(serverId, messageId)}/discard`, 'POST');
+const picturesPath = (serverId: string) => `${serverPath(serverId)}/pictures`;
+/** An uploaded picture itself, with its type. */
+export const fetchPicture = (userId: string, serverId: string, pictureId: string) =>
+  request(userId, `${picturesPath(serverId)}/${encodeURIComponent(pictureId)}`, 'GET');
+export const postPicture = async (userId: string, serverId: string, name: string, data: ArrayBuffer): Promise<UploadedPicture> =>
+  (await request(userId, `${picturesPath(serverId)}?${new URLSearchParams({ name })}`, 'POST', data)).json();
 const roleMenusPath = (serverId: string) => `${serverPath(serverId)}/role-menus`;
 const roleMenuPath = (serverId: string, menuId: string) => `${roleMenusPath(serverId)}/${encodeURIComponent(menuId)}`;
 export const fetchRoleMenus = (userId: string, serverId: string) => ask<RoleMenusAnswer>(userId, roleMenusPath(serverId));

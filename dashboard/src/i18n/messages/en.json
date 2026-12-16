@@ -945,6 +945,110 @@
       "description": "The description is longer than {max, number} characters."
     }
   },
+  "customMessagesPage": {
+    "back": "All custom messages",
+    "cancel": "Cancel",
+    "list": {
+      "title": "Messages",
+      "hint": "Rules, announcements or info, posted by the bot. You can change them whenever you like.",
+      "none": "No custom messages yet.",
+      "buttonsOnly": "Only shown by buttons",
+      "deletedChannel": "deleted channel",
+      "states": {
+        "draft": "Draft",
+        "posted": "Posted",
+        "changed": "Unposted changes",
+        "gone": "Not posted",
+        "channelGone": "Channel deleted",
+        "permissions": "Missing permissions"
+      }
+    },
+    "new": {
+      "button": "New message",
+      "title": "New message",
+      "text": "What it says comes next. Nobody sees it until you post it.",
+      "namePlaceholder": "Like Rules",
+      "create": "Create"
+    },
+    "general": "General",
+    "name": {
+      "label": "Name",
+      "hint": "Only admins see it."
+    },
+    "channel": {
+      "label": "Channel",
+      "hint": "Where it goes. A posted one moves when you pick another.",
+      "none": "Only shown by buttons"
+    },
+    "previewHint": "How Discord shows it.",
+    "status": {
+      "draft": "Not posted yet.",
+      "draftButtons": "Buttons can't show it yet.",
+      "posted": "Posted in #{channel}.",
+      "postedButtons": "Buttons can show it. Only whoever clicks one sees it.",
+      "changed": "Members don't see your latest changes yet.",
+      "gone": "It isn't in #{channel} right now. Post it again.",
+      "channelGone": "Its channel was deleted. Pick another one.",
+      "permissions": "{bot} can't post it in #{channel}. It needs View Channel and Send Messages there, and Attach Files for uploaded pictures.",
+      "unsaved": "You have changes that aren't saved yet. Posting saves them too.",
+      "ping": "Whoever it mentions is pinged when it's posted, but not when you change it later."
+    },
+    "post": {
+      "draft": "Post",
+      "draftButtons": "Make available",
+      "update": "Update",
+      "done": "Posted",
+      "doneButtons": "Buttons can show it now",
+      "updated": "Updated"
+    },
+    "open": "Open in Discord",
+    "revert": {
+      "button": "Discard draft",
+      "hint": "Goes back to what members see.",
+      "done": "Draft discarded",
+      "undo": "Undo"
+    },
+    "delete": {
+      "section": "Delete",
+      "label": "Delete this message",
+      "hint": "Its post is deleted too, and buttons that show it stop working.",
+      "button": "Delete",
+      "title": "Delete {name}?",
+      "confirm": "Delete message",
+      "done": "Message deleted"
+    },
+    "problems": {
+      "name": "It needs a name.",
+      "uploads": "It has more than {max} uploaded pictures.",
+      "uploadSize": "Its uploaded pictures are bigger than {max} MB together."
+    },
+    "examples": {
+      "rules": {
+        "name": "Rules",
+        "about": "A list of what matters"
+      },
+      "news": {
+        "name": "Announcement",
+        "about": "A title, some text and a button"
+      },
+      "links": {
+        "name": "Links",
+        "about": "A short text with a row of buttons"
+      }
+    },
+    "exampleText": {
+      "rulesTitle": "# Rules",
+      "rulesList": "1. Be kind to each other.\n2. No spam or advertising.\n3. Keep every topic in its channel.\n4. Nothing that breaks Discord's rules.",
+      "rulesEnd": "-# Questions? Ask the team.",
+      "newsTitle": "# Something new is here!",
+      "newsText": "Write here what it's about, why it matters and when it starts.",
+      "newsButton": "Read more",
+      "linksText": "### Find us elsewhere",
+      "linksWebsite": "Website",
+      "linksVideos": "Videos",
+      "linksShop": "Shop"
+    }
+  },
   "leaderboard": {
     "title": "{server} leaderboard",
     "about": "Who has the most XP on {server}, all time, this week and this month.",
