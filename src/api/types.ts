@@ -447,6 +447,81 @@ export interface RoleMenuMoveInput {
   link: string;
 }
 
+/**
+ * How far a custom message is: only a draft, up to date, with changes members don't see yet, or with its post deleted in Discord. One without
+ * a channel is posted once buttons show it.
+ */
+export type CustomMessageState = 'draft' | 'posted' | 'changed' | 'gone';
+
+export interface CustomMessageStatus {
+  state: CustomMessageState;
+  /** Why it can't be posted: its channel was deleted, or the bot isn't allowed to post there. */
+  problem: 'channelGone' | 'permissions' | null;
+  /** The posted message, if there's one. */
+  url: string | null;
+}
+
+export interface CustomMessageSummary extends CustomMessageStatus {
+  id: string;
+  name: string;
+  /** Null for one that only buttons show. */
+  channelId: string | null;
+}
+
+/** GET /servers/:id/messages. */
+export interface CustomMessagesAnswer {
+  /** In the order they were created. */
+  messages: CustomMessageSummary[];
+  limits: { messages: number; name: number };
+}
+
+/** POST /servers/:id/messages. */
+export interface CustomMessageCreateInput {
+  name: string;
+  channelId: string | null;
+}
+
+export interface CustomMessageCreateAnswer {
+  id: string;
+}
+
+export interface CustomMessageSettings {
+  /** Only for admins. */
+  name: string;
+  channelId: string | null;
+  /** The draft. Mentions in its texts are written by name, like #rules, and no text is null, as there's no default one. */
+  content: WelcomeContent;
+}
+
+/** A picture uploaded for custom messages. */
+export interface UploadedPicture {
+  id: string;
+  name: string;
+  size: number;
+}
+
+/** GET and PUT /servers/:id/messages/:message, and POST to .../post and .../discard. */
+export interface CustomMessageAnswer {
+  id: string;
+  settings: CustomMessageSettings;
+  /** Which version of the settings this is, like a welcome message's. */
+  version: string;
+  status: CustomMessageStatus;
+  /** The uploaded pictures the draft uses. */
+  uploads: UploadedPicture[];
+  /** In the order they were created. */
+  customMessages: CustomMessageInfo[];
+  /** The most uploaded pictures in a message, and how big they can be together. */
+  limits: { name: number; uploads: number; uploadSize: number };
+  /** When it was asked, in milliseconds, which dates are shown relative to. */
+  now: number;
+}
+
+export interface CustomMessageSaveInput {
+  settings: CustomMessageSettings;
+  version: string;
+}
+
 /** Why something wasn't done. */
 export type ApiErrorCode =
   | 'unauthorized'
@@ -488,6 +563,12 @@ export type ApiErrorCode =
   | 'empty'
   | 'tooLong'
   | 'tooMany'
+  /** An uploaded picture is gone. */
+  | 'upload'
+  /** An uploaded file isn't a picture Discord shows. */
+  | 'notPicture'
+  /** Too many uploaded pictures, or too big ones. */
+  | 'uploads'
   | 'postFailed'
   | 'failed';
 

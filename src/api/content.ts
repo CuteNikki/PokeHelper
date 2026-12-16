@@ -1,3 +1,5 @@
+import type { Guild } from 'discord.js';
+
 import { ApiError } from 'api/error';
 import type { Box, CustomMessageInfo, Part, WelcomeBlock, WelcomeContent } from 'api/types';
 
@@ -17,11 +19,14 @@ import {
   MAX_MESSAGE_COMPONENTS,
   MAX_PICTURE_DESCRIPTION_LENGTH,
   type MessageButton,
+  type MessageContent,
   type Picture,
+  type PictureSource,
   ROLE_MODES,
   type TextAccessory,
 } from 'utility/messages/content';
-import { isImageInput } from 'utility/welcome/placeholders';
+import { type MentionTargets, mentionTargets } from 'utility/welcome/mentions';
+import { isHttpsLink, isImageInput } from 'utility/welcome/placeholders';
 
 /**
  * Reads what the dashboard sent, trusting nothing about it: everything is checked and copied over by name, so nothing else ends up in the
@@ -97,17 +102,39 @@ const asColor: Check<number> = (value) => {
   return value;
 };
 
-const asPicture: Check<Picture> = (value) => {
-  const picture = asFields(value);
-  const url = asText(MAX_LINK_LENGTH)(asFields(picture.source).url).trim();
-  if (!isImageInput(url)) throw new ApiError('link');
-  return {
-    id: asId(picture.id),
-    source: { url },
-    description: orNull(asText(MAX_PICTURE_DESCRIPTION_LENGTH))(picture.description),
-    spoiler: asBoolean(picture.spoiler),
+const asPicture =
+  (asSource: Check<PictureSource>): Check<Picture> =>
+  (value) => {
+    const picture = asFields(value);
+    return {
+      id: asId(picture.id),
+      source: asSource(picture.source),
+      description: orNull(asText(MAX_PICTURE_DESCRIPTION_LENGTH))(picture.description),
+      spoiler: asBoolean(picture.spoiler),
+    };
   };
+
+/** A link to a picture, or one of the placeholders that are. */
+const asWelcomeSource: Check<PictureSource> = (value) => {
+  const url = asText(MAX_LINK_LENGTH)(asFields(value).url).trim();
+  if (!isImageInput(url)) throw new ApiError('link');
+  return { url };
 };
+
+/** A link to a picture, or one of the server's uploads, which are given by their IDs. */
+const asCustomSource =
+  (uploads: ReadonlySet<string>): Check<PictureSource> =>
+  (value) => {
+    const source = asFields(value);
+    if ('upload' in source) {
+      const upload = asId(source.upload);
+      if (!uploads.has(upload)) throw new ApiError('upload');
+      return { upload };
+    }
+    const url = asText(MAX_LINK_LENGTH)(source.url).trim();
+    if (!isHttpsLink(url)) throw new ApiError('link');
+    return { url };
+  };
 
 const asAction: Check<ButtonAction> = (value) => {
   const action = asFields(value);
@@ -128,30 +155,39 @@ const asButton: Check<MessageButton> = (value) => {
   return { id: asId(button.id), label, emoji, color: asOneOf(BUTTON_COLORS)(button.color), action: asAction(button.action) };
 };
 
-const asAccessory: Check<TextAccessory> = (value) => {
-  const accessory = asFields(value);
-  if (accessory.type === 'picture') return { type: 'picture', picture: asPicture(accessory.picture) };
-  if (accessory.type === 'button') return { type: 'button', button: asButton(accessory.button) };
-  throw invalid();
-};
+const asAccessory =
+  (asSource: Check<PictureSource>): Check<TextAccessory> =>
+  (value) => {
+    const accessory = asFields(value);
+    if (accessory.type === 'picture') return { type: 'picture', picture: asPicture(asSource)(accessory.picture) };
+    if (accessory.type === 'button') return { type: 'button', button: asButton(accessory.button) };
+    throw invalid();
+  };
 
-const asBlock: Check<WelcomeBlock> = (value) => {
-  const block = asFields(value);
-  const id = asId(block.id);
-  switch (block.type) {
-    case 'text':
-      if (typeof block.text === 'string' && block.text.length > DiscordLimits.messageTextLength) throw new ApiError('tooLong');
-      return { id, type: 'text', text: orNull(asText(DiscordLimits.messageTextLength))(block.text), accessory: orNull(asAccessory)(block.accessory) };
-    case 'pictures':
-      return { id, type: 'pictures', pictures: asListOf(asPicture, MAX_GALLERY_PICTURES)(block.pictures) };
-    case 'divider':
-      return { id, type: 'divider', line: asBoolean(block.line), spacing: asOneOf(['small', 'large'])(block.spacing) };
-    case 'buttons':
-      return { id, type: 'buttons', buttons: asListOf(asButton, DiscordLimits.buttonsPerRow)(block.buttons) };
-    default:
-      throw invalid();
-  }
-};
+const asBlock =
+  (asSource: Check<PictureSource>): Check<WelcomeBlock> =>
+  (value) => {
+    const block = asFields(value);
+    const id = asId(block.id);
+    switch (block.type) {
+      case 'text':
+        if (typeof block.text === 'string' && block.text.length > DiscordLimits.messageTextLength) throw new ApiError('tooLong');
+        return {
+          id,
+          type: 'text',
+          text: orNull(asText(DiscordLimits.messageTextLength))(block.text),
+          accessory: orNull(asAccessory(asSource))(block.accessory),
+        };
+      case 'pictures':
+        return { id, type: 'pictures', pictures: asListOf(asPicture(asSource), MAX_GALLERY_PICTURES)(block.pictures) };
+      case 'divider':
+        return { id, type: 'divider', line: asBoolean(block.line), spacing: asOneOf(['small', 'large'])(block.spacing) };
+      case 'buttons':
+        return { id, type: 'buttons', buttons: asListOf(asButton, DiscordLimits.buttonsPerRow)(block.buttons) };
+      default:
+        throw invalid();
+    }
+  };
 
 /** Every button of the content, in order. */
 export const welcomeButtonsOf = (content: WelcomeContent): MessageButton[] =>
@@ -163,21 +199,24 @@ export const welcomeButtonsOf = (content: WelcomeContent): MessageButton[] =>
 /**
  * Every button's emoji as Discord takes it: a standard one, or one of the server's written in full. Anything else, like one of another
  * server or a name that isn't one, is refused, as Discord wouldn't post the message.
+ * @param current Content whose emoji may stay as they are, like ones of a copied message.
  */
-export function withButtonEmojis(content: WelcomeContent, emojis: Iterable<CustomEmoji>): WelcomeContent {
+export function withButtonEmojis<C extends WelcomeContent>(content: C, emojis: Iterable<CustomEmoji>, current?: WelcomeContent): C {
   const list = [...emojis];
+  const kept = new Set(current && welcomeButtonsOf(current).map((button) => button.emoji));
   const checked = (button: MessageButton): MessageButton => {
-    if (button.emoji === null) return button;
+    if (button.emoji === null || kept.has(button.emoji)) return button;
     const emoji = parseEmoji(button.emoji, list);
     if (!emoji) throw new ApiError('emoji');
     return { ...button, emoji };
   };
+  // Only buttons change, so it stays the kind of content it was
   return mapBlocks(content, (block): WelcomeBlock[] => {
     if (block.type === 'buttons') return [{ ...block, buttons: block.buttons.map(checked) }];
     if (block.type === 'text' && block.accessory?.type === 'button')
       return [{ ...block, accessory: { type: 'button', button: checked(block.accessory.button) } }];
     return [block];
-  });
+  }) as C;
 }
 
 /** Refuse buttons that show a message which isn't the server's or isn't posted yet, besides the ones that were already there. */
@@ -187,6 +226,14 @@ export function checkShownMessages(content: WelcomeContent, current: WelcomeCont
   if (shownBy(content).some((id) => !allowed.has(id))) throw new ApiError('message');
 }
 
+/** Change every text of the content, like between mentions and names. */
+export function mapTexts<C extends WelcomeContent>(content: C, change: (text: string, targets: MentionTargets) => string, guild: Guild): C {
+  const targets = mentionTargets(guild);
+  return mapBlocks(content, (block): WelcomeBlock[] => [
+    block.type === 'text' && block.text !== null ? { ...block, text: change(block.text, targets) } : block,
+  ]) as C;
+}
+
 /** Whether a block shows anything, which one that doesn't isn't kept for. */
 const showsSomething = (block: WelcomeBlock) => {
   if (block.type === 'text') return block.text === null || block.text.trim() !== '';
@@ -194,46 +241,72 @@ const showsSomething = (block: WelcomeBlock) => {
   return block.type !== 'buttons' || block.buttons.length > 0;
 };
 
-const asBox: Check<Box<WelcomeBlock>> = (value) => {
-  const box = asFields(value);
-  return {
-    id: asId(box.id),
-    type: 'box',
-    color: orNull(asColor)(box.color),
-    spoiler: asBoolean(box.spoiler),
-    blocks: asListOf(asBlock, MAX_MESSAGE_COMPONENTS)(box.blocks).filter(showsSomething),
+const asBox =
+  (asSource: Check<PictureSource>): Check<Box<WelcomeBlock>> =>
+  (value) => {
+    const box = asFields(value);
+    return {
+      id: asId(box.id),
+      type: 'box',
+      color: orNull(asColor)(box.color),
+      spoiler: asBoolean(box.spoiler),
+      blocks: asListOf(asBlock(asSource), MAX_MESSAGE_COMPONENTS)(box.blocks).filter(showsSomething),
+    };
   };
-};
 
-const asPart: Check<Part<WelcomeBlock>> = (value) => (asFields(value).type === 'box' ? asBox(value) : asBlock(value));
+const asPart =
+  (asSource: Check<PictureSource>): Check<Part<WelcomeBlock>> =>
+  (value) =>
+    asFields(value).type === 'box' ? asBox(asSource)(value) : asBlock(asSource)(value);
+
+/** Content that fits in a message, though it may be empty. */
+const asAnyContent =
+  (asSource: Check<PictureSource>): Check<WelcomeContent> =>
+  (value) => {
+    const parts = asListOf(
+      asPart(asSource),
+      MAX_MESSAGE_COMPONENTS,
+    )(asFields(value).parts)
+      // What shows nothing isn't kept, like an empty box
+      .filter((part) => (isBox(part) ? part.blocks.length > 0 : showsSomething(part)));
+    const content: WelcomeContent = { parts };
+
+    const blocks = blocksOf(content);
+    // Parts are found by their IDs
+    const ids = [...parts.map((part) => part.id), ...blocks.filter((block) => !parts.includes(block)).map((block) => block.id)];
+    if (new Set(ids).size !== ids.length) throw invalid();
+    // How many components a block takes doesn't depend on its text
+    const components = parts.reduce(
+      (sum, part) =>
+        sum + (isBox(part) ? 1 + part.blocks.reduce((inside, block) => inside + blockComponents(withoutText(block)), 0) : blockComponents(withoutText(part))),
+      0,
+    );
+    if (components > MAX_MESSAGE_COMPONENTS) throw new ApiError('tooMany');
+    if (blocks.reduce((sum, block) => sum + (block.type === 'text' ? (block.text?.length ?? 0) : 0), 0) > DiscordLimits.messageTextLength) {
+      throw new ApiError('tooLong');
+    }
+    return content;
+  };
 
 /** The content of a welcome or leave message, which Discord would take. */
 export const asWelcomeContentInput: Check<WelcomeContent> = (value) => {
-  const parts = asListOf(
-    asPart,
-    MAX_MESSAGE_COMPONENTS,
-  )(asFields(value).parts)
-    // What shows nothing isn't kept, like an empty box
-    .filter((part) => (isBox(part) ? part.blocks.length > 0 : showsSomething(part)));
-  const content: WelcomeContent = { parts };
-
-  const blocks = blocksOf(content);
-  if (blocks.length === 0) throw new ApiError('empty');
-  // Parts are found by their IDs
-  const ids = [...parts.map((part) => part.id), ...blocks.filter((block) => !parts.includes(block)).map((block) => block.id)];
-  if (new Set(ids).size !== ids.length) throw invalid();
-  // How many components a block takes doesn't depend on its text
-  const components = parts.reduce(
-    (sum, part) =>
-      sum + (isBox(part) ? 1 + part.blocks.reduce((inside, block) => inside + blockComponents(withoutText(block)), 0) : blockComponents(withoutText(part))),
-    0,
-  );
-  if (components > MAX_MESSAGE_COMPONENTS) throw new ApiError('tooMany');
-  if (blocks.reduce((sum, block) => sum + (block.type === 'text' ? (block.text?.length ?? 0) : 0), 0) > DiscordLimits.messageTextLength) {
-    throw new ApiError('tooLong');
-  }
+  const content = asAnyContent(asWelcomeSource)(value);
+  if (blocksOf(content).length === 0) throw new ApiError('empty');
   return content;
 };
+
+/**
+ * The draft of a custom message, which may still be empty. It has no default texts.
+ * @param uploads The IDs of the server's uploaded pictures.
+ */
+export const asDraftInput =
+  (uploads: ReadonlySet<string>): Check<MessageContent> =>
+  (value) =>
+    mapBlocks(asAnyContent(asCustomSource(uploads))(value), (block): Block[] => {
+      if (block.type !== 'text') return [block];
+      if (block.text === null) throw invalid();
+      return [{ ...block, text: block.text }];
+    });
 
 /** A block as the message builder's, for counting its components: a text's words don't change how many it takes. */
 const withoutText = (block: WelcomeBlock): Block => (block.type === 'text' ? { ...block, text: '' } : block);

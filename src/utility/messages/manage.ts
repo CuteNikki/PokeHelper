@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util';
 import { extname, posix } from 'node:path';
 
 import {
@@ -117,6 +118,28 @@ export async function editDraft(
     const saved = await saveDraft(message.id, result);
     await deleteUnusedFiles(guildId);
     return { message: saved };
+  });
+}
+
+/**
+ * Save everything of a message's draft at once, with its name, unless it was changed since it was loaded.
+ * @param isCurrent Whether the saved message is still the one that was loaded.
+ * @returns Whether it was saved.
+ */
+export async function replaceDraft(
+  guildId: string,
+  messageId: string,
+  { name, content }: { name: string; content: MessageContent },
+  isCurrent: (message: CustomMessage) => boolean,
+) {
+  return queue.run(guildId, async () => {
+    const message = await getCustomMessage(messageId);
+    if (message?.guildId !== guildId || !isCurrent(message)) return false;
+    if (name !== message.name) await updateCustomMessage(message.id, { name });
+    // Only then it has changes to post. The database keeps fields in its own order, so they aren't compared as text.
+    if (!isDeepStrictEqual(content, message.draft)) await saveDraft(message.id, content);
+    await deleteUnusedFiles(guildId);
+    return true;
   });
 }
 
@@ -249,7 +272,7 @@ function pingsFor(member: GuildMember, channelId: string, content: MessageConten
 }
 
 /** The permissions the bot is missing to post a message in a channel. */
-const missingPostPermissions = (guild: Guild, channelId: string, content: MessageContent) =>
+export const missingPostPermissions = (guild: Guild, channelId: string, content: MessageContent) =>
   missingBotPermissions(guild, channelId, [...CUSTOM_MESSAGE_CHANNEL_PERMISSIONS, ...(uploadsOf(content).length > 0 ? UPLOAD_PERMISSIONS : [])]);
 
 /** Why the bot can't post in a channel, or the channel if it can. */

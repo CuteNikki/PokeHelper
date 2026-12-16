@@ -10,6 +10,7 @@ import {
   asText,
   asWelcomeContentInput,
   checkShownMessages,
+  mapTexts,
   orNull,
   welcomeButtonsOf,
   withButtonEmojis,
@@ -23,9 +24,9 @@ import { getOrCreateWelcomeMessages, saveWelcomeMessages, type WelcomeKind, type
 import { SECOND } from 'utility/duration';
 import { guildTranslate } from 'utility/i18next';
 import { takeBurst } from 'utility/rateLimit';
-import { isEmptyContent, mapBlocks } from 'utility/messages/content';
+import { isEmptyContent } from 'utility/messages/content';
 import { defaultWelcomeContent } from 'utility/welcome/content';
-import { mentionsToNames, type MentionTargets, mentionTargets, namesToMentions } from 'utility/welcome/mentions';
+import { mentionsToNames, namesToMentions } from 'utility/welcome/mentions';
 import { DEFAULT_WELCOME_COLORS, placeholderValues, postWelcomeMessage, WELCOME_KINDS, welcomeChannelProblem } from 'utility/welcome/message';
 import { filledStyles, PLACEHOLDER_NAMES } from 'utility/welcome/placeholders';
 
@@ -34,12 +35,6 @@ const TEST_LIMIT = { uses: 3, window: 30 * SECOND };
 
 /** Something for each of the two messages. */
 const forKinds = <T>(valueOf: (kind: WelcomeKind) => T) => ({ welcome: valueOf('welcome'), leave: valueOf('leave') });
-
-/** Change every text of the content, like between mentions and names. */
-const mapTexts = (content: WelcomeContent, change: (text: string, targets: MentionTargets) => string, guild: Guild): WelcomeContent => {
-  const targets = mentionTargets(guild);
-  return mapBlocks(content, (block) => [block.type === 'text' && block.text !== null ? { ...block, text: change(block.text, targets) } : block]);
-};
 
 const VERSION_SEPARATOR = '_';
 const versionOf = (messages: WelcomeMessages) => WELCOME_KINDS.map((kind) => messages[kind].updatedAt.getTime()).join(VERSION_SEPARATOR);
@@ -53,7 +48,7 @@ function parseVersion(value: unknown): Record<WelcomeKind, Date> {
   return { welcome, leave };
 }
 
-const customMessagesOf = async (guild: Guild): Promise<CustomMessageInfo[]> =>
+export const customMessagesOf = async (guild: Guild): Promise<CustomMessageInfo[]> =>
   (await getCustomMessages(guild.id)).map(({ id, name, published }) => ({ id, name, isPosted: published !== null && !isEmptyContent(published) }));
 
 export async function getWelcome({ guild, member }: Access): Promise<WelcomeAnswer> {

@@ -6,6 +6,17 @@ import { t } from 'i18next';
 import { requireAccess } from 'api/access';
 import { asSnowflake } from 'api/content';
 import { getGlobalLeaderboard, getPublicCounting } from 'api/countingLeaderboard';
+import {
+  createCustomMessageHere,
+  discardCustomMessageChanges,
+  getCustomMessageList,
+  getCustomMessagePage,
+  postCustomMessageHere,
+  removeCustomMessage,
+  saveCustomMessagePage,
+  showPicture,
+  uploadPicture,
+} from 'api/customMessages';
 import { ApiError } from 'api/error';
 import { getPublicLeaderboard } from 'api/leaderboard';
 import { getGlobalLeveling } from 'api/levelingLeaderboard';
@@ -25,6 +36,7 @@ import { getWelcome, saveWelcome, testWelcome } from 'api/welcome';
 
 import { getFeatureStates } from 'database/features';
 
+import { DiscordLimits } from 'utility/discordLimits';
 import { logger } from 'utility/logger';
 
 /**
@@ -33,6 +45,8 @@ import { logger } from 'utility/logger';
  */
 
 const MAX_BODY = 256 * 1024;
+/** What an uploaded picture can have at most. */
+const MAX_UPLOAD = DiscordLimits.uploadSize;
 /** The most servers asked about at once, which is as many as someone can be on. */
 const MAX_SERVERS = 200;
 
@@ -68,10 +82,15 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
   }
 
   const access = await requireAccess(client, asSnowflake(guildId), userId);
-  const body = () =>
-    request.json().catch(() => {
+  const body = async (): Promise<unknown> => {
+    const text = await request.text();
+    if (text.length > MAX_BODY) throw new ApiError('invalid');
+    try {
+      return JSON.parse(text);
+    } catch {
       throw new ApiError('invalid');
-    });
+    }
+  };
   // One of several things a page has, like a role menu, has its ID where others have what's done
   if (page === 'role-menus' && action) {
     switch ([request.method, step].filter(Boolean).join(' ')) {
@@ -90,6 +109,24 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
     }
   }
 
+  if (page === 'messages' && action) {
+    switch ([request.method, step].filter(Boolean).join(' ')) {
+      case 'GET':
+        return getCustomMessagePage(access, action);
+      case 'PUT':
+        return saveCustomMessagePage(access, action, await body());
+      case 'DELETE':
+        return removeCustomMessage(access, action);
+      case 'POST post':
+        return postCustomMessageHere(access, action);
+      case 'POST discard':
+        return discardCustomMessageChanges(access, action);
+      default:
+        throw new ApiError('notFound');
+    }
+  }
+  if (page === 'pictures' && action && !step && request.method === 'GET') return showPicture(access, action);
+
   switch ([request.method, page, action, step].filter(Boolean).join(' ')) {
     case 'GET':
       return describeServer(access);
@@ -99,6 +136,12 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
       return getLeveling(access);
     case 'PUT leveling':
       return saveLeveling(access, await body());
+    case 'GET messages':
+      return getCustomMessageList(access);
+    case 'POST messages':
+      return createCustomMessageHere(access, await body());
+    case 'POST pictures':
+      return uploadPicture(access, searchParams.get('name'), new Uint8Array(await request.arrayBuffer()));
     case 'GET role-menus':
       return getRoleMenuList(access);
     case 'PUT role-menus':
@@ -121,7 +164,10 @@ export async function handleApiRequest(request: Request, client: Client, secret:
   try {
     if (!isSecret(request.headers.get('Authorization'), secret)) throw new ApiError('unauthorized');
     if (!client.isReady()) throw new ApiError('unavailable');
-    return Response.json(await answer(request, client), { headers: { 'Cache-Control': 'no-store' } });
+    const answered = await answer(request, client);
+    // A picture, which is the only thing that isn't data
+    if (answered instanceof Response) return answered;
+    return Response.json(answered, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
     if (error instanceof ApiError) return error.toResponse();
     logger.error(error, t('system.api.failed', { method: request.method, path: new URL(request.url).pathname }));
@@ -133,6 +179,6 @@ export function serveApi(client: Client) {
   const secret = process.env.API_SECRET;
   if (!secret) return;
   const port = Number(process.env.API_PORT ?? 8081);
-  Bun.serve({ port, maxRequestBodySize: MAX_BODY, fetch: (request) => handleApiRequest(request, client, secret) });
+  Bun.serve({ port, maxRequestBodySize: MAX_UPLOAD, fetch: (request) => handleApiRequest(request, client, secret) });
   logger.info(t('system.api.serving', { port }));
 }

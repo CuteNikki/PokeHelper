@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { asWelcomeContentInput, checkShownMessages, withButtonEmojis } from 'api/content';
+import { asDraftInput, asWelcomeContentInput, checkShownMessages, withButtonEmojis } from 'api/content';
 import { ApiError } from 'api/error';
 
 const picture = (url: string) => ({ id: 'p', source: { url }, description: null, spoiler: false });
@@ -130,5 +130,37 @@ describe('withButtonEmojis', () => {
   test('refuses names that are none and emoji of other servers', () => {
     expect(() => emojiOf('fire')).toThrow(ApiError);
     expect(() => emojiOf('<:other:987654321098765432>')).toThrow(ApiError);
+  });
+});
+
+describe('asDraftInput', () => {
+  const UPLOAD = 'cm4q1x2y30000abcd1234efgh';
+  const asDraft = asDraftInput(new Set([UPLOAD]));
+  const gallery = (source: unknown) => content({ id: 'g', type: 'pictures', pictures: [{ ...picture(''), source }] });
+
+  test('takes a draft with nothing in it yet', () => {
+    expect(asDraft(content())).toEqual({ parts: [] });
+    expect(asDraft(content(text(' ')))).toEqual({ parts: [] });
+  });
+
+  test('takes uploads the server has, and links', () => {
+    for (const source of [{ upload: UPLOAD }, { url: 'https://example.com/a.png' }]) {
+      const sent = gallery(source);
+      expect(asDraft(sent)).toEqual(sent as ReturnType<typeof asDraft>);
+    }
+  });
+
+  test('refuses other uploads, placeholders and default texts', () => {
+    expect(() => asDraft(gallery({ upload: UPLOAD.replace('c', 'd') }))).toThrow(new ApiError('upload'));
+    expect(() => asDraft(gallery({ url: '{user.avatar}' }))).toThrow(new ApiError('link'));
+    expect(() => asDraft(content(text(null)))).toThrow(new ApiError('invalid'));
+  });
+});
+
+describe('withButtonEmojis with the content there was', () => {
+  test('keeps an emoji that was there before, though the server does not have it', () => {
+    const sent = asWelcomeContentInput(content(buttons(button({ type: 'link', url: 'https://example.com' }, { emoji: '<:gone:12345678901234567>' }))));
+    expect(withButtonEmojis(sent, [], sent)).toEqual(sent);
+    expect(() => withButtonEmojis(sent, [])).toThrow(new ApiError('emoji'));
   });
 });
