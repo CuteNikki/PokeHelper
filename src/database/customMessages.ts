@@ -2,6 +2,7 @@ import { prisma } from 'database/index';
 
 import { Prisma, type CustomMessage as CustomMessageRow } from 'generated/prisma/client';
 
+import { HOUR } from 'utility/duration';
 import { asContent, emptyContent, uploadsOf, type MessageContent } from 'utility/messages/content';
 
 /** A custom message with its draft and posted version read. */
@@ -79,9 +80,27 @@ export async function getMessageFileInfo(guildId: string) {
   return new Map(files.map((file) => [file.id, file]));
 }
 
-/** Delete the uploaded pictures of a server that neither the draft nor the posted version of any of its messages uses anymore. */
-export async function deleteUnusedFiles(guildId: string) {
+/** One uploaded picture of a server, to show it. */
+export const getMessageFile = async (guildId: string, id: string) =>
+  prisma.messageFile.findFirst({ where: { guildId, id }, select: { contentType: true, data: true } });
+
+/** The uploaded pictures of a server that neither the draft nor the posted version of any of its messages uses. */
+async function unusedFiles(guildId: string) {
   const messages = await getCustomMessages(guildId);
-  const used = new Set(messages.flatMap((message) => [...uploadsOf(message.draft), ...(message.published ? uploadsOf(message.published) : [])]));
-  await prisma.messageFile.deleteMany({ where: { guildId, id: { notIn: [...used] } } });
+  const used = messages.flatMap((message) => [...uploadsOf(message.draft), ...(message.published ? uploadsOf(message.published) : [])]);
+  return { guildId, id: { notIn: [...new Set(used)] } };
+}
+
+/** How long an upload nothing uses is kept. On the dashboard, it's uploaded a while before the message with it is saved. */
+const UNUSED_FILE_AGE = HOUR;
+
+/** Delete the uploaded pictures of a server that no message uses anymore, besides new ones. */
+export async function deleteUnusedFiles(guildId: string) {
+  await prisma.messageFile.deleteMany({ where: { ...(await unusedFiles(guildId)), createdAt: { lt: new Date(Date.now() - UNUSED_FILE_AGE) } } });
+}
+
+/** How big the uploaded pictures of a server that no message uses are together. */
+export async function unusedFileSize(guildId: string) {
+  const { _sum } = await prisma.messageFile.aggregate({ where: await unusedFiles(guildId), _sum: { size: true } });
+  return _sum.size ?? 0;
 }
