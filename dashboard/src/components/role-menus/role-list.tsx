@@ -71,7 +71,7 @@ function RoleRow({ server, role: { roleId, emoji }, onEmoji, onRemove }: RoleRow
   const name = server.roles.find((role) => role.id === roleId)?.name ?? t('pickers.deletedRole');
   return (
     <SortableRow id={roleId} moveLabel={t('roleMenusPage.role.move', { role: name })} className='gap-1 p-1.5 text-sm'>
-      <EmojiPicker emojis={server.emojis} onPick={(picked) => onEmoji(typeof picked === 'string' ? picked : written(picked))}>
+      <EmojiPicker server={server} onPick={(picked) => onEmoji(typeof picked === 'string' ? picked : written(picked))}>
         <Button variant='outline' size='icon-sm' aria-label={t('roleMenusPage.role.emoji', { role: name })} title={t('editor.emoji.change')}>
           {/* eslint-disable-next-line @next/next/no-img-element -- Emoji pictures are tiny and come in the size they're shown in */}
           <img src={emojiPicture(emoji)} alt='' className='size-5 object-contain' />

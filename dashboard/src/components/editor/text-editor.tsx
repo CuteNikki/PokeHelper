@@ -44,12 +44,7 @@ export function TextEditor({ text, data, length, max, lengthLabel, placeholder, 
         <FormatMenu onFormat={(change) => actions.current?.edit(change)} />
         {hasPlaceholders(data) && <IconButton icon={Braces} label={t('placeholder')} onMouseDown={keepFocus} onClick={() => actions.current?.insert('{')} />}
         {/* The server's emoji are written by name, like mentions, and turned into the emoji when it's saved */}
-        <EmojiPicker
-          emojis={data.server.emojis}
-          botEmojis={data.server.botEmojis}
-          keepFocus
-          onPick={(emoji) => actions.current?.insert(typeof emoji === 'string' ? emoji : `:${emoji.name}:`)}
-        >
+        <EmojiPicker server={data.server} keepFocus onPick={(emoji) => actions.current?.insert(typeof emoji === 'string' ? emoji : `:${emoji.name}:`)}>
           <IconButton icon={Smile} label={t('emoji')} onMouseDown={keepFocus} />
         </EmojiPicker>
         {/* Written by name too, as Discord shows the mentions' IDs nowhere */}

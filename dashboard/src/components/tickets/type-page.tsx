@@ -214,7 +214,7 @@ export function TicketTypePage({ server, bot, type, descriptions }: TicketTypePa
           typeName: (
             <InputGroup className={SELECT_WIDTH}>
               <InputGroupAddon>
-                <ButtonEmoji value={settings.emoji} emojis={server.emojis} onChange={(emoji) => set({ emoji })} />
+                <ButtonEmoji value={settings.emoji} server={server} onChange={(emoji) => set({ emoji })} />
               </InputGroupAddon>
               <InputGroupInput
                 id={idOf('typeName')}

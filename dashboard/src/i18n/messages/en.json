@@ -785,11 +785,22 @@
       "change": "Change the emoji",
       "remove": "Remove the emoji",
       "search": "Search emoji",
-      "server": "This server",
-      "standard": "Standard",
       "none": "No emoji found",
       "loading": "Loading emoji...",
-      "bot": "Poke Helper"
+      "bot": "Poke Helper",
+      "botButtons": "Poke Helper for buttons",
+      "botMore": "Poke Helper types and more",
+      "sections": "Emoji sections",
+      "groups": {
+        "people": "People",
+        "nature": "Nature",
+        "food": "Food",
+        "activities": "Activities",
+        "travel": "Travel",
+        "objects": "Objects",
+        "symbols": "Symbols",
+        "flags": "Flags"
+      }
     },
     "mention": {
       "search": "Search channels and roles",

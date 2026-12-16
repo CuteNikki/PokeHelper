@@ -4,10 +4,10 @@ import { join } from 'node:path';
 /** The website's languages, which the emoji picker names emoji in. */
 const LOCALES = ['en', 'de'];
 /**
- * What the emoji pickers load of a language, by the file's path in the package: the emoji, the names of their groups, and the short
+ * What the emoji pickers load of a language, by the file's path in the package: the emoji and the short
  * names typed after a colon, which Discord has like Slack's, in English only.
  */
-const FILES: Record<string, string> = { 'data.json': 'data.json', 'messages.json': 'messages.json', 'shortcodes.json': 'shortcodes/iamcal.json' };
+const FILES: Record<string, string> = { 'data.json': 'data.json', 'shortcodes.json': 'shortcodes/iamcal.json' };
 /** The files only change with the package, which changes the site's build, so browsers keep them a day. */
 const CACHE = 'public, max-age=86400';
 

@@ -4,6 +4,8 @@ Was es Neues bei Poke Helper gibt, das Neueste zuerst. Kleine Fehlerbehebungen s
 
 ## 16. Dezember 2026
 
+**Alle Emojis des Bots, in einer Auswahl wie bei Discord.** Neben den blauen Icons kannst du jetzt auch die grauen für Buttons, die Typ-Icons und die Schalter auswählen, und Buttons und Rollenmenüs können sie haben. Die Emoji-Auswahl zeigt alles in einer Liste, mit einer Leiste an der Seite, um zwischen den Bereichen zu springen, und dem Namen des Emojis, auf das du zeigst, darunter.
+
 **[Eigene Nachrichten](/docs/custom-messages) im Dashboard.** Schreib Regeln, Ankündigungen oder Infos mit hochgeladenen Bildern und Buttons, sieh sie so, wie Discord sie zeigt, und poste oder aktualisier sie, wenn sie fertig sind. Beim Löschen kann ihr Post jetzt im Kanal bleiben, was Platz für neue schafft.
 
 **[Rollenmenüs](/docs/role-menus) im Dashboard.** Erstell Menüs mit Buttons oder Reaktionen, zieh ihre Rollen in die richtige Reihenfolge und gestalte ihre Nachricht selbst, mit Texten, Bildern und weiteren Buttons, wo du willst. Menüs mit Reaktionen brauchen keine Nachricht von dir mehr, der Bot kann selbst eine posten.

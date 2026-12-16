@@ -19,6 +19,8 @@ export interface StandardEmoji {
   tags: string[];
   /** The short names Discord knows it by, like `heart`, which are English in every language. */
   shortcodes: string[];
+  /** Emojibase's group, like smileys or flags. */
+  group: number;
 }
 
 interface EmojibaseEmoji {
@@ -46,7 +48,13 @@ async function load(locale: string) {
     const emojis = all.filter((emoji) => emoji.group !== undefined && emoji.group !== COMPONENT_GROUP && emoji.version <= EMOJI_VERSION);
     loaded.set(
       locale,
-      emojis.map(({ hexcode, emoji, label, tags }) => ({ emoji, label, tags: tags ?? [], shortcodes: [shortcodes[hexcode] ?? []].flat() })),
+      emojis.map(({ hexcode, emoji, label, tags, group }) => ({
+        emoji,
+        label,
+        tags: tags ?? [],
+        shortcodes: [shortcodes[hexcode] ?? []].flat(),
+        group: group ?? 0,
+      })),
     );
     for (const listener of listeners) listener();
   } finally {

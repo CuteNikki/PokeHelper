@@ -93,7 +93,7 @@ export function StarboardPage({ server, starboard }: { server: ServerAnswer; sta
           />
         }
         emoji={
-          <EmojiPicker emojis={server.emojis} onPick={(picked) => set({ emoji: typeof picked === 'string' ? picked : written(picked) })}>
+          <EmojiPicker server={server} bot={false} onPick={(picked) => set({ emoji: typeof picked === 'string' ? picked : written(picked) })}>
             <Button id={idOf('emoji')} type='button' variant='outline' size='icon' aria-label={t('starboardPage.emoji.pick')}>
               {/* eslint-disable-next-line @next/next/no-img-element -- Emoji pictures are tiny and come in the size they're shown in */}
               <img src={emojiPicture(settings.emoji)} alt='' className='size-5 object-contain' />

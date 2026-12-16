@@ -70,7 +70,7 @@ export function ButtonFields({ button, data, onChange }: { button: MessageButton
         <FieldLabel htmlFor={`${id}-label`}>{t('label')}</FieldLabel>
         <InputGroup>
           <InputGroupAddon>
-            <ButtonEmoji value={button.emoji} emojis={data.server.emojis} onChange={(emoji) => onChange({ ...button, emoji })} />
+            <ButtonEmoji value={button.emoji} server={data.server} onChange={(emoji) => onChange({ ...button, emoji })} />
           </InputGroupAddon>
           <InputGroupInput
             id={`${id}-label`}

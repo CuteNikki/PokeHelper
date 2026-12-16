@@ -1,21 +1,21 @@
 'use client';
 
-import { EmojiPicker as Picker, type Locale } from 'frimousse';
-import { SmilePlus } from 'lucide-react';
+import { Apple, Bike, Flag, Gamepad2, Heart, Lamp, Leaf, Search, Smile, SmilePlus, type LucideIcon } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { type ReactNode, useState } from 'react';
+import { type KeyboardEvent, type ReactNode, useMemo, useRef, useState } from 'react';
 
+import { ServerIcon } from '@/components/server-icon';
 import { Button } from '@/components/ui/button';
-import { InputGroupButton } from '@/components/ui/input-group';
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/components/ui/input-group';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { twemojiUrl } from '@/lib/discord/markdown';
-import { EMOJI_DATA, EMOJI_VERSION } from '@/lib/emoji-data';
+import { type StandardEmoji, useStandardEmojis } from '@/lib/emoji-data';
 import type { MessageData } from '@/lib/placeholders';
 
-type ServerEmoji = MessageData['server']['emojis'][number];
+type Server = MessageData['server'];
+type ServerEmoji = Server['emojis'][number];
 
-/** As many emoji in a row as fit the popup on the narrowest phones. */
+/** As many emoji in a row as fit the popup on the narrowest phones, and as many as the arrow keys move up or down. */
 const COLUMNS = 8;
 
 const CUSTOM_EMOJI = /^<(a?):(\w+):(\d+)>$/;
@@ -31,15 +31,60 @@ export function emojiPicture(emoji: string) {
 
 /* eslint-disable @next/next/no-img-element -- Emoji pictures are tiny and come in the size they're shown in */
 
-const CELL = 'flex size-8 items-center justify-center rounded-md hover:bg-accent data-active:bg-accent';
+type StandardSection = 'people' | 'nature' | 'food' | 'activities' | 'travel' | 'objects' | 'symbols' | 'flags';
+
+/** The standard emoji's sections in Discord's order, by Emojibase's groups. Smileys and people are one, like on Discord. */
+const STANDARD_SECTIONS: { key: StandardSection; groups: number[]; icon: LucideIcon }[] = [
+  { key: 'people', groups: [0, 1], icon: Smile },
+  { key: 'nature', groups: [3], icon: Leaf },
+  { key: 'food', groups: [4], icon: Apple },
+  { key: 'activities', groups: [6], icon: Gamepad2 },
+  { key: 'travel', groups: [5], icon: Bike },
+  { key: 'objects', groups: [7], icon: Lamp },
+  { key: 'symbols', groups: [8], icon: Heart },
+  { key: 'flags', groups: [9], icon: Flag },
+];
+
+/** The bot's emojis that are drawn for buttons, and its type icons, switches and stat arrows, by how their names start. */
+const BOT_BUTTON = /^bot_grey_/;
+const BOT_MORE = /^bot_(type|switch|stat)_/;
+/** The bot's picture, which stands for its emojis like a server's icon does for the server's. */
+const BOT_AVATAR = '/poke-helper.png';
+
+/** An emoji of the list: what's picked, its picture, and the names shown for it. */
+interface Item {
+  key: string;
+  value: string | ServerEmoji;
+  picture: string;
+  names: string;
+}
+
+interface Section {
+  key: string;
+  label: string;
+  /** What stands for it in the bar on the side. */
+  icon: ReactNode;
+  items: Item[];
+}
+
+const customItem = (emoji: ServerEmoji): Item => ({ key: emoji.id, value: emoji, picture: emojiPicture(written(emoji)), names: `:${emoji.name}:` });
+const standardItem = (emoji: StandardEmoji): Item => ({
+  key: emoji.emoji,
+  value: emoji.emoji,
+  picture: twemojiUrl(emoji.emoji),
+  names: emoji.shortcodes.length > 0 ? emoji.shortcodes.map((code) => `:${code}:`).join(' ') : emoji.label,
+});
+
+const matches = (query: string, ...texts: string[]) => !query || texts.some((text) => text.toLowerCase().includes(query));
 
 interface EmojiPickerProps {
   /** The button that opens it. */
   children: ReactNode;
-  emojis: ServerEmoji[];
-  /** The bot's own icons, for texts, which can have them. */
-  botEmojis?: ServerEmoji[];
-  /** A standard emoji as itself, or one of the server's. */
+  /** The server, whose emoji are offered with the standard ones. */
+  server: Pick<Server, 'name' | 'icon' | 'emojis' | 'botEmojis'>;
+  /** Offers the bot's own emojis too, which anything the bot posts can have, but members can't react with. */
+  bot?: boolean;
+  /** A standard emoji as itself, or one of the server's or the bot's. */
   onPick: (emoji: string | ServerEmoji) => void;
   /** Offers to take the emoji away, for one that has one. */
   onRemove?: () => void;
@@ -47,119 +92,227 @@ interface EmojiPickerProps {
   keepFocus?: boolean;
 }
 
-/** A popup to pick from the server's emoji and the standard ones, drawn like Discord draws them. */
-export function EmojiPicker({ children, emojis, botEmojis = [], onPick, onRemove, keepFocus = false }: EmojiPickerProps) {
+/** A popup to pick from the server's emoji, the bot's and the standard ones, laid out like Discord's. */
+export function EmojiPicker({ children, server, bot = true, onPick, onRemove, keepFocus = false }: EmojiPickerProps) {
   const t = useTranslations('editor.emoji');
-  const locale = useLocale() as Locale;
+  const locale = useLocale();
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
+  const [hovered, setHovered] = useState<Item | null>(null);
+  const [current, setCurrent] = useState<string | null>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const standard = useStandardEmojis(locale, open);
+
   const close = () => {
     setOpen(false);
     setSearch('');
+    setHovered(null);
+    setCurrent(null);
   };
   const pick = (emoji: string | ServerEmoji) => {
     close();
     onPick(emoji);
   };
-  const matching = (list: ServerEmoji[]) => list.filter((emoji) => emoji.name.toLowerCase().includes(search.trim().toLowerCase()));
-  const grid = (list: ServerEmoji[]) =>
-    list.length > 0 ? (
-      <div className='grid h-72 [scrollbar-gutter:stable] auto-rows-min grid-cols-8 overflow-y-auto px-0.5'>
-        {list.map((emoji) => (
-          <button key={emoji.id} type='button' className={CELL} title={`:${emoji.name}:`} onClick={() => pick(emoji)}>
-            <img src={emojiPicture(written(emoji))} alt={`:${emoji.name}:`} className='size-6 object-contain' loading='lazy' />
-          </button>
-        ))}
-      </div>
-    ) : (
-      <p className='flex h-72 items-center justify-center text-muted-foreground'>{t('none')}</p>
-    );
 
-  const standard = (
-    <Picker.Viewport className='h-72 outline-none'>
-      <Picker.Loading className='flex h-full items-center justify-center text-muted-foreground'>{t('loading')}</Picker.Loading>
-      <Picker.Empty className='flex h-full items-center justify-center text-muted-foreground'>{t('none')}</Picker.Empty>
-      <Picker.List
-        className='pb-1 select-none'
-        components={{
-          CategoryHeader: ({ category, ...props }) => (
-            <div className='bg-popover px-1 pt-2 pb-1 text-xs font-medium text-muted-foreground' {...props}>
-              {category.label}
-            </div>
-          ),
-          Row: ({ children, ...props }) => (
-            <div className='px-0.5' {...props}>
-              {children}
-            </div>
-          ),
-          Emoji: ({ emoji, ...props }) => (
-            <button className={CELL} {...props}>
-              <img src={twemojiUrl(emoji.emoji)} alt='' className='size-6' loading='lazy' />
-            </button>
-          ),
-        }}
-      />
-    </Picker.Viewport>
-  );
+  const query = search.trim().toLowerCase().replaceAll(':', '');
+  const sections = useMemo(() => {
+    const bots = bot ? server.botEmojis.filter((emoji) => matches(query, emoji.name)) : [];
+    const customSection = (key: string, label: string, emojis: ServerEmoji[], icon?: ReactNode): Section => {
+      const items = emojis.map(customItem);
+      return { key, label, icon: icon ?? (items[0] && <img src={items[0].picture} alt='' className='size-5 object-contain' />), items };
+    };
+    const result: Section[] = [
+      customSection(
+        'server',
+        server.name,
+        server.emojis.filter((emoji) => matches(query, emoji.name)),
+        <ServerIcon name={server.name} icon={server.icon} className='size-6 rounded-md' />,
+      ),
+      customSection(
+        'bot',
+        t('bot'),
+        bots.filter((emoji) => !BOT_BUTTON.test(emoji.name) && !BOT_MORE.test(emoji.name)),
+        <img src={BOT_AVATAR} alt='' className='size-6 rounded-full' />,
+      ),
+      customSection(
+        'botButtons',
+        t('botButtons'),
+        bots.filter((emoji) => BOT_BUTTON.test(emoji.name)),
+      ),
+      customSection(
+        'botMore',
+        t('botMore'),
+        bots.filter((emoji) => BOT_MORE.test(emoji.name)),
+      ),
+      ...STANDARD_SECTIONS.map(({ key, groups, icon: Icon }) => ({
+        key,
+        label: t(`groups.${key}`),
+        icon: <Icon className='size-5' />,
+        items: (standard ?? [])
+          .filter((emoji) => groups.includes(emoji.group) && matches(query, emoji.label, ...emoji.tags, ...emoji.shortcodes))
+          .map(standardItem),
+      })),
+    ];
+    return result.filter((section) => section.items.length > 0);
+  }, [server, bot, standard, query, t]);
+  const items = sections.flatMap((section) => section.items);
+  const shown = hovered ?? items[0];
+  const active = current ?? sections[0]?.key;
+
+  const jump = (key: string) => {
+    const box = list.current;
+    const header = box?.querySelector<HTMLElement>(`[data-section='${key}']`);
+    if (box && header) box.scrollTop = header.parentElement?.offsetTop ?? 0;
+  };
+  // The section at the top of the list is lit in the bar on the side
+  const follow = () => {
+    const box = list.current;
+    if (!box) return;
+    let top = sections[0]?.key ?? null;
+    for (const header of box.querySelectorAll<HTMLElement>('[data-section]')) {
+      if ((header.parentElement?.offsetTop ?? 0) <= box.scrollTop) top = header.dataset.section ?? top;
+    }
+    setCurrent(top);
+  };
+
+  // The arrow keys move between the emoji, like on Discord
+  const move = (event: KeyboardEvent<HTMLDivElement>) => {
+    const steps: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -COLUMNS, ArrowDown: COLUMNS };
+    const step = steps[event.key];
+    if (!step || !list.current) return;
+    const cells = [...list.current.querySelectorAll<HTMLButtonElement>('[data-cell]')];
+    const at = cells.indexOf(document.activeElement as HTMLButtonElement);
+    const next = cells[Math.min(Math.max(at + step, 0), cells.length - 1)];
+    if (!next) return;
+    event.preventDefault();
+    next.focus();
+    next.scrollIntoView({ block: 'nearest' });
+  };
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={(next) => (next ? setOpen(true) : close())}>
       <PopoverTrigger asChild>{children}</PopoverTrigger>
-      <PopoverContent align='start' className='w-auto gap-2 p-2' onCloseAutoFocus={keepFocus ? (event) => event.preventDefault() : undefined}>
-        <Picker.Root
-          locale={locale}
-          columns={COLUMNS}
-          // Rather than what the device's own font can show, some of which Twemoji has no picture for
-          emojiVersion={EMOJI_VERSION}
-          emojibaseUrl={EMOJI_DATA}
-          onEmojiSelect={({ emoji }) => pick(emoji)}
-          className='flex flex-col gap-2'
-        >
-          <Picker.Search
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder={t('search')}
-            aria-label={t('search')}
-            className='h-8 w-full min-w-0 rounded-md border border-input bg-transparent px-2.5 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30'
-          />
-          {emojis.length + botEmojis.length > 0 ? (
-            <Tabs defaultValue={emojis.length > 0 ? 'server' : 'bot'}>
-              <TabsList className='w-full'>
-                {emojis.length > 0 && <TabsTrigger value='server'>{t('server')}</TabsTrigger>}
-                {botEmojis.length > 0 && <TabsTrigger value='bot'>{t('bot')}</TabsTrigger>}
-                <TabsTrigger value='standard'>{t('standard')}</TabsTrigger>
-              </TabsList>
-              <TabsContent value='server'>{grid(matching(emojis))}</TabsContent>
-              <TabsContent value='bot'>{grid(matching(botEmojis))}</TabsContent>
-              <TabsContent value='standard'>{standard}</TabsContent>
-            </Tabs>
-          ) : (
-            standard
-          )}
-        </Picker.Root>
-        {onRemove && (
-          <Button
-            variant='ghost'
-            size='sm'
-            onClick={() => {
-              close();
-              onRemove();
-            }}
+      <PopoverContent
+        align='start'
+        className='w-96 max-w-(--radix-popover-content-available-width) gap-0 overflow-hidden p-0'
+        onCloseAutoFocus={keepFocus ? (event) => event.preventDefault() : undefined}
+      >
+        <div className='border-b p-2'>
+          <InputGroup>
+            <InputGroupAddon>
+              <Search />
+            </InputGroupAddon>
+            <InputGroupInput
+              value={search}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setHovered(null);
+                setCurrent(null);
+                if (list.current) list.current.scrollTop = 0;
+              }}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && items[0]) {
+                  event.preventDefault();
+                  pick(items[0].value);
+                }
+                if (event.key === 'ArrowDown') {
+                  event.preventDefault();
+                  list.current?.querySelector<HTMLButtonElement>('[data-cell]')?.focus();
+                }
+              }}
+              placeholder={t('search')}
+              aria-label={t('search')}
+            />
+          </InputGroup>
+        </div>
+        <div className='flex h-80'>
+          <nav
+            aria-label={t('sections')}
+            className='flex shrink-0 [scrollbar-width:none] flex-col items-center gap-1 overflow-y-auto border-r bg-muted/50 p-1.5'
           >
-            {t('remove')}
-          </Button>
-        )}
+            {sections.map((section) => (
+              <button
+                key={section.key}
+                type='button'
+                title={section.label}
+                aria-label={section.label}
+                data-active={section.key === active || undefined}
+                onClick={() => jump(section.key)}
+                className='flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-active:bg-accent data-active:text-foreground'
+              >
+                {section.icon}
+              </button>
+            ))}
+          </nav>
+          <div ref={list} onScroll={follow} onKeyDown={move} className='relative min-w-0 flex-1 [scrollbar-width:thin] overflow-y-auto px-2 pb-2'>
+            {sections.map((section) => (
+              <section key={section.key} aria-label={section.label}>
+                <h3 data-section={section.key} className='sticky top-0 z-10 truncate bg-popover pt-2 pb-1 text-xs font-medium text-muted-foreground'>
+                  {section.label}
+                </h3>
+                <div className='grid grid-cols-8'>
+                  {section.items.map((item) => (
+                    <button
+                      key={item.key}
+                      type='button'
+                      data-cell
+                      tabIndex={item === items[0] ? 0 : -1}
+                      title={item.names}
+                      aria-label={item.names}
+                      onClick={() => pick(item.value)}
+                      onMouseEnter={() => setHovered(item)}
+                      onFocus={() => setHovered(item)}
+                      className='flex aspect-square items-center justify-center rounded-md outline-none hover:bg-accent focus-visible:bg-accent'
+                    >
+                      <img src={item.picture} alt='' className='size-3/4 object-contain' loading='lazy' />
+                    </button>
+                  ))}
+                </div>
+              </section>
+            ))}
+            {sections.length === 0 && <p className='flex h-full items-center justify-center text-muted-foreground'>{standard ? t('none') : t('loading')}</p>}
+          </div>
+        </div>
+        <div className='flex h-12 items-center gap-2 border-t bg-muted/50 px-3'>
+          {shown && (
+            <>
+              <img src={shown.picture} alt='' className='size-7 shrink-0 object-contain' />
+              <span className='min-w-0 truncate font-medium'>{shown.names}</span>
+            </>
+          )}
+          {onRemove && (
+            <Button
+              variant='ghost'
+              size='sm'
+              className='ml-auto shrink-0'
+              onClick={() => {
+                close();
+                onRemove();
+              }}
+            >
+              {t('remove')}
+            </Button>
+          )}
+        </div>
       </PopoverContent>
     </Popover>
   );
 }
 
 /** The emoji of a button, picked with a button in its label's field. */
-export function ButtonEmoji({ value, emojis, onChange }: { value: string | null; emojis: ServerEmoji[]; onChange: (emoji: string | null) => void }) {
+export function ButtonEmoji({
+  value,
+  server,
+  onChange,
+}: {
+  value: string | null;
+  server: EmojiPickerProps['server'];
+  onChange: (emoji: string | null) => void;
+}) {
   const t = useTranslations('editor.emoji');
   return (
     <EmojiPicker
-      emojis={emojis}
+      server={server}
       onPick={(emoji) => onChange(typeof emoji === 'string' ? emoji : written(emoji))}
       onRemove={value ? () => onChange(null) : undefined}
     >
