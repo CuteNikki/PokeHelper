@@ -47,16 +47,18 @@ export function asCountingSettings(value: unknown): CountingSettings {
   };
 }
 
-function settingsOf(counting: GuildCounting | null): CountingSettings {
+/** The saved settings. A channel that was deleted is none, so another one has to be picked before the game can go on. */
+function settingsOf(guild: Guild, counting: GuildCounting | null): CountingSettings {
   if (!counting) return NO_GAME;
-  const { enabled, channelId, maxLives, regenerateLives, allowMath, milestoneReactions, publicLeaderboard } = counting;
+  const channelId = guild.channels.cache.has(counting.channelId) ? counting.channelId : null;
+  const { enabled, maxLives, regenerateLives, allowMath, milestoneReactions, publicLeaderboard } = counting;
   return { enabled, channelId, maxLives, regenerateLives, allowMath, milestoneReactions, publicLeaderboard };
 }
 
 /** By what's in the settings, not by when they were changed, as every counted number is saved there too. */
-const versionOf = (counting: GuildCounting | null) =>
+const versionOf = (guild: Guild, counting: GuildCounting | null) =>
   createHash('sha256')
-    .update(JSON.stringify(settingsOf(counting)))
+    .update(JSON.stringify(settingsOf(guild, counting)))
     .digest('hex');
 
 const isBlocked = (guild: Guild, channelId: string) => missingBotPermissions(guild, channelId, COUNTING_CHANNEL_PERMISSIONS).length > 0;
@@ -64,8 +66,8 @@ const isBlocked = (guild: Guild, channelId: string) => missingBotPermissions(gui
 export async function getCountingSettings({ guild }: Access): Promise<CountingAnswer> {
   const counting = await getCounting(guild.id);
   return {
-    settings: settingsOf(counting),
-    version: versionOf(counting),
+    settings: settingsOf(guild, counting),
+    version: versionOf(guild, counting),
     lives: LIVES,
     blockedChannels: guild.channels.cache.filter(({ id, type }) => type === ChannelType.GuildText && isBlocked(guild, id)).map(({ id }) => id),
   };
@@ -82,8 +84,8 @@ export async function saveCountingSettings(access: Access, body: unknown): Promi
   // In line with the messages that are checked, so a game can't change in the middle of one
   await runCountingTask(guild.id, async () => {
     const counting = await getCounting(guild.id);
-    if (versionOf(counting) !== version) throw new ApiError('outdated');
-    // The one it's in already stays, as it may only be gone or closed for a while
+    if (versionOf(guild, counting) !== version) throw new ApiError('outdated');
+    // The one it's in already stays, as it may only be closed for a while
     if (channelId !== counting?.channelId && (guild.channels.cache.get(channelId)?.type !== ChannelType.GuildText || isBlocked(guild, channelId))) {
       throw new ApiError('channel');
     }
