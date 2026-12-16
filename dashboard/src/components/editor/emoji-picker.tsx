@@ -1,6 +1,6 @@
 'use client';
 
-import { Apple, Bike, Flag, Gamepad2, Heart, Lamp, Leaf, Lock, Search, Smile, SmilePlus, type LucideIcon } from 'lucide-react';
+import { Apple, Bike, Flag, Gamepad2, Heart, Lamp, Leaf, Lock, MousePointerClick, Search, Shapes, Smile, SmilePlus, type LucideIcon } from 'lucide-react';
 import { cn } from 'cn';
 import { useLocale, useTranslations } from 'next-intl';
 import { type KeyboardEvent, type ReactNode, useMemo, useRef, useState } from 'react';
@@ -126,10 +126,12 @@ export function EmojiPicker({ children, server, bot = true, onPick, onRemove, ke
   const query = search.trim().toLowerCase().replaceAll(':', '');
   const sections = useMemo(() => {
     const bots = bot ? server.botEmojis.filter((emoji) => matches(query, emoji.name)) : [];
-    const customSection = (key: string, label: string, emojis: ServerEmoji[], icon?: ReactNode): Section => {
-      const items = emojis.map(customItem);
-      return { key, label, icon: icon ?? (items[0] && <img src={items[0].picture} alt='' className='size-5 object-contain' />), items };
-    };
+    const customSection = (key: string, label: string, emojis: ServerEmoji[], icon: ReactNode): Section => ({
+      key,
+      label,
+      icon,
+      items: emojis.map(customItem),
+    });
     const result: Section[] = [
       customSection(
         'server',
@@ -148,11 +150,13 @@ export function EmojiPicker({ children, server, bot = true, onPick, onRemove, ke
         'botButtons',
         t('botButtons'),
         bots.filter((emoji) => BOT_BUTTON.test(emoji.name)),
+        <MousePointerClick className='size-5' />,
       ),
       customSection(
         'botMore',
         t('botMore'),
         bots.filter((emoji) => BOT_MORE.test(emoji.name)),
+        <Shapes className='size-5' />,
       ),
       ...STANDARD_SECTIONS.map(({ key, groups, icon: Icon }) => ({
         key,
