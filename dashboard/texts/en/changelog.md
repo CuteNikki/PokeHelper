@@ -6,6 +6,8 @@ What's new in Poke Helper, newest first. Small fixes aren't listed.
 
 **[Leveling](/docs/leveling) in the dashboard.** Turn it on, pick reward roles, multipliers, winner roles and which channels and roles earn XP, all on one page.
 
+**[Leaderboards on the website.](/docs/leveling)** Servers can give their leaderboard its own page, for everyone with the link. It's off until you turn it on, and members can hide themselves with `/privacy`.
+
 The message editor got easier to write in:
 
 - Formatting, emoji, mentions and dates from the bar above the text, and suggestions while typing `#`, `@`, `:` or `{`.

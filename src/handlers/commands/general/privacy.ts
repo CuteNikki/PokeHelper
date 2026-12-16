@@ -16,6 +16,6 @@ export default new Command({
 
   async execute(interaction) {
     const t = getTranslate(interaction.locale);
-    return sendResponse(interaction, buildPrivacyPanel(settingsContext(interaction), t), { ephemeral: true });
+    return sendResponse(interaction, await buildPrivacyPanel(settingsContext(interaction), t), { ephemeral: true });
   },
 });

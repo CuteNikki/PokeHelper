@@ -61,6 +61,7 @@ export function asLevelingSettings(value: unknown): LevelingSettings {
   return {
     enabled: asBoolean(sent.enabled),
     voiceXp: asBoolean(sent.voiceXp),
+    publicLeaderboard: asBoolean(sent.publicLeaderboard),
     levelUpMessages: asBoolean(sent.levelUpMessages),
     levelUpChannelId: orNull(asSnowflake)(sent.levelUpChannelId),
     rewards: asRewards(sent.rewards),
@@ -86,6 +87,7 @@ function settingsOf(config: Configuration): LevelingSettings {
   return {
     enabled: config.enabled,
     voiceXp: config.voiceXp,
+    publicLeaderboard: config.publicLeaderboard,
     levelUpMessages: config.levelUpMessages,
     levelUpChannelId: config.levelUpChannelId,
     rewards: config.rewards.map(({ roleId, level }) => ({ roleId, level })).sort((a, b) => a.level - b.level || a.roleId.localeCompare(b.roleId)),

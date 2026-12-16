@@ -1,8 +1,10 @@
 'use client';
 
 import type { LevelingAnswer, LevelingSettings, ServerAnswer } from 'bot/api';
+import { Copy, ExternalLink } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId } from 'react';
+import { toast } from 'sonner';
 
 import { saveLeveling } from '@/app/dashboard/[serverId]/leveling/actions';
 import { PageHeader } from '@/components/page-header';
@@ -12,9 +14,11 @@ import { RoleSelect } from '@/components/settings/role-select';
 import { Section, SELECT_WIDTH, Setting } from '@/components/settings/section';
 import { type Entry, EntryList, TargetList } from '@/components/settings/target-list';
 import type { TargetKind } from '@/components/settings/targets';
+import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { useDraft } from '@/hooks/use-draft';
+import { leaderboardPath } from '@/lib/leaderboard';
 import { isLevel, isMultiplier, levelingProblem, nextRewardLevel } from '@/lib/leveling';
 
 /** Twice the XP is what most multipliers are for, and what /leveling-config starts with too. */
@@ -42,11 +46,13 @@ interface LayoutProps {
   role: (key: 'weeklyReward' | 'monthlyReward') => React.ReactNode;
   rewards: React.ReactNode;
   multipliers: (key: 'channelMultipliers' | 'roleMultipliers') => React.ReactNode;
+  /** The buttons for the leaderboard on the website. */
+  link: React.ReactNode;
   filter: (key: KeysOf<string[]>, kind: TargetKind) => React.ReactNode;
   idOf: (key: string) => string;
 }
 
-function Layout({ limits, toggle, channel, role, rewards, multipliers, filter, idOf }: LayoutProps) {
+function Layout({ limits, toggle, channel, role, rewards, multipliers, link, filter, idOf }: LayoutProps) {
   const t = useTranslations('levelingPage');
   const setting = (key: Exclude<keyof LevelingSettings, 'rewards' | 'channelMultipliers' | 'roleMultipliers'>, control: React.ReactNode, wide?: boolean) => (
     <Setting id={idOf(key)} label={t(`settings.${key}.label`)} hint={t(`settings.${key}.hint`)} wide={wide}>
@@ -81,6 +87,12 @@ function Layout({ limits, toggle, channel, role, rewards, multipliers, filter, i
         {setting('monthlyResetMessages', toggle('monthlyResetMessages'))}
         {setting('winnersChannelId', channel('winnersChannelId'), true)}
       </Section>
+      <Section title={t('sections.website')}>
+        {setting('publicLeaderboard', toggle('publicLeaderboard'))}
+        <Setting label={t('link.label')} hint={t('link.hint')} wide>
+          {link}
+        </Setting>
+      </Section>
       <Section title={t('sections.filters')} hint={t('filtersHint')}>
         {FILTERS.map(({ key, kind }) => (
           <div key={key} className='grid grid-cols-1 gap-2'>
@@ -96,13 +108,36 @@ function Layout({ limits, toggle, channel, role, rewards, multipliers, filter, i
   );
 }
 
+/** Opens the leaderboard's page or copies its address. The buttons stay in their place while there's no page yet. */
+function LeaderboardLink({ serverId, isThere }: { serverId: string; isThere: boolean }) {
+  const t = useTranslations('levelingPage.link');
+  const path = leaderboardPath(serverId);
+  const copy = () =>
+    navigator.clipboard.writeText(new URL(path, window.location.origin).href).then(
+      () => toast.success(t('copied')),
+      () => toast.error(t('notCopied')),
+    );
+  return (
+    <div className='grid grid-cols-2 gap-2 @md/field-group:w-52'>
+      <Button variant='outline' disabled={!isThere} onClick={() => window.open(path, '_blank', 'noopener')}>
+        <ExternalLink />
+        {t('open')}
+      </Button>
+      <Button variant='outline' disabled={!isThere} onClick={copy}>
+        <Copy />
+        {t('copy')}
+      </Button>
+    </div>
+  );
+}
+
 export function LevelingPage({ server, leveling }: { server: ServerAnswer; leveling: LevelingAnswer }) {
   const t = useTranslations();
   const id = useId();
   const { limits } = leveling;
-  const { settings, change, bar } = useDraft({
+  const { answer, settings, change, bar } = useDraft({
     loaded: leveling,
-    settingsOf: (answer) => answer.settings,
+    settingsOf: (loaded) => loaded.settings,
     problemOf: (draft) => {
       const problem = levelingProblem(draft, limits);
       return problem && t(`levelingPage.problems.${problem}`, { max: limits[problem] });
@@ -166,6 +201,7 @@ export function LevelingPage({ server, leveling }: { server: ServerAnswer; level
             onChange={(entries) => set({ [key]: entries.map(({ id: targetId, value }) => ({ id: targetId, multiplier: value })) })}
           />
         )}
+        link={<LeaderboardLink serverId={server.id} isThere={answer.settings.enabled && answer.settings.publicLeaderboard} />}
         filter={(key, kind) => <TargetList kind={kind} server={server} max={limits.list} ids={settings[key]} onChange={(ids) => set({ [key]: ids })} />}
       />
       <SaveBar {...bar} />
@@ -189,6 +225,7 @@ export function LevelingSkeleton() {
         role={() => select}
         rewards={picker}
         multipliers={() => picker}
+        link={<Skeleton className='h-8 w-full rounded-lg @md/field-group:w-52' />}
         filter={() => picker}
       />
     </div>

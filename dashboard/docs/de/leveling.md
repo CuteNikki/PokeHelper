@@ -30,6 +30,12 @@ Neben der Bestenliste für immer gibt es eine, die jeden Montag neu anfängt, un
 
 > `/rank` und `/leaderboard` antworten mit einem Bild. Ein Button macht Text daraus, zum Beispiel für Screenreader.
 
+## Auf der Website
+
+Schalte im Dashboard **Öffentliche Bestenliste** ein, oder **Bestenliste auf der Website** in `/leveling-config settings`, und deine Bestenliste bekommt eine eigene Seite, insgesamt, für die Woche und für den Monat. Alle mit dem Link können sie öffnen, und `/leaderboard` bekommt einen Button dorthin. Vorher ist sie aus.
+
+Wer dort nicht mit Namen stehen will, drückt **Mich verstecken** in `/privacy`. Der Platz bleibt, nur ohne Name und Bild.
+
 ## Befehle
 
 ```commands

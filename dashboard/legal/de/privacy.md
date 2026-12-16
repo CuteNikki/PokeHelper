@@ -1,6 +1,6 @@
 # Datenschutzerklärung
 
-_Zuletzt geändert: 15. Dezember 2026_
+_Zuletzt geändert: 16. Dezember 2026_
 
 Hier steht, welche Daten der Discord-Bot **Poke Helper** ("der Bot") und seine Website mit dem Dashboard verarbeiten, warum, auf welcher Rechtsgrundlage und wie lange sie gespeichert werden, wie es die Datenschutz-Grundverordnung (DSGVO) verlangt.
 
@@ -30,6 +30,8 @@ Der Bot speichert nur, was seine Funktionen brauchen. Alles hängt an Discord-ID
 - **Vorschläge:** die Vorschläge, die du mit `/suggest` gemacht hast, mit Text, Nummer, Status und dem Grund des Teams, ob du sie anonym gepostet hast, deine Stimmen zu Vorschlägen und die, denen du als Teammitglied einen Status gegeben hast. Das Team kann sehen, von wem ein anonymer Vorschlag ist und wer wie abgestimmt hat.
 - **Abwesenheit:** ob du mit `/afk` abwesend bist, seit wann und warum, und die Nachrichten, die dich in der Zeit erwähnt haben, mit von wem und wo, damit du die Liste bekommst, wenn du zurück bist. Erwähnst du jemanden, der abwesend ist, wird deine Nachricht genauso für die Person notiert. Das gilt auf jedem Server gleich.
 - **Rollen, die dir der Bot gegeben hat**, wie eine Geburtstagsrolle oder die Rolle für die Woche oder den Monat beim Leveling, damit er sie wieder wegnehmen kann.
+
+- **Bestenlisten auf der Website:** ob du dich dort mit `/privacy` versteckt hast.
 
 **Über Server**
 
@@ -62,6 +64,8 @@ Für Server-Logs liest der Bot Informationen, die Discord ihm gibt, wie Beitritt
 
 **Anmeldung im Dashboard:** Du meldest dich mit Discord an. Discord nennt der Website deine Discord-ID, deinen Namen, dein Bild und auf welchen Servern du bist, mit deinen Berechtigungen dort. Damit zeigt sie dir die Server, die du verwaltest, und der Bot prüft bei jeder Anfrage, ob du das darfst. Nichts davon wird in einer Datenbank gespeichert. Deine ID, dein Name, die Adresse deines Bildes und der Zugang, den Discord gegeben hat, stehen verschlüsselt in einem Cookie in deinem Browser, der spätestens nach einer Woche endet. Beim Abmelden wird er gelöscht und der Zugang beendet. Was du änderst, wird als Einstellung deines Servers gespeichert, ohne wer es geändert hat.
 
+**Bestenlisten:** Das Team eines Servers kann dessen Leveling-Bestenliste auf die Website stellen. Sie ist aus, solange das Team sie nicht einschaltet. Alle mit dem Link sehen dann deinen Namen und dein Bild auf diesem Server, dein Level, deine XP und deinen Platz. Suchmaschinen wird gesagt, dass sie diese Seiten nicht aufnehmen sollen. Mit **Mich verstecken** in `/privacy` fehlen dein Name und dein Bild auf allen Servern, und nur dein Platz, dein Level und deine XP bleiben. Sie fehlen auch, sobald du den Server verlässt. Bist du angemeldet, zeigt dir die Seite mit deiner Discord-ID deinen eigenen Platz.
+
 **Cookies und Speicher im Browser:** Es wird nur gespeichert, was die Website zum Funktionieren braucht, deshalb gibt es keinen Cookie-Banner (§ 25 Abs. 2 Nr. 2 TDDDG). Es gibt keine Werbung, Analyse oder Tracker.
 
 - `login`, für 10 Minuten: merkt sich, dass du dich gerade bei Discord anmeldest und von welcher Seite du kamst.
@@ -70,9 +74,9 @@ Für Server-Logs liest der Bot Informationen, die Discord ihm gibt, wie Beitritt
 - `locale`, für ein Jahr: die Sprache, die du für die Website gewählt hast. Er wird nur gesetzt, wenn du eine wählst.
 - `theme`, im lokalen Speicher des Browsers, bis du ihn leerst: ob du das helle oder dunkle Design gewählt hast.
 
-**Bilder von anderswo:** Im Dashboard lädt dein Browser Profilbilder und Server-Icons direkt von Discord, und Bilder in den Nachrichten eines Servers von dort, wo sie liegen. Diese Dienste sehen dabei deine IP-Adresse. Alles andere, auch Schriften, kommt von der Website selbst.
+**Bilder von anderswo:** Im Dashboard und auf Bestenlisten lädt dein Browser Profilbilder und Server-Icons direkt von Discord, und Bilder in den Nachrichten eines Servers von dort, wo sie liegen. Diese Dienste sehen dabei deine IP-Adresse. Alles andere, auch Schriften, kommt von der Website selbst.
 
-**Rechtsgrundlage:** Bereitstellung der Website und des Dashboards, die du nutzt (Art. 6 Abs. 1 lit. b DSGVO), und bei Notizen zu Fehlern das berechtigte Interesse, die Website sicher und funktionsfähig zu halten (Art. 6 Abs. 1 lit. f DSGVO).
+**Rechtsgrundlage:** Bereitstellung der Website und des Dashboards, die du nutzt (Art. 6 Abs. 1 lit. b DSGVO), bei Bestenlisten das berechtigte Interesse einer Server-Community, ihre zu zeigen (Art. 6 Abs. 1 lit. f DSGVO), dem du jederzeit mit **Mich verstecken** widersprechen kannst, und bei Notizen zu Fehlern das berechtigte Interesse, die Website sicher und funktionsfähig zu halten (Art. 6 Abs. 1 lit. f DSGVO).
 
 ## Das eigene Log des Bots
 
@@ -106,6 +110,7 @@ Die Daten werden nicht verkauft und für nichts anderes als den Bot und sein Das
 - **Vorschläge** bleiben, bis die Daten des Servers gelöscht werden oder ihre Nachricht gelöscht wird, womit sie samt ihren Stimmen gelöscht werden. Löschst du deine Daten mit `/privacy`, werden deine Vorschläge und deine Stimmen gelöscht und dein Name aus den Vorschlägen entfernt, denen du einen Status gegeben hast. Die Posts sind Nachrichten auf dem Server, die seine Moderatoren löschen können.
 - **Abwesenheit** bleibt, bis du auf einem Server mit dem Bot eine Nachricht schreibst oder `/afk` nochmal ohne Grund benutzt. Dann bist du wieder da, und die notierten Erwähnungen werden gelöscht, nachdem du die Liste bekommen hast. Nur deine neuesten 20 Erwähnungen werden gespeichert. Löschst du deine Daten mit `/privacy`, werden deine Abwesenheit, deine notierten Erwähnungen und deine für andere notierten Nachrichten gelöscht.
 - **Zähler für Aktionen** bleiben, bis du deine Daten mit `/privacy` löschst. Dabei werden die Zähler der Aktionen gelöscht, die du gemacht hast, und der, die mit dir gemacht wurden, denn sie gehören nicht zu einem einzelnen Server.
+- **Dass du dich versteckt hast**, auf den Bestenlisten der Website, bleibt gespeichert, bis du dich wieder anzeigst oder deine Daten mit `/privacy` löschst, was auch diese Wahl löscht.
 - **Temporäre Sprachkanäle** werden vergessen, sobald sie gelöscht sind. Gespeicherte Einstellungen für deinen nächsten Kanal bleiben, bis du sie mit `/privacy` löschst.
 - **Das eigene Log des Bots** wird 14 Tage gespeichert.
 - **Backups** werden eine Woche gespeichert.

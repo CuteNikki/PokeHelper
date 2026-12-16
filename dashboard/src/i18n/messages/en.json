@@ -693,6 +693,7 @@
       "rewards": "Level rewards",
       "multipliers": "Multipliers",
       "winners": "Weekly and monthly winners",
+      "website": "Leaderboard on the website",
       "filters": "Who earns XP, and where"
     },
     "settings": {
@@ -749,6 +750,10 @@
       "enabledRoles": {
         "label": "Only these roles",
         "hint": "If there are any, only members with one of these earn XP."
+      },
+      "publicLeaderboard": {
+        "label": "Public leaderboard",
+        "hint": "Everyone with the link can see it, with names and pictures. Members can hide themselves with /privacy."
       }
     },
     "rewardsHint": "Roles for reaching a level, up to level {max, number}. Members who are already there get them too. Only roles below the bot's and yours can be given.",
@@ -762,6 +767,57 @@
     "problems": {
       "level": "A level needs to be a whole number from 1 to {max, number}.",
       "multiplier": "A multiplier needs to be above 0 and at most {max, number}."
+    },
+    "link": {
+      "label": "Link",
+      "hint": "Works once it's turned on and saved.",
+      "open": "Open",
+      "copy": "Copy",
+      "copied": "Link copied",
+      "notCopied": "The link couldn't be copied."
+    }
+  },
+  "leaderboard": {
+    "title": "{server} leaderboard",
+    "about": "Who has the most XP on {server}, all time, this week and this month.",
+    "heading": "Leaderboard",
+    "periods": {
+      "label": "Period",
+      "allTime": "All time",
+      "weekly": "This week",
+      "monthly": "This month"
+    },
+    "people": "{count, plural, one {# person} other {# people}} with XP",
+    "resets": "Starts over {time}",
+    "level": "Level {level, number}",
+    "xp": "{xp} XP",
+    "progress": "Progress to level {level, number}",
+    "person": {
+      "hidden": "Hidden member",
+      "left": "Left the server"
+    },
+    "viewer": {
+      "place": "You're <strong>#{rank}</strong>.",
+      "hidden": "Others see you as a hidden member.",
+      "show": "Show me",
+      "notOnIt": "You aren't on this leaderboard yet.",
+      "loggedOut": "Log in to find yourself.",
+      "logIn": "Log in"
+    },
+    "pages": {
+      "label": "Pages",
+      "previous": "Previous",
+      "next": "Next",
+      "current": "{page} of {pages}"
+    },
+    "empty": {
+      "title": "Nobody yet",
+      "text": "Whoever chats first takes the lead."
+    },
+    "notFound": {
+      "title": "No leaderboard here",
+      "text": "This server keeps its leaderboard on Discord. Its staff can put it here in the leveling settings.",
+      "button": "How leveling works"
     }
   }
 }

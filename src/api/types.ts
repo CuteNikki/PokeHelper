@@ -192,10 +192,38 @@ export interface LevelingMultiplier {
   multiplier: number;
 }
 
+/** GET /leaderboards/:id: a page of a server's leaderboard, for everyone, if the server has it on the website. */
+export interface PublicLeaderboardAnswer {
+  server: ServerSummary;
+  period: 'allTime' | 'weekly' | 'monthly';
+  /** From 1. */
+  page: number;
+  pages: number;
+  /** How many people are on it. */
+  total: number;
+  /** When it starts over, or null for the one that doesn't. */
+  resetsAt: number | null;
+  /** Where whoever is looking is, if they're logged in and on it. */
+  viewer: { rank: number; page: number; isHidden: boolean } | null;
+  entries: PublicLeaderboardEntry[];
+}
+
+export interface PublicLeaderboardEntry {
+  rank: number;
+  xp: number;
+  level: number;
+  /** How far they are to the next level, from 0 to 1. */
+  progress: number;
+  /** Who it is, unless they hid themselves or left the server. */
+  person: { name: string; avatar: string } | 'hidden' | 'left';
+}
+
 /** Everything of /leveling-config. Channel lists can have categories too, which stand for every channel in them. */
 export interface LevelingSettings {
   enabled: boolean;
   voiceXp: boolean;
+  /** Whether everyone can see the leaderboard on the website. */
+  publicLeaderboard: boolean;
   levelUpMessages: boolean;
   /** Null announces level ups where they happen. */
   levelUpChannelId: string | null;

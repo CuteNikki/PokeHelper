@@ -1957,6 +1957,10 @@
         "description": "Wo Level-Ups angekündigt werden. Ohne Kanal tauchen sie in dem Kanal auf, in dem jemand aufgestiegen ist."
       },
       {
+        "label": "Bestenliste auf der Website",
+        "description": "Alle mit dem Link können sie sehen, mit Namen und Bildern. Mitglieder können sich mit `/privacy` verstecken."
+      },
+      {
         "label": "Sieger-Kanal",
         "description": "Wo die Wochen- und Monatssieger angekündigt werden."
       },

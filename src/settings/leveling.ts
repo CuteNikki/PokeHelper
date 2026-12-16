@@ -123,6 +123,16 @@ export const levelingSettings = createSettingsPanel<LevelingConfig>({
       set: (guildId, levelUpChannelId) => update(guildId, { levelUpChannelId }),
     },
     {
+      type: 'boolean',
+      key: 'publicLeaderboard',
+      category: 'general',
+      defaultValue: false,
+      label: (t) => t('leveling.settings.publicLeaderboard.label'),
+      description: (t) => t('leveling.settings.publicLeaderboard.description'),
+      get: (config) => config.publicLeaderboard,
+      set: (guildId, publicLeaderboard) => update(guildId, { publicLeaderboard }),
+    },
+    {
       type: 'channel',
       key: 'winnersChannel',
       category: 'winners',

@@ -1,6 +1,16 @@
 import { describe, expect, test } from 'bun:test';
 
-import { applyMultiplier, earnsXp, getEarnedRewardRoles, getMultiplier, getVoiceEarners, isResetDue, startOfMonth, startOfWeek } from 'utility/leveling/rules';
+import {
+  applyMultiplier,
+  earnsXp,
+  getEarnedRewardRoles,
+  getMultiplier,
+  getVoiceEarners,
+  isResetDue,
+  nextReset,
+  startOfMonth,
+  startOfWeek,
+} from 'utility/leveling/rules';
 
 const noFilters = { ignoredChannels: [], enabledChannels: [], ignoredRoles: [], enabledRoles: [] };
 // A thread in #general, which is in the Chat category
@@ -130,5 +140,19 @@ describe('getVoiceEarners', () => {
     expect(getVoiceEarners([listener('a'), listener('bot', { bot: true })])).toEqual([]);
     expect(getVoiceEarners([listener('a'), listener('b', { deafened: true })])).toEqual([]);
     expect(getVoiceEarners([listener('a'), listener('b'), listener('c', { deafened: true })])).toEqual(['a', 'b']);
+  });
+});
+
+describe('nextReset', () => {
+  test('is the next Monday', () => {
+    expect(nextReset('weekly', new Date('2026-12-16T10:00:00Z'))).toEqual(new Date('2026-12-21T00:00:00Z'));
+    expect(nextReset('weekly', new Date('2026-12-20T23:59:59Z'))).toEqual(new Date('2026-12-21T00:00:00Z'));
+    // Right when one starts, it's the one after
+    expect(nextReset('weekly', new Date('2026-12-21T00:00:00Z'))).toEqual(new Date('2026-12-28T00:00:00Z'));
+  });
+
+  test('is the next 1st, also over a new year', () => {
+    expect(nextReset('monthly', new Date('2026-12-16T10:00:00Z'))).toEqual(new Date('2027-01-01T00:00:00Z'));
+    expect(nextReset('monthly', new Date('2027-01-31T23:00:00Z'))).toEqual(new Date('2027-02-01T00:00:00Z'));
   });
 });

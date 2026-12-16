@@ -1957,6 +1957,10 @@
         "description": "Where level ups get announced. Without one, they show up in the channel the member leveled up in."
       },
       {
+        "label": "Leaderboard on the Website",
+        "description": "Everyone with the link can see it, with names and pictures. Members can hide themselves with `/privacy`."
+      },
+      {
         "label": "Winners Channel",
         "description": "Where the weekly and monthly winners get announced."
       },

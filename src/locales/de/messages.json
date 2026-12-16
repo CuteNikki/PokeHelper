@@ -545,6 +545,13 @@
       "confirm": "### Deine Daten löschen?\nDeine XP, Zähl-Statistiken, dein Geburtstag, deine Freundescodes, deine Aktionszähler und deine gespeicherten Sprachkanal-Einstellungen werden in **allen Servern** gelöscht, und du wirst aus den Giveaways genommen, bei denen du mitmachst. Geschlossene Tickets, die du geöffnet hast, werden gelöscht, und offene verlieren deine Antworten. Moderationsfälle über dich und Giveaways, die du gestartet hast, bleiben, weil sie den Servern gehören. Das lässt sich nicht rückgängig machen.",
       "deleted": "Deine Daten sind gelöscht. Wenn du den Bot wieder benutzt, zum Beispiel beim Schreiben, wo Leveling an ist, fängst du bei null an."
     },
+    "website": {
+      "title": "Bestenlisten auf der Website",
+      "shown": "Server können ihre Bestenliste auf die Website stellen, wo alle deinen Namen, dein Bild und deine XP sehen",
+      "hidden": "Dein Name und dein Bild fehlen dort, nur dein Platz und deine XP sind zu sehen",
+      "hide": "Mich verstecken",
+      "show": "Mich anzeigen"
+    },
     "guild": {
       "title": "Über {{name}}",
       "description": "Die Einstellungen, Giveaways und Tickets des Servers und die Level, Zähl-Statistiken und Moderationsfälle seiner Mitglieder",
@@ -1409,6 +1416,10 @@
         "label": "Level-Up-Kanal",
         "description": "Wo Level-Ups angekündigt werden. Ohne Kanal tauchen sie in dem Kanal auf, in dem jemand aufgestiegen ist."
       },
+      "publicLeaderboard": {
+        "label": "Bestenliste auf der Website",
+        "description": "Alle mit dem Link können sie sehen, mit Namen und Bildern. Mitglieder können sich mit {{command.privacy}} verstecken."
+      },
       "winnersChannel": {
         "label": "Sieger-Kanal",
         "description": "Wo die Wochen- und Monatssieger angekündigt werden."
@@ -1492,7 +1503,8 @@
         "monthly": "Monat anzeigen"
       },
       "showText": "Als Text anzeigen",
-      "showImage": "Als Bild anzeigen"
+      "showImage": "Als Bild anzeigen",
+      "website": "Auf der Website"
     },
     "rank": {
       "all": "GESAMT",

@@ -332,7 +332,8 @@
       },
       "entry": "{{position}}. {{user}} · {{xp}} XP (level {{level}})",
       "showText": "Show as text",
-      "showImage": "Show as image"
+      "showImage": "Show as image",
+      "website": "On the website"
     },
     "settings": {
       "title": "### {{icon.settings}} Leveling Settings",
@@ -359,6 +360,10 @@
       "channel": {
         "label": "Level Up Channel",
         "description": "Where level ups get announced. Without one, they show up in the channel the member leveled up in."
+      },
+      "publicLeaderboard": {
+        "label": "Leaderboard on the Website",
+        "description": "Everyone with the link can see it, with names and pictures. Members can hide themselves with {{command.privacy}}."
       },
       "winnersChannel": {
         "label": "Winners Channel",
@@ -1439,6 +1444,13 @@
       "downloaded": "Here's everything stored about you, as a file only you can see.",
       "confirm": "### Delete your data?\nYour XP, counting stats, birthday, friend codes, action counts and saved voice channel settings are deleted in **every server**, and you're taken out of the giveaways you entered. Closed tickets you opened are deleted, and open ones lose your answers. Moderation cases about you and giveaways you started stay, as they're the servers' records. This can't be undone.",
       "deleted": "Your data is deleted. Using the bot again, like chatting where leveling is on, starts over from zero."
+    },
+    "website": {
+      "title": "Leaderboards on the website",
+      "shown": "Servers can put their leaderboard on the website, where everyone can see your name, picture and XP",
+      "hidden": "Your name and picture are left out, only your place and XP are there",
+      "hide": "Hide me",
+      "show": "Show me"
     },
     "guild": {
       "title": "About {{name}}",

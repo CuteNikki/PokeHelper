@@ -30,6 +30,12 @@ Next to the all-time leaderboard, there's one that starts over every Monday and 
 
 > `/rank` and `/leaderboard` answer with a picture. There's a button to switch to text, like for screen readers.
 
+## On the website
+
+Turn on **Public leaderboard** in the dashboard, or **Leaderboard on the Website** in `/leveling-config settings`, and your leaderboard gets its own page with all time, this week and this month. Everyone with the link can open it, and `/leaderboard` gets a button that leads there. It's off until you turn it on.
+
+Members who don't want to be named there can press **Hide me** in `/privacy`. They keep their place, without their name and picture.
+
 ## Commands
 
 ```commands

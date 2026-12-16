@@ -56,6 +56,14 @@ describe('handleApiRequest', () => {
     expect(await ask('/status', fakeClient({ ready: false }))).toEqual([503, 'unavailable']);
   });
 
+  test("doesn't need someone for a leaderboard, but a server", async () => {
+    const request = (path: string) =>
+      handleApiRequest(new Request(`http://bot${path}`, { headers: { Authorization: `Bearer ${SECRET}` } }), fakeClient(), SECRET);
+    expect((await request('/leaderboards/30000000000000003')).status).toBe(404);
+    expect((await request('/leaderboards/somewhere')).status).toBe(400);
+    expect((await request(`/servers/${GUILD}`)).status).toBe(400);
+  });
+
   test('refuses what it does not know', async () => {
     const client = fakeClient({ member: ['ManageGuild'] });
     expect(await ask('/', client)).toEqual([404, 'notFound']);

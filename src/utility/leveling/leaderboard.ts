@@ -15,7 +15,7 @@ import {
   type MessageActionRowComponentBuilder,
 } from 'discord.js';
 
-import { getLevelFromXP, getTopUsersByXP, getTotalUsersWithXP, type LevelPeriod } from 'database/leveling';
+import { getGuildLevelingConfiguration, getLevelFromXP, getTopUsersByXP, getTotalUsersWithXP, type LevelPeriod } from 'database/leveling';
 
 import { findMember } from 'utility/discord';
 import { buttonIcon } from 'utility/emojis';
@@ -25,6 +25,7 @@ import type { Translate } from 'utility/i18next';
 import { leaderboardCustomId, nextPeriod, type LeaderboardView } from 'utility/leveling/leaderboardView';
 import { buildPageRow, clampPage, findMeButton, type PageButton } from 'utility/pagination';
 import { imageWithDescription } from 'utility/response';
+import { leaderboardUrl } from 'utility/site';
 import { ThemeColors } from 'utility/theme';
 
 export const ITEMS_PER_PAGE = 5;
@@ -221,8 +222,11 @@ function periodButton(view: LeaderboardView, t: Translate) {
     .setLabel(t(`leveling.leaderboard.showPeriod.${period}`));
 }
 
-/** The page buttons and the sort select, which stay the same in image and text mode. Each leads to the view it shows. */
-function buildControls(view: LeaderboardView, totalPages: number, t: Translate) {
+/**
+ * The page buttons and the sort select, which stay the same in image and text mode. Each leads to the view it shows.
+ * @param url The leaderboard on the website, if the server has it there.
+ */
+function buildControls(view: LeaderboardView, totalPages: number, url: string | null, t: Translate) {
   // The view counts pages from 1, which its custom IDs keep, so buttons from before still work
   const customId = (button: PageButton, target: number) => leaderboardCustomId(button, { ...view, page: Math.min(Math.max(target, 0), totalPages - 1) + 1 });
   const rowPageButtons = buildPageRow(view.page - 1, totalPages, customId, t);
@@ -251,6 +255,7 @@ function buildControls(view: LeaderboardView, totalPages: number, t: Translate) 
     .setEmoji(view.text ? buttonIcon('image') : buttonIcon('file-text'))
     .setLabel(t(view.text ? 'leveling.leaderboard.showImage' : 'leveling.leaderboard.showText'));
   const rowMore = new ActionRowBuilder<ButtonBuilder>().addComponents(findMeButton(leaderboardCustomId('me', view), t), periodButton(view, t), mode);
+  if (url) rowMore.addComponents(new ButtonBuilder().setStyle(ButtonStyle.Link).setURL(url).setLabel(t('leveling.leaderboard.website')));
 
   return [rowPageButtons, rowSortOrder, rowMore] as const;
 }
@@ -311,7 +316,8 @@ export async function buildLeaderboard(requested: LeaderboardView, guild: Guild,
       level: formatNumber(getLevelFromXP(entry.xp), t),
     }),
   );
-  const controls = buildControls({ ...requested, page }, totalPages, t);
+  const url = (await getGuildLevelingConfiguration(guild.id))?.publicLeaderboard ? leaderboardUrl(guild.id) : null;
+  const controls = buildControls({ ...requested, page }, totalPages, url, t);
 
   if (text) {
     const list = new TextDisplayBuilder().setContent(lines.join('\n'));

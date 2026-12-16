@@ -147,7 +147,7 @@ async function seedCounting() {
 
 /** Leveling turned on, with members at different levels, for the rank card and leaderboard. */
 async function seedLeveling() {
-  await prisma.guildLeveling.create({ data: { guildId: IDS.guild, enabled: true } });
+  await prisma.guildLeveling.create({ data: { guildId: IDS.guild, enabled: true, publicLeaderboard: true } });
   await prisma.user.createMany({ data: USERS.map((user) => ({ userId: user.id })), skipDuplicates: true });
   const xp = [48_250, 31_900, 12_400, 5_300, 900];
   await prisma.level.createMany({ data: USERS.map((user, index) => ({ guildId: IDS.guild, userId: user.id, xp: xp[index]! })) });
@@ -358,6 +358,11 @@ export const SCENES: Scene[] = [
     description: 'A rank card and the leaderboard',
     seed: seedLeveling,
     steps: [{ command: '/rank' }, { command: '/leaderboard' }],
+  },
+  {
+    name: 'privacy',
+    description: 'Your data, and hiding from the leaderboards on the website',
+    steps: [{ command: '/privacy' }, { click: 'Hide me' }],
   },
   {
     name: 'moderation',

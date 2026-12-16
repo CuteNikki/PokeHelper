@@ -25,6 +25,8 @@ model User {
   // Why they're away, said to whoever mentions them. Null for no reason
   afkReason        String?
   afkMentions      AfkMention[]
+  // Whether the website's leaderboards leave out who they are, on every server
+  hiddenOnWebsite  Boolean          @default(false)
 
   // Timestamps
   createdAt DateTime @default(now())
@@ -423,9 +425,11 @@ model GuildLeveling {
   guild   Guild  @relation("GuildLeveling", fields: [guildId], references: [guildId], onDelete: Cascade)
 
   // General
-  enabled Boolean @default(false)
+  enabled           Boolean @default(false)
   // Whether being in voice earns XP too, besides chatting
-  voiceXp Boolean @default(true)
+  voiceXp           Boolean @default(true)
+  // Whether everyone can see the leaderboard on the website
+  publicLeaderboard Boolean @default(false)
 
   // Level ups
   // Whether level ups are announced. Members level up and get their rewards either way

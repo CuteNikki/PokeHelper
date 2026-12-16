@@ -9,6 +9,7 @@ const CHANNEL = '40000000000000004';
 const settings = (changes: Record<string, unknown> = {}) => ({
   enabled: true,
   voiceXp: true,
+  publicLeaderboard: false,
   levelUpMessages: true,
   levelUpChannelId: null,
   rewards: [{ roleId: ROLE, level: 5 }],

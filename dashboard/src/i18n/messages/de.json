@@ -693,6 +693,7 @@
       "rewards": "Level-Belohnungen",
       "multipliers": "Multiplikatoren",
       "winners": "Wochen- und Monatssieger",
+      "website": "Bestenliste auf der Website",
       "filters": "Wer XP sammelt, und wo"
     },
     "settings": {
@@ -749,6 +750,10 @@
       "enabledRoles": {
         "label": "Nur diese Rollen",
         "hint": "Wenn welche ausgewählt sind, bekommen nur Mitglieder mit einer davon XP."
+      },
+      "publicLeaderboard": {
+        "label": "Öffentliche Bestenliste",
+        "hint": "Alle mit dem Link können sie sehen, mit Namen und Bildern. Mitglieder können sich mit /privacy verstecken."
       }
     },
     "rewardsHint": "Rollen fürs Erreichen eines Levels, bis Level {max, number}. Wer schon so weit ist, bekommt sie auch. Nur Rollen unter der des Bots und deiner können vergeben werden.",
@@ -762,6 +767,57 @@
     "problems": {
       "level": "Ein Level muss eine ganze Zahl von 1 bis {max, number} sein.",
       "multiplier": "Ein Multiplikator muss über 0 und höchstens {max, number} sein."
+    },
+    "link": {
+      "label": "Link",
+      "hint": "Geht, sobald sie eingeschaltet und gespeichert ist.",
+      "open": "Öffnen",
+      "copy": "Kopieren",
+      "copied": "Link kopiert",
+      "notCopied": "Der Link konnte nicht kopiert werden."
+    }
+  },
+  "leaderboard": {
+    "title": "Bestenliste von {server}",
+    "about": "Wer auf {server} die meisten XP hat, insgesamt, diese Woche und diesen Monat.",
+    "heading": "Bestenliste",
+    "periods": {
+      "label": "Zeitraum",
+      "allTime": "Gesamt",
+      "weekly": "Woche",
+      "monthly": "Monat"
+    },
+    "people": "{count, plural, one {# Person} other {# Personen}} mit XP",
+    "resets": "Fängt {time} neu an",
+    "level": "Level {level, number}",
+    "xp": "{xp} XP",
+    "progress": "Fortschritt bis Level {level, number}",
+    "person": {
+      "hidden": "Verstecktes Mitglied",
+      "left": "Nicht mehr dabei"
+    },
+    "viewer": {
+      "place": "Du bist auf Platz <strong>{rank}</strong>.",
+      "hidden": "Andere sehen dich als verstecktes Mitglied.",
+      "show": "Mich anzeigen",
+      "notOnIt": "Du bist noch nicht auf dieser Bestenliste.",
+      "loggedOut": "Melde dich an, um dich zu finden.",
+      "logIn": "Anmelden"
+    },
+    "pages": {
+      "label": "Seiten",
+      "previous": "Zurück",
+      "next": "Weiter",
+      "current": "{page} von {pages}"
+    },
+    "empty": {
+      "title": "Noch niemand",
+      "text": "Wer zuerst schreibt, geht in Führung."
+    },
+    "notFound": {
+      "title": "Hier ist keine Bestenliste",
+      "text": "Dieser Server hat seine Bestenliste nur auf Discord. Sein Team kann sie in den Leveling-Einstellungen hierher stellen.",
+      "button": "So funktioniert Leveling"
     }
   }
 }

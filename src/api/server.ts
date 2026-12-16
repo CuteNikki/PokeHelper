@@ -6,6 +6,7 @@ import { t } from 'i18next';
 import { requireAccess } from 'api/access';
 import { asSnowflake } from 'api/content';
 import { ApiError } from 'api/error';
+import { getPublicLeaderboard } from 'api/leaderboard';
 import { getLeveling, saveLeveling } from 'api/leveling';
 import { describeBot, describeServer, describeStatus, listServers } from 'api/servers';
 import { getWelcome, saveWelcome, testWelcome } from 'api/welcome';
@@ -32,8 +33,15 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
   if (request.method === 'GET' && pathname === '/bot') return describeBot(client);
   if (request.method === 'GET' && pathname === '/status') return describeStatus(client);
 
-  const userId = asSnowflake(request.headers.get('X-User-Id'));
   const [root, guildId, page, action, ...rest] = pathname.slice(1).split('/');
+  if (request.method === 'GET' && root === 'leaderboards' && page === undefined) {
+    // Everyone may look, logged in or not
+    const viewer = request.headers.get('X-User-Id');
+    const query = { period: searchParams.get('period'), page: searchParams.get('page') };
+    return getPublicLeaderboard(client, asSnowflake(guildId), query, viewer === null ? null : asSnowflake(viewer));
+  }
+
+  const userId = asSnowflake(request.headers.get('X-User-Id'));
   if (root !== 'servers' || rest.length > 0) throw new ApiError('notFound');
 
   if (guildId === undefined) {

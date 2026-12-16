@@ -31,7 +31,7 @@ const INVITE_PERMISSIONS: PermissionsString[] = [
   'ManageMessages',
 ];
 
-const summaryOf = (guild: Guild): ServerSummary => ({
+export const summaryOf = (guild: Guild): ServerSummary => ({
   id: guild.id,
   name: guild.name,
   icon: guild.iconURL({ size: ICON_SIZE }),

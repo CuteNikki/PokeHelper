@@ -1,6 +1,6 @@
 # Privacy Policy
 
-_Last updated: December 15, 2026_
+_Last updated: December 16, 2026_
 
 This policy explains what data the Discord bot **Poke Helper** ("the bot") and its website with the dashboard process, why, on what legal basis, and how long it's kept, as required by the General Data Protection Regulation (GDPR).
 
@@ -30,6 +30,8 @@ The bot only stores what its features need. Everything is tied to Discord IDs, w
 - **Suggestions:** the suggestions you made with `/suggest`, with their text, number, status and the reason staff gave, whether you posted them anonymously, your votes on suggestions, and the ones you gave a status as staff. Staff can see who made an anonymous suggestion, and who voted which way.
 - **Away status:** whether you're away with `/afk`, since when and why, and the messages that mentioned you meanwhile, with who sent them and where, so you can be sent the list when you're back. If you mention someone who's away, your message is noted for them the same way. This is the same in every server.
 - **Roles the bot gave you**, like a birthday role or the weekly or monthly leveling role, so it can take them away again.
+
+- **Leaderboards on the website:** whether you hid yourself there with `/privacy`.
 
 **About servers**
 
@@ -62,6 +64,8 @@ To write server logs, the bot reads information Discord shares with it, like mem
 
 **Logging in to the dashboard:** you log in with Discord, which tells the website your Discord ID, name and picture, and which servers you're on, with your permissions there. This is used to show you the servers you manage, and the bot checks on every request that you may manage them. None of it is stored in a database. Your ID, name, the address of your picture and the access Discord gave are in an encrypted cookie in your browser, which ends after a week at most. Logging out deletes it and ends the access. What you change is saved as your server's settings, without who changed it.
 
+**Leaderboards:** a server's staff can put its leveling leaderboard on the website, which is off unless they turn it on. Everyone with the link can then see the name and picture you have on that server, your level, your XP and your place. Search engines are told not to list these pages. With **Hide me** in `/privacy`, your name and picture are left out on every server, and only your place, level and XP stay. They're also left out once you leave the server. If you're logged in, the page uses your Discord ID to show you your own place.
+
 **Cookies and browser storage:** only what the website needs to work is stored, so there's no cookie banner (§ 25(2) no. 2 TDDDG). There are no ads, analytics or trackers.
 
 - `login`, for 10 minutes: remembers that you're at Discord logging in, and which page you came from.
@@ -70,9 +74,9 @@ To write server logs, the bot reads information Discord shares with it, like mem
 - `locale`, for a year: the language you picked for the website. It's only set when you pick one.
 - `theme`, in the browser's local storage until you clear it: whether you picked the light or dark design.
 
-**Pictures from elsewhere:** in the dashboard, your browser loads profile pictures and server icons straight from Discord, and pictures in a server's messages from wherever they're hosted. These services see your IP address when it does. Everything else, fonts included, comes from the website itself.
+**Pictures from elsewhere:** in the dashboard and on leaderboards, your browser loads profile pictures and server icons straight from Discord, and pictures in a server's messages from wherever they're hosted. These services see your IP address when it does. Everything else, fonts included, comes from the website itself.
 
-**Legal basis:** providing the website and the dashboard you use (Art. 6(1)(b) GDPR), and for notes about errors, the legitimate interest in keeping the website secure and working (Art. 6(1)(f) GDPR).
+**Legal basis:** providing the website and the dashboard you use (Art. 6(1)(b) GDPR), for leaderboards, the legitimate interest of a server's community in showing theirs (Art. 6(1)(f) GDPR), which you can object to at any time with **Hide me**, and for notes about errors, the legitimate interest in keeping the website secure and working (Art. 6(1)(f) GDPR).
 
 ## The bot's own log
 
@@ -106,6 +110,7 @@ The data isn't sold, and isn't shared or used for anything other than the bot an
 - **Suggestions** stay until the server's data is deleted, or until their message is deleted, which deletes them with their votes. Deleting your data with `/privacy` deletes your suggestions and your votes, and removes your name from the suggestions you gave a status. The posts are messages in the server, which its moderators can delete.
 - **Away status** stays until you write a message in a server the bot is in or use `/afk` again without a reason, which sets you back and deletes the noted mentions after sending you the list. Only your latest 20 mentions are kept. Deleting your data with `/privacy` deletes your away status, your noted mentions and your messages noted for others.
 - **Action counts** stay until you delete your data with `/privacy`, which deletes the counts of actions you did and the ones done with you, as they aren't tied to one server.
+- **Hiding yourself** on the website's leaderboards lasts until you show yourself again, or delete your data with `/privacy`, which also deletes this choice.
 - **Temporary voice channels** are forgotten once they're deleted. Saved settings for your next channel stay until you delete them with `/privacy`.
 - **The bot's own log** is kept for 14 days.
 - **Backups** are kept for a week.

@@ -63,6 +63,14 @@ export function startOfWeek(now: Date): Date {
 /** The start of the month a time is in: the 1st at 00:00 UTC. */
 export const startOfMonth = (now: Date) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
 
+/** When the week or month a time is in ends, which starts its leaderboard over. */
+export function nextReset(period: ResetPeriod, now: Date): Date {
+  if (period === 'monthly') return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
+  const end = startOfWeek(now);
+  end.setUTCDate(end.getUTCDate() + 7);
+  return end;
+}
+
 /** Whether the weekly or monthly XP should be reset: the last reset, or the setup if there was none, was before this week or month started. */
 export const isResetDue = (period: ResetPeriod, lastResetAt: Date | null, createdAt: Date, now: Date) =>
   (lastResetAt ?? createdAt) < (period === 'weekly' ? startOfWeek(now) : startOfMonth(now));

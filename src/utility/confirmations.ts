@@ -133,13 +133,13 @@ export const confirmations: Record<string, Confirmation> = {
   'privacy-delete-user': {
     scope: 'user',
     permissions: [],
-    cancel: (context, t) => Promise.resolve(buildPrivacyPanel(context, t)),
+    cancel: buildPrivacyPanel,
     run: deleteOwnData,
   },
   'privacy-delete-guild': {
     scope: 'guild',
     permissions: GUILD_DATA_PERMISSIONS,
-    cancel: (context, t) => Promise.resolve(buildPrivacyPanel(context, t)),
+    cancel: buildPrivacyPanel,
     run: deleteServerData,
   },
   // Your own birthday, from its panel, which is shown again either way

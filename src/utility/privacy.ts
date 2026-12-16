@@ -23,6 +23,8 @@ import { ensureGuild } from 'database/guild';
 import { getTempBans } from 'database/moderation';
 import { deleteGuildData, deleteUserData, getGivenRoles, getGuildData, getUserData, type GivenRole } from 'database/privacy';
 
+import { isHiddenOnWebsite, setHiddenOnWebsite } from 'database/user';
+
 import { forgetAfk } from 'utility/afk';
 import { formatPermissions, isDiscordError } from 'utility/discord';
 import { buttonIcon } from 'utility/emojis';
@@ -35,24 +37,25 @@ import { forgetLogConfig } from 'utility/logs/send';
 import { caseNumber } from 'utility/moderation/run';
 import { bannedAgain } from 'utility/moderation/tempBans';
 import { createResponse, messageOf, type ResponsePayload, sendError } from 'utility/response';
-import type { SettingsContext } from 'utility/settings';
+import { settingsContext, type SettingsContext } from 'utility/settings';
+import { PRIVACY_POLICY_URL } from 'utility/site';
 import { ThemeColors } from 'utility/theme';
 
 /**
  * `/privacy`: download or delete what's stored about yourself, and about a server for those who manage it.
- * Its buttons are `privacy:<download|delete>:<user|guild>`.
+ * Its buttons are `privacy:<download|delete>:<user|guild>`, and `privacy:<hide|show>:user` for the website's leaderboards.
  */
 
 export const PRIVACY_CUSTOM_ID_PREFIX = 'privacy:';
-const PRIVACY_POLICY_URL = 'https://pokehelper.xyz/privacy';
 /** Who can download and delete a server's data: the same people who can change its settings. */
 export const GUILD_DATA_PERMISSIONS: PermissionsString[] = ['ManageGuild'];
 
 type Scope = 'user' | 'guild';
-const privacyCustomId = (action: 'download' | 'delete', scope: Scope) => `${PRIVACY_CUSTOM_ID_PREFIX}${action}:${scope}`;
+const privacyCustomId = (action: 'download' | 'delete' | 'hide' | 'show', scope: Scope) => `${PRIVACY_CUSTOM_ID_PREFIX}${action}:${scope}`;
 
 /** The panel: your own data, and the server's below it when you can manage it. */
-export function buildPrivacyPanel(context: SettingsContext, t: Translate): ResponsePayload {
+export async function buildPrivacyPanel(context: SettingsContext, t: Translate): Promise<ResponsePayload> {
+  const isHidden = await isHiddenOnWebsite(context.userId);
   const buttons = (scope: Scope) =>
     new ActionRowBuilder<ButtonBuilder>().addComponents(
       new ButtonBuilder()
@@ -72,7 +75,20 @@ export function buildPrivacyPanel(context: SettingsContext, t: Translate): Respo
     .addTextDisplayComponents(new TextDisplayBuilder().setContent(`${t('privacy.title')}\n${t('privacy.intro', { url: PRIVACY_POLICY_URL })}`))
     .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Large))
     .addTextDisplayComponents(new TextDisplayBuilder().setContent(`${bold(t('privacy.user.title'))}\n${subtext(t('privacy.user.description'))}`))
-    .addActionRowComponents(buttons('user'));
+    .addActionRowComponents(buttons('user'))
+    .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Large))
+    .addTextDisplayComponents(
+      new TextDisplayBuilder().setContent(`${bold(t('privacy.website.title'))}\n${subtext(t(isHidden ? 'privacy.website.hidden' : 'privacy.website.shown'))}`),
+    )
+    .addActionRowComponents(
+      new ActionRowBuilder<ButtonBuilder>().addComponents(
+        new ButtonBuilder()
+          .setCustomId(privacyCustomId(isHidden ? 'show' : 'hide', 'user'))
+          .setLabel(t(isHidden ? 'privacy.website.show' : 'privacy.website.hide'))
+          .setEmoji(buttonIcon('eye'))
+          .setStyle(ButtonStyle.Secondary),
+      ),
+    );
 
   if (context.guild && context.member?.permissions.has(GUILD_DATA_PERMISSIONS)) {
     container
@@ -93,6 +109,11 @@ const jsonFile = (data: unknown, name: string) => new AttachmentBuilder(Buffer.f
 export async function handlePrivacyButton(interaction: ButtonInteraction): Promise<unknown> {
   const t = getTranslate(interaction.locale);
   const [action, scope] = interaction.customId.slice(PRIVACY_CUSTOM_ID_PREFIX.length).split(':');
+  if ((action === 'hide' || action === 'show') && scope === 'user') {
+    await interaction.deferUpdate();
+    await setHiddenOnWebsite(interaction.user.id, action === 'hide');
+    return interaction.editReply(await buildPrivacyPanel(settingsContext(interaction), t));
+  }
   if ((action !== 'download' && action !== 'delete') || (scope !== 'user' && scope !== 'guild')) return sendError(interaction, t('system.outdated'));
 
   // Checked when pressed, as permissions may have changed since the panel was opened
