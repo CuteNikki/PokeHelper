@@ -4,6 +4,8 @@ What's new in Poke Helper, newest first. Small fixes aren't listed.
 
 ## December 16, 2026
 
+**[Role menus](/docs/role-menus) in the dashboard.** Create menus with buttons or reactions, drag their roles into order and write their text, with a preview of how Discord shows them.
+
 **[Leveling](/docs/leveling) in the dashboard.** Turn it on, pick reward roles, multipliers, winner roles and which channels and roles earn XP, all on one page.
 
 **[Leaderboards on the website.](/docs/leveling)** Servers can give their leveling leaderboard its own page, where everyone can see it. It's off until you turn it on, and members can hide themselves with `/privacy`.

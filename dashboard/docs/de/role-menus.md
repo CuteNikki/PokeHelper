@@ -1,5 +1,11 @@
 Lass Mitglieder ihre Rollen selbst aussuchen, mit Buttons oder durch Reaktionen auf eine Nachricht.
 
+## Im Dashboard
+
+1. Öffne deinen Server im [Dashboard](/dashboard), wähl **Rollenmenüs** und dann **Neues Menü**.
+2. Wähl einen Kanal für ein Menü mit Buttons, oder füg für Reaktionen den Link einer Nachricht ein, die es schon gibt, wie deine Regeln.
+3. Füg die Rollen mit ihren Emojis hinzu, zieh sie in die richtige Reihenfolge und speicher. Die Vorschau zeigt das Menü so, wie Discord es zeigen wird.
+
 ## Mit Buttons
 
 1. Schreib `/role-menu-config create` mit einem Namen und einem Kanal.
