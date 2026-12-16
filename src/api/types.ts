@@ -430,6 +430,8 @@ export interface RoleMenuAnswer {
   status: RoleMenuStatus;
   /** Whether role menus are turned on for the server at all. */
   isFeatureOn: boolean;
+  /** When it was asked, in milliseconds, which dates are shown relative to. */
+  now: number;
   /** What the posted message says where nothing was changed, in the server's language, and its color. */
   defaults: { title: string; description: string; disabled: string; color: number };
   limits: { roles: number; name: number; title: number; description: number };

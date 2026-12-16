@@ -217,6 +217,7 @@ export async function getRoleMenuPage({ guild }: Access, menuId: string): Promis
     version: versionOf(menu),
     status: isIncomplete ? { ...status, problem: 'missingReactions' } : status,
     isFeatureOn: roleMenusEnabled,
+    now: Date.now(),
     defaults: {
       title: t('roleMenu.message.title'),
       description: t('roleMenu.message.description'),
