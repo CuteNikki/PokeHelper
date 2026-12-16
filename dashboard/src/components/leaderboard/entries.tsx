@@ -1,9 +1,10 @@
 import type { PublicPerson, ServerSummary } from 'bot/api';
 import { cn } from 'cn';
-import { Crown, UserRound } from 'lucide-react';
+import { UserRound } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import Link from 'next/link';
 
+import { Crown } from '@/components/leaderboard/crown';
 import { ServerIcon } from '@/components/server-icon';
 import { order } from '@/lib/order';
 
