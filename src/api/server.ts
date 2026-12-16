@@ -10,6 +10,16 @@ import { ApiError } from 'api/error';
 import { getPublicLeaderboard } from 'api/leaderboard';
 import { getGlobalLeveling } from 'api/levelingLeaderboard';
 import { getLeveling, saveLeveling } from 'api/leveling';
+import {
+  createRoleMenuHere,
+  getRoleMenuList,
+  getRoleMenuPage,
+  moveRoleMenuTo,
+  postRoleMenuAgain,
+  removeRoleMenu,
+  saveRoleMenuPage,
+  saveRoleMenusSwitch,
+} from 'api/roleMenus';
 import { describeBot, describeServer, describeStatus, listServers } from 'api/servers';
 import { getWelcome, saveWelcome, testWelcome } from 'api/welcome';
 
@@ -35,7 +45,7 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
   if (request.method === 'GET' && pathname === '/bot') return describeBot(client);
   if (request.method === 'GET' && pathname === '/status') return describeStatus(client);
 
-  const [root, guildId, page, action, ...rest] = pathname.slice(1).split('/');
+  const [root, guildId, page, action, step, ...rest] = pathname.slice(1).split('/');
   if (request.method === 'GET' && root === 'leaderboards' && action === undefined) {
     // Everyone may look, logged in or not
     const sender = request.headers.get('X-User-Id');
@@ -57,13 +67,30 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
     return listServers(client, (searchParams.get('ids')?.split(',') ?? []).filter(Boolean).slice(0, MAX_SERVERS));
   }
 
-  const route = [request.method, page, action].filter(Boolean).join(' ');
   const access = await requireAccess(client, asSnowflake(guildId), userId);
   const body = () =>
     request.json().catch(() => {
       throw new ApiError('invalid');
     });
-  switch (route) {
+  // One of several things a page has, like a role menu, has its ID where others have what's done
+  if (page === 'role-menus' && action) {
+    switch ([request.method, step].filter(Boolean).join(' ')) {
+      case 'GET':
+        return getRoleMenuPage(access, action);
+      case 'PUT':
+        return saveRoleMenuPage(access, action, await body());
+      case 'DELETE':
+        return removeRoleMenu(access, action);
+      case 'POST post':
+        return postRoleMenuAgain(access, action);
+      case 'POST move':
+        return moveRoleMenuTo(access, action, await body());
+      default:
+        throw new ApiError('notFound');
+    }
+  }
+
+  switch ([request.method, page, action, step].filter(Boolean).join(' ')) {
     case 'GET':
       return describeServer(access);
     case 'GET features':
@@ -72,6 +99,12 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
       return getLeveling(access);
     case 'PUT leveling':
       return saveLeveling(access, await body());
+    case 'GET role-menus':
+      return getRoleMenuList(access);
+    case 'PUT role-menus':
+      return saveRoleMenusSwitch(access, await body());
+    case 'POST role-menus':
+      return createRoleMenuHere(access, await body());
     case 'GET welcome':
       return getWelcome(access);
     case 'PUT welcome':

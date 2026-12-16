@@ -1,14 +1,14 @@
 import { Button } from 'classes/base/button';
 
-import { getFeatureSwitches, setFeatureSwitch } from 'database/features';
-import { getRoleMenu, getRoleMenus } from 'database/roleMenu';
+import { getFeatureSwitches } from 'database/features';
+import { getRoleMenu } from 'database/roleMenu';
 
 import { getRoleMenuSettings, renderRoleMenuList, ROLE_MENU_CUSTOM_ID, roleMenuName } from 'settings/roleMenu';
 
 import { buildQuestion } from 'utility/confirm';
 import { getTranslate } from 'utility/i18next';
 import { createResponse, sendError, withNotice } from 'utility/response';
-import { deleteRoleMenu, syncRoleMenuMessage } from 'utility/roleMenu';
+import { deleteRoleMenu, setRoleMenusEnabled, syncRoleMenuMessage } from 'utility/roleMenu';
 import { buildMoveReactionMenuModal } from 'utility/roleMenuSetup';
 import { settingsContext } from 'utility/settings';
 
@@ -39,9 +39,7 @@ export default new Button({
 
     if (customId === ROLE_MENU_CUSTOM_ID.toggle) {
       const { roleMenusEnabled } = await getFeatureSwitches(interaction.guildId);
-      await setFeatureSwitch(interaction.guildId, 'roleMenusEnabled', !roleMenusEnabled);
-      // The posted menus show their buttons turned off, or on again
-      for (const menu of await getRoleMenus(interaction.guildId)) await syncRoleMenuMessage(interaction.guild, menu.id);
+      await setRoleMenusEnabled(interaction.guild, !roleMenusEnabled);
       return interaction.editReply(await renderRoleMenuList(interaction.guild, t));
     }
 

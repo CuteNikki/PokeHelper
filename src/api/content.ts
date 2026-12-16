@@ -62,6 +62,15 @@ export const asListOf =
     return value.map(check);
   };
 
+/** A list where nothing is there twice, by its ID. */
+export const asUniqueList =
+  <T>(check: Check<T>, max: number, idOf: (entry: T) => string): Check<T[]> =>
+  (value) => {
+    const list = asListOf(check, max)(value);
+    if (new Set(list.map(idOf)).size !== list.length) throw invalid();
+    return list;
+  };
+
 export const asOneOf =
   <T extends string>(options: readonly T[]): Check<T> =>
   (value) => {

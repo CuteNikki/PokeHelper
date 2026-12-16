@@ -14,11 +14,12 @@ import {
   TextDisplayBuilder,
 } from 'discord.js';
 
-import { getFeatureSwitches } from 'database/features';
+import { getFeatureSwitches, setFeatureSwitch } from 'database/features';
 import {
   deleteRoleMenu as deleteRoleMenuFromDatabase,
   getRoleMenu,
   getRoleMenuByMessageId,
+  getRoleMenus,
   removeRoleFromMenus,
   replaceRoleMenuEmoji,
   updateRoleMenu,
@@ -239,6 +240,12 @@ export async function missingMenuReactions(guild: Guild, menu: RoleMenu): Promis
   if (!message) return [];
   const own = new Set(message.reactions.cache.filter((reaction) => reaction.me).map((reaction) => reactionKey(reaction.emoji)));
   return [...new Set(menu.roles.map((role) => role.emoji))].filter((emoji) => !own.has(emojiKey(emoji)));
+}
+
+/** Turn all menus of a server on or off at once. The posted ones show their buttons turned off, or on again. */
+export async function setRoleMenusEnabled(guild: Guild, isEnabled: boolean) {
+  await setFeatureSwitch(guild.id, 'roleMenusEnabled', isEnabled);
+  for (const menu of await getRoleMenus(guild.id)) await syncRoleMenuMessage(guild, menu.id);
 }
 
 /** Move a menu to another channel: its message there is posted by {@link syncRoleMenuMessage}, and the old one is deleted. */

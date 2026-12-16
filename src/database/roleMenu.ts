@@ -54,6 +54,33 @@ export async function updateRoleMenu(id: string, data: Partial<Omit<ReactionRole
 
 export const deleteRoleMenu = async (id: string) => prisma.reactionRoleMenu.delete({ where: { id } });
 
+/** What can be changed of a menu all at once. Its message is moved and posted on its own. */
+export type RoleMenuChanges = Pick<ReactionRoleMenu, 'name' | 'title' | 'description' | 'enabled' | 'singleChoice' | 'removeOnUnreact' | 'requiredRoleIds'> & {
+  roles: Pick<RoleMenu['roles'][number], 'roleId' | 'emoji'>[];
+};
+
+/**
+ * Save all settings of a menu at once, unless they were changed since they were loaded.
+ * @param isCurrent Whether the saved menu is still the one that was loaded.
+ * @returns Whether it was saved.
+ */
+export const saveRoleMenu = async (id: string, { roles, ...columns }: RoleMenuChanges, isCurrent: (menu: RoleMenu) => boolean) =>
+  prisma.$transaction(async (tx) => {
+    // One at a time, so two pages can't both find the menu unchanged
+    await tx.$queryRaw`SELECT 1 FROM "ReactionRoleMenu" WHERE "id" = ${id} FOR UPDATE`;
+    const before = await tx.reactionRoleMenu.findUnique({ where: { id }, include: withRoles });
+    if (!before || !isCurrent(before)) return false;
+
+    await tx.reactionRoleMenu.update({ where: { id }, data: columns });
+    await tx.reactionRole.deleteMany({ where: { menuId: id } });
+    // Their order is when they were added, so each is a moment after the one before, and none later than now
+    const now = Date.now();
+    await tx.reactionRole.createMany({
+      data: roles.map(({ roleId, emoji }, index) => ({ menuId: id, roleId, emoji, createdAt: new Date(now - roles.length + index) })),
+    });
+    return true;
+  });
+
 /** Forget the posts of menus whose messages were deleted, so their panels say they aren't posted. */
 export const forgetRoleMenuMessages = async (messageIds: string[]) =>
   prisma.reactionRoleMenu.updateMany({ where: { messageId: { in: messageIds } }, data: { messageId: null } });

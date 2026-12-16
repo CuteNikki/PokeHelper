@@ -57,9 +57,11 @@ export const ROLE_MENU_CUSTOM_ID = {
 } as const;
 
 export const MAX_NAME_LENGTH = 50;
-const MAX_TITLE_LENGTH = 100;
+export const MAX_TITLE_LENGTH = 100;
 /** Room for rules, say. The posted menu shortens it if its roles need the room, as a message takes 4000 characters of text. */
-const MAX_DESCRIPTION_LENGTH = 3000;
+export const MAX_DESCRIPTION_LENGTH = 3000;
+/** Where a menu can be posted. */
+export const MENU_CHANNEL_TYPES = [ChannelType.GuildText, ChannelType.GuildAnnouncement] as const satisfies ChannelType[];
 /** How many roles name a menu that has no name or title. */
 const ROLES_IN_NAME = 3;
 const SINGLE = 'single';
@@ -236,7 +238,7 @@ export function getRoleMenuSettings(menuId: string): SettingsPanel {
         category: 'general',
         // A reaction menu moves with the button under the settings, to a message rather than a channel
         hidden: isReactionMenu,
-        channelTypes: [ChannelType.GuildText, ChannelType.GuildAnnouncement],
+        channelTypes: MENU_CHANNEL_TYPES,
         required: true,
         botPermissions: ROLE_MENU_CHANNEL_PERMISSIONS,
         label: (t) => t('roleMenu.settings.channel.label'),

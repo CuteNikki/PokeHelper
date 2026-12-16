@@ -4,7 +4,7 @@ import type { Guild } from 'discord.js';
 
 import type { Access } from 'api/access';
 import { checkChannel, checkRoles } from 'api/checks';
-import { asBoolean, asFields, asListOf, asSnowflake, asText, orNull } from 'api/content';
+import { asBoolean, asFields, asSnowflake, asText, asUniqueList, orNull } from 'api/content';
 import { ApiError } from 'api/error';
 import type { LevelingAnswer, LevelingMultiplier, LevelingSettings } from 'api/types';
 
@@ -29,14 +29,6 @@ const asNumber =
 const asLevel = asNumber((level) => Number.isInteger(level) && level >= 1 && level <= MAX_LEVEL);
 const asMultiplier = asNumber((multiplier) => multiplier > 0 && multiplier <= MAX_MULTIPLIER);
 
-/** A list where nothing is there twice, by its ID. */
-const asUniqueList =
-  <T>(check: (value: unknown) => T, max: number, idOf: (entry: T) => string) =>
-  (value: unknown): T[] => {
-    const list = asListOf(check, max)(value);
-    if (new Set(list.map(idOf)).size !== list.length) throw invalid();
-    return list;
-  };
 const asIds = asUniqueList(asSnowflake, MAX_LIST, (id) => id);
 const asMultipliers = asUniqueList(
   (value): LevelingMultiplier => {

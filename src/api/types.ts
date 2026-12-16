@@ -341,6 +341,110 @@ export interface LevelingSaveInput {
   version: string;
 }
 
+/** Buttons on a message the bot posts, or reactions on one that's already there. */
+export type RoleMenuStyle = 'buttons' | 'reactions';
+
+/** Why a menu isn't there for members, or not all of it. */
+export type RoleMenuProblem =
+  /** It has no roles yet, so there's nothing to post. */
+  | 'noRoles'
+  /** Its channel was deleted. */
+  | 'channelGone'
+  /** The bot isn't allowed to post, or to react, in its channel. */
+  | 'permissions'
+  | 'notPosted'
+  /** The message a reaction menu was on was deleted. */
+  | 'messageGone'
+  /** The bot couldn't add all reactions, as a message only takes so many. */
+  | 'missingReactions';
+
+export interface RoleMenuStatus {
+  problem: RoleMenuProblem | null;
+  /** The message members use it on, if there's one. */
+  url: string | null;
+}
+
+export interface RoleMenuSummary extends RoleMenuStatus {
+  id: string;
+  /** What it's called for admins, also when it has no name of its own. */
+  name: string;
+  style: RoleMenuStyle;
+  channelId: string;
+  /** How many roles it has. */
+  roles: number;
+  enabled: boolean;
+}
+
+/** GET and PUT /servers/:id/role-menus. */
+export interface RoleMenusAnswer {
+  settings: RoleMenusSettings;
+  /** In the order they were created. */
+  menus: RoleMenuSummary[];
+  limits: { menus: number; name: number };
+}
+
+export interface RoleMenusSettings {
+  /** Whether any of the menus work. */
+  enabled: boolean;
+}
+
+/** POST /servers/:id/role-menus. */
+export interface RoleMenuCreateInput {
+  name: string;
+  /** The channel buttons are posted in, or the link of the message that gets reactions. */
+  target: { style: 'buttons'; channelId: string } | { style: 'reactions'; link: string };
+}
+
+export interface RoleMenuCreateAnswer {
+  id: string;
+}
+
+export interface RoleMenuSettings {
+  /** Only for admins. Null for menus from before they had names. */
+  name: string | null;
+  /** Null is the default one, like for the description. Mentions are written by name, like #rules. Reaction menus don't show either. */
+  title: string | null;
+  description: string | null;
+  /** Reaction menus are moved with their message instead. */
+  channelId: string;
+  enabled: boolean;
+  /** Whether members can only have one of the roles at a time. */
+  singleChoice: boolean;
+  /** Whether taking a reaction back takes the role away too. */
+  removeOnUnreact: boolean;
+  /** Members need one of these, if there are any. */
+  requiredRoleIds: string[];
+  /** In the order of their buttons. */
+  roles: { roleId: string; emoji: string }[];
+}
+
+/** GET and PUT /servers/:id/role-menus/:menu, and POST to .../post and .../move. */
+export interface RoleMenuAnswer {
+  id: string;
+  style: RoleMenuStyle;
+  /** What it's called for admins, also when it has no name of its own. */
+  shownName: string;
+  settings: RoleMenuSettings;
+  /** Which version of the settings this is, like a welcome message's. */
+  version: string;
+  status: RoleMenuStatus;
+  /** Whether role menus are turned on for the server at all. */
+  isFeatureOn: boolean;
+  /** What the posted message says where nothing was changed, in the server's language, and its color. */
+  defaults: { title: string; description: string; disabled: string; color: number };
+  limits: { roles: number; name: number; title: number; description: number };
+}
+
+export interface RoleMenuSaveInput {
+  settings: RoleMenuSettings;
+  version: string;
+}
+
+/** POST /servers/:id/role-menus/:menu/move: put a reaction menu on another message. */
+export interface RoleMenuMoveInput {
+  link: string;
+}
+
 /** Why something wasn't done. */
 export type ApiErrorCode =
   | 'unauthorized'
@@ -355,6 +459,18 @@ export type ApiErrorCode =
   /** It was changed somewhere else since it was loaded. */
   | 'outdated'
   | 'tooFast'
+  /** There are already as many as there can be. */
+  | 'limit'
+  /** The thing that's changed was deleted in the meantime. */
+  | 'gone'
+  /** A message link doesn't lead to a message of the server. */
+  | 'messageLink'
+  /** The bot isn't allowed to use reactions on a message. */
+  | 'reactions'
+  /** A message already has a role menu. */
+  | 'taken'
+  /** A message has no room for a menu's reactions. */
+  | 'noRoom'
   | 'noChannel'
   /** The channel is gone, or the bot can't post there. */
   | 'channel'
