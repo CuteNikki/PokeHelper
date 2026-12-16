@@ -12,7 +12,7 @@ What's new in Poke Helper, newest first. Small fixes aren't listed.
 
 **[Counting](/docs/counting) in the dashboard.** Start a game by picking a channel, and set its lives, rules and page on the website.
 
-**[Leveling](/docs/leveling) in the dashboard.** Turn it on, pick reward roles, multipliers, winner roles and which channels and roles earn XP, all on one page.
+**[Leveling](/docs/leveling) in the dashboard.** Turn it on, pick reward roles, multipliers, winner roles and which channels and roles earn XP. What level ups and the weekly and monthly winners are announced with is yours to design too, with pictures and buttons.
 
 **[Leaderboards on the website.](/docs/leveling)** Servers can give their leveling leaderboard its own page, where everyone can see it. It's off until you turn it on, and members can hide themselves with `/privacy`.
 

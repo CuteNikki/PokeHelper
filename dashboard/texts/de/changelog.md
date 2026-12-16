@@ -12,7 +12,7 @@ Was es Neues bei Poke Helper gibt, das Neueste zuerst. Kleine Fehlerbehebungen s
 
 **[Zählen](/docs/counting) im Dashboard.** Starte ein Spiel, indem du einen Kanal aussuchst, und stell Leben, Regeln und seine Seite auf der Website ein.
 
-**[Leveling](/docs/leveling) im Dashboard.** Schalte es ein und wähl Belohnungsrollen, Multiplikatoren, Siegerrollen und welche Kanäle und Rollen XP geben, alles auf einer Seite.
+**[Leveling](/docs/leveling) im Dashboard.** Schalte es ein und wähl Belohnungsrollen, Multiplikatoren, Siegerrollen und welche Kanäle und Rollen XP geben. Auch die Nachrichten für Level-Ups und für den Wochen- und Monatssieg kannst du selbst gestalten, mit Bildern und Buttons.
 
 **[Bestenlisten auf der Website.](/docs/leveling)** Server können ihrer Leveling-Bestenliste eine eigene Seite geben, die alle sehen können. Sie ist aus, bis du sie einschaltest, und Mitglieder können sich mit `/privacy` verstecken.
 

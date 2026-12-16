@@ -2,7 +2,19 @@ Members earn XP for chatting and for time in voice, level up, and can get roles 
 
 ## In the dashboard
 
-Open your server in the [dashboard](/dashboard) and pick **Leveling**. Everything is on one page there: level ups, reward roles, multipliers, winners, and which channels and roles earn XP.
+Open your server in the [dashboard](/dashboard) and pick **Leveling**. Level ups, reward roles, multipliers, winners, and which channels and roles earn XP are all on one page there.
+
+**Edit message** leads to what the announcements say: one for level ups, and one each for the weekly and monthly winner. They can be anything a [custom message](/docs/custom-messages) can, with several boxes, pictures and buttons. Besides the [placeholders of welcome messages](/docs/welcome), their texts take these:
+
+- **Level up:** `{level}`, `{level.old}` and `{level.next}`, `{level.xp}` and `{level.missingXp}` for the next level, `{level.rank}` on the leaderboard, `{level.channel}`, `{level.roles}`, and `{level.rewards}`.
+- **Winners:** `{winner}` with everything `{user}` has, like `{winner.avatar}`, and `{winner.xp}`, `{winner.totalXp}`, `{winner.level}` and `{winner.role}`. Also `{second}` and `{third}` with their `.name` and `.xp`, `{ranking.members}`, `{ranking.xp}`, and `{ranking}`.
+
+`{level.rewards}` and `{ranking}` put in lines you write yourself, below the message:
+
+- **Roles for a level** is the sentence about `{roles}`. It's only there when the level comes with a role.
+- **Ranking** is how each line looks, with `{position}` or `{medal}`, `{user}` or `{user.name}`, `{xp}`, `{level}` and `{totalXp}`. Leave out what you don't need, and pick how many places it has, up to 10.
+
+A level up pings whoever it's about. Nobody else is ever pinged by these messages.
 
 ## In Discord
 

@@ -2,7 +2,19 @@ Mitglieder bekommen XP fürs Chatten und für Zeit in Sprachkanälen, steigen au
 
 ## Im Dashboard
 
-Öffne deinen Server im [Dashboard](/dashboard) und wähl **Leveling**. Dort ist alles auf einer Seite: Level-Ups, Belohnungsrollen, Multiplikatoren, Sieger und welche Kanäle und Rollen XP geben.
+Öffne deinen Server im [Dashboard](/dashboard) und wähl **Leveling**. Level-Ups, Belohnungsrollen, Multiplikatoren, Sieger und welche Kanäle und Rollen XP geben sind dort alle auf einer Seite.
+
+**Bearbeiten** bei einer Nachricht führt zu dem, was in den Ankündigungen steht: eine für Level-Ups und je eine für den Wochen- und den Monatssieg. Sie können alles, was eine [eigene Nachricht](/docs/custom-messages) kann, mit mehreren Boxen, Bildern und Buttons. Neben den [Platzhaltern der Willkommensnachrichten](/docs/welcome) gehen darin diese:
+
+- **Level-Up:** `{level}`, `{level.old}` und `{level.next}`, `{level.xp}` und `{level.missingXp}` bis zum nächsten Level, `{level.rank}` in der Bestenliste, `{level.channel}`, `{level.roles}` und `{level.rewards}`.
+- **Wochen- und Monatssieg:** `{winner}` mit allem, was `{user}` hat, wie `{winner.avatar}`, dazu `{winner.xp}`, `{winner.totalXp}`, `{winner.level}` und `{winner.role}`. Außerdem `{second}` und `{third}` mit `.name` und `.xp`, `{ranking.members}`, `{ranking.xp}` und `{ranking}`.
+
+`{level.rewards}` und `{ranking}` setzen Zeilen ein, die du unter der Nachricht selbst schreibst:
+
+- **Rollen für ein Level** ist der Satz über `{roles}`. Er steht nur da, wenn es für das Level eine Rolle gibt.
+- **Rangliste** ist, wie jede Zeile aussieht, mit `{position}` oder `{medal}`, `{user}` oder `{user.name}`, `{xp}`, `{level}` und `{totalXp}`. Lass weg, was du nicht brauchst, und such aus, wie viele Plätze sie hat, bis zu 10.
+
+Ein Level-Up pingt die Person, um die es geht. Sonst pingen diese Nachrichten niemanden.
 
 ## In Discord
 
