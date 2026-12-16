@@ -1726,7 +1726,14 @@
     "outdated": "Jemand hat diese Nachricht geändert, seit du sie geöffnet hast, also ist nichts passiert. Öffne sie nochmal, um zu sehen, wie sie jetzt aussieht.",
     "discarded": "Die Änderungen wurden verworfen. Der Entwurf ist wieder das, was Mitglieder sehen.",
     "deleteQuestion": "**{{name}}** löschen? Das kann nicht rückgängig gemacht werden.",
-    "deleteQuestionPosted": "**{{name}}** löschen? Der Post wird auch gelöscht. Das kann nicht rückgängig gemacht werden.",
+    "deletePosted": {
+      "question": "**{{name}}** löschen? Der Post kann mitgelöscht werden oder im Kanal bleiben, wo er sich nicht mehr ändern lässt. Das kann nicht rückgängig gemacht werden.",
+      "questionButtons": "**{{name}}** löschen? Der Post kann mitgelöscht werden oder im Kanal bleiben, wo er sich nicht mehr ändern lässt und nur noch Link-Buttons funktionieren. Das kann nicht rückgängig gemacht werden.",
+      "withPost": "Mit Post löschen",
+      "keepPost": "Löschen, Post behalten",
+      "cancel": "Abbrechen",
+      "kept": "**{{name}}** wurde gelöscht. Der Post bleibt im Kanal."
+    },
     "deleteConfirm": "Löschen",
     "keep": "Behalten",
     "deleted": "**{{name}}** wurde gelöscht.",

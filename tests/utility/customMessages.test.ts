@@ -8,6 +8,7 @@ import {
   contentProblem,
   countComponents,
   countText,
+  hasBotButtons,
   isButtonLink,
   uploadsOf,
   type Block,
@@ -55,6 +56,18 @@ describe('counting', () => {
 
   test('lists each uploaded file once', () => {
     expect(uploadsOf(content)).toEqual(['f1']);
+  });
+});
+
+describe('hasBotButtons', () => {
+  test('is about buttons that give roles or show messages, also beside a text', () => {
+    expect(hasBotButtons(content)).toBe(true);
+    expect(hasBotButtons(free({ id: 't', type: 'text', text: 'Hi', accessory: { type: 'button', button: roleButton } }))).toBe(true);
+  });
+
+  test('is not about links', () => {
+    expect(hasBotButtons(free({ id: 'r', type: 'buttons', buttons: [linkButton] }))).toBe(false);
+    expect(hasBotButtons(free())).toBe(false);
   });
 });
 

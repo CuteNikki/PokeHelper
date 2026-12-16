@@ -364,12 +364,15 @@ export async function moveRefusal(guild: Guild, messageId: string, channelId: st
   return missing.length > 0 ? t('customMessages.post.permissions', { channel: channelMention(channelId), permissions: formatPermissions(missing, t) }) : null;
 }
 
-/** Delete a message, with its post and the uploads nothing else uses. Read again first, as a post or move may have finished meanwhile. */
-export async function deleteCustomMessageAndPost(guild: Guild, messageId: string) {
+/**
+ * Delete a message, with the uploads nothing else uses. Read again first, as a post or move may have finished meanwhile.
+ * @param keepPost Whether its post stays in the channel, where it keeps its pictures but can't be changed anymore.
+ */
+export async function removeCustomMessage(guild: Guild, messageId: string, keepPost: boolean) {
   return queue.run(guild.id, async () => {
     const message = await getCustomMessage(messageId);
     if (message?.guildId !== guild.id) return;
-    await takeDown(guild, message);
+    if (!keepPost) await takeDown(guild, message);
     await deleteCustomMessage(message.id);
     await deleteUnusedFiles(guild.id);
   });

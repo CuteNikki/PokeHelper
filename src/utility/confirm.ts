@@ -6,8 +6,15 @@ import { ThemeColors } from 'utility/theme';
 /** Custom IDs are `confirm:<action>:yes|no`. The action is looked up in `utility/confirmations`, so the buttons work however late they're clicked. */
 export const CONFIRM_CUSTOM_ID_PREFIX = 'confirm:';
 
-/** A confirm/cancel question with custom IDs given, for buttons that carry what they're about, like the role menu they delete. */
-export function buildQuestion(text: { question: string; confirm: string; cancel: string }, ids: { confirm: string; cancel: string }): ResponsePayload {
+/**
+ * A confirm/cancel question with custom IDs given, for buttons that carry what they're about, like the role menu they delete.
+ * @param other Another way to do it, between the two.
+ */
+export function buildQuestion(
+  text: { question: string; confirm: string; cancel: string },
+  ids: { confirm: string; cancel: string },
+  other?: { id: string; label: string },
+): ResponsePayload {
   return {
     components: [
       new ContainerBuilder()
@@ -16,6 +23,7 @@ export function buildQuestion(text: { question: string; confirm: string; cancel:
         .addActionRowComponents(
           new ActionRowBuilder<ButtonBuilder>().addComponents(
             new ButtonBuilder().setCustomId(ids.confirm).setLabel(text.confirm).setStyle(ButtonStyle.Danger),
+            ...(other ? [new ButtonBuilder().setCustomId(other.id).setLabel(other.label).setStyle(ButtonStyle.Secondary)] : []),
             new ButtonBuilder().setCustomId(ids.cancel).setLabel(text.cancel).setStyle(ButtonStyle.Secondary),
           ),
         ),

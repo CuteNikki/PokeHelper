@@ -727,7 +727,14 @@
     "outdated": "Someone changed this message since you opened it, so nothing happened. Open it again to see how it looks now.",
     "discarded": "Threw the changes away. The draft is what members see again.",
     "deleteQuestion": "Delete **{{name}}**? This can't be undone.",
-    "deleteQuestionPosted": "Delete **{{name}}**? Its post is deleted too. This can't be undone.",
+    "deletePosted": {
+      "question": "Delete **{{name}}**? Its post can be deleted too or stay in the channel, where it can't be changed anymore. This can't be undone.",
+      "questionButtons": "Delete **{{name}}**? Its post can be deleted too or stay in the channel, where it can't be changed anymore and only its link buttons keep working. This can't be undone.",
+      "withPost": "Delete with post",
+      "keepPost": "Delete, but keep post",
+      "cancel": "Cancel",
+      "kept": "Deleted **{{name}}**. Its post stays in the channel."
+    },
     "deleteConfirm": "Delete",
     "keep": "Keep it",
     "deleted": "Deleted **{{name}}**.",

@@ -12,7 +12,7 @@ import {
   getCustomMessageList,
   getCustomMessagePage,
   postCustomMessageHere,
-  removeCustomMessage,
+  removeCustomMessageHere,
   saveCustomMessagePage,
   showPicture,
   uploadPicture,
@@ -116,7 +116,7 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
       case 'PUT':
         return saveCustomMessagePage(access, action, await body());
       case 'DELETE':
-        return removeCustomMessage(access, action);
+        return removeCustomMessageHere(access, action, searchParams.get('post'));
       case 'POST post':
         return postCustomMessageHere(access, action);
       case 'POST discard':

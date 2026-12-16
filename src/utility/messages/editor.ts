@@ -79,6 +79,7 @@ export const CUSTOM_MESSAGE_CONFIG_ID = {
   settings: 'cmsgcfg:settings:',
   delete: 'cmsgcfg:delete:',
   confirmDelete: 'cmsgcfg:confirm-delete:',
+  confirmDeleteKeepPost: 'cmsgcfg:confirm-delete-keep-post:',
   /** Selects: adding a block, what's beside a text, adding a button, and taking a picture or button out. */
   addBlock: 'cmsgcfg:add:',
   beside: 'cmsgcfg:beside:',

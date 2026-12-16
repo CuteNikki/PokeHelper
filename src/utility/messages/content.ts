@@ -84,6 +84,9 @@ export function buttonsOf(content: MessageContent): MessageButton[] {
   });
 }
 
+/** Whether the message has buttons that only work while the bot still has it, which are all but links. */
+export const hasBotButtons = (content: MessageContent) => buttonsOf(content).some(({ action }) => action.type !== 'link');
+
 /** The IDs of the uploaded files the message uses, once each. */
 export const uploadsOf = (content: MessageContent) => [
   ...new Set(picturesOf(content).flatMap((picture) => ('upload' in picture.source ? [picture.source.upload] : []))),

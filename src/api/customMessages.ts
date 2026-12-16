@@ -38,20 +38,14 @@ import {
   buttonsOf,
   contentProblem,
   type ContentProblem,
+  hasBotButtons,
   MAX_CUSTOM_MESSAGES,
   MAX_MESSAGE_FILES,
   MAX_NAME_LENGTH,
   type MessageContent,
   uploadsOf,
 } from 'utility/messages/content';
-import {
-  deleteCustomMessageAndPost,
-  discardChanges,
-  missingPostPermissions,
-  moveCustomMessage,
-  postCustomMessage,
-  replaceDraft,
-} from 'utility/messages/manage';
+import { discardChanges, missingPostPermissions, moveCustomMessage, postCustomMessage, removeCustomMessage, replaceDraft } from 'utility/messages/manage';
 import { pictureType } from 'utility/messages/pictureType';
 import { takeBurst } from 'utility/rateLimit';
 import { mentionsToNames, namesToMentions } from 'utility/welcome/mentions';
@@ -133,6 +127,7 @@ export async function getCustomMessagePage({ guild }: Access, messageId: string)
     settings: { name: message.name, channelId: message.channelId, content: mapTexts(message.draft, mentionsToNames, guild) },
     version: versionOf(message),
     status: statusOf(guild, message),
+    hasBotButtons: message.published !== null && hasBotButtons(message.published),
     uploads: uploadsOf(message.draft).flatMap((id) => files.get(id) ?? []),
     customMessages,
     limits: { name: MAX_NAME_LENGTH, uploads: MAX_MESSAGE_FILES, uploadSize: DiscordLimits.uploadSize },
@@ -214,8 +209,10 @@ export async function discardCustomMessageChanges(access: Access, messageId: str
   return getCustomMessagePage(access, message.id);
 }
 
-export async function removeCustomMessage({ guild }: Access, messageId: string): Promise<null> {
-  await deleteCustomMessageAndPost(guild, (await load(guild, messageId)).id);
+/** Delete a message. Its post goes too, unless `post` is `keep`. */
+export async function removeCustomMessageHere({ guild }: Access, messageId: string, post: string | null): Promise<null> {
+  if (post !== null && post !== 'keep') throw invalid();
+  await removeCustomMessage(guild, (await load(guild, messageId)).id, post === 'keep');
   return null;
 }
 

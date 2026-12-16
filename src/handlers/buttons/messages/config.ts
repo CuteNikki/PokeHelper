@@ -8,7 +8,7 @@ import { getCustomMessageSettings } from 'settings/customMessages';
 
 import { buildQuestion } from 'utility/confirm';
 import { getTranslate, type Translate } from 'utility/i18next';
-import { findBlock, findBox, MAX_GALLERY_PICTURES, type MessageContent, movePart, removePart, replaceBox } from 'utility/messages/content';
+import { findBlock, findBox, hasBotButtons, MAX_GALLERY_PICTURES, type MessageContent, movePart, removePart, replaceBox } from 'utility/messages/content';
 import {
   BESIDE,
   CUSTOM_MESSAGE_CONFIG_ID as ID,
@@ -20,7 +20,7 @@ import {
   renderListOf,
   renderMessageList,
 } from 'utility/messages/editor';
-import { buildVersion, deleteCustomMessageAndPost, discardChanges, editDraft, postCustomMessage, postProblem } from 'utility/messages/manage';
+import { buildVersion, discardChanges, editDraft, postCustomMessage, postProblem, removeCustomMessage } from 'utility/messages/manage';
 import { buildAddPicturesModal, buildButtonModal, buildCreateModal, buildPictureModal, buildTextModal, findCustomMessage } from 'utility/messages/modals';
 import { createResponse, sendError, sendResponse, withNotice } from 'utility/response';
 import { settingsContext } from 'utility/settings';
@@ -185,21 +185,34 @@ export default new Button({
       case ID.settings:
         return interaction.editReply(await getCustomMessageSettings(message.id).render(settingsContext(interaction), t));
 
-      case ID.delete:
+      case ID.delete: {
+        const { id, name, messageId: postId, published } = message;
+        const ids = { confirm: `${ID.confirmDelete}${id}`, cancel: `${ID.settings}${id}` };
+        if (!postId) {
+          return interaction.editReply(
+            buildQuestion(
+              { question: t('customMessages.deleteQuestion', { name }), confirm: t('customMessages.deleteConfirm'), cancel: t('customMessages.keep') },
+              ids,
+            ),
+          );
+        }
+        const question = published && hasBotButtons(published) ? 'customMessages.deletePosted.questionButtons' : 'customMessages.deletePosted.question';
         return interaction.editReply(
           buildQuestion(
-            {
-              question: t(message.messageId ? 'customMessages.deleteQuestionPosted' : 'customMessages.deleteQuestion', { name: message.name }),
-              confirm: t('customMessages.deleteConfirm'),
-              cancel: t('customMessages.keep'),
-            },
-            { confirm: `${ID.confirmDelete}${message.id}`, cancel: `${ID.settings}${message.id}` },
+            { question: t(question, { name }), confirm: t('customMessages.deletePosted.withPost'), cancel: t('customMessages.deletePosted.cancel') },
+            ids,
+            { id: `${ID.confirmDeleteKeepPost}${id}`, label: t('customMessages.deletePosted.keepPost') },
           ),
         );
+      }
 
       case ID.confirmDelete:
-        await deleteCustomMessageAndPost(guild, message.id);
-        return interaction.editReply(withNotice(t('customMessages.deleted', { name: message.name }), 'success', await renderMessageList(guild, t)));
+      case ID.confirmDeleteKeepPost: {
+        const keepPost = action === ID.confirmDeleteKeepPost;
+        await removeCustomMessage(guild, message.id, keepPost);
+        const notice = t(keepPost ? 'customMessages.deletePosted.kept' : 'customMessages.deleted', { name: message.name });
+        return interaction.editReply(withNotice(notice, 'success', await renderMessageList(guild, t)));
+      }
     }
     return sendError(interaction, t('system.outdated'));
   },

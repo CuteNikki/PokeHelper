@@ -500,13 +500,15 @@ export interface UploadedPicture {
   size: number;
 }
 
-/** GET and PUT /servers/:id/messages/:message, and POST to .../post and .../discard. */
+/** GET and PUT /servers/:id/messages/:message, and POST to .../post and .../discard. DELETE takes `?post=keep` to leave its post in the channel. */
 export interface CustomMessageAnswer {
   id: string;
   settings: CustomMessageSettings;
   /** Which version of the settings this is, like a welcome message's. */
   version: string;
   status: CustomMessageStatus;
+  /** Whether what members see has buttons that stop working once the message is deleted, which are all but links. */
+  hasBotButtons: boolean;
   /** The uploaded pictures the draft uses. */
   uploads: UploadedPicture[];
   /** In the order they were created. */
