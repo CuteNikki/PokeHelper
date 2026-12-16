@@ -124,8 +124,8 @@ test('levelingMessageOf gives the default message for none, and what was saved o
   const content = { parts: [textOf('a', 'Hi')] };
   const saved = { ...content, line: '{user}', places: 10 };
   const config = { levelUpMessage: null, weeklyMessage: saved, monthlyMessage: null } as unknown as Parameters<typeof levelingMessageOf>[0];
-  expect(levelingMessageOf(config, 'levelUp')).toEqual({ content: defaultLevelingContent('levelUp'), line: null, places: 5 });
-  expect(levelingMessageOf(config, 'weekly')).toEqual({ content, line: '{user}', places: 10 });
+  expect(levelingMessageOf(config, 'levelUp')).toEqual({ content: defaultLevelingContent('levelUp'), line: null, lineMany: null, places: 5 });
+  expect(levelingMessageOf(config, 'weekly')).toEqual({ content, line: '{user}', lineMany: null, places: 10 });
 });
 
 test('each message only has the placeholders it can fill', () => {

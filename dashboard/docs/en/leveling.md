@@ -11,7 +11,7 @@ Open your server in the [dashboard](/dashboard) and pick **Leveling**. Level ups
 
 `{level.rewards}` and `{ranking}` put in lines you write yourself, below the message:
 
-- **Roles for a level** is the sentence about `{roles}`. It's only there when the level comes with a role.
+- **Roles for a level** is the sentence about `{roles}`, with its own wording for one role and for several. It's only there when the level comes with a role.
 - **Ranking** is how each line looks, with `{position}` or `{medal}`, `{user}` or `{user.name}`, `{xp}`, `{level}` and `{totalXp}`. Leave out what you don't need, and pick how many places it has, up to 10.
 
 A level up pings whoever it's about. Nobody else is ever pinged by these messages.

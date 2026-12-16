@@ -1170,6 +1170,14 @@
       "places": {
         "label": "Places",
         "hint": "How many members are in it, if that many earned XP."
+      },
+      "one": {
+        "label": "With one role",
+        "hint": "When the level comes with one role."
+      },
+      "many": {
+        "label": "With several roles",
+        "hint": "When it comes with more than one, like \"You got @a and @b\"."
       }
     }
   },

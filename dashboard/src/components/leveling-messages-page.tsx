@@ -14,6 +14,7 @@ import { TextEditor } from '@/components/editor/text-editor';
 import { UnknownPlaceholders } from '@/components/editor/unknown-placeholders';
 import { PageHeader } from '@/components/page-header';
 import { SaveBar } from '@/components/save-bar';
+import { ListSetting } from '@/components/settings/list-setting';
 import { Section, SELECT_WIDTH, Setting } from '@/components/settings/section';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -72,7 +73,9 @@ export function LevelingMessagesPage({ server, bot, messages, descriptions, firs
     loaded: messages,
     settingsOf: (loaded) => loaded.messages,
     problemOf: (draft) => {
-      const tooLong = LEVELING_MESSAGE_KINDS.find((entry) => (draft[entry].line?.length ?? 0) > messages.limits.line);
+      const tooLong = LEVELING_MESSAGE_KINDS.find((entry) =>
+        [draft[entry].line, draft[entry].lineMany].some((text) => (text?.length ?? 0) > messages.limits.line),
+      );
       if (tooLong) return t('welcomePage.problem', { tab: tPage(`tabs.${tooLong}`), problem: tPage('line.tooLong', { max: messages.limits.line }) });
       const found = levelingMessagesProblem(draft);
       return found && t('welcomePage.problem', { tab: tPage(`tabs.${found.kind}`), problem: problemText(found.problem) });
@@ -114,12 +117,27 @@ export function LevelingMessagesPage({ server, bot, messages, descriptions, firs
       <PageHeader title={tPage('title')} back={{ href: levelingPath, label: t('guides.leveling.title') }} />
       <MessageTabs kinds={LEVELING_MESSAGE_KINDS} labelOf={(entry) => tPage(`tabs.${entry}`)} kind={kind} onChange={setKind}>
         {(entry) => {
-          const { content, line, places } = settings[entry];
+          const { content, line, lineMany, places } = settings[entry];
           const placesId = `${id}-${entry}`;
           const defaultLine = defaults[entry].line;
-          const placeholders = levelingPlaceholders({ line: line || defaultLine, places }, entry, answer);
+          const defaultLineMany = defaults[entry].lineMany;
+          // The example level up shows the line that fits how many roles it comes with
+          const shownLine = entry === 'levelUp' && answer.exampleRoles > 1 ? lineMany || defaultLineMany : line || defaultLine;
+          const placeholders = levelingPlaceholders({ line: shownLine, places }, entry, answer);
           const data = dataWith(placeholders.message);
           const set = (changes: Partial<LevelingMessage>) => change((before) => ({ ...before, [entry]: { ...before[entry], ...changes } }));
+          // A line that's the default is saved as none, so it follows the default
+          const lineEditor = (text: string | null, defaultText: string, onChange: (changed: string | null) => void) => (
+            <TextEditor
+              text={text ?? defaultText}
+              data={dataWith(placeholders.line)}
+              length={(text ?? defaultText).length}
+              max={limits.line}
+              lengthLabel={tPage('line.length')}
+              placeholder={defaultText}
+              onChange={(changed) => onChange(changed === defaultText ? null : changed)}
+            />
+          );
           return (
             <MessageEditor
               data={data}
@@ -145,11 +163,14 @@ export function LevelingMessagesPage({ server, bot, messages, descriptions, firs
                     <ExamplesMenu
                       examples={lineExamples(entry === 'levelUp' ? 'rewards' : 'ranking', defaultLine, tEditor)}
                       onPick={(example) => {
+                        // The examples fit any number of roles, so a level up gets the same for both, and the defaults for the default
+                        const isDefault = example.line === defaultLine;
                         set({
-                          line: example.line === defaultLine ? null : example.line,
+                          line: isDefault ? null : example.line,
+                          ...(entry === 'levelUp' && { lineMany: isDefault ? null : example.line }),
                           ...(example.places && { places: Math.min(example.places, limits.places) }),
                         });
-                        toast(tEditor('lineReplaced'), { action: { label: tEditor('undo'), onClick: () => set({ line, places }) } });
+                        toast(tEditor('lineReplaced'), { action: { label: tEditor('undo'), onClick: () => set({ line, lineMany, places }) } });
                       }}
                     />
                   }
@@ -170,21 +191,24 @@ export function LevelingMessagesPage({ server, bot, messages, descriptions, firs
                       </Select>
                     </Setting>
                   )}
-                  <TextEditor
-                    text={line ?? defaultLine}
-                    data={dataWith(placeholders.line)}
-                    length={(line ?? defaultLine).length}
-                    max={limits.line}
-                    lengthLabel={tPage('line.length')}
-                    placeholder={defaultLine}
-                    onChange={(changed) => set({ line: changed === defaultLine ? null : changed })}
-                  />
+                  {entry === 'levelUp' ? (
+                    <>
+                      <ListSetting label={tPage('line.one.label')} hint={tPage('line.one.hint')}>
+                        {lineEditor(line, defaultLine, (changed) => set({ line: changed }))}
+                      </ListSetting>
+                      <ListSetting label={tPage('line.many.label')} hint={tPage('line.many.hint')}>
+                        {lineEditor(lineMany, defaultLineMany, (changed) => set({ lineMany: changed }))}
+                      </ListSetting>
+                    </>
+                  ) : (
+                    lineEditor(line, defaultLine, (changed) => set({ line: changed }))
+                  )}
                 </LineSection>
               }
               onChange={(changed) => set({ content: changed })}
             >
               <UnknownPlaceholders texts={textsOf(content)} data={data} />
-              <UnknownPlaceholders texts={line ? [line] : []} data={dataWith(placeholders.line)} />
+              <UnknownPlaceholders texts={[line, lineMany].filter((text) => text !== null)} data={dataWith(placeholders.line)} />
             </MessageEditor>
           );
         }}
@@ -219,7 +243,18 @@ export function LevelingMessagesSkeleton() {
             message={<Skeleton className='h-59 rounded-lg sm:h-44' />}
             more={
               <LineSection kind={entry} action={<Skeleton className='h-8 w-28 shrink-0 rounded-lg' />}>
-                <Skeleton className='h-23 rounded-lg sm:h-22' />
+                {entry === 'levelUp' ? (
+                  <>
+                    <ListSetting label={tPage('line.one.label')} hint={tPage('line.one.hint')}>
+                      <Skeleton className='h-23 rounded-lg sm:h-22' />
+                    </ListSetting>
+                    <ListSetting label={tPage('line.many.label')} hint={tPage('line.many.hint')}>
+                      <Skeleton className='h-23 rounded-lg sm:h-22' />
+                    </ListSetting>
+                  </>
+                ) : (
+                  <Skeleton className='h-23 rounded-lg sm:h-22' />
+                )}
               </LineSection>
             }
           />

@@ -1170,6 +1170,14 @@
       "places": {
         "label": "Plätze",
         "hint": "Wie viele Mitglieder darin stehen, wenn so viele XP gesammelt haben."
+      },
+      "one": {
+        "label": "Mit einer Rolle",
+        "hint": "Wenn das Level eine Rolle bringt."
+      },
+      "many": {
+        "label": "Mit mehreren Rollen",
+        "hint": "Wenn es mehr als eine bringt, wie \"Du hast @a und @b bekommen\"."
       }
     }
   },

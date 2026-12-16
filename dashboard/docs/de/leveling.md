@@ -11,7 +11,7 @@ Mitglieder bekommen XP fürs Chatten und für Zeit in Sprachkanälen, steigen au
 
 `{level.rewards}` und `{ranking}` setzen Zeilen ein, die du unter der Nachricht selbst schreibst:
 
-- **Rollen für ein Level** ist der Satz über `{roles}`. Er steht nur da, wenn es für das Level eine Rolle gibt.
+- **Rollen für ein Level** ist der Satz über `{roles}`, mit eigenem Wortlaut für eine Rolle und für mehrere. Er steht nur da, wenn es für das Level eine Rolle gibt.
 - **Rangliste** ist, wie jede Zeile aussieht, mit `{position}` oder `{medal}`, `{user}` oder `{user.name}`, `{xp}`, `{level}` und `{totalXp}`. Lass weg, was du nicht brauchst, und such aus, wie viele Plätze sie hat, bis zu 10.
 
 Ein Level-Up pingt die Person, um die es geht. Sonst pingen diese Nachrichten niemanden.

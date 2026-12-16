@@ -394,6 +394,8 @@ export interface LevelingMessage {
    * placeholders of its own. Null is the default.
    */
   line: string | null;
+  /** The sentence about the roles of a level when it has several, as the line is for one. Null is the default. A ranking doesn't use it. */
+  lineMany: string | null;
   /** How many places the ranking has. A level up has none, so it does nothing there. */
   places: number;
 }
@@ -418,7 +420,9 @@ export interface LevelingMessagesAnswer {
   customMessages: CustomMessageInfo[];
   /** When the placeholders were filled, in milliseconds. */
   now: number;
-  defaults: Record<LevelingMessageKind, SlotMessageDefaults & { line: string }>;
+  defaults: Record<LevelingMessageKind, SlotMessageDefaults & { line: string; lineMany: string }>;
+  /** How many roles the example level up comes with, which decides which of its lines the preview shows. */
+  exampleRoles: number;
   /** How long the line can be, and how many places a ranking can have. */
   limits: { line: number; places: number };
 }

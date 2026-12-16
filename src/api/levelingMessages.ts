@@ -27,6 +27,7 @@ import { guildTranslate, type Translate } from 'utility/i18next';
 import {
   defaultLevelingContent,
   defaultLevelingLine,
+  defaultLevelingLineMany,
   forLevelingKinds,
   LEVELING_MESSAGE_COLORS,
   LEVELING_MESSAGE_KINDS,
@@ -115,7 +116,7 @@ export async function getLevelingMessages(access: Access): Promise<LevelingMessa
   const channelId = config.levelUpChannelId ?? targets.channels[0]?.id ?? guild.id;
   const { levelUp, rank } = await exampleLevelUp(access, config.rewards, channelId);
   const [levelUpExample, weekly, monthly] = await Promise.all([
-    placeholderValues(member, []).then((values) => levelUpValues(values, levelUp, rank, messages.levelUp.line)),
+    placeholderValues(member, []).then((values) => levelUpValues(values, levelUp, rank, messages.levelUp)),
     exampleWinner(access, others, config.weeklyReward, messages.weekly),
     exampleWinner(access, others, config.monthlyReward, messages.monthly),
   ]);
@@ -127,6 +128,7 @@ export async function getLevelingMessages(access: Access): Promise<LevelingMessa
       content: mapTexts(messages[kind].content, mentionsToNames, guild),
       places: messages[kind].places,
       line: messages[kind].line && mentionsToNames(messages[kind].line, targets),
+      lineMany: messages[kind].lineMany && mentionsToNames(messages[kind].lineMany, targets),
     })),
     version: versionOf(config),
     channels: {
@@ -144,7 +146,9 @@ export async function getLevelingMessages(access: Access): Promise<LevelingMessa
       texts: levelingDefaultTexts(kind, t),
       color: LEVELING_MESSAGE_COLORS[kind],
       line: defaultLevelingLine(kind, t),
+      lineMany: defaultLevelingLineMany(kind, t),
     })),
+    exampleRoles: levelUp.rewardRoleIds.length,
     limits: { line: MAX_LINE_LENGTH, places: MAX_PLACES },
   };
 }
@@ -162,7 +166,7 @@ export function asLevelingMessage(value: unknown): LevelingMessage {
   const sent = asFields(value);
   const content = asContent(sent.content);
   if (blocksOf(content).length === 0) throw new ApiError('empty');
-  return { content, line: asLine(sent.line), places: asPlaces(sent.places) };
+  return { content, line: asLine(sent.line), lineMany: asLine(sent.lineMany), places: asPlaces(sent.places) };
 }
 
 export async function saveLevelingMessagesHere(access: Access, body: unknown): Promise<LevelingMessagesAnswer> {
@@ -174,11 +178,13 @@ export async function saveLevelingMessagesHere(access: Access, body: unknown): P
   if (versionOf(config) !== version) throw new ApiError('outdated');
 
   for (const kind of LEVELING_MESSAGE_KINDS) {
-    const { content, line, places } = messages[kind];
+    const { content, line, lineMany, places } = messages[kind];
+    const targets = mentionTargets(access.guild);
     messages[kind] = {
       places,
       content: await checkedSlotContent(access, content, levelingMessageOf(config, kind).content, DiscordLimits.messageTextLength),
-      line: line && namesToMentions(line, mentionTargets(access.guild)),
+      line: line && namesToMentions(line, targets),
+      lineMany: lineMany && namesToMentions(lineMany, targets),
     };
   }
   if (!(await saveLevelingMessages(access.guild.id, messages, (saved) => versionOf(saved) === version))) throw new ApiError('outdated');

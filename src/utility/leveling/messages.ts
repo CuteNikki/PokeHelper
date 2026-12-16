@@ -60,10 +60,11 @@ type StoredMessages = Pick<GuildLeveling, (typeof LEVELING_MESSAGE_COLUMNS)[Leve
 /** A message as it's stored: the parts of its content, with the line next to them. */
 export function levelingMessageOf(config: StoredMessages, kind: LevelingMessageKind): LevelingMessage {
   const stored = config[LEVELING_MESSAGE_COLUMNS[kind]];
-  const { line, places } = (stored ?? {}) as { line?: unknown; places?: unknown };
+  const { line, lineMany, places } = (stored ?? {}) as { line?: unknown; lineMany?: unknown; places?: unknown };
   return {
     content: asSlotContent(stored, [], () => defaultLevelingContent(kind)),
     line: typeof line === 'string' ? line : null,
+    lineMany: typeof lineMany === 'string' ? lineMany : null,
     places: typeof places === 'number' ? places : DEFAULT_PLACES,
   };
 }
@@ -78,6 +79,11 @@ const NAMED_PLACES = 3;
 export const MAX_LINE_LENGTH = 200;
 /** What the line is while it wasn't changed, with one role for a level up. */
 export const defaultLevelingLine = (kind: LevelingMessageKind, t: Translate) => (kind === 'levelUp' ? defaultRewardsLine(1, t) : defaultRankingLine(t));
+/** How many roles the default line with several is shown for, which only matters to languages with more than one plural. */
+const SEVERAL_ROLES = 2;
+/** What the line with several roles is while it wasn't changed. A ranking has the same line either way. */
+export const defaultLevelingLineMany = (kind: LevelingMessageKind, t: Translate) =>
+  kind === 'levelUp' ? defaultRewardsLine(SEVERAL_ROLES, t) : defaultLevelingLine(kind, t);
 
 /** Something for each of the messages. */
 export const forLevelingKinds = <T>(valueOf: (kind: LevelingMessageKind) => T): Record<LevelingMessageKind, T> => ({
@@ -111,21 +117,31 @@ export const levelUpValues = (
   values: PlaceholderValues,
   { level, oldLevel, totalXp, channelId, rewardRoleIds }: LevelUp,
   rank: number | null,
-  line: string | null,
+  { line, lineMany }: Pick<LevelingMessage, 'line' | 'lineMany'>,
 ): PlaceholderValues => ({
   ...values,
   user: { ...values.user, level },
-  levelUp: { oldLevel, totalXp, missingXp: Math.max(0, getXPForLevel(level + 1) - totalXp), rank, channelId, rewardRoleIds, line },
+  levelUp: {
+    oldLevel,
+    totalXp,
+    missingXp: Math.max(0, getXPForLevel(level + 1) - totalXp),
+    rank,
+    channelId,
+    rewardRoleIds,
+    // The one that fits how many roles came with it
+    line: rewardRoleIds.length > 1 ? lineMany : line,
+  },
 });
 
 /** The announcement of a level up. Only the member is pinged. */
 export async function buildLevelUpMessage(member: GuildMember, config: StoredMessages, levelUp: LevelUp, t: Translate): Promise<ResponsePayload> {
-  const { content, line } = levelingMessageOf(config, 'levelUp');
+  const message = levelingMessageOf(config, 'levelUp');
+  const { content, line, lineMany } = message;
   // Their place is only looked up when it's asked for, as everyone on the leaderboard is counted for it
-  const needsRank = JSON.stringify([content, line]).toLowerCase().includes('{level.rank');
+  const needsRank = JSON.stringify([content, line, lineMany]).toLowerCase().includes('{level.rank');
   const rank = needsRank ? await getLeaderboardPosition(member.guild.id, member.id, 'allTime', 'desc') : null;
   // Nothing else to look up, as the level is the one that was just reached
-  const values = levelUpValues(await placeholderValues(member, []), levelUp, rank, line);
+  const values = levelUpValues(await placeholderValues(member, []), levelUp, rank, message);
   return { ...buildLevelingMessage('levelUp', content, values, t), allowedMentions: { users: [member.id] } };
 }
 
