@@ -8,7 +8,7 @@ import { PeekingMascot } from '@/components/scene/peeking-mascot';
 import { ServerIcon } from '@/components/server-icon';
 import { fetchFeatures } from '@/lib/bot';
 import { order } from '@/lib/order';
-import { FEATURE_GROUPS } from '@/lib/pages';
+import { cardOf, FEATURE_GROUPS } from '@/lib/pages';
 import { getServer, orNotFound } from '@/lib/servers';
 import { requireSession } from '@/lib/session';
 
@@ -48,8 +48,8 @@ export default async function Page({ params }: PageProps<'/dashboard/[serverId]'
             <h3 className='font-heading text-2xl font-extrabold'>{t(`dashboard.groups.${group.label}`)}</h3>
             <ul className='mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 xl:grid-cols-3'>
               {group.pages.map((page) => (
-                <li key={page.feature}>
-                  <FeatureCard serverId={serverId} page={page} state={features[page.feature]} />
+                <li key={cardOf(page)}>
+                  <FeatureCard serverId={serverId} page={page} state={features[cardOf(page)]} />
                 </li>
               ))}
             </ul>

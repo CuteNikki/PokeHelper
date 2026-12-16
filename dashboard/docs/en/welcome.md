@@ -4,10 +4,13 @@ Greet everyone who joins, say goodbye to who leaves, and give new members their 
 
 ## In the dashboard
 
-1. Open your server in the [dashboard](/dashboard) and pick **Welcome and leave**.
+1. Open your server in the [dashboard](/dashboard) and pick **Welcome**.
 2. Pick the channel.
-3. Click any part of the message to change it. The preview shows it the way Discord will, with you as the member.
-4. Save, then press **Simulate a join** to post one in the channel. It doesn't ping anyone.
+3. Change the message: build it from texts, pictures and buttons, or start from an example. The preview shows it the way Discord will, with you as the member.
+4. Under **Join roles**, pick the roles new members get, and the ones bots get instead.
+5. Save, then press **Simulate a join** to post one in the channel. It doesn't ping anyone.
+
+**Farewell** has the same settings for the message when someone leaves.
 
 ## In Discord
 

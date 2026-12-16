@@ -83,9 +83,10 @@ function Pages({ serverId }: { serverId?: string }) {
             <SidebarMenu>
               {group.pages.map((page) => {
                 const { slug, icon } = guideFor(page.feature);
+                const name = page.card ? t(`dashboard.cards.${page.card.name}.title`) : t(`guides.${slug}.title`);
                 const href = page.path ? pathTo(page.path) : null;
                 // Also for what's on it, like one of the role menus
-                return item(t(`guides.${slug}.title`), icon, href, pathname === href || pathname.startsWith(`${href}/`));
+                return item(name, page.card?.icon ?? icon, href, pathname === href || pathname.startsWith(`${href}/`));
               })}
             </SidebarMenu>
           </SidebarGroupContent>

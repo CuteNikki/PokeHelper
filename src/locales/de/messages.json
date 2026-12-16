@@ -1202,8 +1202,6 @@
     "settings": {
       "title": "### {{icon.user-plus}} Willkommens- und Abschiedseinstellungen",
       "noChannel": "Wähl auf den Seiten Willkommen und Abschied einen Kanal, dann bekommen Mitglieder, die kommen und gehen, dort eine Nachricht.",
-      "off": "Alles hier ist gerade ausgeschaltet. Es wird nichts gepostet und niemand bekommt Rollen.",
-      "turnOn": "Einschalten",
       "categories": {
         "welcome": "Willkommensnachrichten",
         "leave": "Abschiedsnachrichten",

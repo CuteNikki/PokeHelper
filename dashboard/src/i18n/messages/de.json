@@ -349,6 +349,20 @@
       "problem": "Sie können noch nicht gespeichert werden. {problem}",
       "stay": "Hier bleiben",
       "saveAndGo": "Speichern und weiter"
+    },
+    "cards": {
+      "welcome": {
+        "title": "Willkommen",
+        "about": "Begrüß, wer neu kommt"
+      },
+      "farewell": {
+        "title": "Abschied",
+        "about": "Verabschiede, wer geht"
+      },
+      "join-roles": {
+        "title": "Beitrittsrollen",
+        "about": "Rollen für alle, die neu kommen"
+      }
     }
   },
   "errors": {
@@ -770,8 +784,26 @@
     "hintAccess": "{bot} kann in #{channel} nicht posten. Erlaub es dort, oder wähl einen anderen Kanal.",
     "hintReady": "Postet sie in #{channel}, ohne Ping.",
     "problem": "{tab}: {problem}",
-    "off": "Willkommens- und Abschiedsnachrichten und Beitrittsrollen sind gerade alle ausgeschaltet.",
-    "turnOn": "Einschalten"
+    "titles": {
+      "welcome": "Willkommen",
+      "leave": "Abschied"
+    },
+    "joinRoles": {
+      "title": "Beitrittsrollen",
+      "hint": "Rollen, die alle bekommen, wenn sie neu kommen.",
+      "enabled": {
+        "label": "Beitrittsrollen geben",
+        "hint": "Wer neu kommt, während das aus ist, bekommt die Rollen auch später nicht."
+      },
+      "members": {
+        "label": "Rollen für Mitglieder",
+        "hint": "Bekommen alle, die neu kommen."
+      },
+      "bots": {
+        "label": "Rollen für Bots",
+        "hint": "Bekommen hinzugefügte Bots, statt der Rollen für Mitglieder."
+      }
+    }
   },
   "levelingPage": {
     "sections": {

@@ -1,4 +1,4 @@
-import type { FeatureName, FeatureState } from 'api/types';
+import type { FeaturesAnswer, FeatureState } from 'api/types';
 
 import { prisma } from 'database/index';
 
@@ -9,7 +9,6 @@ export interface FeatureSwitches {
   stickiesEnabled: boolean;
   giveawaysEnabled: boolean;
   ticketsEnabled: boolean;
-  welcomeEnabled: boolean;
 }
 
 /** Everything is on until a server turns it off, also for servers the bot doesn't know yet. */
@@ -19,7 +18,6 @@ const ALL_ON = {
   stickiesEnabled: true,
   giveawaysEnabled: true,
   ticketsEnabled: true,
-  welcomeEnabled: true,
 } as const satisfies FeatureSwitches;
 
 /** Selects all of them. */
@@ -47,6 +45,7 @@ const getFeatureOverview = (guildId: string) =>
       birthday: { select: { enabled: true, channelId: true } },
       starboard: { select: { enabled: true, channelId: true } },
       suggestionConfig: { select: { enabled: true, channelId: true } },
+      welcomeMessages: { select: { kind: true, enabled: true, channelId: true } },
       joinRoles: { select: { enabled: true, memberRoleIds: true, botRoleIds: true } },
       logs: {
         select: {
@@ -63,7 +62,6 @@ const getFeatureOverview = (guildId: string) =>
       _count: {
         select: {
           stickyMessages: true,
-          welcomeMessages: { where: { enabled: true, channelId: { not: null } } },
           giveaways: { where: { status: 'active' } },
           customMessages: true,
         },
@@ -75,7 +73,7 @@ const getFeatureOverview = (guildId: string) =>
  * Whether each feature does something in a server: it's turned on and has what it needs, like a channel. And whether it's turned on, also
  * when all of its things are off by themselves, or null if there's nothing to turn on yet.
  */
-export async function getFeatureStates(guildId: string): Promise<Record<FeatureName, FeatureState>> {
+export async function getFeatureStates(guildId: string): Promise<FeaturesAnswer> {
   const overview = await getFeatureOverview(guildId);
   const { leveling, counting, birthday, starboard, suggestionConfig: suggestions, joinRoles, logs, _count: counts } = overview ?? {};
   // Without a row, the switches are on, as they are until a server turns them off, and nothing else is set up
@@ -91,7 +89,7 @@ export async function getFeatureStates(guildId: string): Promise<Record<FeatureN
       logs.voiceChannelId,
       logs.giveawaysChannelId,
     ].some(Boolean);
-  const givesJoinRoles = joinRoles?.enabled && joinRoles.memberRoleIds.length + joinRoles.botRoleIds.length > 0;
+  const givesJoinRoles = joinRoles && joinRoles.memberRoleIds.length + joinRoles.botRoleIds.length > 0;
 
   const single = (isEnabled: boolean | undefined, isSetUp: unknown): FeatureState => ({
     on: Boolean(isEnabled && isSetUp),
@@ -102,6 +100,8 @@ export async function getFeatureStates(guildId: string): Promise<Record<FeatureN
     const count = things.filter(({ enabled }) => enabled).length;
     return { on: isEnabled && count > 0, count, enabled: things.length > 0 ? isEnabled : null };
   };
+  const messageOf = (kind: 'welcome' | 'leave') => overview?.welcomeMessages.find((message) => message.kind === kind);
+  const [welcome, farewell] = [messageOf('welcome'), messageOf('leave')];
   const stickies = counts?.stickyMessages ?? 0;
   const messages = counts?.customMessages ?? 0;
   return {
@@ -110,7 +110,9 @@ export async function getFeatureStates(guildId: string): Promise<Record<FeatureN
     birthday: single(birthday?.enabled, birthday?.channelId),
     starboard: single(starboard?.enabled, starboard?.channelId),
     suggestions: single(suggestions?.enabled, suggestions?.channelId),
-    welcome: single(switches.welcomeEnabled, counts?.welcomeMessages || givesJoinRoles),
+    // The message and the join roles, as both are about who joins
+    welcome: single(Boolean((welcome?.channelId && welcome.enabled) || (givesJoinRoles && joinRoles.enabled)), welcome?.channelId || givesJoinRoles),
+    farewell: single(farewell?.enabled, farewell?.channelId),
     logs: single(logs?.enabled, hasLogChannel),
     'role-menu': several(switches.roleMenusEnabled, overview?.reactionRoleMenus),
     'temp-voice': several(switches.tempVoiceEnabled, overview?.tempVoiceCreators),

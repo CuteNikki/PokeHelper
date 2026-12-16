@@ -4,10 +4,13 @@ Begrüß alle, die dazukommen, verabschiede, wer geht, und gib neuen Mitgliedern
 
 ## Im Dashboard
 
-1. Öffne deinen Server im [Dashboard](/dashboard) und wähl **Willkommen und Abschied**.
+1. Öffne deinen Server im [Dashboard](/dashboard) und wähl **Willkommen**.
 2. Wähl den Kanal.
-3. Klick in der Nachricht auf das, was du ändern willst. Du siehst sie so, wie Discord sie zeigt, mit dir als Mitglied.
-4. Speicher und klick dann auf **Beitritt simulieren**, um eine im Kanal zu posten. Niemand wird dabei gepingt.
+3. Ändere die Nachricht: bau sie aus Texten, Bildern und Buttons, oder fang mit einem Beispiel an. Du siehst sie so, wie Discord sie zeigt, mit dir als Mitglied.
+4. Wähl unter **Beitrittsrollen** die Rollen, die neue Mitglieder bekommen, und die, die Bots stattdessen bekommen.
+5. Speicher und klick dann auf **Beitritt simulieren**, um eine im Kanal zu posten. Niemand wird dabei gepingt.
+
+**Abschied** hat die gleichen Einstellungen für die Nachricht, wenn jemand geht.
 
 ## In Discord
 

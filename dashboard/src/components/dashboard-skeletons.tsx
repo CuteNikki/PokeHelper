@@ -6,7 +6,7 @@ import { Hero } from '@/components/scene/hero';
 import { Landscape } from '@/components/scene/landscape';
 import { PeekingMascot } from '@/components/scene/peeking-mascot';
 import { Skeleton } from '@/components/ui/skeleton';
-import { FEATURE_GROUPS } from '@/lib/pages';
+import { cardOf, FEATURE_GROUPS } from '@/lib/pages';
 
 /*
  * What the dashboard's pages look like while they load: the same frames, with skeletons where the server's details and
@@ -74,7 +74,7 @@ export function OverviewSkeleton() {
             <h3 className='font-heading text-2xl font-extrabold'>{t(`groups.${group.label}`)}</h3>
             <ul className='mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 xl:grid-cols-3'>
               {group.pages.map((page) => (
-                <li key={page.feature}>
+                <li key={cardOf(page)}>
                   <FeatureCard page={page} />
                 </li>
               ))}

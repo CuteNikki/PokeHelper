@@ -1,4 +1,3 @@
-import { getFeatureSwitches, setFeatureSwitch } from 'database/features';
 import { ensureGuild } from 'database/guild';
 import { prisma } from 'database/index';
 
@@ -19,7 +18,7 @@ export type WelcomeMessages = Record<WelcomeKind, WelcomeMessage>;
 export type JoinRoleIds = Pick<JoinRoles, 'enabled' | 'memberRoleIds' | 'botRoleIds'>;
 
 /** Everything set up in /welcome-config: the two messages and the join roles, and whether they're on at all. */
-export type WelcomeConfig = WelcomeMessages & { joinRoles: JoinRoleIds; isOn: boolean };
+export type WelcomeConfig = WelcomeMessages & { joinRoles: JoinRoleIds };
 
 const NO_JOIN_ROLES: JoinRoleIds = { enabled: true, memberRoleIds: [], botRoleIds: [] };
 
@@ -38,8 +37,10 @@ export async function hasWelcomeConfig(guildId: string) {
   return messages + joinRoles > 0;
 }
 
-export const getJoinRoles = async (guildId: string): Promise<JoinRoleIds> =>
-  (await prisma.joinRoles.findUnique({ where: { guildId }, select: { enabled: true, memberRoleIds: true, botRoleIds: true } })) ?? NO_JOIN_ROLES;
+/** A server's join roles, with when they were last changed, which ones that aren't there yet have none of. */
+export const getJoinRoles = async (guildId: string): Promise<JoinRoleIds & { updatedAt?: Date }> =>
+  (await prisma.joinRoles.findUnique({ where: { guildId }, select: { enabled: true, memberRoleIds: true, botRoleIds: true, updatedAt: true } })) ??
+  NO_JOIN_ROLES;
 
 export async function updateJoinRoles(guildId: string, data: Partial<JoinRoleIds>) {
   await ensureGuild(guildId);
@@ -51,7 +52,7 @@ export async function updateJoinRoles(guildId: string, data: Partial<JoinRoleIds
 /** The servers' join roles that are on, with when they were last handled, to catch up on members who joined since. */
 export const getJoinRolesToCatchUp = async (guildIds: string[]) =>
   prisma.joinRoles.findMany({
-    where: { guildId: { in: guildIds }, enabled: true, guild: { welcomeEnabled: true } },
+    where: { guildId: { in: guildIds }, enabled: true },
     select: { guildId: true, handledUntil: true },
   });
 
@@ -67,21 +68,10 @@ export async function getOrCreateWelcomeMessages(guildId: string): Promise<Welco
   return { welcome: withContent(welcome), leave: withContent(leave) };
 }
 
-/** Turn both messages and the join roles on or off at once. */
-export async function setWelcomeEnabled(guildId: string, isEnabled: boolean) {
-  await setFeatureSwitch(guildId, 'welcomeEnabled', isEnabled);
-  // Members who joined while it was off don't get their roles later
-  if (isEnabled) await markJoinRolesHandled(guildId, new Date());
-}
-
 /** Both messages, made if they aren't there yet, and the join roles. */
 export async function getOrCreateWelcomeConfig(guildId: string): Promise<WelcomeConfig> {
-  const [messages, joinRoles, { welcomeEnabled }] = await Promise.all([
-    getOrCreateWelcomeMessages(guildId),
-    getJoinRoles(guildId),
-    getFeatureSwitches(guildId),
-  ]);
-  return { ...messages, joinRoles, isOn: welcomeEnabled };
+  const [messages, joinRoles] = await Promise.all([getOrCreateWelcomeMessages(guildId), getJoinRoles(guildId)]);
+  return { ...messages, joinRoles };
 }
 
 export const updateWelcomeMessage = async (guildId: string, kind: WelcomeKind, data: Partial<Pick<WelcomeMessage, 'enabled' | 'channelId' | 'bots'>>) =>
@@ -106,10 +96,26 @@ export type WelcomeMessageInput = Pick<WelcomeMessage, 'enabled' | 'channelId' |
  * Returns whether they were saved.
  * @param loadedAt When each message was last changed, as it was loaded.
  */
-export async function saveWelcomeMessages(guildId: string, messages: Record<WelcomeKind, WelcomeMessageInput>, loadedAt: Record<WelcomeKind, Date>) {
+export async function saveWelcomeMessages(
+  guildId: string,
+  messages: Record<WelcomeKind, WelcomeMessageInput>,
+  joinRoles: JoinRoleIds,
+  loadedAt: Record<WelcomeKind, Date> & { joinRoles: Date | null },
+) {
   const kinds = Object.keys(messages) as WelcomeKind[];
   return prisma
     .$transaction(async (tx) => {
+      // Join roles that were there are changed only as they were loaded, and ones that weren't are made only if they still aren't
+      const roles = await tx.joinRoles.findUnique({ where: { guildId } });
+      if ((roles?.updatedAt.getTime() ?? null) !== (loadedAt.joinRoles?.getTime() ?? null)) throw new OutdatedError();
+      const before = roles ?? NO_JOIN_ROLES;
+      const isSame =
+        before.enabled === joinRoles.enabled &&
+        before.memberRoleIds.join() === joinRoles.memberRoleIds.join() &&
+        before.botRoleIds.join() === joinRoles.botRoleIds.join();
+      // Members who join while they're off don't get them later, when they're turned back on
+      const handled = joinRoles.enabled && !before.enabled ? { handledUntil: new Date() } : {};
+      if (!isSame) await tx.joinRoles.upsert({ where: { guildId }, update: { ...joinRoles, ...handled }, create: { guildId, ...joinRoles } });
       for (const kind of kinds) {
         const { count } = await tx.welcomeMessage.updateMany({
           where: { guildId, kind, updatedAt: loadedAt[kind] },
@@ -130,8 +136,4 @@ class OutdatedError extends Error {}
 
 /** Forget everything of /welcome-config: both messages and the join roles. */
 export const deleteWelcomeConfig = async (guildId: string) =>
-  prisma.$transaction([
-    prisma.welcomeMessage.deleteMany({ where: { guildId } }),
-    prisma.joinRoles.deleteMany({ where: { guildId } }),
-    prisma.guild.updateMany({ where: { guildId }, data: { welcomeEnabled: true } }),
-  ]);
+  prisma.$transaction([prisma.welcomeMessage.deleteMany({ where: { guildId } }), prisma.joinRoles.deleteMany({ where: { guildId } })]);

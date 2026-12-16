@@ -8,6 +8,7 @@ import {
   asOneOf,
   asSnowflake,
   asText,
+  asUniqueList,
   asWelcomeContentInput,
   buttonRolesOf,
   checkShownMessages,
@@ -19,9 +20,9 @@ import { ApiError } from 'api/error';
 import type { CustomMessageInfo, WelcomeAnswer, WelcomeMessageInput, WelcomeTestAnswer } from 'api/types';
 
 import { getCustomMessages } from 'database/customMessages';
-import { getFeatureSwitches } from 'database/features';
-import { getOrCreateWelcomeMessages, saveWelcomeMessages, type WelcomeKind, type WelcomeMessages } from 'database/welcome';
+import { getJoinRoles, getOrCreateWelcomeMessages, type JoinRoleIds, saveWelcomeMessages, type WelcomeKind, type WelcomeMessages } from 'database/welcome';
 
+import { DiscordLimits } from 'utility/discordLimits';
 import { SECOND } from 'utility/duration';
 import { guildTranslate } from 'utility/i18next';
 import { takeBurst } from 'utility/rateLimit';
@@ -38,37 +39,37 @@ const TEST_LIMIT = { uses: 3, window: 30 * SECOND };
 const forKinds = <T>(valueOf: (kind: WelcomeKind) => T) => ({ welcome: valueOf('welcome'), leave: valueOf('leave') });
 
 const VERSION_SEPARATOR = '_';
-const versionOf = (messages: WelcomeMessages) => WELCOME_KINDS.map((kind) => messages[kind].updatedAt.getTime()).join(VERSION_SEPARATOR);
+/** When both messages and the join roles were last changed, or 0 for join roles that aren't there yet. */
+const versionOf = (messages: WelcomeMessages, joinRoles: JoinRoleIds & { updatedAt?: Date }) =>
+  [...WELCOME_KINDS.map((kind) => messages[kind].updatedAt.getTime()), joinRoles.updatedAt?.getTime() ?? 0].join(VERSION_SEPARATOR);
 
-function parseVersion(value: unknown): Record<WelcomeKind, Date> {
-  const dates = asText(64)(value)
-    .split(VERSION_SEPARATOR)
-    .map((time) => new Date(Number(time)));
-  const [welcome, leave] = dates;
-  if (!welcome || !leave || dates.some((date) => Number.isNaN(date.getTime()))) throw new ApiError('invalid');
-  return { welcome, leave };
+function parseVersion(value: unknown): Record<WelcomeKind, Date> & { joinRoles: Date | null } {
+  const times = asText(64)(value).split(VERSION_SEPARATOR).map(Number);
+  const [welcome, leave, joinRoles] = times;
+  if (times.length !== 3 || times.some((time) => !Number.isSafeInteger(time) || time < 0)) throw new ApiError('invalid');
+  return { welcome: new Date(welcome!), leave: new Date(leave!), joinRoles: joinRoles ? new Date(joinRoles) : null };
 }
+
+const MAX_JOIN_ROLES = DiscordLimits.selectOptions;
+const asRoleIds = asUniqueList(asSnowflake, MAX_JOIN_ROLES, (id) => id);
 
 export const customMessagesOf = async (guild: Guild): Promise<CustomMessageInfo[]> =>
   (await getCustomMessages(guild.id)).map(({ id, name, published }) => ({ id, name, isPosted: published !== null && !isEmptyContent(published) }));
 
 export async function getWelcome({ guild, member }: Access): Promise<WelcomeAnswer> {
-  const [messages, { welcomeEnabled }, customMessages] = await Promise.all([
-    getOrCreateWelcomeMessages(guild.id),
-    getFeatureSwitches(guild.id),
-    customMessagesOf(guild),
-  ]);
+  const [messages, joinRoles, customMessages] = await Promise.all([getOrCreateWelcomeMessages(guild.id), getJoinRoles(guild.id), customMessagesOf(guild)]);
   const t = guildTranslate(guild);
   // With all of them, so the level is looked up too
   const values = await placeholderValues(member, ALL_PLACEHOLDERS);
 
   return {
-    isOn: welcomeEnabled,
     messages: forKinds((kind) => {
       const { enabled, channelId, bots, content } = messages[kind];
       return { enabled, channelId, bots, content: mapTexts(content, mentionsToNames, guild) };
     }),
-    version: versionOf(messages),
+    joinRoles: { enabled: joinRoles.enabled, memberRoles: joinRoles.memberRoleIds, botRoles: joinRoles.botRoleIds },
+    limits: { joinRoles: MAX_JOIN_ROLES },
+    version: versionOf(messages, joinRoles),
     defaults: { text: forKinds((kind) => t(`welcome.defaults.${kind}`)), color: DEFAULT_WELCOME_COLORS, content: defaultWelcomeContent() },
     placeholders: filledPlaceholders(values, t),
     customMessages,
@@ -85,7 +86,7 @@ export async function saveWelcome(access: Access, body: unknown): Promise<Welcom
   const input = asFields(body);
   const loadedAt = parseVersion(input.version);
   const sent = asFields(input.messages);
-  const [current, customMessages] = await Promise.all([getOrCreateWelcomeMessages(guild.id), customMessagesOf(guild)]);
+  const [current, currentRoles, customMessages] = await Promise.all([getOrCreateWelcomeMessages(guild.id), getJoinRoles(guild.id), customMessagesOf(guild)]);
 
   const messages = forKinds((kind): WelcomeMessageInput => {
     const message = asFields(sent[kind]);
@@ -97,7 +98,12 @@ export async function saveWelcome(access: Access, body: unknown): Promise<Welcom
     return { enabled: asBoolean(message.enabled), channelId, bots: asBoolean(message.bots), content };
   });
 
-  if (!(await saveWelcomeMessages(guild.id, messages, loadedAt))) throw new ApiError('outdated');
+  const roles = asFields(input.joinRoles);
+  const joinRoles = { enabled: asBoolean(roles.enabled), memberRoleIds: asRoleIds(roles.memberRoles), botRoleIds: asRoleIds(roles.botRoles) };
+  checkRoles(access, joinRoles.memberRoleIds, currentRoles.memberRoleIds);
+  checkRoles(access, joinRoles.botRoleIds, currentRoles.botRoleIds);
+
+  if (!(await saveWelcomeMessages(guild.id, messages, joinRoles, loadedAt))) throw new ApiError('outdated');
   return getWelcome(access);
 }
 

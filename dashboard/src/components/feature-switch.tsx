@@ -1,6 +1,6 @@
 'use client';
 
-import type { FeatureName } from 'bot/api';
+import type { FeatureCardName } from 'bot/api';
 import { cn } from 'cn';
 
 import { Switch } from '@/components/ui/switch';
@@ -8,7 +8,7 @@ import { useFeatureSwitch } from '@/hooks/use-feature-switch';
 
 interface FeatureSwitchProps {
   serverId: string;
-  feature: FeatureName;
+  feature: FeatureCardName;
   enabled: boolean;
   /** What it's called, for screen readers. */
   name: string;

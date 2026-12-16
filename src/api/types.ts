@@ -150,8 +150,11 @@ export interface FeatureState {
   enabled: boolean | null;
 }
 
+/** What the overview has a card of: the features, with leave messages apart from welcome messages and join roles. */
+export type FeatureCardName = FeatureName | 'farewell';
+
 /** GET /servers/:id/features. */
-export type FeaturesAnswer = Record<FeatureName, FeatureState>;
+export type FeaturesAnswer = Record<FeatureCardName, FeatureState>;
 
 /** PUT /servers/:id/features/:name, which answers with all of them. */
 export interface FeatureInput {
@@ -185,9 +188,8 @@ export interface CustomMessageInfo {
 
 /** GET and PUT /servers/:id/welcome. */
 export interface WelcomeAnswer {
-  /** Whether it's on at all, which is turned off for both messages and the join roles on the overview. */
-  isOn: boolean;
   messages: WelcomeMessages;
+  joinRoles: JoinRolesSettings;
   /** Which version of the messages this is, sent back when saving, so changes someone else made meanwhile aren't undone. */
   version: string;
   /** What messages that weren't changed have, in the server's language. */
@@ -197,10 +199,21 @@ export interface WelcomeAnswer {
   customMessages: CustomMessageInfo[];
   /** When the placeholders were filled, in milliseconds, which dates are shown relative to. */
   now: number;
+  /** How many roles each list of join roles can have. */
+  limits: { joinRoles: number };
+}
+
+/** The roles everyone gets when they join, which are on the welcome page. */
+export interface JoinRolesSettings {
+  enabled: boolean;
+  memberRoles: string[];
+  /** Bots get these instead of the members' ones. */
+  botRoles: string[];
 }
 
 export interface WelcomeSaveInput {
   messages: WelcomeMessages;
+  joinRoles: JoinRolesSettings;
   version: string;
 }
 

@@ -1,9 +1,13 @@
-import type { FeatureName } from 'bot/api';
+import type { FeatureCardName, FeatureName } from 'bot/api';
+import type { LucideIcon } from 'lucide-react';
+import { UserMinus, UserPlus } from 'lucide-react';
 import type { Messages } from 'next-intl';
 
-/** A feature's settings. Its name and icon are the ones of its guide. */
+/** A feature's settings. Its name and icon are the ones of its guide, unless it's a part of a feature with a card of its own. */
 export interface FeaturePage {
   feature: FeatureName;
+  /** A part of the feature with a card and a page of its own, and its own name and icon. */
+  card?: { name: Extract<FeatureCardName, 'welcome' | 'farewell'>; icon: LucideIcon };
   /** The page under the server's, or none while it's only set up in Discord. */
   path?: string;
   /** The command that sets it up in Discord. */
@@ -15,7 +19,8 @@ export const FEATURE_GROUPS: { label: keyof Messages['dashboard']['groups']; pag
   {
     label: 'messages',
     pages: [
-      { feature: 'welcome', path: 'welcome', command: '/welcome-config' },
+      { feature: 'welcome', card: { name: 'welcome', icon: UserPlus }, path: 'welcome', command: '/welcome-config' },
+      { feature: 'welcome', card: { name: 'farewell', icon: UserMinus }, path: 'farewell', command: '/welcome-config' },
       { feature: 'messages', path: 'custom-messages', command: '/message-config' },
       { feature: 'role-menu', path: 'role-menus', command: '/role-menu-config' },
       { feature: 'sticky', command: '/sticky' },
@@ -41,5 +46,8 @@ export const FEATURE_GROUPS: { label: keyof Messages['dashboard']['groups']; pag
     ],
   },
 ];
+
+/** Which card of the overview a page has: its own, or its feature's. */
+export const cardOf = (page: FeaturePage): FeatureCardName => page.card?.name ?? page.feature;
 
 export const serverPath = (serverId: string, path?: string) => `/dashboard/${serverId}${path ? `/${path}` : ''}`;

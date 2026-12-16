@@ -8,7 +8,7 @@ import { FeatureSwitch } from '@/components/feature-switch';
 import { Skeleton } from '@/components/ui/skeleton';
 import { guideFor, guidePath } from '@/lib/docs';
 import { localizeCommand } from '@/lib/reference';
-import { type FeaturePage, serverPath } from '@/lib/pages';
+import { cardOf, type FeaturePage, serverPath } from '@/lib/pages';
 
 interface FeatureCardProps {
   page: FeaturePage;
@@ -24,7 +24,7 @@ function State({ serverId, page, state, name }: FeatureCardProps & { name: strin
   const { enabled, count } = state;
   if (enabled !== null) {
     return (
-      <FeatureSwitch serverId={serverId} feature={page.feature} enabled={enabled} name={name} count={count === null ? undefined : t('active', { count })} />
+      <FeatureSwitch serverId={serverId} feature={cardOf(page)} enabled={enabled} name={name} count={count === null ? undefined : t('active', { count })} />
     );
   }
   return count ? t('saved', { count }) : null;
@@ -40,7 +40,8 @@ export function FeatureCard({ serverId, page, state }: FeatureCardProps) {
   const t = useTranslations();
   const locale = useLocale();
   const guide = guideFor(page.feature);
-  const name = t(`guides.${guide.slug}.title`);
+  const name = page.card ? t(`dashboard.cards.${page.card.name}.title`) : t(`guides.${guide.slug}.title`);
+  const Icon = page.card?.icon ?? guide.icon;
   const isSetUp = !state || state.enabled !== null || Boolean(state.count);
   const change = (
     <>
@@ -54,7 +55,7 @@ export function FeatureCard({ serverId, page, state }: FeatureCardProps) {
   );
   return (
     <div className={cn('relative flex h-full gap-3 rounded-2xl border bg-muted/40 p-5', serverId && 'lift')}>
-      <guide.icon className='mt-0.5 size-5 shrink-0 text-primary dark:text-ring' />
+      <Icon className='mt-0.5 size-5 shrink-0 text-primary dark:text-ring' />
       <div className='flex min-w-0 flex-1 flex-col gap-1'>
         <div className='flex items-start justify-between gap-2'>
           <h4 className='min-w-0 font-heading text-lg leading-tight font-extrabold wrap-break-word'>{name}</h4>
@@ -62,7 +63,7 @@ export function FeatureCard({ serverId, page, state }: FeatureCardProps) {
             <State serverId={serverId} page={page} state={state} name={name} />
           </div>
         </div>
-        <p className='text-sm text-muted-foreground'>{t(`guides.${guide.slug}.about`)}</p>
+        <p className='text-sm text-muted-foreground'>{page.card ? t(`dashboard.cards.${page.card.name}.about`) : t(`guides.${guide.slug}.about`)}</p>
         {!page.path && (
           <p className='mt-1 text-sm text-muted-foreground'>
             {t('dashboard.inDiscord')} <code className='font-mono text-xs text-foreground'>{localizeCommand(page.command, locale)}</code>

@@ -9,7 +9,7 @@ import { getServer, getServerList, orNotFound } from '@/lib/servers';
 import { requireSession } from '@/lib/session';
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: (await getTranslations())('guides.welcome.title') };
+  return { title: (await getTranslations())('welcomePage.titles.welcome') };
 }
 
 export default async function Page({ params }: PageProps<'/dashboard/[serverId]/welcome'>) {
@@ -25,7 +25,7 @@ export default async function Page({ params }: PageProps<'/dashboard/[serverId]/
   return (
     <>
       <DiscordFonts />
-      <WelcomePage key={server.id} server={server} bot={bot} welcome={welcome} descriptions={descriptions} />
+      <WelcomePage key={server.id} server={server} bot={bot} welcome={welcome} descriptions={descriptions} kind='welcome' />
     </>
   );
 }

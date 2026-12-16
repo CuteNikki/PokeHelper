@@ -12,7 +12,7 @@ import type {
   CustomMessagesAnswer,
   CustomMessageSaveInput,
   FeatureInput,
-  FeatureName,
+  FeatureCardName,
   FeaturesAnswer,
   CountingAnswer,
   CountingSaveInput,
@@ -115,7 +115,7 @@ export function fetchGlobalLeveling({ board, period, page }: { board: string | n
 export const fetchBotServers = (userId: string, ids: string[]) => ask<ServersAnswer>(userId, `/servers?ids=${ids.join(',')}`);
 export const fetchServer = (userId: string, serverId: string) => ask<ServerAnswer>(userId, serverPath(serverId));
 export const fetchFeatures = (userId: string, serverId: string) => ask<FeaturesAnswer>(userId, `${serverPath(serverId)}/features`);
-export const putFeature = (userId: string, serverId: string, feature: FeatureName, input: FeatureInput) =>
+export const putFeature = (userId: string, serverId: string, feature: FeatureCardName, input: FeatureInput) =>
   ask<FeaturesAnswer>(userId, `${serverPath(serverId)}/features/${feature}`, 'PUT', input);
 export const fetchLogs = (userId: string, serverId: string) => ask<LogsAnswer>(userId, `${serverPath(serverId)}/logs`);
 export const putLogs = (userId: string, serverId: string, input: LogsSaveInput) => ask<LogsAnswer>(userId, `${serverPath(serverId)}/logs`, 'PUT', input);

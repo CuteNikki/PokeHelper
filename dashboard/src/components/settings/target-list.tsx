@@ -25,11 +25,13 @@ export function Count({ count, max }: { count: number; max: number }) {
 
 interface TargetListProps extends ListProps {
   ids: string[];
+  /** Whether only roles that can be given are offered. */
+  givable?: boolean;
   onChange: (ids: string[]) => void;
 }
 
 /** Several channels or roles, added with a picker. */
-export function TargetList({ kind, server, max, ids, onChange }: TargetListProps) {
+export function TargetList({ kind, server, max, ids, givable, onChange }: TargetListProps) {
   const t = useTranslations('pickers');
   const toggle = (id: string) => onChange(toggled(ids, id));
   return (
@@ -40,7 +42,7 @@ export function TargetList({ kind, server, max, ids, onChange }: TargetListProps
           <IconButton icon={X} size='icon-xs' label={t('remove')} onClick={() => toggle(id)} />
         </span>
       ))}
-      <TargetPicker kind={kind} server={server} picked={ids} max={max} onToggle={toggle} />
+      <TargetPicker kind={kind} server={server} picked={ids} max={max} givable={givable} onToggle={toggle} />
       <Count count={ids.length} max={max} />
     </div>
   );

@@ -349,6 +349,20 @@
       "problem": "They can't be saved yet. {problem}",
       "stay": "Stay here",
       "saveAndGo": "Save and go on"
+    },
+    "cards": {
+      "welcome": {
+        "title": "Welcome",
+        "about": "Greet who joins"
+      },
+      "farewell": {
+        "title": "Farewell",
+        "about": "Say goodbye to who leaves"
+      },
+      "join-roles": {
+        "title": "Join roles",
+        "about": "Roles for everyone who joins"
+      }
     }
   },
   "errors": {
@@ -770,8 +784,26 @@
     "hintAccess": "{bot} can't post in #{channel}. Allow it to there, or pick another channel.",
     "hintReady": "Posts it in #{channel}, without a ping.",
     "problem": "{tab}: {problem}",
-    "off": "Welcome and leave messages and join roles are all turned off at the moment.",
-    "turnOn": "Turn on"
+    "titles": {
+      "welcome": "Welcome",
+      "leave": "Farewell"
+    },
+    "joinRoles": {
+      "title": "Join roles",
+      "hint": "Roles everyone gets when they join.",
+      "enabled": {
+        "label": "Give join roles",
+        "hint": "Members who join while this is off get no roles later."
+      },
+      "members": {
+        "label": "Member roles",
+        "hint": "Given to everyone who joins."
+      },
+      "bots": {
+        "label": "Bot roles",
+        "hint": "Given to bots that are added, instead of the member roles."
+      }
+    }
   },
   "levelingPage": {
     "sections": {

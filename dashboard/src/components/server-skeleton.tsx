@@ -27,7 +27,8 @@ export function ServerSkeleton() {
       <SidebarInset className='min-w-0'>
         <ByPage
           pages={{
-            welcome: <WelcomeSkeleton />,
+            welcome: <WelcomeSkeleton kind='welcome' />,
+            farewell: <WelcomeSkeleton kind='leave' />,
             leveling: <LevelingSkeleton />,
             'leveling/*': <LevelingMessagesSkeleton />,
             birthdays: <BirthdaysSkeleton />,

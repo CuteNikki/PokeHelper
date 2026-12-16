@@ -3,7 +3,7 @@ import { SnowflakeUtil, type Guild } from 'discord.js';
 import type { Access } from 'api/access';
 import { asBoolean, asFields } from 'api/content';
 import { ApiError } from 'api/error';
-import type { FeatureName, FeaturesAnswer } from 'api/types';
+import type { FeatureCardName, FeaturesAnswer } from 'api/types';
 import { settle } from 'api/wait';
 
 import { updateGuildBirthdayConfiguration } from 'database/birthday';
@@ -13,7 +13,7 @@ import { enableGuildLeveling, updateGuildLevelingConfiguration } from 'database/
 import { updateGuildLogs } from 'database/logs';
 import { updateGuildStarboard } from 'database/starboard';
 import { updateGuildSuggestions } from 'database/suggestions';
-import { setWelcomeEnabled } from 'database/welcome';
+import { updateJoinRoles, updateWelcomeMessage } from 'database/welcome';
 
 import { runCountingTask } from 'utility/counting/game';
 import { countingChanges } from 'utility/counting/settings';
@@ -29,13 +29,14 @@ const setCountingEnabled = (guildId: string, enabled: boolean) =>
   });
 
 /** How each feature is turned on or off, the same way as by its settings in Discord. */
-const SWITCHES: Record<Exclude<FeatureName, 'messages'>, (guild: Guild, enabled: boolean) => Promise<unknown>> = {
+const SWITCHES: Record<Exclude<FeatureCardName, 'messages'>, (guild: Guild, enabled: boolean) => Promise<unknown>> = {
   leveling: ({ id }, enabled) => (enabled ? enableGuildLeveling(id) : updateGuildLevelingConfiguration(id, { enabled })),
   counting: ({ id }, enabled) => setCountingEnabled(id, enabled),
   birthday: ({ id }, enabled) => updateGuildBirthdayConfiguration(id, { enabled }),
   starboard: ({ id }, enabled) => updateGuildStarboard(id, { enabled }),
   suggestions: ({ id }, enabled) => updateGuildSuggestions(id, { enabled }),
-  welcome: ({ id }, enabled) => setWelcomeEnabled(id, enabled),
+  welcome: ({ id }, enabled) => Promise.all([updateWelcomeMessage(id, 'welcome', { enabled }), updateJoinRoles(id, { enabled })]),
+  farewell: ({ id }, enabled) => updateWelcomeMessage(id, 'leave', { enabled }),
   logs: ({ id }, enabled) => updateGuildLogs(id, { enabled }).then(() => forgetLogConfig(id)),
   'role-menu': setRoleMenusEnabled,
   'temp-voice': ({ id }, enabled) => setFeatureSwitch(id, 'tempVoiceEnabled', enabled),
