@@ -1,6 +1,10 @@
 Your members count up together in one channel, each number by someone else. It sounds easy until someone writes 152 after 150.
 
-## Set it up
+## In the dashboard
+
+Open your server in the [dashboard](/dashboard) and pick **Counting**. Choose a channel and save, and the game starts. Lives, math and the page on the website are there too.
+
+## In Discord
 
 1. Type `/counting-config setup` and pick a channel. One that's used for nothing else works best.
 2. Send `1` there to start the first run.
@@ -27,7 +31,7 @@ counting.settings
 
 ## On the website
 
-Turn on **Counting on the Website** in `/counting-config settings`, and your game gets its own page with your highest number, the current run and who counted the most. Your server also joins the [leaderboards of all servers](/leaderboard), where everyone can see its name and icon. It's off until you turn it on.
+Turn on **Counting on the Website** in `/counting-config settings`, or **Public counting page** in the dashboard, and your game gets its own page with your highest number, the current run and who counted the most. Your server also joins the [leaderboards of all servers](/leaderboard), where everyone can see its name and icon. It's off until you turn it on.
 
 Members who don't want to be named there can press **Hide me** in `/privacy`. They keep their place, without their name and picture.
 

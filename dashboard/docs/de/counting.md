@@ -1,6 +1,10 @@
 Deine Mitglieder zählen zusammen in einem Kanal hoch, jede Zahl von jemand anderem. Klingt leicht, bis nach 150 jemand 152 schreibt.
 
-## Einrichten
+## Im Dashboard
+
+Öffne deinen Server im [Dashboard](/dashboard) und wähl **Zählen**. Such einen Kanal aus und speichere, schon geht das Spiel los. Leben, Mathe und die Seite auf der Website sind auch dort.
+
+## In Discord
 
 1. Schreib `/counting-config setup` und wähl einen Kanal. Am besten einen, der für nichts anderes da ist.
 2. Schick dort eine `1`, um die erste Runde zu starten.
@@ -27,7 +31,7 @@ counting.settings
 
 ## Auf der Website
 
-Schalte **Zählen auf der Website** in `/counting-config settings` ein, und euer Spiel bekommt eine eigene Seite mit eurer höchsten Zahl, der aktuellen Runde und wer am meisten gezählt hat. Dein Server steht dann auch in den [Bestenlisten aller Server](/leaderboard), wo alle seinen Namen und sein Icon sehen. Vorher ist es aus.
+Schalte **Zählen auf der Website** in `/counting-config settings` ein, oder **Öffentliche Zählseite** im Dashboard, und euer Spiel bekommt eine eigene Seite mit eurer höchsten Zahl, der aktuellen Runde und wer am meisten gezählt hat. Dein Server steht dann auch in den [Bestenlisten aller Server](/leaderboard), wo alle seinen Namen und sein Icon sehen. Vorher ist es aus.
 
 Wer dort nicht mit Namen stehen will, drückt **Mich verstecken** in `/privacy`. Der Platz bleibt, nur ohne Name und Bild.
 
