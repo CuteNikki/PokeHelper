@@ -58,7 +58,8 @@
     "title": "Log in",
     "text": "Log in with Discord to change the bot's settings on the servers you manage.",
     "button": "Log in with Discord",
-    "sees": "It only sees your name, your picture and which servers you're on.",
+    "sees": "You log in on discord.com, so your password never reaches us. We only see your name, your picture and which servers you're on.",
+    "disclaimer": "Poke Helper is an independent bot and isn't affiliated with Discord.",
     "errors": {
       "failed": "That didn't work. Please try again.",
       "expired": "Your login ran out. Please log in again."

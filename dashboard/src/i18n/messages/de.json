@@ -58,7 +58,8 @@
     "title": "Anmelden",
     "text": "Melde dich mit Discord an, um den Bot auf den Servern einzustellen, die du verwaltest.",
     "button": "Mit Discord anmelden",
-    "sees": "Die Website sieht nur deinen Namen, dein Bild und auf welchen Servern du bist.",
+    "sees": "Du meldest dich auf discord.com an, dein Passwort erreicht uns also nie. Wir sehen nur deinen Namen, dein Bild und auf welchen Servern du bist.",
+    "disclaimer": "Poke Helper ist ein unabhängiger Bot und steht in keiner Verbindung zu Discord.",
     "errors": {
       "failed": "Das hat nicht geklappt. Bitte versuch es nochmal.",
       "expired": "Deine Anmeldung ist abgelaufen. Bitte melde dich nochmal an."
