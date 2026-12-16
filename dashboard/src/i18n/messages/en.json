@@ -789,15 +789,55 @@
     "problems": {
       "level": "A level needs to be a whole number from 1 to {max, number}.",
       "multiplier": "A multiplier needs to be above 0 and at most {max, number}."
-    },
-    "link": {
-      "label": "Link",
-      "hint": "Works once it's turned on and saved.",
-      "open": "Open",
-      "copy": "Copy",
-      "copied": "Link copied",
-      "notCopied": "The link couldn't be copied."
     }
+  },
+  "countingPage": {
+    "sections": {
+      "general": "General",
+      "rules": "Rules",
+      "website": "On the website"
+    },
+    "settings": {
+      "enabled": {
+        "label": "Counting",
+        "hint": "While it's off, the channel is left alone."
+      },
+      "channelId": {
+        "label": "Channel",
+        "hint": "Best one that's used for nothing else, as anything but the next number counts as wrong there."
+      },
+      "maxLives": {
+        "label": "Lives",
+        "hint": "A wrong number costs one, and when the last is gone, the count starts over. Without a limit, wrong numbers are only deleted. Changing this refills the lives.",
+        "unlimited": "Unlimited",
+        "count": "{count, plural, one {# life} other {# lives}}"
+      },
+      "regenerateLives": {
+        "label": "Milestones give a life back",
+        "hint": "Up to the most there can be, so it needs more than one."
+      },
+      "allowMath": {
+        "label": "Math",
+        "hint": "Numbers can be written like 1+1, 2*3, 2^3 or 3!."
+      },
+      "milestoneReactions": {
+        "label": "React to milestones",
+        "hint": "With 🎉 on the message that reached it."
+      },
+      "publicLeaderboard": {
+        "label": "Public counting page",
+        "hint": "Everyone can see your count and who counted the most, and your server is ranked with the others. Members can hide themselves with /privacy."
+      }
+    },
+    "rulesHint": "Nobody can count twice in a row. Milestones are numbers like 100, 250, 500 and 1000."
+  },
+  "websiteLink": {
+    "label": "Link",
+    "hint": "Works once it's turned on and saved.",
+    "open": "Open",
+    "copy": "Copy",
+    "copied": "Link copied",
+    "notCopied": "The link couldn't be copied."
   },
   "roleMenusPage": {
     "sections": {

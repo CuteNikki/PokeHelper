@@ -789,15 +789,55 @@
     "problems": {
       "level": "Ein Level muss eine ganze Zahl von 1 bis {max, number} sein.",
       "multiplier": "Ein Multiplikator muss über 0 und höchstens {max, number} sein."
-    },
-    "link": {
-      "label": "Link",
-      "hint": "Geht, sobald sie eingeschaltet und gespeichert ist.",
-      "open": "Öffnen",
-      "copy": "Kopieren",
-      "copied": "Link kopiert",
-      "notCopied": "Der Link konnte nicht kopiert werden."
     }
+  },
+  "countingPage": {
+    "sections": {
+      "general": "Allgemein",
+      "rules": "Regeln",
+      "website": "Auf der Website"
+    },
+    "settings": {
+      "enabled": {
+        "label": "Zählen",
+        "hint": "Solange es aus ist, lässt der Bot den Kanal in Ruhe."
+      },
+      "channelId": {
+        "label": "Kanal",
+        "hint": "Am besten einer nur dafür, denn alles außer der nächsten Zahl gilt dort als falsch."
+      },
+      "maxLives": {
+        "label": "Leben",
+        "hint": "Eine falsche Zahl kostet eins, und ist das letzte weg, geht es wieder bei 0 los. Ohne Limit werden falsche Zahlen nur gelöscht. Eine Änderung füllt die Leben wieder auf.",
+        "unlimited": "Unbegrenzt",
+        "count": "{count} Leben"
+      },
+      "regenerateLives": {
+        "label": "Meilensteine geben ein Leben zurück",
+        "hint": "Nie über das Maximum, es braucht also mehr als eins."
+      },
+      "allowMath": {
+        "label": "Mathe",
+        "hint": "Zahlen gehen auch als Rechnung wie 1+1, 2*3, 2^3 oder 3!."
+      },
+      "milestoneReactions": {
+        "label": "Auf Meilensteine reagieren",
+        "hint": "Mit 🎉 auf der Nachricht, die ihn erreicht hat."
+      },
+      "publicLeaderboard": {
+        "label": "Öffentliche Zählseite",
+        "hint": "Alle sehen, wie weit ihr seid und wer am meisten gezählt hat, und dein Server steht mit den anderen in der Rangliste. Mitglieder können sich mit /privacy verstecken."
+      }
+    },
+    "rulesHint": "Niemand darf zweimal hintereinander zählen. Meilensteine sind Zahlen wie 100, 250, 500 und 1000."
+  },
+  "websiteLink": {
+    "label": "Link",
+    "hint": "Geht, sobald sie eingeschaltet und gespeichert ist.",
+    "open": "Öffnen",
+    "copy": "Kopieren",
+    "copied": "Link kopiert",
+    "notCopied": "Der Link konnte nicht kopiert werden."
   },
   "roleMenusPage": {
     "sections": {

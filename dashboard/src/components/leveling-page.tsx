@@ -1,10 +1,8 @@
 'use client';
 
 import type { LevelingAnswer, LevelingSettings, ServerAnswer } from 'bot/api';
-import { Copy, ExternalLink } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId } from 'react';
-import { toast } from 'sonner';
 
 import { saveLeveling } from '@/app/dashboard/[serverId]/leveling/actions';
 import { PageHeader } from '@/components/page-header';
@@ -14,7 +12,7 @@ import { RoleSelect } from '@/components/settings/role-select';
 import { Section, SELECT_WIDTH, Setting } from '@/components/settings/section';
 import { type Entry, EntryList, TargetList } from '@/components/settings/target-list';
 import type { TargetKind } from '@/components/settings/targets';
-import { Button } from '@/components/ui/button';
+import { WebsiteLink, WebsiteLinkSetting } from '@/components/settings/website-link';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { useDraft } from '@/hooks/use-draft';
@@ -89,9 +87,7 @@ function Layout({ limits, toggle, channel, role, rewards, multipliers, link, fil
       </Section>
       <Section title={t('sections.website')}>
         {setting('publicLeaderboard', toggle('publicLeaderboard'))}
-        <Setting label={t('link.label')} hint={t('link.hint')} wide>
-          {link}
-        </Setting>
+        <WebsiteLinkSetting>{link}</WebsiteLinkSetting>
       </Section>
       <Section title={t('sections.filters')} hint={t('filtersHint')}>
         {FILTERS.map(({ key, kind }) => (
@@ -104,29 +100,6 @@ function Layout({ limits, toggle, channel, role, rewards, multipliers, link, fil
           </div>
         ))}
       </Section>
-    </div>
-  );
-}
-
-/** Opens the leaderboard's page or copies its address. The buttons stay in their place while there's no page yet. */
-function LeaderboardLink({ serverId, isThere }: { serverId: string; isThere: boolean }) {
-  const t = useTranslations('levelingPage.link');
-  const path = leaderboardPath(serverId);
-  const copy = () =>
-    navigator.clipboard.writeText(new URL(path, window.location.origin).href).then(
-      () => toast.success(t('copied')),
-      () => toast.error(t('notCopied')),
-    );
-  return (
-    <div className='grid grid-cols-2 gap-2 @md/field-group:w-52'>
-      <Button variant='outline' disabled={!isThere} onClick={() => window.open(path, '_blank', 'noopener')}>
-        <ExternalLink />
-        {t('open')}
-      </Button>
-      <Button variant='outline' disabled={!isThere} onClick={copy}>
-        <Copy />
-        {t('copy')}
-      </Button>
     </div>
   );
 }
@@ -201,7 +174,7 @@ export function LevelingPage({ server, leveling }: { server: ServerAnswer; level
             onChange={(entries) => set({ [key]: entries.map(({ id: targetId, value }) => ({ id: targetId, multiplier: value })) })}
           />
         )}
-        link={<LeaderboardLink serverId={server.id} isThere={answer.settings.enabled && answer.settings.publicLeaderboard} />}
+        link={<WebsiteLink path={leaderboardPath(server.id)} isThere={answer.settings.enabled && answer.settings.publicLeaderboard} />}
         filter={(key, kind) => <TargetList kind={kind} server={server} max={limits.list} ids={settings[key]} onChange={(ids) => set({ [key]: ids })} />}
       />
       <SaveBar {...bar} />
