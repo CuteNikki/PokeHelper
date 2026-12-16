@@ -1138,7 +1138,7 @@
       "numbers": "numbers",
       "lives": "{count, plural, one {# life} other {# lives}}",
       "empty": "No server has put its counting game here yet.",
-      "noLives": "∞ lives"
+      "noLives": "Unlimited lives"
     },
     "globalLeveling": {
       "title": "XP leaderboards",
