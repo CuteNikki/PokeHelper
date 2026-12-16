@@ -332,7 +332,8 @@
     },
     "state": {
       "active": "{count} active",
-      "saved": "{count} saved"
+      "saved": "{count} saved",
+      "notSetUp": "Not set up"
     },
     "change": "Change",
     "changeFeature": "Change {name}",

@@ -27,7 +27,8 @@ function State({ serverId, page, state, name }: FeatureCardProps & { name: strin
       <FeatureSwitch serverId={serverId} feature={cardOf(page)} enabled={enabled} name={name} count={count === null ? undefined : t('active', { count })} />
     );
   }
-  return count ? t('saved', { count }) : null;
+  // What needs more than a switch, like a channel or a first menu, says so instead
+  return count ? t('saved', { count }) : t('notSetUp');
 }
 
 /** What can be done with a card, above the link that covers all of it. */
