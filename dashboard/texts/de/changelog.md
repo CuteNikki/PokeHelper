@@ -28,6 +28,8 @@ Was es Neues bei Poke Helper gibt, das Neueste zuerst. Kleine Fehlerbehebungen s
 
 **[Temporäre Sprachkanäle](/docs/temporary-voice) im Dashboard.** Ändere alle Beitrittskanäle an einem Ort, und sieh gleich, wie die neuen Kanäle heißen.
 
+**[Sticky-Nachrichten](/docs/sticky-messages) im Dashboard.** Füg die Nachrichten hinzu, die unten im Kanal bleiben, ändere oder entferne sie, mit einer Vorschau von jeder.
+
 **Mehrere Rollen.** Den Satz über die Rollen eines Levels kannst du für eine Rolle und für mehrere unterschiedlich schreiben.
 
 **Mehr Beispiele.** Jede Nachricht im Dashboard hat mehr Beispiele zum Anfangen, von einer leisen Zeile bis zur Trainerkarte, und die Zeilen von Ranglisten, Level-Belohnungen und dem Alter haben eigene, wie Medaillen für die besten 3.

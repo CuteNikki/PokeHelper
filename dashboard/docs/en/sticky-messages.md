@@ -1,6 +1,12 @@
 A message that stays at the bottom of a channel, like what it's for or how to post in it.
 
-## Set one
+## In the dashboard
+
+1. Open your server in the [dashboard](/dashboard) and pick **Sticky messages**.
+2. Press **Add sticky message**, pick the channel and write the text. The preview shows it the way Discord will.
+3. Save, and it's posted at the bottom of the channel right away. Removing one takes it out of its channel.
+
+## In Discord
 
 Type `/sticky set` in the channel and write the text. To change it, use the same command again.
 

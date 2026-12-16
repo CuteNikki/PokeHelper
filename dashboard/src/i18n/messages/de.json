@@ -2096,5 +2096,33 @@
       "blocked": "Poke Helper darf in {category} keine Kanäle erstellen.",
       "blockedServer": "Poke Helper darf außerhalb der Kategorien keine Kanäle erstellen."
     }
+  },
+  "stickyPage": {
+    "general": "Allgemein",
+    "enabled": {
+      "label": "Sticky-Nachrichten",
+      "hint": "Halte sie unten in ihren Kanälen. Ausgeschaltet werden sie aus den Kanälen genommen, aber behalten."
+    },
+    "none": "Es gibt noch keine Sticky-Nachrichten.",
+    "add": "Sticky-Nachricht hinzufügen",
+    "noChannel": "Jede Sticky-Nachricht braucht einen Kanal.",
+    "noText": "Jede Sticky-Nachricht braucht einen Text.",
+    "tooLong": "Eine Sticky-Nachricht kann höchstens {max} Zeichen haben.",
+    "sticky": {
+      "title": "Sticky-Nachricht {position}",
+      "remove": "Entfernen",
+      "channel": {
+        "label": "Kanal",
+        "hint": "Wo sie unten bleibt. Jeder Kanal kann eine haben.",
+        "gone": "Der Kanal wurde gelöscht. Wähl einen anderen."
+      },
+      "text": {
+        "label": "Text",
+        "hint": "Wird unter neuen Nachrichten noch mal gepostet, sobald im Kanal kurz Ruhe ist.",
+        "length": "Zeichen im Text",
+        "placeholder": "Schreib, was unten bleiben soll, wie die Regeln dieses Kanals."
+      },
+      "preview": "Vorschau"
+    }
   }
 }

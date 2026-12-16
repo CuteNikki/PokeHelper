@@ -16,20 +16,9 @@ import { getSticky } from 'database/sticky';
 
 import { getTranslate } from 'utility/i18next';
 import { createResponse, sendError, sendResponse } from 'utility/response';
-import { removeSticky, runStickyTask } from 'utility/sticky';
+import { removeSticky, runStickyTask, STICKY_CHANNEL_TYPES } from 'utility/sticky';
 import { renderStickyList } from 'utility/stickyList';
 import { buildStickyModal, stickyChannelProblem } from 'utility/stickyModal';
-
-/** The channels a sticky message can be in: the ones messages are sent in. */
-const STICKY_CHANNEL_TYPES = [
-  ChannelType.GuildText,
-  ChannelType.GuildAnnouncement,
-  ChannelType.GuildVoice,
-  ChannelType.GuildStageVoice,
-  ChannelType.PublicThread,
-  ChannelType.PrivateThread,
-  ChannelType.AnnouncementThread,
-] as const;
 
 export default new Command({
   data: new SlashCommandBuilder()

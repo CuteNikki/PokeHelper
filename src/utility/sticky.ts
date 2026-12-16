@@ -1,4 +1,13 @@
-import { type Client, ContainerBuilder, type GuildTextBasedChannel, type Message, MessageFlags, RESTJSONErrorCodes, TextDisplayBuilder } from 'discord.js';
+import {
+  ChannelType,
+  type Client,
+  ContainerBuilder,
+  type GuildTextBasedChannel,
+  type Message,
+  MessageFlags,
+  RESTJSONErrorCodes,
+  TextDisplayBuilder,
+} from 'discord.js';
 
 import { getFeatureSwitches, setFeatureSwitch } from 'database/features';
 import { deleteSticky, getGuildStickies, getSticky, getStickyChannelIds, setStickyMessageId } from 'database/sticky';
@@ -11,6 +20,17 @@ import { markBotDelete } from 'utility/logs/botDeletes';
 import { KeyedQueue } from 'utility/queue';
 import type { ResponsePayload } from 'utility/response';
 import { ThemeColors } from 'utility/theme';
+
+/** The channels a sticky message can be in: the ones messages are sent in. */
+export const STICKY_CHANNEL_TYPES = [
+  ChannelType.GuildText,
+  ChannelType.GuildAnnouncement,
+  ChannelType.GuildVoice,
+  ChannelType.GuildStageVoice,
+  ChannelType.PublicThread,
+  ChannelType.PrivateThread,
+  ChannelType.AnnouncementThread,
+] as const;
 
 /** The custom ID of the popup a sticky message is written in, followed by its channel's ID. */
 export const STICKY_MODAL_PREFIX = 'sticky:';

@@ -2096,5 +2096,33 @@
       "blocked": "Poke Helper isn't allowed to make channels in {category}.",
       "blockedServer": "Poke Helper isn't allowed to make channels outside of the categories."
     }
+  },
+  "stickyPage": {
+    "general": "General",
+    "enabled": {
+      "label": "Sticky messages",
+      "hint": "Keep them at the bottom of their channels. Turned off, they are taken out of the channels but kept."
+    },
+    "none": "There are no sticky messages yet.",
+    "add": "Add sticky message",
+    "noChannel": "Every sticky message needs a channel.",
+    "noText": "Every sticky message needs a text.",
+    "tooLong": "A sticky message can have {max} characters at most.",
+    "sticky": {
+      "title": "Sticky message {position}",
+      "remove": "Remove",
+      "channel": {
+        "label": "Channel",
+        "hint": "Where it stays at the bottom. Each channel can have one.",
+        "gone": "The channel was deleted. Pick another one."
+      },
+      "text": {
+        "label": "Text",
+        "hint": "Posted again below new messages once the channel is quiet for a moment.",
+        "length": "characters in the text",
+        "placeholder": "Write what stays at the bottom, like the rules of this channel."
+      },
+      "preview": "Preview"
+    }
   }
 }

@@ -28,6 +28,8 @@ What's new in Poke Helper, newest first. Small fixes aren't listed.
 
 **[Temporary voice](/docs/temporary-voice) in the dashboard.** Change all your join channels in one place, and see what the new channels will be called.
 
+**[Sticky messages](/docs/sticky-messages) in the dashboard.** Add, change and remove the messages that stay at the bottom of a channel, with a preview of each.
+
 **Several roles.** The sentence about the roles of a level can be written differently for one role and for several.
 
 **More examples.** Every message in the dashboard has more examples to start from, from a quiet line to a trainer card, and the lines of rankings, level rewards and ages have their own, like medals for the top 3.

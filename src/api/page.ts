@@ -16,7 +16,7 @@ interface SettingsPage<Row, Settings> {
   /** The settings as they're saved, for ones that have to be looked at with what they were before, like a message with roles on its buttons. */
   resolve?: (access: Access, settings: Settings, current: Settings) => Promise<Settings>;
   /** Saves them, unless they were changed since the row was loaded. Whether they were saved. */
-  save: (guildId: string, settings: Settings, row: Row) => Promise<boolean>;
+  save: (guildId: string, settings: Settings, row: Row, access: Access) => Promise<boolean>;
 }
 
 /** A page of settings which are all saved at once. */
@@ -41,7 +41,7 @@ export function createSettingsPage<Row, Settings>({ load, settingsOf, asSettings
       const current = settingsOf(row, access);
       check(access, settings, current);
       const resolved = resolve ? await resolve(access, settings, current) : settings;
-      if (!(await save(access.guild.id, resolved, row))) throw new ApiError('outdated');
+      if (!(await save(access.guild.id, resolved, row, access))) throw new ApiError('outdated');
       return get(access);
     },
   };

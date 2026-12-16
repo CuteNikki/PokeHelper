@@ -1058,6 +1058,35 @@ export interface TempVoicePageSettings {
   creators: TempVoiceCreatorSettings[];
 }
 
+/** A channel's sticky message. Mentions are written by name. */
+export interface StickySettings {
+  channelId: string;
+  text: string;
+}
+
+export interface StickyPageSettings {
+  /** Whether they stay at the bottom of their channels. Turned off, they're taken out of the channels but kept. */
+  enabled: boolean;
+  /** The oldest first. */
+  stickies: StickySettings[];
+}
+
+/** GET and PUT /servers/:id/sticky-messages. */
+export interface StickyAnswer {
+  settings: StickyPageSettings;
+  version: string;
+  limits: { stickies: number; text: number };
+  /** Channels the bot isn't allowed to post in. */
+  blockedChannels: string[];
+  /** What's above each sticky message when it's posted, in the server's language. */
+  label: string;
+}
+
+export interface StickySaveInput {
+  settings: StickyPageSettings;
+  version: string;
+}
+
 /** GET and PUT /servers/:id/temporary-voice. */
 export interface TempVoiceAnswer {
   settings: TempVoicePageSettings;

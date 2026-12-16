@@ -23,7 +23,7 @@ export const FEATURE_GROUPS: { label: keyof Messages['dashboard']['groups']; pag
       { feature: 'welcome', card: { name: 'farewell', icon: UserMinus }, path: 'farewell', command: '/welcome-config' },
       { feature: 'messages', path: 'custom-messages', command: '/message-config' },
       { feature: 'role-menu', path: 'role-menus', command: '/role-menu-config' },
-      { feature: 'sticky', command: '/sticky' },
+      { feature: 'sticky', path: 'sticky-messages', command: '/sticky' },
     ],
   },
   {

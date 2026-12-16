@@ -12,6 +12,7 @@ import { RoleMenuSkeleton } from '@/components/role-menus/menu-page';
 import { RoleMenusSkeleton } from '@/components/role-menus/list-page';
 import { StarboardSkeleton } from '@/components/starboard-page';
 import { SuggestionsSkeleton } from '@/components/suggestions-page';
+import { StickySkeleton } from '@/components/sticky-page';
 import { TempVoiceSkeleton } from '@/components/temporary-voice-page';
 import { TicketPanelsSkeleton } from '@/components/tickets/list-page';
 import { TicketPanelSkeleton } from '@/components/tickets/panel-page';
@@ -39,6 +40,7 @@ export function ServerSkeleton() {
             'role-menus/*': <RoleMenuSkeleton />,
             logs: <LogsSkeleton />,
             starboard: <StarboardSkeleton />,
+            'sticky-messages': <StickySkeleton />,
             suggestions: <SuggestionsSkeleton />,
             'temporary-voice': <TempVoiceSkeleton />,
             tickets: <TicketPanelsSkeleton />,

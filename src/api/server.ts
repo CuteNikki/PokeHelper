@@ -39,6 +39,7 @@ import {
 import { describeBot, describeServer, describeStatus, listServers } from 'api/servers';
 import { getStarboardSettings, saveStarboardSettings } from 'api/starboard';
 import { getSuggestionSettings, saveSuggestionSettings } from 'api/suggestions';
+import { getStickies, saveStickies } from 'api/sticky';
 import { getTempVoice, saveTempVoice } from 'api/tempVoice';
 import {
   createTicketPanelHere,
@@ -204,6 +205,10 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
       return getBirthdays(access);
     case 'PUT birthdays':
       return saveBirthdays(access, await body());
+    case 'GET sticky-messages':
+      return getStickies(access);
+    case 'PUT sticky-messages':
+      return saveStickies(access, await body());
     case 'GET temporary-voice':
       return getTempVoice(access);
     case 'PUT temporary-voice':

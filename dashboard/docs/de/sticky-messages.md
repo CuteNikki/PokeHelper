@@ -1,6 +1,12 @@
 Eine Nachricht, die ganz unten im Kanal bleibt, zum Beispiel wofür er da ist oder wie man dort postet.
 
-## Eine setzen
+## Im Dashboard
+
+1. Öffne deinen Server im [Dashboard](/dashboard) und wähl **Sticky-Nachrichten**.
+2. Klick auf **Sticky-Nachricht hinzufügen**, wähl den Kanal und schreib den Text. Du siehst sie so, wie Discord sie zeigt.
+3. Speicher, und sie wird sofort unten im Kanal gepostet. Entfernst du eine, verschwindet sie aus ihrem Kanal.
+
+## In Discord
 
 Schreib im Kanal `/sticky set` und dann den Text. Zum Ändern nimmst du den gleichen Befehl nochmal.
 
