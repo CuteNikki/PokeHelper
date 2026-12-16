@@ -3,7 +3,6 @@ import {
   ButtonBuilder,
   ButtonStyle,
   channelMention,
-  ChannelType,
   ContainerBuilder,
   type Guild,
   messageLink,
@@ -34,7 +33,7 @@ import {
   ROLE_MENU_CHANNEL_PERMISSIONS,
   syncRoleMenuMessage,
 } from 'utility/roleMenu';
-import { buildSwitchSection, createSettingsPanel, missingBotPermissions, type SettingsPanel } from 'utility/settings';
+import { buildSwitchSection, createSettingsPanel, missingBotPermissions, POST_CHANNEL_TYPES, type SettingsPanel } from 'utility/settings';
 import { ThemeColors } from 'utility/theme';
 
 /** Each menu has its own panel, with the menu's ID after this. */
@@ -60,8 +59,6 @@ export const MAX_NAME_LENGTH = 50;
 export const MAX_TITLE_LENGTH = 100;
 /** Room for rules, say. The posted menu shortens it if its roles need the room, as a message takes 4000 characters of text. */
 export const MAX_DESCRIPTION_LENGTH = 3000;
-/** Where a menu can be posted. */
-export const MENU_CHANNEL_TYPES = [ChannelType.GuildText, ChannelType.GuildAnnouncement] as const satisfies ChannelType[];
 /** How many roles name a menu that has no name or title. */
 const ROLES_IN_NAME = 3;
 const SINGLE = 'single';
@@ -238,7 +235,7 @@ export function getRoleMenuSettings(menuId: string): SettingsPanel {
         category: 'general',
         // A reaction menu moves with the button under the settings, to a message rather than a channel
         hidden: isReactionMenu,
-        channelTypes: MENU_CHANNEL_TYPES,
+        channelTypes: POST_CHANNEL_TYPES,
         required: true,
         botPermissions: ROLE_MENU_CHANNEL_PERMISSIONS,
         label: (t) => t('roleMenu.settings.channel.label'),

@@ -1,4 +1,4 @@
-import { ButtonBuilder, ButtonStyle, ChannelType, inlineCode } from 'discord.js';
+import { ButtonBuilder, ButtonStyle, inlineCode } from 'discord.js';
 
 import { getCustomMessage, updateCustomMessage, type CustomMessage } from 'database/customMessages';
 
@@ -6,7 +6,7 @@ import { buttonIcon } from 'utility/emojis';
 import { CUSTOM_MESSAGE_CONFIG_ID } from 'utility/messages/editor';
 import { boxesOf, MAX_NAME_LENGTH } from 'utility/messages/content';
 import { CUSTOM_MESSAGE_CHANNEL_PERMISSIONS, moveCustomMessage, moveRefusal, setDraftColor } from 'utility/messages/manage';
-import { createSettingsPanel, type SettingsPanel } from 'utility/settings';
+import { createSettingsPanel, POST_CHANNEL_TYPES, type SettingsPanel } from 'utility/settings';
 
 import { formatColor, parseColor } from 'settings/welcome';
 
@@ -55,7 +55,7 @@ export function getCustomMessageSettings(messageId: string): SettingsPanel {
       {
         type: 'channel',
         key: 'channel',
-        channelTypes: [ChannelType.GuildText, ChannelType.GuildAnnouncement],
+        channelTypes: POST_CHANNEL_TYPES,
         botPermissions: CUSTOM_MESSAGE_CHANNEL_PERMISSIONS,
         label: (t) => t('customMessages.settings.channel.label'),
         description: (t) => t('customMessages.settings.channel.description'),

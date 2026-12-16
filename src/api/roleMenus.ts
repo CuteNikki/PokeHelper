@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { type Guild, messageLink } from 'discord.js';
 
 import type { Access } from 'api/access';
-import { checkChannel, checkRoles } from 'api/checks';
+import { checkPostChannel, checkRoles } from 'api/checks';
 import { asBoolean, asFields, asOneOf, asSnowflake, asText, asUniqueList, orNull } from 'api/content';
 import { ApiError } from 'api/error';
 import type {
@@ -21,7 +21,7 @@ import { getFeatureSwitches } from 'database/features';
 import { ensureGuild } from 'database/guild';
 import { countRoleMenus, createRoleMenu, getRoleMenu, getRoleMenus, isMessageTaken, type RoleMenu, saveRoleMenu } from 'database/roleMenu';
 
-import { MAX_DESCRIPTION_LENGTH, MAX_NAME_LENGTH, MAX_TITLE_LENGTH, MENU_CHANNEL_TYPES, roleMenuName } from 'settings/roleMenu';
+import { MAX_DESCRIPTION_LENGTH, MAX_NAME_LENGTH, MAX_TITLE_LENGTH, roleMenuName } from 'settings/roleMenu';
 
 import { parseMessageLink } from 'utility/discord';
 import { DiscordLimits } from 'utility/discordLimits';
@@ -165,12 +165,6 @@ function refuseTaken(error: unknown): never {
   throw isMessageTaken(error) ? new ApiError('taken') : error;
 }
 
-/** Refuse a channel menus can't be posted in, besides the one it's in already. */
-function checkMenuChannel(guild: Guild, channelId: string, current: string | null) {
-  if (channelId !== current && !MENU_CHANNEL_TYPES.some((type) => guild.channels.cache.get(channelId)?.type === type)) throw new ApiError('channel');
-  checkChannel(guild, channelId, current);
-}
-
 export async function createRoleMenuHere({ guild }: Access, body: unknown): Promise<RoleMenuCreateAnswer> {
   const input = asFields(body);
   const name = asText(MAX_NAME_LENGTH)(input.name).trim();
@@ -185,7 +179,7 @@ export async function createRoleMenuHere({ guild }: Access, body: unknown): Prom
     return { id };
   }
   const channelId = asSnowflake(target.channelId);
-  checkMenuChannel(guild, channelId, null);
+  checkPostChannel(guild, channelId, null);
   const { id } = await createRoleMenu(guild.id, name, { channelId });
   return { id };
 }
@@ -252,7 +246,7 @@ export async function saveRoleMenuPage(access: Access, menuId: string, body: unk
   if (settings.requiredRoleIds.some((id) => isUnknown(id) && !menu.requiredRoleIds.includes(id))) throw invalid();
   if (menu.style === 'reactions') {
     if (channelId !== menu.channelId) throw invalid();
-  } else checkMenuChannel(guild, channelId, menu.channelId);
+  } else checkPostChannel(guild, channelId, menu.channelId);
 
   const targets = mentionTargets(guild);
   const changes = {

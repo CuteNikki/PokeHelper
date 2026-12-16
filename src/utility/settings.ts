@@ -43,6 +43,8 @@ import { ThemeColors } from 'utility/theme';
 export const SETTINGS_CUSTOM_ID_PREFIX = 'settings:';
 /** The page of panels without categories. */
 const SINGLE_PAGE = '_';
+/** The channels role menus and custom messages are posted in, which stay there rather than scroll by in a voice channel's chat. */
+export const POST_CHANNEL_TYPES: ChannelType[] = [ChannelType.GuildText, ChannelType.GuildAnnouncement];
 /** Channels messages are sent in (voice chats included) plus categories, for settings that leave out or only use channels. */
 export const MESSAGE_CHANNEL_TYPES = [
   ChannelType.GuildText,
