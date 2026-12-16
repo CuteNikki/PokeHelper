@@ -50,21 +50,21 @@ export default async function Page({ params }: PageProps<'/dashboard/[serverId]'
                 t('common.roles', { count: server.roles.length }),
               ].join(', ')}
             </p>
-            {leaderboards.length > 0 && (
-              <div className='mt-3 flex flex-wrap gap-2'>
-                {leaderboards.map(({ key, path }) => (
-                  <Button key={key} variant='outline' size='sm' className='dark:bg-background dark:hover:bg-muted' asChild>
-                    <Link href={path} prefetch={false}>
-                      <Trophy />
-                      {t(`dashboard.leaderboards.${key}`)}
-                    </Link>
-                  </Button>
-                ))}
-              </div>
-            )}
           </div>
           <PeekingMascot className='absolute right-10 bottom-0 max-sm:hidden' />
         </div>
+        {leaderboards.length > 0 && (
+          <div className='mt-4 flex reveal-load flex-wrap gap-2'>
+            {leaderboards.map(({ key, path }) => (
+              <Button key={key} variant='outline' size='sm' asChild>
+                <Link href={path} prefetch={false}>
+                  <Trophy />
+                  {t(`dashboard.leaderboards.${key}`)}
+                </Link>
+              </Button>
+            ))}
+          </div>
+        )}
         {FEATURE_GROUPS.map((group, index) => (
           <section key={group.label} className='mt-10 reveal-load' style={order(index + 1)}>
             <h3 className='font-heading text-2xl font-extrabold'>{t(`dashboard.groups.${group.label}`)}</h3>
