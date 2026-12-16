@@ -13,7 +13,7 @@ import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { type Block, MAX_BUTTONS, MAX_PICTURES, MAX_TEXT, newButton, newPicture } from '@/lib/message';
+import { type Block, firstSource, MAX_BUTTONS, MAX_PICTURES, MAX_TEXT, newButton, newPicture } from '@/lib/message';
 import type { MessageData } from '@/lib/placeholders';
 
 const replaceById = <T extends { id: string }>(list: T[], changed: T) => list.map((entry) => (entry.id === changed.id ? changed : entry));
@@ -22,8 +22,8 @@ const withoutId = <T extends { id: string }>(list: T[], id: string) => list.filt
 interface BlockFieldsProps {
   block: Block;
   data: MessageData;
-  /** What a text says that wasn't changed. */
-  defaultText: string;
+  /** What a text says that wasn't changed, or null if each is written. */
+  defaultText: string | null;
   /** How long all texts of the message are together, which Discord limits. */
   textLength: number;
   /** Whether its first field takes the focus, as it was just added. */
@@ -56,7 +56,7 @@ export function BlockFields({ block, data, defaultText, textLength, autoFocus, o
             size='sm'
             className='self-start'
             disabled={block.pictures.length >= MAX_PICTURES}
-            onClick={() => onChange({ ...block, pictures: [...block.pictures, newPicture('')] })}
+            onClick={() => onChange({ ...block, pictures: [...block.pictures, newPicture(firstSource(data))] })}
           >
             <Plus />
             {t('pictures.add')}
@@ -98,11 +98,11 @@ const BESIDE = { none: 'besideNothing', picture: 'besidePicture', button: 'besid
 function TextFields({ block, data, defaultText, textLength, autoFocus, onChange }: BlockFieldsProps & { block: Extract<Block, { type: 'text' }> }) {
   const t = useTranslations('editor');
   const id = useId();
-  const text = block.text ?? defaultText;
+  const text = block.text ?? defaultText ?? '';
   const { accessory } = block;
 
   function setBeside(value: string) {
-    if (value === 'picture') onChange({ ...block, accessory: { type: 'picture', picture: newPicture('{user.avatar}') } });
+    if (value === 'picture') onChange({ ...block, accessory: { type: 'picture', picture: newPicture(firstSource(data, 'user.avatar')) } });
     else if (value === 'button') onChange({ ...block, accessory: { type: 'button', button: newButton(t('buttons.new')) } });
     else onChange({ ...block, accessory: null });
   }

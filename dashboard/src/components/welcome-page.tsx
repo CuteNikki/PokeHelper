@@ -18,14 +18,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useDraft } from '@/hooks/use-draft';
-import { KIND_NAMES, MAX_TEXT, type MessageKind, messageProblem, type MessageSettings, type Problem, problemOf, textsOf } from '@/lib/message';
+import { useProblemText } from '@/hooks/use-problem-text';
+import { examplesFor, KIND_NAMES, type MessageKind, messageProblem, type MessageSettings, problemOf, textsOf } from '@/lib/message';
 import { type MessageData, unknownPlaceholders } from '@/lib/placeholders';
-
-/** Why a message can't be posted, in words. */
-function useProblemText() {
-  const t = useTranslations('editor.problems');
-  return (problem: Problem) => t(problem, { max: MAX_TEXT.toLocaleString() });
-}
 
 /** Both messages behind tabs. */
 function KindTabs({
@@ -133,6 +128,7 @@ interface MessageTabProps {
 
 function MessageTab({ data, kind, settings, defaults, onChange }: MessageTabProps) {
   const t = useTranslations();
+  const tEditor = useTranslations('editor');
   const problemText = useProblemText();
   const { server } = data;
   const [isTesting, startTesting] = useTransition();
@@ -164,9 +160,11 @@ function MessageTab({ data, kind, settings, defaults, onChange }: MessageTabProp
   return (
     <MessageEditor
       data={data}
-      kind={kind}
       content={settings.content}
-      defaults={defaults}
+      defaultText={defaults.text[kind]}
+      defaultColor={defaults.color[kind]}
+      examples={examplesFor(kind, defaults, tEditor)}
+      previewHint={tEditor('preview.hint')}
       settings={
         <GeneralSection
           kind={kind}
@@ -212,6 +210,7 @@ export function WelcomeSkeleton() {
       <KindTabs kind='welcome'>
         {(kind) => (
           <EditorLayout
+            previewHint={t('editor.preview.hint')}
             settings={<GeneralSection kind={kind} enabled={toggle} channel={<Skeleton className={`h-8 rounded-lg ${SELECT_WIDTH}`} />} bots={toggle} />}
             preview={
               <>

@@ -11,9 +11,9 @@ import { LocalTime } from '@/components/local-time';
 import { emojiImage, markdown, type Names } from '@/lib/discord/markdown';
 import { isBox } from '@/lib/discord/parts';
 import type { Block, Box, MessageButton, MessageContent, Picture } from '@/lib/message';
-import { sourceOf } from '@/lib/message';
+import { urlOf } from '@/lib/message';
 import { namesToMentions } from '@/lib/mentions';
-import { fillPlaceholders, type MessageData, pictureUrl } from '@/lib/placeholders';
+import { fillPlaceholders, type MessageData } from '@/lib/placeholders';
 
 /** A message of the bot in a Discord chat, around what's in it. */
 export function MessageFrame({ bot, time, children }: { bot: MessageData['bot']; time: number; children: React.ReactNode }) {
@@ -42,10 +42,10 @@ interface MessagePreviewProps {
   content: MessageContent;
   data: MessageData;
   names: Names;
-  /** What a text says that wasn't changed. */
-  defaultText: string;
-  /** The color of a box that has none. */
-  defaultColor: number;
+  /** What a text says that wasn't changed, or null if each is written. */
+  defaultText: string | null;
+  /** The color of a box that has none picked, or null if it then has none. */
+  defaultColor: number | null;
   /** Opens a part in the list under the preview. */
   onOpen: (id: string) => void;
 }
@@ -88,14 +88,14 @@ export function MessagePreview({ content, data, names, defaultText, defaultColor
 interface ViewProps {
   data: MessageData;
   names: Names;
-  defaultText: string;
+  defaultText: string | null;
   onOpen: (id: string) => void;
 }
 
-function BoxView({ box, color, ...view }: ViewProps & { box: Box; color: number }) {
+function BoxView({ box, color, ...view }: ViewProps & { box: Box; color: number | null }) {
   const t = useTranslations('editor.preview');
   return (
-    <div className='accent container' style={{ '--accent': toHex(color) } as React.CSSProperties}>
+    <div className={cn('container', color !== null && 'accent')} style={color === null ? undefined : ({ '--accent': toHex(color) } as React.CSSProperties)}>
       {box.blocks.map((block) => (
         <BlockView key={block.id} block={block} {...view} />
       ))}
@@ -135,7 +135,7 @@ const EMPTY_SIZES: Record<PictureLayout, string> = {
 function PictureView({ picture, data, layout }: { picture: Picture; data: MessageData; layout: PictureLayout }) {
   const t = useTranslations('editor.preview');
   const [isRevealed, setIsRevealed] = useState(false);
-  const url = pictureUrl(sourceOf(picture), data);
+  const url = urlOf(picture, data);
   if (url) {
     // eslint-disable-next-line @next/next/no-img-element -- Any link someone gives, which Next can't resize
     const image = <img src={url} alt={picture.description ?? ''} referrerPolicy='no-referrer' className={cn(layout === 'thumbnail' && 'thumbnail')} />;
@@ -196,7 +196,7 @@ function Gallery({ pictures, data }: { pictures: Picture[]; data: MessageData })
   if (pictures.length === 1) {
     const picture = <PictureView picture={pictures[0]} data={data} layout='single' />;
     // The gallery is as wide as its picture, so an empty one would keep its full width in a narrow window
-    const isEmpty = !pictureUrl(sourceOf(pictures[0]), data);
+    const isEmpty = !urlOf(pictures[0], data);
     return <div className='gallery-line'>{isEmpty ? picture : <div className='gallery single'>{picture}</div>}</div>;
   }
   if (pictures.length === 3) {
@@ -231,7 +231,7 @@ function BlockContent({ block, data, names, defaultText }: Omit<ViewProps, 'onOp
   const t = useTranslations('editor.preview');
   switch (block.type) {
     case 'text': {
-      const text = <TextView text={block.text ?? defaultText} data={data} names={names} />;
+      const text = <TextView text={block.text ?? defaultText ?? ''} data={data} names={names} />;
       const { accessory } = block;
       if (!accessory) return text;
       return (

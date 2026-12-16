@@ -22,7 +22,7 @@ import { useState } from 'react';
 
 import { AddMenu, PART_ICONS } from '@/components/editor/add-menu';
 import { BlockFields } from '@/components/editor/block-fields';
-import { ColorPicker, toHex } from '@/components/editor/color-picker';
+import { ColorDot, ColorPicker } from '@/components/editor/color-picker';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -93,8 +93,8 @@ function boxWhenMoved(rows: Row[], activeId: string, overId: string): Box | null
 interface PartListProps {
   content: MessageContent;
   data: MessageData;
-  defaultText: string;
-  defaultColor: number;
+  defaultText: string | null;
+  defaultColor: number | null;
   /** How long all texts of the message are together. */
   textLength: number;
   /** How many of Discord's components the message takes. */
@@ -118,7 +118,7 @@ export function PartList({ content, data, defaultText, defaultColor, textLength,
   const boxes = content.parts.filter(isBox);
 
   function add(type: PartType, box: Box | null) {
-    const part = type === 'box' ? newBox() : newBlock(type, t('buttons.new'));
+    const part = type === 'box' ? newBox() : newBlock(type, data, t('buttons.new'));
     onChange(placePart(content, part, box?.id ?? null));
     onAdd(part.id);
   }
@@ -215,8 +215,8 @@ interface RowProps {
   box: Box | null;
   boxes: Box[];
   data: MessageData;
-  defaultText: string;
-  defaultColor: number;
+  defaultText: string | null;
+  defaultColor: number | null;
   textLength: number;
   isOpen: boolean;
   isAdded: boolean;
@@ -247,7 +247,11 @@ function SortableRow(props: RowProps) {
       style={{ transform: CSS.Translate.toString(transform), transition }}
       className={cn('relative py-1', inBox && 'pl-6', isDragging && 'z-10 opacity-50')}
     >
-      {inBox && <span aria-hidden className='absolute inset-y-0 left-2 w-1 rounded-full' style={{ backgroundColor: toHex(inBox.color ?? defaultColor) }} />}
+      {inBox && (
+        <span aria-hidden className='absolute inset-y-0 left-2 grid w-1'>
+          <ColorDot color={inBox.color ?? defaultColor} className='size-auto border-0 bg-border' />
+        </span>
+      )}
       {row.kind === 'end' ? (
         <AddMenu onAdd={(type) => props.onAddTo(type, row.box)}>
           <Button variant='ghost' size='sm'>
@@ -279,10 +283,10 @@ function SortableRow(props: RowProps) {
 const rowNumber = (boxes: Box[], box: Box) => boxes.findIndex((entry) => entry.id === box.id) + 1;
 
 /** What's said about a block when it's closed. */
-function summaryOf(block: Block, defaultText: string, t: ReturnType<typeof useTranslations<'editor.summary'>>) {
+function summaryOf(block: Block, defaultText: string | null, t: ReturnType<typeof useTranslations<'editor.summary'>>) {
   switch (block.type) {
     case 'text':
-      return (block.text ?? defaultText).split('\n').find((line) => line.trim()) ?? t('empty');
+      return (block.text ?? defaultText ?? '').split('\n').find((line) => line.trim()) ?? t('empty');
     case 'pictures':
       return t('pictures', { count: block.pictures.length });
     case 'divider':
@@ -294,14 +298,14 @@ function summaryOf(block: Block, defaultText: string, t: ReturnType<typeof useTr
 
 type HeaderProps = Partial<RowProps> & {
   row: Row;
-  defaultColor: number;
+  defaultColor: number | null;
   /** The copy that follows the pointer while it's dragged. */
   isOverlay?: boolean;
   handle?: React.ComponentProps<'button'> & { ref?: React.Ref<HTMLButtonElement> };
 };
 
 /** The row's name, what's in it, and what can be done with it. */
-function RowHeader({ row, boxes = [], defaultText = '', defaultColor, isOpen, isAdded, isOverlay, handle, ...props }: HeaderProps) {
+function RowHeader({ row, boxes = [], defaultText = null, defaultColor, isOpen, isAdded, isOverlay, handle, ...props }: HeaderProps) {
   const t = useTranslations('editor');
   const summaryTexts = useTranslations('editor.summary');
   if (row.kind === 'end') return null;
@@ -384,7 +388,7 @@ function RowHeader({ row, boxes = [], defaultText = '', defaultColor, isOpen, is
 }
 
 /** Moving a block into another box or out of its own, also without dragging it. */
-function PlaceItems({ box, boxes, defaultColor, onPlace }: { box: Box | null; boxes: Box[]; defaultColor: number; onPlace: (box: Box | null) => void }) {
+function PlaceItems({ box, boxes, defaultColor, onPlace }: { box: Box | null; boxes: Box[]; defaultColor: number | null; onPlace: (box: Box | null) => void }) {
   const t = useTranslations('editor.list');
   const others = boxes.filter((entry) => entry.id !== box?.id);
   if (!box && others.length === 0) return null;
@@ -393,7 +397,7 @@ function PlaceItems({ box, boxes, defaultColor, onPlace }: { box: Box | null; bo
       {others.length > 0 && <DropdownMenuLabel>{t('moveInto')}</DropdownMenuLabel>}
       {others.map((entry) => (
         <DropdownMenuItem key={entry.id} onSelect={() => onPlace(entry)}>
-          <span className='size-3 rounded-full' style={{ backgroundColor: toHex(entry.color ?? defaultColor) }} />
+          <ColorDot color={entry.color ?? defaultColor} className='size-3' />
           {t('boxTitle', { number: rowNumber(boxes, entry) })}
         </DropdownMenuItem>
       ))}

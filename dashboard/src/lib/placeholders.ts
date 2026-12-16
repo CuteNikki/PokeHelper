@@ -1,4 +1,15 @@
-import type { CustomMessageInfo, PlaceholderAnswer, ServerAnswer } from 'bot/api';
+import type { CustomMessageInfo, PlaceholderAnswer, ServerAnswer, UploadedPicture } from 'bot/api';
+
+/** Pictures put in a message as files. */
+export interface Uploads {
+  /** The ones there are, by their IDs. */
+  files: ReadonlyMap<string, UploadedPicture>;
+  /** The pictures whose file is being uploaded, by the pictures' own IDs. */
+  uploading: ReadonlySet<string>;
+  urlOf: (id: string) => string;
+  /** Put a file in a picture, which changes once it's uploaded. */
+  upload: (pictureId: string, file: File) => void;
+}
 
 /** What a message is shown with: the server, and what its placeholders say for whoever is logged in. */
 export interface MessageData {
@@ -7,6 +18,8 @@ export interface MessageData {
   placeholders: Record<string, PlaceholderAnswer>;
   /** The server's custom messages, which a button can show. */
   customMessages: CustomMessageInfo[];
+  /** Pictures from files, or none for messages that only take links. */
+  uploads?: Uploads;
   /** When the placeholders were filled, in milliseconds. */
   now: number;
   /** What each placeholder and each style they can take are, in the page's language, by their names. */
@@ -54,9 +67,7 @@ export const PICTURE_SOURCES = [
 ] as const;
 export const pictureSource = (source: string) => PICTURE_SOURCES.find((entry) => entry.value.toLowerCase() === source.trim().toLowerCase());
 
-const isHttpsLink = (text: string) => !/\s/.test(text) && URL.canParse(text) && new URL(text).protocol === 'https:';
-/** Whether it's what the bot takes for a picture. */
-export const isPictureSource = (source: string) => pictureSource(source) !== undefined || isHttpsLink(source.trim());
+export const isHttpsLink = (text: string) => !/\s/.test(text) && URL.canParse(text) && new URL(text).protocol === 'https:';
 
 /** A placeholder with an optional style after a colon, or \{ for a brace that isn't one. */
 export const PLACEHOLDER_PATTERN = /\\\{|\{([\w.]+)(?::(\w+))?\}/g;

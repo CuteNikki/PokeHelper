@@ -370,7 +370,10 @@
     "messageLink": "Das ist kein Link zu einer Nachricht auf diesem Server, oder die Nachricht wurde gelöscht.",
     "reactions": "Der Bot kann dort keine Reaktionen benutzen. Er braucht im Kanal die Rechte Kanal ansehen, Nachrichtenverlauf anzeigen, Reaktionen hinzufügen und Nachrichten verwalten.",
     "taken": "Die Nachricht hat schon ein Rollenmenü.",
-    "noRoom": "Die Nachricht hat zu viele verschiedene Reaktionen, für die vom Menü ist kein Platz. Nimm zuerst ein paar runter."
+    "noRoom": "Die Nachricht hat zu viele verschiedene Reaktionen, für die vom Menü ist kein Platz. Nimm zuerst ein paar runter.",
+    "upload": "Ein hochgeladenes Bild ist weg, weil es nicht rechtzeitig gespeichert wurde. Lade es nochmal hoch.",
+    "notPicture": "Das ist kein Bild, das Discord zeigt. Es gehen PNG, JPEG, GIF und WebP.",
+    "uploads": "Hochgeladene Bilder können bis zu 10 MB groß sein, auch alle einer Nachricht zusammen."
   },
   "pickers": {
     "pickChannel": "Kanal auswählen",
@@ -546,7 +549,11 @@
       "description": "Beschreibung",
       "descriptionHint": "Wird von Screenreadern vorgelesen",
       "spoiler": "Spoiler",
-      "spoilerLabel": "Spoiler, verborgen bis zum Anklicken"
+      "spoilerLabel": "Spoiler, verborgen bis zum Anklicken",
+      "upload": "Eine Datei",
+      "pickFile": "Datei auswählen",
+      "uploading": "Wird hochgeladen...",
+      "fileLabel": "{picture}: {name}"
     },
     "buttons": {
       "number": "Button {number}",
@@ -569,7 +576,7 @@
       "messageHint": "Nur wer klickt, sieht sie.",
       "messageGone": "Die Nachricht, die er gezeigt hat, wurde gelöscht. Wähl eine andere aus.",
       "messageNotPosted": "Sie ist noch nicht gepostet, also bekommen Mitglieder einen Fehler, bis sie es ist.",
-      "noMessages": "Es gibt noch keine geposteten Nachrichten. Erstell eine auf Discord mit /message-config create.",
+      "noMessages": "Es gibt noch keine geposteten Nachrichten. Erstell eine unter Eigene Nachrichten.",
       "color": "Farbe",
       "colors": {
         "secondary": "Grau",
@@ -608,7 +615,8 @@
         "purple": "Lila",
         "pink": "Pink"
       },
-      "default": "Standard verwenden"
+      "default": "Standard verwenden",
+      "none": "Keine Farbe"
     },
     "preview": {
       "title": "Vorschau",
@@ -632,7 +640,8 @@
       "buttonLabel": "Ein Button hat keine Beschriftung.",
       "buttonLink": "Ein Button braucht einen Link, wie https://example.com.",
       "buttonRole": "Ein Button hat noch keine Rolle.",
-      "buttonMessage": "Ein Button hat noch keine Nachricht."
+      "buttonMessage": "Ein Button hat noch keine Nachricht.",
+      "pictureFile": "Ein Bild hat noch keine Datei."
     },
     "emoji": {
       "pick": "Emoji auswählen",

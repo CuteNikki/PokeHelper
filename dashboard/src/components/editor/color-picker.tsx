@@ -24,10 +24,18 @@ const HEX_DIGITS = 6;
 export const toHex = (color: number) => `#${color.toString(16).padStart(HEX_DIGITS, '0')}`;
 const HEX_COLOR = /^#?([0-9a-f]{6})$/i;
 
+/** A small look at a color, or an empty one for none. */
+export const ColorDot = ({ color, className }: { color: number | null; className?: string }) => (
+  <span
+    className={cn('size-4 rounded-full', color === null && 'border border-muted-foreground', className)}
+    style={color === null ? undefined : { backgroundColor: toHex(color) }}
+  />
+);
+
 interface ColorPickerProps {
   color: number | null;
-  /** What a box without a color gets. */
-  defaultColor: number;
+  /** What a box without a color gets, or null if it just has none. */
+  defaultColor: number | null;
   /** Shows only the color on narrow screens, where the name doesn't fit. */
   isCompact?: boolean;
   onChange: (color: number | null) => void;
@@ -50,7 +58,7 @@ export function ColorPicker({ color, defaultColor, isCompact = false, onChange }
     <Popover onOpenChange={() => setTyped(null)}>
       <PopoverTrigger asChild>
         <Button variant='outline' size={isCompact ? 'sm' : 'default'}>
-          <span className='size-4 rounded-full' style={{ backgroundColor: toHex(shown) }} />
+          <ColorDot color={shown} />
           <span className={cn(isCompact && 'max-sm:sr-only')}>{t('label')}</span>
         </Button>
       </PopoverTrigger>
@@ -72,7 +80,7 @@ export function ColorPicker({ color, defaultColor, isCompact = false, onChange }
           <FieldLabel htmlFor={id}>{t('hex')}</FieldLabel>
           <Input
             id={id}
-            value={typed ?? toHex(shown)}
+            value={typed ?? (shown === null ? '' : toHex(shown))}
             maxLength={7}
             spellCheck={false}
             className='font-mono'
@@ -84,7 +92,7 @@ export function ColorPicker({ color, defaultColor, isCompact = false, onChange }
           />
         </Field>
         <Button variant='ghost' disabled={color === null} onClick={() => pick(null)}>
-          {t('default')}
+          {t(defaultColor === null ? 'none' : 'default')}
         </Button>
       </PopoverContent>
     </Popover>

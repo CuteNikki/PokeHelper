@@ -2,6 +2,7 @@ import type {
   Box as BoxOf,
   MessageButton,
   Picture,
+  PictureSource,
   WelcomeAnswer,
   WelcomeBlock as Block,
   WelcomeContent as MessageContent,
@@ -11,8 +12,8 @@ import type {
 } from 'bot/api';
 import type { Messages, useTranslations } from 'next-intl';
 
-import { blocksOf, isBox } from '@/lib/discord/parts';
-import { isPictureSource } from '@/lib/placeholders';
+import { blocksOf, isBox, mapBlocks } from '@/lib/discord/parts';
+import { isHttpsLink, type MessageData, pictureSource, pictureUrl } from '@/lib/placeholders';
 
 export type { Block, MessageButton, MessageContent, MessageKind, MessageSettings, Picture, ServerSettings };
 export type { ButtonAction, ButtonColor, RoleMode } from 'bot/api';
@@ -39,22 +40,31 @@ const ID_LENGTH = 8;
 /** An ID for a part. Not crypto.randomUUID, which browsers only have on https. */
 export const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(ID_LENGTH / 2)), (byte) => byte.toString(16).padStart(2, '0')).join('');
 
-export const newPicture = (url: string, id = newId()): Picture => ({ id, source: { url }, description: null, spoiler: false });
+export const newPicture = (source: PictureSource, id = newId()): Picture => ({ id, source, description: null, spoiler: false });
 export const newButton = (label: string): MessageButton => ({ id: newId(), label, emoji: null, color: 'secondary', action: { type: 'link', url: '' } });
 
-/** The link or placeholder of a picture. Uploads aren't possible here yet. */
-export const sourceOf = (picture: Picture) => ('url' in picture.source ? picture.source.url : '');
+/** What a new picture is: the placeholder that fits where it is, or none yet. Messages without placeholders are the ones that take uploads. */
+export function firstSource({ placeholders, uploads }: MessageData, placeholder = ''): PictureSource {
+  if (uploads) return { upload: '' };
+  return { url: placeholder in placeholders ? `{${placeholder}}` : '' };
+}
+
+/** Where a picture is loaded from, or null while it's none. */
+export function urlOf({ source }: Picture, data: MessageData) {
+  if ('url' in source) return pictureUrl(source.url, data);
+  return source.upload ? (data.uploads?.urlOf(source.upload) ?? null) : null;
+}
 
 export const newBox = (blocks: Block[] = []): Box => ({ id: newId(), type: 'box', color: null, spoiler: false, blocks });
 
 /** A new block of the type, whose button is called what's given. */
-export function newBlock(type: BlockType, buttonLabel: string): Block {
+export function newBlock(type: BlockType, data: MessageData, buttonLabel: string): Block {
   const id = newId();
   switch (type) {
     case 'text':
       return { id, type, text: '', accessory: null };
     case 'pictures':
-      return { id, type, pictures: [newPicture('{server.banner}')] };
+      return { id, type, pictures: [newPicture(firstSource(data, 'server.banner'))] };
     case 'divider':
       return { id, type, line: true, spacing: 'small' };
     case 'buttons':
@@ -67,6 +77,22 @@ const picturesOf = (content: MessageContent) =>
     if (block.type === 'pictures') return block.pictures;
     return block.type === 'text' && block.accessory?.type === 'picture' ? [block.accessory.picture] : [];
   });
+
+/** The IDs of the uploaded pictures in the content, each once. */
+export const uploadsOf = (content: MessageContent) => [
+  ...new Set(picturesOf(content).flatMap(({ source }) => ('upload' in source && source.upload ? [source.upload] : []))),
+];
+
+/** Change what one picture is, wherever it is in the content. It stays as it is if the picture is gone. */
+export function setPictureSource(content: MessageContent, id: string, source: PictureSource): MessageContent {
+  const changed = (picture: Picture) => (picture.id === id ? { ...picture, source } : picture);
+  return mapBlocks(content, (block): Block[] => {
+    if (block.type === 'pictures') return [{ ...block, pictures: block.pictures.map(changed) }];
+    if (block.type === 'text' && block.accessory?.type === 'picture')
+      return [{ ...block, accessory: { ...block.accessory, picture: changed(block.accessory.picture) } }];
+    return [block];
+  });
+}
 
 const buttonsOf = (content: MessageContent) =>
   blocksOf(content).flatMap((block) => {
@@ -99,18 +125,21 @@ export type EditorTexts = ReturnType<typeof useTranslations<'editor'>>;
 /** Why a message can't be saved or posted yet, by its text in editor.problems. */
 export type Problem = keyof Messages['editor']['problems'];
 
-/** Why a message can't be saved or posted yet, or null if it can. The bot checks it again. */
-export function messageProblem(content: MessageContent): Problem | null {
-  // Like the bot, which leaves out what shows nothing
-  const isEmpty = blocksOf(content).every((block) => {
+/** Whether the message shows anything. Like the bot, which leaves out what doesn't. */
+export const isEmpty = (content: MessageContent) =>
+  blocksOf(content).every((block) => {
     if (block.type === 'text') return block.text?.trim() === '';
     if (block.type === 'pictures') return block.pictures.length === 0;
     return block.type === 'buttons' && block.buttons.length === 0;
   });
-  if (isEmpty) return 'empty';
+
+/** Why something of a message isn't right yet, or null if all is, which it also is with nothing in it. The bot checks it again. */
+export function partsProblem(content: MessageContent, takesPlaceholders: boolean): Problem | null {
   if (textsOf(content).reduce((sum, text) => sum + text.length, 0) > MAX_TEXT) return 'tooLong';
   if (countComponents(content) > MAX_PARTS) return 'tooMany';
-  if (picturesOf(content).some((picture) => !isPictureSource(sourceOf(picture)))) return 'pictureLink';
+  const sources = picturesOf(content).map((picture) => picture.source);
+  if (sources.some((source) => 'upload' in source && !source.upload)) return 'pictureFile';
+  if (sources.some((source) => 'url' in source && !isHttpsLink(source.url.trim()) && !(takesPlaceholders && pictureSource(source.url)))) return 'pictureLink';
   const buttons = buttonsOf(content);
   if (buttons.some((button) => !button.label?.trim() && !button.emoji)) return 'buttonLabel';
   if (buttons.some(({ action }) => action.type === 'link' && !isButtonLink(action.url))) return 'buttonLink';
@@ -118,6 +147,9 @@ export function messageProblem(content: MessageContent): Problem | null {
   if (buttons.some(({ action }) => action.type === 'message' && !action.messageId)) return 'buttonMessage';
   return null;
 }
+
+/** Why a welcome or leave message can't be saved or posted yet, or null if it can. */
+export const messageProblem = (content: MessageContent): Problem | null => (isEmpty(content) ? 'empty' : partsProblem(content, true));
 
 /** Which message can't be saved yet and why, or null if all can. */
 export function problemOf(settings: ServerSettings): { kind: MessageKind; problem: Problem } | null {
@@ -134,8 +166,9 @@ export interface Example {
   content: MessageContent;
 }
 
-const text = (id: string, value: string): Block => ({ id, type: 'text', text: value, accessory: null });
-const box = (id: string, color: number | null, blocks: Block[]): Box => ({ id, type: 'box', color, spoiler: false, blocks });
+/** The parts of examples, with IDs of their own. */
+export const textBlock = (id: string, value: string): Block => ({ id, type: 'text', text: value, accessory: null });
+export const boxOf = (id: string, color: number | null, blocks: Block[]): Box => ({ id, type: 'box', color, spoiler: false, blocks });
 
 /** Messages to start from, in the editor's language, so nobody begins with an empty one. The first is the one every server has until it's changed. */
 export function examplesFor(kind: MessageKind, defaults: WelcomeAnswer['defaults'], t: EditorTexts): Example[] {
@@ -145,14 +178,14 @@ export function examplesFor(kind: MessageKind, defaults: WelcomeAnswer['defaults
     content,
   });
   // Raw, as the texts have the placeholders' braces
-  const line = example('line', { parts: [text('line', t.raw(kind === 'welcome' ? 'exampleText.welcomeLine' : 'exampleText.leaveLine') as string)] });
+  const line = example('line', { parts: [textBlock('line', t.raw(kind === 'welcome' ? 'exampleText.welcomeLine' : 'exampleText.leaveLine') as string)] });
   const steps = example('steps', {
     parts: [
-      box('steps-box', 0x3b4cca, [
-        { id: 'steps-banner', type: 'pictures', pictures: [newPicture('{server.banner}', 'steps-picture')] },
-        text('steps-title', t.raw('exampleText.stepsTitle') as string),
+      boxOf('steps-box', 0x3b4cca, [
+        { id: 'steps-banner', type: 'pictures', pictures: [newPicture({ url: '{server.banner}' }, 'steps-picture')] },
+        textBlock('steps-title', t.raw('exampleText.stepsTitle') as string),
         { id: 'steps-divider', type: 'divider', line: true, spacing: 'small' },
-        text('steps-list', t.raw('exampleText.stepsList') as string),
+        textBlock('steps-list', t.raw('exampleText.stepsList') as string),
       ]),
       {
         id: 'steps-buttons',

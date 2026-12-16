@@ -370,7 +370,10 @@
     "messageLink": "That's not the link of a message on this server, or the message was deleted.",
     "reactions": "The bot can't use reactions there. It needs View Channel, Read Message History, Add Reactions and Manage Messages in that channel.",
     "taken": "That message already has a role menu.",
-    "noRoom": "The message has too many different reactions, so there's no room for the menu's. Take some off it first."
+    "noRoom": "The message has too many different reactions, so there's no room for the menu's. Take some off it first.",
+    "upload": "An uploaded picture is gone, as it wasn't saved in time. Upload it again.",
+    "notPicture": "That's not a picture Discord shows. It takes PNG, JPEG, GIF and WebP.",
+    "uploads": "Uploaded pictures can be up to 10 MB, also all of a message together."
   },
   "pickers": {
     "pickChannel": "Pick a channel",
@@ -546,7 +549,11 @@
       "description": "Description",
       "descriptionHint": "Read out by screen readers",
       "spoiler": "Spoiler",
-      "spoilerLabel": "Spoiler, hidden until clicked"
+      "spoilerLabel": "Spoiler, hidden until clicked",
+      "upload": "An upload",
+      "pickFile": "Choose a file",
+      "uploading": "Uploading...",
+      "fileLabel": "{picture}: {name}"
     },
     "buttons": {
       "number": "Button {number}",
@@ -569,7 +576,7 @@
       "messageHint": "Only whoever clicks sees it.",
       "messageGone": "The message it showed was deleted. Pick another one.",
       "messageNotPosted": "It isn't posted yet, so members get an error until it is.",
-      "noMessages": "There are no posted messages yet. Make one on Discord with /message-config create.",
+      "noMessages": "There are no posted messages yet. Make one under Custom messages.",
       "color": "Color",
       "colors": {
         "secondary": "Grey",
@@ -608,7 +615,8 @@
         "purple": "Purple",
         "pink": "Pink"
       },
-      "default": "Use the default"
+      "default": "Use the default",
+      "none": "No color"
     },
     "preview": {
       "title": "Preview",
@@ -632,7 +640,8 @@
       "buttonLabel": "A button has no label.",
       "buttonLink": "A button needs a link, like https://example.com.",
       "buttonRole": "A button has no role yet.",
-      "buttonMessage": "A button has no message yet."
+      "buttonMessage": "A button has no message yet.",
+      "pictureFile": "A picture has no file yet."
     },
     "emoji": {
       "pick": "Pick an emoji",
