@@ -1,4 +1,4 @@
-import type { Block, BlockOf, Content, SlotBlock } from '../utility/messages/types';
+import type { Block, BlockOf, Content, MessageContent, SlotBlock } from '../utility/messages/types';
 
 export type {
   Box,
@@ -885,6 +885,8 @@ export type ApiErrorCode =
   /** Too many uploaded pictures, or too big ones. */
   | 'uploads'
   | 'postFailed'
+  /** The feature is turned off, which it has to be on for. */
+  | 'featureOff'
   | 'failed';
 
 export interface ApiErrorAnswer {
@@ -1106,5 +1108,158 @@ export interface TempVoiceAnswer {
 
 export interface TempVoiceSaveInput {
   settings: TempVoicePageSettings;
+  version: string;
+}
+
+/** Where a giveaway is: set up but not started, running, or over. */
+export type GiveawayStatus = 'draft' | 'active' | 'ended' | 'cancelled';
+
+/** A giveaway in the list. */
+export interface GiveawaySummary {
+  id: string;
+  /** Counted per server once it starts, or null for a draft. */
+  number: number | null;
+  prize: string;
+  status: GiveawayStatus;
+  channelId: string;
+  /** When it ends or ended, in milliseconds, or null for a draft. */
+  endsAt: number | null;
+  endedAt: number | null;
+  participants: number;
+  winnerCount: number;
+}
+
+/** GET and PUT /servers/:id/giveaways. */
+export interface GiveawaysAnswer {
+  settings: GiveawaysSettings;
+  /** Drafts and running ones, then the ended ones, newest first. */
+  giveaways: GiveawaySummary[];
+  /** How many ended ones there are, of which the newest are listed. */
+  endedTotal: number;
+  limits: {
+    drafts: number;
+    active: number;
+    prize: number;
+    winners: number;
+    /** How long one can run at least and at most, in minutes. */
+    duration: { min: number; max: number };
+  };
+  /** The channels a giveaway could be posted in, if the bot wasn't missing a permission there. */
+  blockedChannels: string[];
+}
+
+export interface GiveawaysSettings {
+  enabled: boolean;
+}
+
+/** POST /servers/:id/giveaways: a new draft, with what it can't be without. */
+export interface GiveawayCreateInput {
+  prize: string;
+  channelId: string;
+  winnerCount: number;
+  durationMinutes: number;
+}
+
+export interface GiveawayCreateAnswer {
+  id: string;
+}
+
+/** A role that gives more chances to win. */
+export interface GiveawayBonusRole {
+  roleId: string;
+  /** The extra entries it gives. */
+  bonus: number;
+}
+
+/** A prize for some of the first places, like 1x Shiny Charizard. */
+export interface GiveawayPlacePrize {
+  name: string;
+  count: number;
+}
+
+/** What can be changed of a draft or running giveaway. */
+export interface GiveawaySettings {
+  prize: string;
+  description: string | null;
+  /** Who it's from as the post says it, or null for whoever set it up. */
+  host: string | null;
+  winnerCount: number;
+  /** How long it runs once started. Only changes for a draft. */
+  durationMinutes: number;
+  /** When it ends, in milliseconds. Only for a running one, null for a draft. */
+  endsAt: number | null;
+  /** Where it's posted, and who's pinged when it starts. Only change for a draft. */
+  channelId: string;
+  pingRoleId: string | null;
+  requiredRoleIds: string[];
+  /** Whether all the required roles are needed, or any one. */
+  requireAllRoles: boolean;
+  blockedRoleIds: string[];
+  minLevel: number | null;
+  minMemberMinutes: number | null;
+  minAccountMinutes: number | null;
+  bonusRoles: GiveawayBonusRole[];
+  placePrizes: GiveawayPlacePrize[];
+  /** How long winners have to claim their prize, or null when they don't have to. */
+  claimMinutes: number | null;
+  winnerRoleId: string | null;
+  dmWinners: boolean;
+}
+
+/** Someone who won, who was replaced if they didn't claim in time or were rerolled. */
+export interface GiveawayWinnerInfo {
+  /** Null for someone who deleted their data. */
+  userId: string | null;
+  prize: string;
+  /** Whether they claimed it, or null when they don't have to. */
+  claimed: boolean | null;
+}
+
+/** Why a giveaway can't be posted where it's set to. */
+export type GiveawayProblem = 'channelGone' | 'permissions';
+
+/** GET and PUT /servers/:id/giveaways/:giveaway, and what its actions answer with. */
+export interface GiveawayAnswer {
+  id: string;
+  number: number | null;
+  status: GiveawayStatus;
+  /** As saved. For an ended one only shown, as it can't change anymore. */
+  settings: GiveawaySettings;
+  version: string;
+  /** Its post as Discord shows it, as saved. */
+  post: MessageContent;
+  problem: GiveawayProblem | null;
+  /** A link to its post, or null while there's none. */
+  url: string | null;
+  participants: number;
+  /** Who won, once it ended, without the ones who were replaced. */
+  winners: GiveawayWinnerInfo[];
+  /** The people its post and winners mention, by name. */
+  people: ServerMember[];
+  isFeatureOn: boolean;
+  /** Whether leveling is on, as only then a level can be asked for. */
+  isLevelingOn: boolean;
+  blockedChannels: string[];
+  /** When it was loaded, which a draft's post is shown as if it started at. */
+  now: number;
+  limits: {
+    prize: number;
+    description: number;
+    host: number;
+    winners: number;
+    duration: { min: number; max: number };
+    claim: { min: number; max: number };
+    /** How long someone has to be on the server or their account be old at most, in minutes. */
+    age: number;
+    level: number;
+    roles: number;
+    bonus: number;
+    placePrizes: number;
+    placePrize: number;
+  };
+}
+
+export interface GiveawaySaveInput {
+  settings: GiveawaySettings;
   version: string;
 }

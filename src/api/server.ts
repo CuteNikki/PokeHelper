@@ -21,6 +21,18 @@ import {
 } from 'api/customMessages';
 import { ApiError } from 'api/error';
 import { switchFeature } from 'api/features';
+import {
+  cancelGiveawayHere,
+  createGiveawayHere,
+  endGiveawayHere,
+  getGiveawayList,
+  getGiveawayPage,
+  removeGiveaway,
+  rerollGiveawayHere,
+  saveGiveawayPage,
+  saveGiveawaysSwitch,
+  startGiveawayHere,
+} from 'api/giveaways';
 import { getPublicLeaderboard } from 'api/leaderboard';
 import { getGlobalLeveling } from 'api/levelingLeaderboard';
 import { getLeveling, saveLeveling } from 'api/leveling';
@@ -131,6 +143,27 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
     }
   }
 
+  if (page === 'giveaways' && action) {
+    switch ([request.method, step].filter(Boolean).join(' ')) {
+      case 'GET':
+        return getGiveawayPage(access, action);
+      case 'PUT':
+        return saveGiveawayPage(access, action, await body());
+      case 'DELETE':
+        return removeGiveaway(access, action);
+      case 'POST start':
+        return startGiveawayHere(access, action);
+      case 'POST end':
+        return endGiveawayHere(access, action);
+      case 'POST cancel':
+        return cancelGiveawayHere(access, action);
+      case 'POST reroll':
+        return rerollGiveawayHere(access, action);
+      default:
+        throw new ApiError('notFound');
+    }
+  }
+
   if (page === 'tickets' && action) {
     switch ([request.method, step].filter(Boolean).join(' ')) {
       case 'GET':
@@ -231,6 +264,12 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
       return createCustomMessageHere(access, await body());
     case 'POST pictures':
       return uploadPicture(access, searchParams.get('name'), new Uint8Array(await request.arrayBuffer()));
+    case 'GET giveaways':
+      return getGiveawayList(access);
+    case 'PUT giveaways':
+      return saveGiveawaysSwitch(access, await body());
+    case 'POST giveaways':
+      return createGiveawayHere(access, await body());
     case 'GET role-menus':
       return getRoleMenuList(access);
     case 'PUT role-menus':

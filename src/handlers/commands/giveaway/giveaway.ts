@@ -24,14 +24,12 @@ import {
 import { getGiveawaySettings } from 'settings/giveaway';
 
 import { DURATION_INPUT_LENGTH, formatNumber } from 'utility/duration';
+import { GIVEAWAY_CHANNEL_TYPES } from 'utility/giveaways/ids';
 import { formatMinutes, parseMinutes } from 'utility/giveaways/input';
 import { renderGiveawayList } from 'utility/giveaways/manage';
 import { getTranslate } from 'utility/i18next';
 import { createResponse } from 'utility/response';
 import { settingsContext } from 'utility/settings';
-
-/** The channels a giveaway can be posted in. */
-const GIVEAWAY_CHANNEL_TYPES = [ChannelType.GuildText, ChannelType.GuildAnnouncement] as const;
 
 export default new Command({
   data: new SlashCommandBuilder()

@@ -1,4 +1,4 @@
-import type { PermissionsString } from 'discord.js';
+import { ChannelType, type PermissionsString } from 'discord.js';
 
 /**
  * Custom IDs of the giveaway list and the panel of a giveaway, after this:
@@ -15,3 +15,6 @@ export const manageId = (action: ManageAction, giveawayId: string) => `${MANAGE_
 
 /** What the bot needs in the channel a giveaway is posted in. Reading the history too, as the winners are announced in a reply to the post. */
 export const GIVEAWAY_CHANNEL_PERMISSIONS: PermissionsString[] = ['ViewChannel', 'SendMessages', 'ReadMessageHistory'];
+
+/** The channels a giveaway can be posted in. Not threads or the chats of voice channels. */
+export const GIVEAWAY_CHANNEL_TYPES = [ChannelType.GuildText, ChannelType.GuildAnnouncement] as const;

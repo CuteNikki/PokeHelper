@@ -434,3 +434,11 @@ export const setEntriesOf = (giveawayId: string, userIds: string[], entries: num
 /** The running giveaways someone entered, with their servers. */
 export const getRunningEntriesOf = (userId: string) =>
   prisma.giveawayEntry.findMany({ where: { userId, giveaway: { status: 'active' } }, select: { giveawayId: true, giveaway: { select: { guildId: true } } } });
+
+/** A server's drafts, the oldest first. */
+export const listDrafts = (guildId: string) =>
+  prisma.giveaway.findMany({
+    where: { guildId, status: 'draft' },
+    orderBy: { createdAt: 'asc' },
+    include: { ...withRoles, _count: { select: { entries: true } } },
+  });
