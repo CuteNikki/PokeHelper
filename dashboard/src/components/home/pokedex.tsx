@@ -1,32 +1,37 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { type Locale, useLocale, useTranslations } from 'next-intl';
 import { cn } from 'cn';
 import { Search } from 'lucide-react';
 import Image from 'next/image';
 
 import { useSteps } from '@/components/motion';
 
-const ENTRIES = ['Charizard', 'Lucario', 'Gardevoir'];
+/** The Pokémon that are looked up, with their cards as the bot draws them in each language, which aren't all equally tall. */
+const ENTRIES = [
+  { picture: 'charizard', en: { name: 'Charizard', height: 802 }, de: { name: 'Glurak', height: 802 } },
+  { picture: 'lucario', en: { name: 'Lucario', height: 791 }, de: { name: 'Lucario', height: 816 } },
+  { picture: 'gardevoir', en: { name: 'Gardevoir', height: 791 }, de: { name: 'Guardevoir', height: 791 } },
+];
+const CARD_WIDTH = 880;
 const TYPING = 90;
 const REST = 4500;
 
 /** Every entry is typed letter by letter, and its picture comes with the last one. */
-const FRAMES = ENTRIES.flatMap((name, entry) =>
-  Array.from(name, (_, index) => ({
-    entry,
-    typed: name.slice(0, index + 1),
-    done: index === name.length - 1,
-    time: index === name.length - 1 ? REST : TYPING,
-  })),
-);
-const DURATIONS = FRAMES.map(({ time }) => time);
+const framesIn = (locale: Locale) =>
+  ENTRIES.flatMap(({ [locale]: { name } }, entry) =>
+    Array.from(name, (_, index) => ({ entry, typed: name.slice(0, index + 1), done: index === name.length - 1 })),
+  );
+const FRAMES = { en: framesIn('en'), de: framesIn('de') };
+const durationsOf = (frames: typeof FRAMES.en) => frames.map(({ done }) => (done ? REST : TYPING));
+const DURATIONS = { en: durationsOf(FRAMES.en), de: durationsOf(FRAMES.de) };
 
 /** Looks up one Pokémon after another, with the pictures the bot really sends. */
 export function Pokedex() {
   const t = useTranslations('demos.pokedex');
-  const { ref, step, round } = useSteps<HTMLDivElement>(DURATIONS);
-  const { entry, typed, done } = FRAMES[step];
+  const locale = useLocale();
+  const { ref, step, round } = useSteps<HTMLDivElement>(DURATIONS[locale]);
+  const { entry, typed, done } = FRAMES[locale][step];
   // The one before stays until the new name is written
   const before = entry === 0 ? (round === 0 ? 0 : ENTRIES.length - 1) : entry - 1;
   const shown = done ? entry : before;
@@ -40,13 +45,13 @@ export function Pokedex() {
         <span className={cn('h-5 w-px bg-foreground', done && 'animate-pulse')} />
       </div>
       <div className='mt-4 grid'>
-        {ENTRIES.map((name, index) => (
+        {ENTRIES.map(({ picture, [locale]: card }, index) => (
           <Image
-            key={name}
-            src={`/pictures/pokedex-${name.toLowerCase()}.webp`}
-            width={880}
-            height={802}
-            alt={t('picture', { name })}
+            key={picture}
+            src={`/pictures/${locale}/pokedex-${picture}.webp`}
+            width={CARD_WIDTH}
+            height={card.height}
+            alt={t('picture', { name: card.name })}
             aria-hidden={index !== shown}
             className={cn('w-full rounded-2xl transition duration-500 [grid-area:1/1] motion-reduce:transition-none', index !== shown && 'scale-97 opacity-0')}
           />
