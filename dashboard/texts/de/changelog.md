@@ -4,7 +4,7 @@ Was es Neues bei Poke Helper gibt, das Neueste zuerst. Kleine Fehlerbehebungen s
 
 ## 16. Dezember 2026
 
-**Bestenlisten von der Übersicht aus.** Die Karten für Leveling und Zählen verlinken auf die Bestenlisten des Servers auf der Website, sobald sie öffentlich sind.
+**Bestenlisten von der Übersicht aus.** Oben in der Übersicht findest du die Leveling- und Zähl-Bestenlisten des Servers auf der Website, sobald sie öffentlich sind.
 
 **Alle Emojis des Bots, in einer Auswahl wie bei Discord.** Neben den blauen Icons kannst du jetzt auch die grauen für Buttons, die Typ-Icons und die Schalter auswählen, und Buttons und Rollenmenüs können sie haben. Die Emoji-Auswahl zeigt alles in einer Liste, mit einer Leiste an der Seite, um zwischen den Bereichen zu springen, und dem Namen des Emojis, auf das du zeigst, darunter.
 

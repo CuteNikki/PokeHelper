@@ -1,6 +1,9 @@
 import { getTranslations } from 'next-intl/server';
 import type { Metadata } from 'next';
 
+import { Trophy } from 'lucide-react';
+import Link from 'next/link';
+
 import { FeatureCard } from '@/components/feature-card';
 import { PageHeader } from '@/components/page-header';
 import { Landscape } from '@/components/scene/landscape';
@@ -8,7 +11,9 @@ import { PeekingMascot } from '@/components/scene/peeking-mascot';
 import { ServerIcon } from '@/components/server-icon';
 import { fetchFeatures } from '@/lib/bot';
 import { order } from '@/lib/order';
+import { countingPath, leaderboardPath } from '@/lib/leaderboard';
 import { cardOf, FEATURE_GROUPS } from '@/lib/pages';
+import { Button } from '@/components/ui/button';
 import { getServer, orNotFound } from '@/lib/servers';
 import { requireSession } from '@/lib/session';
 
@@ -22,6 +27,11 @@ export default async function Page({ params }: PageProps<'/dashboard/[serverId]'
   const { user } = await requireSession();
   const t = await getTranslations();
   const [server, features] = await Promise.all([getServer(serverId), orNotFound(fetchFeatures(user.id, serverId))]);
+  // The server's leaderboards on the website, once they're public
+  const leaderboards = [
+    { key: 'leveling' as const, path: leaderboardPath(serverId), isThere: features.leveling.hasLeaderboard },
+    { key: 'counting' as const, path: countingPath(serverId), isThere: features.counting.hasLeaderboard },
+  ].filter(({ isThere }) => isThere);
 
   return (
     <>
@@ -40,6 +50,18 @@ export default async function Page({ params }: PageProps<'/dashboard/[serverId]'
                 t('common.roles', { count: server.roles.length }),
               ].join(', ')}
             </p>
+            {leaderboards.length > 0 && (
+              <div className='mt-3 flex flex-wrap gap-2'>
+                {leaderboards.map(({ key, path }) => (
+                  <Button key={key} variant='outline' size='sm' className='dark:bg-background dark:hover:bg-muted' asChild>
+                    <Link href={path} prefetch={false}>
+                      <Trophy />
+                      {t(`dashboard.leaderboards.${key}`)}
+                    </Link>
+                  </Button>
+                ))}
+              </div>
+            )}
           </div>
           <PeekingMascot className='absolute right-10 bottom-0 max-sm:hidden' />
         </div>

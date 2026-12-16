@@ -1,5 +1,5 @@
 import { useLocale, useTranslations } from 'next-intl';
-import { ArrowRight, BookOpen, Trophy } from 'lucide-react';
+import { ArrowRight, BookOpen } from 'lucide-react';
 import type { FeatureState } from 'bot/api';
 import { cn } from 'cn';
 import Link from 'next/link';
@@ -7,7 +7,6 @@ import Link from 'next/link';
 import { FeatureSwitch } from '@/components/feature-switch';
 import { Skeleton } from '@/components/ui/skeleton';
 import { guideFor, guidePath } from '@/lib/docs';
-import { countingPath, leaderboardPath } from '@/lib/leaderboard';
 import { localizeCommand } from '@/lib/reference';
 import { cardOf, type FeaturePage, serverPath } from '@/lib/pages';
 
@@ -32,9 +31,6 @@ function State({ serverId, page, state, name }: FeatureCardProps & { name: strin
   return count ? t('saved', { count }) : t('notSetUp');
 }
 
-/** The server's leaderboards on the website, by the card they're linked from. */
-const LEADERBOARDS: Partial<Record<string, (serverId: string) => string>> = { leveling: leaderboardPath, counting: countingPath };
-
 /** What can be done with a card, above the link that covers all of it. */
 const LINK = 'flex items-center gap-1 rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50';
 /** Makes a link cover its card, so clicking anywhere on it works. */
@@ -48,7 +44,6 @@ export function FeatureCard({ serverId, page, state }: FeatureCardProps) {
   const name = page.card ? t(`dashboard.cards.${page.card.name}.title`) : t(`guides.${guide.slug}.title`);
   const Icon = page.card?.icon ?? guide.icon;
   const isSetUp = !state || state.enabled !== null || Boolean(state.count);
-  const leaderboard = serverId && state?.hasLeaderboard ? LEADERBOARDS[cardOf(page)]?.(serverId) : undefined;
   const change = (
     <>
       {t(isSetUp ? 'dashboard.change' : 'dashboard.setUp')} <ArrowRight className='size-3.5' />
@@ -73,18 +68,6 @@ export function FeatureCard({ serverId, page, state }: FeatureCardProps) {
         {!page.path && (
           <p className='mt-1 text-sm text-muted-foreground'>
             {t('dashboard.inDiscord')} <code className='font-mono text-xs text-foreground'>{localizeCommand(page.command, locale)}</code>
-          </p>
-        )}
-        {leaderboard && (
-          <p className='mt-1 text-sm'>
-            <Link
-              href={leaderboard}
-              prefetch={false}
-              aria-label={t('dashboard.leaderboardOf', { name })}
-              className={cn(LINK, 'relative z-10 inline-flex text-muted-foreground transition-colors hover:text-foreground')}
-            >
-              <Trophy className='size-3.5' /> {t('dashboard.leaderboard')}
-            </Link>
           </p>
         )}
         {/* At the bottom, so they line up with the ones of the cards beside it */}
