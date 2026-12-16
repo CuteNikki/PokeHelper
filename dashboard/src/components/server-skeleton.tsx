@@ -1,6 +1,7 @@
 import { AppSidebarSkeleton } from '@/components/app-sidebar';
 import { OverviewSkeleton } from '@/components/dashboard-skeletons';
 import { ByPage } from '@/components/by-page';
+import { CountingSkeleton } from '@/components/counting-page';
 import { CustomMessagesSkeleton } from '@/components/custom-messages/list-page';
 import { CustomMessageSkeleton } from '@/components/custom-messages/message-page';
 import { LevelingSkeleton } from '@/components/leveling-page';
@@ -19,6 +20,7 @@ export function ServerSkeleton() {
           pages={{
             welcome: <WelcomeSkeleton />,
             leveling: <LevelingSkeleton />,
+            counting: <CountingSkeleton />,
             'custom-messages': <CustomMessagesSkeleton />,
             'custom-messages/*': <CustomMessageSkeleton />,
             'role-menus': <RoleMenusSkeleton />,
