@@ -20,7 +20,7 @@ import { getHiddenOnWebsite } from 'database/user';
 import { nextReset } from 'utility/leveling/rules';
 import { clampPage, pageOfPosition } from 'utility/pagination';
 
-const PERIODS: LevelPeriod[] = ['allTime', 'weekly', 'monthly'];
+export const PERIODS: LevelPeriod[] = ['allTime', 'weekly', 'monthly'];
 export const LEADERBOARD_PAGE_SIZE = 25;
 
 /** Which of a server's leaderboards are on the website. */

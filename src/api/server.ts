@@ -8,6 +8,7 @@ import { asSnowflake } from 'api/content';
 import { getGlobalLeaderboard, getPublicCounting } from 'api/countingLeaderboard';
 import { ApiError } from 'api/error';
 import { getPublicLeaderboard } from 'api/leaderboard';
+import { getGlobalLeveling } from 'api/levelingLeaderboard';
 import { getLeveling, saveLeveling } from 'api/leveling';
 import { describeBot, describeServer, describeStatus, listServers } from 'api/servers';
 import { getWelcome, saveWelcome, testWelcome } from 'api/welcome';
@@ -40,7 +41,9 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
     const sender = request.headers.get('X-User-Id');
     const viewerId = sender === null ? null : asSnowflake(sender);
     const shown = searchParams.get('page');
-    if (guildId === undefined) return getGlobalLeaderboard(client, { board: searchParams.get('board'), page: shown }, viewerId);
+    const board = searchParams.get('board');
+    if (page === undefined && guildId === 'counting') return getGlobalLeaderboard(client, { board, page: shown }, viewerId);
+    if (page === undefined && guildId === 'leveling') return getGlobalLeveling(client, { board, period: searchParams.get('period'), page: shown }, viewerId);
     if (page === 'leveling') return getPublicLeaderboard(client, asSnowflake(guildId), { period: searchParams.get('period'), page: shown }, viewerId);
     if (page === 'counting') return getPublicCounting(client, asSnowflake(guildId), shown, viewerId);
     throw new ApiError('notFound');

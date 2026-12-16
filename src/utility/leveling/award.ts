@@ -29,7 +29,7 @@ export async function awardXp(member: GuildMember, config: LevelingConfig, conte
   const xpToAdd = applyMultiplier(baseXp, getMultiplier(config.multipliers, context));
 
   await ensureUser(member.id);
-  const levelingData = await addXpToUser(member.guild.id, member.id, xpToAdd);
+  const levelingData = await addXpToUser(member.guild.id, member.id, xpToAdd, baseXp);
 
   const newLevel = getLevelFromXP(levelingData.xp);
   const oldLevel = getLevelFromXP(levelingData.xp - xpToAdd);

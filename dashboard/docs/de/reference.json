@@ -1962,7 +1962,7 @@
       },
       {
         "label": "Bestenliste auf der Website",
-        "description": "Alle können sie sehen, mit Namen und Bildern. Mitglieder können sich mit `/privacy` verstecken."
+        "description": "Alle können sie sehen, mit Namen und Bildern, und dein Server steht mit den anderen in der Rangliste. Mitglieder können sich mit `/privacy` verstecken."
       },
       {
         "label": "Sieger-Kanal",

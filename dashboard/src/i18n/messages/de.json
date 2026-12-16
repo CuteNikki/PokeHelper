@@ -400,9 +400,9 @@
   "pages": {
     "leaderboard": {
       "label": "Bestenlisten",
-      "short": "Welcher Server am weitesten gezählt hat",
-      "title": "Bestenlisten im Zählen",
-      "about": "Welcher Server am weitesten gezählt hat und wer am meisten."
+      "short": "Server nach Zählen und XP sortiert",
+      "title": "Bestenlisten",
+      "about": "Server und ihre Mitglieder, nach Zählen und XP sortiert."
     },
     "changelog": {
       "label": "Changelog",
@@ -759,7 +759,7 @@
       },
       "publicLeaderboard": {
         "label": "Öffentliche Bestenliste",
-        "hint": "Alle können sie sehen, mit Namen und Bildern. Mitglieder können sich mit /privacy verstecken."
+        "hint": "Alle können sie sehen, mit Namen und Bildern, und dein Server steht mit den anderen in der Rangliste. Mitglieder können sich mit /privacy verstecken."
       }
     },
     "rewardsHint": "Rollen fürs Erreichen eines Levels, bis Level {max, number}. Wer schon so weit ist, bekommt sie auch. Nur Rollen unter der des Bots und deiner können vergeben werden.",
@@ -845,6 +845,7 @@
       "empty": "Wer zuerst 1 schreibt, geht in Führung."
     },
     "global": {
+      "title": "Bestenlisten im Zählen",
       "label": "Sortiert nach",
       "boards": {
         "highest": "Höchste Zahl",
@@ -863,7 +864,24 @@
       "numbers": "Zahlen",
       "lives": "{count} Leben",
       "empty": "Noch kein Server hat sein Zählspiel hierher gestellt.",
-      "join": "Soll dein Server hier stehen? Schalte <link>Zählen auf der Website</link> ein."
+      "noLives": "∞ Leben"
+    },
+    "globalLeveling": {
+      "title": "XP-Bestenlisten",
+      "about": {
+        "servers": "Wie viele XP die Mitglieder jedes Servers zusammen verdient haben.",
+        "members": "Wer die meisten XP verdient hat, auf allen Servern hier zusammen."
+      },
+      "boards": {
+        "servers": "Server",
+        "members": "Mitglieder"
+      },
+      "empty": "Auf den Servern hier hat in dieser Zeit noch niemand XP verdient.",
+      "fair": "Multiplikatoren zählen hier nicht, damit es für alle Server fair ist."
+    },
+    "join": {
+      "counting": "Soll dein Server hier stehen? Schalte <link>Zählen auf der Website</link> ein.",
+      "leveling": "Soll dein Server hier stehen? Schalte die <link>öffentliche Bestenliste</link> ein."
     }
   }
 }

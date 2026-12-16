@@ -207,7 +207,24 @@ export type PublicViewer = { rank: number; page: number; isHidden: boolean } | n
  */
 export type GlobalBoard = 'highest' | 'current' | 'counted' | 'members';
 
-/** GET /leaderboards: counting across all servers that are on the website. */
+/** GET /leaderboards/leveling: XP across all servers that are on the website, before multipliers. */
+export interface GlobalLevelingAnswer {
+  board: 'servers' | 'members';
+  period: 'allTime' | 'weekly' | 'monthly';
+  /** When the period starts over. All time never does. */
+  resetsAt: number | null;
+  /** From 1. */
+  page: number;
+  pages: number;
+  /** How many servers or people are on it. */
+  total: number;
+  /** Empty on the members' board, like members on the other. */
+  servers: { rank: number; xp: number; people: number; server: ServerSummary }[];
+  /** With how many of the servers they earned it on. */
+  members: { rank: number; xp: number; servers: number; isViewer: boolean; person: PublicPerson }[];
+}
+
+/** GET /leaderboards/counting: counting across all servers that are on the website. */
 export interface GlobalLeaderboardAnswer {
   board: GlobalBoard;
   /** From 1. */

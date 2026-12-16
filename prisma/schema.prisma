@@ -495,7 +495,9 @@ model GuildLevelingReward {
 
 model Level {
   // State
-  xp Int @default(0)
+  xp     Int @default(0)
+  // The XP before multipliers, which servers are compared by
+  baseXp Int @default(0)
 
   // Relation
   userId  String
@@ -516,7 +518,9 @@ model Level {
 
 model WeeklyLevel {
   // State
-  xp Int @default(0)
+  xp     Int @default(0)
+  // The XP before multipliers, which servers are compared by
+  baseXp Int @default(0)
 
   // Relation
   userId  String
@@ -537,7 +541,9 @@ model WeeklyLevel {
 
 model MonthlyLevel {
   // State
-  xp Int @default(0)
+  xp     Int @default(0)
+  // The XP before multipliers, which servers are compared by
+  baseXp Int @default(0)
 
   // Relation
   userId  String

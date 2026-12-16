@@ -2,7 +2,7 @@ import { prisma } from 'database/index';
 
 import type { LevelingSettings } from 'api/types';
 
-import type { GuildLeveling, MultiplierTarget, Prisma } from 'generated/prisma/client';
+import { type GuildLeveling, type MultiplierTarget, Prisma } from 'generated/prisma/client';
 
 export const getLevelFromXP = (xp: number) => Math.floor(0.1 * Math.sqrt(xp));
 export const getXPForLevel = (level: number) => Math.pow(level / 0.1, 2);
@@ -36,13 +36,16 @@ export type ResetPeriod = Exclude<LevelPeriod, 'allTime'>;
 const levelTable = (period: LevelPeriod) =>
   (period === 'weekly' ? prisma.weeklyLevel : period === 'monthly' ? prisma.monthlyLevel : prisma.level) as unknown as typeof prisma.level;
 
-/** Add XP to someone's all-time, weekly and monthly XP. Returns the all-time XP. */
-export async function addXpToUser(guildId: string, userId: string, xpToAdd: number) {
+/**
+ * Add XP to someone's all-time, weekly and monthly XP. Returns the all-time XP.
+ * @param baseXp How much of it there would be without multipliers, which the leaderboards across servers go by.
+ */
+export async function addXpToUser(guildId: string, userId: string, xpToAdd: number, baseXp: number) {
   const upsert = (period: LevelPeriod) =>
     levelTable(period).upsert({
       where: { guildId_userId: { guildId, userId } },
-      update: { xp: { increment: xpToAdd } },
-      create: { guildId, userId, xp: xpToAdd },
+      update: { xp: { increment: xpToAdd }, baseXp: { increment: baseXp } },
+      create: { guildId, userId, xp: xpToAdd, baseXp },
     });
   const [allTime] = await Promise.all([upsert('allTime'), upsert('weekly'), upsert('monthly')]);
   return allTime;
@@ -195,3 +198,38 @@ export const setLevelingReward = async (guildId: string, roleId: string, level: 
 /** Get the IDs of the members of a guild with at least some XP, like everyone who reached a level. */
 export const getUserIdsWithXp = async (guildId: string, minimumXp: number) =>
   (await prisma.level.findMany({ where: { guildId, xp: { gte: minimumXp } }, select: { userId: true } })).map((level) => level.userId);
+
+/** The guilds that have their leaderboard on the website. Ones that turned leveling off don't. */
+export const getPublicLevelingGuildIds = async () =>
+  (await prisma.guildLeveling.findMany({ where: { enabled: true, publicLeaderboard: true }, select: { guildId: true } })).map(({ guildId }) => guildId);
+
+/** These guilds by the XP everyone earned there before multipliers, with how many people did. Ones without any are left out. */
+export const getTopGuildsByBaseXp = async (guildIds: string[], period: LevelPeriod) =>
+  (
+    await levelTable(period).groupBy({
+      by: ['guildId'],
+      where: { guildId: { in: guildIds }, baseXp: { gt: 0 } },
+      _sum: { baseXp: true },
+      _count: true,
+      orderBy: [{ _sum: { baseXp: 'desc' } }, { guildId: 'asc' }],
+    })
+  ).map(({ guildId, _sum, _count }) => ({ guildId, xp: _sum.baseXp ?? 0, people: _count }));
+
+const LEVEL_TABLES: Record<LevelPeriod, Prisma.Sql> = {
+  allTime: Prisma.sql`"UserLeveling"`,
+  weekly: Prisma.sql`"UserLevelingWeekly"`,
+  monthly: Prisma.sql`"UserLevelingMonthly"`,
+};
+
+/** Who earned the most XP before multipliers in these guilds together, in which of them they did, and how many people earned any at all. */
+export async function getTopUsersByBaseXp(guildIds: string[], period: LevelPeriod, take: number, skip: number) {
+  const earned = Prisma.sql`FROM ${LEVEL_TABLES[period]} WHERE "guildId" = ANY(${guildIds}) AND "baseXp" > 0`;
+  const [users, [count]] = await Promise.all([
+    // As a float, as the sum can be more than an integer holds
+    prisma.$queryRaw<{ userId: string; xp: number; servers: string[] }[]>`
+      SELECT "userId", SUM("baseXp")::float8 AS "xp", ARRAY_AGG("guildId" ORDER BY "baseXp" DESC) AS "servers"
+      ${earned} GROUP BY "userId" ORDER BY 2 DESC, 1 LIMIT ${take} OFFSET ${skip}`,
+    prisma.$queryRaw<{ total: number }[]>`SELECT COUNT(DISTINCT "userId")::int AS "total" ${earned}`,
+  ]);
+  return { users, total: count?.total ?? 0 };
+}

@@ -1962,7 +1962,7 @@
       },
       {
         "label": "Leaderboard on the Website",
-        "description": "Everyone can see it, with names and pictures. Members can hide themselves with `/privacy`."
+        "description": "Everyone can see it, with names and pictures, and your server is ranked with the others. Members can hide themselves with `/privacy`."
       },
       {
         "label": "Winners Channel",

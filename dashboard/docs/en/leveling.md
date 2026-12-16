@@ -32,7 +32,9 @@ Next to the all-time leaderboard, there's one that starts over every Monday and 
 
 ## On the website
 
-Turn on **Public leaderboard** in the dashboard, or **Leaderboard on the Website** in `/leveling-config settings`, and your leaderboard gets its own page with all time, this week and this month. Everyone with the link can open it, and `/leaderboard` gets a button that leads there. It's off until you turn it on.
+Turn on **Public leaderboard** in the dashboard, or **Leaderboard on the Website** in `/leveling-config settings`, and your leaderboard gets its own page with all time, this week and this month. Everyone can open it, and `/leaderboard` gets a button that leads there. It's off until you turn it on.
+
+Your server also joins the [leaderboards of all servers](/leaderboard/leveling). They go by XP before multipliers, so a server with multipliers isn't ahead of one without.
 
 Members who don't want to be named there can press **Hide me** in `/privacy`. They keep their place, without their name and picture.
 

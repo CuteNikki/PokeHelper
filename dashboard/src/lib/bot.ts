@@ -8,6 +8,7 @@ import type {
   LevelingAnswer,
   LevelingSaveInput,
   GlobalLeaderboardAnswer,
+  GlobalLevelingAnswer,
   PublicCountingAnswer,
   PublicLeaderboardAnswer,
   ServerAnswer,
@@ -62,7 +63,12 @@ export const fetchCounting = (serverId: string, page: string | null, userId: str
 /** Counting across all servers that are on the website. */
 export function fetchGlobalLeaderboard({ board, page }: { board: string | null; page: string | null }, userId: string | null) {
   const query = new URLSearchParams({ ...(board && { board }), ...(page && { page }) });
-  return ask<GlobalLeaderboardAnswer>(userId, `/leaderboards?${query}`);
+  return ask<GlobalLeaderboardAnswer>(userId, `/leaderboards/counting?${query}`);
+}
+/** XP across all servers that are on the website. */
+export function fetchGlobalLeveling({ board, period, page }: { board: string | null; period: string | null; page: string | null }, userId: string | null) {
+  const query = new URLSearchParams({ ...(board && { board }), ...(period && { period }), ...(page && { page }) });
+  return ask<GlobalLevelingAnswer>(userId, `/leaderboards/leveling?${query}`);
 }
 export const fetchBotServers = (userId: string, ids: string[]) => ask<ServersAnswer>(userId, `/servers?ids=${ids.join(',')}`);
 export const fetchServer = (userId: string, serverId: string) => ask<ServerAnswer>(userId, serverPath(serverId));

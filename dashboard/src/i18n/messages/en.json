@@ -400,9 +400,9 @@
   "pages": {
     "leaderboard": {
       "label": "Leaderboards",
-      "short": "Which server counted the furthest",
-      "title": "Counting leaderboards",
-      "about": "Which server counted the furthest, and who counted the most."
+      "short": "Servers ranked by counting and XP",
+      "title": "Leaderboards",
+      "about": "Servers and their members, ranked by counting and XP."
     },
     "changelog": {
       "label": "Changelog",
@@ -759,7 +759,7 @@
       },
       "publicLeaderboard": {
         "label": "Public leaderboard",
-        "hint": "Everyone can see it, with names and pictures. Members can hide themselves with /privacy."
+        "hint": "Everyone can see it, with names and pictures, and your server is ranked with the others. Members can hide themselves with /privacy."
       }
     },
     "rewardsHint": "Roles for reaching a level, up to level {max, number}. Members who are already there get them too. Only roles below the bot's and yours can be given.",
@@ -845,6 +845,7 @@
       "empty": "Whoever sends 1 first takes the lead."
     },
     "global": {
+      "title": "Counting leaderboards",
       "label": "Ranked by",
       "boards": {
         "highest": "Highest number",
@@ -863,7 +864,24 @@
       "numbers": "numbers",
       "lives": "{count, plural, one {# life} other {# lives}}",
       "empty": "No server has put its counting game here yet.",
-      "join": "Want your server here? Turn on <link>Counting on the Website</link>."
+      "noLives": "∞ lives"
+    },
+    "globalLeveling": {
+      "title": "XP leaderboards",
+      "about": {
+        "servers": "How much XP the members of each server earned together.",
+        "members": "Who earned the most XP, on all servers here together."
+      },
+      "boards": {
+        "servers": "Servers",
+        "members": "Members"
+      },
+      "empty": "Nobody on the servers here has earned XP in this time.",
+      "fair": "Multipliers don't count here, so it's fair for every server."
+    },
+    "join": {
+      "counting": "Want your server here? Turn on <link>Counting on the Website</link>.",
+      "leveling": "Want your server here? Turn on the <link>public leaderboard</link>."
     }
   }
 }

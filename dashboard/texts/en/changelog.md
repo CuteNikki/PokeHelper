@@ -6,9 +6,9 @@ What's new in Poke Helper, newest first. Small fixes aren't listed.
 
 **[Leveling](/docs/leveling) in the dashboard.** Turn it on, pick reward roles, multipliers, winner roles and which channels and roles earn XP, all on one page.
 
-**[Leaderboards on the website.](/docs/leveling)** Servers can give their leveling leaderboard its own page, for everyone with the link. It's off until you turn it on, and members can hide themselves with `/privacy`.
+**[Leaderboards on the website.](/docs/leveling)** Servers can give their leveling leaderboard its own page, where everyone can see it. It's off until you turn it on, and members can hide themselves with `/privacy`.
 
-**[Which server counted the furthest?](/leaderboard)** Servers can put their [counting](/docs/counting) game on the website too, with their records and top counters, and are ranked with all the others there.
+**[Which server counted the furthest?](/leaderboard)** Servers can put their [counting](/docs/counting) game on the website too, with their records and top counters, and are ranked with all the others there. Public leveling leaderboards are [ranked by XP](/leaderboard/leveling), without multipliers, so it's fair for every server.
 
 The message editor got easier to write in:
 

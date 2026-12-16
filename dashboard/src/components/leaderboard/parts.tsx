@@ -8,7 +8,8 @@ import { Landscape } from '@/components/scene/landscape';
 import { PeekingMascot } from '@/components/scene/peeking-mascot';
 import { ServerIcon } from '@/components/server-icon';
 import { Button } from '@/components/ui/button';
-import { countingPath, leaderboardPath } from '@/lib/leaderboard';
+import { guidePath } from '@/lib/docs';
+import { countingPath, GLOBAL_LEVELING_PATH, GLOBAL_PATH, leaderboardPath } from '@/lib/leaderboard';
 import { getSession } from '@/lib/session';
 
 const LINK = 'shrink-0 font-medium text-primary underline-offset-4 hover:underline dark:text-foreground';
@@ -48,6 +49,46 @@ export async function ServerHeading({ server, boards, board }: { server: ServerS
         </div>
       )}
     </>
+  );
+}
+
+const GLOBAL_PATHS: Record<PublicBoard, string> = { counting: GLOBAL_PATH, leveling: GLOBAL_LEVELING_PATH };
+const GLOBALS: PublicBoard[] = ['counting', 'leveling'];
+
+/** The heading of the leaderboards across all servers, with the way to the other one. */
+export async function GlobalHeading({ board, about }: { board: PublicBoard; about: string }) {
+  const t = await getTranslations();
+  return (
+    <>
+      <h1 className='font-heading text-4xl leading-tight font-black tracking-tight sm:text-5xl'>{t('pages.leaderboard.title')}</h1>
+      <p className='mt-2 text-lg text-pretty text-foreground/75'>{about}</p>
+      <div className='mt-8'>
+        <Tabs
+          label={t('leaderboard.boards.label')}
+          tabs={GLOBALS.map((entry) => ({ label: t(`leaderboard.boards.${entry}`), href: GLOBAL_PATHS[entry], isOpen: entry === board }))}
+        />
+      </div>
+    </>
+  );
+}
+
+/**
+ * How a server gets on a leaderboard.
+ * @param children What else there's to know about it.
+ */
+export async function Join({ board, children }: { board: PublicBoard; children?: React.ReactNode }) {
+  const t = await getTranslations('leaderboard.join');
+  return (
+    <p className='mt-8 text-center text-sm text-pretty text-muted-foreground'>
+      {children}{' '}
+      {t.rich(board, {
+        link: (text) => (
+          <Link href={guidePath(board)} className='font-medium text-foreground underline underline-offset-4'>
+            {text}
+          </Link>
+        ),
+      })}
+    </p>
   );
 }
 

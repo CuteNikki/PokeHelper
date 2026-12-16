@@ -1,0 +1,74 @@
+import type { Metadata } from 'next';
+import { getFormatter, getTranslations } from 'next-intl/server';
+
+import { type Standing, Standings } from '@/components/leaderboard/entries';
+import { Empty, GlobalHeading, Join, Pages, Stage, Tabs } from '@/components/leaderboard/parts';
+import { fetchGlobalLeveling } from '@/lib/bot';
+import { GLOBAL_LEVELING_PATH, globalLevelingHref, leaderboardPath, LEVELING_BOARDS, PERIODS, single } from '@/lib/leaderboard';
+import { pageMetadata } from '@/lib/metadata';
+import { getSession } from '@/lib/session';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('leaderboard.globalLeveling');
+  return {
+    ...(await pageMetadata({ title: t('title'), description: t('about.servers'), path: GLOBAL_LEVELING_PATH })),
+    // It has people's and servers' names, which aren't for search engines
+    robots: { index: false, follow: false },
+  };
+}
+
+export default async function Page({ searchParams }: PageProps<'/leaderboard/leveling'>) {
+  const [query, session, t, format] = await Promise.all([searchParams, getSession(), getTranslations('leaderboard'), getFormatter()]);
+  const { board, period, resetsAt, page, pages, total, servers, members } = await fetchGlobalLeveling(
+    { board: single(query.board), period: single(query.period), page: single(query.page) },
+    session?.user.id ?? null,
+  );
+  const standings: Standing[] = [
+    ...servers.map(({ rank, xp, people, server }) => ({
+      rank,
+      who: server,
+      value: t('xp', { xp: format.number(xp) }),
+      detail: t('global.people', { count: people }),
+      href: leaderboardPath(server.id),
+    })),
+    ...members.map(({ rank, xp, servers: on, person, isViewer }) => ({
+      rank,
+      who: person,
+      value: t('xp', { xp: format.number(xp) }),
+      detail: t('global.servers', { count: on }),
+      isViewer,
+    })),
+  ];
+
+  return (
+    <Stage>
+      <GlobalHeading board='leveling' about={t(`globalLeveling.about.${board}`)} />
+      <div className='mt-3 flex flex-wrap items-center gap-3'>
+        <Tabs
+          label={t('global.label')}
+          tabs={LEVELING_BOARDS.map((entry) => ({
+            label: t(`globalLeveling.boards.${entry}`),
+            href: globalLevelingHref({ board: entry, period }),
+            isOpen: entry === board,
+          }))}
+        />
+        <Tabs
+          label={t('periods.label')}
+          tabs={PERIODS.map((entry) => ({ label: t(`periods.${entry}`), href: globalLevelingHref({ board, period: entry }), isOpen: entry === period }))}
+        />
+        <p className='text-sm text-foreground/75 sm:ml-auto'>
+          {resetsAt === null
+            ? t(`global.${board === 'members' ? 'people' : 'servers'}`, { count: total })
+            : t('resets', { time: format.relativeTime(new Date(resetsAt)) })}
+        </p>
+      </div>
+      {total === 0 ? (
+        <Empty title={t('empty.title')} text={t('globalLeveling.empty')} />
+      ) : (
+        <Standings label={t('globalLeveling.title')} standings={standings} />
+      )}
+      <Pages page={page} pages={pages} hrefOf={(target) => globalLevelingHref({ board, period, page: target })} />
+      <Join board='leveling'>{t('globalLeveling.fair')}</Join>
+    </Stage>
+  );
+}
