@@ -40,8 +40,8 @@ const getFeatureOverview = (guildId: string) =>
       reactionRoleMenus: { select: { enabled: true } },
       tempVoiceCreators: { select: { enabled: true } },
       ticketPanels: { select: { enabled: true } },
-      leveling: { select: { enabled: true } },
-      counting: { select: { enabled: true } },
+      leveling: { select: { enabled: true, publicLeaderboard: true } },
+      counting: { select: { enabled: true, publicLeaderboard: true } },
       birthday: { select: { enabled: true, channelId: true } },
       starboard: { select: { enabled: true, channelId: true } },
       suggestionConfig: { select: { enabled: true, channelId: true } },
@@ -105,8 +105,8 @@ export async function getFeatureStates(guildId: string): Promise<FeaturesAnswer>
   const stickies = counts?.stickyMessages ?? 0;
   const messages = counts?.customMessages ?? 0;
   return {
-    leveling: single(leveling?.enabled, true),
-    counting: single(counting?.enabled, counting),
+    leveling: { ...single(leveling?.enabled, true), hasLeaderboard: Boolean(leveling?.enabled && leveling.publicLeaderboard) },
+    counting: { ...single(counting?.enabled, counting), hasLeaderboard: Boolean(counting?.enabled && counting.publicLeaderboard) },
     birthday: single(birthday?.enabled, birthday?.channelId),
     starboard: single(starboard?.enabled, starboard?.channelId),
     suggestions: single(suggestions?.enabled, suggestions?.channelId),

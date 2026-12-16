@@ -4,6 +4,8 @@ What's new in Poke Helper, newest first. Small fixes aren't listed.
 
 ## December 16, 2026
 
+**Leaderboards from the overview.** The leveling and counting cards link to the server's leaderboards on the website, once they're public.
+
 **All of the bot's emojis, in a picker like Discord's.** Besides the blue icons, the grey ones made for buttons, the type icons and the switches can be picked too, and buttons and role menus can have them. The emoji picker shows everything in one list, with a bar on the side to jump between sections and the name of the emoji you point at below.
 
 **[Custom messages](/docs/custom-messages) in the dashboard.** Write rules, announcements or info with uploaded pictures and buttons, see them as Discord shows them, and post or update them when they're ready. Deleting one can leave its post in the channel now, which makes room for new ones.

@@ -148,6 +148,8 @@ export interface FeatureState {
   count: number | null;
   /** Whether it's turned on, even if nothing of it is active, or null if there's nothing to turn on, as it isn't set up yet. */
   enabled: boolean | null;
+  /** For leveling and counting: whether the server's leaderboard is on the website, which the overview links to. */
+  hasLeaderboard?: boolean;
 }
 
 /** What the overview has a card of: the features, with leave messages apart from welcome messages and join roles. */
