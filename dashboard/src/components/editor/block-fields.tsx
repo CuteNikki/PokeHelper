@@ -120,7 +120,7 @@ function TextFields({ block, data, defaultText, textLength, autoFocus, onChange 
   return (
     <div className='flex flex-col gap-4'>
       <div className='flex flex-col gap-1.5'>
-        <div role='toolbar' aria-label={t('text.toolbar')} className='flex gap-0.5'>
+        <div role='toolbar' aria-label={t('text.toolbar')} className='flex max-sm:-mx-1 sm:gap-0.5'>
           <IconButton icon={Bold} label={t('text.bold')} onMouseDown={keepFocus} onClick={() => actions.current?.edit((...at) => wrap(...at, '**'))} />
           <IconButton icon={Italic} label={t('text.italic')} onMouseDown={keepFocus} onClick={() => actions.current?.edit((...at) => wrap(...at, '*'))} />
           <FormatMenu onFormat={(change) => actions.current?.edit(change)} />

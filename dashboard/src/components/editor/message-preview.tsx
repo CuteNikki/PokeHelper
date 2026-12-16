@@ -187,13 +187,10 @@ function Gallery({ pictures, data }: { pictures: Picture[]; data: MessageData })
       </div>
     ));
   if (pictures.length === 1) {
-    return (
-      <div className='gallery-line'>
-        <div className='gallery single'>
-          <PictureView picture={pictures[0]} data={data} layout='single' />
-        </div>
-      </div>
-    );
+    const picture = <PictureView picture={pictures[0]} data={data} layout='single' />;
+    // The gallery is as wide as its picture, so an empty one would keep its full width in a narrow window
+    const isEmpty = !pictureUrl(sourceOf(pictures[0]), data);
+    return <div className='gallery-line'>{isEmpty ? picture : <div className='gallery single'>{picture}</div>}</div>;
   }
   if (pictures.length === 3) {
     return (
