@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import { MessagePreview } from '@/components/editor/message-preview';
 import { PartList } from '@/components/editor/part-list';
 import { useTimeZone } from '@/components/local-time';
+import { PreviewColumns } from '@/components/settings/preview-columns';
 import { Section } from '@/components/settings/section';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -43,18 +44,11 @@ interface EditorLayoutProps {
 export function EditorLayout({ settings, preview, action, message }: EditorLayoutProps) {
   const t = useTranslations('editor');
   return (
-    // One grid for the page's settings and the message, so their edges line up: the settings and the list on the left, the preview
-    // on the right from the top, where it stays in sight while the list scrolls. On narrow screens it's between the two. A preview taller
-    // than both rows makes the list's row taller, not the settings', which would push the list down
-    <div className='grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_31rem] xl:grid-rows-[auto_1fr]'>
-      {settings}
-      <Section title={t('preview.title')} hint={t('preview.hint')} className='xl:sticky xl:top-18 xl:col-start-2 xl:row-span-2 xl:row-start-1'>
-        {preview}
-      </Section>
+    <PreviewColumns settings={settings} hint={t('preview.hint')} preview={preview}>
       <Section title={t('message')} hint={t('messageHint')} action={action}>
         {message}
       </Section>
-    </div>
+    </PreviewColumns>
   );
 }
 

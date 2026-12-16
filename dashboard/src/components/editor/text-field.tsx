@@ -14,7 +14,7 @@ import { type StandardEmoji, useStandardEmojis } from '@/lib/emoji-data';
 import { continueList, type Edit, indentLines, wrap } from '@/lib/markdown-edit';
 import { mentionRanges } from '@/lib/mentions';
 import { type Snapshot, TextHistory } from '@/lib/text-history';
-import { isKnownPlaceholder, type MessageData, PLACEHOLDER_NAMES, PLACEHOLDER_PATTERN } from '@/lib/placeholders';
+import { hasPlaceholders, isKnownPlaceholder, type MessageData, PLACEHOLDER_NAMES, PLACEHOLDER_PATTERN } from '@/lib/placeholders';
 
 /** A change from markdown-edit, made where the cursor is, or nothing for one that doesn't apply there. */
 export type TextChange = (text: string, from: number, to: number) => Edit | null;
@@ -34,6 +34,8 @@ interface TextFieldProps {
   ref: Ref<TextActions>;
   text: string;
   data: MessageData;
+  /** What it says while it's empty. */
+  placeholder?: string;
   /** Whether it takes the focus when it's shown, like when it was just added. */
   autoFocus?: boolean;
   onChange: (text: string) => void;
@@ -161,7 +163,7 @@ function EmojiLabel({ picture, name, detail }: { picture: string; name: string; 
 }
 
 function typingAt(before: string, data: MessageData, example: (filled: string) => string, standard: StandardEmoji[] | null): Typing | null {
-  const typed = TYPING.exec(before);
+  const typed = hasPlaceholders(data) && TYPING.exec(before);
   if (typed) return { start: typed.index, rest: PLACEHOLDER_REST, kind: 'placeholders', suggestions: placeholderSuggestions(typed, data, example) };
   const emoji = EMOJI_TYPING.exec(before);
   if (emoji) return { start: emoji.index, rest: EMOJI_REST, kind: 'emoji', suggestions: emojiSuggestions(emoji[1]!, data, standard ?? []) };
@@ -203,7 +205,8 @@ interface Mark {
 /** Where the text's placeholders and mentions are, placeholders that don't exist in red. Found in the whole text, so code around them counts. */
 function marksOf(text: string, data: MessageData): Mark[] {
   const marks: Mark[] = [];
-  for (const match of text.matchAll(PLACEHOLDER_PATTERN)) {
+  // Where there are none, braces are only braces
+  for (const match of hasPlaceholders(data) ? text.matchAll(PLACEHOLDER_PATTERN) : []) {
     // \{ is only a brace
     if (match[1] === undefined) continue;
     const className = isKnownPlaceholder(match, data) ? MARK : 'rounded-sm bg-destructive/20 text-destructive underline decoration-wavy';
@@ -237,7 +240,7 @@ function highlighted(text: string, marks: Mark[], from: number, to: number) {
 }
 
 /** A text as it's typed. The field is see-through, over the same text with its placeholders marked. */
-export function TextField({ ref, text, data, autoFocus = false, onChange }: TextFieldProps) {
+export function TextField({ ref, text, data, placeholder, autoFocus = false, onChange }: TextFieldProps) {
   const field = useRef<HTMLTextAreaElement>(null);
   const t = useTranslations('editor.text');
   const tMention = useTranslations('editor.mention');
@@ -382,6 +385,8 @@ export function TextField({ ref, text, data, autoFocus = false, onChange }: Text
   return (
     <div className='grid *:col-start-1 *:row-start-1 *:min-w-0 *:wrap-break-word *:whitespace-pre-wrap'>
       <div aria-hidden>
+        {/* Keeps the room of what's shown while it's empty */}
+        {!text && <span className='invisible'>{placeholder}</span>}
         {highlighted(text, marks, 0, start)}
         <Popover open={isOpen}>
           <PopoverAnchor asChild>
@@ -440,11 +445,12 @@ export function TextField({ ref, text, data, autoFocus = false, onChange }: Text
         autoFocus={autoFocus}
         rows={1}
         value={text}
+        placeholder={placeholder}
         aria-label={t('field')}
         aria-autocomplete='list'
         aria-controls={isOpen ? listId : undefined}
         aria-activedescendant={isOpen ? `${listId}-${active}` : undefined}
-        className='resize-none overflow-hidden bg-transparent text-transparent caret-foreground outline-none'
+        className='resize-none overflow-hidden bg-transparent text-transparent caret-foreground outline-none placeholder:text-muted-foreground'
         onFocus={(event) => {
           if (event.target.selectionEnd === 0) event.target.setSelectionRange(text.length, text.length);
         }}

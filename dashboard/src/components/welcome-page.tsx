@@ -11,6 +11,7 @@ import { EditorLayout, MessageEditor } from '@/components/editor/message-editor'
 import { PageHeader } from '@/components/page-header';
 import { SaveBar } from '@/components/save-bar';
 import { ChannelSelect } from '@/components/settings/channel-select';
+import { PREVIEW_PAGE } from '@/components/settings/preview-columns';
 import { Section, SELECT_WIDTH, Setting } from '@/components/settings/section';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -38,7 +39,7 @@ function KindTabs({
 }) {
   const t = useTranslations('welcomePage.tabs');
   return (
-    <Tabs value={kind} onValueChange={(value) => onChange?.(value as MessageKind)} className='mx-auto w-full max-w-3xl flex-1 gap-6 p-4 md:py-8 xl:max-w-6xl'>
+    <Tabs value={kind} onValueChange={(value) => onChange?.(value as MessageKind)} className={`gap-6 ${PREVIEW_PAGE}`}>
       <TabsList>
         {KIND_NAMES.map((entry) => (
           <TabsTrigger key={entry} value={entry} className='px-4'>

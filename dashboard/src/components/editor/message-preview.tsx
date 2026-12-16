@@ -15,6 +15,29 @@ import { sourceOf } from '@/lib/message';
 import { namesToMentions } from '@/lib/mentions';
 import { fillPlaceholders, type MessageData, pictureUrl } from '@/lib/placeholders';
 
+/** A message of the bot in a Discord chat, around what's in it. */
+export function MessageFrame({ bot, time, children }: { bot: MessageData['bot']; time: number; children: React.ReactNode }) {
+  return (
+    <div className='discord-view overflow-hidden rounded-xl border'>
+      <div className='chat'>
+        <div className='message'>
+          {/* eslint-disable-next-line @next/next/no-img-element -- Discord already has it in this size */}
+          <img className='avatar' src={bot.avatar} alt='' />
+          <div className='header'>
+            {/* The bot's name on the server can be long, which in a narrow window would run under the time */}
+            <span className='username min-w-0 truncate'>{bot.name}</span>
+            <AppTag />
+            <span className='time shrink-0'>
+              <LocalTime time={time} format={{ timeStyle: 'short' }} />
+            </span>
+          </div>
+          <div className='accessories'>{children}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 interface MessagePreviewProps {
   content: MessageContent;
   data: MessageData;
@@ -35,46 +58,30 @@ export function MessagePreview({ content, data, names, defaultText, defaultColor
   const view = { data, names, defaultText, onOpen };
 
   return (
-    <div className='discord-view overflow-hidden rounded-xl border'>
-      <div className='chat'>
-        <div className='message'>
-          {/* eslint-disable-next-line @next/next/no-img-element -- Discord already has it in this size */}
-          <img className='avatar' src={data.bot.avatar} alt='' />
-          <div className='header'>
-            {/* The bot's name on the server can be long, which in a narrow window would run under the time */}
-            <span className='username min-w-0 truncate'>{data.bot.name}</span>
-            <AppTag />
-            <span className='time shrink-0'>
-              <LocalTime time={data.now} format={{ timeStyle: 'short' }} />
-            </span>
-          </div>
-          <div className='accessories'>
-            <div className='components'>
-              {content.parts.map((part) => {
-                if (!isBox(part)) return <BlockView key={part.id} block={part} {...view} />;
-                // Discord leaves out an empty box, but here it's where blocks go
-                const box = <BoxView box={part} color={part.color ?? defaultColor} {...view} />;
-                if (!part.spoiler || revealed.has(part.id)) return <div key={part.id}>{box}</div>;
-                return (
-                  <button
-                    key={part.id}
-                    data-site-ui
-                    type='button'
-                    aria-label={t('showSpoiler')}
-                    className='spoiler-box block cursor-pointer text-left'
-                    onClick={() => setRevealed((current) => new Set(current).add(part.id))}
-                  >
-                    <span className='spoiler-warning'>{t('spoiler')}</span>
-                    <span className='spoiler-inner block'>{box}</span>
-                  </button>
-                );
-              })}
-              {content.parts.length === 0 && <p className='markup text-(--text-muted)'>{t('nothing')}</p>}
-            </div>
-          </div>
-        </div>
+    <MessageFrame bot={data.bot} time={data.now}>
+      <div className='components'>
+        {content.parts.map((part) => {
+          if (!isBox(part)) return <BlockView key={part.id} block={part} {...view} />;
+          // Discord leaves out an empty box, but here it's where blocks go
+          const box = <BoxView box={part} color={part.color ?? defaultColor} {...view} />;
+          if (!part.spoiler || revealed.has(part.id)) return <div key={part.id}>{box}</div>;
+          return (
+            <button
+              key={part.id}
+              data-site-ui
+              type='button'
+              aria-label={t('showSpoiler')}
+              className='spoiler-box block cursor-pointer text-left'
+              onClick={() => setRevealed((current) => new Set(current).add(part.id))}
+            >
+              <span className='spoiler-warning'>{t('spoiler')}</span>
+              <span className='spoiler-inner block'>{box}</span>
+            </button>
+          );
+        })}
+        {content.parts.length === 0 && <p className='markup text-(--text-muted)'>{t('nothing')}</p>}
       </div>
-    </div>
+    </MessageFrame>
   );
 }
 
