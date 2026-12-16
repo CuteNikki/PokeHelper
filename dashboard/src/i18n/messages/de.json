@@ -357,6 +357,7 @@
     "noChannel": "Wähl zuerst einen Kanal.",
     "channel": "Der Bot kann in dem Kanal nicht posten, oder du darfst dort nicht schreiben.",
     "role": "Ein Button hat eine Rolle, die der Bot oder du nicht vergeben kannst.",
+    "message": "Ein Button zeigt eine Nachricht, die gelöscht wurde oder noch nicht gepostet ist.",
     "link": "Ein Link oder Bild ist kein vollständiger Link.",
     "emoji": "Ein Button hat ein Emoji, das weder ein normales noch eins von diesem Server ist.",
     "empty": "Die Nachricht ist leer.",
@@ -525,11 +526,19 @@
       "label": "Beschriftung",
       "action": "Was er macht",
       "actionLink": "Öffnet einen Link",
+      "actionMessage": "Zeigt eine andere Nachricht",
       "actionRole": "Gibt oder nimmt eine Rolle",
       "link": "Link",
       "role": "Rolle",
       "pickRole": "Rolle auswählen",
       "roleHint": "Nur Rollen unter der des Bots und deiner können vergeben werden.",
+      "message": "Nachricht",
+      "pickMessage": "Nachricht auswählen",
+      "notPosted": "{name} (noch nicht gepostet)",
+      "messageHint": "Nur wer klickt, sieht sie.",
+      "messageGone": "Die Nachricht, die er gezeigt hat, wurde gelöscht. Wähl eine andere aus.",
+      "messageNotPosted": "Sie ist noch nicht gepostet, also bekommen Mitglieder einen Fehler, bis sie es ist.",
+      "noMessages": "Es gibt noch keine geposteten Nachrichten. Erstell eine auf Discord mit /message-config create.",
       "color": "Farbe",
       "colors": {
         "secondary": "Grau",
@@ -589,7 +598,8 @@
       "pictureLink": "Ein Bild braucht einen Link, der mit https:// beginnt.",
       "buttonLabel": "Ein Button hat keine Beschriftung.",
       "buttonLink": "Ein Button braucht einen Link, wie https://example.com.",
-      "buttonRole": "Ein Button hat noch keine Rolle."
+      "buttonRole": "Ein Button hat noch keine Rolle.",
+      "buttonMessage": "Ein Button hat noch keine Nachricht."
     },
     "emoji": {
       "pick": "Emoji auswählen",

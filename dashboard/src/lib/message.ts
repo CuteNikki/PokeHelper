@@ -115,6 +115,7 @@ export function messageProblem(content: MessageContent): Problem | null {
   if (buttons.some((button) => !button.label?.trim() && !button.emoji)) return 'buttonLabel';
   if (buttons.some(({ action }) => action.type === 'link' && !isButtonLink(action.url))) return 'buttonLink';
   if (buttons.some(({ action }) => action.type === 'role' && !action.roleId)) return 'buttonRole';
+  if (buttons.some(({ action }) => action.type === 'message' && !action.messageId)) return 'buttonMessage';
   return null;
 }
 

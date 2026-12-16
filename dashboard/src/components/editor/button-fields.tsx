@@ -1,5 +1,6 @@
 'use client';
 
+import type { CustomMessageInfo } from 'bot/api';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useId } from 'react';
 
@@ -15,7 +16,27 @@ import type { MessageData } from '@/lib/placeholders';
 /** Discord's button colors, in the order they're offered. */
 const COLORS: ButtonColor[] = ['secondary', 'primary', 'success', 'danger'];
 const ROLE_MODES: RoleMode[] = ['toggle', 'give', 'take'];
-const newAction = (type: string): ButtonAction => (type === 'role' ? { type, roleId: '', mode: 'toggle' } : { type: 'link', url: '' });
+
+function newAction(type: string): ButtonAction {
+  if (type === 'role') return { type, roleId: '', mode: 'toggle' };
+  return type === 'message' ? { type, messageId: '' } : { type: 'link', url: '' };
+}
+
+/** What's worth knowing about the message a button shows, by its text in editor.buttons. */
+function messageHint(messageId: string, messages: CustomMessageInfo[]) {
+  if (messageId) {
+    const message = messages.find((entry) => entry.id === messageId);
+    if (!message) return 'messageGone';
+    if (!message.isPosted) return 'messageNotPosted';
+  }
+  return messages.some((entry) => entry.isPosted) ? 'messageHint' : 'noMessages';
+}
+
+interface OptionEntry {
+  value: string;
+  label: ReactNode;
+  disabled?: boolean;
+}
 
 function Option({
   id,
@@ -26,19 +47,20 @@ function Option({
 }: {
   id: string;
   value: string;
-  options: [string, ReactNode][];
+  options: OptionEntry[];
   placeholder?: string;
   onChange: (value: string) => void;
 }) {
   return (
-    <Select value={value} onValueChange={onChange}>
+    // One that's gone, like a deleted role, shows the placeholder, as it has no name anymore
+    <Select value={options.some((option) => option.value === value) ? value : ''} disabled={options.length === 0} onValueChange={onChange}>
       <SelectTrigger id={id} className='w-full'>
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent>
-        {options.map(([option, label]) => (
-          <SelectItem key={option} value={option}>
-            {label}
+        {options.map((option) => (
+          <SelectItem key={option.value} value={option.value} disabled={option.disabled}>
+            {option.label}
           </SelectItem>
         ))}
       </SelectContent>
@@ -55,7 +77,7 @@ export function ButtonFields({ button, data, onChange }: { button: MessageButton
   const roles = data.server.roles.filter((role) => role.canGive || (action.type === 'role' && role.id === action.roleId));
 
   return (
-    <div className='grid gap-4 sm:grid-cols-2'>
+    <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
       <Field className='gap-1.5'>
         <FieldLabel htmlFor={`${id}-label`}>{t('label')}</FieldLabel>
         <InputGroup>
@@ -76,8 +98,9 @@ export function ButtonFields({ button, data, onChange }: { button: MessageButton
           id={`${id}-action`}
           value={action.type}
           options={[
-            ['link', t('actionLink')],
-            ['role', t('actionRole')],
+            { value: 'link', label: t('actionLink') },
+            { value: 'message', label: t('actionMessage') },
+            { value: 'role', label: t('actionRole') },
           ]}
           onChange={(type) => onChange({ ...button, action: newAction(type) })}
         />
@@ -103,7 +126,7 @@ export function ButtonFields({ button, data, onChange }: { button: MessageButton
               id={`${id}-role`}
               value={action.roleId}
               placeholder={t('pickRole')}
-              options={roles.map((role) => [role.id, <RoleName key={role.id} role={role} />])}
+              options={roles.map((role) => ({ value: role.id, label: <RoleName role={role} /> }))}
               onChange={(roleId) => onChange({ ...button, action: { ...action, roleId } })}
             />
             <FieldDescription>{t('roleHint')}</FieldDescription>
@@ -113,21 +136,41 @@ export function ButtonFields({ button, data, onChange }: { button: MessageButton
             <Option
               id={`${id}-mode`}
               value={action.mode}
-              options={ROLE_MODES.map((mode) => [mode, t(`modes.${mode}`)])}
+              options={ROLE_MODES.map((mode) => ({ value: mode, label: t(`modes.${mode}`) }))}
               onChange={(mode) => onChange({ ...button, action: { ...action, mode: mode as RoleMode } })}
             />
             <FieldDescription>{t(`modeHints.${action.mode}`)}</FieldDescription>
           </Field>
-          <Field className='gap-1.5'>
-            <FieldLabel htmlFor={`${id}-color`}>{t('color')}</FieldLabel>
-            <Option
-              id={`${id}-color`}
-              value={button.color}
-              options={COLORS.map((color) => [color, t(`colors.${color}`)])}
-              onChange={(value) => onChange({ ...button, color: value as ButtonColor })}
-            />
-          </Field>
         </>
+      )}
+      {action.type === 'message' && (
+        <Field className='gap-1.5'>
+          <FieldLabel htmlFor={`${id}-message`}>{t('message')}</FieldLabel>
+          <Option
+            id={`${id}-message`}
+            value={action.messageId}
+            placeholder={t('pickMessage')}
+            options={data.customMessages.map(({ id: messageId, name, isPosted }) => ({
+              value: messageId,
+              label: <span className='truncate'>{isPosted ? name : t('notPosted', { name })}</span>,
+              disabled: !isPosted,
+            }))}
+            onChange={(messageId) => onChange({ ...button, action: { ...action, messageId } })}
+          />
+          <FieldDescription>{t(messageHint(action.messageId, data.customMessages))}</FieldDescription>
+        </Field>
+      )}
+      {/* Discord has one color for links */}
+      {action.type !== 'link' && (
+        <Field className='gap-1.5'>
+          <FieldLabel htmlFor={`${id}-color`}>{t('color')}</FieldLabel>
+          <Option
+            id={`${id}-color`}
+            value={button.color}
+            options={COLORS.map((color) => ({ value: color, label: t(`colors.${color}`) }))}
+            onChange={(value) => onChange({ ...button, color: value as ButtonColor })}
+          />
+        </Field>
       )}
     </div>
   );

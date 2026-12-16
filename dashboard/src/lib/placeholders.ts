@@ -1,10 +1,12 @@
-import type { PlaceholderAnswer, ServerAnswer } from 'bot/api';
+import type { CustomMessageInfo, PlaceholderAnswer, ServerAnswer } from 'bot/api';
 
 /** What a message is shown with: the server, and what its placeholders say for whoever is logged in. */
 export interface MessageData {
   bot: { name: string; avatar: string };
   server: ServerAnswer;
   placeholders: Record<string, PlaceholderAnswer>;
+  /** The server's custom messages, which a button can show. */
+  customMessages: CustomMessageInfo[];
   /** When the placeholders were filled, in milliseconds. */
   now: number;
   /** What each placeholder and each style they can take are, in the page's language, by their names. */

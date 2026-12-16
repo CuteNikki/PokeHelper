@@ -357,6 +357,7 @@
     "noChannel": "Pick a channel first.",
     "channel": "The bot can't post in that channel, or you can't write there.",
     "role": "A button has a role that the bot or you can't give.",
+    "message": "A button shows a message that's gone or isn't posted yet.",
     "link": "A link or picture isn't a full link.",
     "emoji": "A button's emoji isn't one of the standard ones or this server's.",
     "empty": "The message is empty.",
@@ -525,11 +526,19 @@
       "label": "Label",
       "action": "What it does",
       "actionLink": "Opens a link",
+      "actionMessage": "Shows another message",
       "actionRole": "Gives or takes a role",
       "link": "Link",
       "role": "Role",
       "pickRole": "Pick a role",
       "roleHint": "Only roles below the bot's and yours can be given.",
+      "message": "Message",
+      "pickMessage": "Pick a message",
+      "notPosted": "{name} (not posted yet)",
+      "messageHint": "Only whoever clicks sees it.",
+      "messageGone": "The message it showed was deleted. Pick another one.",
+      "messageNotPosted": "It isn't posted yet, so members get an error until it is.",
+      "noMessages": "There are no posted messages yet. Make one on Discord with /message-config create.",
       "color": "Color",
       "colors": {
         "secondary": "Grey",
@@ -589,7 +598,8 @@
       "pictureLink": "A picture needs a link that starts with https://.",
       "buttonLabel": "A button has no label.",
       "buttonLink": "A button needs a link, like https://example.com.",
-      "buttonRole": "A button has no role yet."
+      "buttonRole": "A button has no role yet.",
+      "buttonMessage": "A button has no message yet."
     },
     "emoji": {
       "pick": "Pick an emoji",

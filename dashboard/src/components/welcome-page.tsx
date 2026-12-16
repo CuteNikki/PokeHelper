@@ -46,14 +46,14 @@ export function WelcomePage({ server, bot, welcome, descriptions }: WelcomePageP
   const t = useTranslations();
   const problemText = useProblemText();
   // What the bot has, which is what it answered last
-  const [{ messages: saved, version, defaults, placeholders, now }, setAnswer] = useState(welcome);
+  const [{ messages: saved, version, defaults, placeholders, customMessages, now }, setAnswer] = useState(welcome);
   const [draft, setDraft] = useState<ServerSettings | null>(null);
   const [kind, setKind] = useState<MessageKind>('welcome');
   const [isSaving, startSaving] = useTransition();
   const settings = draft ?? saved;
   const found = draft && problemOf(draft);
   const problem = found && t('welcomePage.problem', { tab: t(`welcomePage.tabs.${found.kind}`), problem: problemText(found.problem) });
-  const data: MessageData = { server, bot, placeholders, now, descriptions };
+  const data: MessageData = { server, bot, placeholders, customMessages, now, descriptions };
 
   function change(changed: MessageKind, changes: Partial<MessageSettings>) {
     // From the newest settings, as an undo in a message can come later than other changes
