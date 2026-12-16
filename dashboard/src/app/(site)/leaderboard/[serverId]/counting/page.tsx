@@ -1,13 +1,12 @@
 import type { PublicCountingAnswer } from 'bot/api';
 import type { Metadata } from 'next';
 import { getFormatter, getTranslations } from 'next-intl/server';
-import Link from 'next/link';
 import { cache } from 'react';
 
 import { Standings } from '@/components/leaderboard/entries';
 import { Empty, Pages, ServerStage, Viewer } from '@/components/leaderboard/parts';
 import { fetchCounting } from '@/lib/bot';
-import { countingHref, countingPath, GLOBAL_PATH, single } from '@/lib/leaderboard';
+import { countingHref, countingPath, single } from '@/lib/leaderboard';
 import { pageMetadata } from '@/lib/metadata';
 import { orNotFound } from '@/lib/servers';
 import { getSession } from '@/lib/session';
@@ -86,11 +85,7 @@ async function Game({ game }: { game: PublicCountingAnswer['game'] }) {
     {
       label: t('globalRank'),
       value: game.globalRank === null ? '-' : `#${format.number(game.globalRank)}`,
-      note: (
-        <Link href={GLOBAL_PATH} prefetch={false} className='underline underline-offset-4 hover:text-foreground'>
-          {t('allServers')}
-        </Link>
-      ),
+      note: t('byHighest'),
     },
   ];
   return (

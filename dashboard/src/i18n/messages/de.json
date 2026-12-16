@@ -836,13 +836,13 @@
       "current": "Aktuelle Zahl",
       "counted": "Gezählte Zahlen",
       "globalRank": "Unter allen Servern",
-      "allServers": "Alle Server",
       "livesLeft": "{left} von {max} Leben übrig",
       "noLives": "Unbegrenzte Leben",
       "runs": "{count, plural, =0 {Erste Runde} one {# Runde davor} other {# Runden davor}}",
       "counters": "Wer am meisten gezählt hat",
       "accuracy": "{percent} % richtig",
-      "empty": "Wer zuerst 1 schreibt, geht in Führung."
+      "empty": "Wer zuerst 1 schreibt, geht in Führung.",
+      "byHighest": "Nach höchster Zahl"
     },
     "global": {
       "title": "Bestenlisten im Zählen",
@@ -882,6 +882,7 @@
     "join": {
       "counting": "Soll dein Server hier stehen? Schalte <link>Zählen auf der Website</link> ein.",
       "leveling": "Soll dein Server hier stehen? Schalte die <link>öffentliche Bestenliste</link> ein."
-    }
+    },
+    "allServers": "Alle Server"
   }
 }

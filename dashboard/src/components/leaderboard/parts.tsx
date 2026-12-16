@@ -14,6 +14,7 @@ import { getSession } from '@/lib/session';
 
 const LINK = 'shrink-0 font-medium text-primary underline-offset-4 hover:underline dark:text-foreground';
 
+const GLOBAL_PATHS: Record<PublicBoard, string> = { counting: GLOBAL_PATH, leveling: GLOBAL_LEVELING_PATH };
 const BOARD_PATHS: Record<PublicBoard, (serverId: string) => string> = { leveling: leaderboardPath, counting: countingPath };
 
 /**
@@ -39,13 +40,23 @@ export async function ServerStage({
       className='max-w-4xl'
       raised={raised || boards.length > 1}
       heading={
-        <header className='flex items-center gap-4 sm:gap-5'>
-          <ServerIcon name={server.name} icon={server.icon} className='size-16 rounded-2xl text-xl shadow-lg sm:size-20' />
-          <div className='min-w-0'>
-            <h1 className='font-heading text-3xl leading-tight font-black tracking-tight wrap-break-word sm:text-5xl'>{server.name}</h1>
-            <p className='mt-1 text-lg text-foreground/75'>{t(`boards.${board}`)}</p>
-          </div>
-        </header>
+        <>
+          <Link
+            href={GLOBAL_PATHS[board]}
+            prefetch={false}
+            className='mb-4 -ml-1 inline-flex items-center gap-1 rounded-md text-sm font-medium text-foreground/75 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50'
+          >
+            <ChevronLeft className='size-4' />
+            {t('allServers')}
+          </Link>
+          <header className='flex items-center gap-4 sm:gap-5'>
+            <ServerIcon name={server.name} icon={server.icon} className='size-16 rounded-2xl text-xl shadow-lg sm:size-20' />
+            <div className='min-w-0'>
+              <h1 className='font-heading text-3xl leading-tight font-black tracking-tight wrap-break-word sm:text-5xl'>{server.name}</h1>
+              <p className='mt-1 text-lg text-foreground/75'>{t(`boards.${board}`)}</p>
+            </div>
+          </header>
+        </>
       }
     >
       {boards.length > 1 && (
@@ -61,7 +72,6 @@ export async function ServerStage({
   );
 }
 
-const GLOBAL_PATHS: Record<PublicBoard, string> = { counting: GLOBAL_PATH, leveling: GLOBAL_LEVELING_PATH };
 const GLOBALS: PublicBoard[] = ['counting', 'leveling'];
 
 /** A leaderboard across all servers, with the way to the other one. */

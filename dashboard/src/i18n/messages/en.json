@@ -836,13 +836,13 @@
       "current": "Current number",
       "counted": "Numbers counted",
       "globalRank": "Among all servers",
-      "allServers": "All servers",
       "livesLeft": "{left} of {max} lives left",
       "noLives": "Unlimited lives",
       "runs": "{count, plural, =0 {First run} one {# run before this} other {# runs before this}}",
       "counters": "Top counters",
       "accuracy": "{percent}% right",
-      "empty": "Whoever sends 1 first takes the lead."
+      "empty": "Whoever sends 1 first takes the lead.",
+      "byHighest": "By highest number"
     },
     "global": {
       "title": "Counting leaderboards",
@@ -882,6 +882,7 @@
     "join": {
       "counting": "Want your server here? Turn on <link>Counting on the Website</link>.",
       "leveling": "Want your server here? Turn on the <link>public leaderboard</link>."
-    }
+    },
+    "allServers": "All servers"
   }
 }
