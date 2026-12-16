@@ -44,7 +44,18 @@ const events = {
   autocomplete: (await import('../../handlers/events/interaction/autocomplete')).default,
   modal: (await import('../../handlers/events/interaction/modal')).default,
 };
-const { loadPokedexData } = await import('utility/pokedex/names');
+const pokedexNames = await import('utility/pokedex/names');
+
+let names: Promise<unknown> | undefined;
+/**
+ * The real names of Pokémon, types and so on, as a scene is over long before they're there, and would show ones made from slugs, which
+ * are English in every language. Only for scenes that need them, as they take a few seconds.
+ */
+const waitForNames = () =>
+  // Older commits, compared with --before, may not have it yet
+  (names ??= ('loadCompleteNames' in pokedexNames ? pokedexNames.loadCompleteNames() : Promise.resolve()).catch((error: unknown) =>
+    console.warn("The Pokémon names couldn't be loaded, so they're made from slugs, in English:", error),
+  ));
 
 await i18n.initI18Next();
 loadFonts();
@@ -128,6 +139,7 @@ for (const scene of scenes) {
             typeof value === 'string' ? value.replace(/\{\{link:(.+?)\}\}/g, (_, text: string) => chat.linkTo(text)) : value,
           ]),
         );
+      if (client.commands.get(step.command.slice(1).split(' ')[0] ?? '')?.category === 'pokemon') await waitForNames();
       const interaction = discord.runCommand(client, guild, chat, step.command, options, { userId: as, locale: step.locale, channelId: step.channel });
       await events.command.options.execute(client, interaction);
     } else if ('submit' in step) {
@@ -168,8 +180,7 @@ for (const scene of scenes) {
       label = `${nameOf(as)} types ${step.type}`;
       const channelId = step.channel ?? discord.IDS.general;
       if (step.option) {
-        // The Pokédex's suggestions wait at most 2 seconds for the names, which their first load from PokéAPI can take longer than
-        await loadPokedexData().catch(() => undefined);
+        await waitForNames();
         const value = step.value ?? '';
         const suggestions = discord.autocomplete(client, step.type, step.option, value, { userId: as });
         await events.autocomplete.options.execute(client, suggestions.interaction);

@@ -235,8 +235,12 @@ let loading: Promise<PokedexData> | null = null;
 let loadingComplete: Promise<PokedexData> | null = null;
 let failedAt = 0;
 
-/** The real names, in every language, from GraphQL. They replace the ones made from slugs when those came first. */
-function loadCompleteNames(): Promise<PokedexData> {
+/**
+ * The real names, in every language, from GraphQL. They replace the ones made from slugs when those came first.
+ * The bot uses {@link loadPokedexData}, which doesn't keep anyone waiting for them.
+ * @throws {PokeApiError} When PokéAPI's GraphQL can't be reached.
+ */
+export function loadCompleteNames(): Promise<PokedexData> {
   loadingComplete ??= (async () => {
     try {
       const body = await fetchJson<{ data?: NamesQuery; errors?: unknown }>(GRAPHQL_URL, 'the Pokémon names', {
