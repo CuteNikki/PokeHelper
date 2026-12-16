@@ -4,6 +4,8 @@ import { getCounting, updateCounting } from 'database/counting';
 
 import type { GuildCounting } from 'generated/prisma/client';
 import { runCountingTask } from 'utility/counting/game';
+import { countingChanges, LIVES, type CountingOptions } from 'utility/counting/settings';
+import type { Translate } from 'utility/i18next';
 import { createSettingsPanel } from 'utility/settings';
 
 /** What the bot needs in the counting channel: read the numbers and catch up on them, reply, delete wrong numbers and react to milestones. */
@@ -13,11 +15,11 @@ export const COUNTING_CHANNEL_PERMISSIONS: PermissionsString[] = ['ViewChannel',
 const UNLIMITED = 'unlimited';
 
 /** Change counting settings through the queue, so they can't change while a message is being checked. */
-const update = (guildId: string, query: Partial<GuildCounting>) => runCountingTask(guildId, () => updateCounting(guildId, query));
-
-/** Turn counting on or off. Turned back on, it starts checking from now, so what was said while it was off is left alone. */
-const setCountingEnabled = (guildId: string, enabled: boolean) =>
-  update(guildId, enabled ? { enabled, lastCheckedMessageId: SnowflakeUtil.generate().toString() } : { enabled });
+const update = (guildId: string, changes: Partial<CountingOptions>) =>
+  runCountingTask(guildId, async () => {
+    const counting = await getCounting(guildId);
+    if (counting) await updateCounting(guildId, countingChanges(counting, changes, SnowflakeUtil.generate().toString()));
+  });
 
 export const countingSettings = createSettingsPanel<GuildCounting>({
   id: 'counting',
@@ -34,7 +36,7 @@ export const countingSettings = createSettingsPanel<GuildCounting>({
       label: (t) => t('counting.settings.enabled.label'),
       description: (t) => t('counting.settings.enabled.description'),
       get: (config) => config.enabled,
-      set: (guildId, enabled) => setCountingEnabled(guildId, enabled),
+      set: (guildId, enabled) => update(guildId, { enabled }),
     },
     {
       type: 'channel',
@@ -45,19 +47,9 @@ export const countingSettings = createSettingsPanel<GuildCounting>({
       label: (t) => t('counting.settings.channel.label'),
       description: (t) => t('counting.settings.channel.description'),
       get: (config) => config.channelId,
-      set: (guildId, channelId) =>
-        runCountingTask(guildId, async () => {
-          const counting = await getCounting(guildId);
-          if (!counting || !channelId || counting.channelId === channelId) return;
-          // In a new channel, start checking from now, so the messages already there are left alone
-          // The jump links point at messages in the old channel, so they're dropped
-          await updateCounting(guildId, {
-            channelId,
-            lastCheckedMessageId: SnowflakeUtil.generate().toString(),
-            lastNumberMessageId: null,
-            highestNumberMessageId: null,
-          });
-        }),
+      set: async (guildId, channelId) => {
+        if (channelId) await update(guildId, { channelId });
+      },
     },
     {
       type: 'choice',
@@ -65,18 +57,15 @@ export const countingSettings = createSettingsPanel<GuildCounting>({
       defaultValue: UNLIMITED,
       options: [
         { value: UNLIMITED, label: (t) => t('counting.settings.lives.unlimited') },
-        { value: '1', label: (t) => t('counting.settings.lives.one') },
-        { value: '3', label: (t) => t('counting.settings.lives.count', { count: 3 }) },
-        { value: '5', label: (t) => t('counting.settings.lives.count', { count: 5 }) },
+        ...LIVES.map((count) => ({
+          value: String(count),
+          label: (t: Translate) => (count === 1 ? t('counting.settings.lives.one') : t('counting.settings.lives.count', { count })),
+        })),
       ],
       label: (t) => t('counting.settings.lives.label'),
       description: (t) => t('counting.settings.lives.description'),
       get: (config) => (config.maxLives === null ? UNLIMITED : String(config.maxLives)),
-      set: (guildId, value) => {
-        const maxLives = value === UNLIMITED ? null : Number(value);
-        // Starting over with the new number of lives, rather than keeping a count that may not fit
-        return update(guildId, { maxLives, livesLeft: maxLives ?? 0 });
-      },
+      set: (guildId, value) => update(guildId, { maxLives: value === UNLIMITED ? null : Number(value) }),
     },
     {
       type: 'boolean',
