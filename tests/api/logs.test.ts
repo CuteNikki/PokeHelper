@@ -9,6 +9,7 @@ const settings = {
   enabled: true,
   defaultChannelId: CHANNEL,
   channels: { messages: null, members: CHANNEL, moderation: null, server: null, voice: null, giveaways: null },
+  disabledGroups: ['voice'],
   disabledEvents: ['messageEdited', 'voiceMoved'],
   ignoredChannels: [],
   ignoredRoles: [CHANNEL],
@@ -23,6 +24,7 @@ describe('asLogSettings', () => {
   test('refuses events, channels and lists that make no sense', () => {
     for (const wrong of [
       { disabledEvents: ['nope'] },
+      { disabledGroups: ['nope'] },
       { disabledEvents: ['channels', 'channels'] },
       { channels: {} },
       { defaultChannelId: 'x' },

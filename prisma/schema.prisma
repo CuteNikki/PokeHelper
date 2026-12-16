@@ -675,6 +675,8 @@ model GuildLogs {
   giveawaysChannelId  String?
   // The events turned off, so ones added later start turned on
   disabledEvents      String[] @default([])
+  // The groups that aren't logged, even while there's a default channel
+  disabledGroups      String[] @default([])
   // Messages and voice in these channels, or in the channels of these categories, aren't logged
   ignoredChannelIds   String[] @default([])
   // Messages of members with any of these roles aren't logged

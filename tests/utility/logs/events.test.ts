@@ -19,6 +19,7 @@ const config = (changes: Partial<GuildLogs> = {}): GuildLogs => ({
   voiceChannelId: null,
   giveawaysChannelId: null,
   disabledEvents: [],
+  disabledGroups: [],
   ignoredChannelIds: [],
   ignoredRoleIds: [],
   createdAt: new Date(),
@@ -39,6 +40,12 @@ describe('logChannelOf', () => {
   test('logs a group without its own channel in the default one, and one with its own channel there', () => {
     expect(logChannelOf(config({ defaultChannelId: '20' }), 'memberJoined')).toBe('20');
     expect(logChannelOf(config({ defaultChannelId: '20' }), 'messageDeleted')).toBe('10');
+  });
+
+  test("doesn't log a group that's turned off, with its own channel or the default one", () => {
+    expect(logChannelOf(config({ defaultChannelId: '20', disabledGroups: ['members'] }), 'memberJoined')).toBeNull();
+    expect(logChannelOf(config({ disabledGroups: ['messages'] }), 'messageDeleted')).toBeNull();
+    expect(logChannelOf(config({ disabledGroups: ['messages'] }), 'memberBanned')).toBe('10');
   });
 
   test("doesn't log an event that's turned off, or anything when logs are off", () => {

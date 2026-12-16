@@ -17,6 +17,9 @@ import { useDraft } from '@/hooks/use-draft';
 import { toggled } from '@/lib/lists';
 import { eventsOf, LOG_GROUPS } from '@/lib/logs';
 
+/** The value of the choice that turns a group off, which no channel's ID can be. */
+const OFF = 'off';
+
 /** The page with its controls, which are skeletons while the settings load, so nothing moves when they come. */
 interface LayoutProps {
   enabled: React.ReactNode;
@@ -97,12 +100,20 @@ export function LogsPage({ server, logs }: { server: ServerAnswer; logs: LogsAns
           <ChannelSelect
             id={idOf(group)}
             server={server}
-            value={settings.channels[group]}
+            value={settings.disabledGroups.includes(group) ? OFF : settings.channels[group]}
             none={defaultChannel ? t('logsPage.channel.default', { channel: defaultChannel.name }) : t('logsPage.channel.none')}
+            // Without a default channel, no channel already means it isn't logged
+            extra={settings.defaultChannelId || settings.disabledGroups.includes(group) ? { value: OFF, name: t('logsPage.channel.off') } : undefined}
             kinds={POST_CHANNELS}
             blocked={logs.blockedChannels}
             className={SELECT_WIDTH}
-            onChange={(channelId) => change((before) => ({ ...before, channels: { ...before.channels, [group]: channelId } }))}
+            onChange={(picked) =>
+              change((before) => {
+                const isOff = picked === OFF;
+                const disabledGroups = LOG_GROUPS.filter((entry) => (entry === group ? isOff : before.disabledGroups.includes(entry)));
+                return { ...before, disabledGroups, channels: { ...before.channels, [group]: isOff ? null : picked } };
+              })
+            }
           />
         )}
         event={(event, group) => (
@@ -110,7 +121,7 @@ export function LogsPage({ server, logs }: { server: ServerAnswer; logs: LogsAns
             id={idOf(event)}
             checked={!settings.disabledEvents.includes(event)}
             // Without a channel nothing of the group is logged, so it wouldn't do anything
-            disabled={!settings.channels[group] && !settings.defaultChannelId}
+            disabled={settings.disabledGroups.includes(group) || (!settings.channels[group] && !settings.defaultChannelId)}
             onCheckedChange={() => change((before) => ({ ...before, disabledEvents: toggled(before.disabledEvents, event) }))}
           />
         )}

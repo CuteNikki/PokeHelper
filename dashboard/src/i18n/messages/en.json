@@ -1539,7 +1539,8 @@
       "label": "Channel",
       "hint": "One of its own, or the default one.",
       "default": "Default (#{channel})",
-      "none": "Not logged"
+      "none": "Not logged",
+      "off": "Not logged"
     },
     "groups": {
       "messages": "Messages",

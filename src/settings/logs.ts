@@ -1,6 +1,6 @@
 import { ChannelType } from 'discord.js';
 
-import { getOrCreateGuildLogs, setLogEventEnabled, updateGuildLogs, type GuildLogs } from 'database/logs';
+import { getOrCreateGuildLogs, setLogEventEnabled, setLogGroupChannel, updateGuildLogs, type GuildLogs } from 'database/logs';
 
 import { DiscordLimits } from 'utility/discordLimits';
 import type { Translate } from 'utility/i18next';
@@ -21,7 +21,7 @@ function groupSettings(group: LogGroup): Setting<GuildLogs>[] {
       label: (t: Translate) => t('logs.settings.channel.label'),
       description: (t: Translate) => t('logs.settings.channel.description'),
       get: (config) => config[field],
-      set: (guildId, channelId) => updateGuildLogs(guildId, { [field]: channelId }),
+      set: (guildId, channelId) => setLogGroupChannel(guildId, group, channelId),
     },
     ...(LOG_EVENTS[group] as readonly LogEvent[]).map((event): Setting<GuildLogs> => ({
       type: 'boolean',

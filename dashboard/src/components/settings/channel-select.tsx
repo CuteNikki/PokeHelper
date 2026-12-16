@@ -19,6 +19,8 @@ interface ChannelSelectProps {
   value: string | null | undefined;
   /** What picking no channel does, as an option. Without it, one has to be picked. */
   none?: string;
+  /** Another choice besides the channels, below no channel, which is given back by its value, like turning something off. */
+  extra?: { value: string; name: string };
   /** The kinds of channels it can be, or all that messages can be posted in. */
   kinds?: ServerChannel['kind'][];
   /** Whether it's for posting in, which the bot then has to be allowed to. */
@@ -31,7 +33,7 @@ interface ChannelSelectProps {
 }
 
 /** One of the server's channels that messages are posted in, by their categories. */
-export function ChannelSelect({ id, server, value, none, kinds, isForPosts = true, blocked, disabled, className, onChange }: ChannelSelectProps) {
+export function ChannelSelect({ id, server, value, none, extra, kinds, isForPosts = true, blocked, disabled, className, onChange }: ChannelSelectProps) {
   const t = useTranslations('pickers');
   // Ones the bot can't even see aren't worth listing
   const channels = server.channels.filter((channel) => (channel.isText || !isForPosts) && channel.canView && (kinds?.includes(channel.kind) ?? true));
@@ -56,7 +58,8 @@ export function ChannelSelect({ id, server, value, none, kinds, isForPosts = tru
       };
     }),
   }));
-  if (none) groups.unshift({ id: NONE, options: [{ value: NONE, name: none }] });
+  const own = [...(none ? [{ value: NONE, name: none }] : []), ...(extra ? [extra] : [])];
+  if (own.length > 0) groups.unshift({ id: NONE, options: own });
 
   return (
     <SearchSelect

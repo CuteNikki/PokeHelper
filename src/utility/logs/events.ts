@@ -29,8 +29,9 @@ export const CHANNEL_FIELDS = {
   giveaways: 'giveawaysChannelId',
 } as const satisfies Record<LogGroup, keyof GuildLogs>;
 
-/** Where a group is logged: its own channel, or the default one. Null if there's neither. */
-export const groupChannelOf = (config: GuildLogs, group: LogGroup): string | null => config[CHANNEL_FIELDS[group]] ?? config.defaultChannelId;
+/** Where a group is logged: its own channel, or the default one. Null if there's neither, or it's turned off. */
+export const groupChannelOf = (config: GuildLogs, group: LogGroup): string | null =>
+  config.disabledGroups.includes(group) ? null : (config[CHANNEL_FIELDS[group]] ?? config.defaultChannelId);
 
 /** The channel an event is logged in, or null if it isn't logged: logs are off, its group has no channel and there's no default, or it's off. */
 export function logChannelOf(config: GuildLogs, event: LogEvent): string | null {

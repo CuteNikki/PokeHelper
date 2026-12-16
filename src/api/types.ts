@@ -905,7 +905,10 @@ export interface LogSettings {
   enabled: boolean;
   /** Where groups without a channel of their own are logged. Null leaves them out. */
   defaultChannelId: string | null;
+  /** Null uses the default one. */
   channels: Record<LogGroup, string | null>;
+  /** Groups that aren't logged, even with a default channel. */
+  disabledGroups: LogGroup[];
   disabledEvents: LogEvent[];
   /** Channels and categories. */
   ignoredChannels: string[];

@@ -2,6 +2,7 @@ import { ensureGuild } from 'database/guild';
 import { prisma } from 'database/index';
 
 import type { GuildLogs } from 'generated/prisma/client';
+import { CHANNEL_FIELDS, type LogGroup } from 'utility/logs/events';
 
 export type { GuildLogs };
 
@@ -15,6 +16,16 @@ export async function getOrCreateGuildLogs(guildId: string) {
 
 export const updateGuildLogs = async (guildId: string, data: Partial<Omit<GuildLogs, 'guildId' | 'createdAt' | 'updatedAt'>>) =>
   prisma.guildLogs.update({ where: { guildId }, data });
+
+/** Set the channel of a group of logs, which turns it on if it was off, as a channel can't be picked for it then. */
+export const setLogGroupChannel = async (guildId: string, group: LogGroup, channelId: string | null) =>
+  prisma.$transaction(async (tx) => {
+    const { disabledGroups } = await tx.guildLogs.findUniqueOrThrow({ where: { guildId }, select: { disabledGroups: true } });
+    return tx.guildLogs.update({
+      where: { guildId },
+      data: { [CHANNEL_FIELDS[group]]: channelId, disabledGroups: disabledGroups.filter((entry) => entry !== group) },
+    });
+  });
 
 /** Save all settings at once, unless they were changed since they were loaded. Whether they were saved. */
 export const saveGuildLogs = async (guildId: string, data: Partial<Omit<GuildLogs, 'guildId' | 'createdAt' | 'updatedAt'>>, loadedAt: Date) =>

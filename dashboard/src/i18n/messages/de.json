@@ -1539,7 +1539,8 @@
       "label": "Kanal",
       "hint": "Ein eigener, oder der Standard-Kanal.",
       "default": "Standard (#{channel})",
-      "none": "Nicht geloggt"
+      "none": "Nicht geloggt",
+      "off": "Nicht geloggt"
     },
     "groups": {
       "messages": "Nachrichten",
