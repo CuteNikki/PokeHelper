@@ -1,6 +1,7 @@
 import type { Guild } from 'discord.js';
 
 import type { Access } from 'api/access';
+import { checkChannel, checkRoles } from 'api/checks';
 import {
   asBoolean,
   asFields,
@@ -22,7 +23,6 @@ import { getOrCreateWelcomeMessages, saveWelcomeMessages, type WelcomeKind, type
 import { SECOND } from 'utility/duration';
 import { guildTranslate } from 'utility/i18next';
 import { takeBurst } from 'utility/rateLimit';
-import { roleRefusal } from 'utility/settings';
 import { isEmptyContent, mapBlocks } from 'utility/messages/content';
 import { defaultWelcomeContent } from 'utility/welcome/content';
 import { mentionsToNames, type MentionTargets, mentionTargets, namesToMentions } from 'utility/welcome/mentions';
@@ -78,23 +78,12 @@ export async function getWelcome({ guild, member }: Access): Promise<WelcomeAnsw
   };
 }
 
-/** Refuse a channel the bot can't post in. One that was already picked stays, as it may only be gone or closed for a while. */
-function checkChannel(guild: Guild, channelId: string | null, current: string | null) {
-  if (channelId === null || channelId === current) return;
-  if (welcomeChannelProblem(guild, channelId).problem !== null) throw new ApiError('channel');
-}
-
 /** Content as the page sends it, with names turned into mentions and emoji checked against the server's. */
 const contentOf = (value: unknown, guild: Guild) =>
   withButtonEmojis(mapTexts(asWelcomeContentInput(value), namesToMentions, guild), guild.emojis.cache.values());
 
-/** Refuse roles the bot or whoever asks can't give, besides the ones that were already there. */
-function checkRoles({ guild, member }: Access, content: WelcomeContent, current: WelcomeContent) {
-  const rolesOf = (from: WelcomeContent) => welcomeButtonsOf(from).flatMap(({ action }) => (action.type === 'role' ? [action.roleId] : []));
-  const known = new Set(rolesOf(current));
-  const isRefused = (roleId: string) => !guild.roles.cache.has(roleId) || roleRefusal(guild, roleId, member, guildTranslate(guild)) !== null;
-  if (rolesOf(content).some((roleId) => !known.has(roleId) && isRefused(roleId))) throw new ApiError('role');
-}
+/** The roles the buttons give or take. */
+const rolesOf = (content: WelcomeContent) => welcomeButtonsOf(content).flatMap(({ action }) => (action.type === 'role' ? [action.roleId] : []));
 
 export async function saveWelcome(access: Access, body: unknown): Promise<WelcomeAnswer> {
   const { guild } = access;
@@ -108,7 +97,7 @@ export async function saveWelcome(access: Access, body: unknown): Promise<Welcom
     const channelId = orNull(asSnowflake)(message.channelId);
     const content = contentOf(message.content, guild);
     checkChannel(guild, channelId, current[kind].channelId);
-    checkRoles(access, content, current[kind].content);
+    checkRoles(access, rolesOf(content), rolesOf(current[kind].content));
     checkShownMessages(content, current[kind].content, customMessages);
     return { enabled: asBoolean(message.enabled), channelId, bots: asBoolean(message.bots), content };
   });
@@ -124,7 +113,7 @@ export async function testWelcome(access: Access, body: unknown): Promise<Welcom
   const kind = asOneOf(WELCOME_KINDS)(input.kind);
   const content = contentOf(input.content, guild);
   const current = (await getOrCreateWelcomeMessages(guild.id))[kind].content;
-  checkRoles(access, content, current);
+  checkRoles(access, rolesOf(content), rolesOf(current));
   checkShownMessages(content, current, await customMessagesOf(guild));
 
   const target = welcomeChannelProblem(guild, orNull(asSnowflake)(input.channelId));
