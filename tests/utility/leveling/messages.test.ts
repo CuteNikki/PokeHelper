@@ -67,7 +67,7 @@ describe('buildLevelingMessage', () => {
     expect(box?.accent_color).toBe(ThemeColors.success);
     expect(textsOf([box!])).toEqual(['### Level up! 🎉\n<@111> just reached **level 5**!']);
     expect(textsOf(build('levelUp', defaultLevelingContent('levelUp'), levelUp('7', '8')))).toEqual([
-      '### Level up! 🎉\n<@111> just reached **level 5**!\nYou got the <@&7>, <@&8> roles for it.',
+      '### Level up! 🎉\n<@111> just reached **level 5**!\nYou got the <@&7> and <@&8> roles for it.',
     ]);
   });
 
@@ -89,7 +89,7 @@ describe('buildLevelingMessage', () => {
     expect(say('weekly', '{ranking} {second}', winnerWith('{user}', 1))).toBe('<@111> <@222>');
     // It can't be in itself
     expect(say('levelUp', 'Hi {level.rewards}', levelUpWith('New: {roles} ({roles.count}) at {level}{level.rewards}', '7', '8'))).toBe(
-      'Hi New: <@&7>, <@&8> (2) at 5',
+      'Hi New: <@&7> and <@&8> (2) at 5',
     );
   });
 

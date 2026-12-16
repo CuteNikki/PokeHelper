@@ -136,6 +136,9 @@ interface Placeholder {
 
 const text = (value: Placeholder['value']): Placeholder => ({ kind: 'text', value });
 const date = (value: (values: PlaceholderValues) => number | null): Placeholder => ({ kind: 'date', value });
+/** Roles as a list in the server's language, like @a, @b and @c. */
+const roleList = (roleIds: string[], t: Translate) => new Intl.ListFormat(t('locale'), { type: 'conjunction' }).format(roleIds.map(roleMention));
+
 const count = (value: (values: PlaceholderValues) => number | null): Placeholder => ({ kind: 'count', value });
 
 /** Every placeholder, by its name in the order they're listed. Names are matched without minding case. */
@@ -204,7 +207,7 @@ export const LEVEL_UP_PLACEHOLDERS = {
     if (roleIds.length === 0) return null;
     return fillPlaceholders(values.levelUp?.line ?? defaultRewardsLine(roleIds.length, t), rewardsLineValues(values, roleIds), t).text.trim();
   }),
-  'level.roles': text(({ levelUp }) => levelUp?.rewardRoleIds.map(roleMention).join(', ') ?? null),
+  'level.roles': text(({ levelUp }, t) => (levelUp ? roleList(levelUp.rewardRoleIds, t) : null)),
   'level.old': count(({ levelUp }) => levelUp?.oldLevel ?? null),
   'level.next': count(({ user }) => (user.level ?? 0) + 1),
   'level.xp': count(({ levelUp }) => levelUp?.totalXp ?? null),
@@ -254,7 +257,7 @@ export const WINNER_PLACEHOLDERS: Record<string, Placeholder> = {
 
 /** In the sentence about the roles that came with a level. */
 const REWARDS_LINE_PLACEHOLDERS = {
-  roles: text(({ rewards }) => rewards?.roleIds.map(roleMention).join(', ') ?? null),
+  roles: text(({ rewards }, t) => (rewards ? roleList(rewards.roleIds, t) : null)),
   'roles.count': count(({ rewards }) => rewards?.roleIds.length ?? null),
 } as const satisfies Record<string, Placeholder>;
 export const defaultRewardsLine = (roles: number, t: Translate) => t('leveling.levelUp.rewards', { roles: '{roles}', count: roles });
