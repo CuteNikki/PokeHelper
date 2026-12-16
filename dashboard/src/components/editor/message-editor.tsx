@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import { MessagePreview } from '@/components/editor/message-preview';
 import { PartList } from '@/components/editor/part-list';
 import { useTimeZone } from '@/components/local-time';
+import { Section } from '@/components/settings/section';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { blocksOf, findBlock } from '@/lib/discord/parts';
@@ -23,7 +24,6 @@ interface MessageEditorProps {
   content: MessageContent;
   /** What the bot uses where nothing was picked. */
   defaults: WelcomeAnswer['defaults'];
-  caption: string;
   /** The page's settings for the message, over the editor and beside the preview. */
   settings: React.ReactNode;
   onChange: (content: MessageContent) => void;
@@ -31,8 +31,35 @@ interface MessageEditorProps {
   children: React.ReactNode;
 }
 
+interface EditorLayoutProps {
+  settings: React.ReactNode;
+  preview: React.ReactNode;
+  /** The button beside the message's title. */
+  action: React.ReactNode;
+  message: React.ReactNode;
+}
+
+/** Where the settings, the preview and the message go, also while they load. */
+export function EditorLayout({ settings, preview, action, message }: EditorLayoutProps) {
+  const t = useTranslations('editor');
+  return (
+    // One grid for the page's settings and the message, so their edges line up: the settings and the list on the left, the preview
+    // on the right from the top, where it stays in sight while the list scrolls. On narrow screens it's between the two. A preview taller
+    // than both rows makes the list's row taller, not the settings', which would push the list down
+    <div className='grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_31rem] xl:grid-rows-[auto_1fr]'>
+      {settings}
+      <Section title={t('preview.title')} hint={t('preview.hint')} className='xl:sticky xl:top-18 xl:col-start-2 xl:row-span-2 xl:row-start-1'>
+        {preview}
+      </Section>
+      <Section title={t('message')} hint={t('messageHint')} action={action}>
+        {message}
+      </Section>
+    </div>
+  );
+}
+
 /** The message as Discord shows it, on top of the list of its parts, where it's changed: the preview follows every change right away. */
-export function MessageEditor({ data, kind, content, defaults, caption, settings, onChange, children }: MessageEditorProps) {
+export function MessageEditor({ data, kind, content, defaults, settings, onChange, children }: MessageEditorProps) {
   const t = useTranslations('editor');
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   /** The part that was just added, which takes the focus. */
@@ -65,40 +92,33 @@ export function MessageEditor({ data, kind, content, defaults, caption, settings
   }
 
   return (
-    // One grid for the page's settings and the message, so their edges line up: the settings and the list on the left, the preview
-    // on the right from the top, where it stays in sight while the list scrolls. On narrow screens it's between the two. A preview taller
-    // than both rows makes the list's row taller, not the settings', which would push the list down
-    <div className='grid grid-cols-1 items-start gap-x-8 gap-y-8 xl:grid-cols-[minmax(0,1fr)_28rem] xl:grid-rows-[auto_1fr]'>
-      {settings}
-      <div className='flex flex-col gap-4 xl:sticky xl:top-18 xl:col-start-2 xl:row-span-2 xl:row-start-1'>
-        <MessagePreview content={content} data={data} names={names} defaultText={defaultText} defaultColor={defaults.color[kind]} onOpen={show} />
-        {children}
-      </div>
-      <section aria-labelledby={`${kind}-message`} className='flex flex-col gap-3'>
-        <div className='flex items-center justify-between gap-4'>
-          <div className='flex min-w-0 flex-col gap-0.5'>
-            <h3 id={`${kind}-message`} className='text-sm font-medium'>
-              {t('message')}
-            </h3>
-            <p className='text-sm text-muted-foreground'>{caption}</p>
-          </div>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant='outline' className='shrink-0'>
-                <LayoutTemplate />
-                {t('examples')}
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align='end' className='w-64'>
-              {examplesFor(kind, defaults, t).map((example) => (
-                <DropdownMenuItem key={example.name} className='flex-col items-start gap-0' onSelect={() => startFrom(example.content)}>
-                  {example.name}
-                  <span className='text-xs text-muted-foreground'>{example.description}</span>
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
+    <EditorLayout
+      settings={settings}
+      preview={
+        <>
+          <MessagePreview content={content} data={data} names={names} defaultText={defaultText} defaultColor={defaults.color[kind]} onOpen={show} />
+          {children}
+        </>
+      }
+      action={
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant='outline' className='shrink-0'>
+              <LayoutTemplate />
+              {t('examples')}
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align='end' className='w-64'>
+            {examplesFor(kind, defaults, t).map((example) => (
+              <DropdownMenuItem key={example.name} className='flex-col items-start gap-0' onSelect={() => startFrom(example.content)}>
+                {example.name}
+                <span className='text-xs text-muted-foreground'>{example.description}</span>
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      }
+      message={
         <PartList
           content={content}
           data={data}
@@ -115,7 +135,7 @@ export function MessageEditor({ data, kind, content, defaults, caption, settings
           }}
           onChange={onChange}
         />
-      </section>
-    </div>
+      }
+    />
   );
 }

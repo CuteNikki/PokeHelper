@@ -7,12 +7,13 @@ import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { saveWelcome, testWelcome } from '@/app/dashboard/[serverId]/welcome/actions';
-import { MessageEditor } from '@/components/editor/message-editor';
+import { EditorLayout, MessageEditor } from '@/components/editor/message-editor';
 import { PageHeader } from '@/components/page-header';
-import { ChannelSelect } from '@/components/settings/channel-select';
 import { SaveBar } from '@/components/save-bar';
+import { ChannelSelect } from '@/components/settings/channel-select';
+import { Section, SELECT_WIDTH, Setting } from '@/components/settings/section';
 import { Button } from '@/components/ui/button';
-import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useDraft } from '@/hooks/use-draft';
@@ -23,6 +24,63 @@ import { type MessageData, unknownPlaceholders } from '@/lib/placeholders';
 function useProblemText() {
   const t = useTranslations('editor.problems');
   return (problem: Problem) => t(problem, { max: MAX_TEXT.toLocaleString() });
+}
+
+/** Both messages behind tabs. */
+function KindTabs({
+  kind,
+  onChange,
+  children,
+}: {
+  kind: MessageKind;
+  onChange?: (kind: MessageKind) => void;
+  children: (kind: MessageKind) => React.ReactNode;
+}) {
+  const t = useTranslations('welcomePage.tabs');
+  return (
+    <Tabs value={kind} onValueChange={(value) => onChange?.(value as MessageKind)} className='mx-auto w-full max-w-3xl flex-1 gap-6 p-4 md:py-8 xl:max-w-6xl'>
+      <TabsList>
+        {KIND_NAMES.map((entry) => (
+          <TabsTrigger key={entry} value={entry} className='px-4'>
+            {t(entry)}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+      {KIND_NAMES.map((entry) => (
+        <TabsContent key={entry} value={entry}>
+          {children(entry)}
+        </TabsContent>
+      ))}
+    </Tabs>
+  );
+}
+
+interface GeneralSectionProps {
+  kind: MessageKind;
+  /** The controls, which are skeletons while the settings load, so nothing moves when they come. */
+  enabled: React.ReactNode;
+  channel: React.ReactNode;
+  bots: React.ReactNode;
+}
+
+/** The ID of a setting's control. */
+const idOf = (kind: MessageKind, name: 'enabled' | 'channel' | 'bots') => `${kind}-${name}`;
+
+function GeneralSection({ kind, enabled, channel, bots }: GeneralSectionProps) {
+  const t = useTranslations('welcomePage');
+  return (
+    <Section title={t('general')}>
+      <Setting id={idOf(kind, 'enabled')} label={t(`enabled.${kind}`)} hint={t(`enabledHint.${kind}`)}>
+        {enabled}
+      </Setting>
+      <Setting id={idOf(kind, 'channel')} label={t('channel')} hint={t('channelHint')} wide>
+        {channel}
+      </Setting>
+      <Setting id={idOf(kind, 'bots')} label={t('bots')} hint={t('botsHint')}>
+        {bots}
+      </Setting>
+    </Section>
+  );
 }
 
 interface WelcomePageProps {
@@ -54,20 +112,11 @@ export function WelcomePage({ server, bot, welcome, descriptions }: WelcomePageP
   return (
     <>
       <PageHeader title={t('guides.welcome.title')} />
-      <Tabs value={kind} onValueChange={(value) => setKind(value as MessageKind)} className='mx-auto w-full max-w-3xl flex-1 gap-6 p-4 md:py-8 xl:max-w-6xl'>
-        <TabsList>
-          {KIND_NAMES.map((entry) => (
-            <TabsTrigger key={entry} value={entry} className='px-4'>
-              {t(`welcomePage.tabs.${entry}`)}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-        {KIND_NAMES.map((entry) => (
-          <TabsContent key={entry} value={entry} className='flex flex-col gap-8'>
-            <MessageTab data={data} kind={entry} settings={settings[entry]} defaults={defaults} onChange={(changes) => changeMessage(entry, changes)} />
-          </TabsContent>
-        ))}
-      </Tabs>
+      <KindTabs kind={kind} onChange={setKind}>
+        {(entry) => (
+          <MessageTab data={data} kind={entry} settings={settings[entry]} defaults={defaults} onChange={(changes) => changeMessage(entry, changes)} />
+        )}
+      </KindTabs>
       <SaveBar {...bar} />
     </>
   );
@@ -91,7 +140,6 @@ function MessageTab({ data, kind, settings, defaults, onChange }: MessageTabProp
   const found = messageProblem(settings.content);
   const problem = found && problemText(found);
   const unknown = unknownPlaceholders(textsOf(settings.content), data);
-  const id = (name: string) => `${kind}-${name}`;
 
   function test() {
     startTesting(async () => {
@@ -113,48 +161,71 @@ function MessageTab({ data, kind, settings, defaults, onChange }: MessageTabProp
   }
 
   return (
-    <>
-      <MessageEditor
-        data={data}
-        kind={kind}
-        content={settings.content}
-        defaults={defaults}
-        caption={t(`welcomePage.caption.${kind}`, { name: server.member.name })}
-        settings={
-          <FieldGroup>
-            <Field orientation='horizontal'>
-              <FieldLabel htmlFor={id('enabled')}>{t(`welcomePage.enabled.${kind}`)}</FieldLabel>
-              <Switch id={id('enabled')} checked={settings.enabled} onCheckedChange={(enabled) => onChange({ enabled })} />
-            </Field>
-            <Field orientation='horizontal'>
-              <FieldLabel htmlFor={id('channel')}>{t('welcomePage.channel')}</FieldLabel>
-              <ChannelSelect id={id('channel')} server={server} value={settings.channelId} className='w-48' onChange={(channelId) => onChange({ channelId })} />
-            </Field>
-            <Field orientation='horizontal'>
-              <FieldContent>
-                <FieldLabel htmlFor={id('bots')}>{t('welcomePage.bots')}</FieldLabel>
-                <FieldDescription>{t('welcomePage.botsHint')}</FieldDescription>
-              </FieldContent>
-              <Switch id={id('bots')} checked={settings.bots} onCheckedChange={(bots) => onChange({ bots })} />
-            </Field>
-          </FieldGroup>
-        }
-        onChange={(content) => onChange({ content })}
-      >
-        {unknown.length > 0 && (
-          <p role='status' className='flex gap-2 text-sm'>
-            <TriangleAlert className='mt-0.5 size-4 shrink-0 text-destructive' />
-            <span className='min-w-0 wrap-break-word'>{t('welcomePage.unknown', { list: unknown.join(', '), count: unknown.length })}</span>
-          </p>
+    <MessageEditor
+      data={data}
+      kind={kind}
+      content={settings.content}
+      defaults={defaults}
+      settings={
+        <GeneralSection
+          kind={kind}
+          enabled={<Switch id={idOf(kind, 'enabled')} checked={settings.enabled} onCheckedChange={(enabled) => onChange({ enabled })} />}
+          channel={
+            <ChannelSelect
+              id={idOf(kind, 'channel')}
+              server={server}
+              value={settings.channelId}
+              className={SELECT_WIDTH}
+              onChange={(channelId) => onChange({ channelId })}
+            />
+          }
+          bots={<Switch id={idOf(kind, 'bots')} checked={settings.bots} onCheckedChange={(bots) => onChange({ bots })} />}
+        />
+      }
+      onChange={(content) => onChange({ content })}
+    >
+      {unknown.length > 0 && (
+        <p role='status' className='flex gap-2 text-sm'>
+          <TriangleAlert className='mt-0.5 size-4 shrink-0 text-destructive' />
+          <span className='min-w-0 wrap-break-word'>{t('welcomePage.unknown', { list: unknown.join(', '), count: unknown.length })}</span>
+        </p>
+      )}
+      <div className='flex flex-wrap items-center gap-x-3 gap-y-2'>
+        <Button variant='outline' disabled={!channel?.canPost || problem !== null || isTesting} onClick={test}>
+          <Send />
+          {t(`welcomePage.test.${kind}`)}
+        </Button>
+        <p className='text-sm text-muted-foreground'>{testHint()}</p>
+      </div>
+    </MessageEditor>
+  );
+}
+
+/** The welcome page while it loads: the same texts, with skeletons of the controls and of the default message. */
+export function WelcomeSkeleton() {
+  const t = useTranslations();
+  const toggle = <Skeleton className='h-[1.15rem] w-8 shrink-0 rounded-full' />;
+  return (
+    <div aria-busy>
+      <PageHeader title={t('guides.welcome.title')} />
+      <KindTabs kind='welcome'>
+        {(kind) => (
+          <EditorLayout
+            settings={<GeneralSection kind={kind} enabled={toggle} channel={<Skeleton className={`h-8 rounded-lg ${SELECT_WIDTH}`} />} bots={toggle} />}
+            preview={
+              <>
+                <Skeleton className='h-85 rounded-xl sm:h-59.5' />
+                <div className='flex flex-col gap-2'>
+                  <Skeleton className='h-8 w-40 rounded-lg' />
+                  <Skeleton className='h-10 w-full rounded-md sm:h-5 sm:w-72' />
+                </div>
+              </>
+            }
+            action={<Skeleton className='h-8 w-28 shrink-0 rounded-lg' />}
+            message={<Skeleton className='h-59 rounded-lg sm:h-44' />}
+          />
         )}
-        <div className='flex flex-wrap items-center gap-x-3 gap-y-2'>
-          <Button variant='outline' disabled={!channel?.canPost || problem !== null || isTesting} onClick={test}>
-            <Send />
-            {t(`welcomePage.test.${kind}`)}
-          </Button>
-          <p className='text-sm text-muted-foreground'>{testHint()}</p>
-        </div>
-      </MessageEditor>
-    </>
+      </KindTabs>
+    </div>
   );
 }

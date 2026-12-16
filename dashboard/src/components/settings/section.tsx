@@ -1,15 +1,28 @@
+import { cn } from 'cn';
 import { useId } from 'react';
 
 import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field';
 
+interface SectionProps {
+  title: string;
+  hint?: string;
+  /** A button for the whole section, beside its title. */
+  action?: React.ReactNode;
+  className?: string;
+  children: React.ReactNode;
+}
+
 /** Some settings that belong together, under a title. */
-export function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+export function Section({ title, hint, action, className, children }: SectionProps) {
   const id = useId();
   return (
-    <section aria-labelledby={id} className='rounded-2xl border p-4 sm:p-6'>
-      <h2 id={id} className='font-heading text-lg font-extrabold'>
-        {title}
-      </h2>
+    <section aria-labelledby={id} className={cn('rounded-2xl border p-4 sm:p-6', className)}>
+      <div className='flex items-center justify-between gap-4'>
+        <h2 id={id} className='min-w-0 font-heading text-lg font-extrabold'>
+          {title}
+        </h2>
+        {action}
+      </div>
       {hint && <p className='mt-1 text-sm text-muted-foreground'>{hint}</p>}
       <FieldGroup className='mt-5'>{children}</FieldGroup>
     </section>

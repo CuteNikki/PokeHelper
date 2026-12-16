@@ -426,6 +426,7 @@
   },
   "editor": {
     "message": "Nachricht",
+    "messageHint": "Klick einen Teil hier oder in der Vorschau an, um ihn zu ändern.",
     "examples": "Beispiele",
     "replaced": "Nachricht ersetzt",
     "undo": "Rückgängig",
@@ -595,6 +596,8 @@
       "default": "Standard verwenden"
     },
     "preview": {
+      "title": "Vorschau",
+      "hint": "So zeigt Discord sie, mit dir als Mitglied.",
       "showSpoiler": "Die hinter einem Spoiler verborgene Box zeigen",
       "spoiler": "Spoiler",
       "nothing": "Hier ist noch nichts. Füg einen Text hinzu, um anzufangen.",
@@ -655,19 +658,21 @@
       "welcome": "Willkommen",
       "leave": "Abschied"
     },
+    "general": "Allgemein",
     "enabled": {
-      "welcome": "Eine Nachricht posten, wenn jemand beitritt",
-      "leave": "Eine Nachricht posten, wenn jemand geht"
+      "welcome": "Willkommensnachrichten",
+      "leave": "Abschiedsnachrichten"
     },
-    "caption": {
-      "welcome": "So sieht es aus, wenn {name} beitritt. Klick einen Teil in der Vorschau an, um ihn hier zu öffnen.",
-      "leave": "So sieht es aus, wenn {name} geht. Klick einen Teil in der Vorschau an, um ihn hier zu öffnen."
+    "enabledHint": {
+      "welcome": "Eine Nachricht posten, wenn jemand beitritt.",
+      "leave": "Eine Nachricht posten, wenn jemand geht."
     },
+    "channel": "Kanal",
+    "channelHint": "Wo die Nachricht gepostet wird.",
     "test": {
       "welcome": "Beitritt ausprobieren",
       "leave": "Abschied ausprobieren"
     },
-    "channel": "Kanal",
     "bots": "Auch für Bots",
     "botsHint": "Sonst bekommen nur Menschen eine Nachricht.",
     "unknown": "{list} {count, plural, one {ist kein Platzhalter und bleibt, wie getippt.} other {sind keine Platzhalter und bleiben, wie getippt.}}",
@@ -675,7 +680,7 @@
     "open": "Öffnen",
     "hintChannel": "Wähl zuerst einen Kanal aus, ohne wird nichts gepostet.",
     "hintAccess": "{bot} kann in #{channel} nicht posten. Erlaub es dort, oder wähl einen anderen Kanal.",
-    "hintReady": "Postet sie in #{channel}, mit dir als Mitglied.",
+    "hintReady": "Postet sie in #{channel}, ohne Ping.",
     "problem": "{tab}: {problem}"
   },
   "levelingPage": {

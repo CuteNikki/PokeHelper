@@ -426,6 +426,7 @@
   },
   "editor": {
     "message": "Message",
+    "messageHint": "Click a part here or in the preview to change it.",
     "examples": "Examples",
     "replaced": "Message replaced",
     "undo": "Undo",
@@ -595,6 +596,8 @@
       "default": "Use the default"
     },
     "preview": {
+      "title": "Preview",
+      "hint": "How Discord shows it, with you as the member.",
       "showSpoiler": "Show the box hidden behind a spoiler",
       "spoiler": "Spoiler",
       "nothing": "Nothing here yet. Add a text to start.",
@@ -655,19 +658,21 @@
       "welcome": "Welcome",
       "leave": "Leave"
     },
+    "general": "General",
     "enabled": {
-      "welcome": "Post a message when someone joins",
-      "leave": "Post a message when someone leaves"
+      "welcome": "Welcome messages",
+      "leave": "Leave messages"
     },
-    "caption": {
-      "welcome": "How it looks when {name} joins. Click a part in the preview to open it here.",
-      "leave": "How it looks when {name} leaves. Click a part in the preview to open it here."
+    "enabledHint": {
+      "welcome": "Post a message when someone joins.",
+      "leave": "Post a message when someone leaves."
     },
+    "channel": "Channel",
+    "channelHint": "Where the message is posted.",
     "test": {
       "welcome": "Simulate a join",
       "leave": "Simulate a leave"
     },
-    "channel": "Channel",
     "bots": "For bots too",
     "botsHint": "Otherwise only people get a message.",
     "unknown": "{list} {count, plural, one {isn't a placeholder, so it stays as typed.} other {aren't placeholders, so they stay as typed.}}",
@@ -675,7 +680,7 @@
     "open": "Open",
     "hintChannel": "Pick a channel first, nothing is posted without one.",
     "hintAccess": "{bot} can't post in #{channel}. Allow it to there, or pick another channel.",
-    "hintReady": "Posts it in #{channel}, with you as the member.",
+    "hintReady": "Posts it in #{channel}, without a ping.",
     "problem": "{tab}: {problem}"
   },
   "levelingPage": {
