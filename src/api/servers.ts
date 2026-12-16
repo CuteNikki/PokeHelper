@@ -113,8 +113,10 @@ export function describeServer({ guild, member }: Access): ServerAnswer {
         emoji: role.unicodeEmoji,
         canGive: canHandOutRoles && getRoleProblem(guild, role.id) === null && !isRoleAboveMember(member, role.id),
       })),
-    // Locked ones too, to show them like Discord does
-    emojis: guild.emojis.cache.map((emoji) => ({ id: emoji.id, name: emoji.name, animated: emoji.animated, isLocked: emoji.available === false })),
+    // Locked ones too, and oldest first, to show them like Discord does
+    emojis: guild.emojis.cache
+      .sorted((a, b) => a.id.length - b.id.length || a.id.localeCompare(b.id))
+      .map((emoji) => ({ id: emoji.id, name: emoji.name, animated: emoji.animated, isLocked: emoji.available === false })),
     botEmojis: botEmojis(),
     member: memberOf(member),
     owner: owner ? memberOf(owner) : null,
