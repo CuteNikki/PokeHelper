@@ -2,6 +2,7 @@ import { useTranslations } from 'next-intl';
 
 import { FeatureCard } from '@/components/feature-card';
 import { PageHeader } from '@/components/page-header';
+import { Hero } from '@/components/scene/hero';
 import { Landscape } from '@/components/scene/landscape';
 import { PeekingMascot } from '@/components/scene/peeking-mascot';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -16,16 +17,19 @@ import { FEATURE_GROUPS } from '@/lib/pages';
 export function ServerListSkeleton({ cards }: { cards: number }) {
   const t = useTranslations('site');
   return (
-    <div className='relative isolate' aria-busy>
-      <div className='absolute inset-x-0 -top-14 -z-10 h-112'>
-        <Landscape />
-      </div>
-      <div className='shell py-14 sm:py-20'>
-        <h1 className='font-heading text-4xl leading-tight font-black tracking-tight sm:text-5xl'>{t('servers')}</h1>
-        <div className='mt-2 flex h-7 items-center'>
-          <Skeleton className='h-5 w-64 max-w-full' />
-        </div>
-        <ul className='mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3'>
+    <div aria-busy>
+      <Hero
+        raised
+        heading={
+          <>
+            <h1 className='font-heading text-4xl leading-tight font-black tracking-tight sm:text-5xl'>{t('servers')}</h1>
+            <div className='mt-2 flex h-7 items-center'>
+              <Skeleton className='h-5 w-64 max-w-full' />
+            </div>
+          </>
+        }
+      >
+        <ul className='grid gap-5 sm:grid-cols-2 lg:grid-cols-3'>
           {Array.from({ length: cards }, (_, index) => (
             <li key={index} className='flex items-center gap-4 rounded-2xl border bg-card p-5'>
               <Skeleton className='size-14 shrink-0 rounded-xl' />
@@ -40,7 +44,7 @@ export function ServerListSkeleton({ cards }: { cards: number }) {
             </li>
           ))}
         </ul>
-      </div>
+      </Hero>
     </div>
   );
 }

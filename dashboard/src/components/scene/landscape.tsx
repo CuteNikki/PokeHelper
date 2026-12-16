@@ -48,8 +48,9 @@ const STARS = [
 /**
  * The bot's world, as a background: hills in tints of one blue, with stars in the dark theme. Filling a screen, it ends in the page's own
  * background and falls behind while scrolling. As a banner, it does neither.
+ * @param under Whether the hills are always the same height, so there's a place above them that's free for text.
  */
-export function Landscape({ banner = false }: { banner?: boolean }) {
+export function Landscape({ banner = false, under = false }: { banner?: boolean; under?: boolean }) {
   return (
     <div
       aria-hidden
@@ -82,32 +83,34 @@ export function Landscape({ banner = false }: { banner?: boolean }) {
           </svg>
         ))}
       </div>
-      <svg
-        viewBox='0 0 1440 300'
-        preserveAspectRatio='none'
-        className={cn('absolute inset-x-0 bottom-0 w-full fill-ridge-far', banner ? 'h-[42%]' : 'h-[34%] parallax [--depth:8rem]')}
-      >
-        <path d='M0 110C160 60 280 40 430 90S700 190 880 130S1180 10 1440 80V300H0Z' />
-      </svg>
-      <svg
-        viewBox='0 0 1440 300'
-        preserveAspectRatio='none'
-        className={cn('absolute inset-x-0 bottom-0 w-full fill-ridge-near', banner ? 'h-[24%]' : 'h-[24%] parallax [--depth:4rem]')}
-      >
-        <path d='M0 90C220 170 420 150 640 90S1080 30 1440 140V300H0Z' />
-      </svg>
-      {LIGHTS.map(([left, bottom, delay]) => (
-        <span
-          key={left}
-          className='absolute size-1.5 animate-rise rounded-full bg-white shadow-[0_0_0.75rem_0.125rem_white] motion-reduce:hidden dark:bg-sun dark:shadow-sun/60'
-          style={{ left: `${left}%`, bottom: `${bottom}%`, animationDelay: `${delay}s` }}
-        />
-      ))}
-      {!banner && (
-        <svg viewBox='0 0 1440 120' preserveAspectRatio='none' className='absolute inset-x-0 -bottom-px h-[10%] w-full fill-background'>
-          <path d='M0 70C240 10 520 20 760 60S1220 110 1440 50V120H0Z' />
+      <div className={cn('absolute inset-x-0 bottom-0', under ? 'h-96' : 'h-full')}>
+        <svg
+          viewBox='0 0 1440 300'
+          preserveAspectRatio='none'
+          className={cn('absolute inset-x-0 bottom-0 w-full fill-ridge-far', banner ? 'h-[42%]' : 'h-[34%] parallax [--depth:8rem]')}
+        >
+          <path d='M0 110C160 60 280 40 430 90S700 190 880 130S1180 10 1440 80V300H0Z' />
         </svg>
-      )}
+        <svg
+          viewBox='0 0 1440 300'
+          preserveAspectRatio='none'
+          className={cn('absolute inset-x-0 bottom-0 w-full fill-ridge-near', banner ? 'h-[24%]' : 'h-[24%] parallax [--depth:4rem]')}
+        >
+          <path d='M0 90C220 170 420 150 640 90S1080 30 1440 140V300H0Z' />
+        </svg>
+        {LIGHTS.map(([left, bottom, delay]) => (
+          <span
+            key={left}
+            className='absolute size-1.5 animate-rise rounded-full bg-white shadow-[0_0_0.75rem_0.125rem_white] motion-reduce:hidden dark:bg-sun dark:shadow-sun/60'
+            style={{ left: `${left}%`, bottom: `${bottom}%`, animationDelay: `${delay}s` }}
+          />
+        ))}
+        {!banner && (
+          <svg viewBox='0 0 1440 120' preserveAspectRatio='none' className='absolute inset-x-0 -bottom-px h-[10%] w-full fill-background'>
+            <path d='M0 70C240 10 520 20 760 60S1220 110 1440 50V120H0Z' />
+          </svg>
+        )}
+      </div>
     </div>
   );
 }

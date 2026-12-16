@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation';
 import { cache } from 'react';
 
 import { Progress, Standings } from '@/components/leaderboard/entries';
-import { Empty, Pages, ServerHeading, Stage, Tabs, Viewer } from '@/components/leaderboard/parts';
+import { Empty, Pages, ServerStage, Tabs, Viewer } from '@/components/leaderboard/parts';
 import { BotError, fetchCounting, fetchLeaderboard } from '@/lib/bot';
 import { countingPath, leaderboardHref, leaderboardPath, PERIODS, single } from '@/lib/leaderboard';
 import { pageMetadata } from '@/lib/metadata';
@@ -53,16 +53,13 @@ export default async function Page(props: Props) {
   const hrefOf = (target: number) => leaderboardHref(server.id, { period, page: target });
 
   return (
-    <Stage>
-      <ServerHeading server={server} boards={boards} board='leveling' />
-      <div className={boards.length > 1 ? 'mt-3' : 'mt-8'}>
-        <div className='flex flex-wrap items-center justify-between gap-x-6 gap-y-3'>
-          <Tabs
-            label={t('periods.label')}
-            tabs={PERIODS.map((entry) => ({ label: t(`periods.${entry}`), href: leaderboardHref(server.id, { period: entry }), isOpen: entry === period }))}
-          />
-          <Reset board={board} />
-        </div>
+    <ServerStage server={server} boards={boards} board='leveling'>
+      <div className='flex flex-wrap items-center justify-between gap-x-6 gap-y-3'>
+        <Tabs
+          label={t('periods.label')}
+          tabs={PERIODS.map((entry) => ({ label: t(`periods.${entry}`), href: leaderboardHref(server.id, { period: entry }), isOpen: entry === period }))}
+        />
+        <Reset board={board} />
       </div>
       {board.total === 0 ? (
         <Empty title={t('empty.title')} text={t('empty.text')} />
@@ -84,7 +81,7 @@ export default async function Page(props: Props) {
           <Pages page={page} pages={pages} hrefOf={hrefOf} />
         </>
       )}
-    </Stage>
+    </ServerStage>
   );
 }
 

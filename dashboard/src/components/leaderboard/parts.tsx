@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 
-import { Landscape } from '@/components/scene/landscape';
+import { Hero } from '@/components/scene/hero';
 import { PeekingMascot } from '@/components/scene/peeking-mascot';
 import { ServerIcon } from '@/components/server-icon';
 import { Button } from '@/components/ui/button';
@@ -14,61 +14,78 @@ import { getSession } from '@/lib/session';
 
 const LINK = 'shrink-0 font-medium text-primary underline-offset-4 hover:underline dark:text-foreground';
 
-/** Where every leaderboard is on: the landscape behind its heading, and everything else under it. */
-export function Stage({ children }: { children: React.ReactNode }) {
-  return (
-    <div className='relative isolate'>
-      <div className='absolute inset-x-0 -top-14 -z-10 h-112'>
-        <Landscape />
-      </div>
-      <div className='shell max-w-4xl py-14 sm:py-20'>{children}</div>
-    </div>
-  );
-}
-
 const BOARD_PATHS: Record<PublicBoard, (serverId: string) => string> = { leveling: leaderboardPath, counting: countingPath };
 
-/** Whose leaderboard it is, with its other ones if there are any. */
-export async function ServerHeading({ server, boards, board }: { server: ServerSummary; boards: PublicBoard[]; board: PublicBoard }) {
+/**
+ * A server's leaderboard, with the way to its other ones if there are any.
+ * @param raised Whether what's under the heading starts with cards, which can be over the hills.
+ */
+export async function ServerStage({
+  server,
+  boards,
+  board,
+  raised = false,
+  children,
+}: {
+  server: ServerSummary;
+  boards: PublicBoard[];
+  board: PublicBoard;
+  raised?: boolean;
+  children: React.ReactNode;
+}) {
   const t = await getTranslations('leaderboard');
   return (
-    <>
-      <header className='flex items-center gap-4 sm:gap-5'>
-        <ServerIcon name={server.name} icon={server.icon} className='size-16 rounded-2xl text-xl shadow-lg sm:size-20' />
-        <div className='min-w-0'>
-          <h1 className='font-heading text-3xl leading-tight font-black tracking-tight wrap-break-word sm:text-5xl'>{server.name}</h1>
-          <p className='mt-1 text-lg text-foreground/75'>{t(`boards.${board}`)}</p>
-        </div>
-      </header>
+    <Hero
+      className='max-w-4xl'
+      raised={raised || boards.length > 1}
+      heading={
+        <header className='flex items-center gap-4 sm:gap-5'>
+          <ServerIcon name={server.name} icon={server.icon} className='size-16 rounded-2xl text-xl shadow-lg sm:size-20' />
+          <div className='min-w-0'>
+            <h1 className='font-heading text-3xl leading-tight font-black tracking-tight wrap-break-word sm:text-5xl'>{server.name}</h1>
+            <p className='mt-1 text-lg text-foreground/75'>{t(`boards.${board}`)}</p>
+          </div>
+        </header>
+      }
+    >
       {boards.length > 1 && (
-        <div className='mt-8'>
+        <div className='mb-3'>
           <Tabs
             label={t('boards.label')}
             tabs={boards.map((entry) => ({ label: t(`boards.${entry}`), href: BOARD_PATHS[entry](server.id), isOpen: entry === board }))}
           />
         </div>
       )}
-    </>
+      {children}
+    </Hero>
   );
 }
 
 const GLOBAL_PATHS: Record<PublicBoard, string> = { counting: GLOBAL_PATH, leveling: GLOBAL_LEVELING_PATH };
 const GLOBALS: PublicBoard[] = ['counting', 'leveling'];
 
-/** The heading of the leaderboards across all servers, with the way to the other one. */
-export async function GlobalHeading({ board, about }: { board: PublicBoard; about: string }) {
+/** A leaderboard across all servers, with the way to the other one. */
+export async function GlobalStage({ board, about, children }: { board: PublicBoard; about: string; children: React.ReactNode }) {
   const t = await getTranslations();
   return (
-    <>
-      <h1 className='font-heading text-4xl leading-tight font-black tracking-tight sm:text-5xl'>{t('pages.leaderboard.title')}</h1>
-      <p className='mt-2 text-lg text-pretty text-foreground/75'>{about}</p>
-      <div className='mt-8'>
+    <Hero
+      className='max-w-4xl'
+      raised
+      heading={
+        <>
+          <h1 className='font-heading text-4xl leading-tight font-black tracking-tight sm:text-5xl'>{t('pages.leaderboard.title')}</h1>
+          <p className='mt-2 text-lg text-pretty text-foreground/75'>{about}</p>
+        </>
+      }
+    >
+      <div className='mb-3'>
         <Tabs
           label={t('leaderboard.boards.label')}
           tabs={GLOBALS.map((entry) => ({ label: t(`leaderboard.boards.${entry}`), href: GLOBAL_PATHS[entry], isOpen: entry === board }))}
         />
       </div>
-    </>
+      {children}
+    </Hero>
   );
 }
 

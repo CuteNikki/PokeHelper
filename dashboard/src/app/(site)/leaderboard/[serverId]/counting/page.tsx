@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { cache } from 'react';
 
 import { Standings } from '@/components/leaderboard/entries';
-import { Empty, Pages, ServerHeading, Stage, Viewer } from '@/components/leaderboard/parts';
+import { Empty, Pages, ServerStage, Viewer } from '@/components/leaderboard/parts';
 import { fetchCounting } from '@/lib/bot';
 import { countingHref, countingPath, GLOBAL_PATH, single } from '@/lib/leaderboard';
 import { pageMetadata } from '@/lib/metadata';
@@ -41,8 +41,7 @@ export default async function Page(props: Props) {
   const hrefOf = (target: number) => countingHref(server.id, target);
 
   return (
-    <Stage>
-      <ServerHeading server={server} boards={boards} board='counting' />
+    <ServerStage server={server} boards={boards} board='counting' raised>
       <Game game={game} />
       {total === 0 ? (
         <Empty title={t('empty.title')} text={t('counting.empty')} />
@@ -64,7 +63,7 @@ export default async function Page(props: Props) {
           <Pages page={page} pages={pages} hrefOf={hrefOf} />
         </>
       )}
-    </Stage>
+    </ServerStage>
   );
 }
 
@@ -95,7 +94,7 @@ async function Game({ game }: { game: PublicCountingAnswer['game'] }) {
     },
   ];
   return (
-    <dl className='mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4'>
+    <dl className='grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4'>
       {facts.map(({ label, value, note }) => (
         <div key={label} className='min-w-0 rounded-2xl border bg-card p-4 shadow-lg shadow-primary/5 dark:shadow-black/20'>
           <dt className='text-sm text-muted-foreground'>{label}</dt>
