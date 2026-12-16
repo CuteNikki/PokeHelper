@@ -1,27 +1,15 @@
 import { beforeAll, describe, expect, test } from 'bun:test';
 
-import type { TicketContent } from 'api/types';
+import type { SlotContent } from 'api/types';
 
 import { getTranslate, initI18Next } from 'utility/i18next';
 import { blocksOf } from 'utility/messages/content';
-import {
-  defaultPanelContent,
-  defaultTicketContent,
-  hasButtonEmoji,
-  panelContentOf,
-  panelDefaultTexts,
-  simpleText,
-  simpleTitle,
-  ticketContentOf,
-  ticketDefaultTexts,
-  withoutButtonEmoji,
-  withText,
-  withTitle,
-} from 'utility/tickets/content';
+import { hasButtonEmoji, simpleText, simpleTitle, withoutButtonEmoji, withText, withTitle } from 'utility/messages/slots';
+import { defaultPanelContent, defaultTicketContent, panelContentOf, panelDefaultTexts, ticketContentOf, ticketDefaultTexts } from 'utility/tickets/content';
 
 beforeAll(() => initI18Next());
 
-const slotsOf = (content: TicketContent) => blocksOf(content).flatMap((block) => (block.type === 'slot' ? [block.slot] : []));
+const slotsOf = (content: SlotContent) => blocksOf(content).flatMap((block) => (block.type === 'slot' ? [block.slot] : []));
 
 describe('what is stored', () => {
   test('is the default message while nothing is, or what is there is no message', () => {
@@ -67,7 +55,7 @@ describe('what Discord can change', () => {
 test('a deleted emoji goes, and a button of only that', () => {
   const button = (id: string, label: string | null) =>
     ({ id, label, emoji: '<:gone:1>', color: 'secondary', action: { type: 'link', url: 'https://example.com' } }) as const;
-  const content: TicketContent = {
+  const content: SlotContent = {
     parts: [
       { id: 'r', type: 'buttons', buttons: [button('a', 'Rules'), button('b', null)] },
       { id: 't', type: 'text', text: 'Hi', accessory: { type: 'button', button: button('c', null) } },

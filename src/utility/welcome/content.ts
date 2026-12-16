@@ -1,4 +1,4 @@
-import type { Content, SlotBlock, TicketContent, WelcomeBlock, WelcomeContent, WelcomeKind, WelcomeText } from 'api/types';
+import type { Content, SlotBlock, SlotContent, WelcomeBlock, WelcomeContent, WelcomeKind, WelcomeText } from 'api/types';
 
 import { DiscordLimits } from 'utility/discordLimits';
 import type { Translate } from 'utility/i18next';
@@ -115,7 +115,7 @@ export const welcomeDefaultText =
     t(`welcome.defaults.${kind}`);
 
 /** Every text with placeholders in the content: the texts, with the default ones written out, and the links of pictures. */
-export function templatesOf(content: TicketContent, defaultText: DefaultText): string[] {
+export function templatesOf(content: SlotContent, defaultText: DefaultText): string[] {
   return blocksOf(content).flatMap((block) => {
     if (block.type === 'pictures') return block.pictures.flatMap((picture) => linkOf(picture) ?? []);
     if (block.type !== 'text') return [];
@@ -138,7 +138,7 @@ export interface FilledContent<C = MessageContent> {
  * @param maxLength How long all texts can be together.
  */
 export function fillContent(
-  content: TicketContent,
+  content: SlotContent,
   defaultText: DefaultText,
   values: PlaceholderValues,
   t: Translate,

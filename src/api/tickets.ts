@@ -3,26 +3,11 @@ import { createHash } from 'node:crypto';
 import { ChannelType, type Guild, messageLink, type PermissionsString } from 'discord.js';
 
 import type { Access } from 'api/access';
-import { checkPostChannel, checkRoles } from 'api/checks';
-import {
-  asBoolean,
-  asFields,
-  asListOf,
-  asOneOf,
-  asSnowflake,
-  asText,
-  asTicketContentInput,
-  asUniqueList,
-  buttonRolesOf,
-  checkShownMessages,
-  checkTextLength,
-  mapTexts,
-  orNull,
-  withButtonEmojis,
-} from 'api/content';
+import { checkPostChannel } from 'api/checks';
+import { asBoolean, asFields, asListOf, asOneOf, asSnowflake, asText, asSlotContentInput, asUniqueList, mapTexts, orNull } from 'api/content';
 import { ApiError } from 'api/error';
+import { checkedSlotContent } from 'api/slots';
 import type {
-  TicketContent,
   TicketCreateAnswer,
   TicketMode,
   TicketPanelAnswer,
@@ -68,6 +53,7 @@ import { MAX_EMOJI_LENGTH, parseEmoji } from 'utility/emoji';
 import { buttonIcon } from 'utility/emojis';
 import { guildTranslate } from 'utility/i18next';
 import { takeBurst } from 'utility/rateLimit';
+import { HEAD_TEXT_ID } from 'utility/messages/slots';
 import { missingBotPermissions, POST_CHANNEL_TYPES } from 'utility/settings';
 import { ThemeColors } from 'utility/theme';
 import { canHaveTicketThreads, missingTicketPermissions, TICKET_CHANNEL_PERMISSIONS, TICKET_LOG_PERMISSIONS } from 'utility/tickets/access';
@@ -77,7 +63,6 @@ import {
   defaultPanelContent,
   defaultTicketContent,
   PANEL_SLOTS,
-  PANEL_TEXT_ID,
   panelContentOf,
   panelDefaultTexts,
   TICKET_SLOTS,
@@ -95,7 +80,7 @@ import {
   syncTicketPanelMessage,
   TICKET_PANEL_PERMISSIONS,
 } from 'utility/tickets/panel';
-import { mentionsToNames, namesToMentions } from 'utility/welcome/mentions';
+import { mentionsToNames } from 'utility/welcome/mentions';
 import { placeholderValues } from 'utility/welcome/message';
 import { filledStyles, PLACEHOLDER_NAMES, TICKET_PLACEHOLDER_NAMES } from 'utility/welcome/placeholders';
 
@@ -141,18 +126,8 @@ function asNewName(value: unknown): string {
   return name;
 }
 
-const asPanelMessage = asTicketContentInput({ slots: PANEL_SLOTS, defaultTexts: Object.values(PANEL_TEXT_ID), hasMember: false });
-const asTypeMessage = asTicketContentInput({ slots: TICKET_SLOTS, defaultTexts: Object.values(TICKET_TEXT_ID), hasMember: true });
-
-/** A message as it's saved, with everything in it checked against the server and what the message was before. */
-async function messageOf(access: Access, sent: TicketContent, current: TicketContent, maxLength: number): Promise<TicketContent> {
-  const { guild } = access;
-  const content = withButtonEmojis(mapTexts(sent, namesToMentions, guild), guild.emojis.cache.values());
-  checkTextLength(content, maxLength);
-  checkRoles(access, buttonRolesOf(content), buttonRolesOf(current));
-  checkShownMessages(content, current, await customMessagesOf(guild));
-  return content;
-}
+const asPanelMessage = asSlotContentInput({ slots: PANEL_SLOTS, defaultTexts: Object.values(HEAD_TEXT_ID), hasMember: false });
+const asTypeMessage = asSlotContentInput({ slots: TICKET_SLOTS, defaultTexts: Object.values(TICKET_TEXT_ID), hasMember: true });
 
 // Panels
 
@@ -276,7 +251,7 @@ export async function saveTicketPanelPage(access: Access, panelId: string, body:
   if (settings.typeIds.length !== panel.types.length || panel.types.some(({ id }) => !settings.typeIds.includes(id))) throw invalid();
   checkPostChannel(guild, channelId, panel.channelId);
 
-  const changes = { ...settings, message: await messageOf(access, settings.message, panelContentOf(panel), DiscordLimits.messageTextLength) };
+  const changes = { ...settings, message: await checkedSlotContent(access, settings.message, panelContentOf(panel), DiscordLimits.messageTextLength) };
   checkLength(changes.name, MAX_NAME_LENGTH);
   if (!(await saveTicketPanel(panel.id, changes, (saved) => panelVersionOf(saved) === version))) throw new ApiError('outdated');
 
@@ -442,7 +417,7 @@ export async function saveTicketTypePage(access: Access, typeId: string, body: u
   const changes = {
     ...settings,
     emoji: emojiOf(guild, settings.emoji, type.emoji),
-    message: await messageOf(access, settings.message, ticketContentOf(type), ticketTextLength(settings.questions.length)),
+    message: await checkedSlotContent(access, settings.message, ticketContentOf(type), ticketTextLength(settings.questions.length)),
   };
   checkLength(changes.name, MAX_NAME_LENGTH);
   checkLength(changes.description, MAX_TYPE_DESCRIPTION_LENGTH);

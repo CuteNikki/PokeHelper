@@ -5,7 +5,7 @@ import type {
   PictureSource,
   SlotBlock,
   SlotName,
-  TicketContent as MessageContent,
+  SlotContent as MessageContent,
   WelcomeAnswer,
   WelcomeBlock,
   WelcomeKind as MessageKind,

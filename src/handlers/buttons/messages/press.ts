@@ -1,7 +1,7 @@
 import { MessageFlags, roleMention } from 'discord.js';
 
 import { welcomeButtonsOf } from 'api/content';
-import type { TicketContent } from 'api/types';
+import type { SlotContent } from 'api/types';
 import { Button } from 'classes/base/button';
 
 import { getCustomMessage } from 'database/customMessages';
@@ -21,7 +21,7 @@ import { panelContentOf, TICKET_MESSAGE_ID, ticketContentOf } from 'utility/tick
 import { isWelcomeKind } from 'utility/welcome/message';
 
 /** What a welcome message or a message around tickets has now, or null if it's gone. Undefined if the ID is a custom message's. */
-async function findContent(guildId: string, messageId: string): Promise<TicketContent | null | undefined> {
+async function findContent(guildId: string, messageId: string): Promise<SlotContent | null | undefined> {
   if (isWelcomeKind(messageId)) return (await getWelcomeMessage(guildId, messageId))?.content ?? null;
   if (messageId.startsWith(TICKET_MESSAGE_ID.panel)) {
     const panel = await getTicketPanel(messageId.slice(TICKET_MESSAGE_ID.panel.length));

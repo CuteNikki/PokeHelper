@@ -30,10 +30,10 @@ export type WelcomeBlock = WelcomeText | Exclude<Block, { type: 'text' }>;
 export type WelcomeContent = Content<WelcomeBlock>;
 
 /**
- * A welcome message's parts with slots for the bot's own, like the buttons of a ticket: what the messages around tickets are made of. Which
- * texts can be null, as they have a default, is told by their IDs.
+ * A welcome message's parts with slots for the bot's own, like the buttons of a ticket: what the messages around tickets and role menus
+ * are made of. Which texts can be null, as they have a default, is told by their IDs.
  */
-export type TicketContent = Content<WelcomeBlock | SlotBlock>;
+export type SlotContent = Content<WelcomeBlock | SlotBlock>;
 
 export type WelcomeKind = 'welcome' | 'leave';
 
@@ -549,7 +549,7 @@ export interface TicketPanelSettings {
   /** Only for admins. */
   name: string;
   /** Its message, with the slot ticketTypes. Mentions are written by name, like #rules. */
-  message: TicketContent;
+  message: SlotContent;
   channelId: string;
   enabled: boolean;
   /** Whether the types are picked from a dropdown instead of a button each. */
@@ -574,9 +574,9 @@ export interface TicketTypeSummary {
   problem: TicketTypeProblem | null;
 }
 
-/** What a message around tickets has where nothing was changed, in the server's language. */
-export interface TicketMessageDefaults {
-  content: TicketContent;
+/** What a message with slots has where nothing was changed, in the server's language. */
+export interface SlotMessageDefaults {
+  content: SlotContent;
   /** What texts that are null say, by their IDs. */
   texts: Record<string, string>;
   /** The color of boxes without one. */
@@ -596,7 +596,7 @@ export interface TicketPanelAnswer {
   customMessages: CustomMessageInfo[];
   /** When it was asked, in milliseconds, which dates are shown relative to. */
   now: number;
-  defaults: TicketMessageDefaults;
+  defaults: SlotMessageDefaults;
   /** What the slot of the types says, in the server's language: the note while they're off, and what's in the dropdown before one is picked. */
   words: { disabled: string; placeholder: string };
   limits: { types: number; name: number };
@@ -631,7 +631,7 @@ export interface TicketTypeSettings {
    * The first message of a ticket, with the slots ticketAnswers and ticketButtons. Its texts take the placeholders of welcome messages and
    * those about the ticket. Mentions are written by name.
    */
-  message: TicketContent;
+  message: SlotContent;
   /** Asked in a popup before a ticket opens. */
   questions: string[];
   /** Hours without a message after which a ticket is closed, or null for never. */
@@ -656,7 +656,7 @@ export interface TicketTypeAnswer {
   placeholders: Record<string, PlaceholderAnswer>;
   customMessages: CustomMessageInfo[];
   now: number;
-  defaults: TicketMessageDefaults & { nameFormat: string };
+  defaults: SlotMessageDefaults & { nameFormat: string };
   /** The number of the example as it's in its name, and the buttons every ticket has, in the server's language. */
   example: { number: string; close: { label: string; emoji: string }; claim: { label: string; emoji: string } };
   choices: { maxOpen: number[]; autoCloseHours: number[] };

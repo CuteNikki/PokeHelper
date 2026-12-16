@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { asDraftInput, asTicketContentInput, asWelcomeContentInput, checkShownMessages, withButtonEmojis } from 'api/content';
+import { asDraftInput, asSlotContentInput, asWelcomeContentInput, checkShownMessages, withButtonEmojis } from 'api/content';
 import { ApiError } from 'api/error';
 
 const picture = (url: string) => ({ id: 'p', source: { url }, description: null, spoiler: false });
@@ -165,8 +165,8 @@ describe('withButtonEmojis with the content there was', () => {
   });
 });
 
-describe('asTicketContentInput', () => {
-  const take = asTicketContentInput({ slots: ['ticketAnswers', 'ticketButtons'], defaultTexts: ['opening'], hasMember: true });
+describe('asSlotContentInput', () => {
+  const take = asSlotContentInput({ slots: ['ticketAnswers', 'ticketButtons'], defaultTexts: ['opening'], hasMember: true });
   const slot = (name: string, id = name) => ({ id, type: 'slot', slot: name });
   const both = [slot('ticketAnswers'), slot('ticketButtons')];
 

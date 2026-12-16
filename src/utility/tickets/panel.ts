@@ -18,11 +18,9 @@ import { isMessageGone } from 'utility/discord';
 import { DiscordLimits } from 'utility/discordLimits';
 import { guildTranslate, type Translate } from 'utility/i18next';
 import { logger } from 'utility/logger';
-import { buildCustomMessage } from 'utility/messages/build';
-import { type Block, mapBlocks, replaceBoxes, type SlotBlock } from 'utility/messages/content';
+import { buildSlotMessage } from 'utility/messages/slots';
 import { KeyedQueue } from 'utility/queue';
 import type { ResponsePayload } from 'utility/response';
-import { ThemeColors } from 'utility/theme';
 import { panelContentOf, panelDefaultTexts, TICKET_MESSAGE_ID } from 'utility/tickets/content';
 
 /** The most ticket panels a server can have. */
@@ -39,18 +37,7 @@ const queue = new KeyedQueue();
 
 /** The message members open tickets from. It's public, so pass the server's language. */
 export function buildTicketPanelMessage(panel: TicketPanel, t: Translate): ResponsePayload {
-  const texts = panelDefaultTexts(t);
-  const content = mapBlocks(panelContentOf(panel), (block): (Block | SlotBlock)[] => [
-    block.type === 'text' ? { ...block, text: block.text ?? texts[block.id] ?? '' } : block,
-  ]);
-  // Its texts can mention roles, which mustn't ping everyone who has them. The message is built that way
-  return buildCustomMessage(
-    `${TICKET_MESSAGE_ID.panel}${panel.id}`,
-    replaceBoxes(content, (box) => ({ ...box, color: box.color ?? ThemeColors.info })),
-    new Map(),
-    false,
-    { ticketTypes: typeComponents(panel, t) },
-  );
+  return buildSlotMessage(`${TICKET_MESSAGE_ID.panel}${panel.id}`, panelContentOf(panel), panelDefaultTexts(t), { ticketTypes: typeComponents(panel, t) });
 }
 
 /** What tickets are opened with: a select or a button per type, turned off with a note while the panel is. */

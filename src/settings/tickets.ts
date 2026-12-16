@@ -16,7 +16,7 @@ import {
   TextDisplayBuilder,
 } from 'discord.js';
 
-import type { TicketContent } from 'api/types';
+import type { SlotContent } from 'api/types';
 
 import { getFeatureSwitches } from 'database/features';
 import {
@@ -35,12 +35,13 @@ import { formatDuration, formatNumber, HOUR } from 'utility/duration';
 import { MAX_EMOJI_LENGTH, parseEmoji } from 'utility/emoji';
 import { buttonIcon } from 'utility/emojis';
 import type { Translate } from 'utility/i18next';
+import { HEAD_TEXT_ID, simpleText, simpleTitle, withText, withTitle } from 'utility/messages/slots';
 import { messageOf, quietMessageOf, type ResponsePayload } from 'utility/response';
 import { buildSwitchSection, createSettingsPanel, missingBotPermissions, type Setting, type SettingsPanel } from 'utility/settings';
 import { ticketPageUrl } from 'utility/site';
 import { ThemeColors } from 'utility/theme';
 import { missingTicketPermissions, TICKET_CHANNEL_PERMISSIONS, TICKET_LOG_PERMISSIONS, ticketCategory } from 'utility/tickets/access';
-import { PANEL_TEXT_ID, panelContentOf, simpleText, simpleTitle, TICKET_TEXT_ID, ticketContentOf, withText, withTitle } from 'utility/tickets/content';
+import { panelContentOf, TICKET_TEXT_ID, ticketContentOf } from 'utility/tickets/content';
 import { MAX_PANEL_TYPES, MAX_TICKET_PANELS, moveTicketPanel, syncTicketPanelMessage, TICKET_PANEL_PERMISSIONS } from 'utility/tickets/panel';
 
 /** Each panel and each type has its own settings, with its ID after these. */
@@ -123,16 +124,16 @@ export function typeStatus(type: TicketTypeWithPanel, guild: Guild, t: Translate
 // The words of the default messages can be changed here. A message made into something else on the dashboard is changed there
 
 const titleOf = (panel: TicketPanel) => simpleTitle(panelContentOf(panel), MAX_TITLE_LENGTH);
-const descriptionOf = (panel: TicketPanel) => simpleText(panelContentOf(panel), PANEL_TEXT_ID.description, MAX_DESCRIPTION_LENGTH);
+const descriptionOf = (panel: TicketPanel) => simpleText(panelContentOf(panel), HEAD_TEXT_ID.description, MAX_DESCRIPTION_LENGTH);
 const openingTextOf = (type: TicketTypeWithPanel) => simpleText(ticketContentOf(type), TICKET_TEXT_ID.opening, MAX_OPENING_TEXT_LENGTH);
 const madeInDashboard = (url: string, t: Translate) => subtext(t('tickets.config.madeInDashboard', { url }));
 
-async function changePanelMessage(panelId: string, change: (content: TicketContent) => TicketContent) {
+async function changePanelMessage(panelId: string, change: (content: SlotContent) => SlotContent) {
   const panel = await getTicketPanel(panelId);
   if (panel) await updateTicketPanel(panelId, { message: change(panelContentOf(panel)) });
 }
 
-async function changeTypeMessage(typeId: string, change: (content: TicketContent) => TicketContent) {
+async function changeTypeMessage(typeId: string, change: (content: SlotContent) => SlotContent) {
   const type = await getTicketType(typeId);
   if (type) await updateTicketType(typeId, { message: change(ticketContentOf(type)) });
 }
@@ -211,7 +212,7 @@ export function getTicketPanelSettings(panelId: string): SettingsPanel {
         defaultText: (t) => t('tickets.panel.description'),
         hidden: (panel) => descriptionOf(panel) === null,
         get: (panel) => descriptionOf(panel)?.text ?? null,
-        set: (_guildId, description) => changePanelMessage(panelId, (content) => withText(content, PANEL_TEXT_ID.description, description)),
+        set: (_guildId, description) => changePanelMessage(panelId, (content) => withText(content, HEAD_TEXT_ID.description, description)),
       },
       {
         type: 'channel',

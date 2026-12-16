@@ -1,4 +1,4 @@
-import type { SlotName, TicketContent, TicketPanelSettings, TicketTypeAnswer, TicketTypeProblem, TicketTypeSettings } from 'bot/api';
+import type { SlotName, SlotContent, TicketPanelSettings, TicketTypeAnswer, TicketTypeProblem, TicketTypeSettings } from 'bot/api';
 import type { Messages, useTranslations } from 'next-intl';
 
 import { blocksOf, boxesOf } from '@/lib/discord/parts';
@@ -27,14 +27,14 @@ export function ticketTypeProblem(settings: TicketTypeSettings, limits: TicketTy
 }
 
 /** Whether a text pings the staff if the type does, which only roles that are mentioned get. */
-export function mentionsStaff(content: TicketContent, staffNames: string[]) {
+export function mentionsStaff(content: SlotContent, staffNames: string[]) {
   const texts = textsOf(content).map((text) => text.toLowerCase());
   return ['{ticket.staff}', ...staffNames.map((name) => `@${name.toLowerCase()}`)].some((mention) => texts.some((text) => text.includes(mention)));
 }
 
 /** Messages to start from: the default one, and the same with the bot's own part under the box, or without a box. */
-export function ticketExamples(content: TicketContent, slot: SlotName, t: ReturnType<typeof useTranslations<'ticketsPage'>>): Example[] {
-  const example = (name: 'default' | 'below' | 'plain', made: TicketContent): Example => ({
+export function ticketExamples(content: SlotContent, slot: SlotName, t: ReturnType<typeof useTranslations<'ticketsPage'>>): Example[] {
+  const example = (name: 'default' | 'below' | 'plain', made: SlotContent): Example => ({
     name: t(`examples.${name}.name`),
     description: t(`examples.${name}.about`),
     content: made,

@@ -3,7 +3,8 @@ import type { Guild } from 'discord.js';
 import { clearTicketTypeEmoji, getTicketPanels, removeRoleFromTicketTypes, updateTicketPanel, updateTicketType } from 'database/tickets';
 
 import { customEmojiId } from 'utility/emoji';
-import { hasButtonEmoji, panelContentOf, ticketContentOf, withoutButtonEmoji } from 'utility/tickets/content';
+import { hasButtonEmoji, withoutButtonEmoji } from 'utility/messages/slots';
+import { panelContentOf, ticketContentOf } from 'utility/tickets/content';
 import { syncTicketPanelMessage } from 'utility/tickets/panel';
 
 /**

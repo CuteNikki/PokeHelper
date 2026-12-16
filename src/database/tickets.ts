@@ -1,17 +1,12 @@
 import { ensureGuild } from 'database/guild';
 import { prisma } from 'database/index';
+import { withJson } from 'database/json';
 
-import type { TicketContent } from 'api/types';
+import type { SlotContent } from 'api/types';
 
 import type { Prisma, Ticket, TicketMode, TicketPriority, TicketStatus, TicketType } from 'generated/prisma/client';
 
 export type { Ticket, TicketMode, TicketPriority, TicketStatus, TicketType };
-
-/** Columns with their message as it's saved, if it's one of them. Plain data, which Prisma's type for JSON can't tell from an interface. */
-const withJson = <D extends { message?: TicketContent }>({ message, ...columns }: D) => ({
-  ...columns,
-  ...(message && { message: message as unknown as Prisma.InputJsonObject }),
-});
 
 // Types are listed in the order of their buttons. Two added in the same moment can have the same position
 const withTypes = { types: { orderBy: [{ position: 'asc' }, { createdAt: 'asc' }] } } satisfies Prisma.TicketPanelInclude;
@@ -58,12 +53,12 @@ export async function createTicketPanel(guildId: string, channelId: string, name
 
 export const updateTicketPanel = async (
   id: string,
-  data: Partial<Pick<TicketPanel, 'channelId' | 'messageId' | 'name' | 'useSelect' | 'enabled'> & { message: TicketContent }>,
+  data: Partial<Pick<TicketPanel, 'channelId' | 'messageId' | 'name' | 'useSelect' | 'enabled'> & { message: SlotContent }>,
 ) => prisma.ticketPanel.update({ where: { id }, data: withJson(data), include: withTypes });
 
 /** What can be changed of a panel all at once. Its message is moved and posted on its own. */
 export type TicketPanelChanges = Pick<TicketPanel, 'name' | 'useSelect' | 'enabled'> & {
-  message: TicketContent;
+  message: SlotContent;
   /** All of its types, in their new order. */
   typeIds: string[];
 };
@@ -109,7 +104,7 @@ export async function createTicketType(panel: Pick<TicketPanel, 'id' | 'guildId'
 
 /** What can be changed of a type. Its position is the panel's to change. */
 export type TicketTypeChanges = Omit<TicketType, 'id' | 'guildId' | 'panelId' | 'position' | 'message' | 'createdAt' | 'updatedAt'> & {
-  message: TicketContent;
+  message: SlotContent;
 };
 
 export const updateTicketType = async (id: string, data: Partial<TicketTypeChanges>) =>

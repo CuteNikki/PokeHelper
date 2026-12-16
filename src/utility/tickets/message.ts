@@ -5,11 +5,10 @@ import type { TicketAnswer, TicketType } from 'database/tickets';
 import { DiscordLimits } from 'utility/discordLimits';
 import { buttonIcon } from 'utility/emojis';
 import type { Translate } from 'utility/i18next';
-import { buildCustomMessage } from 'utility/messages/build';
-import { replaceBoxes, withoutSlot } from 'utility/messages/content';
+import { withoutSlot } from 'utility/messages/content';
+import { buildSlotMessage } from 'utility/messages/slots';
 import type { ResponsePayload } from 'utility/response';
 import { quote, shorten } from 'utility/text';
-import { ThemeColors } from 'utility/theme';
 import { ANSWER_ROOM, TICKET_MESSAGE_ID, ticketContentOf, ticketDefaultTexts } from 'utility/tickets/content';
 import { fillContent, templatesOf } from 'utility/welcome/content';
 import { placeholderValues } from 'utility/welcome/message';
@@ -71,12 +70,9 @@ export async function buildTicketOpeningMessage(
   // Placeholders can make the texts longer than they were typed, so they get what the answers leave of the message's limit
   const answersText = formatAnswers(answers);
   const filled = fillContent(content, defaultText, values, t, DiscordLimits.messageTextLength - answersText.length).content;
-  const payload = buildCustomMessage(
-    `${TICKET_MESSAGE_ID.type}${type.id}`,
-    replaceBoxes(filled, (box) => ({ ...box, color: box.color ?? ThemeColors.info })),
-    new Map(),
-    false,
-    { ticketAnswers: answersText ? [new TextDisplayBuilder().setContent(answersText)] : [], ticketButtons: [openTicketButtons(t)] },
-  );
+  const payload = buildSlotMessage(`${TICKET_MESSAGE_ID.type}${type.id}`, filled, texts, {
+    ticketAnswers: answersText ? [new TextDisplayBuilder().setContent(answersText)] : [],
+    ticketButtons: [openTicketButtons(t)],
+  });
   return { ...payload, allowedMentions: { users: [member.id], roles: type.pingStaff ? staffRoleIds : [] } };
 }

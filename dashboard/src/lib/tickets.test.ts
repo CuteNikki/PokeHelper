@@ -1,7 +1,7 @@
 /// <reference types="bun" />
 import { describe, expect, test } from 'bun:test';
 
-import type { TicketContent } from 'bot/api';
+import type { SlotContent } from 'bot/api';
 
 import { blocksOf } from './discord/parts';
 import { countComponents } from './message';
@@ -25,7 +25,7 @@ describe('ticketName', () => {
 });
 
 const text = (id: string, value: string | null) => ({ id, type: 'text', text: value, accessory: null }) as const;
-const content: TicketContent = {
+const content: SlotContent = {
   parts: [
     {
       id: 'box',
