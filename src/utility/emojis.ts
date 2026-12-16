@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 
 import { createCanvas } from '@napi-rs/canvas';
-import { formatEmoji, type Client } from 'discord.js';
+import { formatEmoji, type Client, type Guild } from 'discord.js';
 
 import { ICON_NAMES, ICONS, iconPng, textIcons, type IconName } from 'utility/icons';
 import { logger } from 'utility/logger';
@@ -15,6 +15,9 @@ import { TYPE_COLORS } from 'utility/pokedex/types';
 
 /** The longest name Discord takes for an emoji. */
 export const MAX_EMOJI_NAME = 32;
+
+/** A server's emojis that can be used: ones locked since it lost boosts can't, not even by bots. */
+export const serverEmojis = (guild: Guild) => [...guild.emojis.cache.filter((emoji) => emoji.available !== false).values()];
 /** How much of a picture's fingerprint goes in its name, short enough that every name fits. */
 const FINGERPRINT_LENGTH = 5;
 /** The bot's own emojis, so emojis added to the application by hand are left alone. The second part are the names from before fingerprints. */

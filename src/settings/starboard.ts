@@ -6,6 +6,7 @@ import { DiscordLimits } from 'utility/discordLimits';
 import { formatNumber } from 'utility/duration';
 import { MAX_EMOJI_LENGTH, parseEmoji } from 'utility/emoji';
 import { createSettingsPanel, MESSAGE_CHANNEL_TYPES } from 'utility/settings';
+import { serverEmojis } from 'utility/emojis';
 import { DEFAULT_STAR_EMOJI, DEFAULT_THRESHOLD, MAX_THRESHOLD, STARBOARD_CHANNEL_PERMISSIONS } from 'utility/starboard';
 
 /** The number of reactions typed, or null if it isn't a whole number in range. */
@@ -52,9 +53,10 @@ export const starboardSettings = createSettingsPanel<GuildStarboard>({
       description: (t) => t('starboard.settings.emoji.description'),
       placeholder: (t) => t('starboard.settings.emoji.placeholder'),
       defaultText: () => DEFAULT_STAR_EMOJI,
-      validate: (text, t, context) => (parseEmoji(text, context.guild?.emojis.cache.values() ?? []) ? null : t('starboard.settings.emoji.invalid')),
+      validate: (text, t, context) => (parseEmoji(text, context.guild ? serverEmojis(context.guild) : []) ? null : t('starboard.settings.emoji.invalid')),
       get: (config) => config.emoji,
-      set: (guildId, text, context) => updateGuildStarboard(guildId, { emoji: text ? parseEmoji(text, context.guild?.emojis.cache.values() ?? []) : null }),
+      set: (guildId, text, context) =>
+        updateGuildStarboard(guildId, { emoji: text ? parseEmoji(text, context.guild ? serverEmojis(context.guild) : []) : null }),
     },
     {
       type: 'text',

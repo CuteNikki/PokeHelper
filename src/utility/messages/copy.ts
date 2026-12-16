@@ -15,6 +15,7 @@ import { fetchChannel, formatPermissions, isMessageGone } from 'utility/discord'
 import type { Translate } from 'utility/i18next';
 import { blocksOf, isEmptyContent, type MessageContent } from 'utility/messages/content';
 import { convertMessage, COPY_LOSSES, type CopyLoss, type MessageSource } from 'utility/messages/convert';
+import { serverEmojis } from 'utility/emojis';
 import { postProblem } from 'utility/messages/manage';
 
 /** Where a message to copy is. */
@@ -88,7 +89,7 @@ export async function copyContent(
     if (isMessageGone(error)) return { error: t('customMessages.copy.notFound') };
     throw error;
   }
-  const conversion = convertMessage(messageSource(message), guild.emojis.cache.values());
+  const conversion = convertMessage(messageSource(message), serverEmojis(guild));
   return isEmptyContent(conversion.content) ? { error: t('customMessages.copy.nothing') } : conversion;
 }
 

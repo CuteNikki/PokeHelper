@@ -66,6 +66,7 @@ import { createFilledMessage, CUSTOM_MESSAGE_CHANNEL_PERMISSIONS, editDraft, sto
 import { sendError, withNotice } from 'utility/response';
 import { missingBotPermissions, roleRefusal } from 'utility/settings';
 import { isHttpsLink } from 'utility/welcome/placeholders';
+import { serverEmojis } from 'utility/emojis';
 import { mentionsToNames, mentionTargets, namesToMentions } from 'utility/welcome/mentions';
 
 const MODAL = CUSTOM_MESSAGE_CONFIG_ID.modal;
@@ -333,7 +334,7 @@ function readButton(
 ): MessageButton | { error: string } {
   const label = interaction.fields.getTextInputValue(FIELD.label).trim() || null;
   const emojiInput = interaction.fields.getTextInputValue(FIELD.emoji).trim();
-  const emoji = emojiInput ? parseEmoji(emojiInput, interaction.guild.emojis.cache.values()) : null;
+  const emoji = emojiInput ? parseEmoji(emojiInput, serverEmojis(interaction.guild)) : null;
   if (emojiInput && !emoji) return { error: t('customMessages.button.invalidEmoji') };
   if (!label && !emoji) return { error: t('customMessages.button.empty') };
 

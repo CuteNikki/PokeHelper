@@ -20,7 +20,7 @@ import { getFeatureSwitches } from 'database/features';
 import { getRoleMenu, getRoleMenus, setRoleMenuRole, updateRoleMenu, type RoleMenu } from 'database/roleMenu';
 
 import { formatPermissions } from 'utility/discord';
-import { buttonIcon } from 'utility/emojis';
+import { buttonIcon, serverEmojis } from 'utility/emojis';
 import type { Translate } from 'utility/i18next';
 import { formatNumber } from 'utility/duration';
 import { HEAD_TEXT_ID, simpleText, simpleTitle, withText, withTitle } from 'utility/messages/slots';
@@ -218,7 +218,7 @@ export function getRoleMenuSettings(menuId: string): SettingsPanel {
           label: (t) => t('roleMenu.settings.roles.input'),
           placeholder: (t) => t('roleMenu.settings.roles.placeholder'),
           maxLength: MAX_EMOJI_LENGTH,
-          parse: (input, guild) => parseEmoji(input, guild.emojis.cache.values()),
+          parse: (input, guild) => parseEmoji(input, serverEmojis(guild)),
           invalid: (t) => t('roleMenu.settings.roles.invalid'),
         },
         get: (menu) => menu.roles.map((role) => ({ targetId: role.roleId, value: role.emoji })),

@@ -3,7 +3,7 @@ import { ChannelType, type Client, type Guild, type GuildMember, OAuth2Scopes, t
 import type { Access } from 'api/access';
 import type { BotAnswer, ServerAnswer, ServerChannel, ServerMember, ServersAnswer, ServerSummary, StatusAnswer } from 'api/types';
 
-import { botEmojis } from 'utility/emojis';
+import { botEmojis, serverEmojis } from 'utility/emojis';
 import { WELCOME_CHANNEL_PERMISSIONS } from 'utility/welcome/message';
 import { getRoleProblem, isRoleAboveMember } from 'utility/roles';
 import { missingBotPermissions } from 'utility/settings';
@@ -113,7 +113,7 @@ export function describeServer({ guild, member }: Access): ServerAnswer {
         emoji: role.unicodeEmoji,
         canGive: canHandOutRoles && getRoleProblem(guild, role.id) === null && !isRoleAboveMember(member, role.id),
       })),
-    emojis: guild.emojis.cache.map((emoji) => ({ id: emoji.id, name: emoji.name, animated: emoji.animated })),
+    emojis: serverEmojis(guild).map((emoji) => ({ id: emoji.id, name: emoji.name, animated: emoji.animated })),
     botEmojis: botEmojis(),
     member: memberOf(member),
     owner: owner ? memberOf(owner) : null,

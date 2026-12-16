@@ -11,6 +11,7 @@ import { getOrCreateGuildStarboard, saveGuildStarboard, type GuildStarboard } fr
 
 import { DiscordLimits } from 'utility/discordLimits';
 import { MAX_EMOJI_LENGTH, parseEmoji } from 'utility/emoji';
+import { serverEmojis } from 'utility/emojis';
 import { DEFAULT_STAR_EMOJI, DEFAULT_THRESHOLD, MAX_THRESHOLD, STARBOARD_CHANNEL_PERMISSIONS } from 'utility/starboard';
 
 const asIds = asUniqueList(asSnowflake, DiscordLimits.selectOptions, (id) => id);
@@ -42,7 +43,7 @@ const settingsOf = (starboard: GuildStarboard): StarboardSettings => ({
 
 /** Refuse an emoji that can't be reacted with, besides the one that was already there, which may be deleted by now. */
 function checkEmoji(guild: Guild, emoji: string, current: string) {
-  if (emoji !== current && parseEmoji(emoji, guild.emojis.cache.values()) === null) throw new ApiError('emoji');
+  if (emoji !== current && parseEmoji(emoji, serverEmojis(guild)) === null) throw new ApiError('emoji');
 }
 
 const page = createSettingsPage<GuildStarboard, StarboardSettings>({

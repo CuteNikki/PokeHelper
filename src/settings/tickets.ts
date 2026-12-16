@@ -33,7 +33,7 @@ import { formatPermissions } from 'utility/discord';
 import { DiscordLimits } from 'utility/discordLimits';
 import { formatDuration, formatNumber, HOUR } from 'utility/duration';
 import { MAX_EMOJI_LENGTH, parseEmoji } from 'utility/emoji';
-import { buttonIcon } from 'utility/emojis';
+import { buttonIcon, serverEmojis } from 'utility/emojis';
 import type { Translate } from 'utility/i18next';
 import { HEAD_TEXT_ID, simpleText, simpleTitle, withText, withTitle } from 'utility/messages/slots';
 import { messageOf, quietMessageOf, type ResponsePayload } from 'utility/response';
@@ -341,9 +341,9 @@ export function getTicketTypeSettings(typeId: string): SettingsPanel {
         label: (t) => t('tickets.config.type.emoji.label'),
         description: (t) => t('tickets.config.type.emoji.description'),
         placeholder: (t) => t('tickets.config.type.emoji.placeholder'),
-        validate: (text, t, { guild }) => (parseEmoji(text, guild?.emojis.cache.values() ?? []) ? null : t('tickets.config.type.emoji.invalid')),
+        validate: (text, t, { guild }) => (parseEmoji(text, guild ? serverEmojis(guild) : []) ? null : t('tickets.config.type.emoji.invalid')),
         get: (type) => type.emoji,
-        set: (_guildId, text, { guild }) => update({ emoji: text ? parseEmoji(text, guild?.emojis.cache.values() ?? []) : null }),
+        set: (_guildId, text, { guild }) => update({ emoji: text ? parseEmoji(text, guild ? serverEmojis(guild) : []) : null }),
       },
       {
         type: 'text',
