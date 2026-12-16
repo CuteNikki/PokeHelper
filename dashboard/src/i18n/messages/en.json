@@ -1011,7 +1011,15 @@
     "delete": {
       "section": "Delete",
       "label": "Delete this message",
-      "hint": "Its post is deleted too, and buttons that show it stop working.",
+      "hint": "You can delete its post too or keep it in Discord. Buttons that show this message stop working.",
+      "final": "This can't be undone.",
+      "posted": {
+        "hint": "Its post can be deleted too or stay in Discord, where it can't be changed anymore. This can't be undone.",
+        "hintButtons": "Its post can be deleted too or stay in Discord, where it can't be changed anymore and only its link buttons keep working. This can't be undone.",
+        "withPost": "Delete with post",
+        "keepPost": "Delete, but keep post",
+        "kept": "Message deleted, its post stays"
+      },
       "button": "Delete",
       "title": "Delete {name}?",
       "confirm": "Delete message",

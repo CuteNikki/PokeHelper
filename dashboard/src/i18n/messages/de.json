@@ -1011,7 +1011,15 @@
     "delete": {
       "section": "Löschen",
       "label": "Diese Nachricht löschen",
-      "hint": "Ihr Post wird auch gelöscht, und Buttons, die sie zeigen, funktionieren nicht mehr.",
+      "hint": "Du kannst ihren Post mitlöschen oder in Discord behalten. Buttons, die diese Nachricht zeigen, funktionieren nicht mehr.",
+      "final": "Das kann nicht rückgängig gemacht werden.",
+      "posted": {
+        "hint": "Ihr Post kann mitgelöscht werden oder in Discord bleiben, wo er sich nicht mehr ändern lässt. Das kann nicht rückgängig gemacht werden.",
+        "hintButtons": "Ihr Post kann mitgelöscht werden oder in Discord bleiben, wo er sich nicht mehr ändern lässt und nur noch Link-Buttons funktionieren. Das kann nicht rückgängig gemacht werden.",
+        "withPost": "Mit Post löschen",
+        "keepPost": "Löschen, Post behalten",
+        "kept": "Nachricht gelöscht, ihr Post bleibt"
+      },
       "button": "Löschen",
       "title": "{name} löschen?",
       "confirm": "Nachricht löschen",

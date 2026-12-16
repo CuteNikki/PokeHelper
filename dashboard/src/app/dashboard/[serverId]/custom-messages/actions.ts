@@ -11,7 +11,8 @@ export const createCustomMessage = async (serverId: string, input: CustomMessage
 export const saveCustomMessage = async (serverId: string, messageId: string, input: CustomMessageSaveInput) =>
   change((userId) => bot.putCustomMessage(userId, serverId, messageId, input));
 
-export const deleteCustomMessage = async (serverId: string, messageId: string) => change((userId) => bot.deleteCustomMessage(userId, serverId, messageId));
+export const deleteCustomMessage = async (serverId: string, messageId: string, keepPost: boolean) =>
+  change((userId) => bot.deleteCustomMessage(userId, serverId, messageId, keepPost));
 
 export const postCustomMessage = async (serverId: string, messageId: string) => change((userId) => bot.postCustomMessage(userId, serverId, messageId));
 

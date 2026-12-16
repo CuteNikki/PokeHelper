@@ -87,6 +87,7 @@ export function CustomMessagePage({ server, bot, message }: CustomMessagePagePro
   };
   // While it's being written anew, the saved name stays in the title
   const name = settings.name.trim() || answer.settings.name;
+  const isPosted = answer.status.url !== null;
 
   return (
     <>
@@ -132,13 +133,22 @@ export function CustomMessagePage({ server, bot, message }: CustomMessagePagePro
                 texts={{
                   button: t('delete.button'),
                   title: t('delete.title', { name }),
-                  hint: t('delete.hint'),
-                  confirm: t('delete.confirm'),
+                  hint: isPosted ? t(answer.hasBotButtons ? 'delete.posted.hintButtons' : 'delete.posted.hint') : t('delete.final'),
+                  confirm: isPosted ? t('delete.posted.withPost') : t('delete.confirm'),
                   cancel: t('cancel'),
                   done: t('delete.done'),
                 }}
                 listPath={serverPath(server.id, 'custom-messages')}
-                onDelete={() => deleteCustomMessage(server.id, message.id)}
+                onDelete={() => deleteCustomMessage(server.id, message.id, false)}
+                other={
+                  isPosted
+                    ? {
+                        confirm: t('delete.posted.keepPost'),
+                        done: t('delete.posted.kept'),
+                        onDelete: () => deleteCustomMessage(server.id, message.id, true),
+                      }
+                    : undefined
+                }
               />
             </DeleteSection>
           }

@@ -102,7 +102,8 @@ export const fetchCustomMessage = (userId: string, serverId: string, messageId: 
   ask<CustomMessageAnswer>(userId, customMessagePath(serverId, messageId));
 export const putCustomMessage = (userId: string, serverId: string, messageId: string, input: CustomMessageSaveInput) =>
   ask<CustomMessageAnswer>(userId, customMessagePath(serverId, messageId), 'PUT', input);
-export const deleteCustomMessage = (userId: string, serverId: string, messageId: string) => ask<null>(userId, customMessagePath(serverId, messageId), 'DELETE');
+export const deleteCustomMessage = (userId: string, serverId: string, messageId: string, keepPost: boolean) =>
+  ask<null>(userId, `${customMessagePath(serverId, messageId)}${keepPost ? '?post=keep' : ''}`, 'DELETE');
 export const postCustomMessage = (userId: string, serverId: string, messageId: string) =>
   ask<CustomMessageAnswer>(userId, `${customMessagePath(serverId, messageId)}/post`, 'POST');
 export const discardCustomMessage = (userId: string, serverId: string, messageId: string) =>
