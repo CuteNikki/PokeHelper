@@ -9,7 +9,7 @@ import { toast } from 'sonner';
 
 import { createRoleMenu } from '@/app/dashboard/[serverId]/role-menus/actions';
 import { LinkField } from '@/components/role-menus/link-field';
-import { ChannelSelect } from '@/components/settings/channel-select';
+import { ChannelSelect, POST_CHANNELS } from '@/components/settings/channel-select';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
@@ -17,7 +17,6 @@ import { Input } from '@/components/ui/input';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useLeaving } from '@/components/unsaved-provider';
 import { serverPath } from '@/lib/pages';
-import { MENU_CHANNELS } from '@/lib/role-menus';
 
 const STYLES: RoleMenuStyle[] = ['buttons', 'reactions'];
 
@@ -103,7 +102,7 @@ export function NewMenuDialog({ server, maxName, isFull }: { server: ServerAnswe
           <div className='grid *:col-start-1 *:row-start-1'>
             <Field className={cn('gap-1.5', style !== 'buttons' && 'invisible')}>
               <FieldLabel htmlFor={`${id}-channel`}>{t('roleMenusPage.settings.channelId.label')}</FieldLabel>
-              <ChannelSelect id={`${id}-channel`} server={server} value={channelId} kinds={MENU_CHANNELS} className='w-full' onChange={setChannelId} />
+              <ChannelSelect id={`${id}-channel`} server={server} value={channelId} kinds={POST_CHANNELS} className='w-full' onChange={setChannelId} />
             </Field>
             <LinkField value={link} isUnseen={style !== 'reactions'} onChange={setLink} />
           </div>

@@ -17,7 +17,8 @@ export function Section({ title, hint, action, className, children }: SectionPro
   const id = useId();
   return (
     <section aria-labelledby={id} className={cn('rounded-2xl border p-4 sm:p-6', className)}>
-      <div className='flex items-center justify-between gap-4'>
+      {/* A long title on a phone has its button under it */}
+      <div className='flex flex-wrap items-center justify-between gap-x-4 gap-y-2'>
         <h2 id={id} className='min-w-0 font-heading text-lg font-extrabold'>
           {title}
         </h2>

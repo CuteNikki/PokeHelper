@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
-import { deleteRoleMenu } from '@/app/dashboard/[serverId]/role-menus/actions';
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -18,37 +17,35 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { serverPath } from '@/lib/pages';
+import type { ActionResult } from '@/lib/action';
 
-interface DeleteMenuProps {
+interface DeleteItemProps {
   id: string;
-  serverId: string;
-  menuId: string;
-  name: string;
-  /** What happens with its message. */
-  hint: string;
+  texts: { button: string; title: string; hint: string; confirm: string; cancel: string; done: string };
+  /** The page that lists what's left. */
+  listPath: string;
+  onDelete: () => Promise<ActionResult<null>>;
 }
 
-/** Deletes a menu, after asking. */
-export function DeleteMenu({ id, serverId, menuId, name, hint }: DeleteMenuProps) {
-  const t = useTranslations();
-  const tDelete = useTranslations('roleMenusPage.delete');
+/** Deletes what the page is about, after asking, and goes back to the list. */
+export function DeleteItem({ id, texts, listPath, onDelete }: DeleteItemProps) {
+  const t = useTranslations('errors');
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [isDeleting, startDeleting] = useTransition();
 
   function remove() {
     startDeleting(async () => {
-      const result = await deleteRoleMenu(serverId, menuId).catch(() => ({ error: 'unavailable' }) as const);
+      const result = await onDelete().catch(() => ({ error: 'unavailable' }) as const);
       // One that's already gone is what was asked for
       if ('error' in result && result.error !== 'gone') {
         setIsOpen(false);
-        toast.error(t(`errors.${result.error}`));
+        toast.error(t(result.error));
         return;
       }
-      toast.success(tDelete('done'));
+      toast.success(texts.done);
       // Without asking about unsaved changes, which are gone with it
-      router.replace(serverPath(serverId, 'role-menus'));
+      router.replace(listPath);
     });
   }
 
@@ -57,18 +54,18 @@ export function DeleteMenu({ id, serverId, menuId, name, hint }: DeleteMenuProps
       <AlertDialogTrigger asChild>
         <Button id={id} variant='destructive'>
           <Trash2 />
-          {tDelete('button')}
+          {texts.button}
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle className='min-w-0 wrap-anywhere'>{tDelete('title', { name })}</AlertDialogTitle>
-          <AlertDialogDescription>{hint}</AlertDialogDescription>
+          <AlertDialogTitle className='min-w-0 wrap-anywhere'>{texts.title}</AlertDialogTitle>
+          <AlertDialogDescription>{texts.hint}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={isDeleting}>{t('roleMenusPage.cancel')}</AlertDialogCancel>
+          <AlertDialogCancel disabled={isDeleting}>{texts.cancel}</AlertDialogCancel>
           <Button variant='destructive' disabled={isDeleting} onClick={remove}>
-            {tDelete('confirm')}
+            {texts.confirm}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

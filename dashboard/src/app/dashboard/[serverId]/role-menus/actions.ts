@@ -1,17 +1,9 @@
 'use server';
 
 import type { RoleMenuCreateInput, RoleMenuMoveInput, RoleMenuSaveInput, RoleMenusSettings } from 'bot/api';
-import { revalidatePath } from 'next/cache';
 
-import { askBot } from '@/lib/action';
+import { changeWithBot as change } from '@/lib/action';
 import * as bot from '@/lib/bot';
-
-/** Ask the bot to change something. The browser remembers pages it showed, so going back to one would show what it was before. */
-async function change<T>(run: (userId: string) => Promise<T>) {
-  const result = await askBot(run);
-  revalidatePath('/dashboard/[serverId]', 'layout');
-  return result;
-}
 
 export const saveRoleMenus = async (serverId: string, input: RoleMenusSettings) => change((userId) => bot.putRoleMenus(userId, serverId, input));
 

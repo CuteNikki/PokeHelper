@@ -1,7 +1,4 @@
-import type { RoleMenuAnswer, RoleMenuSettings, ServerChannel } from 'bot/api';
-
-/** Where menus with buttons can be posted. */
-export const MENU_CHANNELS: ServerChannel['kind'][] = ['text', 'announcement'];
+import type { RoleMenuAnswer, RoleMenuSettings } from 'bot/api';
 
 /** What new roles start with, so each has a different one right away: colors first, as that's what many menus are for. */
 const FIRST_EMOJI = ['🔴', '🟠', '🟡', '🟢', '🔵', '🟣', '🟤', '⚫', '⚪', '🟥', '🟧', '🟨', '🟩', '🟦', '🟪', '🟫', '⬛', '⬜', '⭐', '❤️'];

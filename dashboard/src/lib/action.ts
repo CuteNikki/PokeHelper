@@ -1,6 +1,7 @@
 import 'server-only';
 
 import type { ApiErrorCode } from 'bot/api';
+import { revalidatePath } from 'next/cache';
 
 import { BotError } from '@/lib/bot';
 import { getSession } from '@/lib/session';
@@ -18,4 +19,11 @@ export async function askBot<T>(run: (userId: string) => Promise<T>): Promise<Ac
     console.error('Failed to ask the bot', error);
     return { error: 'failed' };
   }
+}
+
+/** Ask the bot to change something. The browser remembers pages it showed, so going back to one would show what it was before. */
+export async function changeWithBot<T>(run: (userId: string) => Promise<T>) {
+  const result = await askBot(run);
+  revalidatePath('/dashboard/[serverId]', 'layout');
+  return result;
 }

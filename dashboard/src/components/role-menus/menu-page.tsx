@@ -4,16 +4,16 @@ import type { RoleMenuAnswer, RoleMenuSettings, RoleMenuStyle, ServerAnswer } fr
 import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 
-import { saveRoleMenu } from '@/app/dashboard/[serverId]/role-menus/actions';
+import { deleteRoleMenu, saveRoleMenu } from '@/app/dashboard/[serverId]/role-menus/actions';
 import { TextEditor } from '@/components/editor/text-editor';
 import { PageHeader } from '@/components/page-header';
-import { DeleteMenu } from '@/components/role-menus/delete-menu';
 import { MenuPreview } from '@/components/role-menus/menu-preview';
 import { MenuStatus } from '@/components/role-menus/menu-status';
 import { RoleList } from '@/components/role-menus/role-list';
 import { TitleField } from '@/components/role-menus/title-field';
 import { SaveBar } from '@/components/save-bar';
-import { ChannelSelect } from '@/components/settings/channel-select';
+import { ChannelSelect, POST_CHANNELS } from '@/components/settings/channel-select';
+import { DeleteItem } from '@/components/settings/delete-item';
 import { PREVIEW_PAGE, PreviewColumns } from '@/components/settings/preview-columns';
 import { Section, SELECT_WIDTH, Setting } from '@/components/settings/section';
 import { TargetList } from '@/components/settings/target-list';
@@ -25,7 +25,7 @@ import { Switch } from '@/components/ui/switch';
 import { useDraft } from '@/hooks/use-draft';
 import { serverPath } from '@/lib/pages';
 import type { MessageData } from '@/lib/placeholders';
-import { MENU_CHANNELS, roleMenuProblem, withoutCustomEmoji } from '@/lib/role-menus';
+import { roleMenuProblem, withoutCustomEmoji } from '@/lib/role-menus';
 
 type Control = 'enabled' | 'name' | 'channelId' | 'singleChoice' | 'removeOnUnreact' | 'requiredRoleIds' | 'title' | 'description' | 'roles' | 'delete';
 
@@ -154,7 +154,7 @@ export function RoleMenuPage({ server, bot, menu }: RoleMenuPageProps) {
               id={idOf('channelId')}
               server={server}
               value={settings.channelId}
-              kinds={MENU_CHANNELS}
+              kinds={POST_CHANNELS}
               className={SELECT_WIDTH}
               onChange={(channelId) => channelId && set({ channelId })}
             />
@@ -204,7 +204,21 @@ export function RoleMenuPage({ server, bot, menu }: RoleMenuPageProps) {
               onChange={(requiredRoleIds) => set({ requiredRoleIds })}
             />
           ),
-          delete: <DeleteMenu id={idOf('delete')} serverId={server.id} menuId={menu.id} name={name} hint={tPage(`delete.hint.${style}`)} />,
+          delete: (
+            <DeleteItem
+              id={idOf('delete')}
+              texts={{
+                button: tPage('delete.button'),
+                title: tPage('delete.title', { name }),
+                hint: tPage(`delete.hint.${style}`),
+                confirm: tPage('delete.confirm'),
+                cancel: tPage('cancel'),
+                done: tPage('delete.done'),
+              }}
+              listPath={serverPath(server.id, 'role-menus')}
+              onDelete={() => deleteRoleMenu(server.id, menu.id)}
+            />
+          ),
         }}
       />
       <SaveBar {...bar} />

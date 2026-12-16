@@ -9,10 +9,14 @@ import { type SearchGroup, SearchSelect } from '@/components/search-select';
 /** The value of the option for no channel, which can't be empty, as that's one that was deleted. */
 const NONE = 'none';
 
+/** The kinds that role menus and custom messages can be posted in. */
+export const POST_CHANNELS: ServerChannel['kind'][] = ['text', 'announcement'];
+
 interface ChannelSelectProps {
   id: string;
   server: ServerAnswer;
-  value: string | null;
+  /** Undefined while nothing was picked yet, which no channel isn't. */
+  value: string | null | undefined;
   /** What picking no channel does, as an option. Without it, one has to be picked. */
   none?: string;
   /** The kinds of channels it can be, or all that messages can be posted in. */
@@ -49,7 +53,7 @@ export function ChannelSelect({ id, server, value, none, kinds, disabled, classN
   return (
     <SearchSelect
       id={id}
-      value={value ?? (none ? NONE : '')}
+      value={value ?? (none && value === null ? NONE : '')}
       groups={groups}
       placeholder={t('pickChannel')}
       searchLabel={t('searchTextChannel')}
