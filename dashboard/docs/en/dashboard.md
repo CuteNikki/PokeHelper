@@ -20,6 +20,6 @@ If you leave with changes you haven't saved, you're asked what to do with them. 
 
 ## What you can change so far
 
-[Welcome and leave messages](/docs/welcome). For every other feature, the overview shows whether it's on and links to its guide, as they're set up in Discord for now.
+[Welcome and leave messages](/docs/welcome) and [leveling](/docs/leveling). For every other feature, the overview shows whether it's on and links to its guide, as they're set up in Discord for now.
 
 > On a shared computer, log out from the menu behind your picture when you're done. Otherwise you stay logged in for up to a week.

@@ -5,6 +5,8 @@ import type {
   ApiErrorCode,
   BotAnswer,
   FeaturesAnswer,
+  LevelingAnswer,
+  LevelingSaveInput,
   ServerAnswer,
   ServersAnswer,
   StatusAnswer,
@@ -49,6 +51,9 @@ export const fetchStatus = () => ask<StatusAnswer>(null, '/status');
 export const fetchBotServers = (userId: string, ids: string[]) => ask<ServersAnswer>(userId, `/servers?ids=${ids.join(',')}`);
 export const fetchServer = (userId: string, serverId: string) => ask<ServerAnswer>(userId, serverPath(serverId));
 export const fetchFeatures = (userId: string, serverId: string) => ask<FeaturesAnswer>(userId, `${serverPath(serverId)}/features`);
+export const fetchLeveling = (userId: string, serverId: string) => ask<LevelingAnswer>(userId, `${serverPath(serverId)}/leveling`);
+export const putLeveling = (userId: string, serverId: string, input: LevelingSaveInput) =>
+  ask<LevelingAnswer>(userId, `${serverPath(serverId)}/leveling`, 'PUT', input);
 export const fetchWelcome = (userId: string, serverId: string) => ask<WelcomeAnswer>(userId, `${serverPath(serverId)}/welcome`);
 export const putWelcome = (userId: string, serverId: string, input: WelcomeSaveInput) =>
   ask<WelcomeAnswer>(userId, `${serverPath(serverId)}/welcome`, 'PUT', input);

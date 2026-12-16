@@ -677,5 +677,83 @@
     "hintAccess": "{bot} can't post in #{channel}. Allow it to there, or pick another channel.",
     "hintReady": "Posts it in #{channel}, with you as the member.",
     "problem": "{tab}: {problem}"
+  },
+  "levelingPage": {
+    "sections": {
+      "general": "General",
+      "levelUps": "Level ups",
+      "rewards": "Level rewards",
+      "multipliers": "Multipliers",
+      "winners": "Weekly and monthly winners",
+      "filters": "Who earns XP, and where"
+    },
+    "settings": {
+      "enabled": {
+        "label": "Leveling",
+        "hint": "Members earn XP for chatting, once a minute at most, and level up over time."
+      },
+      "voiceXp": {
+        "label": "XP in voice",
+        "hint": "A minute gives as much as a message, while they aren't deafened and someone else is there who isn't either."
+      },
+      "levelUpMessages": {
+        "label": "Announce level ups",
+        "hint": "Members level up and get their rewards either way."
+      },
+      "levelUpChannelId": {
+        "label": "Channel",
+        "hint": "Where level ups are announced.",
+        "none": "Where it happened"
+      },
+      "weeklyReward": {
+        "label": "Role for the weekly winner",
+        "hint": "Moves on to the next winner every Monday."
+      },
+      "weeklyResetMessages": {
+        "label": "Announce the weekly winner",
+        "hint": "When the new week starts."
+      },
+      "monthlyReward": {
+        "label": "Role for the monthly winner",
+        "hint": "Moves on to the next winner on the 1st."
+      },
+      "monthlyResetMessages": {
+        "label": "Announce the monthly winner",
+        "hint": "When the new month starts."
+      },
+      "winnersChannelId": {
+        "label": "Channel",
+        "hint": "Where winners are announced.",
+        "none": "Don't announce them"
+      },
+      "ignoredChannels": {
+        "label": "Ignored channels",
+        "hint": "No XP for messages or voice here."
+      },
+      "enabledChannels": {
+        "label": "Only these channels",
+        "hint": "If there are any, only messages and voice here earn XP."
+      },
+      "ignoredRoles": {
+        "label": "Ignored roles",
+        "hint": "Members with any of these never earn XP."
+      },
+      "enabledRoles": {
+        "label": "Only these roles",
+        "hint": "If there are any, only members with one of these earn XP."
+      }
+    },
+    "rewardsHint": "Roles members get when they reach a level, also those who already have. Only roles below the bot's and yours can be given.",
+    "multipliersHint": "More or less XP in some channels or with some roles. If several apply, the highest one counts. They don't add up.",
+    "winnersHint": "For whoever earned the most XP. Weeks and months start over at 00:00 UTC.",
+    "filtersHint": "A category stands for every channel in it, and a thread counts as the channel it is in.",
+    "channelMultipliers": "Channels",
+    "roleMultipliers": "Roles",
+    "level": "Level",
+    "multiplier": "Multiplier",
+    "problems": {
+      "level": "A level needs to be a whole number from 1 to {max, number}.",
+      "multiplier": "A multiplier needs to be above 0 and at most {max, number}."
+    }
   }
 }

@@ -1,6 +1,10 @@
 Mitglieder bekommen XP fürs Chatten und für Zeit in Sprachkanälen, steigen auf und können dafür Rollen bekommen. Jede Woche und jeden Monat gibt es eine neue Chance auf den ersten Platz.
 
-## Einrichten
+## Im Dashboard
+
+Öffne deinen Server im [Dashboard](/dashboard) und wähl **Leveling**. Dort ist alles auf einer Seite: Level-Ups, Belohnungsrollen, Multiplikatoren, Sieger und welche Kanäle und Rollen XP geben.
+
+## In Discord
 
 1. Öffne `/leveling-config settings` und schalte **Leveling** ein. Vorher ist es aus.
 2. Wähl einen **Level-Up-Kanal**, oder lass ihn leer, damit Level-Ups dort stehen, wo sie passieren.

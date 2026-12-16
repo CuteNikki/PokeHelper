@@ -1,6 +1,10 @@
 Members earn XP for chatting and for time in voice, level up, and can get roles for it. Weekly and monthly leaderboards give everyone a new chance.
 
-## Set it up
+## In the dashboard
+
+Open your server in the [dashboard](/dashboard) and pick **Leveling**. Everything is on one page there: level ups, reward roles, multipliers, winners, and which channels and roles earn XP.
+
+## In Discord
 
 1. Open `/leveling-config settings` and turn **Leveling** on. It's off until you do.
 2. Pick a **Level Up Channel**, or leave it empty to have level ups announced where they happen.

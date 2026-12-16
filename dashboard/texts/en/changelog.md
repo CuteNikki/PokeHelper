@@ -2,6 +2,16 @@
 
 What's new in Poke Helper, newest first. Small fixes aren't listed.
 
+## December 16, 2026
+
+**[Leveling](/docs/leveling) in the dashboard.** Turn it on, pick reward roles, multipliers, winner roles and which channels and roles earn XP, all on one page.
+
+The message editor got easier to write in:
+
+- Formatting, emoji, mentions and dates from the bar above the text, and suggestions while typing `#`, `@`, `:` or `{`.
+- Lists go on with Enter and are indented with Tab.
+- Buttons can show one of your custom messages, only to whoever clicks, and have an emoji.
+
 ## December 15, 2026
 
 **A website and a dashboard.** Poke Helper has its own site now, with a [guide](/docs) for every feature, all commands, a search, this changelog, [questions and answers](/faq) and a [status page](/status).
