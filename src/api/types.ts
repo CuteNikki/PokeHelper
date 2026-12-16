@@ -144,10 +144,17 @@ export interface FeatureState {
   on: boolean;
   /** How many there are of what a server can have several of, like role menus, or null for the others. */
   count: number | null;
+  /** Whether it's turned on, even if nothing of it is active, or null if there's nothing to turn on, as it isn't set up yet. */
+  enabled: boolean | null;
 }
 
 /** GET /servers/:id/features. */
 export type FeaturesAnswer = Record<FeatureName, FeatureState>;
+
+/** PUT /servers/:id/features/:name, which answers with all of them. */
+export interface FeatureInput {
+  enabled: boolean;
+}
 
 /**
  * What a placeholder is filled with for whoever asks, by the style after its colon in lower case, and by '' without one. A style that isn't
@@ -176,6 +183,8 @@ export interface CustomMessageInfo {
 
 /** GET and PUT /servers/:id/welcome. */
 export interface WelcomeAnswer {
+  /** Whether it's on at all, which is turned off for both messages and the join roles on the overview. */
+  isOn: boolean;
   messages: WelcomeMessages;
   /** Which version of the messages this is, sent back when saving, so changes someone else made meanwhile aren't undone. */
   version: string;

@@ -1,70 +1,102 @@
 import { useLocale, useTranslations } from 'next-intl';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, BookOpen } from 'lucide-react';
 import type { FeatureState } from 'bot/api';
 import { cn } from 'cn';
 import Link from 'next/link';
 
+import { FeatureSwitch } from '@/components/feature-switch';
 import { Skeleton } from '@/components/ui/skeleton';
 import { guideFor, guidePath } from '@/lib/docs';
 import { localizeCommand } from '@/lib/reference';
 import { type FeaturePage, serverPath } from '@/lib/pages';
 
-/** Whether a feature is used, as a dot and in words, or a skeleton of them while that loads. */
-function State({ state }: { state?: FeatureState }) {
-  const t = useTranslations('dashboard.state');
-  if (!state) return <Skeleton className='h-4 w-9 shrink-0' />;
-  const { on, count } = state;
-  return (
-    <span className='flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground'>
-      <span className={cn('size-2 rounded-full', on ? 'bg-discord-green' : 'bg-muted-foreground/40')} />
-      {on ? (count ? t('count', { count }) : t('on')) : t('off')}
-    </span>
-  );
-}
-
-const CARD = 'flex h-full gap-3 rounded-2xl border bg-muted/40 p-5';
-
 interface FeatureCardProps {
   page: FeaturePage;
-  /** Both are missing while the server loads: then it's the same card, but without a link and with a skeleton for the state. */
+  /** Both are missing while the server loads: then it's the same card, but without links and with a skeleton for the switch. */
   serverId?: string;
   state?: FeatureState;
 }
 
-/** A feature of a server, leading to its page here or its guide. */
+/** Turns a feature on or off, with a skeleton of the switch while it loads. There's none while there's nothing to turn on yet. */
+function State({ serverId, page, state, name }: FeatureCardProps & { name: string }) {
+  const t = useTranslations('dashboard.state');
+  if (!serverId || !state) return <Skeleton className='h-[1.15rem] w-8 rounded-full' />;
+  const { enabled, count } = state;
+  if (enabled !== null) {
+    return (
+      <FeatureSwitch serverId={serverId} feature={page.feature} enabled={enabled} name={name} count={count === null ? undefined : t('active', { count })} />
+    );
+  }
+  return count ? t('saved', { count }) : null;
+}
+
+/** What can be done with a card, above the link that covers all of it. */
+const LINK = 'flex items-center gap-1 rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50';
+/** Makes a link cover its card, so clicking anywhere on it works. */
+const COVER = 'outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-3 focus-visible:after:ring-ring/50';
+
+/** A feature of a server: whether it's on, and the ways to its page here and to its guide. */
 export function FeatureCard({ serverId, page, state }: FeatureCardProps) {
   const t = useTranslations();
   const locale = useLocale();
   const guide = guideFor(page.feature);
-  const content = (
+  const name = t(`guides.${guide.slug}.title`);
+  const isSetUp = !state || state.enabled !== null || Boolean(state.count);
+  const change = (
     <>
-      <guide.icon className='mt-0.5 size-5 shrink-0 text-primary dark:text-ring' />
-      <span className='grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] content-start gap-1'>
-        <span className='flex items-baseline justify-between gap-2'>
-          <span className='min-w-0 font-heading text-lg leading-tight font-extrabold wrap-break-word'>{t(`guides.${guide.slug}.title`)}</span>
-          <State state={state} />
-        </span>
-        <span className='text-sm text-muted-foreground'>{t(`guides.${guide.slug}.about`)}</span>
-        {page.path ? (
-          <span className='mt-2 flex items-center gap-1 text-sm font-medium text-primary dark:text-ring'>
-            {t('dashboard.change')} <ArrowRight className='size-3.5' />
-          </span>
-        ) : (
-          <span className='mt-2 text-sm text-muted-foreground'>
-            {t('dashboard.inDiscord')} <code className='font-mono text-xs text-foreground'>{localizeCommand(page.command, locale)}</code>
-          </span>
-        )}
-      </span>
+      {t(isSetUp ? 'dashboard.change' : 'dashboard.setUp')} <ArrowRight className='size-3.5' />
     </>
   );
-  if (!serverId) return <div className={CARD}>{content}</div>;
+  const docs = (
+    <>
+      <BookOpen className='size-3.5' /> {t('dashboard.docs')}
+    </>
+  );
   return (
-    <Link
-      href={page.path ? serverPath(serverId, page.path) : guidePath(guide.slug)}
-      prefetch={false}
-      className={cn(CARD, 'lift outline-none focus-visible:ring-3 focus-visible:ring-ring/50')}
-    >
-      {content}
-    </Link>
+    <div className={cn('relative flex h-full gap-3 rounded-2xl border bg-muted/40 p-5', serverId && 'lift')}>
+      <guide.icon className='mt-0.5 size-5 shrink-0 text-primary dark:text-ring' />
+      <div className='flex min-w-0 flex-1 flex-col gap-1'>
+        <div className='flex items-start justify-between gap-2'>
+          <h4 className='min-w-0 font-heading text-lg leading-tight font-extrabold wrap-break-word'>{name}</h4>
+          <div className='relative z-10 flex h-6 shrink-0 items-center gap-2 text-xs text-muted-foreground'>
+            <State serverId={serverId} page={page} state={state} name={name} />
+          </div>
+        </div>
+        <p className='text-sm text-muted-foreground'>{t(`guides.${guide.slug}.about`)}</p>
+        {!page.path && (
+          <p className='mt-1 text-sm text-muted-foreground'>
+            {t('dashboard.inDiscord')} <code className='font-mono text-xs text-foreground'>{localizeCommand(page.command, locale)}</code>
+          </p>
+        )}
+        {/* At the bottom, so they line up with the ones of the cards beside it */}
+        <div className='mt-auto flex items-center justify-between gap-4 pt-2 text-sm font-medium'>
+          {page.path &&
+            (serverId ? (
+              <Link
+                href={serverPath(serverId, page.path)}
+                prefetch={false}
+                aria-label={t(isSetUp ? 'dashboard.changeFeature' : 'dashboard.setUpFeature', { name })}
+                className={cn(LINK, COVER, 'text-primary dark:text-ring')}
+              >
+                {change}
+              </Link>
+            ) : (
+              <span className={cn(LINK, 'text-primary dark:text-ring')}>{change}</span>
+            ))}
+          {serverId ? (
+            <Link
+              href={guidePath(guide.slug)}
+              prefetch={false}
+              aria-label={t('dashboard.docsOf', { name })}
+              className={cn(LINK, 'text-muted-foreground transition-colors hover:text-foreground', page.path ? 'relative z-10' : COVER)}
+            >
+              {docs}
+            </Link>
+          ) : (
+            <span className={cn(LINK, 'text-muted-foreground')}>{docs}</span>
+          )}
+        </div>
+      </div>
+    </div>
   );
 }

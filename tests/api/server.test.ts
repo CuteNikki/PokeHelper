@@ -50,6 +50,19 @@ describe('handleApiRequest', () => {
     expect(await ask(`/servers/${GUILD}`, fakeClient({ ready: false }))).toEqual([503, 'unavailable']);
   });
 
+  test('turns on only what can be turned on', async () => {
+    const client = fakeClient({ member: ['ManageGuild'] });
+    for (const feature of ['messages', 'nope', 'constructor']) {
+      const request = new Request(`http://bot/servers/${GUILD}/features/${feature}`, {
+        method: 'PUT',
+        headers: { Authorization: `Bearer ${SECRET}`, 'X-User-Id': USER },
+        body: JSON.stringify({ enabled: true }),
+      });
+      expect((await handleApiRequest(request, client, SECRET)).status).toBe(404);
+    }
+    expect(await ask(`/servers/${GUILD}/features/leveling`, client)).toEqual([404, 'notFound']);
+  });
+
   test('says how the bot is doing', async () => {
     const response = await handleApiRequest(new Request('http://bot/status', { headers: { Authorization: `Bearer ${SECRET}` } }), fakeClient(), SECRET);
     expect(await response.json()).toEqual({ ping: null, since: new Date(0).toISOString(), servers: 1 });

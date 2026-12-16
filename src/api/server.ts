@@ -19,6 +19,7 @@ import {
   uploadPicture,
 } from 'api/customMessages';
 import { ApiError } from 'api/error';
+import { switchFeature } from 'api/features';
 import { getPublicLeaderboard } from 'api/leaderboard';
 import { getGlobalLeveling } from 'api/levelingLeaderboard';
 import { getLeveling, saveLeveling } from 'api/leveling';
@@ -171,6 +172,11 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
     }
   }
   if (page === 'pictures' && action && !step && request.method === 'GET') return showPicture(access, action);
+
+  if (page === 'features' && action && !step) {
+    if (request.method !== 'PUT') throw new ApiError('notFound');
+    return switchFeature(access, action, await body());
+  }
 
   switch ([request.method, page, action, step].filter(Boolean).join(' ')) {
     case 'GET':

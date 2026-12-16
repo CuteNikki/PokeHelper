@@ -19,6 +19,7 @@ import type {
   TicketTypeProblem,
   TicketTypeSettings,
 } from 'api/types';
+import { settle } from 'api/wait';
 import { customMessagesOf } from 'api/welcome';
 
 import { getFeatureSwitches } from 'database/features';
@@ -86,17 +87,12 @@ import { ALL_PLACEHOLDERS, filledPlaceholders } from 'utility/welcome/placeholde
 
 /** Posting a panel again: a few in a row, but not enough to flood a channel. */
 const POST_LIMIT = { uses: 3, window: 30 * SECOND };
-/** How long an answer waits for panels' messages, as the dashboard gives up after 10 seconds. */
-const MESSAGE_WAIT = 5 * SECOND;
 /** The ticket the page shows as an example. */
 const EXAMPLE_NUMBER = 42;
 
 const invalid = () => new ApiError('invalid');
 const asSettingsText = asText(DiscordLimits.messageTextLength);
 const asId = asText(64);
-
-/** Wait for a panel's message, but not longer than the answer can: it goes on either way. */
-const settle = async (change: Promise<unknown>) => Promise.race([change, Bun.sleep(MESSAGE_WAIT)]);
 
 /** A text without what's around it, where one that's empty is none. */
 const asOptionalText = (value: unknown) => orNull(asSettingsText)(value)?.trim() || null;

@@ -18,6 +18,8 @@ What's new in Poke Helper, newest first. Small fixes aren't listed.
 
 **[Which server counted the furthest?](/leaderboard)** Servers can put their [counting](/docs/counting) game on the website too, with their records and top counters, and are ranked with all the others there. Public leveling leaderboards are [ranked by XP](/leaderboard/leveling), without multipliers, so it's fair for every server.
 
+**Switches on the overview.** Turn any feature off and on again right from its card in the dashboard, and open its guide from there.
+
 The message editor got easier to write in:
 
 - Formatting, emoji, mentions and dates from the bar above the text, and suggestions while typing `#`, `@`, `:` or `{`.

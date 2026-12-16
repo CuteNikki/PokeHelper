@@ -32,7 +32,8 @@ export default async function Page({ params }: PageProps<'/dashboard/[serverId]'
           <ServerIcon name={server.name} icon={server.icon} className='size-16 rounded-2xl text-xl sm:size-20' />
           <div className='min-w-0'>
             <h2 className='truncate font-heading text-2xl leading-tight font-black tracking-tight sm:text-4xl'>{server.name}</h2>
-            <p className='mt-1 text-foreground/75'>
+            {/* Always two lines high on phones, where it mostly takes two */}
+            <p className='mt-1 text-foreground/75 max-sm:min-h-12'>
               {[
                 t('common.members', { count: server.members }),
                 t('common.channels', { count: server.channels.length }),

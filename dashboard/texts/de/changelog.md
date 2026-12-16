@@ -18,6 +18,8 @@ Was es Neues bei Poke Helper gibt, das Neueste zuerst. Kleine Fehlerbehebungen s
 
 **[Welcher Server hat am weitesten gezählt?](/leaderboard)** Server können auch ihr [Zählspiel](/docs/counting) auf die Website stellen, mit ihren Rekorden und wer am meisten gezählt hat, und stehen dort mit allen anderen in der Rangliste. Öffentliche Leveling-Bestenlisten sind [nach XP sortiert](/leaderboard/leveling), ohne Multiplikatoren, damit es für alle Server fair ist.
 
+**Schalter auf der Übersicht.** Schalte jede Funktion direkt auf ihrer Karte im Dashboard aus und wieder ein, und öffne von dort ihre Anleitung.
+
 Im Nachrichten-Editor schreibt es sich leichter:
 
 - Formatierungen, Emojis, Erwähnungen und Daten aus der Leiste über dem Text, und Vorschläge beim Tippen von `#`, `@`, `:` oder `{`.

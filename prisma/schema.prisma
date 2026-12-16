@@ -167,6 +167,8 @@ model Guild {
   giveawaysEnabled Boolean @default(true)
   // Switch for tickets. While off, none can be opened, and open ones stay as they are
   ticketsEnabled   Boolean @default(true)
+  // Switch for welcome and leave messages and join roles at once, which each also have their own
+  welcomeEnabled   Boolean @default(true)
 
   // How many moderation cases the server has had, which numbers the next one. Never goes down, so deleted numbers aren't used again
   caseCount       Int @default(0)

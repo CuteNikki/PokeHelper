@@ -2,24 +2,31 @@ import type { FeatureName, FeatureState } from 'api/types';
 
 import { prisma } from 'database/index';
 
-/** The switches for all role menus, all voice channels, all sticky messages, all giveaways and all tickets of a server at once. */
+/** The switches for all role menus, voice channels, sticky messages, giveaways and tickets of a server, and for everything about new members. */
 export interface FeatureSwitches {
   roleMenusEnabled: boolean;
   tempVoiceEnabled: boolean;
   stickiesEnabled: boolean;
   giveawaysEnabled: boolean;
   ticketsEnabled: boolean;
+  welcomeEnabled: boolean;
 }
 
 /** Everything is on until a server turns it off, also for servers the bot doesn't know yet. */
-const ALL_ON: FeatureSwitches = { roleMenusEnabled: true, tempVoiceEnabled: true, stickiesEnabled: true, giveawaysEnabled: true, ticketsEnabled: true };
+const ALL_ON = {
+  roleMenusEnabled: true,
+  tempVoiceEnabled: true,
+  stickiesEnabled: true,
+  giveawaysEnabled: true,
+  ticketsEnabled: true,
+  welcomeEnabled: true,
+} as const satisfies FeatureSwitches;
+
+/** Selects all of them. */
+const SWITCHES = ALL_ON;
 
 export async function getFeatureSwitches(guildId: string): Promise<FeatureSwitches> {
-  const guild = await prisma.guild.findUnique({
-    where: { guildId },
-    select: { roleMenusEnabled: true, tempVoiceEnabled: true, stickiesEnabled: true, giveawaysEnabled: true, ticketsEnabled: true },
-  });
-  return guild ?? ALL_ON;
+  return (await prisma.guild.findUnique({ where: { guildId }, select: SWITCHES })) ?? ALL_ON;
 }
 
 /** Turn a feature on or off for a server, adding the server to the database first if it isn't in it yet. */
@@ -31,11 +38,10 @@ const getFeatureOverview = (guildId: string) =>
   prisma.guild.findUnique({
     where: { guildId },
     select: {
-      roleMenusEnabled: true,
-      tempVoiceEnabled: true,
-      stickiesEnabled: true,
-      giveawaysEnabled: true,
-      ticketsEnabled: true,
+      ...SWITCHES,
+      reactionRoleMenus: { select: { enabled: true } },
+      tempVoiceCreators: { select: { enabled: true } },
+      ticketPanels: { select: { enabled: true } },
       leveling: { select: { enabled: true } },
       counting: { select: { enabled: true } },
       birthday: { select: { enabled: true, channelId: true } },
@@ -56,19 +62,19 @@ const getFeatureOverview = (guildId: string) =>
       },
       _count: {
         select: {
-          reactionRoleMenus: { where: { enabled: true } },
-          tempVoiceCreators: { where: { enabled: true } },
           stickyMessages: true,
           welcomeMessages: { where: { enabled: true, channelId: { not: null } } },
           giveaways: { where: { status: 'active' } },
-          ticketPanels: { where: { enabled: true } },
           customMessages: true,
         },
       },
     },
   });
 
-/** Whether each feature does something in a server: it's turned on and has what it needs, like a channel. */
+/**
+ * Whether each feature does something in a server: it's turned on and has what it needs, like a channel. And whether it's turned on, also
+ * when all of its things are off by themselves, or null if there's nothing to turn on yet.
+ */
 export async function getFeatureStates(guildId: string): Promise<Record<FeatureName, FeatureState>> {
   const overview = await getFeatureOverview(guildId);
   const { leveling, counting, birthday, starboard, suggestionConfig: suggestions, joinRoles, logs, _count: counts } = overview ?? {};
@@ -87,22 +93,32 @@ export async function getFeatureStates(guildId: string): Promise<Record<FeatureN
     ].some(Boolean);
   const givesJoinRoles = joinRoles?.enabled && joinRoles.memberRoleIds.length + joinRoles.botRoleIds.length > 0;
 
-  const single = (on: unknown): FeatureState => ({ on: Boolean(on), count: null });
-  const several = (isOn: boolean, count = 0): FeatureState => ({ on: isOn && count > 0, count });
+  const single = (isEnabled: boolean | undefined, isSetUp: unknown): FeatureState => ({
+    on: Boolean(isEnabled && isSetUp),
+    count: null,
+    enabled: isSetUp ? (isEnabled ?? false) : null,
+  });
+  const several = (isEnabled: boolean, things: { enabled: boolean }[] = []): FeatureState => {
+    const count = things.filter(({ enabled }) => enabled).length;
+    return { on: isEnabled && count > 0, count, enabled: things.length > 0 ? isEnabled : null };
+  };
+  const stickies = counts?.stickyMessages ?? 0;
+  const messages = counts?.customMessages ?? 0;
   return {
-    leveling: single(leveling?.enabled),
-    counting: single(counting?.enabled),
-    birthday: single(birthday?.enabled && birthday.channelId),
-    starboard: single(starboard?.enabled && starboard.channelId),
-    suggestions: single(suggestions?.enabled && suggestions.channelId),
-    welcome: single(counts?.welcomeMessages || givesJoinRoles),
-    logs: single(logs?.enabled && hasLogChannel),
-    'role-menu': several(switches.roleMenusEnabled, counts?.reactionRoleMenus),
-    'temp-voice': several(switches.tempVoiceEnabled, counts?.tempVoiceCreators),
-    sticky: several(switches.stickiesEnabled, counts?.stickyMessages),
-    tickets: several(switches.ticketsEnabled, counts?.ticketPanels),
-    messages: several(true, counts?.customMessages),
+    leveling: single(leveling?.enabled, true),
+    counting: single(counting?.enabled, counting),
+    birthday: single(birthday?.enabled, birthday?.channelId),
+    starboard: single(starboard?.enabled, starboard?.channelId),
+    suggestions: single(suggestions?.enabled, suggestions?.channelId),
+    welcome: single(switches.welcomeEnabled, counts?.welcomeMessages || givesJoinRoles),
+    logs: single(logs?.enabled, hasLogChannel),
+    'role-menu': several(switches.roleMenusEnabled, overview?.reactionRoleMenus),
+    'temp-voice': several(switches.tempVoiceEnabled, overview?.tempVoiceCreators),
+    sticky: { on: switches.stickiesEnabled && stickies > 0, count: stickies, enabled: stickies > 0 ? switches.stickiesEnabled : null },
+    tickets: several(switches.ticketsEnabled, overview?.ticketPanels),
+    // Each is posted by itself, so there's nothing to turn off
+    messages: { on: messages > 0, count: messages, enabled: null },
     // Can be started any time, so it's on without a running one
-    giveaway: { on: switches.giveawaysEnabled, count: counts?.giveaways ?? 0 },
+    giveaway: { on: switches.giveawaysEnabled, count: counts?.giveaways ?? 0, enabled: switches.giveawaysEnabled },
   };
 }

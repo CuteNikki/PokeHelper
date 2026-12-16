@@ -10,6 +10,7 @@ import { saveWelcome, testWelcome } from '@/app/dashboard/[serverId]/welcome/act
 import { EditorLayout, MessageEditor } from '@/components/editor/message-editor';
 import { MessageTabs } from '@/components/editor/message-tabs';
 import { UnknownPlaceholders } from '@/components/editor/unknown-placeholders';
+import { FeatureOffNotice } from '@/components/feature-off-notice';
 import { PageHeader } from '@/components/page-header';
 import { SaveBar } from '@/components/save-bar';
 import { ChannelSelect } from '@/components/settings/channel-select';
@@ -80,7 +81,13 @@ export function WelcomePage({ server, bot, welcome, descriptions }: WelcomePageP
   return (
     <>
       <PageHeader title={t('guides.welcome.title')} />
-      <MessageTabs kinds={KIND_NAMES} labelOf={(entry) => t(`welcomePage.tabs.${entry}`)} kind={kind} onChange={setKind}>
+      <MessageTabs
+        kinds={KIND_NAMES}
+        labelOf={(entry) => t(`welcomePage.tabs.${entry}`)}
+        kind={kind}
+        onChange={setKind}
+        notice={<FeatureOffNotice serverId={server.id} feature='welcome' enabled={welcome.isOn} text={t('welcomePage.off')} button={t('welcomePage.turnOn')} />}
+      >
         {(entry) => (
           <MessageTab data={data} kind={entry} settings={settings[entry]} defaults={defaults} onChange={(changes) => changeMessage(entry, changes)} />
         )}
@@ -180,7 +187,7 @@ export function WelcomeSkeleton() {
             settings={<GeneralSection kind={kind} enabled={toggle} channel={<Skeleton className={`h-8 rounded-lg ${SELECT_WIDTH}`} />} bots={toggle} />}
             preview={
               <>
-                <Skeleton className='h-85 rounded-xl sm:h-59.5' />
+                <Skeleton className='h-77 rounded-xl sm:h-59.5' />
                 <div className='flex flex-col gap-2'>
                   <Skeleton className='h-8 w-40 rounded-lg' />
                   <Skeleton className='h-10 w-full rounded-md sm:h-5 sm:w-72' />

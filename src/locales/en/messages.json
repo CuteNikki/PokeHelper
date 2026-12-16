@@ -2113,6 +2113,8 @@
     "settings": {
       "title": "### {{icon.user-plus}} Welcome and Leave Settings",
       "noChannel": "Pick a channel on the Welcome and Leave pages, and members joining and leaving get a message there.",
+      "off": "Everything here is turned off at the moment, so nothing is posted and no roles are given.",
+      "turnOn": "Turn On",
       "categories": {
         "welcome": "Welcome messages",
         "leave": "Leave messages",

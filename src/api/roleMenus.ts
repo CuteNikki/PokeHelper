@@ -17,6 +17,7 @@ import type {
   RoleMenuStatus,
   RoleMenuStyle,
 } from 'api/types';
+import { settle } from 'api/wait';
 import { customMessagesOf } from 'api/welcome';
 
 import { getFeatureSwitches } from 'database/features';
@@ -60,16 +61,11 @@ import { mentionsToNames } from 'utility/welcome/mentions';
 
 /** Posting a menu again: a few in a row, but not enough to flood a channel. */
 const POST_LIMIT = { uses: 3, window: 30 * SECOND };
-/** How long an answer waits for the menu's message. Discord only takes a few reactions a second, and the dashboard gives up after 10 seconds. */
-const MESSAGE_WAIT = 5 * SECOND;
 /** Long enough for any message link. */
 const MAX_LINK_LENGTH = 200;
 
 const invalid = () => new ApiError('invalid');
 const asSettingsText = asText(DiscordLimits.messageTextLength);
-
-/** Wait for a menu's message, but not longer than the answer can: it goes on either way. */
-const settle = async (change: Promise<unknown>) => Promise.race([change, Bun.sleep(MESSAGE_WAIT)]);
 
 const asMenuMessage = (style: RoleMenuStyle) =>
   asSlotContentInput({ slots: ROLE_MENU_SLOTS[style], defaultTexts: Object.values(HEAD_TEXT_ID), hasMember: false });

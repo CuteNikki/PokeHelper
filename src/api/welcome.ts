@@ -19,6 +19,7 @@ import { ApiError } from 'api/error';
 import type { CustomMessageInfo, WelcomeAnswer, WelcomeMessageInput, WelcomeTestAnswer } from 'api/types';
 
 import { getCustomMessages } from 'database/customMessages';
+import { getFeatureSwitches } from 'database/features';
 import { getOrCreateWelcomeMessages, saveWelcomeMessages, type WelcomeKind, type WelcomeMessages } from 'database/welcome';
 
 import { SECOND } from 'utility/duration';
@@ -52,12 +53,17 @@ export const customMessagesOf = async (guild: Guild): Promise<CustomMessageInfo[
   (await getCustomMessages(guild.id)).map(({ id, name, published }) => ({ id, name, isPosted: published !== null && !isEmptyContent(published) }));
 
 export async function getWelcome({ guild, member }: Access): Promise<WelcomeAnswer> {
-  const [messages, customMessages] = await Promise.all([getOrCreateWelcomeMessages(guild.id), customMessagesOf(guild)]);
+  const [messages, { welcomeEnabled }, customMessages] = await Promise.all([
+    getOrCreateWelcomeMessages(guild.id),
+    getFeatureSwitches(guild.id),
+    customMessagesOf(guild),
+  ]);
   const t = guildTranslate(guild);
   // With all of them, so the level is looked up too
   const values = await placeholderValues(member, ALL_PLACEHOLDERS);
 
   return {
+    isOn: welcomeEnabled,
     messages: forKinds((kind) => {
       const { enabled, channelId, bots, content } = messages[kind];
       return { enabled, channelId, bots, content: mapTexts(content, mentionsToNames, guild) };

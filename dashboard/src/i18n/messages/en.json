@@ -331,11 +331,15 @@
       "all": "All servers"
     },
     "state": {
-      "on": "On",
-      "off": "Off",
-      "count": "On ({count})"
+      "active": "{count} active",
+      "saved": "{count} saved"
     },
     "change": "Change",
+    "changeFeature": "Change {name}",
+    "setUp": "Set up",
+    "setUpFeature": "Set up {name}",
+    "docs": "Docs",
+    "docsOf": "Docs for {name}",
     "inDiscord": "Set up in Discord:",
     "unsaved": {
       "bar": "Unsaved changes",
@@ -731,7 +735,9 @@
     "hintChannel": "Pick a channel first, nothing is posted without one.",
     "hintAccess": "{bot} can't post in #{channel}. Allow it to there, or pick another channel.",
     "hintReady": "Posts it in #{channel}, without a ping.",
-    "problem": "{tab}: {problem}"
+    "problem": "{tab}: {problem}",
+    "off": "Welcome and leave messages and join roles are all turned off at the moment.",
+    "turnOn": "Turn on"
   },
   "levelingPage": {
     "sections": {

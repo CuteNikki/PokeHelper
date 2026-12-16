@@ -63,7 +63,7 @@ export function OverviewSkeleton() {
             <span className='flex h-7.5 items-center sm:h-11.25'>
               <Skeleton className='h-6 w-1/2 sm:h-8' />
             </span>
-            <span className='mt-1 flex h-6 items-center'>
+            <span className='mt-1 flex h-6 items-center max-sm:h-12'>
               <Skeleton className='h-4 w-2/3' />
             </span>
           </div>

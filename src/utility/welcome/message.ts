@@ -11,6 +11,7 @@ import {
 } from 'discord.js';
 import { t } from 'i18next';
 
+import { getFeatureSwitches } from 'database/features';
 import { getLevelFromXP, getUserLevelingData } from 'database/leveling';
 import { getWelcomeMessage, type WelcomeKind } from 'database/welcome';
 
@@ -174,8 +175,8 @@ export async function postWelcomeMessage(
 export async function sendWelcomeMessage(member: GuildMember | PartialGuildMember, kind: WelcomeKind): Promise<void> {
   if (member.id === member.client.user.id) return;
 
-  const settings = await getWelcomeMessage(member.guild.id, kind);
-  if (!settings?.enabled) return;
+  const [settings, { welcomeEnabled }] = await Promise.all([getWelcomeMessage(member.guild.id, kind), getFeatureSwitches(member.guild.id)]);
+  if (!settings?.enabled || !welcomeEnabled) return;
   if (member.user.bot && !settings.bots) return;
 
   // The panel warns about a missing channel or permissions, so they're not logged for every member

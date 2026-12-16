@@ -20,6 +20,6 @@ Verlässt du die Seite, ohne zu speichern, wirst du gefragt, was damit passieren
 
 ## Was du ändern kannst
 
-Die Übersicht zeigt bei jeder Funktion, ob sie an ist. Alles, was im Dashboard noch fehlt, führt zu seiner Anleitung, denn das richtest du in Discord ein.
+Die Übersicht zeigt alle Funktionen. Der Schalter auf einer Karte schaltet die Funktion aus und wieder ein, ohne dass Einstellungen verloren gehen, und **Anleitung** öffnet ihre Anleitung. Ohne Schalter ist sie noch nicht eingerichtet. Alles, was im Dashboard noch fehlt, führt zu seiner Anleitung, denn das richtest du in Discord ein.
 
 > An einem Computer, den auch andere benutzen, meldest du dich am Ende besser ab, im Menü hinter deinem Bild. Sonst bleibst du bis zu eine Woche angemeldet.

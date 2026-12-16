@@ -1,5 +1,6 @@
 import { GuildFeature, type Guild, type GuildMember, type PartialGuildMember } from 'discord.js';
 
+import { getFeatureSwitches } from 'database/features';
 import { getJoinRoles, markJoinRolesHandled, type JoinRoleIds } from 'database/welcome';
 
 import { logger } from 'utility/logger';
@@ -37,7 +38,8 @@ async function giveRoles(member: GuildMember, roleIds: string[]) {
 /** Give a member the server's join roles they don't have yet. */
 export async function giveJoinRoles(member: GuildMember) {
   try {
-    await giveRoles(member, missingJoinRoles(member, await getJoinRoles(member.guild.id)));
+    const [joinRoles, { welcomeEnabled }] = await Promise.all([getJoinRoles(member.guild.id), getFeatureSwitches(member.guild.id)]);
+    if (welcomeEnabled) await giveRoles(member, missingJoinRoles(member, joinRoles));
   } catch (error) {
     logger.error(error, `Failed to load the join roles of guild ${member.guild.id}`);
   }

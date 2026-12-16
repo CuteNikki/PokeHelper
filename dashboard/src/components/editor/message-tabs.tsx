@@ -9,13 +9,16 @@ interface MessageTabsProps<Kind extends string> {
   kind: Kind;
   /** None while the page loads. */
   onChange?: (kind: Kind) => void;
+  /** Something about all of them, above the tabs. */
+  notice?: React.ReactNode;
   children: (kind: Kind) => React.ReactNode;
 }
 
 /** A page with several messages, each behind a tab. */
-export function MessageTabs<Kind extends string>({ kinds, labelOf, kind, onChange, children }: MessageTabsProps<Kind>) {
+export function MessageTabs<Kind extends string>({ kinds, labelOf, kind, onChange, notice, children }: MessageTabsProps<Kind>) {
   return (
     <Tabs value={kind} onValueChange={(value) => onChange?.(value as Kind)} className={`gap-6 ${PREVIEW_PAGE}`}>
+      {notice}
       <TabsList>
         {kinds.map((entry) => (
           <TabsTrigger key={entry} value={entry} className='px-2 sm:px-4'>

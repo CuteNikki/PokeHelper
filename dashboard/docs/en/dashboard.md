@@ -20,6 +20,6 @@ If you leave with changes you haven't saved, you're asked what to do with them. 
 
 ## What you can change
 
-The overview shows for every feature whether it's on. Whatever isn't in the dashboard yet leads to its guide, as that's set up in Discord.
+The overview has every feature. The switch on its card turns it off and on again without losing how it's set up, and **Docs** opens its guide. One that isn't set up yet has no switch. Whatever isn't in the dashboard yet leads to its guide, as that's set up in Discord.
 
 > On a shared computer, log out from the menu behind your picture when you're done. Otherwise you stay logged in for up to a week.

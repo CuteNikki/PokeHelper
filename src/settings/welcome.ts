@@ -11,11 +11,12 @@ import { mentionsToNames, mentionTargets, namesToMentions } from 'utility/welcom
 import { DEFAULT_WELCOME_COLORS, WELCOME_CHANNEL_PERMISSIONS, WELCOME_KINDS } from 'utility/welcome/message';
 import { isImageInput } from 'utility/welcome/placeholders';
 
-/** Custom IDs of the buttons under the panel. Preview has the kind of message after it. */
+/** Custom IDs of the buttons under the panel. Preview has the kind of message after it, turning on the page it is on. */
 export const WELCOME_CUSTOM_ID = {
   preview: 'welcome:preview:',
   placeholders: 'welcome:placeholders',
   giveRoles: 'welcome:give-roles',
+  turnOn: 'welcome:turn-on:',
 } as const;
 
 /** The longest link or picture placeholder for the pictures. */
@@ -162,6 +163,14 @@ const joinRoleSettings: Setting<WelcomeConfig>[] = [
   },
 ];
 
+/** Turns everything here on again, which was turned off at once on the dashboard. */
+const turnOnButton = (t: Translate, page: string) =>
+  new ButtonBuilder()
+    .setCustomId(`${WELCOME_CUSTOM_ID.turnOn}${page}`)
+    .setLabel(t('welcome.settings.turnOn'))
+    .setEmoji(buttonIcon('check'))
+    .setStyle(ButtonStyle.Success);
+
 /** The message pages have a message to preview and placeholders to look up, the roles page members who were there before. */
 function footerButtons(t: Translate, page: string): ButtonBuilder[] {
   if (page === 'roles') {
@@ -199,8 +208,11 @@ export const welcomeSettings = createSettingsPanel<WelcomeConfig>({
   // Made without channels, so there's always something to show and nothing is posted until one is picked
   load: getOrCreateWelcomeConfig,
   notConfigured: (t) => t('welcome.settings.title'),
-  header: (config, _context, t) => (config.welcome.channelId || config.leave.channelId ? null : t('welcome.settings.noChannel')),
+  header: (config, _context, t) => {
+    if (!config.isOn) return t('welcome.settings.off');
+    return config.welcome.channelId || config.leave.channelId ? null : t('welcome.settings.noChannel');
+  },
   tips: (t) => t('welcome.tips', { returnObjects: true }),
-  footer: (_config, t, page) => footerButtons(t, page),
+  footer: (config, t, page) => [...(config.isOn ? [] : [turnOnButton(t, page)]), ...footerButtons(t, page)],
   settings: [...WELCOME_KINDS.flatMap(kindSettings), ...joinRoleSettings],
 });

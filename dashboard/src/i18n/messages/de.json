@@ -331,11 +331,15 @@
       "all": "Alle Server"
     },
     "state": {
-      "on": "An",
-      "off": "Aus",
-      "count": "An ({count})"
+      "active": "{count} aktiv",
+      "saved": "{count} gespeichert"
     },
     "change": "Ändern",
+    "changeFeature": "{name} ändern",
+    "setUp": "Einrichten",
+    "setUpFeature": "{name} einrichten",
+    "docs": "Anleitung",
+    "docsOf": "Anleitung zu {name}",
     "inDiscord": "In Discord einrichten:",
     "unsaved": {
       "bar": "Nicht gespeicherte Änderungen",
@@ -731,7 +735,9 @@
     "hintChannel": "Wähl zuerst einen Kanal aus, ohne wird nichts gepostet.",
     "hintAccess": "{bot} kann in #{channel} nicht posten. Erlaub es dort, oder wähl einen anderen Kanal.",
     "hintReady": "Postet sie in #{channel}, ohne Ping.",
-    "problem": "{tab}: {problem}"
+    "problem": "{tab}: {problem}",
+    "off": "Willkommens- und Abschiedsnachrichten und Beitrittsrollen sind gerade alle ausgeschaltet.",
+    "turnOn": "Einschalten"
   },
   "levelingPage": {
     "sections": {
