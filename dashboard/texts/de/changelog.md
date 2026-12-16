@@ -6,7 +6,7 @@ Was es Neues bei Poke Helper gibt, das Neueste zuerst. Kleine Fehlerbehebungen s
 
 **[Eigene Nachrichten](/docs/custom-messages) im Dashboard.** Schreib Regeln, Ankündigungen oder Infos mit hochgeladenen Bildern und Buttons, sieh sie so, wie Discord sie zeigt, und poste oder aktualisier sie, wenn sie fertig sind. Beim Löschen kann ihr Post jetzt im Kanal bleiben, was Platz für neue schafft.
 
-**[Rollenmenüs](/docs/role-menus) im Dashboard.** Erstell Menüs mit Buttons oder Reaktionen, zieh ihre Rollen in die richtige Reihenfolge und schreib ihren Text, mit einer Vorschau, wie Discord sie zeigt.
+**[Rollenmenüs](/docs/role-menus) im Dashboard.** Erstell Menüs mit Buttons oder Reaktionen, zieh ihre Rollen in die richtige Reihenfolge und gestalte ihre Nachricht selbst, mit Texten, Bildern und weiteren Buttons, wo du willst. Menüs mit Reaktionen brauchen keine Nachricht von dir mehr, der Bot kann selbst eine posten.
 
 **[Tickets](/docs/tickets) im Dashboard.** Richte Panels und ihre Ticket-Typen ein, zieh die Typen in die richtige Reihenfolge, wähl Team und Fragen, und gestalte das Panel und die erste Nachricht eines Tickets selbst, mit Texten, Bildern und weiteren Buttons, wo du willst.
 

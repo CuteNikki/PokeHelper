@@ -3,8 +3,9 @@ Lass Mitglieder ihre Rollen selbst aussuchen, mit Buttons oder durch Reaktionen 
 ## Im Dashboard
 
 1. Öffne deinen Server im [Dashboard](/dashboard), wähl **Rollenmenüs** und dann **Neues Menü**.
-2. Wähl einen Kanal für ein Menü mit Buttons, oder füg für Reaktionen den Link einer Nachricht ein, die es schon gibt, wie deine Regeln.
+2. Wähl Buttons oder Reaktionen und den Kanal, in dem der Bot das Menü postet. Reaktionen gehen auch auf einer Nachricht, die es schon gibt, wie deinen Regeln: Füg dafür ihren Link ein.
 3. Füg die Rollen mit ihren Emojis hinzu, zieh sie in die richtige Reihenfolge und speicher. Die Vorschau zeigt das Menü so, wie Discord es zeigen wird.
+4. Unter **Nachricht** gestaltest du die Nachricht selbst, mit Texten, Bildern, Boxen und weiteren Buttons. Die Liste der Rollen und ihre Buttons können überall hin, bleiben aber immer da.
 
 ## Mit Buttons
 
@@ -16,7 +17,9 @@ Lass Mitglieder ihre Rollen selbst aussuchen, mit Buttons oder durch Reaktionen 
 
 ## Mit Reaktionen
 
-Rechtsklick eine Nachricht, die es schon gibt, wie deine Regeln, und wähl **Apps > Rollenmenü hinzufügen**. Mitglieder bekommen die Rolle, indem sie reagieren.
+Schreib `/role-menu-config create` und wähl als Art **Reaktionen**, dann postet der Bot das Menü und reagiert darauf mit den Emojis seiner Rollen. Mitglieder bekommen eine Rolle, indem sie reagieren.
+
+Für eine Nachricht, die es schon gibt, wie deine Regeln, mach einen Rechtsklick darauf und wähl **Apps > Rollenmenü hinzufügen**.
 
 Eine Reaktion, die keine Rolle geben kann, wird wieder entfernt, mit einer DM, die sagt warum. Dafür braucht der Bot in dem Kanal **Nachrichten verwalten**.
 

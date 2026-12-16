@@ -3,8 +3,9 @@ Let members pick their own roles, with buttons or by reacting to a message.
 ## In the dashboard
 
 1. Open your server in the [dashboard](/dashboard), pick **Role menus**, then **New menu**.
-2. Pick a channel for a menu with buttons, or paste the link of a message that's already there, like your rules, for reactions.
+2. Pick buttons or reactions, and the channel the bot posts the menu in. Reactions can also go on a message that's already there, like your rules: paste its link.
 3. Add the roles with their emoji, drag them into order, and save. The preview shows the menu like Discord will.
+4. Make the message your own under **Message**, with texts, pictures, boxes and more buttons. The list of roles and their buttons can go anywhere, but always stay.
 
 ## With buttons
 
@@ -16,7 +17,9 @@ Let members pick their own roles, with buttons or by reacting to a message.
 
 ## With reactions
 
-Right-click a message that's already there, like your rules, and pick **Apps > Add role menu**. Members get the role by reacting.
+Type `/role-menu-config create` and pick **Reactions** as the style, and the bot posts the menu and reacts to it with the emoji of its roles. Members get a role by reacting.
+
+To use a message that's already there, like your rules, right-click it and pick **Apps > Add role menu**.
 
 A reaction that can't give a role is taken back, with a DM that says why. For that, the bot needs **Manage Messages** in the channel.
 
