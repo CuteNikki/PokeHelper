@@ -139,10 +139,29 @@ export const typeEmoji = (type: string) => emojis.get(typeKey(type)) ?? null;
 export const BOT_EMOJI_PREFIX = 'bot_';
 
 /** The bot's icons as emoji that texts can have, by those names. Its other emoji are pieces of pictures, which aren't worth offering. */
-export function botTextEmojis(): { id: string; name: string; animated: boolean }[] {
-  return ICON_NAMES.flatMap((name) => {
-    const id = /^<a?:\w+:(\d+)>$/.exec(textIcons[name])?.[1];
-    return id ? [{ id, name: `${BOT_EMOJI_PREFIX}${name.replaceAll('-', '_')}`, animated: false }] : [];
+/** Each emoji people can pick, by what it's called where texts are written, without the prefix, and what it is. */
+function pickable(): [name: string, key: string][] {
+  const icon = (name: IconName) => name.replaceAll('-', '_');
+  return [
+    ...ICON_NAMES.map((name): [string, string] => [icon(name), textKey(name)]),
+    ...ICON_NAMES.map((name): [string, string] => [`grey_${icon(name)}`, buttonKey(name)]),
+    ...Object.keys(TYPE_COLORS).map((type): [string, string] => [`type_${type}`, typeKey(type)]),
+    ['switch_on', SWITCH_ON],
+    ['switch_off', SWITCH_OFF],
+    ['stat_up', STAT_UP],
+    ['stat_down', STAT_DOWN],
+  ];
+}
+
+/**
+ * The bot's emojis that people can use, once they're there: the icons in blue for texts and on grey for buttons, the type icons, the
+ * switches and the stat arrows, by the names they're written with, like `:bot_trophy:` or `:bot_grey_trophy:`.
+ * @param uploaded Their names as they're uploaded instead, like `txt_trophy_3fa9c`, which buttons are saved with.
+ */
+export function botEmojis(uploaded = false): { id: string; name: string; animated: boolean }[] {
+  return pickable().flatMap(([name, key]) => {
+    const [, written, id] = /^<a?:(\w+):(\d+)>$/.exec(emojis.get(key) ?? '') ?? [];
+    return written && id ? [{ id, name: uploaded ? written : `${BOT_EMOJI_PREFIX}${name}`, animated: false }] : [];
   });
 }
 

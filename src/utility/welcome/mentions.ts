@@ -1,6 +1,6 @@
 import { ChannelType, type Guild } from 'discord.js';
 
-import { botTextEmojis } from 'utility/emojis';
+import { botEmojis } from 'utility/emojis';
 
 /** A channel, role or emoji of a server, by its name. */
 export interface Named {
@@ -24,9 +24,12 @@ export function mentionTargets(guild: Guild): MentionTargets {
     channels: guild.channels.cache.filter((channel) => !channel.isThread() && channel.type !== ChannelType.GuildCategory).map(({ id, name }) => ({ id, name })),
     // Not @everyone, whose mention is written as text anyway
     roles: guild.roles.cache.filter((role) => role.id !== guild.id).map(({ id, name }) => ({ id, name })),
-    emojis: [...guild.emojis.cache.map((emoji) => ({ id: emoji.id, name: emoji.name, animated: emoji.animated })), ...botTextEmojis()],
+    emojis: [...guild.emojis.cache.map((emoji) => ({ id: emoji.id, name: emoji.name, animated: emoji.animated })), ...botEmojis()],
   };
 }
+
+/** The emojis a server's buttons and role menus can have: its own, and the bot's, which it can use anywhere. */
+export const usableEmojis = (guild: Guild) => [...guild.emojis.cache.values(), ...botEmojis(true)];
 
 /** Parts of a text that are left alone: code, mentions and emojis already written out, and placeholders, whose styles have colons. */
 const PROTECTED = /(```[\s\S]*?```|`[^`\n]*`|<[^<>\s]+>|\{[\w.:]+\})/;

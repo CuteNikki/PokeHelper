@@ -28,7 +28,7 @@ import { guildTranslate } from 'utility/i18next';
 import { takeBurst } from 'utility/rateLimit';
 import { isEmptyContent } from 'utility/messages/content';
 import { defaultWelcomeContent } from 'utility/welcome/content';
-import { mentionsToNames, namesToMentions } from 'utility/welcome/mentions';
+import { mentionsToNames, namesToMentions, usableEmojis } from 'utility/welcome/mentions';
 import { DEFAULT_WELCOME_COLORS, placeholderValues, postWelcomeMessage, WELCOME_KINDS, welcomeChannelProblem } from 'utility/welcome/message';
 import { ALL_PLACEHOLDERS, filledPlaceholders } from 'utility/welcome/placeholders';
 
@@ -78,8 +78,7 @@ export async function getWelcome({ guild, member }: Access): Promise<WelcomeAnsw
 }
 
 /** Content as the page sends it, with names turned into mentions and emoji checked against the server's. */
-const contentOf = (value: unknown, guild: Guild) =>
-  withButtonEmojis(mapTexts(asWelcomeContentInput(value), namesToMentions, guild), guild.emojis.cache.values());
+const contentOf = (value: unknown, guild: Guild) => withButtonEmojis(mapTexts(asWelcomeContentInput(value), namesToMentions, guild), usableEmojis(guild));
 
 export async function saveWelcome(access: Access, body: unknown): Promise<WelcomeAnswer> {
   const { guild } = access;

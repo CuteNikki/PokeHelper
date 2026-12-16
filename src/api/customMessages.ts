@@ -46,7 +46,7 @@ import {
 import { discardChanges, missingPostPermissions, moveCustomMessage, postCustomMessage, removeCustomMessage, replaceDraft } from 'utility/messages/manage';
 import { pictureType } from 'utility/messages/pictureType';
 import { takeBurst } from 'utility/rateLimit';
-import { mentionsToNames, namesToMentions } from 'utility/welcome/mentions';
+import { mentionsToNames, namesToMentions, usableEmojis } from 'utility/welcome/mentions';
 
 /** Posting a message: a few in a row, but not enough to flood a channel. */
 const POST_LIMIT = { uses: 5, window: 30 * SECOND };
@@ -155,11 +155,7 @@ export async function saveCustomMessagePage(access: Access, messageId: string, b
   if (versionOf(message) !== version) throw new ApiError('outdated');
 
   // Names are turned into mentions, which are longer, so it's checked again after
-  const content = withButtonEmojis(
-    mapTexts(asDraftInput(new Set(files.keys()))(sent.content), namesToMentions, guild),
-    guild.emojis.cache.values(),
-    message.draft,
-  );
+  const content = withButtonEmojis(mapTexts(asDraftInput(new Set(files.keys()))(sent.content), namesToMentions, guild), usableEmojis(guild), message.draft);
   const problem = contentProblem(content, sizesOf(files));
   if (problem && problem !== 'empty') throw new ApiError(CONTENT_ERRORS[problem]);
   checkRoles(access, buttonRolesOf(content), buttonRolesOf(message.draft));

@@ -57,7 +57,7 @@ import {
 } from 'utility/roleMenuContent';
 import { missingBotPermissions } from 'utility/settings';
 import { ThemeColors } from 'utility/theme';
-import { mentionsToNames } from 'utility/welcome/mentions';
+import { mentionsToNames, usableEmojis } from 'utility/welcome/mentions';
 
 /** Posting a menu again: a few in a row, but not enough to flood a channel. */
 const POST_LIMIT = { uses: 3, window: 30 * SECOND };
@@ -233,7 +233,7 @@ export async function getRoleMenuPage({ guild }: Access, menuId: string): Promis
 /** The emoji of the roles as they're saved, refusing ones the bot can't use. One that was already there stays, even if it's gone. */
 function withEmojis(guild: Guild, roles: RoleMenuSettings['roles'], current: RoleMenu['roles']) {
   return roles.map(({ roleId, emoji }) => {
-    const parsed = parseEmoji(emoji, guild.emojis.cache.values());
+    const parsed = parseEmoji(emoji, usableEmojis(guild));
     if (parsed) return { roleId, emoji: parsed };
     if (!current.some((role) => role.roleId === roleId && role.emoji === emoji)) throw new ApiError('emoji');
     return { roleId, emoji };

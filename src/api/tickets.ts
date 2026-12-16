@@ -81,7 +81,7 @@ import {
   syncTicketPanelMessage,
   TICKET_PANEL_PERMISSIONS,
 } from 'utility/tickets/panel';
-import { mentionsToNames } from 'utility/welcome/mentions';
+import { mentionsToNames, usableEmojis } from 'utility/welcome/mentions';
 import { placeholderValues } from 'utility/welcome/message';
 import { ALL_PLACEHOLDERS, filledPlaceholders } from 'utility/welcome/placeholders';
 
@@ -378,7 +378,7 @@ export async function getTicketTypePage({ guild, member }: Access, typeId: strin
 /** The emoji as it's saved, refusing one the bot can't use. The one that was already there stays, even if it's gone. */
 function emojiOf(guild: Guild, emoji: string | null, current: string | null): string | null {
   if (emoji === null || emoji === current) return emoji;
-  const parsed = parseEmoji(emoji, guild.emojis.cache.values());
+  const parsed = parseEmoji(emoji, usableEmojis(guild));
   if (!parsed) throw new ApiError('emoji');
   return parsed;
 }
