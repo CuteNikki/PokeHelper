@@ -5,8 +5,8 @@ import type { Prisma, Ticket, TicketMode, TicketPriority, TicketStatus, TicketTy
 
 export type { Ticket, TicketMode, TicketPriority, TicketStatus, TicketType };
 
-// Types are listed in the order they were added, which is the order of their buttons
-const withTypes = { types: { orderBy: { createdAt: 'asc' } } } as const;
+// Types are listed in the order of their buttons. Two added in the same moment can have the same position
+const withTypes = { types: { orderBy: [{ position: 'asc' }, { createdAt: 'asc' }] } } satisfies Prisma.TicketPanelInclude;
 const withPanel = { panel: true } as const;
 const withType = { type: true } as const;
 
@@ -53,6 +53,31 @@ export const updateTicketPanel = async (
   data: Partial<Pick<TicketPanel, 'channelId' | 'messageId' | 'name' | 'title' | 'description' | 'useSelect' | 'enabled'>>,
 ) => prisma.ticketPanel.update({ where: { id }, data, include: withTypes });
 
+/** What can be changed of a panel all at once. Its message is moved and posted on its own. */
+export type TicketPanelChanges = Pick<TicketPanel, 'name' | 'title' | 'description' | 'useSelect' | 'enabled'> & {
+  /** All of its types, in their new order. */
+  typeIds: string[];
+};
+
+/**
+ * Save all settings of a panel at once, unless they were changed since they were loaded.
+ * @param isCurrent Whether the saved panel is still the one that was loaded.
+ * @returns Whether it was saved.
+ */
+export const saveTicketPanel = async (id: string, { typeIds, ...columns }: TicketPanelChanges, isCurrent: (panel: TicketPanel) => boolean) =>
+  prisma.$transaction(async (tx) => {
+    // One at a time, so two pages can't both find the panel unchanged
+    await tx.$queryRaw`SELECT 1 FROM "TicketPanel" WHERE "id" = ${id} FOR UPDATE`;
+    const before = await tx.ticketPanel.findUnique({ where: { id }, include: withTypes });
+    if (!before || !isCurrent(before)) return false;
+
+    await tx.ticketPanel.update({ where: { id }, data: columns });
+    for (const [position, typeId] of typeIds.entries()) {
+      await tx.ticketType.updateMany({ where: { id: typeId, panelId: id, position: { not: position } }, data: { position } });
+    }
+    return true;
+  });
+
 /** Delete a panel with its types. Their tickets stay, without a type, so they still count in the stats. */
 export const deleteTicketPanel = async (id: string) => prisma.ticketPanel.delete({ where: { id } });
 
@@ -66,11 +91,27 @@ export const getTicketType = async (id: string) => prisma.ticketType.findUnique(
 
 export const countTicketTypes = async (panelId: string) => prisma.ticketType.count({ where: { panelId } });
 
-export const createTicketType = async (panel: Pick<TicketPanel, 'id' | 'guildId'>, name: string) =>
-  prisma.ticketType.create({ data: { guildId: panel.guildId, panelId: panel.id, name }, include: withPanel });
+/** Add a type after the panel's others. */
+export async function createTicketType(panel: Pick<TicketPanel, 'id' | 'guildId'>, name: string) {
+  const { _max } = await prisma.ticketType.aggregate({ where: { panelId: panel.id }, _max: { position: true } });
+  const position = _max.position === null ? 0 : _max.position + 1;
+  return prisma.ticketType.create({ data: { guildId: panel.guildId, panelId: panel.id, position, name }, include: withPanel });
+}
 
-export const updateTicketType = async (id: string, data: Partial<Omit<TicketType, 'id' | 'guildId' | 'panelId' | 'createdAt' | 'updatedAt'>>) =>
-  prisma.ticketType.update({ where: { id }, data, include: withPanel });
+/** What can be changed of a type. Its position is the panel's to change. */
+export type TicketTypeChanges = Omit<TicketType, 'id' | 'guildId' | 'panelId' | 'position' | 'createdAt' | 'updatedAt'>;
+
+export const updateTicketType = async (id: string, data: Partial<TicketTypeChanges>) => prisma.ticketType.update({ where: { id }, data, include: withPanel });
+
+/** Save all settings of a type at once, unless they were changed since they were loaded, like {@link saveTicketPanel}. */
+export const saveTicketType = async (id: string, data: TicketTypeChanges, isCurrent: (type: TicketTypeWithPanel) => boolean) =>
+  prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT 1 FROM "TicketType" WHERE "id" = ${id} FOR UPDATE`;
+    const before = await tx.ticketType.findUnique({ where: { id }, include: withPanel });
+    if (!before || !isCurrent(before)) return false;
+    await tx.ticketType.update({ where: { id }, data });
+    return true;
+  });
 
 export const deleteTicketType = async (id: string) => prisma.ticketType.delete({ where: { id } });
 

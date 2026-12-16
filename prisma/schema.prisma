@@ -1017,7 +1017,8 @@ model TicketPanel {
 model TicketType {
   id String @id @default(cuid())
 
-  // Configuration
+  // Where it is among its panel's types, from 0
+  position       Int        @default(0)
   name           String
   emoji          String?
   // Shown in the select of a panel that uses one. Null is none

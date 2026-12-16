@@ -1,7 +1,6 @@
 import {
   type ButtonInteraction,
   channelMention,
-  ChannelType,
   type Guild,
   type GuildMember,
   LabelBuilder,
@@ -25,7 +24,7 @@ import { logger } from 'utility/logger';
 import { KeyedQueue } from 'utility/queue';
 import { createResponse, logFailure, sendError } from 'utility/response';
 import { code } from 'utility/text';
-import { missingTicketPermissions } from 'utility/tickets/access';
+import { canHaveTicketThreads, missingTicketPermissions } from 'utility/tickets/access';
 import { markTicketOpen } from 'utility/tickets/cache';
 import { createTicketChannel, type TicketChannel, ticketName } from 'utility/tickets/channel';
 import { postTicketLog } from 'utility/tickets/logs';
@@ -50,8 +49,7 @@ async function checkTicketType(guild: Guild, member: GuildMember, typeId: string
 
   const missing = missingTicketPermissions(guild, type);
   if (missing.length > 0) return { error: t('tickets.open.missingPermissions', { permissions: formatPermissions(missing, t) }) };
-  // Announcement channels can't have private threads
-  if (type.mode === 'thread' && guild.channels.cache.get(type.panel.channelId)?.type !== ChannelType.GuildText) return { error: t('tickets.open.noThreads') };
+  if (type.mode === 'thread' && !canHaveTicketThreads(guild, type.panel.channelId)) return { error: t('tickets.open.noThreads') };
   return { type };
 }
 

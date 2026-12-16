@@ -14,8 +14,8 @@ import {
   TextDisplayBuilder,
 } from 'discord.js';
 
-import { getFeatureSwitches } from 'database/features';
-import { deleteTicketPanel as deleteTicketPanelFromDatabase, getTicketPanel, updateTicketPanel, type TicketPanel } from 'database/tickets';
+import { getFeatureSwitches, setFeatureSwitch } from 'database/features';
+import { deleteTicketPanel as deleteTicketPanelFromDatabase, getTicketPanel, getTicketPanels, updateTicketPanel, type TicketPanel } from 'database/tickets';
 
 import { isMessageGone } from 'utility/discord';
 import { DiscordLimits } from 'utility/discordLimits';
@@ -139,6 +139,12 @@ async function syncNow(guild: Guild, panelId: string, force: boolean) {
   } catch (error) {
     logger.error(error, `Failed to update the ticket panel ${panelId} in guild ${guild.id}`);
   }
+}
+
+/** Turn tickets on or off for the whole server. The posted panels show their buttons turned off, or on again. */
+export async function setTicketsEnabled(guild: Guild, isEnabled: boolean) {
+  await setFeatureSwitch(guild.id, 'ticketsEnabled', isEnabled);
+  for (const panel of await getTicketPanels(guild.id)) await syncTicketPanelMessage(guild, panel.id);
 }
 
 /** Move a panel to another channel: its message there is posted by {@link syncTicketPanelMessage}, and the old one is deleted. */

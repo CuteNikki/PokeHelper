@@ -1,7 +1,7 @@
 import { Button } from 'classes/base/button';
 
-import { getFeatureSwitches, setFeatureSwitch } from 'database/features';
-import { deleteTicketType, getTicketPanel, getTicketPanels, getTicketType } from 'database/tickets';
+import { getFeatureSwitches } from 'database/features';
+import { deleteTicketType, getTicketPanel, getTicketType } from 'database/tickets';
 
 import { getTicketPanelSettings, getTicketTypeSettings, renderTicketPanelList, renderTicketTypeList, TICKET_CONFIG_ID } from 'settings/tickets';
 
@@ -9,7 +9,7 @@ import { buildQuestion } from 'utility/confirm';
 import { getTranslate } from 'utility/i18next';
 import { createResponse, sendError, withNotice } from 'utility/response';
 import { settingsContext } from 'utility/settings';
-import { deleteTicketPanel, syncTicketPanelMessage } from 'utility/tickets/panel';
+import { deleteTicketPanel, setTicketsEnabled, syncTicketPanelMessage } from 'utility/tickets/panel';
 import { askForTicketTypeName } from 'utility/tickets/setup';
 
 /** The buttons that act on one panel, followed by its ID. */
@@ -44,9 +44,7 @@ export default new Button({
 
     if (customId === TICKET_CONFIG_ID.toggle) {
       const { ticketsEnabled } = await getFeatureSwitches(guild.id);
-      await setFeatureSwitch(guild.id, 'ticketsEnabled', !ticketsEnabled);
-      // The posted panels show their buttons turned off, or on again
-      for (const panel of await getTicketPanels(guild.id)) await syncTicketPanelMessage(guild, panel.id);
+      await setTicketsEnabled(guild, !ticketsEnabled);
       return interaction.editReply(await renderTicketPanelList(guild, t));
     }
 

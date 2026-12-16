@@ -40,6 +40,9 @@ export function missingTicketPermissions(guild: Guild, type: TypeWithPanel): Per
   return me ? TICKET_CHANNEL_PERMISSIONS.filter((permission) => !me.permissions.has(permission)) : [];
 }
 
+/** Whether tickets can be private threads under a panel's channel, which they can't in announcement channels. */
+export const canHaveTicketThreads = (guild: Guild, channelId: string) => guild.channels.cache.get(channelId)?.type === ChannelType.GuildText;
+
 /** Whether someone handles a type's tickets: they have one of its staff roles, or can manage the server, who can see every ticket anyway. */
 export function isTicketStaff(member: GuildMember, type: Pick<TicketType, 'staffRoleIds'> | null): boolean {
   if (member.permissions.has('ManageGuild')) return true;
