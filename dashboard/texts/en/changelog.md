@@ -22,6 +22,8 @@ What's new in Poke Helper, newest first. Small fixes aren't listed.
 
 **[Starboard](/docs/starboard) in the dashboard.** Pick its channel, its emoji and how many stars it takes.
 
+**[Suggestions](/docs/suggestions) in the dashboard.** Pick their channel, who answers them and how many each member can make.
+
 **Switches on the overview.** Turn any feature off and on again right from its card in the dashboard, and open its guide from there.
 
 The message editor got easier to write in:

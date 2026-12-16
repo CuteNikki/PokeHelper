@@ -1,6 +1,10 @@
 Deine Mitglieder schlagen etwas vor, alle stimmen ab, und dein Team antwortet.
 
-## Einrichten
+## Im Dashboard
+
+Öffne deinen Server im [Dashboard](/dashboard) und wähl **Vorschläge**. Such einen Kanal aus und speichere, schon können deine Mitglieder loslegen. Wer antwortet, Threads und Grenzen sind auch dort.
+
+## In Discord
 
 1. Öffne `/suggestion-config settings` und wähl einen **Vorschlags-Kanal**.
 2. Wähl **Team-Rollen**, die Vorschläge beantworten dürfen. Wer den Server verwalten darf, kann es immer.

@@ -27,6 +27,10 @@ export async function getOrCreateGuildSuggestions(guildId: string) {
 export const updateGuildSuggestions = async (guildId: string, data: Partial<Omit<GuildSuggestions, 'guildId' | 'createdAt' | 'updatedAt'>>) =>
   prisma.guildSuggestions.update({ where: { guildId }, data });
 
+/** Save all settings at once, unless they were changed since they were loaded. Whether they were saved. */
+export const saveGuildSuggestions = async (guildId: string, data: Partial<Omit<GuildSuggestions, 'guildId' | 'createdAt' | 'updatedAt'>>, loadedAt: Date) =>
+  (await prisma.guildSuggestions.updateMany({ where: { guildId, updatedAt: loadedAt }, data })).count > 0;
+
 /** Remove the settings. Suggestions already posted stay, and can still be voted on and given a status. */
 export const deleteGuildSuggestions = async (guildId: string) => prisma.guildSuggestions.deleteMany({ where: { guildId } });
 

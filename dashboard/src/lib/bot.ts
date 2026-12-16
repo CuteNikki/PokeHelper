@@ -45,6 +45,8 @@ import type {
   StarboardAnswer,
   StarboardSaveInput,
   StatusAnswer,
+  SuggestionsAnswer,
+  SuggestionsSaveInput,
   UploadedPicture,
   WelcomeAnswer,
   WelcomeSaveInput,
@@ -116,6 +118,9 @@ export const putLogs = (userId: string, serverId: string, input: LogsSaveInput) 
 export const fetchStarboard = (userId: string, serverId: string) => ask<StarboardAnswer>(userId, `${serverPath(serverId)}/starboard`);
 export const putStarboard = (userId: string, serverId: string, input: StarboardSaveInput) =>
   ask<StarboardAnswer>(userId, `${serverPath(serverId)}/starboard`, 'PUT', input);
+export const fetchSuggestions = (userId: string, serverId: string) => ask<SuggestionsAnswer>(userId, `${serverPath(serverId)}/suggestions`);
+export const putSuggestions = (userId: string, serverId: string, input: SuggestionsSaveInput) =>
+  ask<SuggestionsAnswer>(userId, `${serverPath(serverId)}/suggestions`, 'PUT', input);
 export const fetchCountingSettings = (userId: string, serverId: string) => ask<CountingAnswer>(userId, `${serverPath(serverId)}/counting`);
 export const putCountingSettings = (userId: string, serverId: string, input: CountingSaveInput) =>
   ask<CountingAnswer>(userId, `${serverPath(serverId)}/counting`, 'PUT', input);

@@ -1689,5 +1689,49 @@
       "hint": "Reaktionen in diesen Kanälen, oder in den Kanälen dieser Kategorien, zählen nicht."
     },
     "problem": "Benötigte Sterne ist eine ganze Zahl von 1 bis {max}."
+  },
+  "suggestionsPage": {
+    "general": "Allgemein",
+    "answers": "Antworten",
+    "limits": "Grenzen",
+    "limitsHint": "Damit der Kanal nicht zugespammt wird. Für dein Team gilt keine Grenze.",
+    "enabled": {
+      "label": "Vorschläge",
+      "hint": "Mitglieder schreiben sie mit /suggest, und alle stimmen ab."
+    },
+    "channel": {
+      "label": "Kanal",
+      "hint": "Wo Vorschläge gepostet werden.",
+      "none": "Kein Kanal"
+    },
+    "threads": {
+      "label": "Threads",
+      "hint": "Jeder Vorschlag bekommt einen, um darüber zu reden.",
+      "blocked": "Der Bot braucht in #{channel} \"Öffentliche Threads erstellen\" und \"Nachrichten in Threads senden\"."
+    },
+    "anonymous": {
+      "label": "Anonyme Vorschläge",
+      "hint": "Mitglieder können ihren Namen weglassen. Dein Team sieht trotzdem, wer es war."
+    },
+    "staffRoles": {
+      "label": "Team-Rollen",
+      "hint": "Wer Vorschläge beantworten darf. Wer den Server verwalten darf, kann es immer."
+    },
+    "dmAuthor": {
+      "label": "Verfasser benachrichtigen",
+      "hint": "Sie bekommen eine DM, wenn ihr Vorschlag beantwortet wird."
+    },
+    "limitCount": {
+      "label": "Vorschläge pro Mitglied",
+      "hint": "Wie viele jedes Mitglied im Zeitraum machen kann.",
+      "none": "Keine Grenze",
+      "count": "{count, plural, one {# Vorschlag} other {# Vorschläge}}"
+    },
+    "limitHours": {
+      "label": "Zeitraum",
+      "hint": "Wie lange ein Vorschlag zur Grenze zählt.",
+      "hours": "{count, plural, one {# Stunde} other {# Stunden}}",
+      "days": "{count, plural, one {# Tag} other {# Tage}}"
+    }
   }
 }

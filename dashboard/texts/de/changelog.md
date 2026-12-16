@@ -22,6 +22,8 @@ Was es Neues bei Poke Helper gibt, das Neueste zuerst. Kleine Fehlerbehebungen s
 
 **[Starboard](/docs/starboard) im Dashboard.** Such den Kanal, das Emoji und die Zahl der Sterne aus.
 
+**[Vorschläge](/docs/suggestions) im Dashboard.** Such ihren Kanal aus, wer sie beantwortet und wie viele jedes Mitglied machen kann.
+
 **Schalter auf der Übersicht.** Schalte jede Funktion direkt auf ihrer Karte im Dashboard aus und wieder ein, und öffne von dort ihre Anleitung.
 
 Im Nachrichten-Editor schreibt es sich leichter:

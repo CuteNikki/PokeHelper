@@ -13,7 +13,7 @@ const NO_LIMIT = 'none';
 /** The time frame a limit counts in until one is picked, as the database has it. */
 const DEFAULT_LIMIT_HOURS = 24;
 /** The most staff roles, plenty for a team and well within a select. */
-const MAX_STAFF_ROLES = 10;
+export const MAX_STAFF_ROLES = 10;
 
 export const suggestionSettings = createSettingsPanel<GuildSuggestions>({
   id: 'suggestions',

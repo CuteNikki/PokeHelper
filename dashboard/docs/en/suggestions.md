@@ -1,6 +1,10 @@
 Your members suggest, everyone votes, and your team answers.
 
-## Set it up
+## In the dashboard
+
+Open your server in the [dashboard](/dashboard) and pick **Suggestions**. Choose a channel and save, and your members can start. Who answers, threads and limits are there too.
+
+## In Discord
 
 1. Open `/suggestion-config settings` and pick a **Suggestion Channel**.
 2. Pick **Staff Roles**, who can answer suggestions. Members who can manage the server always can.

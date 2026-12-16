@@ -1689,5 +1689,49 @@
       "hint": "Reactions in these channels, or in the channels of these categories, don't count."
     },
     "problem": "Stars needed is a whole number from 1 to {max}."
+  },
+  "suggestionsPage": {
+    "general": "General",
+    "answers": "Answers",
+    "limits": "Limits",
+    "limitsHint": "To keep the channel from being spammed. Your staff isn't limited.",
+    "enabled": {
+      "label": "Suggestions",
+      "hint": "Members write them with /suggest, and everyone votes."
+    },
+    "channel": {
+      "label": "Channel",
+      "hint": "Where suggestions are posted.",
+      "none": "No channel"
+    },
+    "threads": {
+      "label": "Threads",
+      "hint": "Every suggestion gets one to talk about it.",
+      "blocked": "The bot needs Create Public Threads and Send Messages in Threads in #{channel}."
+    },
+    "anonymous": {
+      "label": "Anonymous suggestions",
+      "hint": "Members can leave their name off. Your staff can still see who it was."
+    },
+    "staffRoles": {
+      "label": "Staff roles",
+      "hint": "Who can answer suggestions. Members who can manage the server always can."
+    },
+    "dmAuthor": {
+      "label": "Tell the author",
+      "hint": "They get a DM when their suggestion is answered."
+    },
+    "limitCount": {
+      "label": "Suggestions per member",
+      "hint": "How many each member can make in the time frame.",
+      "none": "No limit",
+      "count": "{count, plural, one {# suggestion} other {# suggestions}}"
+    },
+    "limitHours": {
+      "label": "Time frame",
+      "hint": "How long a suggestion counts toward the limit.",
+      "hours": "{count, plural, one {# hour} other {# hours}}",
+      "days": "{count, plural, one {# day} other {# days}}"
+    }
   }
 }

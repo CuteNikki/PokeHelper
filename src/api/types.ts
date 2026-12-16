@@ -952,3 +952,33 @@ export interface StarboardSaveInput {
   settings: StarboardSettings;
   version: string;
 }
+
+export interface SuggestionSettings {
+  enabled: boolean;
+  /** Nothing can be suggested without one. */
+  channelId: string | null;
+  threads: boolean;
+  anonymous: boolean;
+  dmAuthor: boolean;
+  staffRoles: string[];
+  /** How many suggestions a member can make within the hours, or null for no limit. */
+  limitCount: number | null;
+  limitHours: number;
+}
+
+/** GET and PUT /servers/:id/suggestions. */
+export interface SuggestionsAnswer {
+  settings: SuggestionSettings;
+  version: string;
+  /** How many staff roles there can be, and the limits and time frames there are to pick from. */
+  limits: { staffRoles: number; counts: number[]; hours: number[] };
+  /** Channels where the bot is missing a permission it needs for suggestions. */
+  blockedChannels: string[];
+  /** Channels where it can't start threads and talk in them. */
+  noThreadChannels: string[];
+}
+
+export interface SuggestionsSaveInput {
+  settings: SuggestionSettings;
+  version: string;
+}
