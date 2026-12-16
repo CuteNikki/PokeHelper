@@ -122,7 +122,7 @@ async function scopedStyles(): Promise<string> {
   // page.css mixes rem and px the way Discord does, which only adds up with Discord's root size. The site's root grows on
   // big screens, so rem becomes Discord's px here and the whole message is zoomed instead, at the site's own steps.
   const styles = tree.toString().replace(/(-?\d*\.?\d+)rem\b/g, (_, value: string) => `${Number(value) * DISCORD_ROOT_PX}px`);
-  // gg sans is Discord's own and can't be shipped, so the site uses Discord's fallback, Noto Sans, which it loads itself
+  // gg sans is Discord's own and can't be shipped, so without it on the server, the site uses Discord's fallback, Noto Sans, which it loads itself
   const site = `
 /* The preview has its own small reset, so what the site's (Tailwind's) adds is undone inside messages: emojis stay inline,
    controls keep their fonts. Not all: revert, which would also undo SVG attributes like fill. In Tailwind's base layer, after
@@ -141,7 +141,7 @@ async function scopedStyles(): Promise<string> {
 /* Even room above the first message and below the last one */
 ${SCOPE} .chat { padding: ${DISCORD_ROOT_PX}px 0; }
 ${SCOPE} .chat > :first-child, ${SCOPE} .chat > :first-child .message { margin-top: 0; }
-${SCOPE} { font-family: var(--font-noto-sans), 'Noto Sans', sans-serif; text-align: left; }
+${SCOPE} { font-family: 'gg sans', var(--font-noto-sans), 'Noto Sans', sans-serif; text-align: left; }
 /* Role colors are made for Discord's dark theme, and some are too light to read on its light one: there they're darkened
    as far as they need to be readable (4.5:1), keeping their hue */
 :root:not(.dark) ${SCOPE} .username { color: oklch(from var(--name-color, var(--text-strong)) min(l, 0.5) c h); }

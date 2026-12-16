@@ -9,6 +9,7 @@ import { notFound } from 'next/navigation';
 import { GuideText } from '@/components/docs/guide-text';
 import { Commands } from '@/components/docs/reference';
 import { Contents } from '@/components/site/contents';
+import { DiscordFonts } from '@/components/site/discord-fonts';
 import { type Guide, GUIDES, guidePath } from '@/lib/docs';
 import { pageMetadata } from '@/lib/metadata';
 import { idOf, titlesOf } from '@/lib/headings';
@@ -60,6 +61,7 @@ export default async function Page({ params }: PageProps<'/docs/[slug]'>) {
     <div className='grid gap-12 xl:grid-cols-[minmax(0,1fr)_12rem]'>
       <article className='min-w-0'>
         <h1 className='font-heading text-4xl leading-tight font-black tracking-tight sm:text-5xl'>{t(`guides.${guide.slug}.title`)}</h1>
+        <DiscordFonts />
         <GuideText text={text} />
         {categories.map(({ category, name }) => (
           <section key={category} className='text-foreground/80'>

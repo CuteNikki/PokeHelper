@@ -30,6 +30,9 @@ services:
     environment:
       # The bot, on the network both are on
       BOT_API_URL: http://pokehelper:8081
+    volumes:
+      # Discord's font for the messages on the site, which isn't in the repository. Empty, they're in Noto Sans
+      - ./fonts/discord:/fonts/discord:ro
     # For a reverse proxy on the same machine. One in Docker can reach it on a shared network instead: add that in a
     # compose.override.yaml
     ports:

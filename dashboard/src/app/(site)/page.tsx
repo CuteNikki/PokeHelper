@@ -12,6 +12,7 @@ import { PeekingMascot } from '@/components/scene/peeking-mascot';
 import { Pokedex } from '@/components/home/pokedex';
 import { Setup } from '@/components/home/setup';
 import { Reveal } from '@/components/motion';
+import { DiscordFonts } from '@/components/site/discord-fonts';
 import { Button } from '@/components/ui/button';
 import { guideOf, guidePath, type GuideSlug } from '@/lib/docs';
 import { order } from '@/lib/order';
@@ -94,6 +95,7 @@ export default function Page() {
   const t = useTranslations();
   return (
     <>
+      <DiscordFonts />
       {/* Up to the top, under the header, which lets it through */}
       <section className='relative isolate -mt-14 flex min-h-svh items-center pt-14'>
         <Landscape />

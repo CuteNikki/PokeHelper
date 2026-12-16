@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 
+import { DiscordFonts } from '@/components/site/discord-fonts';
 import { WelcomePage } from '@/components/welcome-page';
 import { fetchWelcome } from '@/lib/bot';
 import { referenceIn } from '@/lib/reference';
@@ -23,5 +24,10 @@ export default async function Page({ params }: PageProps<'/dashboard/[serverId]/
     styles: { ...Object.fromEntries(reference.dateStyles.map(({ label, description }) => [label, description])), ordinal: t('ordinal') },
   };
   // A new page for every server, so nothing that's open or selected stays from the last one
-  return <WelcomePage key={server.id} server={server} bot={bot} welcome={welcome} descriptions={descriptions} />;
+  return (
+    <>
+      <DiscordFonts />
+      <WelcomePage key={server.id} server={server} bot={bot} welcome={welcome} descriptions={descriptions} />
+    </>
+  );
 }
