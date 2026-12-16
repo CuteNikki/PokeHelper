@@ -15,7 +15,7 @@ import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { blocksOf, findBlock, isSlot } from '@/lib/discord/parts';
 import { namesOf } from '@/lib/discord/names';
-import { countComponents, type DefaultText, type Example, MAX_TEXT, type MessageContent, type SlotViews, withoutCustomEmoji } from '@/lib/message';
+import { countComponents, type DefaultText, type Example, MAX_TEXT, type MessageContent, type SlotViews, withEmojiNames } from '@/lib/message';
 import type { MessageData } from '@/lib/placeholders';
 
 interface MessageEditorProps {
@@ -101,7 +101,7 @@ export function MessageEditor({
   const names = namesOf(data, useLocale(), useTimeZone());
   const components = countComponents(content);
   /** The default texts as a field shows them, which can't show the bot's own emoji. */
-  const fieldText: DefaultText = (id) => withoutCustomEmoji(defaultText(id) ?? '') || null;
+  const fieldText: DefaultText = (id) => withEmojiNames(defaultText(id) ?? '', data.server.botEmojis) || null;
   /** All texts together, which Discord limits for the whole message. */
   const textLength = blocksOf(content).reduce((sum, block) => sum + (block.type === 'text' ? (block.text ?? fieldText(block.id) ?? '').length : 0), 0);
 

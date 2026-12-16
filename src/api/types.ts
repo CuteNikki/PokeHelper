@@ -117,6 +117,8 @@ export interface ServerAnswer extends ServerSummary {
   channels: ServerChannel[];
   roles: ServerRole[];
   emojis: ServerEmoji[];
+  /** The bot's own icons, which texts can have too, but not buttons or reactions. */
+  botEmojis: ServerEmoji[];
   /** Whoever asks, who the messages are shown for. */
   member: ServerMember;
   /** The owner, who a placeholder mentions, or null while the bot doesn't know them. */

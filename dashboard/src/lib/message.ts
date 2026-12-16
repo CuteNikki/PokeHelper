@@ -4,6 +4,7 @@ import type {
   Picture,
   PictureSource,
   SlotBlock,
+  ServerEmoji,
   SlotName,
   SlotContent as MessageContent,
   WelcomeAnswer,
@@ -29,8 +30,12 @@ export type BlockType = WelcomeBlock['type'];
 export type DefaultText = (id: string) => string | null;
 /** The bot's own parts of a message, by their names: how Discord shows them, and what's said about them in the list. */
 export type SlotViews = Partial<Record<SlotName, { view: React.ReactNode; summary: string }>>;
-/** A text of the bot as a field can show it, without emoji of the bot's own, which only Discord draws. */
-export const withoutCustomEmoji = (text: string) => text.replaceAll(/<a?:\w+:\d+>\s*/g, '');
+/** A text of the bot as a field can show it: its own emoji by name, like the server's, and others that it doesn't know left out. */
+export const withEmojiNames = (text: string, botEmojis: ServerEmoji[]) =>
+  text.replaceAll(/<a?:\w+:(\d+)>(\s*)/g, (_whole, id: string, space: string) => {
+    const emoji = botEmojis.find((entry) => entry.id === id);
+    return emoji ? `:${emoji.name}:${space}` : '';
+  });
 /** What can be added: a block, or a box for blocks. */
 export type PartType = BlockType | 'box';
 

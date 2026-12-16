@@ -119,10 +119,10 @@ function placeholderSuggestions([, query, styleQuery]: RegExpExecArray, data: Me
 }
 
 /** What's being written at the cursor: a placeholder, or a channel or role by name, or null for none of them. */
-/** The server's emoji and the standard ones whose names have what's typed, the server's first, as they're its own. */
+/** The server's emoji, the bot's and the standard ones whose names have what's typed, the server's first, as they're its own. */
 function emojiSuggestions(query: string, data: MessageData, standard: StandardEmoji[]): Suggestion[] {
   const search = query.toLowerCase();
-  const server = matching(data.server.emojis, query, (emoji) => emoji.name).map((emoji) => {
+  const server = matching([...data.server.emojis, ...data.server.botEmojis], query, (emoji) => emoji.name).map((emoji) => {
     const written = `<${emoji.animated ? 'a' : ''}:${emoji.name}:${emoji.id}>`;
     // Written by name, like mentions, and turned into the emoji when it's saved
     return { key: emoji.id, value: `:${emoji.name}:`, label: <EmojiLabel picture={emojiPicture(written)} name={`:${emoji.name}:`} /> };

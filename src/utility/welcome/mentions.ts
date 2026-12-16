@@ -1,5 +1,7 @@
 import { ChannelType, type Guild } from 'discord.js';
 
+import { botTextEmojis } from 'utility/emojis';
+
 /** A channel, role or emoji of a server, by its name. */
 export interface Named {
   id: string;
@@ -13,13 +15,16 @@ export interface MentionTargets {
   emojis: (Named & { animated: boolean })[];
 }
 
-/** The channels, roles and emojis of a server that a text can mention. Threads change too often, and categories can't be clicked. */
+/**
+ * The channels, roles and emojis of a server that a text can mention, with the bot's own icons, which it can use anywhere. Threads change
+ * too often, and categories can't be clicked.
+ */
 export function mentionTargets(guild: Guild): MentionTargets {
   return {
     channels: guild.channels.cache.filter((channel) => !channel.isThread() && channel.type !== ChannelType.GuildCategory).map(({ id, name }) => ({ id, name })),
     // Not @everyone, whose mention is written as text anyway
     roles: guild.roles.cache.filter((role) => role.id !== guild.id).map(({ id, name }) => ({ id, name })),
-    emojis: guild.emojis.cache.map((emoji) => ({ id: emoji.id, name: emoji.name, animated: emoji.animated })),
+    emojis: [...guild.emojis.cache.map((emoji) => ({ id: emoji.id, name: emoji.name, animated: emoji.animated })), ...botTextEmojis()],
   };
 }
 

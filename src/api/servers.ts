@@ -3,7 +3,7 @@ import { ChannelType, type Client, type Guild, type GuildMember, OAuth2Scopes, t
 import type { Access } from 'api/access';
 import type { BotAnswer, ServerAnswer, ServerChannel, ServerMember, ServersAnswer, ServerSummary, StatusAnswer } from 'api/types';
 
-import { mentionTargets } from 'utility/welcome/mentions';
+import { botTextEmojis } from 'utility/emojis';
 import { WELCOME_CHANNEL_PERMISSIONS } from 'utility/welcome/message';
 import { getRoleProblem, isRoleAboveMember } from 'utility/roles';
 import { missingBotPermissions } from 'utility/settings';
@@ -78,7 +78,6 @@ const TEXT_CHANNELS: ChannelType[] = [ChannelType.GuildText, ChannelType.GuildAn
 const memberOf = (member: GuildMember): ServerMember => ({ id: member.id, name: member.displayName });
 
 export function describeServer({ guild, member }: Access): ServerAnswer {
-  const { emojis } = mentionTargets(guild);
   const owner = guild.members.cache.get(guild.ownerId);
   const canHandOutRoles = member.id === guild.ownerId || member.permissions.has('ManageRoles');
   return {
@@ -114,7 +113,8 @@ export function describeServer({ guild, member }: Access): ServerAnswer {
         emoji: role.unicodeEmoji,
         canGive: canHandOutRoles && getRoleProblem(guild, role.id) === null && !isRoleAboveMember(member, role.id),
       })),
-    emojis,
+    emojis: guild.emojis.cache.map((emoji) => ({ id: emoji.id, name: emoji.name, animated: emoji.animated })),
+    botEmojis: botTextEmojis(),
     member: memberOf(member),
     owner: owner ? memberOf(owner) : null,
   };

@@ -135,6 +135,17 @@ export const statBarEmoji = (color: string, piece: BarPiece) => emojis.get(barKe
 export const typeEmoji = (type: string) => emojis.get(typeKey(type)) ?? null;
 
 /** An interface icon for a button, on dark grey, like `search`, or its normal emoji while it isn't there. */
+/** What the bot's icons are called where texts are written, like `:bot_trophy:`. */
+export const BOT_EMOJI_PREFIX = 'bot_';
+
+/** The bot's icons as emoji that texts can have, by those names. Its other emoji are pieces of pictures, which aren't worth offering. */
+export function botTextEmojis(): { id: string; name: string; animated: boolean }[] {
+  return ICON_NAMES.flatMap((name) => {
+    const id = /^<a?:\w+:(\d+)>$/.exec(textIcons[name])?.[1];
+    return id ? [{ id, name: `${BOT_EMOJI_PREFIX}${name.replaceAll('-', '_')}`, animated: false }] : [];
+  });
+}
+
 export const buttonIcon = (name: IconName) => emojis.get(buttonKey(name)) ?? ICONS[name];
 
 /** An interface icon for text, on the bot's blue, like `server`, or its normal emoji while it isn't there. */

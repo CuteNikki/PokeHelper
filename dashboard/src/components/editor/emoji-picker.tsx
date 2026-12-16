@@ -37,6 +37,8 @@ interface EmojiPickerProps {
   /** The button that opens it. */
   children: ReactNode;
   emojis: ServerEmoji[];
+  /** The bot's own icons, for texts, which can have them. */
+  botEmojis?: ServerEmoji[];
   /** A standard emoji as itself, or one of the server's. */
   onPick: (emoji: string | ServerEmoji) => void;
   /** Offers to take the emoji away, for one that has one. */
@@ -46,7 +48,7 @@ interface EmojiPickerProps {
 }
 
 /** A popup to pick from the server's emoji and the standard ones, drawn like Discord draws them. */
-export function EmojiPicker({ children, emojis, onPick, onRemove, keepFocus = false }: EmojiPickerProps) {
+export function EmojiPicker({ children, emojis, botEmojis = [], onPick, onRemove, keepFocus = false }: EmojiPickerProps) {
   const t = useTranslations('editor.emoji');
   const locale = useLocale() as Locale;
   const [open, setOpen] = useState(false);
@@ -59,7 +61,19 @@ export function EmojiPicker({ children, emojis, onPick, onRemove, keepFocus = fa
     close();
     onPick(emoji);
   };
-  const found = emojis.filter((emoji) => emoji.name.toLowerCase().includes(search.trim().toLowerCase()));
+  const matching = (list: ServerEmoji[]) => list.filter((emoji) => emoji.name.toLowerCase().includes(search.trim().toLowerCase()));
+  const grid = (list: ServerEmoji[]) =>
+    list.length > 0 ? (
+      <div className='grid h-72 [scrollbar-gutter:stable] auto-rows-min grid-cols-8 overflow-y-auto px-0.5'>
+        {list.map((emoji) => (
+          <button key={emoji.id} type='button' className={CELL} title={`:${emoji.name}:`} onClick={() => pick(emoji)}>
+            <img src={emojiPicture(written(emoji))} alt={`:${emoji.name}:`} className='size-6 object-contain' loading='lazy' />
+          </button>
+        ))}
+      </div>
+    ) : (
+      <p className='flex h-72 items-center justify-center text-muted-foreground'>{t('none')}</p>
+    );
 
   const standard = (
     <Picker.Viewport className='h-72 outline-none'>
@@ -108,25 +122,15 @@ export function EmojiPicker({ children, emojis, onPick, onRemove, keepFocus = fa
             aria-label={t('search')}
             className='h-8 w-full min-w-0 rounded-md border border-input bg-transparent px-2.5 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30'
           />
-          {emojis.length > 0 ? (
-            <Tabs defaultValue='server'>
+          {emojis.length + botEmojis.length > 0 ? (
+            <Tabs defaultValue={emojis.length > 0 ? 'server' : 'bot'}>
               <TabsList className='w-full'>
-                <TabsTrigger value='server'>{t('server')}</TabsTrigger>
+                {emojis.length > 0 && <TabsTrigger value='server'>{t('server')}</TabsTrigger>}
+                {botEmojis.length > 0 && <TabsTrigger value='bot'>{t('bot')}</TabsTrigger>}
                 <TabsTrigger value='standard'>{t('standard')}</TabsTrigger>
               </TabsList>
-              <TabsContent value='server'>
-                {found.length > 0 ? (
-                  <div className='grid h-72 [scrollbar-gutter:stable] auto-rows-min grid-cols-8 overflow-y-auto px-0.5'>
-                    {found.map((emoji) => (
-                      <button key={emoji.id} type='button' className={CELL} title={`:${emoji.name}:`} onClick={() => pick(emoji)}>
-                        <img src={emojiPicture(written(emoji))} alt={`:${emoji.name}:`} className='size-6 object-contain' loading='lazy' />
-                      </button>
-                    ))}
-                  </div>
-                ) : (
-                  <p className='flex h-72 items-center justify-center text-muted-foreground'>{t('none')}</p>
-                )}
-              </TabsContent>
+              <TabsContent value='server'>{grid(matching(emojis))}</TabsContent>
+              <TabsContent value='bot'>{grid(matching(botEmojis))}</TabsContent>
               <TabsContent value='standard'>{standard}</TabsContent>
             </Tabs>
           ) : (

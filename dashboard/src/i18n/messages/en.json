@@ -689,7 +689,8 @@
       "server": "This server",
       "standard": "Standard",
       "none": "No emoji found",
-      "loading": "Loading emoji..."
+      "loading": "Loading emoji...",
+      "bot": "Poke Helper"
     },
     "mention": {
       "search": "Search channels and roles",

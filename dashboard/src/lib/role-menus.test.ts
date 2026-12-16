@@ -1,7 +1,7 @@
 /// <reference types="bun" />
 import { describe, expect, test } from 'bun:test';
 
-import { withoutCustomEmoji } from './message';
+import { withEmojiNames } from './message';
 import { nextEmoji, roleMenuProblem } from './role-menus';
 
 describe('nextEmoji', () => {
@@ -35,6 +35,8 @@ describe('roleMenuProblem', () => {
   });
 });
 
-test('withoutCustomEmoji leaves only what a field can show', () => {
-  expect(withoutCustomEmoji('<:drama:12345> Pick your roles')).toBe('Pick your roles');
+test("withEmojiNames writes the bot's emoji by name and leaves out others a field can't show", () => {
+  const botEmojis = [{ id: '12345', name: 'bot_drama', animated: false }];
+  expect(withEmojiNames('<:txt_drama_1a2b3:12345> Pick your roles', botEmojis)).toBe(':bot_drama: Pick your roles');
+  expect(withEmojiNames('<:other:999> Pick your roles', botEmojis)).toBe('Pick your roles');
 });
