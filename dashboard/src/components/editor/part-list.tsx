@@ -18,7 +18,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { cn } from 'cn';
 import { ChevronDown, EyeOff, GripVertical, Lock, LogOut, MoreHorizontal, PackageOpen, Plus, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 
 import { AddMenu, PART_ICONS, SLOT_ICONS } from '@/components/editor/add-menu';
 import { BlockFields, type EditableBlock } from '@/components/editor/block-fields';
@@ -129,6 +129,7 @@ export function PartList({
   const t = useTranslations('editor');
   const [active, setActive] = useState<Row | null>(null);
   const [overId, setOverId] = useState<string | null>(null);
+  const id = useId();
   const sensors = useSensors(useSensor(PointerSensor), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
   const rows = rowsOf(content, active?.kind === 'box');
   const boxes = content.parts.filter(isBox);
@@ -171,6 +172,8 @@ export function PartList({
   return (
     <div className='flex flex-col gap-3'>
       <DndContext
+        // Its own IDs are counted, which goes on with every page the server renders but starts over in the browser
+        id={id}
         sensors={sensors}
         collisionDetection={closestCenter}
         // Measured again as the rows close when a drag starts
