@@ -4,6 +4,8 @@ What's new in Poke Helper, newest first. Small fixes aren't listed.
 
 ## December 17, 2026
 
+**Video guides in the [docs](/docs/welcome).** Each feature you set up in the dashboard has a short captioned video on its page that shows how, in your language and the site's theme. They play like a GIF while you look at them and can be paused.
+
 **The website wears the seasons.** Like the bot's profile picture, the sky and hills change with the time of year, with snow, falling leaves, bats or hearts, and the mascot puts on the same hat.
 
 **[Your own settings](/docs/dashboard) on the website.** Everything that's yours rather than a server's has its own place in the dashboard: set and change reminders, enter your birthday and pick where it's announced, save friend codes, and go away or come back. Open it with **Your settings** in the server list or the menu behind your picture.

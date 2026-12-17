@@ -4,6 +4,8 @@ Was es Neues bei Poke Helper gibt, das Neueste zuerst. Kleine Fehlerbehebungen s
 
 ## 17. Dezember 2026
 
+**Videoanleitungen in der [Doku](/docs/welcome).** Jede Funktion, die du im Dashboard einrichtest, hat auf ihrer Seite ein kurzes Video mit Untertiteln, das zeigt, wie es geht, in deiner Sprache und im Design der Seite. Es läuft wie ein GIF, solange du hinschaust, und lässt sich anhalten.
+
 **Die Website geht mit den Jahreszeiten.** Wie beim Profilbild des Bots ändern sich Himmel und Hügel mit der Jahreszeit, mit Schnee, fallendem Laub, Fledermäusen oder Herzen, und das Maskottchen trägt den gleichen Hut.
 
 **[Deine eigenen Einstellungen](/docs/dashboard) auf der Website.** Alles, was dir gehört und nicht einem Server, hat seinen eigenen Platz im Dashboard: Erinnerungen setzen und ändern, deinen Geburtstag eintragen und aussuchen, wo gratuliert wird, Freundescodes speichern und weggehen oder zurückkommen. Du öffnest es mit **Deine Einstellungen** in der Serverliste oder im Menü hinter deinem Bild.
