@@ -253,11 +253,12 @@ const FIREWORKS = [
 /** How long from one firework going off to the next time it does, in seconds, each starting a bit after the one before. */
 const FIREWORK_EVERY = 4.5;
 
+/** Hidden until each one first goes off: waiting for its turn, it isn't moving yet, so it would show burst out in full. */
 function Fireworks() {
   return FIREWORKS.map(([left, top], index) => (
     <span
       key={left}
-      className='absolute size-36 animate-burst'
+      className='absolute size-36 animate-burst opacity-0'
       style={{ left: `${left}%`, top: `${top}%`, animationDuration: `${FIREWORK_EVERY}s`, animationDelay: `${(index * FIREWORK_EVERY) / FIREWORKS.length}s` }}
     >
       {RINGS.map(({ reach, size }, ring) =>
