@@ -139,13 +139,15 @@ async function record(browser: Browser, guide: Guide, language: GuideLanguage, t
     const file = join(folder, `${String(frames.length).padStart(5, '0')}.jpg`);
     writeFileSync(file, Buffer.from(data, 'base64'));
     frames.push({ file, time: metadata.timestamp ?? Date.now() / 1000 });
-    void cdp.send('Page.screencastFrameAck', { sessionId });
+    // A last frame can come as the recording closes, which then has nobody left to thank
+    cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => undefined);
   });
   await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92 });
   await guide.play(director).catch(async (error: unknown) => {
     // How it looked when it went wrong, next to the videos, as the error alone rarely says why
     const picture = join(OUT, `${language}-${guide.name}-${theme}-failed.png`);
     await page.screenshot({ path: picture });
+    await context.close();
     throw new Error(`${language}/${guide.name}-${theme} failed, see ${picture}`, { cause: error });
   });
   await page.waitForTimeout(HOLD);
@@ -171,6 +173,7 @@ async function record(browser: Browser, guide: Guide, language: GuideLanguage, t
 
 const browser = await chromium.launch({ channel: 'chrome' });
 const running: Subprocess[] = [];
+const failed: string[] = [];
 try {
   for (const language of languages) {
     const server = guideServer(language, USERS);
@@ -204,6 +207,10 @@ try {
         );
         try {
           await record(browser, guide, language, theme);
+        } catch (error) {
+          // The others are still recorded, so one broken step doesn't cost all of them
+          failed.push(error instanceof Error ? `${error.message}: ${error.cause instanceof Error ? error.cause.message.split('\n')[0] : ''}` : String(error));
+          console.error(failed.at(-1));
         } finally {
           api.kill();
           await api.exited;
@@ -217,4 +224,8 @@ try {
   for (const child of running) child.kill();
   await browser.close();
   rmSync(WORK, { recursive: true, force: true });
+}
+if (failed.length > 0) {
+  console.error(`${failed.length} failed:\n${failed.join('\n')}`);
+  process.exitCode = 1;
 }

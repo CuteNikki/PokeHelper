@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import type { FrameLocator, Locator, Page } from 'playwright-core';
 
-import { nameIn, type GuideLanguage, type GuideName } from './world';
+import { nameIn, previewChannelIn, type GuideLanguage, type GuideName } from './world';
 
 /**
  * What a guide's steps are made of, played in the dashboard inside a frame: a caption under the page, a drawn pointer that moves to what's
@@ -24,18 +24,26 @@ const READ_PER_WORD = 280;
 const READ_LEAST = 1200;
 /** How fast text is typed, in milliseconds per character. */
 const TYPING = 55;
+/** How much of the screen what's looked at fills at most. */
+const FIT = 0.92;
 
 /** The little of an element in the page that's used here, as the bot's code has no types for a browser's. */
 interface PageElement {
   getBoundingClientRect: () => { x: number; y: number; width: number; height: number; top: number; bottom: number };
   scrollIntoView: (options: { block: 'center'; behavior: 'smooth' }) => void;
-  ownerDocument: { documentElement: { clientHeight: number } };
+  ownerDocument: { documentElement: { clientHeight: number }; elementFromPoint: (x: number, y: number) => PageElement | null };
+  contains: (other: PageElement) => boolean;
 }
 
 /** Where an element is in its frame, before the camera moves it. Like the next one, it runs in the page, so uses nothing from here. */
 const boxIn = (element: PageElement) => {
   const { x, y, width, height } = element.getBoundingClientRect();
   return { x, y, width, height };
+};
+/** Whether a click at a point of the frame would reach the element, and not something over it or beside it. */
+const hits = (element: PageElement, [x, y]: [number, number]) => {
+  const hit = element.ownerDocument.elementFromPoint(x, y);
+  return hit !== null && element.contains(hit);
 };
 /** Scroll an element to the middle of its frame, unless it's already all in it. */
 const scrollTo = (element: PageElement) => {
@@ -72,8 +80,15 @@ export class Director {
   /** A section of the page, by the key of its heading. */
   region = (key: string) => this.frame.getByRole('region', { name: this.t(key), exact: true });
   combobox = (key: string, within?: Locator) => (within ?? this.frame).getByRole('combobox', { name: this.t(key), exact: true });
+  textbox = (key: string, within?: Locator) => (within ?? this.frame).getByRole('textbox', { name: this.t(key), exact: true });
+  /** The dialog that's open. */
+  dialog = () => this.frame.getByRole('dialog');
+  /** One of the guide's own texts in its language, like what's typed. */
+  in = (text: Caption) => text[this.language];
   /** A channel's, role's or the server's name on the made-up server, in the guide's language. */
   name = (name: GuideName) => nameIn(this.language, name);
+  /** One of the previews' usual channels' names, like general, in the guide's language. */
+  channel = (channel: Parameters<typeof previewChannelIn>[1], english: string) => previewChannelIn(this.language, channel, english);
 
   /** Show a caption, and wait until it can be read. */
   async say(caption: Caption) {
@@ -97,6 +112,8 @@ export class Director {
       await this.wait(MOVE);
     }
     const box = target ? await this.boxOf(target) : null;
+    // No closer than the whole of it fits, with a little room around it
+    if (box) zoom = Math.max(1, Math.min(zoom, (STAGE.width * FIT) / box.width, (STAGE.height * FIT) / box.height));
     const center = box ? { x: box.x + box.width / 2, y: box.y + box.height / 2 } : { x: STAGE.width / 2, y: STAGE.height / 2 };
     const clamp = (value: number, size: number) => Math.min(Math.max(value, 0), size - size / zoom);
     this.camera = {
@@ -115,10 +132,14 @@ export class Director {
 
   /** Move the pointer to something, then click it, like someone would. */
   async click(target: Locator, { look = true }: { look?: boolean } = {}) {
+    // Within what it's in too, like an option far down a list
+    await target.scrollIntoViewIfNeeded();
     if (look) await this.keepInView(target);
     const box = await this.boxOf(target);
     // A little to the left of the middle of wide things, like where a label starts, as people do
-    const point = this.onScreen(box.x + Math.min(box.width / 2, box.width * 0.3 + 40), box.y + box.height / 2);
+    const inFrame: [number, number] = [box.x + Math.min(box.width / 2, box.width * 0.3 + 40), box.y + box.height / 2];
+    if (!(await target.evaluate(hits, inFrame))) throw new Error(`Something else is where ${String(target)} is, which a click would reach`);
+    const point = this.onScreen(...inFrame);
     await this.page.evaluate(`point(${JSON.stringify(point)})`);
     await this.wait(MOVE);
     await this.page.evaluate(`tap(${JSON.stringify(point)})`);
@@ -156,9 +177,30 @@ export class Director {
     await this.click(this.frame.getByRole('option', { name: option, exact: true }));
   }
 
-  /** Turn a switch, by the label it has. */
-  async toggle(label: string) {
-    await this.click(this.frame.getByRole('switch', { name: label, exact: true }));
+  /** Save, with the bar it's in in view first, as it comes in at the bottom only once something changed. */
+  async save() {
+    const save = this.button('common.save');
+    await save.waitFor();
+    await this.look(save, 1.3);
+    await this.click(save);
+  }
+
+  /** Add an option with a picker that takes several, like roles, then close it, as it stays open for more. */
+  async add(picker: Locator, option: string) {
+    await this.pick(picker, option);
+    await this.press('Escape');
+  }
+
+  /** Open the message editor's examples and start from one, by the key of its name. */
+  async example(key: string, within = this.region('editor.message')) {
+    await this.click(within.getByRole('button', { name: this.t('editor.examples'), exact: true }));
+    // Its name is followed by what it's like
+    await this.click(this.frame.getByRole('menuitem', { name: new RegExp(`^${this.t(key)} `) }));
+  }
+
+  /** Turn a switch, by the key of its label. */
+  async toggle(key: string, within?: Locator) {
+    await this.click((within ?? this.frame).getByRole('switch', { name: this.t(key), exact: true }));
   }
 }
 

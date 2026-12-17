@@ -53,6 +53,8 @@ if (process.env.GUIDE_PICTURES) writeFileSync(process.env.GUIDE_PICTURES, JSON.s
 // The everyday look, so the guides don't show the season they were recorded in
 await updateBotProfile({ override: 'standard' });
 const { client } = discord.createClient(guideServer(language, [...discord.USERS]));
+// Somewhere for what the dashboard posts, like a custom message, which nobody sees, but is there for the bot to change it later
+discord.useChat(new discord.Chat());
 // It never logs in, which the API waits for before it answers
 Object.assign(client, { isReady: () => true, readyTimestamp: Date.now() });
 
