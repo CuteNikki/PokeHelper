@@ -6,7 +6,7 @@ Mitglieder tragen ihren Geburtstag einmal ein, und jeder Server, den sie aussuch
 
 Öffne deinen Server im [Dashboard](/dashboard) und wähl **Geburtstage**. Such einen Kanal aus, und wenn du magst eine Rolle für den Tag, und speichere.
 
-Die Nachricht schreibst du, wie du willst, mit Bildern und Buttons. `{age.text}` setzt einen Satz über das Alter ein, den du auch selbst schreibst. Er fehlt bei Mitgliedern, die ihr Alter nicht zeigen.
+Die Nachricht schreibst du, wie du willst, mit Bildern, Buttons und einer [gezeichneten Karte](/docs/welcome). `{age.text}` setzt einen Satz über das Alter ein, den du auch selbst schreibst. Er fehlt bei Mitgliedern, die ihr Alter nicht zeigen.
 
 ## In Discord
 

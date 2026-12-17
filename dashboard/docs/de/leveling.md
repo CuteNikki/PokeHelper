@@ -6,7 +6,7 @@ Mitglieder bekommen XP fürs Chatten und für Zeit in Sprachkanälen, steigen au
 
 Öffne deinen Server im [Dashboard](/dashboard) und wähl **Leveling**. Level-Ups, Belohnungsrollen, Multiplikatoren, Sieger und welche Kanäle und Rollen XP geben sind dort alle auf einer Seite.
 
-**Bearbeiten** bei einer Nachricht führt zu dem, was in den Ankündigungen steht: eine für Level-Ups und je eine für den Wochen- und den Monatssieg. Sie können alles, was eine [eigene Nachricht](/docs/custom-messages) kann, mit mehreren Boxen, Bildern und Buttons. Neben den [Platzhaltern der Willkommensnachrichten](/docs/welcome) gehen darin diese:
+**Bearbeiten** bei einer Nachricht führt zu dem, was in den Ankündigungen steht: eine für Level-Ups und je eine für den Wochen- und den Monatssieg. Sie können alles, was eine [eigene Nachricht](/docs/custom-messages) kann, mit mehreren Boxen, Bildern und Buttons, und eine [gezeichnete Karte](/docs/welcome) haben, etwa mit einem Balken bis zum nächsten Level. Neben den [Platzhaltern der Willkommensnachrichten](/docs/welcome) gehen darin diese:
 
 - **Level-Up:** `{level}`, `{level.old}` und `{level.next}`, `{level.xp}` und `{level.missingXp}` bis zum nächsten Level, `{level.rank}` in der Bestenliste, `{level.channel}`, `{level.roles}` und `{level.rewards}`.
 - **Wochen- und Monatssieg:** `{winner}` mit allem, was `{user}` hat, wie `{winner.avatar}`, dazu `{winner.xp}`, `{winner.totalXp}`, `{winner.level}` und `{winner.role}`. Außerdem `{second}` und `{third}` mit `.name` und `.xp`, `{ranking.members}`, `{ranking.xp}` und `{ranking}`.

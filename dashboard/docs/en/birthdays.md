@@ -6,7 +6,7 @@ Members enter their birthday once, and every server they pick congratulates them
 
 Open your server in the [dashboard](/dashboard) and pick **Birthdays**. Choose a channel, and a role for the day if you like, and save.
 
-The message is yours to write, with pictures and buttons. `{age.text}` puts in a sentence about the age, which you write too. It's left out for members who don't show how old they are.
+The message is yours to write, with pictures, buttons and a [drawn card](/docs/welcome). `{age.text}` puts in a sentence about the age, which you write too. It's left out for members who don't show how old they are.
 
 ## In Discord
 

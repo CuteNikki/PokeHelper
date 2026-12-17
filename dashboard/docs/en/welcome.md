@@ -26,12 +26,21 @@ Leave messages have the same settings, in a channel of their own. They don't pin
 
 ## Drawn cards
 
-A drawn card is a picture made for each member, with their avatar, their name and the words you pick on it. It's drawn when they join or leave.
+A drawn card is a picture made for each member, with their avatar, their name and the words you pick on it. It's drawn when they join or leave. Level-up, winner and birthday messages can have one too, and a [custom message](/docs/custom-messages) can have one about your server.
 
-- **In the dashboard**, add a picture to the message and pick **Drawn card** as its source. **Design card** opens the designer: start from one of 12 looks, then change the layout, background, pattern, panel, avatar and up to 4 lines of text, each with its own font, color and shadow. Lines can have placeholders, like `{user.name}` or `Member #{memberCount}`.
+- **In the dashboard**, add a picture to the message and pick **Drawn card** as its source. **Design card** opens the designer: start from one of 8 looks, then change the shape, layout, background, pattern, panel, avatar and up to 4 lines of text, each with its own font, color and shadow. Lines can have placeholders, like `{user.name}` or `Member #{memberCount}`.
 - **In Discord**, **Drawn Card** in `/welcome-config settings` picks one of the looks, or **None** to take it out. A card designed in the dashboard shows there as your own design, and picking a look replaces it.
 
-For the background you can use the member's banner or avatar, the server's banner or icon, or a link to a picture. If it can't be loaded, the card is drawn without it.
+For the background you can use the member's banner or avatar, the server's banner or icon, or a link to a picture. If it can't be loaded, the card is drawn without it. The avatar can be the server's icon or a link instead.
+
+A card can also have:
+
+- **Progress bar:** the way to the member's next level, or two numbers of your own, like `{memberCount}` out of 100.
+- **Big number:** something to stand out, like `{memberCount}` with **MEMBERS** under it.
+- **Chips:** up to 4 small labels in a row under the lines.
+- **Corner picture:** the server's icon, the member's avatar or a link, small in a corner.
+
+The bot needs **Attach Files** in the channel. Without it, the message is posted without its card.
 
 ## Placeholders
 

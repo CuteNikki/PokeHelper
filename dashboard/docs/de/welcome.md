@@ -26,12 +26,21 @@ Abschiedsnachrichten haben die gleichen Einstellungen und einen eigenen Kanal. S
 
 ## Gezeichnete Karten
 
-Eine gezeichnete Karte ist ein Bild, das für jedes Mitglied gemacht wird, mit seinem Avatar, seinem Namen und den Worten, die du wählst. Sie wird gezeichnet, wenn jemand beitritt oder geht.
+Eine gezeichnete Karte ist ein Bild, das für jedes Mitglied gemacht wird, mit seinem Avatar, seinem Namen und den Worten, die du wählst. Sie wird gezeichnet, wenn jemand beitritt oder geht. Level-Up-, Sieger- und Geburtstagsnachrichten können auch eine haben, und eine [eigene Nachricht](/docs/custom-messages) eine über deinen Server.
 
-- **Im Dashboard** fügst du der Nachricht ein Bild hinzu und wählst **Gezeichnete Karte** als Quelle. **Karte gestalten** öffnet den Designer: Fang mit einem von 12 Looks an und ändere dann Aufbau, Hintergrund, Muster, Fläche, Avatar und bis zu 4 Textzeilen, jede mit eigener Schrift, Farbe und eigenem Schatten. Zeilen können Platzhalter haben, etwa `{user.name}` oder `Mitglied #{memberCount}`.
+- **Im Dashboard** fügst du der Nachricht ein Bild hinzu und wählst **Gezeichnete Karte** als Quelle. **Karte gestalten** öffnet den Designer: Fang mit einem von 8 Looks an und ändere dann Form, Aufbau, Hintergrund, Muster, Fläche, Avatar und bis zu 4 Textzeilen, jede mit eigener Schrift, Farbe und eigenem Schatten. Zeilen können Platzhalter haben, etwa `{user.name}` oder `Mitglied #{memberCount}`.
 - **In Discord** wählst du unter **Gezeichnete Karte** in `/welcome-config settings` einen der Looks, oder **Keine**, um sie herauszunehmen. Eine im Dashboard gestaltete Karte steht dort als deine eigene, und ein Look ersetzt sie.
 
-Als Hintergrund kannst du das Banner oder den Avatar des Mitglieds nehmen, das Banner oder Icon des Servers, oder einen Link zu einem Bild. Lässt es sich nicht laden, wird die Karte ohne gezeichnet.
+Als Hintergrund kannst du das Banner oder den Avatar des Mitglieds nehmen, das Banner oder Icon des Servers, oder einen Link zu einem Bild. Lässt es sich nicht laden, wird die Karte ohne gezeichnet. Statt des Avatars geht auch das Icon des Servers oder ein Link.
+
+Eine Karte kann außerdem haben:
+
+- **Fortschrittsbalken:** der Weg des Mitglieds zum nächsten Level, oder zwei eigene Zahlen, etwa `{memberCount}` von 100.
+- **Große Zahl:** etwas, das auffällt, etwa `{memberCount}` mit **MITGLIEDER** darunter.
+- **Chips:** bis zu 4 kleine Schildchen in einer Reihe unter den Zeilen.
+- **Bild in der Ecke:** das Icon des Servers, der Avatar des Mitglieds oder ein Link, klein in einer Ecke.
+
+Der Bot braucht im Kanal **Dateien anhängen**. Ohne das Recht wird die Nachricht ohne ihre Karte gepostet.
 
 ## Platzhalter
 
