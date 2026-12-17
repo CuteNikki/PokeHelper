@@ -13,6 +13,7 @@
     "lint": "eslint . --ext .ts,.tsx",
     "test": "bun test",
     "preview": "bun run src/scripts/preview/index.ts",
+    "guides": "bun run src/scripts/guides/index.ts",
     "docs": "bun run src/scripts/docs/index.ts",
     "site-code": "bun run src/scripts/site/code.ts",
     "site-messages": "bun run src/scripts/site/index.ts"
