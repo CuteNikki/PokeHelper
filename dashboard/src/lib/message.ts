@@ -65,9 +65,10 @@ export function firstSource({ placeholders, uploads }: MessageData, placeholder 
   return { url: placeholder in placeholders ? `{${placeholder}}` : '' };
 }
 
-/** Where a picture is loaded from, or null while it's none. */
+/** Where a picture is loaded from, or null while it's none, or for a card, which is drawn by the bot instead. */
 export function urlOf({ source }: Picture, data: MessageData) {
   if ('url' in source) return pictureUrl(source.url, data);
+  if ('card' in source) return null;
   return source.upload ? (data.uploads?.urlOf(source.upload) ?? null) : null;
 }
 

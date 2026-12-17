@@ -736,7 +736,9 @@
       "upload": "An upload",
       "pickFile": "Choose a file",
       "uploading": "Uploading...",
-      "fileLabel": "{picture}: {name}"
+      "fileLabel": "{picture}: {name}",
+      "card": "Drawn card",
+      "designCard": "Design card"
     },
     "buttons": {
       "number": "Button {number}",
@@ -813,7 +815,9 @@
       "noPictures": "No pictures",
       "noButtons": "No buttons",
       "noPicture": "No picture",
-      "showPictureSpoiler": "Show the picture hidden behind a spoiler"
+      "showPictureSpoiler": "Show the picture hidden behind a spoiler",
+      "drawingCard": "Drawing the card...",
+      "cardFailed": "The card couldn't be drawn just now."
     },
     "problems": {
       "empty": "The message is empty.",
@@ -2601,6 +2605,173 @@
         "cancel": "Keep it",
         "done": "Your data is deleted."
       }
+    }
+  },
+  "cardDesigner": {
+    "title": "Design card",
+    "description": "The card is drawn for each member, with their avatar and name. Here it's drawn with you as the member.",
+    "drawing": "Drawing the card...",
+    "failed": "The card couldn't be drawn just now. Your changes are kept.",
+    "done": "Done",
+    "hex": "{color} as a hex code",
+    "problems": {
+      "background": "The background picture couldn't be loaded, so the card is drawn without it.",
+      "avatar": "The avatar couldn't be loaded, so the card shows a plain color in its place."
+    },
+    "presets": {
+      "title": "Start from a look",
+      "hint": "Picking one replaces the whole card, which you can then change below.",
+      "names": {
+        "frosted": "Frosted",
+        "nightSky": "Night sky",
+        "sunset": "Sunset",
+        "neon": "Neon",
+        "minimal": "Minimal",
+        "synthwave": "Synthwave",
+        "dreamy": "Dreamy",
+        "terminal": "Terminal",
+        "sticker": "Sticker",
+        "elegant": "Elegant",
+        "headline": "Headline",
+        "mint": "Mint"
+      }
+    },
+    "sections": {
+      "layout": "Layout",
+      "background": "Background",
+      "decor": "Pattern",
+      "panel": "Panel",
+      "avatar": "Avatar",
+      "spacing": "Spacing"
+    },
+    "layout": {
+      "label": "Avatar",
+      "row": "Left of the text",
+      "row-reverse": "Right of the text",
+      "stack": "Above the text",
+      "stack-reverse": "Below the text"
+    },
+    "background": {
+      "type": "Kind",
+      "types": {
+        "color": "Color",
+        "gradient": "Gradient",
+        "image": "Picture"
+      },
+      "image": "Picture",
+      "images": {
+        "userBanner": "Their banner",
+        "userAvatar": "Their avatar",
+        "serverBanner": "Server banner",
+        "serverIcon": "Server icon",
+        "url": "A link"
+      },
+      "url": "Link",
+      "blur": "Blur",
+      "dim": "Darken",
+      "fallback": "Without a picture",
+      "fallbacks": {
+        "avatar": "Their avatar, blurred",
+        "gradient": "The gradient"
+      },
+      "color": "Color",
+      "color1": "First color",
+      "color2": "Second color",
+      "angle": "Direction"
+    },
+    "decor": {
+      "type": "Pattern",
+      "types": {
+        "none": "None",
+        "sparkles": "Sparkles",
+        "dots": "Dots",
+        "stripes": "Stripes",
+        "grid": "Grid",
+        "waves": "Waves",
+        "bokeh": "Soft circles"
+      },
+      "color": "Color",
+      "opacity": "Opacity",
+      "size": "Size",
+      "spacing": "Spacing",
+      "angle": "Turn",
+      "blur": "Blur"
+    },
+    "panel": {
+      "enabled": "Show a panel",
+      "color": "Color",
+      "opacity": "Opacity",
+      "radius": "Corner radius",
+      "blur": "Blur behind it",
+      "border": "Outline",
+      "borderColor": "Outline color",
+      "borderOpacity": "Outline opacity",
+      "borderWidth": "Outline width",
+      "borderStyle": "Outline style",
+      "borderStyles": {
+        "solid": "Solid",
+        "dashed": "Dashed",
+        "dotted": "Dotted"
+      },
+      "shadow": "Shadow"
+    },
+    "avatar": {
+      "enabled": "Show their avatar",
+      "size": "Size",
+      "radius": "Roundness",
+      "ring": "Ring",
+      "ringColor": "Ring color",
+      "shadow": "Shadow"
+    },
+    "spacing": {
+      "inset": "Card edge to panel",
+      "padding": "Inside the panel",
+      "avatarGap": "Avatar to text",
+      "lineGap": "Between lines"
+    },
+    "shadow": {
+      "color": "Shadow color",
+      "opacity": "Shadow opacity",
+      "blur": "Shadow softness",
+      "x": "Left or right",
+      "y": "Up or down"
+    },
+    "lines": {
+      "title": "Lines",
+      "hint": "Up to four lines of text, with placeholders like {user.name}. A line that ends up empty is left out.",
+      "add": "Add a line",
+      "count": "{count} of {max}",
+      "empty": "Line {position}",
+      "up": "Move line {position} up",
+      "down": "Move line {position} down",
+      "remove": "Remove line {position}",
+      "text": "Text",
+      "font": "Font",
+      "weight": "Weight",
+      "weights": {
+        "400": "Regular",
+        "500": "Medium",
+        "600": "Semibold",
+        "700": "Bold",
+        "800": "Extra bold",
+        "900": "Black"
+      },
+      "size": "Size",
+      "color": "Color",
+      "opacity": "Opacity",
+      "spacing": "Letter spacing",
+      "lineHeight": "Line height",
+      "italic": "Italic",
+      "uppercase": "Capitals",
+      "outlineWidth": "Outline",
+      "outlineColor": "Outline color",
+      "badge": "On a badge",
+      "badgeColor": "Badge color",
+      "badgeOpacity": "Badge opacity",
+      "badgeRadius": "Badge roundness",
+      "badgePaddingX": "Room left and right",
+      "badgePaddingY": "Room above and below",
+      "shadow": "Shadow"
     }
   }
 }

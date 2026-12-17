@@ -2,9 +2,10 @@
 # Built with Bun, run on Node: Next's own standalone server, with just what it needs.
 FROM oven/bun:1.4.5-alpine AS build
 WORKDIR /app
-# The bot's API types, which the dashboard imports from ../src, and the names of its themes they use
+# The bot's API types, which the dashboard imports from ../src, the cards' settings and the names of its themes they use
 COPY src/api/types.ts src/api/types.ts
 COPY src/utility/messages/types.ts src/utility/messages/types.ts
+COPY src/utility/cards/card.ts src/utility/cards/card.ts
 COPY art/themeNames.ts art/themeNames.ts
 WORKDIR /app/dashboard
 # Dependencies first, so a change to the code alone reuses them

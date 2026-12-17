@@ -21,7 +21,8 @@
     ],
     "paths": {
       "@/*": ["./src/*"],
-      "bot/api": ["../src/api/types"]
+      "bot/api": ["../src/api/types"],
+      "bot/cards": ["../src/utility/cards/card"]
     },
     "allowJs": true
   },

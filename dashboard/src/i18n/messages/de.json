@@ -736,7 +736,9 @@
       "upload": "Eine Datei",
       "pickFile": "Datei auswählen",
       "uploading": "Wird hochgeladen...",
-      "fileLabel": "{picture}: {name}"
+      "fileLabel": "{picture}: {name}",
+      "card": "Gezeichnete Karte",
+      "designCard": "Karte gestalten"
     },
     "buttons": {
       "number": "Button {number}",
@@ -813,7 +815,9 @@
       "noPictures": "Keine Bilder",
       "noButtons": "Keine Buttons",
       "noPicture": "Kein Bild",
-      "showPictureSpoiler": "Das hinter einem Spoiler verborgene Bild zeigen"
+      "showPictureSpoiler": "Das hinter einem Spoiler verborgene Bild zeigen",
+      "drawingCard": "Karte wird gezeichnet...",
+      "cardFailed": "Die Karte konnte gerade nicht gezeichnet werden."
     },
     "problems": {
       "empty": "Die Nachricht ist leer.",
@@ -2601,6 +2605,173 @@
         "cancel": "Behalten",
         "done": "Deine Daten sind gelöscht."
       }
+    }
+  },
+  "cardDesigner": {
+    "title": "Karte gestalten",
+    "description": "Die Karte wird für jedes Mitglied gezeichnet, mit seinem Avatar und Namen. Hier wird sie mit dir als Mitglied gezeichnet.",
+    "drawing": "Karte wird gezeichnet...",
+    "failed": "Die Karte konnte gerade nicht gezeichnet werden. Deine Änderungen bleiben erhalten.",
+    "done": "Fertig",
+    "hex": "{color} als Hex-Code",
+    "problems": {
+      "background": "Das Hintergrundbild konnte nicht geladen werden, darum wird die Karte ohne es gezeichnet.",
+      "avatar": "Das Avatarbild konnte nicht geladen werden, darum zeigt die Karte dort eine einfache Farbe."
+    },
+    "presets": {
+      "title": "Mit einem Look starten",
+      "hint": "Wenn du einen auswählst, wird die ganze Karte ersetzt. Unten kannst du sie dann anpassen.",
+      "names": {
+        "frosted": "Milchglas",
+        "nightSky": "Nachthimmel",
+        "sunset": "Sonnenuntergang",
+        "neon": "Neon",
+        "minimal": "Schlicht",
+        "synthwave": "Synthwave",
+        "dreamy": "Verträumt",
+        "terminal": "Terminal",
+        "sticker": "Sticker",
+        "elegant": "Elegant",
+        "headline": "Schlagzeile",
+        "mint": "Minze"
+      }
+    },
+    "sections": {
+      "layout": "Aufbau",
+      "background": "Hintergrund",
+      "decor": "Muster",
+      "panel": "Fläche",
+      "avatar": "Avatar",
+      "spacing": "Abstände"
+    },
+    "layout": {
+      "label": "Avatar",
+      "row": "Links vom Text",
+      "row-reverse": "Rechts vom Text",
+      "stack": "Über dem Text",
+      "stack-reverse": "Unter dem Text"
+    },
+    "background": {
+      "type": "Art",
+      "types": {
+        "color": "Farbe",
+        "gradient": "Verlauf",
+        "image": "Bild"
+      },
+      "image": "Bild",
+      "images": {
+        "userBanner": "Sein Banner",
+        "userAvatar": "Sein Avatar",
+        "serverBanner": "Server-Banner",
+        "serverIcon": "Server-Icon",
+        "url": "Ein Link"
+      },
+      "url": "Link",
+      "blur": "Unschärfe",
+      "dim": "Abdunkeln",
+      "fallback": "Ohne Bild",
+      "fallbacks": {
+        "avatar": "Sein Avatar, unscharf",
+        "gradient": "Der Verlauf"
+      },
+      "color": "Farbe",
+      "color1": "Erste Farbe",
+      "color2": "Zweite Farbe",
+      "angle": "Richtung"
+    },
+    "decor": {
+      "type": "Muster",
+      "types": {
+        "none": "Keins",
+        "sparkles": "Funkeln",
+        "dots": "Punkte",
+        "stripes": "Streifen",
+        "grid": "Gitter",
+        "waves": "Wellen",
+        "bokeh": "Weiche Kreise"
+      },
+      "color": "Farbe",
+      "opacity": "Deckkraft",
+      "size": "Größe",
+      "spacing": "Abstand",
+      "angle": "Drehung",
+      "blur": "Unschärfe"
+    },
+    "panel": {
+      "enabled": "Fläche zeigen",
+      "color": "Farbe",
+      "opacity": "Deckkraft",
+      "radius": "Eckenradius",
+      "blur": "Unschärfe dahinter",
+      "border": "Rand",
+      "borderColor": "Randfarbe",
+      "borderOpacity": "Randdeckkraft",
+      "borderWidth": "Randbreite",
+      "borderStyle": "Randstil",
+      "borderStyles": {
+        "solid": "Durchgehend",
+        "dashed": "Gestrichelt",
+        "dotted": "Gepunktet"
+      },
+      "shadow": "Schatten"
+    },
+    "avatar": {
+      "enabled": "Avatar zeigen",
+      "size": "Größe",
+      "radius": "Rundung",
+      "ring": "Ring",
+      "ringColor": "Ringfarbe",
+      "shadow": "Schatten"
+    },
+    "spacing": {
+      "inset": "Kartenrand bis Fläche",
+      "padding": "Innerhalb der Fläche",
+      "avatarGap": "Avatar bis Text",
+      "lineGap": "Zwischen Zeilen"
+    },
+    "shadow": {
+      "color": "Schattenfarbe",
+      "opacity": "Schattendeckkraft",
+      "blur": "Schattenweichheit",
+      "x": "Links oder rechts",
+      "y": "Hoch oder runter"
+    },
+    "lines": {
+      "title": "Zeilen",
+      "hint": "Bis zu vier Textzeilen, mit Platzhaltern wie {user.name}. Eine Zeile, die am Ende leer ist, fällt weg.",
+      "add": "Zeile hinzufügen",
+      "count": "{count} von {max}",
+      "empty": "Zeile {position}",
+      "up": "Zeile {position} nach oben",
+      "down": "Zeile {position} nach unten",
+      "remove": "Zeile {position} entfernen",
+      "text": "Text",
+      "font": "Schrift",
+      "weight": "Stärke",
+      "weights": {
+        "400": "Normal",
+        "500": "Mittel",
+        "600": "Halbfett",
+        "700": "Fett",
+        "800": "Extrafett",
+        "900": "Schwarz"
+      },
+      "size": "Größe",
+      "color": "Farbe",
+      "opacity": "Deckkraft",
+      "spacing": "Buchstabenabstand",
+      "lineHeight": "Zeilenhöhe",
+      "italic": "Kursiv",
+      "uppercase": "Großbuchstaben",
+      "outlineWidth": "Kontur",
+      "outlineColor": "Konturfarbe",
+      "badge": "Auf einem Abzeichen",
+      "badgeColor": "Abzeichenfarbe",
+      "badgeOpacity": "Abzeichendeckkraft",
+      "badgeRadius": "Abzeichenrundung",
+      "badgePaddingX": "Platz links und rechts",
+      "badgePaddingY": "Platz oben und unten",
+      "shadow": "Schatten"
     }
   }
 }

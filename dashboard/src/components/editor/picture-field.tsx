@@ -1,19 +1,22 @@
 'use client';
 
-import { EyeOff, ImageIcon, Upload } from 'lucide-react';
+import { EyeOff, ImageIcon, Palette, Upload } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useId, useRef } from 'react';
+import { useId, useRef, useState } from 'react';
 
+import { CardDesigner } from '@/components/editor/card-designer';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Toggle } from '@/components/ui/toggle';
+import { useDrawnCard } from '@/lib/cards';
 import { MAX_LINK, MAX_PICTURE_DESCRIPTION, type Picture, urlOf } from '@/lib/message';
 import { hasPlaceholders, type MessageData, PICTURE_SOURCES, pictureSource, type Uploads } from '@/lib/placeholders';
 
 /** The choices for a picture from a file or a link, which aren't one of the placeholders. */
 const UPLOAD = 'upload';
 const LINK = 'link';
+const CARD = 'card';
 
 interface PictureFieldProps {
   picture: Picture;
@@ -34,13 +37,21 @@ export function PictureField({ picture, data, label, onChange, children }: Pictu
   const id = useId();
   const { source } = picture;
   const isUpload = 'upload' in source;
+  const card = 'card' in source ? source.card : null;
+  const [isDesigning, setIsDesigning] = useState(false);
+  const drawn = useDrawnCard(card, data.cards);
   const placeholders = hasPlaceholders(data) ? PICTURE_SOURCES : [];
-  const chosen = isUpload || placeholders.length === 0 ? undefined : pictureSource(source.url);
-  const url = urlOf(picture, data);
+  const chosen = 'url' in source && placeholders.length > 0 ? pictureSource(source.url) : undefined;
+  const url = card ? (drawn.answer?.picture ?? null) : urlOf(picture, data);
+  const value = isUpload ? UPLOAD : card ? CARD : (chosen?.value ?? LINK);
 
-  function pick(value: string) {
-    if (value === UPLOAD) onChange({ ...picture, source: { upload: '' } });
-    else onChange({ ...picture, source: { url: value === LINK ? '' : value } });
+  function pick(picked: string) {
+    if (picked === UPLOAD) onChange({ ...picture, source: { upload: '' } });
+    else if (picked === CARD && data.cards) {
+      // A new card starts as the first look, and opens right away, as there's nothing else to set for it here
+      onChange({ ...picture, source: { card: structuredClone(data.cards.presets[0]!.card) } });
+      setIsDesigning(true);
+    } else onChange({ ...picture, source: { url: picked === LINK ? '' : picked } });
   }
 
   return (
@@ -54,7 +65,7 @@ export function PictureField({ picture, data, label, onChange, children }: Pictu
             <ImageIcon className='size-4' />
           )}
         </span>
-        <Select value={isUpload ? UPLOAD : (chosen?.value ?? LINK)} onValueChange={pick}>
+        <Select value={value} onValueChange={pick}>
           <SelectTrigger aria-label={label} className='w-40'>
             <SelectValue />
           </SelectTrigger>
@@ -66,10 +77,26 @@ export function PictureField({ picture, data, label, onChange, children }: Pictu
             ))}
             {data.uploads && <SelectItem value={UPLOAD}>{t('upload')}</SelectItem>}
             <SelectItem value={LINK}>{t('link')}</SelectItem>
+            {data.cards && <SelectItem value={CARD}>{t('card')}</SelectItem>}
           </SelectContent>
         </Select>
         {isUpload && data.uploads && <FilePicker picture={picture} id={source.upload} uploads={data.uploads} label={label} />}
-        {!isUpload && !chosen && (
+        {card && data.cards && (
+          <>
+            <Button variant='outline' className='min-w-0 flex-1 basis-48 justify-start font-normal' onClick={() => setIsDesigning(true)}>
+              <Palette />
+              <span className='truncate'>{t('designCard')}</span>
+            </Button>
+            <CardDesigner
+              card={card}
+              tools={data.cards}
+              open={isDesigning}
+              onOpenChange={setIsDesigning}
+              onChange={(changed) => onChange({ ...picture, source: { card: changed } })}
+            />
+          </>
+        )}
+        {'url' in source && !chosen && (
           <Input
             id={id}
             type='url'

@@ -1,4 +1,7 @@
-import type { CustomMessageInfo, PlaceholderAnswer, ServerAnswer, UploadedPicture } from 'bot/api';
+import type { CardPresetAnswer, CustomMessageInfo, PlaceholderAnswer, ServerAnswer, UploadedPicture, WelcomeCardAnswer, WelcomeCardsAnswer } from 'bot/api';
+import type { Card } from 'bot/cards';
+
+import type { ActionResult } from '@/lib/action';
 
 /** Pictures put in a message as files. */
 export interface Uploads {
@@ -12,6 +15,13 @@ export interface Uploads {
 }
 
 /** What a message is shown with: the server, and what its placeholders say for whoever is logged in. */
+/** What a message with drawn cards needs for them: the looks they can start from, and a way to draw one for whoever looks. */
+export interface CardTools extends Omit<WelcomeCardsAnswer, 'presets'> {
+  /** The first is the one new cards have. */
+  presets: CardPresetAnswer[];
+  draw: (card: Card) => Promise<ActionResult<WelcomeCardAnswer>>;
+}
+
 export interface MessageData {
   bot: { name: string; avatar: string };
   server: ServerAnswer;
@@ -22,6 +32,8 @@ export interface MessageData {
   people?: { id: string; name: string }[];
   /** Pictures from files, or none for messages that only take links. */
   uploads?: Uploads;
+  /** Drawn cards, which only welcome and leave messages have. */
+  cards?: CardTools;
   /** When the placeholders were filled, in milliseconds. */
   now: number;
   /** What each placeholder and each style they can take are, in the page's language, by their names. */

@@ -66,9 +66,11 @@ import type {
   UploadedPicture,
   WelcomeAnswer,
   WelcomeSaveInput,
+  WelcomeCardAnswer,
   WelcomeTestAnswer,
   WelcomeTestInput,
 } from 'bot/api';
+import type { Card } from 'bot/cards';
 
 import { env } from '@/lib/env';
 
@@ -238,6 +240,8 @@ export const putWelcome = (userId: string, serverId: string, input: WelcomeSaveI
   ask<WelcomeAnswer>(userId, `${serverPath(serverId)}/welcome`, 'PUT', input);
 export const postWelcomeTest = (userId: string, serverId: string, input: WelcomeTestInput) =>
   ask<WelcomeTestAnswer>(userId, `${serverPath(serverId)}/welcome/test`, 'POST', input);
+export const postWelcomeCard = (userId: string, serverId: string, card: Card) =>
+  ask<WelcomeCardAnswer>(userId, `${serverPath(serverId)}/welcome/card`, 'POST', { card });
 
 /** What's about them and not tied to a server, with the servers they're on, to offer the ones they share with the bot. */
 const mePath = (path: string, servers: string[], query: Record<string, string> = {}) =>

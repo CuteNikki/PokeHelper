@@ -13,6 +13,7 @@ import { isBox } from '@/lib/discord/parts';
 import type { Block, Box, DefaultText, MessageButton, MessageContent, Picture, SlotViews } from '@/lib/message';
 import { filledLink, urlOf } from '@/lib/message';
 import { lockedEmoji } from '@/lib/locked-emojis';
+import { cardRatio, useDrawnCard } from '@/lib/cards';
 import { namesToMentions } from '@/lib/mentions';
 import { fillPlaceholders, hasPlaceholders, isLinkTemplate, type MessageData } from '@/lib/placeholders';
 
@@ -141,7 +142,20 @@ const EMPTY_SIZES: Record<PictureLayout, string> = {
 function PictureView({ picture, data, layout }: { picture: Picture; data: MessageData; layout: PictureLayout }) {
   const t = useTranslations('editor.preview');
   const [isRevealed, setIsRevealed] = useState(false);
-  const url = urlOf(picture, data);
+  const card = 'card' in picture.source ? picture.source.card : null;
+  const drawn = useDrawnCard(card, data.cards);
+  const url = card ? (drawn.answer?.picture ?? null) : urlOf(picture, data);
+  // Until it's drawn the first time, as big as it will be, so nothing moves once it's there
+  if (card && !url && data.cards) {
+    return (
+      <span
+        className={cn('grid w-full place-content-center rounded-lg bg-(--background-mod-subtle) text-xs text-(--text-muted)', !drawn.error && 'animate-pulse')}
+        style={{ aspectRatio: cardRatio(data.cards.options) }}
+      >
+        {drawn.error ? t('cardFailed') : t('drawingCard')}
+      </span>
+    );
+  }
   if (url) {
     // eslint-disable-next-line @next/next/no-img-element -- Any link someone gives, which Next can't resize
     const image = <img src={url} alt={picture.description ?? ''} referrerPolicy='no-referrer' className={cn(layout === 'thumbnail' && 'thumbnail')} />;
