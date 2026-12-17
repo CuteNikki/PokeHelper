@@ -41,7 +41,7 @@ import { ALL_PLACEHOLDERS, filledPlaceholders } from 'utility/welcome/placeholde
 /** Posting to try a message out: a few in a row, but not enough to flood a channel. */
 const TEST_LIMIT = { uses: 3, window: 30 * SECOND };
 /** How often someone's cards are drawn while they design one, which the designer asks for a moment after each change. */
-const CARD_LIMIT = { uses: 30, window: 10 * SECOND };
+const CARD_LIMIT = { uses: 60, window: 10 * SECOND };
 
 /** Something for each of the two messages. */
 const forKinds = <T>(valueOf: (kind: WelcomeKind) => T) => ({ welcome: valueOf('welcome'), leave: valueOf('leave') });
@@ -149,6 +149,6 @@ export async function drawWelcomeCard({ guild, member }: Access, body: unknown):
   const values = await placeholderValues(member, cardTexts(card));
   const problems: CardProblem[] = [];
   const banner = needsBanner(card) ? await cardBannerOf(member.user) : null;
-  const picture = await renderCard(resolveCard(card, values, t, banner), problems);
-  return { picture: `data:image/png;base64,${picture.toString('base64')}`, problems: [...new Set(problems)] };
+  const picture = await renderCard(resolveCard(card, values, t, banner), problems, 'webp');
+  return { picture: `data:image/webp;base64,${picture.toString('base64')}`, problems: [...new Set(problems)] };
 }
