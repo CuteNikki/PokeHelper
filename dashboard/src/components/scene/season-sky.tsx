@@ -8,30 +8,48 @@ import { useSeason } from '@/components/season';
 
 /**
  * The season's sky in the landscape, like on the bot's banner: something far away, like the sun or a moon, and things on their way
- * through it, like snow or leaves. Where each thing is and how fast it goes is spread with the golden ratio rather than at random, so
- * they look scattered but come out the same on the server and in the browser.
+ * through it, like snow or leaves. They're spread evenly across, and the rest, like how fast each goes and where on its way it starts,
+ * looks random but comes out the same on the server and in the browser.
  */
 
 const GOLDEN = 0.618_034;
-/** A number from 0 to 1 for the nth thing, different for each `salt`, never in step with its neighbors. */
-const scatter = (index: number, salt = 0) => (index * GOLDEN + salt * GOLDEN * GOLDEN) % 1;
-/** Between `from` and `to`, for the nth thing. */
-const between = (index: number, salt: number, from: number, to: number) => from + scatter(index, salt) * (to - from);
+/** Where the nth thing goes across, from 0 to 1: never in step with its neighbors, so they don't bunch up or leave gaps. */
+const across = (index: number) => (index * GOLDEN) % 1;
+
+/** What a random-looking number is for, so each comes out unrelated to the others of the same thing. */
+const ASPECT = { duration: 1, start: 2, pace: 3, size: 4, height: 5 } as const;
+type Aspect = keyof typeof ASPECT;
+/** The multipliers of a well-known 32-bit integer hash, which mixes every bit of its input into every bit of its output. */
+const MIX = [0x9e3779b1, 0x85ebca77, 0x2c1b3c6d, 0x297a2d39];
+const UINT32 = 2 ** 32;
+
+/**
+ * A number from 0 to 1 for an aspect of the nth thing, which looks random. Not a sequence like `across`: numbers drawn from one would
+ * move in step with each other, which lined things up, the ones further right further down on their way.
+ */
+function chance(index: number, aspect: Aspect) {
+  let hash = Math.imul(index + 1, MIX[0]!) ^ Math.imul(ASPECT[aspect], MIX[1]!);
+  hash = Math.imul(hash ^ (hash >>> 15), MIX[2]!);
+  hash = Math.imul(hash ^ (hash >>> 12), MIX[3]!);
+  return ((hash ^ (hash >>> 15)) >>> 0) / UINT32;
+}
+/** Between `from` and `to`, for an aspect of the nth thing. */
+const between = (index: number, aspect: Aspect, from: number, to: number) => from + chance(index, aspect) * (to - from);
 
 const PERCENT = 100;
 
 /** Where each of `count` things starts and how long its way takes, in seconds, started at a different point of its way. */
 function spread(count: number, slowest: number, fastest: number) {
   return Array.from({ length: count }, (_, index) => {
-    const duration = between(index, 1, fastest, slowest);
+    const duration = between(index, 'duration', fastest, slowest);
     return {
       index,
-      left: `${scatter(index) * PERCENT}%`,
+      left: `${across(index) * PERCENT}%`,
       duration: `${duration}s`,
-      delay: `${-scatter(index, 2) * duration}s`,
+      delay: `${-chance(index, 'start') * duration}s`,
       // Its swaying or turning, at a pace of its own
-      pace: `${between(index, 3, 2, 5)}s`,
-      size: scatter(index, 4),
+      pace: `${between(index, 'pace', 2, 5)}s`,
+      size: chance(index, 'size'),
     };
   });
 }
@@ -165,7 +183,7 @@ function Flying({
     <span
       key={index}
       className='absolute left-0 animate-fly'
-      style={{ top: `${between(index, 5, highest, lowest)}%`, animationDuration: duration, animationDelay: delay }}
+      style={{ top: `${between(index, 'height', highest, lowest)}%`, animationDuration: duration, animationDelay: delay }}
     >
       <span className='block animate-bob' style={{ animationDuration: pace }}>
         {render(index)}
