@@ -3,7 +3,7 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import type { Client } from 'discord.js';
 import { t } from 'i18next';
 
-import { requireAccess } from 'api/access';
+import { requireAccess, requireRecentAccess } from 'api/access';
 import { asSnowflake } from 'api/content';
 import { getBirthdays, saveBirthdays } from 'api/birthdays';
 import { getCountingSettings, saveCountingSettings } from 'api/counting';
@@ -144,7 +144,9 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
     return listServers(client, (searchParams.get('ids')?.split(',') ?? []).filter(Boolean).slice(0, MAX_SERVERS));
   }
 
-  const access = await requireAccess(client, asSnowflake(guildId), userId);
+  // Drawing a card is asked for many times while it's designed, and only shows them themselves
+  const isCardDrawing = request.method === 'POST' && page === 'welcome' && action === 'card' && step === undefined;
+  const access = await (isCardDrawing ? requireRecentAccess : requireAccess)(client, asSnowflake(guildId), userId);
   const body = () => readBody(request);
   // One of several things a page has, like a role menu, has its ID where others have what's done
   if (page === 'role-menus' && action) {
