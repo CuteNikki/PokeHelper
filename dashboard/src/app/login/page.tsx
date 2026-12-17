@@ -5,11 +5,25 @@ import Link from 'next/link';
 import { Center } from '@/components/center';
 import { Button } from '@/components/ui/button';
 import { LINKS } from '@/lib/site';
-import { PRIVATE } from '@/lib/metadata';
+import { guideFor } from '@/lib/docs';
+import { single } from '@/lib/leaderboard';
+import { PRIVATE, shareMetadata } from '@/lib/metadata';
+import { featureAt } from '@/lib/pages';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('login');
-  return { title: t('title'), ...PRIVATE };
+export async function generateMetadata({ searchParams }: PageProps<'/login'>): Promise<Metadata> {
+  const [t, tGuides, { returnTo }] = await Promise.all([getTranslations('login'), getTranslations('guides'), searchParams]);
+  // Whoever shares a link to the dashboard shares this page, as who's asked for its preview isn't logged in
+  const feature = featureAt(single(returnTo) ?? '');
+  return {
+    title: t('title'),
+    ...PRIVATE,
+    ...(await shareMetadata({
+      title: tGuides(`${feature ? guideFor(feature.feature).slug : 'dashboard'}.title`),
+      description: t('text'),
+      path: '/login',
+      query: { page: feature?.path ?? null },
+    })),
+  };
 }
 
 export default async function Page({ searchParams }: PageProps<'/login'>) {

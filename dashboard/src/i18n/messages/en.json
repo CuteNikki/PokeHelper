@@ -446,6 +446,10 @@
       "about": "The terms that apply to using Poke Helper."
     }
   },
+  "share": {
+    "asOf": "As of {time}",
+    "more": "and {count} more"
+  },
   "pages": {
     "leaderboard": {
       "label": "Leaderboards",

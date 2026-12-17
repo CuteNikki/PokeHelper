@@ -52,6 +52,12 @@ export const cardOf = (page: FeaturePage): FeatureCardName => page.card?.name ??
 
 export const serverPath = (serverId: string, path?: string) => `/dashboard/${serverId}${path ? `/${path}` : ''}`;
 
+/** The feature whose settings are at an address of the dashboard, like `/dashboard/123/leveling`. */
+export function featureAt(address: string) {
+  const [, dashboard, , path] = address.split('/');
+  return dashboard === 'dashboard' && path ? FEATURE_GROUPS.flatMap(({ pages }) => pages).find((page) => page.path === path) : undefined;
+}
+
 /** Their own settings, which aren't tied to a server. */
 export const ME_PATH = '/dashboard/me';
 export const mePath = (path?: string) => `${ME_PATH}${path ? `/${path}` : ''}`;

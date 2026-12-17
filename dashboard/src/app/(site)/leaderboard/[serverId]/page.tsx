@@ -34,12 +34,13 @@ async function load({ params, searchParams }: Props) {
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
-  const [{ server }, t] = await Promise.all([load(props), getTranslations('leaderboard')]);
+  const [{ server }, t, query] = await Promise.all([load(props), getTranslations('leaderboard'), props.searchParams]);
   return {
     ...(await pageMetadata({
       title: t('title', { server: server.name }),
       description: t('about', { server: server.name }),
       path: leaderboardPath(server.id),
+      query: { period: single(query.period) },
     })),
     // It has people's names, which aren't for search engines
     robots: { index: false, follow: false },

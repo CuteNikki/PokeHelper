@@ -9,10 +9,17 @@ import { GLOBAL_LEVELING_PATH, globalLevelingHref, leaderboardPath, LEVELING_BOA
 import { pageMetadata } from '@/lib/metadata';
 import { getSession } from '@/lib/session';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('leaderboard.globalLeveling');
+export async function generateMetadata({ searchParams }: PageProps<'/leaderboard/leveling'>): Promise<Metadata> {
+  const [t, query] = await Promise.all([getTranslations('leaderboard.globalLeveling'), searchParams]);
+  const board = LEVELING_BOARDS.find((entry) => entry === query.board) ?? LEVELING_BOARDS[0];
   return {
-    ...(await pageMetadata({ title: t('title'), description: t('about.servers'), path: GLOBAL_LEVELING_PATH })),
+    ...(await pageMetadata({
+      title: t('title'),
+      description: t('about.servers'),
+      now: t(`about.${board}`),
+      path: GLOBAL_LEVELING_PATH,
+      query: { board, period: single(query.period) },
+    })),
     // It has people's and servers' names, which aren't for search engines
     robots: { index: false, follow: false },
   };

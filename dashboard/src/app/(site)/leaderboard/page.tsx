@@ -9,10 +9,11 @@ import { countingPath, GLOBAL_BOARDS, GLOBAL_PATH, globalHref, single } from '@/
 import { pageMetadata } from '@/lib/metadata';
 import { getSession } from '@/lib/session';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('leaderboard.global');
+export async function generateMetadata({ searchParams }: PageProps<'/leaderboard'>): Promise<Metadata> {
+  const [t, query] = await Promise.all([getTranslations('leaderboard.global'), searchParams]);
+  const board = GLOBAL_BOARDS.find((entry) => entry === query.board) ?? GLOBAL_BOARDS[0];
   return {
-    ...(await pageMetadata({ title: t('title'), description: t('about.highest'), path: GLOBAL_PATH })),
+    ...(await pageMetadata({ title: t('title'), description: t('about.highest'), now: t(`about.${board}`), path: GLOBAL_PATH, query: { board } })),
     // It has people's and servers' names, which aren't for search engines
     robots: { index: false, follow: false },
   };

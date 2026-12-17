@@ -14,6 +14,11 @@ const nextConfig: NextConfig = {
   // Read while the site runs
   outputFileTracingIncludes: {
     '/*': ['./docs/**/*', './legal/**/*', './texts/**/*'],
+    '/og/**': [
+      './node_modules/@twemoji/svg/*.svg',
+      './node_modules/@fontsource/{nunito,geist}/files/*-{500,800,900}-normal.woff',
+      './public/{mascots,seasons}/*.png',
+    ],
     '/emoji/[file]': ['./node_modules/@twemoji/svg/*.svg'],
     '/emoji-data/[locale]/[file]': ['./node_modules/emojibase-data/{en,de}/data.json', './node_modules/emojibase-data/en/shortcodes/iamcal.json'],
   },

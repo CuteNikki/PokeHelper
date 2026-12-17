@@ -1,19 +1,32 @@
 import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import { getFormatter, getTranslations } from 'next-intl/server';
+import { cache } from 'react';
 
 import { Refresh } from '@/components/site/refresh';
 import { PingHistory } from '@/components/status/ping-history';
 import { UptimeHistory } from '@/components/status/uptime-history';
 import { fetchStatus, fetchStatusHistory } from '@/lib/bot';
 import { pageMetadata } from '@/lib/metadata';
+import { statusFormat } from '@/lib/status-format';
+import { uptimeOf } from '@/lib/status-history';
 import { cn } from 'cn';
 
 const REFRESH_SECONDS = 30;
 
+/** Asked once for the page and what its link shows. Offline, restarting or not connected to Discord yet all look the same from here. */
+const getStatus = cache(() => Promise.all([fetchStatus().catch(() => null), fetchStatusHistory()]));
+
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('pages.status');
-  return pageMetadata({ title: t('title'), description: t('about'), path: '/status' });
+  await connection();
+  const [t, format, [status, history]] = await Promise.all([getTranslations('pages.status'), getFormatter(), getStatus()]);
+  const uptime = history && uptimeOf(history.days);
+  const now = [
+    status ? t('online') : t('offline'),
+    status && status.ping !== null && `${t('ping')}: ${t('pingValue', { ms: status.ping })}`,
+    uptime !== null && `${t('history.uptime')}: ${statusFormat(format).percent(uptime)} (${t('history.last90')})`,
+  ].filter((part) => typeof part === 'string');
+  return pageMetadata({ title: t('title'), description: t('about'), now: now.join(' · '), path: '/status' });
 }
 
 export default async function Page() {
@@ -21,8 +34,7 @@ export default async function Page() {
   await connection();
   const t = await getTranslations('pages.status');
   const format = await getFormatter();
-  // Offline, restarting or not connected to Discord yet all look the same from here
-  const [status, history] = await Promise.all([fetchStatus().catch(() => null), fetchStatusHistory()]);
+  const [status, history] = await getStatus();
   const facts = status && [
     { label: t('ping'), value: status.ping === null ? t('pingUnknown') : t('pingValue', { ms: status.ping }) },
     { label: t('since'), value: format.relativeTime(new Date(status.since)) },

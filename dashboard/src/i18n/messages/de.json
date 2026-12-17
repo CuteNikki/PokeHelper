@@ -446,6 +446,10 @@
       "about": "Die Bedingungen für die Nutzung von Poke Helper."
     }
   },
+  "share": {
+    "asOf": "Stand: {time}",
+    "more": "und {count} weitere"
+  },
   "pages": {
     "leaderboard": {
       "label": "Bestenlisten",

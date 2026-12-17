@@ -1,7 +1,7 @@
 import { cn } from 'cn';
 
 /** The first letters of up to two words, like Discord shows a server without an icon. */
-const initialsOf = (name: string) =>
+export const initialsOf = (name: string) =>
   name
     .split(/\s+/)
     // Not a dash between two words
