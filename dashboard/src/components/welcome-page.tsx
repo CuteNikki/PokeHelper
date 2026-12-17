@@ -190,7 +190,7 @@ function MessageTab({ data, kind, settings, defaults, joinRoles, onChange }: Mes
       content={settings.content}
       defaultText={() => defaults.text[kind]}
       defaultColor={defaults.color[kind]}
-      examples={examplesFor(kind, defaults, tEditor)}
+      examples={examplesFor(kind, defaults, tEditor, data.cards?.presets)}
       previewHint={tEditor('preview.hint')}
       settings={
         <>

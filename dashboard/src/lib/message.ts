@@ -1,5 +1,6 @@
 import type {
   Box as BoxOf,
+  CardPresetAnswer,
   MessageButton,
   Picture,
   PictureSource,
@@ -225,6 +226,12 @@ export const withPicture = (id: string, text: string, url: string): Block => ({
 export const dividerBlock = (id: string, line = true): Block => ({ id, type: 'divider', line, spacing: 'small' });
 export const slotBlock = (slot: SlotName): Block => ({ id: slot, type: 'slot', slot });
 export const picturesBlock = (id: string, url: string): Block => ({ id, type: 'pictures', pictures: [newPicture({ url }, `${id}-picture`)] });
+/** A drawn card in one of the looks, as a picture of its own. */
+const cardBlock = (id: string, preset: CardPresetAnswer): Block => ({
+  id,
+  type: 'pictures',
+  pictures: [newPicture({ card: structuredClone(preset.card) }, `${id}-picture`)],
+});
 /** A row of buttons that link somewhere, to be changed to the server's own links. */
 export const linkButtons = (id: string, labels: string[]): Block => ({
   id,
@@ -251,8 +258,12 @@ export const EXAMPLE_COLORS = {
   gray: 0x80848e,
 } as const;
 
-/** Messages to start from, in the editor's language, so nobody begins with an empty one. The first is the one every server has until it's changed. */
-export function examplesFor(kind: MessageKind, defaults: WelcomeAnswer['defaults'], t: EditorTexts): Example[] {
+/**
+ * Messages to start from, in the editor's language, so nobody begins with an empty one. The first is the one every server has until it's
+ * changed. With the card looks, some have a drawn card.
+ */
+export function examplesFor(kind: MessageKind, defaults: WelcomeAnswer['defaults'], t: EditorTexts, looks: CardPresetAnswer[] = []): Example[] {
+  const look = (id: string) => looks.find((preset) => preset.id === id);
   const example = (name: keyof Messages['editor']['example'], parts: MessageContent['parts']): Example => ({
     name: t(`example.${name}.name`),
     description: t(`example.${name}.about`),
@@ -277,6 +288,11 @@ export function examplesFor(kind: MessageKind, defaults: WelcomeAnswer['defaults
       example('stats', [
         boxOf('stats-box', EXAMPLE_COLORS.red, [textBlock('stats-title', text('leaveStatsTitle')), textBlock('stats-list', text('leaveStatsList'))]),
       ]),
+      ...withLook(look('elegant'), (preset) =>
+        example('drawnGoodbye', [
+          boxOf('drawn-goodbye-box', EXAMPLE_COLORS.gray, [textBlock('drawn-goodbye-text', text('leaveSendOff')), cardBlock('drawn-goodbye-card', preset)]),
+        ]),
+      ),
     ];
   }
   return [
@@ -305,5 +321,15 @@ export function examplesFor(kind: MessageKind, defaults: WelcomeAnswer['defaults
       textBlock('spotlight-text', text('welcomeSpotlight')),
       linkButtons('spotlight-buttons', [t('exampleText.welcomeSpotlightRules'), t('exampleText.welcomeSpotlightRoles')]),
     ]),
+    ...withLook(look('nightSky'), (preset) => example('drawnCard', [textBlock('drawn-text', text('welcomeLine')), cardBlock('drawn-card', preset)])),
+    ...withLook(look('sunset'), (preset) =>
+      example('drawnSteps', [
+        boxOf('drawn-steps-box', EXAMPLE_COLORS.orange, [cardBlock('drawn-steps-card', preset), textBlock('drawn-steps-list', text('stepsList'))]),
+        linkButtons('drawn-steps-buttons', [t('exampleText.welcomeSpotlightRules'), t('exampleText.welcomeSpotlightRoles')]),
+      ]),
+    ),
   ];
 }
+
+/** An example with a card in a look, or none when the look isn't there, like where cards can't be drawn. */
+const withLook = (preset: CardPresetAnswer | undefined, make: (preset: CardPresetAnswer) => Example): Example[] => (preset ? [make(preset)] : []);

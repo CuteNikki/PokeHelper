@@ -583,6 +583,18 @@
       "greetingCard": {
         "name": "Glückwunschkarte",
         "about": "Vom ganzen Server, mit seinem Icon"
+      },
+      "drawnCard": {
+        "name": "Gezeichnete Karte",
+        "about": "Ein kurzes Willkommen mit einer Karte mit Avatar und Namen"
+      },
+      "drawnSteps": {
+        "name": "Karte und erste Schritte",
+        "about": "Eine gezeichnete Karte in einem Kasten, die ersten Schritte und Buttons"
+      },
+      "drawnGoodbye": {
+        "name": "Gezeichneter Abschied",
+        "about": "Ein freundlicher Satz mit einer Karte mit Avatar und Namen"
       }
     },
     "slotExample": {
