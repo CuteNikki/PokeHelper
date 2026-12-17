@@ -44,7 +44,15 @@ const VIDEO = 'guide/';
 const COMPONENTS: Components = {
   img: ({ src, alt = '' }) => {
     if (typeof src === 'string' && src.startsWith(VIDEO)) {
-      return <GuideVideo name={src.slice(VIDEO.length)} label={alt} className='mt-6 rounded-2xl border shadow-lg shadow-primary/5 dark:shadow-black/30' />;
+      // Read while the site runs, as they're kept apart from it, or else in public/guides
+      return (
+        <GuideVideo
+          base={process.env.GUIDES_URL ?? '/guides'}
+          name={src.slice(VIDEO.length)}
+          label={alt}
+          className='mt-6 rounded-2xl border shadow-lg shadow-primary/5 dark:shadow-black/30'
+        />
+      );
     }
     if (typeof src !== 'string' || !src.startsWith(PICTURE)) throw new Error(`Guides only show the bot's messages, not ${String(src)}`);
     return (

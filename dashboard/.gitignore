@@ -4,3 +4,6 @@ next-env.d.ts
 *.tsbuildinfo
 .env*
 !.env.example
+
+# The recorded guides, kept apart from the repository, see GUIDES_URL in .env.example
+/public/guides/

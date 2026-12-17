@@ -23,14 +23,15 @@ const useHydrated = () =>
   );
 
 /** Where a recorded guide is, in a language and theme, as a video or its still. */
-const sourceOf = (name: string, language: string, theme: 'light' | 'dark', kind: 'mp4' | 'webp') =>
-  `/guides/${LANGUAGES.includes(language) ? language : 'en'}/${name}-${theme}.${kind}`;
+const sourceOf = (base: string, name: string, language: string, theme: 'light' | 'dark', kind: 'mp4' | 'webp') =>
+  `${base}/${LANGUAGES.includes(language) ? language : 'en'}/${name}-${theme}.${kind}`;
 
 /**
  * A recorded guide of the dashboard with its captions, in the page's language and theme. It plays like a GIF while it's on the screen,
  * muted and over and over, and can be paused. For those who asked for less motion it waits on its last frame until it's played.
+ * `base` is where the recordings are, without a slash at the end.
  */
-export function GuideVideo({ name, label, className }: { name: string; label: string; className?: string }) {
+export function GuideVideo({ base, name, label, className }: { base: string; name: string; label: string; className?: string }) {
   const t = useTranslations('docs.video');
   const language = useLocale();
   const { resolvedTheme } = useTheme();
@@ -59,7 +60,7 @@ export function GuideVideo({ name, label, className }: { name: string; label: st
         // eslint-disable-next-line @next/next/no-img-element -- made in its size, and next/image would add nothing
         <img
           key={still}
-          src={sourceOf(name, language, still, 'webp')}
+          src={sourceOf(base, name, language, still, 'webp')}
           alt=''
           width={SIZE.width}
           height={SIZE.height}
@@ -71,8 +72,8 @@ export function GuideVideo({ name, label, className }: { name: string; label: st
         <video
           key={theme}
           ref={video}
-          src={sourceOf(name, language, theme, 'mp4')}
-          poster={sourceOf(name, language, theme, 'webp')}
+          src={sourceOf(base, name, language, theme, 'mp4')}
+          poster={sourceOf(base, name, language, theme, 'webp')}
           width={SIZE.width}
           height={SIZE.height}
           muted
