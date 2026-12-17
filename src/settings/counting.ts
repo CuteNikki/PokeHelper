@@ -97,7 +97,7 @@ export const countingSettings = createSettingsPanel<GuildCounting>({
     {
       type: 'boolean',
       key: 'publicLeaderboard',
-      defaultValue: false,
+      defaultValue: true,
       label: (t) => t('counting.settings.publicLeaderboard.label'),
       description: (t) => t('counting.settings.publicLeaderboard.description'),
       get: (config) => config.publicLeaderboard,

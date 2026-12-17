@@ -126,7 +126,7 @@ export const levelingSettings = createSettingsPanel<LevelingConfig>({
       type: 'boolean',
       key: 'publicLeaderboard',
       category: 'general',
-      defaultValue: false,
+      defaultValue: true,
       label: (t) => t('leveling.settings.publicLeaderboard.label'),
       description: (t) => t('leveling.settings.publicLeaderboard.description'),
       get: (config) => config.publicLeaderboard,

@@ -277,7 +277,7 @@ model GuildCounting {
   allowMath          Boolean @default(false)
   milestoneReactions Boolean @default(false)
   // Whether everyone can see the game on the website, where it's ranked with the other servers' ones
-  publicLeaderboard  Boolean @default(false)
+  publicLeaderboard  Boolean @default(true)
   channelId          String
 
   // State
@@ -434,7 +434,7 @@ model GuildLeveling {
   // Whether being in voice earns XP too, besides chatting
   voiceXp           Boolean @default(true)
   // Whether everyone can see the leaderboard on the website
-  publicLeaderboard Boolean @default(false)
+  publicLeaderboard Boolean @default(true)
 
   // Level ups
   // Whether level ups are announced. Members level up and get their rewards either way
