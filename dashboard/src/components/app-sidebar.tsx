@@ -26,25 +26,23 @@ import { useLeaving } from '@/components/unsaved-provider';
 import { UserMenu } from '@/components/user-menu';
 import type { DiscordUser } from '@/lib/discord';
 import { guideFor } from '@/lib/docs';
-import { FEATURE_GROUPS, serverPath } from '@/lib/pages';
+import { FEATURE_GROUPS, ME_PAGES, ME_PATH, mePath, serverPath } from '@/lib/pages';
 import type { ServerList } from '@/lib/servers';
 
 interface AppSidebarProps {
-  server: ServerSummary;
+  /** The server whose pages are listed, or null for their own settings. */
+  server: ServerSummary | null;
   list: ServerList;
   user: DiscordUser;
 }
 
-/** The pages of a server, by group. Without a server, while it loads, they're in place but lead nowhere yet. */
-function Pages({ serverId }: { serverId?: string }) {
-  const t = useTranslations();
+/** A page's link: null for a feature without a page here, undefined while the server loads. */
+function PageItem({ name, icon: Icon, href, isActive }: { name: string; icon: LucideIcon; href: string | null | undefined; isActive: boolean }) {
   const pathname = usePathname();
   const { leaveLink } = useLeaving();
   const { setOpenMobile } = useSidebar();
-
-  // A page's link: null for a feature without a page here, undefined while the server loads
-  const item = (name: string, Icon: LucideIcon, href: string | null | undefined, isActive = pathname === href) => (
-    <SidebarMenuItem key={name}>
+  return (
+    <SidebarMenuItem>
       {href ? (
         <SidebarMenuButton asChild isActive={isActive}>
           <a
@@ -67,13 +65,22 @@ function Pages({ serverId }: { serverId?: string }) {
       )}
     </SidebarMenuItem>
   );
+}
+
+/** The pages of a server, by group. Without a server, while it loads, they're in place but lead nowhere yet. */
+function Pages({ serverId }: { serverId?: string }) {
+  const t = useTranslations();
+  const pathname = usePathname();
   const pathTo = (path?: string) => (serverId ? serverPath(serverId, path) : undefined);
+  const overview = pathTo();
 
   return (
     <SidebarContent inert={!serverId}>
       <SidebarGroup>
         <SidebarGroupContent>
-          <SidebarMenu>{item(t('dashboard.overview'), LayoutDashboard, pathTo())}</SidebarMenu>
+          <SidebarMenu>
+            <PageItem name={t('dashboard.overview')} icon={LayoutDashboard} href={overview} isActive={pathname === overview} />
+          </SidebarMenu>
         </SidebarGroupContent>
       </SidebarGroup>
       {FEATURE_GROUPS.map((group) => (
@@ -86,12 +93,56 @@ function Pages({ serverId }: { serverId?: string }) {
                 const name = page.card ? t(`dashboard.cards.${page.card.name}.title`) : t(`guides.${slug}.title`);
                 const href = page.path ? pathTo(page.path) : null;
                 // Also for what's on it, like one of the role menus
-                return item(name, page.card?.icon ?? icon, href, pathname === href || pathname.startsWith(`${href}/`));
+                return (
+                  <PageItem
+                    key={name}
+                    name={name}
+                    icon={page.card?.icon ?? icon}
+                    href={href}
+                    isActive={pathname === href || (href !== null && href !== undefined && pathname.startsWith(`${href}/`))}
+                  />
+                );
               })}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
       ))}
+    </SidebarContent>
+  );
+}
+
+/** The pages of their own settings. */
+function MePages() {
+  const t = useTranslations();
+  const pathname = usePathname();
+  return (
+    <SidebarContent>
+      <SidebarGroup>
+        <SidebarGroupContent>
+          <SidebarMenu>
+            <PageItem name={t('dashboard.overview')} icon={LayoutDashboard} href={ME_PATH} isActive={pathname === ME_PATH} />
+          </SidebarMenu>
+        </SidebarGroupContent>
+      </SidebarGroup>
+      <SidebarGroup>
+        <SidebarGroupLabel>{t('me.group')}</SidebarGroupLabel>
+        <SidebarGroupContent>
+          <SidebarMenu>
+            {ME_PAGES.map((page) => {
+              const href = mePath(page.path);
+              return (
+                <PageItem
+                  key={page.path}
+                  name={t(`me.${page.name}.title`)}
+                  icon={page.icon}
+                  href={href}
+                  isActive={pathname === href || pathname.startsWith(`${href}/`)}
+                />
+              );
+            })}
+          </SidebarMenu>
+        </SidebarGroupContent>
+      </SidebarGroup>
     </SidebarContent>
   );
 }
@@ -125,9 +176,9 @@ export function AppSidebar({ server, list, user }: AppSidebarProps) {
   return (
     <Sidebar>
       <Header>
-        <ServerSwitcher server={server} {...list} />
+        <ServerSwitcher server={server} user={user} {...list} />
       </Header>
-      <Pages serverId={server.id} />
+      {server ? <Pages serverId={server.id} /> : <MePages />}
       <SidebarFooter>
         <UserMenu user={user} />
       </SidebarFooter>
@@ -135,14 +186,14 @@ export function AppSidebar({ server, list, user }: AppSidebarProps) {
   );
 }
 
-/** The sidebar while a server loads, the same but for what comes from Discord. */
-export function AppSidebarSkeleton() {
+/** The sidebar while a server loads, the same but for what comes from Discord. With `isMe`, for their own settings. */
+export function AppSidebarSkeleton({ isMe = false }: { isMe?: boolean }) {
   return (
     <Sidebar>
       <Header>
         <ButtonSkeleton lines={2} />
       </Header>
-      <Pages />
+      {isMe ? <MePages /> : <Pages />}
       <SidebarFooter>
         <ButtonSkeleton round lines={1} />
       </SidebarFooter>

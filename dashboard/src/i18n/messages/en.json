@@ -42,7 +42,8 @@
       "terms": "Terms",
       "imprint": "Imprint",
       "disclaimer": "Poke Helper is a fan project. It isn't affiliated with Nintendo, Game Freak, The Pokémon Company or Discord."
-    }
+    },
+    "yourSettings": "Your settings"
   },
   "notFound": {
     "title": "Nothing here",
@@ -328,7 +329,9 @@
       "none": "No server found.",
       "servers": "Your servers",
       "add": "Add {bot} to",
-      "all": "All servers"
+      "all": "All servers",
+      "yourSettings": "Your settings",
+      "you": "You"
     },
     "state": {
       "active": "{count} active",
@@ -2352,6 +2355,217 @@
       "placePrizes": "Every prize by place needs a name, and is for 1 to {winners} winners.",
       "claim": "The time to claim is at least 5 minutes and at most 30 days, or empty.",
       "sameRole": "A role can only be required, blocked or give bonus entries, not more than one."
+    }
+  },
+  "me": {
+    "group": "Your settings",
+    "overview": {
+      "title": "Your settings",
+      "intro": "What's yours in every server and in DMs: reminders, birthday, friend codes and more.",
+      "change": "Change",
+      "changeOf": "Change {name}",
+      "states": {
+        "reminders": "{count, plural, one {# reminder} other {# reminders}}, next {next}",
+        "noReminders": "No reminders",
+        "noBirthday": "Not set",
+        "friendCodes": "{count} of {max} saved",
+        "away": "Away since {since}",
+        "notAway": "Not away",
+        "hidden": "Hidden on the website",
+        "shown": "Shown on the website"
+      }
+    },
+    "timezone": {
+      "browser": "This browser's",
+      "all": "All",
+      "placeholder": "Pick a timezone",
+      "search": "Find a timezone"
+    },
+    "reminders": {
+      "title": "Reminders",
+      "about": "Things the bot reminds you of, once or again and again.",
+      "sections": {
+        "time": "Time",
+        "reminders": "Reminders"
+      },
+      "timezone": {
+        "label": "Timezone",
+        "hint": "Dates and times of new reminders are in it, also with /remind. Until you pick one, it's your browser's."
+      },
+      "hint": "They come by DM. The ones set in a channel with /remind go there.",
+      "none": "No reminders yet.",
+      "repeats": {
+        "once": "once",
+        "daily": "every day",
+        "weekly": "every week",
+        "monthly": "every month",
+        "yearly": "every year"
+      },
+      "delivery": {
+        "dm": "By DM",
+        "channel": "In #{channel}"
+      },
+      "new": {
+        "button": "New reminder",
+        "title": "New reminder",
+        "text": "It comes by DM, on the day and at the time in {timezone}.",
+        "cancel": "Cancel",
+        "create": "Create",
+        "done": "Reminder set."
+      }
+    },
+    "reminder": {
+      "back": "Back to your reminders",
+      "sections": {
+        "reminder": "Reminder",
+        "delete": "Delete"
+      },
+      "text": {
+        "label": "Text",
+        "hint": "What you're reminded of.",
+        "placeholder": "Feed the cat"
+      },
+      "date": {
+        "label": "Date",
+        "hint": "When it goes off, or first goes off when it repeats."
+      },
+      "time": {
+        "label": "Time",
+        "hint": "In the timezone it was set in."
+      },
+      "repeat": {
+        "label": "Repeats",
+        "hint": "How often it goes off again.",
+        "once": "Once",
+        "daily": "Every day",
+        "weekly": "Every week",
+        "monthly": "Every month",
+        "yearly": "Every year"
+      },
+      "delivery": {
+        "label": "Sent",
+        "hint": "Where it goes. One set by DM can't go to a channel.",
+        "gone": "In its channel, which is gone"
+      },
+      "delete": {
+        "label": "Delete reminder",
+        "hint": "It won't go off anymore.",
+        "button": "Delete",
+        "title": "Delete this reminder?",
+        "confirmHint": "It won't go off anymore.",
+        "confirm": "Delete",
+        "cancel": "Keep it",
+        "done": "Reminder deleted."
+      },
+      "problems": {
+        "text": "A reminder needs a text.",
+        "when": "Pick a date and a time."
+      },
+      "past": "That time has passed, pick a later one."
+    },
+    "birthday": {
+      "title": "Birthday",
+      "about": "Your birthday, announced in the servers you pick.",
+      "sections": {
+        "birthday": "Birthday",
+        "servers": "Where it's announced",
+        "delete": "Delete"
+      },
+      "date": {
+        "label": "Date",
+        "hint": "The year is only shown with your age."
+      },
+      "showAge": {
+        "label": "Show my age",
+        "hint": "Says how old you turn when it's announced."
+      },
+      "timezone": {
+        "label": "Timezone",
+        "hint": "Your birthday starts at midnight in it."
+      },
+      "serversHint": "Only servers that announce birthdays do so.",
+      "everywhere": {
+        "label": "Every server",
+        "hint": "Also the ones you join later."
+      },
+      "noServers": "You don't share a server with Poke Helper yet.",
+      "problem": "Pick the date of your birthday.",
+      "delete": {
+        "label": "Delete birthday",
+        "hint": "It's not announced anymore.",
+        "button": "Delete",
+        "title": "Delete your birthday?",
+        "confirmHint": "It's not announced anymore, in any server.",
+        "confirm": "Delete",
+        "cancel": "Keep it",
+        "done": "Birthday deleted."
+      }
+    },
+    "friendCodes": {
+      "title": "Friend codes",
+      "about": "Your codes, which anyone can look up with /friendcode.",
+      "sections": {
+        "codes": "Your codes"
+      },
+      "hint": "Leave one empty to not have it. Spaces and dashes are fine.",
+      "games": {
+        "nintendoSwitch": "Nintendo Switch",
+        "pokemonGo": "Pokémon GO",
+        "pokemonSleep": "Pokémon Sleep",
+        "tcgPocket": "Pokémon TCG Pocket"
+      },
+      "problem": "That's not a {game} code, which looks like {example}."
+    },
+    "away": {
+      "title": "Away",
+      "about": "Tell people you're away when they mention you, like with /afk.",
+      "sections": {
+        "status": "Status",
+        "mentions": "Mentions"
+      },
+      "hint": "In every server at once. Sending a message sets you back.",
+      "away": {
+        "label": "I'm away",
+        "hint": "People who mention you are told."
+      },
+      "reason": {
+        "label": "Why",
+        "hint": "Said to whoever mentions you.",
+        "placeholder": "Sleeping"
+      },
+      "mentionsHint": "Who mentioned you while you're away. They're forgotten once you're back.",
+      "noMentions": "Nobody mentioned you yet.",
+      "notAway": "You're not away.",
+      "someone": "Someone",
+      "unknownPlace": "A server the bot left"
+    },
+    "privacy": {
+      "title": "Privacy & data",
+      "about": "Where you're shown, and everything stored about you.",
+      "sections": {
+        "website": "Website",
+        "data": "Your data"
+      },
+      "hidden": {
+        "label": "Hide me on leaderboards",
+        "hint": "Your name and picture are left out on the website's leaderboards."
+      },
+      "dataHint": "What Poke Helper stores about you, in every server. The <policy>privacy policy</policy> says what it is.",
+      "download": {
+        "label": "Download your data",
+        "hint": "As a file, like with /privacy.",
+        "button": "Download"
+      },
+      "delete": {
+        "label": "Delete your data",
+        "hint": "Levels, reminders, birthday, codes and more, in every server.",
+        "button": "Delete everything",
+        "title": "Delete everything about you?",
+        "confirmHint": "Your levels, reminders, birthday, friend codes and entries go, in every server. Servers keep their moderation cases. This can't be undone.",
+        "confirm": "Delete everything",
+        "cancel": "Keep it",
+        "done": "Your data is deleted."
+      }
     }
   }
 }

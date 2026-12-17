@@ -95,17 +95,24 @@ export async function fetchUser(token: string): Promise<DiscordUser> {
 const ADMINISTRATOR = BigInt(1) << BigInt(3);
 const MANAGE_SERVER = BigInt(1) << BigInt(5);
 
-async function fetchServers(token: string): Promise<DiscordServer[]> {
-  const servers = await ask<{ id: string; name: string; icon: string | null; owner: boolean; permissions: string }[]>('/users/@me/guilds', token);
-  return servers
-    .filter(({ owner, permissions }) => owner || (BigInt(permissions) & (ADMINISTRATOR | MANAGE_SERVER)) !== BigInt(0))
-    .map(({ id, name, icon }) => ({ id, name, icon: icon && picture(`icons/${id}/${icon}`) }));
+interface JoinedServer extends DiscordServer {
+  isManaged: boolean;
 }
 
-const known = new Map<string, { servers: Promise<DiscordServer[]>; until: number }>();
+async function fetchServers(token: string): Promise<JoinedServer[]> {
+  const servers = await ask<{ id: string; name: string; icon: string | null; owner: boolean; permissions: string }[]>('/users/@me/guilds', token);
+  return servers.map(({ id, name, icon, owner, permissions }) => ({
+    id,
+    name,
+    icon: icon && picture(`icons/${id}/${icon}`),
+    isManaged: owner || (BigInt(permissions) & (ADMINISTRATOR | MANAGE_SERVER)) !== BigInt(0),
+  }));
+}
 
-/** The servers someone manages, which are remembered for a moment. */
-export function managedServers(token: string): Promise<DiscordServer[]> {
+const known = new Map<string, { servers: Promise<JoinedServer[]>; until: number }>();
+
+/** Every server someone is on, which are remembered for a moment. */
+function joinedServers(token: string): Promise<JoinedServer[]> {
   const now = Date.now();
   for (const [entry, { until }] of known) if (until < now) known.delete(entry);
   const remembered = known.get(token);
@@ -117,3 +124,11 @@ export function managedServers(token: string): Promise<DiscordServer[]> {
   servers.catch(() => known.delete(token));
   return servers;
 }
+
+const withoutManaged = ({ isManaged: _, ...server }: JoinedServer): DiscordServer => server;
+
+/** The servers someone manages. */
+export const managedServers = async (token: string) => (await joinedServers(token)).filter((server) => server.isManaged).map(withoutManaged);
+
+/** Every server someone is on, also ones they don't manage, for what's about them, like where their birthday is announced. */
+export const allServers = async (token: string) => (await joinedServers(token)).map(withoutManaged);

@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { BookOpen, LayoutDashboard, LogOut, Plus } from 'lucide-react';
+import { BookOpen, LayoutDashboard, LogOut, Plus, UserCog } from 'lucide-react';
 import Link from 'next/link';
 import { startTransition } from 'react';
 
@@ -15,6 +15,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import type { DiscordUser } from '@/lib/discord';
+import { ME_PATH } from '@/lib/pages';
 
 /** Who's logged in, with where they can go from anywhere on the site. */
 export function AccountMenu({ user }: { user: DiscordUser }) {
@@ -32,6 +33,12 @@ export function AccountMenu({ user }: { user: DiscordUser }) {
           <Link href='/dashboard' prefetch={false}>
             <LayoutDashboard />
             {t('site.servers')}
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href={ME_PATH} prefetch={false}>
+            <UserCog />
+            {t('site.yourSettings')}
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>

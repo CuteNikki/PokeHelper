@@ -5,7 +5,8 @@ import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel } from '@
 
 interface SectionProps {
   title: string;
-  hint?: string;
+  /** Text, which can have a link. */
+  hint?: React.ReactNode;
   /** A button for the whole section, beside its title. */
   action?: React.ReactNode;
   className?: string;
@@ -33,7 +34,8 @@ export function Section({ title, hint, action, className, children }: SectionPro
 interface SettingProps {
   /** The ID of its control. */
   id?: string;
-  label: string;
+  /** Text, or text with a picture, like a server's icon. */
+  label: React.ReactNode;
   hint?: React.ReactNode;
   /** Whether the control needs room, so it goes under the text where there's little, unlike a switch. */
   wide?: boolean;

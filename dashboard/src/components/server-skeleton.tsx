@@ -1,7 +1,6 @@
 import { AppSidebarSkeleton } from '@/components/app-sidebar';
 import { OverviewSkeleton } from '@/components/dashboard-skeletons';
 import { BirthdaysSkeleton } from '@/components/birthdays-page';
-import { ByPage } from '@/components/by-page';
 import { CountingSkeleton } from '@/components/counting-page';
 import { CustomMessagesSkeleton } from '@/components/custom-messages/list-page';
 import { CustomMessageSkeleton } from '@/components/custom-messages/message-page';
@@ -19,11 +18,43 @@ import { TempVoiceSkeleton } from '@/components/temporary-voice-page';
 import { TicketPanelsSkeleton } from '@/components/tickets/list-page';
 import { TicketPanelSkeleton } from '@/components/tickets/panel-page';
 import { TicketTypeSkeleton } from '@/components/tickets/type-page';
+import { AwaySkeleton } from '@/components/me/away-page';
+import { BirthdaySkeleton } from '@/components/me/birthday-page';
+import { FriendCodesSkeleton } from '@/components/me/friend-codes-page';
+import { MeOverviewSkeleton } from '@/components/me/overview';
+import { PrivacySkeleton } from '@/components/me/privacy-page';
+import { ReminderSkeleton } from '@/components/me/reminder-page';
+import { RemindersSkeleton } from '@/components/me/reminders-page';
+import { ByPage, ByPlace } from '@/components/by-page';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { WelcomeSkeleton } from '@/components/welcome-page';
 
-/** A server's page before its sidebar is there, with the coming page's own skeleton. */
-export function ServerSkeleton() {
+/** Their own settings before the sidebar is there, with the coming page's own skeleton. */
+function MeSkeleton() {
+  return (
+    <SidebarProvider>
+      <AppSidebarSkeleton isMe />
+      <SidebarInset className='min-w-0'>
+        <ByPage
+          pages={{
+            reminders: <RemindersSkeleton />,
+            'reminders/*': <ReminderSkeleton />,
+            birthday: <BirthdaySkeleton />,
+            'friend-codes': <FriendCodesSkeleton />,
+            away: <AwaySkeleton />,
+            privacy: <PrivacySkeleton />,
+          }}
+          fallback={<MeOverviewSkeleton />}
+        />
+      </SidebarInset>
+    </SidebarProvider>
+  );
+}
+
+/** A server's page before its sidebar is there, with the coming page's own skeleton. Or their own settings, which are in the same place. */
+export const ServerSkeleton = () => <ByPlace server={<ServerPageSkeleton />} me={<MeSkeleton />} />;
+
+function ServerPageSkeleton() {
   return (
     <SidebarProvider>
       <AppSidebarSkeleton />

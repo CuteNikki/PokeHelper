@@ -1,6 +1,6 @@
 import type { FeatureCardName, FeatureName } from 'bot/api';
 import type { LucideIcon } from 'lucide-react';
-import { UserMinus, UserPlus } from 'lucide-react';
+import { AlarmClock, Cake, Handshake, Moon, ShieldCheck, UserMinus, UserPlus } from 'lucide-react';
 import type { Messages } from 'next-intl';
 
 /** A feature's settings. Its name and icon are the ones of its guide, unless it's a part of a feature with a card of its own. */
@@ -51,3 +51,17 @@ export const FEATURE_GROUPS: { label: keyof Messages['dashboard']['groups']; pag
 export const cardOf = (page: FeaturePage): FeatureCardName => page.card?.name ?? page.feature;
 
 export const serverPath = (serverId: string, path?: string) => `/dashboard/${serverId}${path ? `/${path}` : ''}`;
+
+/** Their own settings, which aren't tied to a server. */
+export const ME_PATH = '/dashboard/me';
+export const mePath = (path?: string) => `${ME_PATH}${path ? `/${path}` : ''}`;
+
+/** The pages of their own settings, after the overview. */
+export const ME_PAGES = [
+  { path: 'reminders', name: 'reminders', icon: AlarmClock },
+  { path: 'birthday', name: 'birthday', icon: Cake },
+  { path: 'friend-codes', name: 'friendCodes', icon: Handshake },
+  { path: 'away', name: 'away', icon: Moon },
+  { path: 'privacy', name: 'privacy', icon: ShieldCheck },
+] as const satisfies { path: string; name: string; icon: LucideIcon }[];
+export type MePage = (typeof ME_PAGES)[number]['name'];

@@ -42,7 +42,8 @@
       "terms": "Nutzungsbedingungen",
       "imprint": "Impressum",
       "disclaimer": "Poke Helper ist ein Fanprojekt und steht in keiner Verbindung zu Nintendo, Game Freak, The Pokémon Company oder Discord."
-    }
+    },
+    "yourSettings": "Deine Einstellungen"
   },
   "notFound": {
     "title": "Hier ist nichts",
@@ -328,7 +329,9 @@
       "none": "Kein Server gefunden.",
       "servers": "Deine Server",
       "add": "{bot} hinzufügen zu",
-      "all": "Alle Server"
+      "all": "Alle Server",
+      "yourSettings": "Deine Einstellungen",
+      "you": "Du"
     },
     "state": {
       "active": "{count} aktiv",
@@ -2352,6 +2355,217 @@
       "placePrizes": "Jeder Preis nach Platz braucht einen Namen und ist für 1 bis {winners} Gewinner.",
       "claim": "Die Zeit zum Abholen ist mindestens 5 Minuten und höchstens 30 Tage, oder leer.",
       "sameRole": "Eine Rolle kann nur benötigt, gesperrt oder eine Bonus-Rolle sein, nicht mehreres."
+    }
+  },
+  "me": {
+    "group": "Deine Einstellungen",
+    "overview": {
+      "title": "Deine Einstellungen",
+      "intro": "Was dir gehört, in jedem Server und in DMs: Erinnerungen, Geburtstag, Freundescodes und mehr.",
+      "change": "Ändern",
+      "changeOf": "{name} ändern",
+      "states": {
+        "reminders": "{count, plural, one {# Erinnerung} other {# Erinnerungen}}, nächste {next}",
+        "noReminders": "Keine Erinnerungen",
+        "noBirthday": "Nicht eingetragen",
+        "friendCodes": "{count} von {max} gespeichert",
+        "away": "Abwesend seit {since}",
+        "notAway": "Nicht abwesend",
+        "hidden": "Auf der Website versteckt",
+        "shown": "Auf der Website sichtbar"
+      }
+    },
+    "timezone": {
+      "browser": "Dieser Browser",
+      "all": "Alle",
+      "placeholder": "Zeitzone wählen",
+      "search": "Zeitzone suchen"
+    },
+    "reminders": {
+      "title": "Erinnerungen",
+      "about": "Woran dich der Bot erinnert, einmal oder immer wieder.",
+      "sections": {
+        "time": "Zeit",
+        "reminders": "Erinnerungen"
+      },
+      "timezone": {
+        "label": "Zeitzone",
+        "hint": "Daten und Uhrzeiten neuer Erinnerungen sind in ihr, auch mit /remind. Bis du eine wählst, die deines Browsers."
+      },
+      "hint": "Sie kommen per DM. Die, die du mit /remind in einem Kanal gesetzt hast, kommen dort.",
+      "none": "Noch keine Erinnerungen.",
+      "repeats": {
+        "once": "einmal",
+        "daily": "jeden Tag",
+        "weekly": "jede Woche",
+        "monthly": "jeden Monat",
+        "yearly": "jedes Jahr"
+      },
+      "delivery": {
+        "dm": "Per DM",
+        "channel": "In #{channel}"
+      },
+      "new": {
+        "button": "Neue Erinnerung",
+        "title": "Neue Erinnerung",
+        "text": "Sie kommt per DM, am Tag und zur Uhrzeit in {timezone}.",
+        "cancel": "Abbrechen",
+        "create": "Erstellen",
+        "done": "Erinnerung gesetzt."
+      }
+    },
+    "reminder": {
+      "back": "Zurück zu deinen Erinnerungen",
+      "sections": {
+        "reminder": "Erinnerung",
+        "delete": "Löschen"
+      },
+      "text": {
+        "label": "Text",
+        "hint": "Woran du erinnert wirst.",
+        "placeholder": "Katze füttern"
+      },
+      "date": {
+        "label": "Datum",
+        "hint": "Wann sie kommt, oder das erste Mal, wenn sie sich wiederholt."
+      },
+      "time": {
+        "label": "Uhrzeit",
+        "hint": "In der Zeitzone, in der sie gesetzt wurde."
+      },
+      "repeat": {
+        "label": "Wiederholt sich",
+        "hint": "Wie oft sie wieder kommt.",
+        "once": "Einmal",
+        "daily": "Jeden Tag",
+        "weekly": "Jede Woche",
+        "monthly": "Jeden Monat",
+        "yearly": "Jedes Jahr"
+      },
+      "delivery": {
+        "label": "Kommt",
+        "hint": "Wohin sie geht. Eine per DM kann nicht in einen Kanal.",
+        "gone": "In ihrem Kanal, den es nicht mehr gibt"
+      },
+      "delete": {
+        "label": "Erinnerung löschen",
+        "hint": "Sie kommt dann nicht mehr.",
+        "button": "Löschen",
+        "title": "Diese Erinnerung löschen?",
+        "confirmHint": "Sie kommt dann nicht mehr.",
+        "confirm": "Löschen",
+        "cancel": "Behalten",
+        "done": "Erinnerung gelöscht."
+      },
+      "problems": {
+        "text": "Eine Erinnerung braucht einen Text.",
+        "when": "Wähl ein Datum und eine Uhrzeit."
+      },
+      "past": "Die Zeit ist schon vorbei, wähl eine spätere."
+    },
+    "birthday": {
+      "title": "Geburtstag",
+      "about": "Dein Geburtstag, angekündigt in den Servern, die du wählst.",
+      "sections": {
+        "birthday": "Geburtstag",
+        "servers": "Wo er angekündigt wird",
+        "delete": "Löschen"
+      },
+      "date": {
+        "label": "Datum",
+        "hint": "Das Jahr wird nur mit deinem Alter gezeigt."
+      },
+      "showAge": {
+        "label": "Mein Alter zeigen",
+        "hint": "Sagt bei der Ankündigung, wie alt du wirst."
+      },
+      "timezone": {
+        "label": "Zeitzone",
+        "hint": "Dein Geburtstag beginnt um Mitternacht in ihr."
+      },
+      "serversHint": "Nur Server, die Geburtstage ankündigen, tun das.",
+      "everywhere": {
+        "label": "Jeder Server",
+        "hint": "Auch die, denen du später beitrittst."
+      },
+      "noServers": "Du hast noch keinen Server mit Poke Helper gemeinsam.",
+      "problem": "Wähl das Datum deines Geburtstags.",
+      "delete": {
+        "label": "Geburtstag löschen",
+        "hint": "Er wird dann nicht mehr angekündigt.",
+        "button": "Löschen",
+        "title": "Deinen Geburtstag löschen?",
+        "confirmHint": "Er wird dann in keinem Server mehr angekündigt.",
+        "confirm": "Löschen",
+        "cancel": "Behalten",
+        "done": "Geburtstag gelöscht."
+      }
+    },
+    "friendCodes": {
+      "title": "Freundescodes",
+      "about": "Deine Codes, die alle mit /friendcode nachsehen können.",
+      "sections": {
+        "codes": "Deine Codes"
+      },
+      "hint": "Lass einen leer, um ihn nicht zu haben. Leerzeichen und Striche sind okay.",
+      "games": {
+        "nintendoSwitch": "Nintendo Switch",
+        "pokemonGo": "Pokémon GO",
+        "pokemonSleep": "Pokémon Sleep",
+        "tcgPocket": "Pokémon TCG Pocket"
+      },
+      "problem": "Das ist kein {game}-Code, der so aussieht: {example}."
+    },
+    "away": {
+      "title": "Abwesend",
+      "about": "Sag Leuten, dass du weg bist, wenn sie dich erwähnen, wie mit /afk.",
+      "sections": {
+        "status": "Status",
+        "mentions": "Erwähnungen"
+      },
+      "hint": "In allen Servern auf einmal. Wenn du eine Nachricht schreibst, bist du wieder da.",
+      "away": {
+        "label": "Ich bin weg",
+        "hint": "Wer dich erwähnt, bekommt Bescheid."
+      },
+      "reason": {
+        "label": "Warum",
+        "hint": "Wird allen gesagt, die dich erwähnen.",
+        "placeholder": "Schlafen"
+      },
+      "mentionsHint": "Wer dich erwähnt hat, während du weg bist. Sie werden vergessen, wenn du wieder da bist.",
+      "noMentions": "Noch hat dich niemand erwähnt.",
+      "notAway": "Du bist nicht abwesend.",
+      "someone": "Jemand",
+      "unknownPlace": "Ein Server, den der Bot verlassen hat"
+    },
+    "privacy": {
+      "title": "Datenschutz & Daten",
+      "about": "Wo du gezeigt wirst, und alles, was über dich gespeichert ist.",
+      "sections": {
+        "website": "Website",
+        "data": "Deine Daten"
+      },
+      "hidden": {
+        "label": "Mich in Bestenlisten verstecken",
+        "hint": "Dein Name und Bild fehlen in den Bestenlisten auf der Website."
+      },
+      "dataHint": "Was Poke Helper über dich speichert, in jedem Server. Die <policy>Datenschutzerklärung</policy> sagt, was das ist.",
+      "download": {
+        "label": "Deine Daten herunterladen",
+        "hint": "Als Datei, wie mit /privacy.",
+        "button": "Herunterladen"
+      },
+      "delete": {
+        "label": "Deine Daten löschen",
+        "hint": "Level, Erinnerungen, Geburtstag, Codes und mehr, in jedem Server.",
+        "button": "Alles löschen",
+        "title": "Alles über dich löschen?",
+        "confirmHint": "Deine Level, Erinnerungen, dein Geburtstag, deine Freundescodes und Teilnahmen werden gelöscht, in jedem Server. Server behalten ihre Moderationsfälle. Das lässt sich nicht rückgängig machen.",
+        "confirm": "Alles löschen",
+        "cancel": "Behalten",
+        "done": "Deine Daten sind gelöscht."
+      }
     }
   }
 }

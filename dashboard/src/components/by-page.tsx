@@ -13,3 +13,9 @@ export function ByPage({ pages, fallback }: ByPageProps) {
   const [page = '', ...items] = usePathname().split('/').slice(3);
   return pages[[page, ...items.map(() => '*')].join('/')] ?? fallback;
 }
+
+/** A server's skeleton, or one of their own settings, which are at /dashboard/me, as a loading file doesn't know which is coming. */
+export function ByPlace({ server, me }: { server: React.ReactNode; me: React.ReactNode }) {
+  const [, , place] = usePathname().split('/');
+  return place === 'me' ? me : server;
+}

@@ -22,6 +22,9 @@ import type {
   LevelingSaveInput,
   LogsAnswer,
   LogsSaveInput,
+  MeAnswer,
+  MyBirthday,
+  MyReminderInput,
   GlobalLeaderboardAnswer,
   GlobalLevelingAnswer,
   PublicCountingAnswer,
@@ -225,3 +228,25 @@ export const putWelcome = (userId: string, serverId: string, input: WelcomeSaveI
   ask<WelcomeAnswer>(userId, `${serverPath(serverId)}/welcome`, 'PUT', input);
 export const postWelcomeTest = (userId: string, serverId: string, input: WelcomeTestInput) =>
   ask<WelcomeTestAnswer>(userId, `${serverPath(serverId)}/welcome/test`, 'POST', input);
+
+/** What's about them and not tied to a server, with the servers they're on, to offer the ones they share with the bot. */
+const mePath = (path: string, servers: string[], query: Record<string, string> = {}) =>
+  `/me${path}?${new URLSearchParams({ servers: servers.join(','), ...query })}`;
+export const fetchMe = (userId: string, servers: string[]) => ask<MeAnswer>(userId, mePath('', servers));
+export const putMyTimezone = (userId: string, servers: string[], timezone: string) => ask<MeAnswer>(userId, mePath('/timezone', servers), 'PUT', { timezone });
+export const postMyReminder = (userId: string, servers: string[], input: MyReminderInput, locale: string) =>
+  ask<MeAnswer>(userId, mePath('/reminders', servers, { locale }), 'POST', input);
+export const putMyReminder = (userId: string, servers: string[], id: string, input: MyReminderInput) =>
+  ask<MeAnswer>(userId, mePath(`/reminders/${encodeURIComponent(id)}`, servers), 'PUT', input);
+export const deleteMyReminder = (userId: string, servers: string[], id: string) =>
+  ask<MeAnswer>(userId, mePath(`/reminders/${encodeURIComponent(id)}`, servers), 'DELETE');
+export const putMyBirthday = (userId: string, servers: string[], input: MyBirthday) => ask<MeAnswer>(userId, mePath('/birthday', servers), 'PUT', input);
+export const deleteMyBirthday = (userId: string, servers: string[]) => ask<MeAnswer>(userId, mePath('/birthday', servers), 'DELETE');
+export const putMyFriendCodes = (userId: string, servers: string[], input: MeAnswer['friendCodes']) =>
+  ask<MeAnswer>(userId, mePath('/friend-codes', servers), 'PUT', input);
+export const putMyAfk = (userId: string, servers: string[], reason: string | null) => ask<MeAnswer>(userId, mePath('/afk', servers), 'PUT', { reason });
+export const deleteMyAfk = (userId: string, servers: string[]) => ask<MeAnswer>(userId, mePath('/afk', servers), 'DELETE');
+export const putMyWebsite = (userId: string, servers: string[], hidden: boolean) => ask<MeAnswer>(userId, mePath('/website', servers), 'PUT', { hidden });
+/** Everything stored about them, as it's downloaded. */
+export const fetchMyData = (userId: string) => request(userId, '/me/data', 'GET');
+export const deleteMyData = (userId: string) => ask<null>(userId, '/me', 'DELETE');
