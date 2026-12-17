@@ -16,6 +16,7 @@ import { deleteTicketPanel as deleteTicketPanelFromDatabase, getTicketPanel, get
 
 import { isMessageGone } from 'utility/discord';
 import { DiscordLimits } from 'utility/discordLimits';
+import { usableEmoji } from 'utility/emoji';
 import { guildTranslate, type Translate } from 'utility/i18next';
 import { logger } from 'utility/logger';
 import { buildSlotMessage } from 'utility/messages/slots';
@@ -54,7 +55,8 @@ function typeComponents(panel: TicketPanel, t: Translate) {
         panel.types.map((type) => {
           const option = new StringSelectMenuOptionBuilder().setLabel(type.name.slice(0, DiscordLimits.optionLabelLength)).setValue(type.id);
           if (type.description) option.setDescription(type.description.slice(0, DiscordLimits.optionLabelLength));
-          return type.emoji ? option.setEmoji(type.emoji) : option;
+          const emoji = usableEmoji(type.emoji);
+          return emoji ? option.setEmoji(emoji) : option;
         }),
       );
     return [...note, new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(select)];
@@ -70,7 +72,8 @@ function typeComponents(panel: TicketPanel, t: Translate) {
             .setLabel(type.name.slice(0, DiscordLimits.buttonLabelLength))
             .setStyle(ButtonStyle.Secondary)
             .setDisabled(!panel.enabled);
-          return type.emoji ? button.setEmoji(type.emoji) : button;
+          const emoji = usableEmoji(type.emoji);
+          return emoji ? button.setEmoji(emoji) : button;
         }),
       ),
     );

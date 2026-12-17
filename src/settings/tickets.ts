@@ -32,7 +32,7 @@ import {
 import { formatPermissions } from 'utility/discord';
 import { DiscordLimits } from 'utility/discordLimits';
 import { formatDuration, formatNumber, HOUR } from 'utility/duration';
-import { MAX_EMOJI_LENGTH, parseEmoji } from 'utility/emoji';
+import { MAX_EMOJI_LENGTH, parseEmoji, usableEmoji } from 'utility/emoji';
 import { buttonIcon, serverEmojis } from 'utility/emojis';
 import type { Translate } from 'utility/i18next';
 import { HEAD_TEXT_ID, simpleText, simpleTitle, withText, withTitle } from 'utility/messages/slots';
@@ -583,7 +583,8 @@ export function renderTicketTypeList(panel: TicketPanel, guild: Guild, t: Transl
             .addOptions(
               panel.types.map((type) => {
                 const option = new StringSelectMenuOptionBuilder().setLabel(type.name.slice(0, DiscordLimits.optionLabelLength)).setValue(type.id);
-                return type.emoji ? option.setEmoji(type.emoji) : option;
+                const emoji = usableEmoji(type.emoji);
+                return emoji ? option.setEmoji(emoji) : option;
               }),
             ),
         ),

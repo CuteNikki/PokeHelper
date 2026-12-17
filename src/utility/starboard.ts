@@ -37,7 +37,7 @@ import {
 import { isDiscordError, isMessageGone } from 'utility/discord';
 import { DiscordLimits } from 'utility/discordLimits';
 import { DAY, formatNumber, SECOND } from 'utility/duration';
-import { customEmojiId } from 'utility/emoji';
+import { customEmojiId, usableEmoji } from 'utility/emoji';
 import { guildTranslate, type Translate } from 'utility/i18next';
 import { logger } from 'utility/logger';
 import { KeyedQueue } from 'utility/queue';
@@ -81,7 +81,8 @@ export function isIgnoredChannel(config: Pick<GuildStarboard, 'ignoredChannelIds
   return [channelId, parent?.id, parent?.parentId].some((id) => id && config.ignoredChannelIds.includes(id));
 }
 
-const emojiOf = (config: Pick<GuildStarboard, 'emoji'>) => config.emoji ?? DEFAULT_STAR_EMOJI;
+/** The starboard's emoji, or the default one while it's locked, as nobody can react with it then. */
+const emojiOf = (config: Pick<GuildStarboard, 'emoji'>) => usableEmoji(config.emoji) ?? DEFAULT_STAR_EMOJI;
 const thresholdOf = (config: Pick<GuildStarboard, 'threshold'>) => config.threshold ?? DEFAULT_THRESHOLD;
 
 /** Names a picture can be uploaded with: by its ID, so removing one doesn't rename the others, and by its place, as older posts used. */
