@@ -24,6 +24,9 @@ const READ_PER_WORD = 280;
 const READ_LEAST = 1200;
 /** How fast text is typed, in milliseconds per character. */
 const TYPING = 55;
+/** How often and how long to wait for something to stop moving, in milliseconds. */
+const SETTLE = 100;
+const SETTLE_TRIES = 30;
 /** How much of the screen what's looked at fills at most. */
 const FIT = 0.92;
 
@@ -102,16 +105,31 @@ export class Director {
   /** Where something is in the page inside the frame, without the camera. */
   private boxOf = (target: Locator) => target.evaluate(boxIn);
 
+  /** Where something is once it stopped moving, like while the page scrolls smoothly or a bar comes in below. */
+  private async settledBox(target: Locator) {
+    let box = await this.boxOf(target);
+    for (let tries = 0; tries < SETTLE_TRIES; tries++) {
+      await this.wait(SETTLE);
+      const now = await this.boxOf(target);
+      if (now.x === box.x && now.y === box.y && now.width === box.width && now.height === box.height) return now;
+      box = now;
+    }
+    return box;
+  }
+
+  /** The point of something a click goes to: a little to the left of the middle of wide things, like where a label starts. */
+  private clickPoint = (box: { x: number; y: number; width: number; height: number }): [number, number] => [
+    box.x + Math.min(box.width / 2, box.width * 0.3 + 40),
+    box.y + box.height / 2,
+  ];
+
   /**
    * Bring something into the frame and the camera to it: scrolled to the middle of the page if it's out of sight, then shown at `zoom`
    * with it as near the middle as the page's edges allow. Zoom 1 shows the whole page again.
    */
   async look(target: Locator | null, zoom = 1.5) {
-    if (target) {
-      await target.evaluate(scrollTo);
-      await this.wait(MOVE);
-    }
-    const box = target ? await this.boxOf(target) : null;
+    if (target) await target.evaluate(scrollTo);
+    const box = target ? await this.settledBox(target) : null;
     // No closer than the whole of it fits, with a little room around it
     if (box) zoom = Math.max(1, Math.min(zoom, (STAGE.width * FIT) / box.width, (STAGE.height * FIT) / box.height));
     const center = box ? { x: box.x + box.width / 2, y: box.y + box.height / 2 } : { x: STAGE.width / 2, y: STAGE.height / 2 };
@@ -135,13 +153,17 @@ export class Director {
     // Within what it's in too, like an option far down a list
     await target.scrollIntoViewIfNeeded();
     if (look) await this.keepInView(target);
-    const box = await this.boxOf(target);
-    // A little to the left of the middle of wide things, like where a label starts, as people do
-    const inFrame: [number, number] = [box.x + Math.min(box.width / 2, box.width * 0.3 + 40), box.y + box.height / 2];
+    await this.page.evaluate(`point(${JSON.stringify(this.onScreen(...this.clickPoint(await this.settledBox(target))))})`);
+    await this.wait(MOVE);
+    // Where it is now, in case something moved it while the pointer went there
+    const inFrame = this.clickPoint(await this.settledBox(target));
     if (!(await target.evaluate(hits, inFrame))) throw new Error(`Something else is where ${String(target)} is, which a click would reach`);
     const point = this.onScreen(...inFrame);
+    // And on the screen, as the browser shows it through the camera, in case the two ever disagree
+    const shown = await target.boundingBox();
+    const isShown = shown && point.x >= shown.x && point.x <= shown.x + shown.width && point.y >= shown.y && point.y <= shown.y + shown.height;
+    if (!isShown) throw new Error(`${String(target)} isn't shown where the camera puts it`);
     await this.page.evaluate(`point(${JSON.stringify(point)})`);
-    await this.wait(MOVE);
     await this.page.evaluate(`tap(${JSON.stringify(point)})`);
     await this.page.mouse.click(point.x, point.y);
     await this.wait(CLICK);
@@ -149,7 +171,7 @@ export class Director {
 
   /** Keep the camera where it is if the thing is in what it shows, or move it there, as close as it is now. */
   private async keepInView(target: Locator) {
-    const box = await this.boxOf(target);
+    const box = await this.settledBox(target);
     const view = { width: STAGE.width / this.camera.zoom, height: STAGE.height / this.camera.zoom };
     const inside =
       box.y >= 0 &&
@@ -210,8 +232,8 @@ export function stagePage(src: string, dark: boolean, font: string) {
   return `<!DOCTYPE html><html><head><style>
 @font-face { font-family: Caption; src: url(data:font/ttf;base64,${font}); }
 * { box-sizing: border-box; }
-body { margin: 0; overflow: hidden; background: ${colors.strip}; }
-#stage { position: relative; width: ${STAGE.width}px; height: ${STAGE.height}px; overflow: hidden; }
+body { margin: 0; overflow: clip; background: ${colors.strip}; }
+#stage { position: relative; width: ${STAGE.width}px; height: ${STAGE.height}px; overflow: clip; }
 #camera { transform-origin: 0 0; transition: transform ${MOVE}ms cubic-bezier(0.4, 0, 0.2, 1); }
 iframe { display: block; border: 0; width: ${STAGE.width}px; height: ${STAGE.height}px; }
 #caption { height: ${STAGE.caption}px; display: grid; place-items: center; padding: 0 48px; border-top: 1px solid ${colors.line};
