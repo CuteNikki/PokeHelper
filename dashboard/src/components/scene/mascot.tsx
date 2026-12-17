@@ -40,7 +40,9 @@ export function Mascot({ className }: { className?: string }) {
           {SIDES.map((side) => (
             <g key={side}>
               <ellipse cx={side * 42} cy='-95' rx='13' ry='16' />
-              <circle cx={side * 42} cy='-97' r='5' fill='#fff' className={cn(LOOKS, '[--reach:6px]')} />
+              {/* The light caught in it, up on the right where the light comes from, like on its profile picture. It goes where the eye goes,
+                  rather than looking around inside it */}
+              <circle cx={side * 42 + 4} cy='-100' r='4' fill='#fff' />
             </g>
           ))}
         </g>
