@@ -2773,7 +2773,7 @@
     },
     "lines": {
       "title": "Lines",
-      "hint": "Up to four lines of text, with placeholders like {user.name}. A line that ends up empty is left out.",
+      "hint": "Up to four lines of text, with placeholders like '{'user.name'}'. A line that ends up empty is left out.",
       "add": "Add a line",
       "count": "{count} of {max}",
       "empty": "Line {position}",
@@ -2807,7 +2807,7 @@
       "badgePaddingX": "Room left and right",
       "badgePaddingY": "Room above and below",
       "shadow": "Shadow",
-      "hintServer": "Up to four lines of text, with placeholders like {server.name} and {memberCount}. A line that ends up empty is left out."
+      "hintServer": "Up to four lines of text, with placeholders like '{'server.name'}' and '{'memberCount'}'. A line that ends up empty is left out."
     },
     "descriptionServer": "The card is drawn when the message is posted, with your server's icon and name.",
     "size": {

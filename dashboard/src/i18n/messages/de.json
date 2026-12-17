@@ -2773,7 +2773,7 @@
     },
     "lines": {
       "title": "Zeilen",
-      "hint": "Bis zu vier Textzeilen, mit Platzhaltern wie {user.name}. Eine Zeile, die am Ende leer ist, fällt weg.",
+      "hint": "Bis zu vier Textzeilen, mit Platzhaltern wie '{'user.name'}'. Eine Zeile, die am Ende leer ist, fällt weg.",
       "add": "Zeile hinzufügen",
       "count": "{count} von {max}",
       "empty": "Zeile {position}",
@@ -2807,7 +2807,7 @@
       "badgePaddingX": "Platz links und rechts",
       "badgePaddingY": "Platz oben und unten",
       "shadow": "Schatten",
-      "hintServer": "Bis zu vier Textzeilen, mit Platzhaltern wie {server.name} und {memberCount}. Eine Zeile, die am Ende leer ist, fällt weg."
+      "hintServer": "Bis zu vier Textzeilen, mit Platzhaltern wie '{'server.name'}' und '{'memberCount'}'. Eine Zeile, die am Ende leer ist, fällt weg."
     },
     "descriptionServer": "Die Karte wird gezeichnet, wenn die Nachricht gepostet wird, mit Icon und Namen deines Servers.",
     "size": {
