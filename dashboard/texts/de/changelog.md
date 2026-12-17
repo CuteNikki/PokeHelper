@@ -4,6 +4,8 @@ Was es Neues bei Poke Helper gibt, das Neueste zuerst. Kleine Fehlerbehebungen s
 
 ## 17. Dezember 2026
 
+**Gezeichnete Karten für Willkommens- und Abschiedsnachrichten.** Ein Bild, das für jedes Mitglied gemacht wird, mit seinem Avatar und Namen darauf. Fang mit einem von 12 Looks an und ändere im [Karten-Designer](/docs/welcome) des Dashboards alles: Aufbau, Hintergrund, Muster, Schriften, Farben und Schatten. In Discord wählt `/welcome-config settings` einen Look.
+
 **Gesperrte Emojis machen keine Nachrichten mehr kaputt.** Verliert ein Server die Boosts, die ein Emoji braucht, sperrt Discord es und nimmt es weder auf Buttons noch als Reaktion. Poke Helper postet dann ohne es, bis die Boosts zurück sind: Ein Button behält seine Beschriftung oder zeigt den Namen des Emojis, Rollenmenüs nehmen stattdessen eine Zahl oder einen Buchstaben, und das Starboard nimmt ⭐. Deine Einstellungen behalten das Emoji, und das Dashboard markiert es mit einem Schloss.
 
 **Platzhalter in Buttons.** Buttons in Willkommens-, Abschieds-, Level-Up-, Geburtstags- und Ticket-Nachrichten können Platzhalter in Beschriftung und Link haben, etwa **Profil von {user.name}**. Das Dashboard zeigt sie ausgefüllt und warnt vor denen, die ein Button nicht zeigen kann.

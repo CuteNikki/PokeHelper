@@ -4,6 +4,8 @@ What's new in Poke Helper, newest first. Small fixes aren't listed.
 
 ## December 17, 2026
 
+**Drawn cards for welcome and leave messages.** A picture made for each member, with their avatar and name on it. Start from one of 12 looks and change everything in the dashboard's [card designer](/docs/welcome): layout, background, pattern, fonts, colors and shadows. In Discord, `/welcome-config settings` picks a look.
+
 **Locked emojis don't break messages.** When a server loses the boosts an emoji needs, Discord locks it and won't take it on buttons or as a reaction. Poke Helper now posts without it until the boosts are back: a button keeps its label or shows the emoji's name, role menus use a number or letter in its place, and the starboard uses ⭐. Your settings keep the emoji, and the dashboard marks it with a lock.
 
 **Placeholders in buttons.** Buttons on welcome, leave, level-up, birthday and ticket messages can have placeholders in their labels and links, like **Profile of {user.name}**. The dashboard shows them filled in and warns about ones a button can't show.
