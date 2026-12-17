@@ -317,7 +317,8 @@ function summaryOf(block: EditableBlock, defaultText: DefaultText, t: ReturnType
     case 'divider':
       return t('line', { line: String(block.line), spacing: block.spacing });
     case 'buttons':
-      return block.buttons.map((button) => button.label || button.emoji || t('noLabel')).join(', ') || t('noButtons');
+      // A server's emoji by its name, as it's written in full
+      return block.buttons.map((button) => button.label || button.emoji?.replace(/^<a?:(\w+):\d+>$/, ':$1:') || t('noLabel')).join(', ') || t('noButtons');
   }
 }
 
