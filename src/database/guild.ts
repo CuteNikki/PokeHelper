@@ -34,6 +34,14 @@ export const markGuildLeft = async (guildId: string, at: Date) =>
     data: { leftAt: at },
   });
 
+/** Give the guilds that have no row yet one, and return which they were: ones the bot was added to while it wasn't watching. */
+export async function addNewGuilds(guildIds: string[]) {
+  const existing = new Set((await prisma.guild.findMany({ where: { guildId: { in: guildIds } }, select: { guildId: true } })).map((guild) => guild.guildId));
+  const added = guildIds.filter((guildId) => !existing.has(guildId));
+  if (added.length > 0) await prisma.guild.createMany({ data: added.map((guildId) => ({ guildId })), skipDuplicates: true });
+  return added;
+}
+
 /** Unmark guilds the bot is in again, so their data is kept. */
 export const clearGuildsLeft = async (guildIds: string[]) =>
   prisma.guild.updateMany({

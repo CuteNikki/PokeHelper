@@ -1,6 +1,6 @@
 import type { Client } from 'discord.js';
 
-import { clearGuildsLeft, deleteGuildsLeftBefore, markOtherGuildsLeft } from 'database/guild';
+import { addNewGuilds, clearGuildsLeft, deleteGuildsLeftBefore, markOtherGuildsLeft } from 'database/guild';
 
 import { DAY } from 'utility/duration';
 import { logger } from 'utility/logger';
@@ -20,8 +20,16 @@ async function reconcileGuilds(client: Client<true>) {
   if (present.length === 0) return;
 
   const now = new Date();
-  const [left, back] = await Promise.all([markOtherGuildsLeft(present, now, (guildId) => ownsGuild(client, guildId)), clearGuildsLeft(present)]);
+  const [left, back, added] = await Promise.all([
+    markOtherGuildsLeft(present, now, (guildId) => ownsGuild(client, guildId)),
+    clearGuildsLeft(present),
+    addNewGuilds(present),
+  ]);
   if (left.count > 0 || back.count > 0) logger.info(`Guilds changed while offline: ${left.count} left, ${back.count} added back`);
+  // Like the log when it's added while online, as those come in with the others at startup
+  for (const guild of added.map((guildId) => client.guilds.cache.get(guildId)).filter((guild) => guild !== undefined)) {
+    logger.info(`Added while offline to ${guild.name} (${guild.id}, ${guild.memberCount} members), now on ${present.length} servers`);
+  }
 }
 
 async function deleteLeftGuilds(client: Client) {
