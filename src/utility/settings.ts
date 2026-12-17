@@ -98,8 +98,13 @@ interface BaseSetting<C, V> {
 
 /** A boolean, toggled with a button. */
 export type BooleanSetting<C> = BaseSetting<C, boolean> & { type: 'boolean' };
-/** One of a few options, cycled through with a button. */
-export type ChoiceSetting<C> = BaseSetting<C, string> & { type: 'choice'; options: { value: string; label: (t: Translate) => string }[] };
+/** One of a few options, cycled through with a button, or picked with a select when there are too many to cycle through. */
+export type ChoiceSetting<C> = BaseSetting<C, string> & {
+  type: 'choice';
+  options: { value: string; label: (t: Translate) => string }[];
+  /** Picked with a select, which shows this while the value is none of the options. */
+  select?: { placeholder: (t: Translate) => string };
+};
 /** A channel, picked with a channel select. Without `required`, the selection can be cleared. */
 export type ChannelSetting<C> = BaseSetting<C, string | null> & {
   type: 'channel';
@@ -450,6 +455,24 @@ function addSetting<C>(container: ContainerBuilder, context: SettingsContext, pa
     }
     case 'choice': {
       const value = setting.get(config);
+      if (setting.select) {
+        container.addTextDisplayComponents(new TextDisplayBuilder().setContent(describe(setting, t))).addActionRowComponents(
+          new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(
+            new StringSelectMenuBuilder()
+              .setCustomId(customId(panelId, page, setting.key))
+              .setPlaceholder(setting.select.placeholder(t))
+              .addOptions(
+                setting.options.slice(0, DiscordLimits.selectOptions).map((option) =>
+                  new StringSelectMenuOptionBuilder()
+                    .setLabel(option.label(t).slice(0, DiscordLimits.optionLabelLength))
+                    .setValue(option.value)
+                    .setDefault(option.value === value),
+                ),
+              ),
+          ),
+        );
+        return;
+      }
       container.addSectionComponents(
         new SectionBuilder().addTextDisplayComponents(new TextDisplayBuilder().setContent(describe(setting, t))).setButtonAccessory(
           new ButtonBuilder()
@@ -808,6 +831,12 @@ export function createSettingsPanel<C>(definition: SettingsPanelDefinition<C>): 
         }
         case 'choice': {
           const value = setting.get(config);
+          if (setting.select) {
+            // Only options there are can be saved, and picking the one that's already set changes nothing
+            const picked = input.type === 'select' ? input.values[0] : undefined;
+            if (!picked || picked === value || !setting.options.some((option) => option.value === picked)) return { page };
+            return { page, save: () => setting.set(scopeId, picked, context) };
+          }
           if (id.shown !== value) return { page, outdated: true };
           const index = setting.options.findIndex((option) => option.value === value);
           const next = setting.options[(index + 1) % setting.options.length];
