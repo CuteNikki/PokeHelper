@@ -25,7 +25,7 @@ import {
 
 import { formatPermissions, isMessageGone } from 'utility/discord';
 import { DiscordLimits } from 'utility/discordLimits';
-import { customEmojiId } from 'utility/emoji';
+import { customEmojiId, isLockedEmoji } from 'utility/emoji';
 import { guildTranslate, type Translate } from 'utility/i18next';
 import { logger } from 'utility/logger';
 import { buildSlotMessage, hasButtonEmoji, withoutButtonEmoji } from 'utility/messages/slots';
@@ -64,8 +64,25 @@ export const emojiKey = (emoji: string) => customEmojiId(emoji) ?? emoji.replace
 /** The {@link emojiKey} of a reaction's emoji. */
 export const reactionKey = (emoji: { id: string | null; name: string | null }) => emoji.id ?? emoji.name?.replaceAll('\uFE0F', '') ?? '';
 
+/** What locked emojis are shown as in a menu: numbers, then letters, different for each, and none that the menu already uses. */
+const STAND_INS = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣', '🔟', ...'🇦🇧🇨🇩🇪🇫🇬🇭🇮🇯🇰🇱🇲🇳🇴🇵'.match(/\p{RI}/gu)!];
+
+/**
+ * The menu with what its roles are picked with right now: a locked emoji, which nobody can react with or put on a button, as another one
+ * of its own, until the server gets its boosts back. The settings keep it.
+ */
+export function withShownEmojis(menu: RoleMenu): RoleMenu {
+  const locked = [...new Set(menu.roles.map((role) => role.emoji).filter(isLockedEmoji))];
+  if (locked.length === 0) return menu;
+  const used = new Set(menu.roles.map((role) => emojiKey(role.emoji)));
+  const free = STAND_INS.filter((emoji) => !used.has(emojiKey(emoji)));
+  const shown = new Map(locked.map((emoji, index) => [emoji, free[index] ?? emoji]));
+  return { ...menu, roles: menu.roles.map((role) => ({ ...role, emoji: shown.get(role.emoji) ?? role.emoji })) };
+}
+
 /** Build the message members pick their roles from. It's public, so pass the server's language. */
-export function buildRoleMenuMessage(menu: RoleMenu, t: Translate): ResponsePayload {
+export function buildRoleMenuMessage(saved: RoleMenu, t: Translate): ResponsePayload {
+  const menu = withShownEmojis(saved);
   const content = fittingContent(roleMenuContentOf(menu), roleMenuTextLength(menu.roles));
   // The note is with what roles are picked with, which the list is for reactions
   const note = menu.enabled ? [] : [new TextDisplayBuilder().setContent(subtext(t('roleMenu.message.disabled')))];
@@ -181,7 +198,8 @@ async function syncOtherMessage(guild: Guild, menu: RoleMenu) {
  * Make the bot's reactions on a menu's message match its roles. The reactions of roles taken out go first, which makes room for new ones,
  * as a message can only have 20 different reactions.
  */
-async function syncReactions(message: Message, menu: RoleMenu) {
+async function syncReactions(message: Message, saved: RoleMenu) {
+  const menu = withShownEmojis(saved);
   const wanted = new Set(menu.roles.map((role) => emojiKey(role.emoji)));
   const own = message.reactions.cache.filter((reaction) => reaction.me);
   for (const reaction of own.filter((reaction) => !wanted.has(reactionKey(reaction.emoji))).values()) await reaction.users.remove();
@@ -218,7 +236,13 @@ export async function reactionTargetProblem(guild: Guild, channelId: string, mes
 
   // Room for the menu's emoji that aren't on it yet, or for a first one when it's new, as a message takes 20 different ones
   const present = new Set(message.reactions.cache.map((reaction) => reactionKey(reaction.emoji)));
-  const needed = menu ? new Set(menu.roles.map((role) => emojiKey(role.emoji)).filter((key) => !present.has(key))).size : 1;
+  const needed = menu
+    ? new Set(
+        withShownEmojis(menu)
+          .roles.map((role) => emojiKey(role.emoji))
+          .filter((key) => !present.has(key)),
+      ).size
+    : 1;
   const room = DiscordLimits.reactionsPerMessage - present.size;
   if (room <= 0) return { problem: 'noRoom' };
   return needed > room ? { problem: 'full', needed, room } : null;
@@ -247,7 +271,7 @@ export async function missingMenuReactions(guild: Guild, menu: RoleMenu): Promis
   const message = await fetchMenuMessage(guild, menu.channelId, menu.messageId).catch(() => null);
   if (!message) return [];
   const own = new Set(message.reactions.cache.filter((reaction) => reaction.me).map((reaction) => reactionKey(reaction.emoji)));
-  return [...new Set(menu.roles.map((role) => role.emoji))].filter((emoji) => !own.has(emojiKey(emoji)));
+  return [...new Set(withShownEmojis(menu).roles.map((role) => role.emoji))].filter((emoji) => !own.has(emojiKey(emoji)));
 }
 
 /** Turn all menus of a server on or off at once. The posted ones show their buttons turned off, or on again. */
@@ -304,6 +328,16 @@ export async function handleDeletedEmoji(guild: Guild, emojiId: string) {
     menuIds.add(menu.id);
   }
   for (const menuId of menuIds) await syncRoleMenuMessage(guild, menuId);
+}
+
+/** Update the messages and reactions of the menus that use an emoji that got locked or unlocked, which they show another way while it's locked. */
+export async function handleEmojiLockChange(guild: Guild, emojiId: string) {
+  const usesIt = (emoji: string) => customEmojiId(emoji) === emojiId;
+  for (const menu of await getRoleMenus(guild.id)) {
+    if (menu.roles.some((role) => usesIt(role.emoji)) || hasButtonEmoji(roleMenuContentOf(menu), usesIt)) {
+      await syncRoleMenuMessage(guild, menu.id);
+    }
+  }
 }
 
 /** Take a deleted role out of a guild's menus, and update their messages so its button is gone. */

@@ -20,7 +20,7 @@ import { guildTranslate, type Translate } from 'utility/i18next';
 import { logger } from 'utility/logger';
 import { takeCooldown } from 'utility/rateLimit';
 import { createResponse } from 'utility/response';
-import { emojiKey, reactionKey, rolePicks, syncRoleMenuMessage } from 'utility/roleMenu';
+import { emojiKey, reactionKey, rolePicks, syncRoleMenuMessage, withShownEmojis } from 'utility/roleMenu';
 import { canGiveRole } from 'utility/roles';
 
 /** How long a member waits for another DM about reactions that didn't work, so reacting again and again doesn't DM them each time. */
@@ -113,8 +113,9 @@ async function dropOtherPicks(reaction: Reaction, member: GuildMember, menu: Rol
 /** Give or take the roles of a reaction, for {@link handleMenuReaction}, while no other pick of the member runs. */
 async function applyReaction(guild: Guild, reaction: Reaction, user: User | PartialUser, key: string, added: boolean) {
   if (!(await mayHaveReactionMenu(guild.id, reaction.message.id))) return;
-  const menu = await getRoleMenuByMessageId(reaction.message.id);
-  if (menu?.guildId !== guild.id || menu.style !== 'reactions') return;
+  const saved = await getRoleMenuByMessageId(reaction.message.id);
+  if (saved?.guildId !== guild.id || saved.style !== 'reactions') return;
+  const menu = withShownEmojis(saved);
   // Usually one role, but a menu can give several for the same emoji
   const roleIds = menu.roles.filter((role) => emojiKey(role.emoji) === key).map((role) => role.roleId);
   if (roleIds.length === 0) return;

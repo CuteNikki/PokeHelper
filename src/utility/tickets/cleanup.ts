@@ -28,5 +28,15 @@ export async function handleDeletedTicketEmoji(guild: Guild, emojiId: string) {
   for (const panelId of panelIds) await syncTicketPanelMessage(guild, panelId);
 }
 
+/** Update the messages of the panels that use an emoji that got locked or unlocked, which they leave out while it's locked. */
+export async function handleTicketEmojiLockChange(guild: Guild, emojiId: string) {
+  const usesIt = (emoji: string) => customEmojiId(emoji) === emojiId;
+  for (const panel of await getTicketPanels(guild.id)) {
+    if (panel.types.some((type) => type.emoji !== null && usesIt(type.emoji)) || hasButtonEmoji(panelContentOf(panel), usesIt)) {
+      await syncTicketPanelMessage(guild, panel.id);
+    }
+  }
+}
+
 /** Take a deleted role out of the staff of every type. */
 export const handleDeletedTicketRole = (guild: Guild, roleId: string) => removeRoleFromTicketTypes(guild.id, roleId);
