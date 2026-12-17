@@ -21,7 +21,7 @@ export function MessageTabs<Kind extends string>({ kinds, labelOf, kind, onChang
       {notice}
       <TabsList>
         {kinds.map((entry) => (
-          <TabsTrigger key={entry} value={entry} className='px-2 sm:px-4'>
+          <TabsTrigger key={entry} value={entry} className='px-1 max-sm:text-xs sm:px-4'>
             {labelOf(entry)}
           </TabsTrigger>
         ))}
