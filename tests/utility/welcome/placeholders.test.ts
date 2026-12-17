@@ -1,7 +1,16 @@
 import { beforeAll, describe, expect, test } from 'bun:test';
 
 import { getTranslate, initI18Next } from 'utility/i18next';
-import { filledStyles, fillPlaceholders, formatLongDuration, isImageInput, PLACEHOLDER_NAMES, type PlaceholderValues } from 'utility/welcome/placeholders';
+import {
+  filledStyles,
+  fillPlaceholders,
+  formatLongDuration,
+  isImageInput,
+  isLinkTemplate,
+  PLACEHOLDER_NAMES,
+  PLAIN,
+  type PlaceholderValues,
+} from 'utility/welcome/placeholders';
 
 beforeAll(() => initI18Next());
 
@@ -127,12 +136,68 @@ test.each([
   expect(isImageInput(input)).toBe(expected);
 });
 
-test('fills a placeholder in every style it takes', () => {
-  expect(Object.keys(filledStyles('user.name', values(), en()))).toEqual(['']);
-  expect(Object.keys(filledStyles('memberCount', values(), en()))).toEqual(['', 'ordinal']);
+test('fills a placeholder in every style it takes, and as plain text where it can be', () => {
+  expect(Object.keys(filledStyles('user.name', values(), en()))).toEqual(['', PLAIN]);
+  expect(Object.keys(filledStyles('memberCount', values(), en()))).toEqual(['', 'ordinal', PLAIN, `${PLAIN}ordinal`]);
+  expect(Object.keys(filledStyles('server.owner', values(), en()))).toEqual(['']);
   const styles = filledStyles('user.joinedAt', values(), en());
-  expect(Object.keys(styles)).toEqual(['', 'relative', 'date', 'datelong', 'time', 'full', 'fulllong', 'duration']);
+  expect(Object.keys(styles)).toEqual([
+    '',
+    'relative',
+    'date',
+    'datelong',
+    'time',
+    'full',
+    'fulllong',
+    'duration',
+    PLAIN,
+    `${PLAIN}relative`,
+    `${PLAIN}date`,
+    `${PLAIN}datelong`,
+    `${PLAIN}duration`,
+  ]);
   for (const [style, filled] of Object.entries(styles)) {
-    expect(fillPlaceholders(`{user.joinedAt${style && `:${style}`}}`, values(), en()).text).toBe(filled);
+    const plain = style.startsWith(PLAIN);
+    const name = plain ? style.slice(PLAIN.length) : style;
+    expect(fillPlaceholders(`{user.joinedAt${name && `:${name}`}}`, values(), en(), plain ? 'plain' : 'text').text).toBe(filled);
   }
+});
+
+describe('plain text, like a button label', () => {
+  const plain = (text: string) => fillPlaceholders(text, values(), en(), 'plain');
+
+  test('names the user instead of mentioning them, without markdown', () => {
+    expect(plain('Hi {user}, welcome to {server}!').text).toBe('Hi Ni_kki, welcome to Poké *Club*!');
+  });
+
+  test('writes dates in words, without a time, which would be the same for every reader', () => {
+    expect(plain('{user.joinedAt}').text).toBe('3 months ago');
+    expect(plain('{user.joinedAt:duration}').text).toBe('3 months');
+    expect(plain('{user.joinedAt:dateLong}').text).toBe('August 29, 2026');
+    expect(plain('{user.joinedAt:time}')).toEqual({ text: '{user.joinedAt:time}', unknown: ['{user.joinedAt:time}'] });
+  });
+
+  test('leaves what can only be a mention as it was typed, to warn about', () => {
+    expect(plain('{server.owner} {user.roles} {server.rules}').unknown).toEqual(['{server.owner}', '{user.roles}', '{server.rules}']);
+  });
+});
+
+describe('links', () => {
+  const link = (text: string) => fillPlaceholders(text, values(), en(), 'link').text;
+
+  test('makes what goes in a link safe for it, but keeps a link as it is', () => {
+    expect(link('https://example.com/?name={user.name}&server={server}')).toBe('https://example.com/?name=Ni_kki&server=Pok%C3%A9%20*Club*');
+    expect(link('{server.vanity}')).toBe('https://discord.gg/pokeclub');
+  });
+
+  test.each([
+    ['https://example.com', true],
+    ['https://example.com/{user.id}', true],
+    ['{server.vanity}', true],
+    ['{server.vanity}/more', true],
+    ['example.com/{user.id}', false],
+    ['https://{user.name} space', false],
+  ])('%p can be a link once filled in: %p', (url, expected) => {
+    expect(isLinkTemplate(url)).toBe(expected);
+  });
 });

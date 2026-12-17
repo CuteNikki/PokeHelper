@@ -133,4 +133,26 @@ describe('fillWelcomeContent', () => {
     const { content } = fill(free(long('a'), long('b'), long('c')));
     expect(blocksOf(content).map((block) => (block.type === 'text' ? block.text.length : 0))).toEqual([2500, 1500]);
   });
+
+  test('fills in the labels and links of buttons, leaving out one whose link ends up not being one', () => {
+    const button = (id: string, label: string, url: string) => ({
+      id,
+      label,
+      emoji: null,
+      color: 'secondary' as const,
+      action: { type: 'link' as const, url },
+    });
+    const { content, brokenLinks, unknown } = fill(
+      free(
+        { id: 'a', type: 'text', text: 'Hi', accessory: { type: 'button', button: button('b1', 'Profile of {user}', 'https://example.com/{user.name}') } },
+        { id: 'c', type: 'buttons', buttons: [button('b2', '{server.owner}', 'https://example.com'), button('b3', 'Join', '{server.vanity}')] },
+      ),
+    );
+    expect(content.parts).toEqual([
+      { id: 'a', type: 'text', text: 'Hi', accessory: { type: 'button', button: button('b1', 'Profile of Red', 'https://example.com/Red') } },
+      { id: 'c', type: 'buttons', buttons: [button('b2', '{server.owner}', 'https://example.com')] },
+    ]);
+    expect(brokenLinks).toEqual(['{server.vanity}']);
+    expect(unknown).toEqual(['{server.owner}']);
+  });
 });

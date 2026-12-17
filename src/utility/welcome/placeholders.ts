@@ -2,6 +2,7 @@ import { channelMention, escapeMarkdown, roleMention, type TimestampStylesString
 
 import { DAY, formatNumber, HOUR, MINUTE } from 'utility/duration';
 import type { Translate } from 'utility/i18next';
+import { isButtonLink } from 'utility/messages/content';
 
 /** What placeholders are filled with, gathered from the member and the server beforehand, so filling them doesn't need Discord. */
 export interface PlaceholderValues {
@@ -132,9 +133,17 @@ interface Placeholder {
   kind: Kind;
   /** The value, as a timestamp in milliseconds for dates, or null where there's none, like a server without a banner. */
   value: (values: PlaceholderValues, t: Translate) => string | number | null;
+  /** The value as plain text, for one that's a mention in a message, like a name in place of the user's mention. */
+  plain?: (values: PlaceholderValues, t: Translate) => string | null;
 }
 
-const text = (value: Placeholder['value']): Placeholder => ({ kind: 'text', value });
+/**
+ * Where a text is: in a message, or where Discord shows text as it is, without markdown, mentions or timestamps, like a button's label.
+ * A link is plain too, with what's put in it made safe for a link.
+ */
+export type FillMode = 'text' | 'plain' | 'link';
+
+const text = (value: Placeholder['value'], plain?: Placeholder['plain']): Placeholder => ({ kind: 'text', value, plain });
 const date = (value: (values: PlaceholderValues) => number | null): Placeholder => ({ kind: 'date', value });
 /** Roles as a list in the server's language, like @a, @b and @c. */
 const roleList = (roleIds: string[], t: Translate) => new Intl.ListFormat(t('locale'), { type: 'conjunction' }).format(roleIds.map(roleMention));
@@ -143,7 +152,10 @@ const count = (value: (values: PlaceholderValues) => number | null): Placeholder
 
 /** Every placeholder, by its name in the order they're listed. Names are matched without minding case. */
 export const PLACEHOLDERS = {
-  user: text(({ user }) => userMention(user.id)),
+  user: text(
+    ({ user }) => userMention(user.id),
+    ({ user }) => user.name,
+  ),
   'user.name': text(({ user }) => escapeMarkdown(user.name)),
   'user.username': text(({ user }) => escapeMarkdown(user.username)),
   'user.id': text(({ user }) => user.id),
@@ -227,7 +239,10 @@ const userPlaceholdersAs = (name: string) =>
 const runnerUpPlaceholders = (name: string, index: number): Record<string, Placeholder> => {
   const of = (values: PlaceholderValues) => values.winner?.ranking[index];
   return {
-    [name]: text((values) => (of(values) ? userMention(of(values)!.user.id) : null)),
+    [name]: text(
+      (values) => (of(values) ? userMention(of(values)!.user.id) : null),
+      (values) => of(values)?.user.name ?? null,
+    ),
     [`${name}.name`]: text((values) => (of(values) ? escapeMarkdown(of(values)!.user.name) : null)),
     [`${name}.xp`]: count((values) => of(values)?.place.xp ?? null),
   };
@@ -315,8 +330,42 @@ function formatDate(value: number, style: DateStyle, now: number, t: Translate):
   return time(Math.floor(value / 1000), discordStyle);
 }
 
-/** One placeholder filled in, or null if there's no such placeholder or it can't take that style. */
-function fill(name: string, style: string | undefined, values: PlaceholderValues, t: Translate): string | null {
+/** How long ago a time was, or how long until it, in words with its largest unit, like `3 months ago`. */
+function formatRelative(value: number, now: number, t: Translate): string {
+  const words = new Intl.RelativeTimeFormat(t('locale'), { numeric: 'auto' });
+  const ms = value - now;
+  const unit = DURATION_UNITS.find(([, length]) => Math.abs(ms) >= length);
+  if (!unit) return words.format(0, 'second');
+  return words.format(Math.trunc(ms / unit[1]), unit[0]);
+}
+
+/**
+ * How a date placeholder is written as plain text, where Discord shows no timestamps. Its time is left out, as it's the same for everyone
+ * rather than in each reader's own timezone, so the styles with a time can't be used.
+ */
+function formatPlainDate(value: number, style: DateStyle, now: number, t: Translate): string | null {
+  if (style === 'duration') return formatLongDuration(Math.max(0, now - value), t);
+  if (style === 'relative') return formatRelative(value, now, t);
+  if (style === 'date' || style === 'dateLong')
+    return new Date(value).toLocaleDateString(t('locale'), { dateStyle: style === 'date' ? 'short' : 'long', timeZone: 'UTC' });
+  return null;
+}
+
+/** Discord's mentions and timestamps, which plain text can't show. */
+const MENTION = /<(@[!&]?|#|t:)\d+/;
+/** Markdown's backslashes, which plain text shows. */
+const ESCAPE = /\\([^\sa-zA-Z0-9])/g;
+
+/** A text placeholder's value as plain text, or null when it can only be a mention, like a role. */
+function plainText(placeholder: Placeholder, values: PlaceholderValues, t: Translate): string | null {
+  const value = placeholder.plain ? placeholder.plain(values, t) : placeholder.value(values, t);
+  if (value === null) return '';
+  const plain = String(value).replace(ESCAPE, '$1');
+  return MENTION.test(plain) ? null : plain;
+}
+
+/** One placeholder filled in, or null if there's no such placeholder, it can't take that style, or can't be plain where it has to be. */
+function fill(name: string, style: string | undefined, values: PlaceholderValues, t: Translate, plain = false): string | null {
   const placeholder = findPlaceholder(name, values);
   if (!placeholder) return null;
   const value = placeholder.value(values, t);
@@ -324,11 +373,13 @@ function fill(name: string, style: string | undefined, values: PlaceholderValues
   switch (placeholder.kind) {
     case 'text':
       if (style !== undefined) return null;
+      if (plain) return plainText(placeholder, values, t);
       return value === null ? '' : String(value);
     case 'date': {
       const dateStyle = style === undefined ? DEFAULT_DATE_STYLE : dateStyles.get(style.toLowerCase());
       if (!dateStyle) return null;
-      return typeof value === 'number' ? formatDate(value, dateStyle, values.now, t) : t('welcome.placeholders.unknown');
+      if (typeof value !== 'number') return t('welcome.placeholders.unknown');
+      return plain ? formatPlainDate(value, dateStyle, values.now, t) : formatDate(value, dateStyle, values.now, t);
     }
     case 'count': {
       if (style !== undefined && style.toLowerCase() !== ORDINAL) return null;
@@ -348,25 +399,59 @@ export const filledPlaceholders = (values: PlaceholderValues, t: Translate) =>
     ]),
   );
 
-/** What a placeholder is filled with in each style it takes, by the style in lower case, and by '' without one. */
+/** Before a style in what a placeholder is filled with, for its plain text, like `plain:relative`, or `plain:` without a style. */
+export const PLAIN = 'plain:';
+
+/**
+ * What a placeholder is filled with in each style it takes, by the style in lower case, and by '' without one. Then the same as plain text,
+ * for a button's label or link, where it can be.
+ */
 export function filledStyles(name: string, values: PlaceholderValues, t: Translate): Record<string, string> {
-  const filled = [undefined, ...dateStyles.keys(), ORDINAL].map((style) => [style ?? '', fill(name, style, values, t)] as const);
+  const styles = [undefined, ...dateStyles.keys(), ORDINAL];
+  const filled = [
+    ...styles.map((style) => [style ?? '', fill(name, style, values, t)] as const),
+    ...styles.map((style) => [`${PLAIN}${style ?? ''}`, fill(name, style, values, t, true)] as const),
+  ];
   return Object.fromEntries(filled.filter((entry): entry is [string, string] => entry[1] !== null));
 }
 
+/** A value put in a link: as it is when it's a link itself, like {server.vanity}, or else made safe for one, like a name with spaces. */
+export const inLink = (value: string) => (isButtonLink(value) ? value : encodeURIComponent(value));
+
 /**
  * Fill in the placeholders of a text. Ones that don't exist, or with a style they don't take, are left as they were typed,
- * so a mistake shows instead of vanishing, and are returned to warn about.
+ * so a mistake shows instead of vanishing, and are returned to warn about. So are ones that can only be a mention, in plain text.
  */
-export function fillPlaceholders(text: string, values: PlaceholderValues, t: Translate): { text: string; unknown: string[] } {
+export function fillPlaceholders(text: string, values: PlaceholderValues, t: Translate, mode: FillMode = 'text'): { text: string; unknown: string[] } {
   const unknown = new Set<string>();
   const filled = text.replace(PATTERN, (match, name: string | undefined, style: string | undefined) => {
     if (name === undefined) return '{';
-    const value = fill(name, style, values, t);
+    const value = fill(name, style, values, t, mode !== 'text');
     if (value === null) unknown.add(match);
+    else if (mode === 'link') return inLink(value);
     return value ?? match;
   });
   return { text: filled, unknown: [...unknown] };
+}
+
+/** What a placeholder is taken as, to check a link with some: a link when it's where the link starts, or else a word in it. */
+const AS_LINK = 'https://discord.com';
+const AS_WORD = 'x';
+
+/**
+ * Whether a button's link works once its placeholders are filled in: a link by itself, or one with placeholders in it, like
+ * `https://example.com/{user.id}`, or that starts with one that's a link, like {server.vanity}. What it's filled with is only known once
+ * it's posted, where a button whose link doesn't work then is left out.
+ */
+export function isLinkTemplate(url: string): boolean {
+  let first = true;
+  const example = url.replace(PATTERN, (_match, name: string | undefined, _style: string | undefined, offset: number) => {
+    const atStart = first && offset === 0;
+    first = false;
+    if (name === undefined) return '{';
+    return atStart ? AS_LINK : AS_WORD;
+  });
+  return isButtonLink(example);
 }
 
 /** Whether an image setting is a picture placeholder or an https link, which is all Discord shows. */

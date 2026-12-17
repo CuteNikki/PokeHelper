@@ -113,7 +113,7 @@ export async function placeholderValuesOf(guild: Guild, userId: string, texts: s
 }
 
 /** A built message, with what's wrong in its settings, which the preview warns about. */
-export interface BuiltWelcomeMessage extends Pick<FilledContent, 'unknown' | 'missingPictures'> {
+export interface BuiltWelcomeMessage extends Pick<FilledContent, 'unknown' | 'missingPictures' | 'brokenLinks'> {
   payload: ResponsePayload;
   /** How long the text is, which counts toward the limit of the whole message. */
   textLength: number;
@@ -140,6 +140,7 @@ export async function buildWelcomeMessage(
     ),
     unknown: filled.unknown,
     missingPictures: filled.missingPictures,
+    brokenLinks: filled.brokenLinks,
     textLength: countText(shown),
   };
 }

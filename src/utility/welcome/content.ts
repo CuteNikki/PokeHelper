@@ -9,6 +9,8 @@ import {
   boxesOf,
   fromBoxlessContent,
   inOneBox,
+  isButtonLink,
+  MAX_LINK_LENGTH,
   mapBlocks,
   type MessageContent,
   type Picture,
@@ -17,8 +19,9 @@ import {
   replaceBox,
   withoutSlots,
 } from 'utility/messages/content';
+import type { MessageButton } from 'utility/messages/types';
 import { shorten } from 'utility/text';
-import { fillPlaceholders, isHttpsLink, type PlaceholderValues } from 'utility/welcome/placeholders';
+import { type FillMode, fillPlaceholders, isHttpsLink, type PlaceholderValues } from 'utility/welcome/placeholders';
 
 export type { WelcomeContent };
 
@@ -114,13 +117,18 @@ export const welcomeDefaultText =
   () =>
     t(`welcome.defaults.${kind}`);
 
-/** Every text with placeholders in the content: the texts, with the default ones written out, and the links of pictures. */
+/** What of a button can have placeholders: its label, and its link. */
+const buttonTemplates = (button: MessageButton) => [button.label ?? '', button.action.type === 'link' ? button.action.url : ''].filter(Boolean);
+
+/** Every text with placeholders in the content: the texts, with the default ones written out, the links of pictures, and buttons. */
 export function templatesOf(content: SlotContent, defaultText: DefaultText): string[] {
   return blocksOf(content).flatMap((block) => {
     if (block.type === 'pictures') return block.pictures.flatMap((picture) => linkOf(picture) ?? []);
+    if (block.type === 'buttons') return block.buttons.flatMap(buttonTemplates);
     if (block.type !== 'text') return [];
     const beside = block.accessory?.type === 'picture' ? linkOf(block.accessory.picture) : null;
-    return [block.text ?? defaultText(block.id), ...(beside ? [beside] : [])];
+    const button = block.accessory?.type === 'button' ? buttonTemplates(block.accessory.button) : [];
+    return [block.text ?? defaultText(block.id), ...(beside ? [beside] : []), ...button];
   });
 }
 
@@ -131,10 +139,13 @@ export interface FilledContent<C = MessageContent> {
   unknown: string[];
   /** The pictures that gave none, like {server.banner} on a server without a banner, as they were written. */
   missingPictures: string[];
+  /** The links of buttons that aren't links once filled in, like {server.vanity} on a server without one, as they were written. */
+  brokenLinks: string[];
 }
 
 /**
- * Fill in the placeholders, leaving out what ends up empty, as Discord refuses a message with an empty text or a picture without a link.
+ * Fill in the placeholders, leaving out what ends up empty, as Discord refuses a message with an empty text, a picture without a link, or
+ * a button without a label or a link that works.
  * @param maxLength How long all texts can be together.
  */
 export function fillContent(
@@ -146,13 +157,24 @@ export function fillContent(
 ): FilledContent<Content<Block | SlotBlock>> {
   const unknown = new Set<string>();
   const missingPictures = new Set<string>();
+  const brokenLinks = new Set<string>();
   /** What's left of the length all texts of a message can have together, as names can make them longer than they were written. */
   let room = maxLength;
 
-  const fill = (template: string) => {
-    const filled = fillPlaceholders(template, values, t);
+  const fill = (template: string, mode: FillMode = 'text') => {
+    const filled = fillPlaceholders(template, values, t, mode);
     filled.unknown.forEach((placeholder) => unknown.add(placeholder));
     return filled.text.trim();
+  };
+  // A label is plain, as Discord shows no markdown or mentions in it
+  const fillButton = (button: MessageButton): MessageButton[] => {
+    const label = button.label === null ? null : shorten(fill(button.label, 'plain'), DiscordLimits.buttonLabelLength) || null;
+    if (!label && !button.emoji) return [];
+    if (button.action.type !== 'link') return [{ ...button, label }];
+    const url = fill(button.action.url, 'link');
+    if (isButtonLink(url) && url.length <= MAX_LINK_LENGTH) return [{ ...button, label, action: { ...button.action, url } }];
+    brokenLinks.add(button.action.url);
+    return [];
   };
   const fillPicture = (picture: Picture): Picture[] => {
     const link = linkOf(picture);
@@ -167,18 +189,26 @@ export function fillContent(
       const pictures = block.pictures.flatMap(fillPicture);
       return pictures.length > 0 ? [{ ...block, pictures }] : [];
     }
+    if (block.type === 'buttons') {
+      const buttons = block.buttons.flatMap(fillButton);
+      return buttons.length > 0 ? [{ ...block, buttons }] : [];
+    }
     if (block.type !== 'text') return [block];
 
     const written = fill(block.text ?? defaultText(block.id));
     if (!written || room <= 0) return [];
     const text = shorten(written, room);
     room -= text.length;
+    if (block.accessory?.type === 'button') {
+      const [button] = fillButton(block.accessory.button);
+      return [{ ...block, text, accessory: button ? { type: 'button', button } : null }];
+    }
     if (block.accessory?.type !== 'picture') return [{ ...block, text }];
     const [picture] = fillPicture(block.accessory.picture);
     return [{ ...block, text, accessory: picture ? { type: 'picture', picture } : null }];
   });
 
-  return { content: filled, unknown: [...unknown], missingPictures: [...missingPictures] };
+  return { content: filled, unknown: [...unknown], missingPictures: [...missingPictures], brokenLinks: [...brokenLinks] };
 }
 
 export function fillWelcomeContent(content: WelcomeContent, kind: WelcomeKind, values: PlaceholderValues, t: Translate): FilledContent {

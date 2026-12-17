@@ -1297,7 +1297,8 @@
     "preview": {
       "note": "Nur du siehst diese Vorschau, mit dir als Mitglied. Niemand wurde gepingt.",
       "unknown": "{{icon.triangle-alert}} Diese Platzhalter kenne ich nicht, oder sie nehmen diesen Stil nicht, darum stehen sie da wie getippt: {{list}}",
-      "badImage": "{{icon.triangle-alert}} {{image}} hat hier kein Bild, darum wird es nicht angezeigt."
+      "badImage": "{{icon.triangle-alert}} {{image}} hat hier kein Bild, darum wird es nicht angezeigt.",
+      "badLink": "{{icon.triangle-alert}} {{url}} ist hier kein Link, darum wird sein Button nicht angezeigt."
     },
     "list": {
       "title": "### {{icon.file-text}} Platzhalter",

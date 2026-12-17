@@ -28,7 +28,7 @@ import {
   withoutSlots,
 } from 'utility/messages/content';
 import { type MentionTargets, mentionTargets } from 'utility/welcome/mentions';
-import { isHttpsLink, isImageInput } from 'utility/welcome/placeholders';
+import { isHttpsLink, isImageInput, isLinkTemplate } from 'utility/welcome/placeholders';
 
 /**
  * Reads what the dashboard sent, trusting nothing about it: everything is checked and copied over by name, so nothing else ends up in the
@@ -138,42 +138,49 @@ const asCustomSource =
     return { url };
   };
 
-const asAction: Check<ButtonAction> = (value) => {
-  const action = asFields(value);
-  if (action.type === 'role') return { type: 'role', roleId: asSnowflake(action.roleId), mode: asOneOf(ROLE_MODES)(action.mode) };
-  if (action.type === 'message') return { type: 'message', messageId: asId(action.messageId) };
-  if (action.type !== 'link') throw invalid();
-  const url = asText(MAX_LINK_LENGTH)(action.url).trim();
-  if (!isButtonLink(url)) throw new ApiError('link');
-  return { type: 'link', url };
-};
+/** What a button does. On a message with placeholders, its link can have some too, which are filled in once it's posted. */
+const asAction =
+  (placeholders: boolean): Check<ButtonAction> =>
+  (value) => {
+    const action = asFields(value);
+    if (action.type === 'role') return { type: 'role', roleId: asSnowflake(action.roleId), mode: asOneOf(ROLE_MODES)(action.mode) };
+    if (action.type === 'message') return { type: 'message', messageId: asId(action.messageId) };
+    if (action.type !== 'link') throw invalid();
+    const url = asText(MAX_LINK_LENGTH)(action.url).trim();
+    if (!(placeholders ? isLinkTemplate(url) : isButtonLink(url))) throw new ApiError('link');
+    return { type: 'link', url };
+  };
 
-const asButton: Check<MessageButton> = (value) => {
-  const button = asFields(value);
-  const label = orNull(asText(DiscordLimits.buttonLabelLength))(button.label)?.trim() || null;
-  const emoji = orNull(asText(MAX_EMOJI_LENGTH))(button.emoji);
-  // Discord refuses one with neither
-  if (!label && !emoji) throw invalid();
-  return { id: asId(button.id), label, emoji, color: asOneOf(BUTTON_COLORS)(button.color), action: asAction(button.action) };
-};
+const asButton =
+  (placeholders: boolean): Check<MessageButton> =>
+  (value) => {
+    const button = asFields(value);
+    const label = orNull(asText(DiscordLimits.buttonLabelLength))(button.label)?.trim() || null;
+    const emoji = orNull(asText(MAX_EMOJI_LENGTH))(button.emoji);
+    // Discord refuses one with neither
+    if (!label && !emoji) throw invalid();
+    return { id: asId(button.id), label, emoji, color: asOneOf(BUTTON_COLORS)(button.color), action: asAction(placeholders)(button.action) };
+  };
 
 const asAccessory =
-  (asSource: Check<PictureSource>): Check<TextAccessory> =>
+  ({ asSource, placeholders }: ContentRules): Check<TextAccessory> =>
   (value) => {
     const accessory = asFields(value);
     if (accessory.type === 'picture') return { type: 'picture', picture: asPicture(asSource)(accessory.picture) };
-    if (accessory.type === 'button') return { type: 'button', button: asButton(accessory.button) };
+    if (accessory.type === 'button') return { type: 'button', button: asButton(placeholders)(accessory.button) };
     throw invalid();
   };
 
 /** What a message takes: where its pictures can be from, and which of the bot's own parts it has to have. */
 interface ContentRules {
   asSource: Check<PictureSource>;
+  /** Whether its texts, labels and links can have placeholders, as messages about a member do. */
+  placeholders: boolean;
   slots: readonly SlotName[];
 }
 
 const asBlock =
-  ({ asSource, slots }: ContentRules): Check<WelcomeBlock | SlotBlock> =>
+  (rules: ContentRules): Check<WelcomeBlock | SlotBlock> =>
   (value) => {
     const block = asFields(value);
     const id = asId(block.id);
@@ -184,16 +191,16 @@ const asBlock =
           id,
           type: 'text',
           text: orNull(asText(DiscordLimits.messageTextLength))(block.text),
-          accessory: orNull(asAccessory(asSource))(block.accessory),
+          accessory: orNull(asAccessory(rules))(block.accessory),
         };
       case 'pictures':
-        return { id, type: 'pictures', pictures: asListOf(asPicture(asSource), MAX_GALLERY_PICTURES)(block.pictures) };
+        return { id, type: 'pictures', pictures: asListOf(asPicture(rules.asSource), MAX_GALLERY_PICTURES)(block.pictures) };
       case 'divider':
         return { id, type: 'divider', line: asBoolean(block.line), spacing: asOneOf(['small', 'large'])(block.spacing) };
       case 'buttons':
-        return { id, type: 'buttons', buttons: asListOf(asButton, DiscordLimits.buttonsPerRow)(block.buttons) };
+        return { id, type: 'buttons', buttons: asListOf(asButton(rules.placeholders), DiscordLimits.buttonsPerRow)(block.buttons) };
       case 'slot':
-        return { id, type: 'slot', slot: asOneOf(slots)(block.slot) };
+        return { id, type: 'slot', slot: asOneOf(rules.slots)(block.slot) };
       default:
         throw invalid();
     }
@@ -310,7 +317,7 @@ const asAnyContent =
 
 /** The content of a welcome or leave message, which Discord would take. */
 export const asWelcomeContentInput: Check<WelcomeContent> = (value) => {
-  const content = withoutSlots(asAnyContent({ asSource: asWelcomeSource, slots: [] })(value));
+  const content = withoutSlots(asAnyContent({ asSource: asWelcomeSource, placeholders: true, slots: [] })(value));
   if (blocksOf(content).length === 0) throw new ApiError('empty');
   return content;
 };
@@ -328,7 +335,7 @@ interface SlotRules {
 export const asSlotContentInput =
   ({ slots, defaultTexts, hasMember }: SlotRules): Check<SlotContent> =>
   (value) => {
-    const content = asAnyContent({ asSource: hasMember ? asWelcomeSource : asCustomSource(new Set()), slots })(value);
+    const content = asAnyContent({ asSource: hasMember ? asWelcomeSource : asCustomSource(new Set()), placeholders: hasMember, slots })(value);
     if (blocksOf(content).some((block) => block.type === 'text' && block.text === null && !defaultTexts.includes(block.id))) throw invalid();
     return content;
   };
@@ -340,7 +347,7 @@ export const asSlotContentInput =
 export const asDraftInput =
   (uploads: ReadonlySet<string>): Check<MessageContent> =>
   (value) =>
-    mapBlocks(withoutSlots(asAnyContent({ asSource: asCustomSource(uploads), slots: [] })(value)), (block): Block[] => {
+    mapBlocks(withoutSlots(asAnyContent({ asSource: asCustomSource(uploads), placeholders: false, slots: [] })(value)), (block): Block[] => {
       if (block.type !== 'text') return [block];
       if (block.text === null) throw invalid();
       return [{ ...block, text: block.text }];
