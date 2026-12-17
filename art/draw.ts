@@ -15,6 +15,8 @@ export const MASCOT = {
 
 /** The mascot's warm yellow, and the deeper yellow of the shade on its side, unless a theme gives it its own. */
 export const BODY: [string, string] = ['#ffdf6b', '#f0b93a'];
+/** The mascot's tummy, see-through white, so it's a paler shade of any body color. */
+export const TUMMY = 'rgba(255, 255, 255, 0.55)';
 
 /** A paler, buttery yellow, for themes with a cold light, like winter or Christmas, where the full yellow would stand out too much. */
 export const PALE_BODY: [string, string] = ['#fbeab0', '#e9cd85'];
@@ -382,14 +384,15 @@ export function mascot(
     ctx.restore();
   }
 
-  // Body, a soft rounded blob, with shading on its left, away from the light, which comes from the right like the sun and the moon
+  // Body, soft like mochi, wider at the bottom, with shading on its left, away from the light, which comes from the right like the sun
+  // and the moon
   const outline = () => {
     ctx.beginPath();
-    ctx.moveTo(-120, 80);
-    ctx.lineTo(-118, 0);
-    ctx.bezierCurveTo(-125, -120, -70, -175, 0, -175);
-    ctx.bezierCurveTo(70, -175, 125, -120, 118, 0);
-    ctx.lineTo(120, 80);
+    ctx.moveTo(-128, 80);
+    ctx.bezierCurveTo(-140, 20, -128, -60, -96, -118);
+    ctx.bezierCurveTo(-70, -162, -38, -175, 0, -175);
+    ctx.bezierCurveTo(38, -175, 70, -162, 96, -118);
+    ctx.bezierCurveTo(128, -60, 140, 20, 128, 80);
     ctx.closePath();
   };
   outline();
@@ -398,6 +401,11 @@ export function mascot(
   ctx.save();
   outline();
   ctx.clip();
+  // A paler tummy, in whatever color the body has
+  ctx.fillStyle = TUMMY;
+  ctx.beginPath();
+  ctx.ellipse(0, 22, 74, 58, 0, 0, TAU);
+  ctx.fill();
   const shade = ctx.createLinearGradient(-30, 0, -125, 0);
   // The shade's color, see-through
   shade.addColorStop(0, `${body[1]}00`);
@@ -415,16 +423,19 @@ export function mascot(
     if (blink > 0.5) {
       ctx.lineWidth = 9;
       ctx.beginPath();
-      ctx.moveTo(ex - 12, ey);
-      ctx.quadraticCurveTo(ex, ey + 8, ex + 12, ey);
+      ctx.moveTo(ex - 14, ey);
+      ctx.quadraticCurveTo(ex, ey + 9, ex + 14, ey);
       ctx.stroke();
     } else {
       ctx.beginPath();
-      ctx.ellipse(ex, ey, 13, 16, 0, 0, TAU);
+      ctx.ellipse(ex, ey, 15, 19, 0, 0, TAU);
       ctx.fill();
+      // The light caught in them: a big one up on the right, where the light comes from, and a small one down on the left
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.arc(ex + 4, ey - 5, 4, 0, TAU);
+      ctx.arc(ex + 5, ey - 6, 5, 0, TAU);
+      ctx.moveTo(ex - 5 + 2.4, ey + 8);
+      ctx.arc(ex - 5, ey + 8, 2.4, 0, TAU);
       ctx.fill();
       ctx.fillStyle = MASCOT.face;
     }
