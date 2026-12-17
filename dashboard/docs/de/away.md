@@ -14,6 +14,8 @@ Die Nachrichten, die dich erwähnt haben, kommen mit einem Link zu jeder per DM.
 
 In [deinen Einstellungen](/dashboard/me/away) auf der Website kannst du auch weggehen oder zurückkommen und sehen, wer dich bisher erwähnt hat.
 
+![Auf der Website weggehen](guide/away)
+
 > Wo viel los ist, kommt der Hinweis höchstens alle fünf Minuten.
 
 ## Befehle

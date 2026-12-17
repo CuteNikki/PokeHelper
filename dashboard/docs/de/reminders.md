@@ -17,6 +17,8 @@ Jeden Tag, jede Woche, jeden Monat oder jedes Jahr. Die Uhrzeit bleibt gleich, a
 
 `/remind list` zeigt deine Erinnerungen, um die zu löschen, die du nicht mehr brauchst. In [deinen Einstellungen](/dashboard/me/reminders) auf der Website kannst du auch neue setzen oder Text und Zeit ändern.
 
+![Eine Erinnerung auf der Website setzen](guide/reminders)
+
 > Erinnerungen, die der Bot verpasst hat, weil er offline war, kommen trotzdem noch.
 
 ## Befehle

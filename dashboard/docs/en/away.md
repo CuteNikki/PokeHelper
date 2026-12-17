@@ -14,6 +14,8 @@ The messages that mentioned you are sent to your DMs, with a link to each. The l
 
 In [your settings](/dashboard/me/away) on the website you can go away or come back too, and see who mentioned you so far.
 
+![Going away on the website](guide/away)
+
 > In a busy channel, the notice comes once every five minutes at most.
 
 ## Commands

@@ -4,6 +4,8 @@ Greet everyone who joins, say goodbye to who leaves, and give new members their 
 
 ## In the dashboard
 
+![Setting up the welcome message in the dashboard](guide/welcome)
+
 1. Open your server in the [dashboard](/dashboard) and pick **Welcome**.
 2. Pick the channel.
 3. Change the message: build it from texts, pictures and buttons, or start from an example. The preview shows it the way Discord will, with you as the member.

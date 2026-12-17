@@ -2,6 +2,8 @@ Your members count up together in one channel, each number by someone else. It s
 
 ## In the dashboard
 
+![Setting up counting in the dashboard](guide/counting)
+
 Open your server in the [dashboard](/dashboard) and pick **Counting**. Choose a channel and save, and the game starts. Lives, math and the page on the website are there too.
 
 ## In Discord

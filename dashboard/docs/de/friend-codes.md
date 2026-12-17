@@ -11,6 +11,8 @@ Schreib `/friendcode set`. Platz gibt es für:
 
 Schreib sie, wie du magst, mit oder ohne Striche, Leerzeichen oder `SW-`. Speicherst du ein Feld leer, ist der Code wieder weg. Du kannst sie auch in [deinen Einstellungen](/dashboard/me/friend-codes) auf der Website eintragen.
 
+![Einen Freundescode auf der Website eintragen](guide/friend-codes)
+
 ## Codes teilen
 
 `/friendcode view` postet deine Codes im Chat oder zeigt die von jemand anderem. Du kannst auch ein Mitglied rechtsklicken und **Apps > Freundescodes** wählen.

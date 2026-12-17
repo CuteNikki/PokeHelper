@@ -2,6 +2,8 @@ Verlos etwas, mit Regeln dafür, wer mitmachen darf. Der Bot zieht die Gewinner 
 
 ## Im Dashboard
 
+![Ein Giveaway im Dashboard starten](guide/giveaways)
+
 1. Öffne deinen Server im [Dashboard](/dashboard) und wähl **Giveaways**.
 2. Klick auf **Neues Giveaway**, mit dem Preis, dem Kanal, wie viele gewinnen und wie lange es läuft.
 3. Füg eine Beschreibung, Regeln, Extra-Lose oder Preise nach Platz hinzu. Die Vorschau zeigt den Post so, wie Discord ihn zeigt.

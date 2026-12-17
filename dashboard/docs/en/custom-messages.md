@@ -2,6 +2,8 @@ Announcements, rules or info channels, posted by the bot and built from blocks. 
 
 ## In the dashboard
 
+![Posting a rules message from the dashboard](guide/custom-messages)
+
 1. Open your server in the [dashboard](/dashboard), pick **Custom messages**, then **New message**.
 2. Give it a name and a channel, and build it from texts, pictures, buttons and boxes, or start from an example. Pictures can be uploaded.
 3. Look at the preview, then post it. Changes you save later stay a draft until you pick **Update**.

@@ -2,6 +2,8 @@ Deine Mitglieder zählen zusammen in einem Kanal hoch, jede Zahl von jemand ande
 
 ## Im Dashboard
 
+![Zählen im Dashboard einrichten](guide/counting)
+
 Öffne deinen Server im [Dashboard](/dashboard) und wähl **Zählen**. Such einen Kanal aus und speichere, schon geht das Spiel los. Leben, Mathe und die Seite auf der Website sind auch dort.
 
 ## In Discord

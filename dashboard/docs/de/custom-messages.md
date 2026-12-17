@@ -2,6 +2,8 @@ Ankündigungen, Regeln oder Info-Kanäle, vom Bot gepostet und aus Blöcken geba
 
 ## Im Dashboard
 
+![Eine Regel-Nachricht im Dashboard posten](guide/custom-messages)
+
 1. Öffne deinen Server im [Dashboard](/dashboard), wähl **Eigene Nachrichten** und dann **Neue Nachricht**.
 2. Gib ihr einen Namen und einen Kanal und bau sie aus Texten, Bildern, Buttons und Boxen, oder fang mit einem Beispiel an. Bilder kannst du hochladen.
 3. Schau dir die Vorschau an und poste sie. Was du später speicherst, bleibt ein Entwurf, bis du **Aktualisieren** wählst.

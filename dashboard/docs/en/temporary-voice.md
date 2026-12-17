@@ -2,6 +2,8 @@ Join a channel and get a voice channel of your own. It's deleted once everyone l
 
 ## In the dashboard
 
+![Adding a join channel in the dashboard](guide/temporary-voice)
+
 Make a voice channel for people to join, like "Join to create", open your server in the [dashboard](/dashboard) and pick **Temporary voice**. Add a join channel, choose your voice channel and the category the new channels go in, and save.
 
 ## In Discord

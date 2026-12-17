@@ -11,6 +11,8 @@ Type `/friendcode set`. There's room for:
 
 Type them any way you like, with or without dashes, spaces or `SW-`. Saving one empty takes it out again. You can also add them in [your settings](/dashboard/me/friend-codes) on the website.
 
+![Adding a friend code on the website](guide/friend-codes)
+
 ## Share them
 
 `/friendcode view` posts your codes in the chat, or shows someone else's. You can also right-click a member and pick **Apps > Friend codes**.

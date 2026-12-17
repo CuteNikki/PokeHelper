@@ -17,6 +17,8 @@ Every day, week, month or year. It keeps its time on the clock when summer time 
 
 `/remind list` shows your reminders, to delete the ones you no longer need. In [your settings](/dashboard/me/reminders) on the website you can also set new ones, or change their text and time.
 
+![Setting a reminder on the website](guide/reminders)
+
 > Reminders missed while the bot was offline still go off once it's back.
 
 ## Commands

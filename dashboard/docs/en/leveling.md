@@ -2,6 +2,8 @@ Members earn XP for chatting and for time in voice, level up, and can get roles 
 
 ## In the dashboard
 
+![Turning on leveling with a reward in the dashboard](guide/leveling)
+
 Open your server in the [dashboard](/dashboard) and pick **Leveling**. Level ups, reward roles, multipliers, winners, and which channels and roles earn XP are all on one page there.
 
 **Edit message** leads to what the announcements say: one for level ups, and one each for the weekly and monthly winner. They can be anything a [custom message](/docs/custom-messages) can, with several boxes, pictures and buttons. Besides the [placeholders of welcome messages](/docs/welcome), their texts take these:

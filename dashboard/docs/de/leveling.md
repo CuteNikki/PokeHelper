@@ -2,6 +2,8 @@ Mitglieder bekommen XP fürs Chatten und für Zeit in Sprachkanälen, steigen au
 
 ## Im Dashboard
 
+![Leveling mit einer Belohnung im Dashboard einschalten](guide/leveling)
+
 Öffne deinen Server im [Dashboard](/dashboard) und wähl **Leveling**. Level-Ups, Belohnungsrollen, Multiplikatoren, Sieger und welche Kanäle und Rollen XP geben sind dort alle auf einer Seite.
 
 **Bearbeiten** bei einer Nachricht führt zu dem, was in den Ankündigungen steht: eine für Level-Ups und je eine für den Wochen- und den Monatssieg. Sie können alles, was eine [eigene Nachricht](/docs/custom-messages) kann, mit mehreren Boxen, Bildern und Buttons. Neben den [Platzhaltern der Willkommensnachrichten](/docs/welcome) gehen darin diese:

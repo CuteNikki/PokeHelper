@@ -2,6 +2,8 @@ Private talks between a member and your team, opened from a panel with one click
 
 ## In the dashboard
 
+![Making a ticket panel with a type in the dashboard](guide/tickets)
+
 1. Open your server in the [dashboard](/dashboard), pick **Tickets**, then **New panel**.
 2. Add a type for each kind of ticket, like Support or Reports, and drag them into order. The panel is posted once you add the first one.
 3. Open a type to pick its staff roles and questions, where its tickets open and what happens when they close. Beside it you see how a new ticket looks.

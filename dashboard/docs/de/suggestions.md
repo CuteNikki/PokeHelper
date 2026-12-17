@@ -2,6 +2,8 @@ Deine Mitglieder schlagen etwas vor, alle stimmen ab, und dein Team antwortet.
 
 ## Im Dashboard
 
+![Vorschläge im Dashboard einrichten](guide/suggestions)
+
 Öffne deinen Server im [Dashboard](/dashboard) und wähl **Vorschläge**. Such einen Kanal aus und speichere, schon können deine Mitglieder loslegen. Wer antwortet, Threads und Grenzen sind auch dort.
 
 ## In Discord

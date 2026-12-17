@@ -4,6 +4,8 @@ Begrüß alle, die dazukommen, verabschiede, wer geht, und gib neuen Mitgliedern
 
 ## Im Dashboard
 
+![Die Willkommensnachricht im Dashboard einrichten](guide/welcome)
+
 1. Öffne deinen Server im [Dashboard](/dashboard) und wähl **Willkommen**.
 2. Wähl den Kanal.
 3. Ändere die Nachricht: bau sie aus Texten, Bildern und Buttons, oder fang mit einem Beispiel an. Du siehst sie so, wie Discord sie zeigt, mit dir als Mitglied.

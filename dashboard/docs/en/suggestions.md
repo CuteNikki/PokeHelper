@@ -2,6 +2,8 @@ Your members suggest, everyone votes, and your team answers.
 
 ## In the dashboard
 
+![Setting up suggestions in the dashboard](guide/suggestions)
+
 Open your server in the [dashboard](/dashboard) and pick **Suggestions**. Choose a channel and save, and your members can start. Who answers, threads and limits are there too.
 
 ## In Discord

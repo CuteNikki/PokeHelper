@@ -2,6 +2,8 @@ Wer was geändert, gelöscht oder betreten hat, und wann. Hilft, wenn etwas schi
 
 ## Im Dashboard
 
+![Einen Log-Kanal im Dashboard wählen](guide/logs)
+
 Mach einen Kanal, den nur dein Team sieht, öffne deinen Server im [Dashboard](/dashboard) und wähl **Server-Logs**. Mit einem **Standard-Log-Kanal** wird alles dort geloggt. Gib Gruppen, in denen viel los ist, einen eigenen Kanal, und schalte aus, was du nicht brauchst.
 
 ## In Discord

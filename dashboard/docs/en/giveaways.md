@@ -2,6 +2,8 @@ Give something away, with rules for who can enter and winners who are drawn and 
 
 ## In the dashboard
 
+![Starting a giveaway from the dashboard](guide/giveaways)
+
 1. Open your server in the [dashboard](/dashboard) and pick **Giveaways**.
 2. Press **New giveaway**, with the prize, the channel, how many win and how long it runs.
 3. Add a description, rules, bonus entries or prizes by place. The preview shows the post the way Discord will.

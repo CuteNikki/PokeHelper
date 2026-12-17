@@ -2,6 +2,8 @@ Tritt einem Kanal bei und bekomm deinen eigenen Sprachkanal. Sind alle weg, wird
 
 ## Im Dashboard
 
+![Einen Beitrittskanal im Dashboard hinzufügen](guide/temporary-voice)
+
 Mach einen Sprachkanal zum Beitreten, zum Beispiel "Kanal erstellen", öffne deinen Server im [Dashboard](/dashboard) und wähl **Temporäre Sprachkanäle**. Füg einen Beitrittskanal hinzu, such deinen Sprachkanal und die Kategorie für die neuen Kanäle aus, und speichere.
 
 ## In Discord

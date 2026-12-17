@@ -2,6 +2,8 @@ Die Nachrichten, die allen am besten gefallen haben, gesammelt in einem Kanal.
 
 ## Im Dashboard
 
+![Das Starboard im Dashboard einrichten](guide/starboard)
+
 Mach einen Kanal, in dem nur der Bot schreiben darf, öffne deinen Server im [Dashboard](/dashboard) und wähl **Starboard**. Such den Kanal, das Emoji und die Zahl der Sterne aus und speichere.
 
 ## In Discord
