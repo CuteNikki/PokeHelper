@@ -6,7 +6,7 @@ import { ApiError } from 'api/error';
 
 import { type Card, CARD_SIZE, defaultCard } from 'utility/cards/card';
 import { drawCards, hasCards } from 'utility/cards/message';
-import { cardPresets } from 'utility/cards/presets';
+import { cardPresets, presetOf } from 'utility/cards/presets';
 import { renderCard } from 'utility/cards/render';
 import { resolveCard } from 'utility/cards/resolve';
 import { isPublicAddress } from 'utility/cards/safeFetch';
@@ -103,5 +103,26 @@ describe('isPublicAddress', () => {
 
   test('take public ones', () => {
     for (const address of ['1.1.1.1', '162.159.128.233', '2606:4700::1111']) expect(isPublicAddress(address)).toBe(true);
+  });
+});
+
+describe('presetOf', () => {
+  test('finds the preset of a card whatever its words, and none for a changed look', () => {
+    const [frosted, nightSky] = cardPresets({ label: 'WELCOME', member: 'Member #{memberCount}' });
+    expect(presetOf(frosted!.card)).toBe('frosted');
+    expect(presetOf({ ...nightSky!.card, lines: nightSky!.card.lines.map((line) => ({ ...line, text: 'Hallo' })) })).toBe('nightSky');
+    expect(presetOf({ ...frosted!.card, layout: 'stack' })).toBeNull();
+    // As the database gives it back, with its fields in another order
+    const reordered = (value: unknown): unknown =>
+      Array.isArray(value)
+        ? value.map(reordered)
+        : value && typeof value === 'object'
+          ? Object.fromEntries(
+              Object.entries(value)
+                .reverse()
+                .map(([key, each]) => [key, reordered(each)]),
+            )
+          : value;
+    expect(presetOf(reordered(nightSky!.card) as Card)).toBe('nightSky');
   });
 });

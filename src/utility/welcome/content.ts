@@ -1,6 +1,6 @@
 import type { Content, SlotBlock, SlotContent, WelcomeBlock, WelcomeContent, WelcomeKind, WelcomeText } from 'api/types';
 
-import { cardTexts } from 'utility/cards/card';
+import { type Card, cardTexts } from 'utility/cards/card';
 import type { CardWords } from 'utility/cards/presets';
 import { DiscordLimits } from 'utility/discordLimits';
 import type { Translate } from 'utility/i18next';
@@ -29,6 +29,8 @@ export type { WelcomeContent };
 
 /** A picture by its link or placeholder. */
 export const pictureFrom = (id: string, url: string): Picture => ({ id, source: { url }, description: null, spoiler: false });
+/** A drawn card as a picture. */
+export const cardPicture = (card: Card): Picture => ({ id: 'card', source: { card }, description: null, spoiler: false });
 
 const defaultText = (): WelcomeText => ({
   id: 'text',
@@ -54,6 +56,9 @@ export function asWelcomeContent(value: unknown): WelcomeContent {
 const isText = (block: WelcomeBlock): block is WelcomeText => block.type === 'text';
 const isPictures = (block: WelcomeBlock): block is BlockOf<'pictures'> => block.type === 'pictures';
 const linkOf = (picture: Picture | undefined) => (picture && 'url' in picture.source ? picture.source.url : null);
+const cardOf = (picture: Picture | undefined) => (picture && 'card' in picture.source ? picture.source.card : null);
+const isLink = (picture: Picture) => 'url' in picture.source;
+const isCard = (picture: Picture) => 'card' in picture.source;
 /** The placeholders' texts of a picture: its link, or a card's lines and background link. */
 const pictureTemplates = (picture: Picture) => ('card' in picture.source ? cardTexts(picture.source.card) : [linkOf(picture) ?? []].flat());
 
@@ -67,7 +72,8 @@ export function simpleParts(content: WelcomeContent) {
   return {
     text: text?.text ?? null,
     thumbnail: text?.accessory?.type === 'picture' ? linkOf(text.accessory.picture) : null,
-    image: linkOf(blocks.find(isPictures)?.pictures[0]),
+    image: linkOf(blocks.find(isPictures)?.pictures.find(isLink)),
+    card: cardOf(blocks.find(isPictures)?.pictures.find(isCard)),
     color: boxesOf(content)[0]?.color ?? null,
   };
 }
@@ -104,13 +110,25 @@ export function withSimpleParts(content: WelcomeContent, parts: Partial<SimplePa
     changeText((block) => ({ ...block, accessory: thumbnail === null ? null : { type: 'picture', picture: pictureFrom('thumbnail', thumbnail) } }));
   }
 
-  if (parts.image !== undefined) {
-    const first = blocksOf(result).find(isPictures);
-    const image = parts.image === null ? [] : [pictureFrom('image', parts.image)];
-    const pictures = [...image, ...(first?.pictures.slice(1) ?? [])];
-    if (first) result = mapBlocks(result, (block) => (block !== first ? [block] : pictures.length > 0 ? [{ ...first, pictures }] : []));
-    else if (image.length > 0) result = placePart(result, { id: 'pictures', type: 'pictures', pictures: image }, firstBoxId());
-  }
+  /** Put a picture in place of the first one like it in the first gallery, keeping its description, or take that one out for null. */
+  const changePicture = (like: (picture: Picture) => boolean, picture: Picture | null, first: boolean) => {
+    const gallery = blocksOf(result).find(isPictures);
+    const current = gallery?.pictures ?? [];
+    const index = current.findIndex(like);
+    const pictures =
+      index >= 0
+        ? current.flatMap((each, at) => (at !== index ? [each] : picture ? [{ ...each, source: picture.source }] : []))
+        : picture
+          ? first
+            ? [picture, ...current]
+            : [...current, picture]
+          : current;
+    if (gallery) result = mapBlocks(result, (block) => (block !== gallery ? [block] : pictures.length > 0 ? [{ ...gallery, pictures }] : []));
+    else if (picture) result = placePart(result, { id: 'pictures', type: 'pictures', pictures }, firstBoxId());
+  };
+  if (parts.image !== undefined) changePicture(isLink, parts.image === null ? null : pictureFrom('image', parts.image), true);
+  // A card goes after the image, as the bigger picture of the two
+  if (parts.card !== undefined) changePicture(isCard, parts.card === null ? null : cardPicture(parts.card), false);
   return result;
 }
 

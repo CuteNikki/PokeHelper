@@ -3,7 +3,8 @@ import { beforeAll, describe, expect, test } from 'bun:test';
 import type { WelcomeText } from 'api/types';
 
 import { getTranslate, initI18Next } from 'utility/i18next';
-import { blocksOf } from 'utility/messages/content';
+import { defaultCard } from 'utility/cards/card';
+import { blocksOf, mapBlocks } from 'utility/messages/content';
 import {
   asWelcomeContent,
   defaultWelcomeContent,
@@ -75,12 +76,12 @@ describe('asWelcomeContent', () => {
 
 describe('simple parts', () => {
   test('reads the default message', () => {
-    expect(simpleParts(defaultWelcomeContent())).toEqual({ text: null, thumbnail: '{user.avatar}', image: null, color: null });
+    expect(simpleParts(defaultWelcomeContent())).toEqual({ text: null, thumbnail: '{user.avatar}', image: null, card: null, color: null });
   });
 
   test('changes only the first of each and keeps the rest', () => {
     const changed = withSimpleParts(rich(), { text: 'New', image: 'https://new.example/n.png', color: null });
-    expect(simpleParts(changed)).toEqual({ text: 'New', thumbnail: null, image: 'https://new.example/n.png', color: null });
+    expect(simpleParts(changed)).toEqual({ text: 'New', thumbnail: null, image: 'https://new.example/n.png', card: null, color: null });
     expect(blocksOf(changed).map((block) => block.id)).toEqual(['a', 'b', 'c', 'd']);
     expect(changed.parts[1]).toEqual(rich().parts[1]);
     expect(blocksOf(changed)[0]).toMatchObject({ pictures: [{ source: { url: 'https://new.example/n.png' } }, { id: 'p2' }] });
@@ -90,6 +91,24 @@ describe('simple parts', () => {
     const withImage = withSimpleParts(defaultWelcomeContent(), { image: '{server.banner}' });
     expect(blocksOf(withImage).map((block) => block.type)).toEqual(['text', 'pictures']);
     expect(withSimpleParts(withImage, { image: null })).toEqual(defaultWelcomeContent());
+  });
+
+  test('adds a card after the image, keeps the image apart from it, and takes it out again', () => {
+    const card = defaultCard('HI');
+    const withCard = withSimpleParts(defaultWelcomeContent(), { card });
+    expect(simpleParts(withCard)).toMatchObject({ image: null, card });
+    const both = withSimpleParts(withCard, { image: '{server.banner}' });
+    expect(blocksOf(both)[1]).toMatchObject({ pictures: [{ source: { url: '{server.banner}' } }, { source: { card } }] });
+    expect(withSimpleParts(withSimpleParts(both, { image: null }), { card: null })).toEqual(defaultWelcomeContent());
+  });
+
+  test('changes a card in place, keeping its description', () => {
+    const withCard = withSimpleParts(defaultWelcomeContent(), { card: defaultCard('HI') });
+    const described = mapBlocks(withCard, (block) => [
+      block.type === 'pictures' ? { ...block, pictures: block.pictures.map((picture) => ({ ...picture, description: 'A card' })) } : block,
+    ]);
+    const other = { ...defaultCard('HI'), layout: 'stack' as const };
+    expect(blocksOf(withSimpleParts(described, { card: other }))[1]).toMatchObject({ pictures: [{ description: 'A card', source: { card: other } }] });
   });
 
   test('puts a text on top of a message without one', () => {

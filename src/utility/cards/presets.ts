@@ -1,3 +1,5 @@
+import { isDeepStrictEqual } from 'node:util';
+
 import { badgeLine, type Card, cardLine, type CardLine, type CardShadow, DEFAULT_SPACING, defaultCard } from 'utility/cards/card';
 
 export const CARD_PRESET_IDS = [
@@ -295,4 +297,17 @@ export function cardPresets({ label, member }: CardWords): CardPreset[] {
       }),
     },
   ];
+}
+
+/**
+ * A card's look without what its lines say, which stays the same in every language. As plain JSON, like a saved card, which has no
+ * fields that are undefined.
+ */
+const lookOf = (card: Card): unknown => JSON.parse(JSON.stringify({ ...card, lines: card.lines.map((line) => ({ ...line, text: '' })) }));
+
+/** The preset a card was made from, if only its words were changed since, or null for a card of its own. */
+export function presetOf(card: Card): CardPresetId | null {
+  const look = lookOf(card);
+  // Compared whatever order the fields are in, as the database keeps them in its own
+  return cardPresets({ label: '', member: '' }).find((preset) => isDeepStrictEqual(lookOf(preset.card), look))?.id ?? null;
 }
