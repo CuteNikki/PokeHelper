@@ -1179,7 +1179,17 @@
     "card": {
       "welcome": "WILLKOMMEN",
       "leave": "TSCHÜSS",
-      "member": "Mitglied #{memberCount}"
+      "member": "Mitglied #{memberCount}",
+      "levelUp": "LEVEL UP",
+      "weekly": "WOCHENSIEGER",
+      "monthly": "MONATSSIEGER",
+      "birthday": "ALLES GUTE",
+      "custom": "ANKÜNDIGUNG",
+      "level": "Level {user.level}",
+      "levelProgress": "Noch {level.missingXp} XP bis Level {level.next}",
+      "xp": "XP",
+      "years": "JAHRE",
+      "members": "{memberCount} Mitglieder"
     },
     "defaults": {
       "welcome": "## Ein wildes {user.name} erscheint!\nWillkommen auf **{server}**, {user}!\nDu bist **#{memberCount}** in unserem Team, schau dich um und sag Hallo.",
@@ -1262,17 +1272,13 @@
         "none": "Keine",
         "looks": {
           "frosted": "Milchglas",
+          "minimal": "Schlicht",
+          "midnight": "Mitternacht",
+          "pastel": "Pastell",
+          "banner": "Banner",
           "nightSky": "Nachthimmel",
           "sunset": "Sonnenuntergang",
-          "neon": "Neon",
-          "minimal": "Schlicht",
-          "synthwave": "Synthwave",
-          "dreamy": "Verträumt",
-          "terminal": "Terminal",
-          "sticker": "Sticker",
-          "elegant": "Elegant",
-          "headline": "Schlagzeile",
-          "mint": "Minze"
+          "elegant": "Elegant"
         }
       },
       "thumbnail": {
@@ -1328,7 +1334,8 @@
       "badLink": "{{icon.triangle-alert}} {{url}} ist hier kein Link, darum wird sein Button nicht angezeigt.",
       "card": {
         "background": "{{icon.triangle-alert}} Das Hintergrundbild der Karte konnte nicht geladen werden, darum wird sie ohne es gezeichnet.",
-        "avatar": "{{icon.triangle-alert}} Das Avatarbild konnte nicht geladen werden, darum zeigt die Karte dort eine einfache Farbe."
+        "avatar": "{{icon.triangle-alert}} Das Avatarbild konnte nicht geladen werden, darum zeigt die Karte dort eine einfache Farbe.",
+        "corner": "{{icon.triangle-alert}} Das Bild in der Ecke der Karte konnte nicht geladen werden, darum wird sie ohne es gezeichnet."
       }
     },
     "list": {

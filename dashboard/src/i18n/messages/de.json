@@ -2635,17 +2635,13 @@
       "hint": "Wenn du einen auswählst, wird die ganze Karte ersetzt. Unten kannst du sie dann anpassen.",
       "names": {
         "frosted": "Milchglas",
+        "minimal": "Schlicht",
+        "midnight": "Mitternacht",
+        "pastel": "Pastell",
+        "banner": "Banner",
         "nightSky": "Nachthimmel",
         "sunset": "Sonnenuntergang",
-        "neon": "Neon",
-        "minimal": "Schlicht",
-        "synthwave": "Synthwave",
-        "dreamy": "Verträumt",
-        "terminal": "Terminal",
-        "sticker": "Sticker",
-        "elegant": "Elegant",
-        "headline": "Schlagzeile",
-        "mint": "Minze"
+        "elegant": "Elegant"
       }
     },
     "sections": {

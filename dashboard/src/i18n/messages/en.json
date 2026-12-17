@@ -2635,17 +2635,13 @@
       "hint": "Picking one replaces the whole card, which you can then change below.",
       "names": {
         "frosted": "Frosted",
+        "minimal": "Minimal",
+        "midnight": "Midnight",
+        "pastel": "Pastel",
+        "banner": "Banner",
         "nightSky": "Night sky",
         "sunset": "Sunset",
-        "neon": "Neon",
-        "minimal": "Minimal",
-        "synthwave": "Synthwave",
-        "dreamy": "Dreamy",
-        "terminal": "Terminal",
-        "sticker": "Sticker",
-        "elegant": "Elegant",
-        "headline": "Headline",
-        "mint": "Mint"
+        "elegant": "Elegant"
       }
     },
     "sections": {

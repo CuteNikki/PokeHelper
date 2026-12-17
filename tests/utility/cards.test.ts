@@ -4,11 +4,12 @@ import { loadImage } from '@napi-rs/canvas';
 import { asCard } from 'api/cards';
 import { ApiError } from 'api/error';
 
-import { type Card, CARD_SIZE, defaultCard } from 'utility/cards/card';
+import { type Card, CARD_SIZE, CARD_SIZE_IDS, CARD_SIZES, defaultCard } from 'utility/cards/card';
 import { cardBannerOf, drawCards, hasCards } from 'utility/cards/message';
 import { cardPresets, presetOf } from 'utility/cards/presets';
 import { renderCard } from 'utility/cards/render';
 import { resolveCard } from 'utility/cards/resolve';
+import { CARD_KINDS, cardWords } from 'utility/cards/words';
 import { isPublicAddress } from 'utility/cards/safeFetch';
 import { getTranslate, initI18Next } from 'utility/i18next';
 import type { Content, Block } from 'utility/messages/types';
@@ -39,6 +40,10 @@ const values: PlaceholderValues = {
 };
 const t = () => getTranslate('en');
 const words = { label: 'WELCOME', member: 'Member #{memberCount}' };
+
+/** A card as it was saved before it had the parts besides its lines. */
+const withoutParts = (card: Card): unknown =>
+  Object.fromEntries(Object.entries(card).filter(([key]) => !['size', 'progress', 'chips', 'bigNumber', 'corner'].includes(key)));
 
 /** A card that loads no pictures, so drawing it needs no network. */
 const offline = (card: Card): Card => ({ ...card, background: { ...card.background, type: 'gradient' }, avatar: { ...card.avatar, enabled: false } });
@@ -72,6 +77,75 @@ describe('cards', () => {
     expect(resolveCard(gradient, values, t(), null).background.imageUrl).toBeNull();
     const server = { ...card, background: { ...card.background, image: 'url' as const, url: '{server.banner}' } };
     expect(resolveCard(server, values, t(), null).background.imageUrl).toBe(values.server.banner);
+  });
+
+  test('fill in the new parts, and complete a card saved before they existed', () => {
+    const card = defaultCard('WELCOME');
+    const leveled = { ...values, user: { ...values.user, level: 2, xp: 0 } };
+    const resolved = resolveCard(
+      {
+        ...(withoutParts(card) as object),
+        progress: { ...card.progress, enabled: true, source: 'numbers', value: '{memberCount}', max: '302', label: '{memberCount} of 302' },
+        chips: { ...card.chips, enabled: true, items: ['{server.name}', '{server.description}'] },
+        bigNumber: { ...card.bigNumber, enabled: true, value: '{memberCount}', label: 'members' },
+      } as Card,
+      leveled,
+      t(),
+      null,
+    );
+    expect(resolved.progress).toMatchObject({ enabled: true, label: '151 of 302', fraction: 0.5 });
+    // An empty chip is left out
+    expect(resolved.chips.items).toEqual(['Kanto']);
+    expect(resolved.bigNumber).toMatchObject({ value: '151', label: 'members' });
+    expect(resolved.corner.enabled).toBe(false);
+  });
+
+  test("a level bar shows the way to the next level, and the avatar can be the server's", () => {
+    const card = { ...defaultCard('WELCOME'), progress: { ...defaultCard('WELCOME').progress, enabled: true } };
+    // Level 1 takes 100 XP, level 2 another 255, so 50 XP into it is a bit under a fifth of the way
+    const fraction = (xp: number) => resolveCard(card, { ...values, user: { ...values.user, xp } }, t(), null).progress.fraction;
+    expect(fraction(0)).toBe(0);
+    expect(fraction(100 + 50)).toBeGreaterThan(0);
+    expect(fraction(100 + 50)).toBeLessThan(1);
+    const server = { ...card, avatar: { ...card.avatar, image: 'serverIcon' as const } };
+    expect(resolveCard(server, { ...values, server: { ...values.server, icon: 'https://cdn.example/i.png' } }, t(), null).avatar.url).toBe(
+      'https://cdn.example/i.png',
+    );
+  });
+
+  test('a bigger card has bigger parts, and a square one has the avatar above the text', () => {
+    const card = defaultCard('WELCOME');
+    const wide = resolveCard(card, values, t(), null);
+    const square = resolveCard({ ...card, size: 'square' }, values, t(), null);
+    expect([square.width, square.height]).toEqual([CARD_SIZES.square.width, CARD_SIZES.square.height]);
+    expect(square.avatar.size).toBeGreaterThan(wide.avatar.size);
+    expect(square.lines[1]!.size).toBeGreaterThan(wide.lines[1]!.size);
+    expect(square.layout).toBe('stack');
+    expect(resolveCard({ ...card, size: 'tall' }, values, t(), null).layout).toBe('row');
+  });
+
+  test('the API refuses parts the designer cannot make', () => {
+    const card = defaultCard('WELCOME');
+    expect(() => asCard({ ...card, size: 'huge' })).toThrow(ApiError);
+    expect(() => asCard({ ...card, chips: { ...card.chips, items: ['a', 'b', 'c', 'd', 'e'] } })).toThrow(ApiError);
+    expect(() => asCard({ ...card, corner: { ...card.corner, enabled: true, image: 'url', url: 'nope' } })).toThrow(ApiError);
+    expect(() => asCard({ ...card, bigNumber: { ...card.bigNumber, size: 9999 } })).toThrow(ApiError);
+    // A card saved before the parts existed gets them
+    expect(asCard(withoutParts(card))).toEqual(card);
+  });
+
+  test('every look of every message is a card the API takes, and draws in every size', async () => {
+    for (const kind of CARD_KINDS) {
+      for (const preset of cardPresets(cardWords(kind, t()))) {
+        expect(asCard(structuredClone(preset.card))).toEqual(preset.card);
+        expect(presetOf(preset.card, cardWords(kind, t()))).toBe(preset.id);
+      }
+    }
+    const levelUp = cardPresets(cardWords('levelUp', t()))[0]!.card;
+    for (const size of CARD_SIZE_IDS) {
+      const image = await loadImage(await renderCard(resolveCard(offline({ ...levelUp, size }), values, t(), null)));
+      expect([image.width, image.height]).toEqual([CARD_SIZES[size].width, CARD_SIZES[size].height]);
+    }
   });
 
   test('draw a PNG of the card size', async () => {
@@ -108,10 +182,12 @@ describe('isPublicAddress', () => {
 
 describe('presetOf', () => {
   test('finds the preset of a card whatever its words, and none for a changed look', () => {
-    const [frosted, nightSky] = cardPresets({ label: 'WELCOME', member: 'Member #{memberCount}' });
-    expect(presetOf(frosted!.card)).toBe('frosted');
-    expect(presetOf({ ...nightSky!.card, lines: nightSky!.card.lines.map((line) => ({ ...line, text: 'Hallo' })) })).toBe('nightSky');
-    expect(presetOf({ ...frosted!.card, layout: 'stack' })).toBeNull();
+    const presets = cardPresets(words);
+    const frosted = presets.find((each) => each.id === 'frosted')!;
+    const nightSky = presets.find((each) => each.id === 'nightSky')!;
+    expect(presetOf(frosted.card, words)).toBe('frosted');
+    expect(presetOf({ ...nightSky.card, lines: nightSky.card.lines.map((line) => ({ ...line, text: 'Hallo' })) }, words)).toBe('nightSky');
+    expect(presetOf({ ...frosted.card, layout: 'stack' }, words)).toBeNull();
     // As the database gives it back, with its fields in another order
     const reordered = (value: unknown): unknown =>
       Array.isArray(value)
@@ -123,7 +199,7 @@ describe('presetOf', () => {
                 .map(([key, each]) => [key, reordered(each)]),
             )
           : value;
-    expect(presetOf(reordered(nightSky!.card) as Card)).toBe('nightSky');
+    expect(presetOf(reordered(nightSky.card) as Card, words)).toBe('nightSky');
   });
 });
 

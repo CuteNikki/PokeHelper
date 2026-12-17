@@ -3,12 +3,13 @@ import { ButtonBuilder, ButtonStyle, ChannelType, inlineCode } from 'discord.js'
 import { changeWelcomeContent, getOrCreateWelcomeConfig, updateJoinRoles, updateWelcomeMessage, type WelcomeConfig, type WelcomeKind } from 'database/welcome';
 
 import { CARD_PRESET_IDS, cardPresets, presetOf } from 'utility/cards/presets';
+import { cardWords } from 'utility/cards/words';
 import { DiscordLimits } from 'utility/discordLimits';
-import { guildTranslate, type Translate } from 'utility/i18next';
+import { getTranslate, guildTranslate, type Translate } from 'utility/i18next';
 import { buttonIcon } from 'utility/emojis';
 import { createSettingsPanel, type Setting } from 'utility/settings';
 import { welcomePageUrl } from 'utility/site';
-import { cardWords, simpleParts, type SimpleParts, withSimpleParts } from 'utility/welcome/content';
+import { simpleParts, type SimpleParts, withSimpleParts } from 'utility/welcome/content';
 import { mentionsToNames, mentionTargets, namesToMentions } from 'utility/welcome/mentions';
 import { DEFAULT_WELCOME_COLORS, WELCOME_CHANNEL_PERMISSIONS, WELCOME_KINDS } from 'utility/welcome/message';
 import { isImageInput } from 'utility/welcome/placeholders';
@@ -116,7 +117,8 @@ function kindSettings(kind: WelcomeKind): Setting<WelcomeConfig>[] {
       select: { placeholder: (t) => t('welcome.settings.card.custom') },
       get: (config) => {
         const { card } = parts(config);
-        return card ? (presetOf(card) ?? OWN_CARD) : NO_CARD;
+        // Which words don't matter, only which parts the kind's looks have, so the default language does
+        return card ? (presetOf(card, cardWords(kind, getTranslate(null))) ?? OWN_CARD) : NO_CARD;
       },
       set: (guildId, value, context) => {
         // Its words are in the server's language, like the default texts

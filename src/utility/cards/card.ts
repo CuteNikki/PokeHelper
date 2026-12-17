@@ -3,8 +3,16 @@
  * saved, and the dashboard's designer changes it. The bot checks what's sent with {@link CARD_RANGES} and the lists here.
  */
 
-/** How big a card is drawn, in pixels. A card of another shape would have its own. */
-export const CARD_SIZE = { width: 1000, height: 400 } as const;
+/** The shapes a card can have, and how big each is drawn, in pixels. */
+export const CARD_SIZES = {
+  wide: { width: 1000, height: 400 },
+  tall: { width: 1000, height: 560 },
+  square: { width: 800, height: 800 },
+} as const;
+export type CardSizeId = keyof typeof CARD_SIZES;
+export const CARD_SIZE_IDS = Object.keys(CARD_SIZES) as CardSizeId[];
+/** The shape new cards have, and the one cards had before there were others. */
+export const CARD_SIZE = CARD_SIZES.wide;
 
 /** Where the avatar is: left of the text, right of it, above it or below it. */
 export const CARD_LAYOUTS = ['row', 'row-reverse', 'stack', 'stack-reverse'] as const;
@@ -15,6 +23,13 @@ export const CARD_IMAGES = ['userBanner', 'userAvatar', 'serverBanner', 'serverI
 export const CARD_FALLBACKS = ['avatar', 'gradient'] as const;
 export const CARD_DECORS = ['none', 'sparkles', 'dots', 'stripes', 'grid', 'waves', 'bokeh'] as const;
 export const BORDER_STYLES = ['solid', 'dashed', 'dotted'] as const;
+/** What the avatar shows: the member, the server's icon, or a picture from a link, which can have placeholders. */
+export const CARD_AVATAR_IMAGES = ['user', 'serverIcon', 'url'] as const;
+/** What the small picture in a corner shows. */
+export const CARD_CORNER_IMAGES = ['serverIcon', 'userAvatar', 'url'] as const;
+export const CARD_CORNERS = ['topLeft', 'topRight', 'bottomLeft', 'bottomRight'] as const;
+/** How full the progress bar is: how far the member is to their next level, or two numbers, like {memberCount} of 1000. */
+export const CARD_PROGRESS_SOURCES = ['level', 'numbers'] as const;
 
 /**
  * The fonts a card can use, which come with the bot in fonts/cards, with the weights each has. Inter also has other alphabets, like
@@ -133,6 +148,9 @@ export interface Card {
   };
   avatar: {
     enabled: boolean;
+    image: (typeof CARD_AVATAR_IMAGES)[number];
+    /** The link of a picture from a link, which can be a placeholder like {server.icon}. */
+    url: string;
     /** How round it is, in percent: 0 is square, 100 a circle. */
     radius: number;
     size: number;
@@ -153,11 +171,70 @@ export interface Card {
     lineGap: number;
   };
   lines: CardLine[];
+  size: CardSizeId;
+  /** A bar under the text that fills up, like the way to the next level, with a line of text under it. */
+  progress: {
+    enabled: boolean;
+    source: (typeof CARD_PROGRESS_SOURCES)[number];
+    /** For two numbers: how far it is and where it's full, each with placeholders. */
+    value: string;
+    max: string;
+    /** Under the bar, with placeholders. None when empty. */
+    label: string;
+    height: number;
+    /** How round its ends are, in percent. */
+    radius: number;
+    /** What's filled goes from one color to the other. */
+    color: string;
+    color2: string;
+    trackColor: string;
+    trackOpacity: number;
+    font: CardFontId;
+    weight: number;
+    labelSize: number;
+    labelColor: string;
+  };
+  /** Small pills in a row under the text, like 'Level 12' or 'Rank #3'. One that's empty once filled in is left out. */
+  chips: {
+    enabled: boolean;
+    items: string[];
+    size: number;
+    font: CardFontId;
+    weight: number;
+    color: string;
+    fill: string;
+    fillOpacity: number;
+    radius: number;
+  };
+  /** A large number at the side, like the level or the rank, with a small label under it. */
+  bigNumber: {
+    enabled: boolean;
+    value: string;
+    label: string;
+    size: number;
+    labelSize: number;
+    font: CardFontId;
+    weight: number;
+    color: string;
+    labelColor: string;
+  };
+  /** A small picture in a corner, like the server's icon or a logo. */
+  corner: {
+    enabled: boolean;
+    image: (typeof CARD_CORNER_IMAGES)[number];
+    url: string;
+    position: (typeof CARD_CORNERS)[number];
+    size: number;
+    radius: number;
+    opacity: number;
+  };
 }
 
 /** The most lines a card has, and how long each can be. */
 export const MAX_CARD_LINES = 4;
 export const MAX_CARD_LINE_LENGTH = 120;
+/** The most chips a card has, which also fit in a row on the narrowest card. */
+export const MAX_CARD_CHIPS = 4;
 
 /** The smallest and biggest each number can be, as [min, max]. */
 export const CARD_RANGES = {
@@ -190,6 +267,10 @@ export const CARD_RANGES = {
   shadowOpacity: [0, 100],
   shadowBlur: [0, 60],
   shadowOffset: [-40, 40],
+  progressHeight: [6, 48],
+  textSize: [12, 48],
+  bigNumberSize: [36, 160],
+  cornerSize: [32, 200],
 } as const satisfies Record<string, readonly [number, number]>;
 
 export const PANEL_SHADOW: CardShadow = { color: '#000000', opacity: 30, blur: 40, x: 0, y: 14 };
@@ -262,19 +343,79 @@ export const defaultCard = (label: string): Card => ({
     fallback: 'avatar',
   },
   decor: { type: 'sparkles', color: '#ffffff', opacity: 70, size: 100, spacing: 100, angle: 0, blur: 0 },
-  panel: { enabled: true, color: '#ffffff', opacity: 50, radius: 64, blur: 6, border: true, ...BORDER, shadow: true, shadowStyle: { ...PANEL_SHADOW } },
-  avatar: { enabled: true, radius: 44, size: 200, ring: true, ringColor: '#ffffff', shadow: true, shadowStyle: { ...AVATAR_SHADOW } },
+  panel: { enabled: true, color: '#ffffff', opacity: 50, radius: 44, blur: 6, border: true, ...BORDER, shadow: true, shadowStyle: { ...PANEL_SHADOW } },
+  avatar: {
+    enabled: true,
+    image: 'user',
+    url: '',
+    radius: 32,
+    size: 220,
+    ring: true,
+    ringColor: '#ffffff',
+    shadow: true,
+    shadowStyle: { ...AVATAR_SHADOW },
+  },
   spacing: { ...DEFAULT_SPACING, lineGap: 6 },
   lines: [
-    badgeLine(label, 24, '#ffffff', { font: 'poppins', weight: 600, color: '#111827', opacity: 80, shadow: true }),
-    cardLine({ text: '{user.name}', size: 54, lineHeight: 125, font: 'poppins', weight: 700, shadow: true }),
-    cardLine({ text: '@{user.username}', size: 30, lineHeight: 125, font: 'poppins', weight: 600, opacity: 65, shadow: true }),
+    badgeLine(label, 22, '#ffffff', { font: 'poppins', weight: 600, color: '#111827', badgeOpacity: 70 }),
+    cardLine({ text: '{user.name}', size: 68, lineHeight: 120, font: 'poppins', weight: 700, color: '#17151e' }),
+    cardLine({ text: '@{user.username}', size: 30, lineHeight: 125, font: 'poppins', weight: 600, color: '#17151e', opacity: 65 }),
   ],
+  ...cardExtras(),
 });
+
+/** The parts a card can have besides its lines, all off, and the shape new cards have. Cards saved before they existed get these. */
+export const cardExtras = (): Pick<Card, 'size' | 'progress' | 'chips' | 'bigNumber' | 'corner'> => ({
+  size: 'wide',
+  progress: {
+    enabled: false,
+    source: 'level',
+    value: '',
+    max: '',
+    label: '',
+    height: 18,
+    radius: 100,
+    color: '#f472b6',
+    color2: '#a78bfa',
+    trackColor: '#ffffff',
+    trackOpacity: 45,
+    font: 'poppins',
+    weight: 600,
+    labelSize: 20,
+    labelColor: '#1f1b2e',
+  },
+  chips: { enabled: false, items: [], size: 18, font: 'poppins', weight: 600, color: '#1f1b2e', fill: '#ffffff', fillOpacity: 70, radius: 100 },
+  bigNumber: { enabled: false, value: '', label: '', size: 96, labelSize: 20, font: 'poppins', weight: 800, color: '#1f1b2e', labelColor: '#1f1b2e' },
+  corner: { enabled: false, image: 'serverIcon', url: '', position: 'topRight', size: 64, radius: 100, opacity: 100 },
+});
+
+/**
+ * A saved card with what it doesn't have yet, like one saved before progress bars, which have them off. Its avatar shows the member,
+ * like all did then.
+ */
+export function completeCard(card: Card): Card {
+  const extras = cardExtras();
+  const saved = card as Partial<Card>;
+  return {
+    ...card,
+    avatar: { ...card.avatar, image: (card.avatar as Partial<Card['avatar']>).image ?? 'user', url: (card.avatar as Partial<Card['avatar']>).url ?? '' },
+    size: saved.size ?? extras.size,
+    progress: { ...extras.progress, ...saved.progress },
+    chips: { ...extras.chips, ...saved.chips },
+    bigNumber: { ...extras.bigNumber, ...saved.bigNumber },
+    corner: { ...extras.corner, ...saved.corner },
+  };
+}
 
 /** Everything the designer offers, which the dashboard gets from the API, as it can't load the bot's code. */
 export const CARD_OPTIONS = {
   size: CARD_SIZE,
+  sizes: CARD_SIZES,
+  avatarImages: CARD_AVATAR_IMAGES,
+  cornerImages: CARD_CORNER_IMAGES,
+  corners: CARD_CORNERS,
+  progressSources: CARD_PROGRESS_SOURCES,
+  maxChips: MAX_CARD_CHIPS,
   layouts: CARD_LAYOUTS,
   backgrounds: CARD_BACKGROUNDS,
   images: CARD_IMAGES,
@@ -289,7 +430,22 @@ export const CARD_OPTIONS = {
 export type CardOptions = typeof CARD_OPTIONS;
 
 /** A picture of a card that couldn't be loaded, which it's drawn without. */
-export type CardProblem = 'background' | 'avatar';
+export type CardProblem = 'background' | 'avatar' | 'corner';
 
-/** The texts of a card, whose placeholders are filled in. */
-export const cardTexts = (card: Card) => [...card.lines.map((line) => line.text), ...(card.background.image === 'url' ? [card.background.url] : [])];
+/**
+ * The texts of a card, whose placeholders are filled in, of the parts it shows. A bar showing the way to the next level asks for the level,
+ * which has the member's XP looked up.
+ */
+export function cardTexts(saved: Card): string[] {
+  const card = completeCard(saved);
+  const { progress, chips, bigNumber, corner } = card;
+  return [
+    ...card.lines.map((line) => line.text),
+    ...(card.background.type === 'image' && card.background.image === 'url' ? [card.background.url] : []),
+    ...(card.avatar.enabled && card.avatar.image === 'url' ? [card.avatar.url] : []),
+    ...(progress.enabled ? [progress.label, ...(progress.source === 'numbers' ? [progress.value, progress.max] : ['{user.level}'])] : []),
+    ...(chips.enabled ? chips.items : []),
+    ...(bigNumber.enabled ? [bigNumber.value, bigNumber.label] : []),
+    ...(corner.enabled && corner.image === 'url' ? [corner.url] : []),
+  ];
+}

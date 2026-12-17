@@ -3,19 +3,25 @@ import { join } from 'node:path';
 
 import { createCanvas, GlobalFonts, type Image, loadImage, type SKRSContext2D } from '@napi-rs/canvas';
 
-import { type Card, type CardLine, cardFont, type CardProblem, type CardShadow } from 'utility/cards/card';
+import { type Card, type CardLine, CARD_RANGES, cardFont, type CardProblem, type CardShadow, nearestWeight } from 'utility/cards/card';
 import { fetchPicture } from 'utility/cards/safeFetch';
 import { MINUTE } from 'utility/duration';
 
-/** A card with everything filled in for one member: its size, the pictures it draws and the lines with their placeholders' values. */
-export interface ResolvedCard extends Omit<Card, 'background' | 'avatar'> {
+/** A card with everything filled in for one member: its size, the pictures it draws, and its texts with their placeholders' values. */
+export interface ResolvedCard extends Pick<Card, 'layout' | 'decor' | 'panel' | 'spacing' | 'lines'> {
   width: number;
   height: number;
   background: Omit<Card['background'], 'image' | 'url' | 'fallback'> & {
     /** None when there's no picture at all, where the gradient stands in. */
     imageUrl: string | null;
   };
-  avatar: Card['avatar'] & { url: string };
+  /** Its picture is none when it has none, like a server without an icon, which shows a plain color. */
+  avatar: Omit<Card['avatar'], 'image' | 'url'> & { url: string | null };
+  /** How full the bar is, from 0 to 1. */
+  progress: Omit<Card['progress'], 'source' | 'value' | 'max'> & { fraction: number };
+  chips: Card['chips'];
+  bigNumber: Card['bigNumber'];
+  corner: Omit<Card['corner'], 'image' | 'url'> & { url: string | null };
 }
 
 const FONT_FOLDER = join(process.cwd(), 'fonts', 'cards');
@@ -438,6 +444,186 @@ function drawLines(context: SKRSContext2D, lines: CardLine[], x: number, top: nu
 /** How small an avatar above or below the text gets at least, and the room a stacked card leaves under it. */
 const STACKED_AVATAR = { min: 60, room: 8 };
 
+/**
+ * Room around the parts under the lines, most in parts of their own size: between the parts, inside and between chips, between a bar and
+ * its label, how high a label's line is, how wide a bar is on a stacked card, and how far a corner picture is from the panel's corner, in
+ * parts of the panel's padding.
+ */
+const PARTS = { gap: 14, chipPadX: 0.75, chipPadY: 0.45, chipGap: 0.5, labelGap: 8, labelLine: 1.3, stackedBar: 0.7, cornerMargin: 0.5 };
+
+/** How much of the panel's width the lines keep at least beside a big number, in parts of it. */
+const MIN_COLUMN = 0.3;
+
+const fontOf = (size: number, font: string, weight: number) => `${weight} ${size}px "${cardFont(font).name}", ${FALLBACK_FONTS}`;
+
+const chipHeight = (chips: ResolvedCard['chips']) => chips.size * (1 + 2 * PARTS.chipPadY);
+const progressHeight = (progress: ResolvedCard['progress']) => progress.height + (progress.label ? PARTS.labelGap + progress.labelSize * PARTS.labelLine : 0);
+const bigNumberHeight = (bigNumber: ResolvedCard['bigNumber']) => bigNumber.size + (bigNumber.label ? bigNumber.labelSize * PARTS.labelLine : 0);
+
+/** What a card shows of its parts: a part that's on but has nothing to show, like a big number whose placeholder is empty, isn't. */
+const shown = (card: ResolvedCard) => ({
+  chips: card.chips.enabled && card.chips.items.length > 0,
+  progress: card.progress.enabled,
+  bigNumber: card.bigNumber.enabled && card.bigNumber.value.length > 0,
+  corner: card.corner.enabled && card.corner.url !== null,
+});
+
+/** How wide the big number is, its own or its label's width, whichever is wider. */
+function bigNumberWidth(context: SKRSContext2D, bigNumber: ResolvedCard['bigNumber']) {
+  context.font = fontOf(bigNumber.size, bigNumber.font, bigNumber.weight);
+  const value = context.measureText(bigNumber.value).width;
+  context.font = fontOf(bigNumber.labelSize, bigNumber.font, nearestWeight(bigNumber.font, BIG_LABEL_WEIGHT));
+  return Math.max(value, bigNumber.label ? context.measureText(bigNumber.label).width : 0);
+}
+/** How bold a big number's label is, under the number itself. */
+const BIG_LABEL_WEIGHT = 600;
+
+function drawBigNumber(context: SKRSContext2D, bigNumber: ResolvedCard['bigNumber'], x: number, top: number, align: 'left' | 'center' | 'right') {
+  context.textBaseline = 'middle';
+  context.textAlign = align;
+  context.font = fontOf(bigNumber.size, bigNumber.font, bigNumber.weight);
+  context.fillStyle = bigNumber.color;
+  context.fillText(bigNumber.value, x, top + bigNumber.size / 2);
+  if (bigNumber.label) {
+    context.font = fontOf(bigNumber.labelSize, bigNumber.font, nearestWeight(bigNumber.font, BIG_LABEL_WEIGHT));
+    context.fillStyle = bigNumber.labelColor;
+    context.fillText(bigNumber.label, x, top + bigNumber.size + (bigNumber.labelSize * PARTS.labelLine) / 2);
+  }
+}
+
+/** The chips in a row, as many as fit, at the left or in the middle of the room they have. */
+function drawChips(context: SKRSContext2D, chips: ResolvedCard['chips'], x: number, top: number, maxWidth: number, align: 'left' | 'center') {
+  context.font = fontOf(chips.size, chips.font, chips.weight);
+  context.textBaseline = 'middle';
+  context.textAlign = 'left';
+  const height = chipHeight(chips);
+  const padX = chips.size * PARTS.chipPadX;
+  const gap = chips.size * PARTS.chipGap;
+  const widths: number[] = [];
+  let total = 0;
+  for (const item of chips.items) {
+    const width = context.measureText(item).width + padX * 2;
+    const next = total + (widths.length > 0 ? gap : 0) + width;
+    if (next > maxWidth) break;
+    widths.push(width);
+    total = next;
+  }
+  let left = align === 'center' ? x + (maxWidth - total) / 2 : x;
+  widths.forEach((width, index) => {
+    context.fillStyle = rgba(chips.fill, chips.fillOpacity);
+    context.beginPath();
+    context.roundRect(left, top, width, height, (height / 2) * (chips.radius / 100));
+    context.fill();
+    context.fillStyle = chips.color;
+    context.fillText(chips.items[index]!, left + padX, top + height / 2);
+    left += width + gap;
+  });
+}
+
+/** The bar, filled as far as it is with its two colors, and its label under it. */
+function drawProgress(context: SKRSContext2D, progress: ResolvedCard['progress'], x: number, top: number, width: number, align: 'left' | 'center') {
+  const { height } = progress;
+  const radius = (height / 2) * (progress.radius / 100);
+  context.fillStyle = rgba(progress.trackColor, progress.trackOpacity);
+  context.beginPath();
+  context.roundRect(x, top, width, height, radius);
+  context.fill();
+  if (progress.fraction > 0) {
+    context.save();
+    context.beginPath();
+    context.roundRect(x, top, width, height, radius);
+    context.clip();
+    // The colors go across the whole bar, so a fuller one reaches further into the second
+    const gradient = context.createLinearGradient(x, 0, x + width, 0);
+    gradient.addColorStop(0, progress.color);
+    gradient.addColorStop(1, progress.color2);
+    context.fillStyle = gradient;
+    context.beginPath();
+    // At least round at both ends, so a bar that has only just started doesn't look cut off
+    context.roundRect(x, top, Math.max(height, width * progress.fraction), height, radius);
+    context.fill();
+    context.restore();
+  }
+  if (progress.label) {
+    context.font = fontOf(progress.labelSize, progress.font, progress.weight);
+    context.textBaseline = 'middle';
+    context.textAlign = align;
+    context.fillStyle = progress.labelColor;
+    context.fillText(
+      fit(context, progress.label, width),
+      align === 'center' ? x + width / 2 : x,
+      top + height + PARTS.labelGap + (progress.labelSize * PARTS.labelLine) / 2,
+    );
+  }
+}
+
+/** The small picture in a corner of the panel. */
+function drawCorner(
+  context: SKRSContext2D,
+  corner: ResolvedCard['corner'],
+  image: Image,
+  panel: { x: number; y: number; w: number; h: number },
+  padding: number,
+) {
+  const margin = padding * PARTS.cornerMargin;
+  const isRight = corner.position === 'topRight' || corner.position === 'bottomRight';
+  const isBottom = corner.position === 'bottomLeft' || corner.position === 'bottomRight';
+  const x = isRight ? panel.x + panel.w - margin - corner.size : panel.x + margin;
+  const y = isBottom ? panel.y + panel.h - margin - corner.size : panel.y + margin;
+  context.save();
+  context.globalAlpha = corner.opacity / 100;
+  context.beginPath();
+  avatarShape(context, corner.radius, x, y, corner.size);
+  context.clip();
+  const scale = Math.max(corner.size / image.width, corner.size / image.height);
+  context.drawImage(
+    image,
+    x + (corner.size - image.width * scale) / 2,
+    y + (corner.size - image.height * scale) / 2,
+    image.width * scale,
+    image.height * scale,
+  );
+  context.restore();
+}
+
+/**
+ * The lines with the chips and the bar under them, and on a stacked card the big number between them, which is one column that's laid
+ * out as a whole. Its height first, then drawing it.
+ */
+function column(context: SKRSContext2D, card: ResolvedCard, withBigNumber: boolean) {
+  const parts = shown(card);
+  const heights = [
+    textHeight(card.lines, card.spacing.lineGap),
+    withBigNumber && parts.bigNumber ? bigNumberHeight(card.bigNumber) : 0,
+    parts.chips ? chipHeight(card.chips) : 0,
+    parts.progress ? progressHeight(card.progress) : 0,
+  ];
+  const used = heights.filter((height) => height > 0);
+  const height = used.reduce((sum, each) => sum + each, 0) + PARTS.gap * Math.max(0, used.length - 1);
+
+  const draw = (x: number, top: number, width: number, align: 'left' | 'center') => {
+    let y = top;
+    const next = (partHeight: number) => {
+      if (partHeight > 0) y += partHeight + PARTS.gap;
+    };
+    drawLines(context, card.lines, x, y, width, align, card.spacing.lineGap);
+    next(heights[0]!);
+    if (withBigNumber && parts.bigNumber) {
+      drawBigNumber(context, card.bigNumber, align === 'center' ? x + width / 2 : x, y, align);
+      next(heights[1]!);
+    }
+    if (parts.chips) {
+      drawChips(context, card.chips, x, y, width, align);
+      next(heights[2]!);
+    }
+    if (parts.progress) {
+      const barWidth = align === 'center' ? width * PARTS.stackedBar : width;
+      drawProgress(context, card.progress, align === 'center' ? x + (width - barWidth) / 2 : x, y, barWidth, align);
+    }
+  };
+  return { height, draw };
+}
+
 /** Draw a card as a PNG. A picture that can't be loaded, like a link that's gone, is left out and said in `problems`. */
 /** PNG for messages; WebP for the dashboard's preview, as it's made and sent many times faster while a card is designed. */
 export type CardFormat = 'png' | 'webp';
@@ -446,9 +632,11 @@ const WEBP_QUALITY = 90;
 
 export async function renderCard(card: ResolvedCard, problems: CardProblem[] = [], format: CardFormat = 'png'): Promise<Buffer> {
   loadFonts();
-  const [background, avatar] = await Promise.all([
+  const parts = shown(card);
+  const [background, avatar, corner] = await Promise.all([
     load(card.background.imageUrl, 'background', problems),
     card.avatar.enabled ? load(card.avatar.url, 'avatar', problems) : null,
+    parts.corner ? load(card.corner.url, 'corner', problems) : null,
   ]);
 
   const { width, height } = card;
@@ -457,7 +645,7 @@ export async function renderCard(card: ResolvedCard, problems: CardProblem[] = [
   drawBackground(context, card, background);
   drawDecor(context, card);
 
-  const { inset, padding, avatarGap, lineGap } = card.spacing;
+  const { inset, padding, avatarGap } = card.spacing;
   const panel = { x: inset, y: inset, w: width - inset * 2, h: height - inset * 2 };
   if (card.panel.enabled) {
     const addPanel = () => context.roundRect(panel.x, panel.y, panel.w, panel.h, card.panel.radius);
@@ -488,17 +676,29 @@ export async function renderCard(card: ResolvedCard, problems: CardProblem[] = [
 
   const innerLeft = panel.x + padding;
   const innerWidth = panel.w - padding * 2;
-  const textH = textHeight(card.lines, lineGap);
   const isStacked = card.layout === 'stack' || card.layout === 'stack-reverse';
+  // The big number is beside the column on a card in a row, and in it on a stacked one, where it gets smaller if the column wouldn't fit
+  let content = column(context, card, isStacked);
+  const room = panel.h - padding * 2 - (isStacked && card.avatar.enabled ? STACKED_AVATAR.min + avatarGap : 0);
+  if (isStacked && parts.bigNumber && content.height > room) {
+    const { bigNumber } = card;
+    const scale = Math.max(CARD_RANGES.bigNumberSize[0] / bigNumber.size, 1 - (content.height - room) / bigNumberHeight(bigNumber));
+    card = {
+      ...card,
+      bigNumber: { ...bigNumber, size: bigNumber.size * scale, labelSize: Math.max(CARD_RANGES.textSize[0], bigNumber.labelSize * scale) },
+    };
+    content = column(context, card, isStacked);
+  }
   // A stacked card needs the height for the avatar and the text, so it leaves less room above and below
   const maxAvatar = panel.h - (isStacked ? padding + STACKED_AVATAR.room : padding * 2);
 
   if (!isStacked) {
     const size = card.avatar.enabled ? Math.min(card.avatar.size, maxAvatar) : 0;
     const centerY = panel.y + panel.h / 2;
+    const isReversed = card.layout === 'row-reverse';
     let textX = innerLeft;
     let textRight = panel.x + panel.w - padding;
-    if (size > 0 && card.layout === 'row-reverse') {
+    if (size > 0 && isReversed) {
       const avatarX = panel.x + panel.w - padding - size;
       drawAvatar(context, card, avatar, avatarX, centerY - size / 2, size);
       textRight = avatarX - avatarGap;
@@ -506,14 +706,30 @@ export async function renderCard(card: ResolvedCard, problems: CardProblem[] = [
       drawAvatar(context, card, avatar, innerLeft, centerY - size / 2, size);
       textX = innerLeft + size + avatarGap;
     }
-    drawLines(context, card.lines, textX, centerY - textH / 2, textRight - textX, 'left', lineGap);
+    // On the other side from the avatar, unless that leaves too little room for the lines, like on a square card, where it goes under them
+    const numberWidth = parts.bigNumber ? bigNumberWidth(context, card.bigNumber) : 0;
+    const isBeside = parts.bigNumber && textRight - textX - numberWidth - avatarGap >= innerWidth * MIN_COLUMN;
+    if (parts.bigNumber && !isBeside) content = column(context, card, true);
+    if (isBeside) {
+      const width = numberWidth;
+      const top = centerY - bigNumberHeight(card.bigNumber) / 2;
+      if (isReversed) {
+        drawBigNumber(context, card.bigNumber, textX + width / 2, top, 'center');
+        textX += width + avatarGap;
+      } else {
+        drawBigNumber(context, card.bigNumber, textRight - width / 2, top, 'center');
+        textRight -= width + avatarGap;
+      }
+    }
+    content.draw(textX, centerY - content.height / 2, textRight - textX, 'left');
   } else {
-    const gap = card.avatar.enabled && textH > 0 ? avatarGap : 0;
-    const size = card.avatar.enabled ? Math.max(STACKED_AVATAR.min, Math.min(card.avatar.size, maxAvatar - textH - gap)) : 0;
-    const top = panel.y + (panel.h - (size + gap + textH)) / 2;
+    const gap = card.avatar.enabled && content.height > 0 ? avatarGap : 0;
+    const size = card.avatar.enabled ? Math.max(STACKED_AVATAR.min, Math.min(card.avatar.size, maxAvatar - content.height - gap)) : 0;
+    const top = panel.y + (panel.h - (size + gap + content.height)) / 2;
     const isAvatarFirst = card.layout === 'stack';
-    if (size > 0) drawAvatar(context, card, avatar, panel.x + (panel.w - size) / 2, isAvatarFirst ? top : top + textH + gap, size);
-    drawLines(context, card.lines, innerLeft, isAvatarFirst ? top + size + gap : top, innerWidth, 'center', lineGap);
+    if (size > 0) drawAvatar(context, card, avatar, panel.x + (panel.w - size) / 2, isAvatarFirst ? top : top + content.height + gap, size);
+    content.draw(innerLeft, isAvatarFirst ? top + size + gap : top, innerWidth, 'center');
   }
+  if (corner) drawCorner(context, card.corner, corner, panel, padding);
   return format === 'webp' ? canvas.encode('webp', WEBP_QUALITY) : canvas.encode('png');
 }

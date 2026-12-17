@@ -1,7 +1,6 @@
 import type { Content, SlotBlock, SlotContent, WelcomeBlock, WelcomeContent, WelcomeKind, WelcomeText } from 'api/types';
 
 import { type Card, cardTexts } from 'utility/cards/card';
-import type { CardWords } from 'utility/cards/presets';
 import { DiscordLimits } from 'utility/discordLimits';
 import type { Translate } from 'utility/i18next';
 import {
@@ -242,6 +241,3 @@ export function fillWelcomeContent(content: WelcomeContent, kind: WelcomeKind, v
   const filled = fillContent(content, welcomeDefaultText(kind, t), values, t);
   return { ...filled, content: withoutSlots(filled.content) };
 }
-
-/** What a card of a kind of message says, in the server's language. */
-export const cardWords = (kind: WelcomeKind, t: Translate): CardWords => ({ label: t(`welcome.card.${kind}`), member: t('welcome.card.member') });

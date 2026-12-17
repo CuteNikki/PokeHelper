@@ -2087,7 +2087,17 @@
     "card": {
       "welcome": "WELCOME",
       "leave": "GOODBYE",
-      "member": "Member #{memberCount}"
+      "member": "Member #{memberCount}",
+      "levelUp": "LEVEL UP",
+      "weekly": "WEEKLY WINNER",
+      "monthly": "MONTHLY WINNER",
+      "birthday": "HAPPY BIRTHDAY",
+      "custom": "ANNOUNCEMENT",
+      "level": "Level {user.level}",
+      "levelProgress": "{level.missingXp} XP to level {level.next}",
+      "xp": "XP",
+      "years": "YEARS",
+      "members": "{memberCount} members"
     },
     "defaults": {
       "welcome": "## A wild {user.name} appeared!\nWelcome to **{server}**, {user}!\nYou're trainer **#{memberCount}** here, have a look around and say hi.",
@@ -2173,17 +2183,13 @@
         "none": "None",
         "looks": {
           "frosted": "Frosted",
+          "minimal": "Minimal",
+          "midnight": "Midnight",
+          "pastel": "Pastel",
+          "banner": "Banner",
           "nightSky": "Night sky",
           "sunset": "Sunset",
-          "neon": "Neon",
-          "minimal": "Minimal",
-          "synthwave": "Synthwave",
-          "dreamy": "Dreamy",
-          "terminal": "Terminal",
-          "sticker": "Sticker",
-          "elegant": "Elegant",
-          "headline": "Headline",
-          "mint": "Mint"
+          "elegant": "Elegant"
         }
       },
       "thumbnail": {
@@ -2239,7 +2245,8 @@
       "badLink": "{{icon.triangle-alert}} {{url}} isn't a link here, so its button isn't shown.",
       "card": {
         "background": "{{icon.triangle-alert}} The card's background picture couldn't be loaded, so it's drawn without it.",
-        "avatar": "{{icon.triangle-alert}} The avatar couldn't be loaded, so the card shows a plain color in its place."
+        "avatar": "{{icon.triangle-alert}} The avatar couldn't be loaded, so the card shows a plain color in its place.",
+        "corner": "{{icon.triangle-alert}} The picture in the card's corner couldn't be loaded, so it's drawn without it."
       }
     },
     "list": {

@@ -26,6 +26,7 @@ import { getJoinRoles, getOrCreateWelcomeMessages, type JoinRoleIds, saveWelcome
 import { CARD_OPTIONS, cardLine, type CardProblem, cardTexts } from 'utility/cards/card';
 import { cardBannerOf } from 'utility/cards/message';
 import { cardPresets } from 'utility/cards/presets';
+import { cardWords } from 'utility/cards/words';
 import { renderCard } from 'utility/cards/render';
 import { needsBanner, resolveCard } from 'utility/cards/resolve';
 import { DiscordLimits } from 'utility/discordLimits';
@@ -33,7 +34,7 @@ import { SECOND } from 'utility/duration';
 import { guildTranslate } from 'utility/i18next';
 import { takeBurst } from 'utility/rateLimit';
 import { isEmptyContent } from 'utility/messages/content';
-import { cardWords, defaultWelcomeContent } from 'utility/welcome/content';
+import { defaultWelcomeContent } from 'utility/welcome/content';
 import { mentionsToNames, namesToMentions, usableEmojis } from 'utility/welcome/mentions';
 import { DEFAULT_WELCOME_COLORS, placeholderValues, postWelcomeMessage, WELCOME_KINDS, welcomeChannelProblem } from 'utility/welcome/message';
 import { ALL_PLACEHOLDERS, filledPlaceholders } from 'utility/welcome/placeholders';
