@@ -65,7 +65,7 @@ export interface StatusStretch {
   /** When it starts, as an ISO time. */
   start: string;
   online: number;
-  /** None before the history began, and only the minutes so far in the stretch that's going on. */
+  /** None before the history began, and only the minutes that are over in the stretch that's going on. */
   tracked: number;
   /** Its average ping in milliseconds, or null when it wasn't online or hadn't heard back from Discord yet. */
   ping: number | null;

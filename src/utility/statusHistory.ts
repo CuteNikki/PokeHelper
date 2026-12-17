@@ -34,16 +34,15 @@ export async function runStatusSampleJob(client: Client<true>) {
 }
 
 /**
- * Stretches of `step` from `from` up to now, with how many of their minutes the bot was online, out of the minutes it was keeping track:
- * none before its first sample, and only those that have begun in the stretch that's going on.
+ * Stretches of `step` from `from` until `until`, with how many of their minutes the bot was online, out of the minutes it was keeping
+ * track: none before its first sample, and only those that are over in the stretch that's going on.
  */
-function stretches(counts: SampleCount[], from: number, step: number, first: number | null, now: number): StatusStretch[] {
+export function stretches(counts: SampleCount[], from: number, step: number, first: number | null, until: number): StatusStretch[] {
   const byStart = new Map(counts.map((count) => [count.start.getTime(), count]));
   const result: StatusStretch[] = [];
-  for (let start = from; start < now; start += step) {
-    const begin = first === null ? now : Math.max(start, first);
-    // The minute going on counts too, once it's been noted
-    const end = Math.min(start + step, floorTo(now, MINUTE) + MINUTE);
+  for (let start = from; start < until; start += step) {
+    const begin = first === null ? until : Math.max(start, first);
+    const end = Math.min(start + step, until);
     const count = byStart.get(start);
     const tracked = Math.max(0, Math.round((end - begin) / MINUTE));
     result.push({
@@ -59,17 +58,20 @@ function stretches(counts: SampleCount[], from: number, step: number, first: num
 let cached: { at: number; answer: Promise<StatusHistoryAnswer> } | null = null;
 
 async function describe(now: number): Promise<StatusHistoryAnswer> {
-  const daysFrom = floorTo(now, DAY) - (HISTORY_DAYS - 1) * DAY;
-  const recentFrom = floorTo(now, RECENT_STRETCH) - RECENT + RECENT_STRETCH;
+  // Without the minute going on, which would look like one offline until it's been noted
+  const until = floorTo(now, MINUTE);
+  const last = until - MINUTE;
+  const daysFrom = floorTo(last, DAY) - (HISTORY_DAYS - 1) * DAY;
+  const recentFrom = floorTo(last, RECENT_STRETCH) - RECENT + RECENT_STRETCH;
   const [first, days, recent] = await Promise.all([
     firstSample(),
-    countSamples(new Date(daysFrom), DAY / SECOND),
-    countSamples(new Date(recentFrom), RECENT_STRETCH / SECOND),
+    countSamples(new Date(daysFrom), new Date(until), DAY / SECOND),
+    countSamples(new Date(recentFrom), new Date(until), RECENT_STRETCH / SECOND),
   ]);
   const firstAt = first?.getTime() ?? null;
   return {
-    days: stretches(days, daysFrom, DAY, firstAt, now),
-    recent: stretches(recent, recentFrom, RECENT_STRETCH, firstAt, now),
+    days: stretches(days, daysFrom, DAY, firstAt, until),
+    recent: stretches(recent, recentFrom, RECENT_STRETCH, firstAt, until),
   };
 }
 
