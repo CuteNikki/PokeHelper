@@ -3,7 +3,10 @@ import { ChannelType, type Client, type Guild, type GuildMember, OAuth2Scopes, t
 import type { Access } from 'api/access';
 import type { BotAnswer, ServerAnswer, ServerChannel, ServerMember, ServersAnswer, ServerSummary, StatusAnswer } from 'api/types';
 
+import { getBotProfile } from 'database/botProfile';
+
 import { botEmojis } from 'utility/emojis';
+import { wantedTheme } from 'utility/profileTheme';
 import { WELCOME_CHANNEL_PERMISSIONS } from 'utility/welcome/message';
 import { getRoleProblem, isRoleAboveMember } from 'utility/roles';
 import { missingBotPermissions } from 'utility/settings';
@@ -47,11 +50,14 @@ export const describeBot = (client: Client<true>): BotAnswer => ({
   invite: client.generateInvite({ scopes: [OAuth2Scopes.Bot, OAuth2Scopes.ApplicationsCommands], permissions: INVITE_PERMISSIONS }),
 });
 
-export const describeStatus = (client: Client<true>): StatusAnswer => ({
+export const describeStatus = async (client: Client<true>): Promise<StatusAnswer> => ({
   // -1 until the first heartbeat is answered
   ping: client.ws.ping >= 0 ? client.ws.ping : null,
   since: client.readyAt.toISOString(),
   servers: client.guilds.cache.size,
+  // Also when its profile doesn't change, like a dev copy's, so the website still goes with the calendar. Without the database, the
+  // status is still worth answering, with the theme of the day
+  theme: wantedTheme(client, (await getBotProfile().catch(() => null))?.override ?? null),
 });
 
 /** The bot, and the servers it's on out of the ones asked about, which the dashboard knows from Discord. */

@@ -5,12 +5,14 @@ import { type Client, DiscordAPIError, RESTJSONErrorCodes } from 'discord.js';
 import { handleApiRequest } from 'api/server';
 
 import { initI18Next } from 'utility/i18next';
+import { wantedTheme } from 'utility/profileTheme';
 
 beforeAll(() => initI18Next());
 
 const SECRET = 'a-secret';
 const USER = '10000000000000001';
 const GUILD = '20000000000000002';
+const BOT = '30000000000000003';
 
 /** A bot on one server, where the member has the permissions given, isn't there (null), or can't be asked about (undefined). */
 function fakeClient({ member, available = true, ready = true }: { member?: string[] | null; available?: boolean; ready?: boolean } = {}) {
@@ -23,7 +25,13 @@ function fakeClient({ member, available = true, ready = true }: { member?: strin
     return Promise.resolve({ id: USER, permissions: { has: (name: string) => member.includes(name) } });
   };
   const guild = { id: GUILD, available, members: { fetch } };
-  return { isReady: () => ready, readyAt: new Date(0), ws: { ping: -1 }, guilds: { cache: new Map([[GUILD, guild]]) } } as unknown as Client;
+  return {
+    isReady: () => ready,
+    readyAt: new Date(0),
+    ws: { ping: -1 },
+    user: { id: BOT },
+    guilds: { cache: new Map([[GUILD, guild]]) },
+  } as unknown as Client<true>;
 }
 
 async function ask(path: string, client: Client, headers: Record<string, string> = {}) {
@@ -64,8 +72,10 @@ describe('handleApiRequest', () => {
   });
 
   test('says how the bot is doing', async () => {
-    const response = await handleApiRequest(new Request('http://bot/status', { headers: { Authorization: `Bearer ${SECRET}` } }), fakeClient(), SECRET);
-    expect(await response.json()).toEqual({ ping: null, since: new Date(0).toISOString(), servers: 1 });
+    const client = fakeClient();
+    const response = await handleApiRequest(new Request('http://bot/status', { headers: { Authorization: `Bearer ${SECRET}` } }), client, SECRET);
+    // The theme of the day, as no theme is picked by hand here
+    expect(await response.json()).toEqual({ ping: null, since: new Date(0).toISOString(), servers: 1, theme: wantedTheme(client, null) });
     expect(await ask('/status', fakeClient({ ready: false }))).toEqual([503, 'unavailable']);
   });
 

@@ -1,4 +1,7 @@
+import type { ThemeName } from '../../art/themeNames';
 import type { Block, BlockOf, Content, MessageContent, SlotBlock } from '../utility/messages/types';
+
+export type { ThemeName };
 
 export type {
   Box,
@@ -52,6 +55,8 @@ export interface StatusAnswer {
   /** When it last connected to Discord, as an ISO time. */
   since: string;
   servers: number;
+  /** The theme it wears now, on its profile and on the website. */
+  theme: ThemeName;
 }
 
 /** GET /servers: the bot, and the servers it's on out of the ones that were asked about. */
