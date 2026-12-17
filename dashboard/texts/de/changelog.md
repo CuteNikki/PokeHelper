@@ -4,6 +4,8 @@ Was es Neues bei Poke Helper gibt, das Neueste zuerst. Kleine Fehlerbehebungen s
 
 ## 17. Dezember 2026
 
+**Platzhalter in Buttons.** Buttons in Willkommens-, Abschieds-, Level-Up-, Geburtstags- und Ticket-Nachrichten können Platzhalter in Beschriftung und Link haben, etwa **Profil von {user.name}**. Das Dashboard zeigt sie ausgefüllt und warnt vor denen, die ein Button nicht zeigen kann.
+
 **Verfügbarkeit und Ping-Verlauf auf der [Statusseite](/status).** Neben dem, ob der Bot gerade online ist, zeigt sie, wie viel von jedem der letzten 90 Tage er online war, und seinen Ping über den letzten Tag. Zeig auf einen Tag oder Zeitpunkt oder tippe ihn an, um ihn zu sehen.
 
 **Ein neuer Look für das Maskottchen.** Weicher und runder, mit hellerem Bauch und größeren Augen, im Profilbild des Bots und auf der Website.

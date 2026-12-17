@@ -4,6 +4,8 @@ What's new in Poke Helper, newest first. Small fixes aren't listed.
 
 ## December 17, 2026
 
+**Placeholders in buttons.** Buttons on welcome, leave, level-up, birthday and ticket messages can have placeholders in their labels and links, like **Profile of {user.name}**. The dashboard shows them filled in and warns about ones a button can't show.
+
 **Uptime and ping history on the [status page](/status).** Besides whether the bot is online right now, it shows how much of each of the last 90 days it was online and its ping over the last day. Point at or tap a day or a moment to see it.
 
 **A new look for the mascot.** Softer and rounder, with a paler tummy and bigger eyes, on the bot's profile picture and on the website.
