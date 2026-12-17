@@ -1176,6 +1176,11 @@
     ]
   },
   "welcome": {
+    "card": {
+      "welcome": "WILLKOMMEN",
+      "leave": "TSCHÜSS",
+      "member": "Mitglied #{memberCount}"
+    },
     "defaults": {
       "welcome": "## Ein wildes {user.name} erscheint!\nWillkommen auf **{server}**, {user}!\nDu bist **#{memberCount}** in unserem Team, schau dich um und sag Hallo.",
       "leave": "## {user.name} ist geflohen!\n{user} war {user.joinedAt:duration} bei uns.\nWir sind jetzt **{memberCount}** Mitglieder."

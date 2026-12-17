@@ -272,6 +272,22 @@ export const defaultCard = (label: string): Card => ({
   ],
 });
 
+/** Everything the designer offers, which the dashboard gets from the API, as it can't load the bot's code. */
+export const CARD_OPTIONS = {
+  size: CARD_SIZE,
+  layouts: CARD_LAYOUTS,
+  backgrounds: CARD_BACKGROUNDS,
+  images: CARD_IMAGES,
+  fallbacks: CARD_FALLBACKS,
+  decors: CARD_DECORS,
+  borderStyles: BORDER_STYLES,
+  fonts: CARD_FONTS,
+  ranges: CARD_RANGES,
+  maxLines: MAX_CARD_LINES,
+  maxLineLength: MAX_CARD_LINE_LENGTH,
+};
+export type CardOptions = typeof CARD_OPTIONS;
+
 /** A picture of a card that couldn't be loaded, which it's drawn without. */
 export type CardProblem = 'background' | 'avatar';
 

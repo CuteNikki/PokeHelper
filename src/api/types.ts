@@ -1,5 +1,5 @@
 import type { ThemeName } from '../../art/themeNames';
-import type { CardProblem } from '../utility/cards/card';
+import type { Card, CardLine, CardOptions, CardProblem } from '../utility/cards/card';
 import type { Block, BlockOf, Content, MessageContent, SlotBlock } from '../utility/messages/types';
 
 export type { ThemeName };
@@ -224,6 +224,7 @@ export interface WelcomeAnswer {
   placeholders: Record<string, PlaceholderAnswer>;
   /** In the order they were created. */
   customMessages: CustomMessageInfo[];
+  cards: WelcomeCardsAnswer;
   /** When the placeholders were filled, in milliseconds, which dates are shown relative to. */
   now: number;
   /** How many roles each list of join roles can have. */
@@ -253,6 +254,22 @@ export interface WelcomeTestInput {
 
 export interface WelcomeTestAnswer {
   url: string;
+}
+
+/** What the card designer offers. */
+export interface WelcomeCardsAnswer {
+  /** The looks a card can start from, by the kind of message, whose words are its own. The first is the one new cards have. */
+  presets: Record<WelcomeKind, CardPresetAnswer[]>;
+  options: CardOptions;
+  /** What a line that's added starts as. */
+  newLine: CardLine;
+}
+
+/** A ready-made look of a card, with the two colors its button shows. */
+export interface CardPresetAnswer {
+  id: string;
+  swatch: [string, string];
+  card: Card;
 }
 
 /** A card drawn for whoever designs it, with the pictures it couldn't load. */

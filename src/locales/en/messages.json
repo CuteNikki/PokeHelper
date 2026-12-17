@@ -2084,6 +2084,11 @@
     ]
   },
   "welcome": {
+    "card": {
+      "welcome": "WELCOME",
+      "leave": "GOODBYE",
+      "member": "Member #{memberCount}"
+    },
     "defaults": {
       "welcome": "## A wild {user.name} appeared!\nWelcome to **{server}**, {user}!\nYou're trainer **#{memberCount}** here, have a look around and say hi.",
       "leave": "## {user.name} fled!\n{user} was with us for {user.joinedAt:duration}.\nWe're **{memberCount}** trainers now."

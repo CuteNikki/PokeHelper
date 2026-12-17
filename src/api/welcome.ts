@@ -23,7 +23,8 @@ import type { CustomMessageInfo, WelcomeAnswer, WelcomeCardAnswer, WelcomeMessag
 import { getCustomMessages } from 'database/customMessages';
 import { getJoinRoles, getOrCreateWelcomeMessages, type JoinRoleIds, saveWelcomeMessages, type WelcomeKind, type WelcomeMessages } from 'database/welcome';
 
-import { CARD_SIZE, type CardProblem, cardTexts } from 'utility/cards/card';
+import { CARD_OPTIONS, CARD_SIZE, cardLine, type CardProblem, cardTexts } from 'utility/cards/card';
+import { cardPresets } from 'utility/cards/presets';
 import { renderCard } from 'utility/cards/render';
 import { needsBanner, resolveCard } from 'utility/cards/resolve';
 import { DiscordLimits } from 'utility/discordLimits';
@@ -31,7 +32,7 @@ import { SECOND } from 'utility/duration';
 import { guildTranslate } from 'utility/i18next';
 import { takeBurst } from 'utility/rateLimit';
 import { isEmptyContent } from 'utility/messages/content';
-import { defaultWelcomeContent } from 'utility/welcome/content';
+import { cardWords, defaultWelcomeContent } from 'utility/welcome/content';
 import { mentionsToNames, namesToMentions, usableEmojis } from 'utility/welcome/mentions';
 import { DEFAULT_WELCOME_COLORS, placeholderValues, postWelcomeMessage, WELCOME_KINDS, welcomeChannelProblem } from 'utility/welcome/message';
 import { ALL_PLACEHOLDERS, filledPlaceholders } from 'utility/welcome/placeholders';
@@ -79,6 +80,12 @@ export async function getWelcome({ guild, member }: Access): Promise<WelcomeAnsw
     defaults: { text: forKinds((kind) => t(`welcome.defaults.${kind}`)), color: DEFAULT_WELCOME_COLORS, content: defaultWelcomeContent() },
     placeholders: filledPlaceholders(values, t),
     customMessages,
+    // A card's words are the server's, as it's posted there
+    cards: {
+      presets: forKinds((kind) => cardPresets(cardWords(kind, t))),
+      options: CARD_OPTIONS,
+      newLine: cardLine({ text: '{user.name}', color: '#ffffff' }),
+    },
     now: values.now,
   };
 }
