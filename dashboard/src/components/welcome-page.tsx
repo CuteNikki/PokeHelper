@@ -208,7 +208,7 @@ function MessageTab({ data, kind, settings, defaults, joinRoles, onChange }: Mes
       }
       onChange={(content) => onChange({ content: withoutSlots(content) })}
     >
-      <UnknownPlaceholders texts={textsOf(settings.content)} data={data} />
+      <UnknownPlaceholders texts={textsOf(settings.content)} content={settings.content} data={data} />
       <div className='flex flex-wrap items-center gap-x-3 gap-y-2'>
         <Button variant='outline' disabled={!channel?.canPost || problem !== null || isTesting} onClick={test}>
           <Send />

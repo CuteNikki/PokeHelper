@@ -157,7 +157,7 @@ export function BirthdaysPage({ server, bot, birthdays, descriptions }: Birthday
           }
           onChange={(changed) => set({ content: changed })}
         >
-          <UnknownPlaceholders texts={textsOf(content)} data={data} />
+          <UnknownPlaceholders texts={textsOf(content)} content={content} data={data} />
           <UnknownPlaceholders texts={ageLine ? [ageLine] : []} data={dataWith(placeholders.line)} />
         </MessageEditor>
       </div>

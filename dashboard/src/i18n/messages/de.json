@@ -1041,6 +1041,8 @@
     "bots": "Auch für Bots",
     "botsHint": "Sonst bekommen nur Menschen eine Nachricht.",
     "unknown": "{list} {count, plural, one {ist kein Platzhalter und bleibt, wie getippt.} other {sind keine Platzhalter und bleiben, wie getippt.}}",
+    "mentionInButton": "{list} {count, plural, one {kann nur eine Erwähnung sein, die ein Button nicht zeigen kann, darum bleibt es dort, wie getippt.} other {können nur Erwähnungen sein, die ein Button nicht zeigen kann, darum bleiben sie dort, wie getippt.}}",
+    "brokenLink": "{url} ist hier kein Link, darum wird sein Button nicht angezeigt.",
     "posted": "In #{channel} gepostet",
     "open": "Öffnen",
     "hintChannel": "Wähl zuerst einen Kanal aus, ohne wird nichts gepostet.",

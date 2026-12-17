@@ -11,9 +11,9 @@ import { LocalTime } from '@/components/local-time';
 import { emojiImage, markdown, type Names } from '@/lib/discord/markdown';
 import { isBox } from '@/lib/discord/parts';
 import type { Block, Box, DefaultText, MessageButton, MessageContent, Picture, SlotViews } from '@/lib/message';
-import { urlOf } from '@/lib/message';
+import { filledLink, urlOf } from '@/lib/message';
 import { namesToMentions } from '@/lib/mentions';
-import { fillPlaceholders, type MessageData } from '@/lib/placeholders';
+import { fillPlaceholders, hasPlaceholders, isLinkTemplate, type MessageData } from '@/lib/placeholders';
 
 /** A message of the bot in a Discord chat, around what's in it. */
 export function MessageFrame({ bot, time, children }: { bot: MessageData['bot']; time: number; children: React.ReactNode }) {
@@ -174,15 +174,19 @@ function PictureView({ picture, data, layout }: { picture: Picture; data: Messag
   );
 }
 
-function ButtonView({ button, names }: { button: MessageButton; names: Names }) {
+function ButtonView({ button, data, names }: { button: MessageButton; data: MessageData; names: Names }) {
   const t = useTranslations('editor.preview');
   // Discord makes link buttons grey
   const color = button.action.type === 'link' ? 'secondary' : button.color;
+  // Plain, as Discord shows no markdown or mentions in a label
+  const label = button.label && fillPlaceholders(button.label, data, 'plain').trim();
+  // Left out like the bot does, when its link isn't one once filled in. One that's still being written stays, to show where it is
+  if (button.action.type === 'link' && hasPlaceholders(data) && isLinkTemplate(button.action.url) && !filledLink(button.action.url, data)) return null;
   return (
     <span className={cn('button', color)}>
       {/* Made by the same markdown code as the text, which escapes what it's given */}
       {button.emoji && <span className='contents' dangerouslySetInnerHTML={{ __html: emojiImage(button.emoji, names) }} />}
-      {(button.label || !button.emoji) && <span className='label'>{button.label || t('noLabel')}</span>}
+      {(label || !button.emoji) && <span className='label'>{label || t('noLabel')}</span>}
       {button.action.type === 'link' && <ExternalIcon />}
     </span>
   );
@@ -246,7 +250,7 @@ function BlockContent({ block, data, names, defaultText, slots }: Omit<ViewProps
             {accessory.type === 'picture' ? (
               <PictureView picture={accessory.picture} data={data} layout='thumbnail' />
             ) : (
-              <ButtonView button={accessory.button} names={names} />
+              <ButtonView button={accessory.button} data={data} names={names} />
             )}
           </div>
         </div>
@@ -264,7 +268,7 @@ function BlockContent({ block, data, names, defaultText, slots }: Omit<ViewProps
       return (
         <div className='action-row'>
           {block.buttons.map((button) => (
-            <ButtonView key={button.id} button={button} names={names} />
+            <ButtonView key={button.id} button={button} data={data} names={names} />
           ))}
         </div>
       );

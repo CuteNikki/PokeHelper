@@ -7,6 +7,7 @@ import { useId } from 'react';
 import { deleteTicketType, saveTicketType } from '@/app/dashboard/[serverId]/tickets/actions';
 import { ButtonEmoji } from '@/components/editor/emoji-picker';
 import { EditorLayout, MessageEditor } from '@/components/editor/message-editor';
+import { placeholderWarnings } from '@/components/editor/unknown-placeholders';
 import { PageHeader } from '@/components/page-header';
 import { SaveBar } from '@/components/save-bar';
 import { ChannelSelect, POST_CHANNELS } from '@/components/settings/channel-select';
@@ -28,7 +29,7 @@ import { useProblemText } from '@/hooks/use-problem-text';
 import { withoutSlot } from '@/lib/discord/parts';
 import { textsOf } from '@/lib/message';
 import { serverPath } from '@/lib/pages';
-import { type MessageData, unknownPlaceholders } from '@/lib/placeholders';
+import type { MessageData } from '@/lib/placeholders';
 import { escapeName, mentionsStaff, openingProblem, ticketExamples, ticketTextLength, ticketTypeProblem } from '@/lib/tickets';
 
 /** The value of the option for never closing tickets, which is saved as null. */
@@ -120,6 +121,7 @@ export function TicketTypePage({ server, bot, type, descriptions }: TicketTypePa
   const t = useTranslations();
   const tPage = useTranslations('ticketsPage');
   const tEditor = useTranslations('editor');
+  const tWelcome = useTranslations('welcomePage');
   const problemText = useProblemText();
   const id = useId();
   const { limits, defaults, choices, example } = type;
@@ -159,11 +161,11 @@ export function TicketTypePage({ server, bot, type, descriptions }: TicketTypePa
       },
     },
   };
-  const unknown = unknownPlaceholders(textsOf(settings.message), data);
+  const placeholderNotes = placeholderWarnings(textsOf(settings.message), settings.message, data, tWelcome);
 
   const problem = openingProblem(settings, answer);
   const notes: Note[] = [
-    ...(unknown.length > 0 ? [{ text: t('welcomePage.unknown', { list: unknown.join(', '), count: unknown.length }), isWarning: true }] : []),
+    ...placeholderNotes.map((text) => ({ text, isWarning: true })),
     ...(problem ? [{ text: tPage(`status.type.${problem === 'permissions' ? settings.mode : problem}`, { bot: bot.name }), isWarning: true }] : []),
     ...(settings.staffRoleIds.length === 0 ? [{ text: tPage('status.type.noStaff'), isWarning: true }] : []),
     ...(settings.pingStaff &&

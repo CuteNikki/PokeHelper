@@ -14,7 +14,7 @@ import { type StandardEmoji, useStandardEmojis } from '@/lib/emoji-data';
 import { continueList, type Edit, indentLines, wrap } from '@/lib/markdown-edit';
 import { mentionRanges } from '@/lib/mentions';
 import { type Snapshot, TextHistory } from '@/lib/text-history';
-import { hasPlaceholders, isKnownPlaceholder, type MessageData, PLACEHOLDER_PATTERN, placeholderNames } from '@/lib/placeholders';
+import { hasPlaceholders, isKnownPlaceholder, type MessageData, PLACEHOLDER_PATTERN, placeholderNames, PLAIN } from '@/lib/placeholders';
 
 /** A change from markdown-edit, made where the cursor is, or nothing for one that doesn't apply there. */
 export type TextChange = (text: string, from: number, to: number) => Edit | null;
@@ -98,7 +98,7 @@ const placeholder = (value: string, rest: Omit<Suggestion, 'key' | 'value' | 'la
 });
 
 /** The styles a placeholder takes besides the plain one, by what the bot filled it with in each, in lower case. */
-const stylesOf = (name: string, data: MessageData) => Object.keys(data.placeholders[name] ?? {}).filter((style) => style !== '');
+const stylesOf = (name: string, data: MessageData) => Object.keys(data.placeholders[name] ?? {}).filter((style) => style !== '' && !style.startsWith(PLAIN));
 
 function placeholderSuggestions([, query, styleQuery]: RegExpExecArray, data: MessageData, example: (filled: string) => string): Suggestion[] {
   if (styleQuery !== undefined) {

@@ -14,7 +14,7 @@ import {
   textBlock,
   withPicture,
 } from '@/lib/message';
-import { fillPlaceholders, type MessageData } from '@/lib/placeholders';
+import { fillPlaceholders, isKnownPlaceholder, type MessageData, PLACEHOLDER_PATTERN, PLAIN } from '@/lib/placeholders';
 
 /** The placeholder that puts in the line about the age, which is written below the message. */
 export const AGE_LINE = 'age.text';
@@ -22,7 +22,11 @@ export const AGE_LINE = 'age.text';
 /** What the placeholders of the message and of the line about the age are filled with, with the line as it's on the page, saved or not. */
 export function birthdayPlaceholders(line: string, { placeholders }: BirthdaysAnswer): Record<'message' | 'line', MessageData['placeholders']> {
   const inLine = Object.fromEntries(Object.entries(placeholders).filter(([name]) => name !== AGE_LINE));
-  return { message: { ...placeholders, [AGE_LINE]: { '': fillPlaceholders(line, { placeholders: inLine }).trim() } }, line: inLine };
+  const filled = { '': fillPlaceholders(line, { placeholders: inLine }).trim() };
+  // As plain text too, like in a button's label, unless the line has something that can only be a mention, like the bot sees it
+  const plain = [...line.matchAll(PLACEHOLDER_PATTERN)].every((match) => isKnownPlaceholder(match, { placeholders: inLine }, true));
+  const ageLine = plain ? { ...filled, [PLAIN]: fillPlaceholders(line, { placeholders: inLine }, 'plain').trim() } : filled;
+  return { message: { ...placeholders, [AGE_LINE]: ageLine }, line: inLine };
 }
 
 /** Messages to start from: the default one, the same without a box, and ones from a quiet line to a party. */

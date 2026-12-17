@@ -84,20 +84,61 @@ export const isHttpsLink = (text: string) => !/\s/.test(text) && URL.canParse(te
 /** A placeholder with an optional style after a colon, or \{ for a brace that isn't one. */
 export const PLACEHOLDER_PATTERN = /\\\{|\{([\w.]+)(?::(\w+))?\}/g;
 
-/** One placeholder filled in, or null if it doesn't exist or doesn't take that style. */
-function fill(name: string, style: string | undefined, { placeholders }: Pick<MessageData, 'placeholders'>): string | null {
+/**
+ * Before a style in what the bot filled a placeholder with, for its plain text, like `plain:relative`. A placeholder without it for a
+ * style can only be a mention there, like a role.
+ */
+export const PLAIN = 'plain:';
+
+/**
+ * Where a text is: in a message, or where Discord shows text as it is, without markdown or mentions, like a button's label. A link is
+ * plain too, with what's put in it made safe for a link.
+ */
+export type FillMode = 'text' | 'plain' | 'link';
+
+/** One placeholder filled in, or null if it doesn't exist, doesn't take that style, or can't be plain where it has to be. */
+function fill(name: string, style: string | undefined, { placeholders }: Pick<MessageData, 'placeholders'>, plain = false): string | null {
   const entry = Object.entries(placeholders).find(([candidate]) => candidate.toLowerCase() === name.toLowerCase());
-  return entry?.[1][style?.toLowerCase() ?? ''] ?? null;
+  return entry?.[1][`${plain ? PLAIN : ''}${style?.toLowerCase() ?? ''}`] ?? null;
 }
 
-/** Whether a match of the pattern is a placeholder that exists. What it's filled with doesn't matter for that. */
-export const isKnownPlaceholder = ([, name, style]: RegExpExecArray, data: MessageData) => name === undefined || fill(name, style, data) !== null;
+/** Whether a match of the pattern is a placeholder that exists, also as plain text where it has to be. What it's filled with doesn't matter. */
+export const isKnownPlaceholder = ([, name, style]: RegExpExecArray, data: Pick<MessageData, 'placeholders'>, plain = false) =>
+  name === undefined || fill(name, style, data, plain) !== null;
+
+/** A value put in a link: as it is when it's a link itself, like {server.vanity}, or else made safe for one, like a name with spaces. */
+const inLink = (value: string) => (isButtonLink(value) ? value : encodeURIComponent(value));
 
 /** Fill in the placeholders of a text. Ones that don't exist stay as they were typed, so a mistake shows. */
-export const fillPlaceholders = (text: string, data: Pick<MessageData, 'placeholders'>) =>
-  text.replace(PLACEHOLDER_PATTERN, (match, name: string | undefined, style: string | undefined) =>
-    name === undefined ? '{' : (fill(name, style, data) ?? match),
-  );
+export const fillPlaceholders = (text: string, data: Pick<MessageData, 'placeholders'>, mode: FillMode = 'text') =>
+  text.replace(PLACEHOLDER_PATTERN, (match, name: string | undefined, style: string | undefined) => {
+    if (name === undefined) return '{';
+    const value = fill(name, style, data, mode !== 'text');
+    if (value === null) return match;
+    return mode === 'link' ? inLink(value) : value;
+  });
+
+/** Links a button can open, like the bot takes them. */
+export const isButtonLink = (link: string) => !/\s/.test(link.trim()) && URL.canParse(link) && ['https:', 'http:', 'discord:'].includes(new URL(link).protocol);
+
+/** What a placeholder is taken as, to check a link with some: a link when it's where the link starts, or else a word in it. */
+const AS_LINK = 'https://discord.com';
+const AS_WORD = 'x';
+
+/**
+ * Whether a button's link works once its placeholders are filled in, like the bot checks it: a link by itself, one with placeholders in
+ * it, like `https://example.com/{user.id}`, or one that starts with one that's a link, like {server.vanity}.
+ */
+export function isLinkTemplate(url: string) {
+  let first = true;
+  const example = url.replace(PLACEHOLDER_PATTERN, (_match, name: string | undefined, _style: string | undefined, offset: number) => {
+    const atStart = first && offset === 0;
+    first = false;
+    if (name === undefined) return '{';
+    return atStart ? AS_LINK : AS_WORD;
+  });
+  return isButtonLink(example);
+}
 
 /** A picture's link, or null when it gives none, like the banner of a server without one. */
 export function pictureUrl(source: string, data: MessageData) {
@@ -105,6 +146,22 @@ export function pictureUrl(source: string, data: MessageData) {
   return isHttpsLink(url) ? url : null;
 }
 
-export const unknownPlaceholders = (texts: string[], data: MessageData) => [
-  ...new Set(texts.flatMap((text) => [...text.matchAll(PLACEHOLDER_PATTERN)].filter((match) => !isKnownPlaceholder(match, data)).map(([match]) => match))),
+const matchesIn = (texts: string[]) => texts.flatMap((text) => [...text.matchAll(PLACEHOLDER_PATTERN)]);
+
+/** The placeholders in texts that don't exist, also in plain ones like a button's label or link. */
+export const unknownPlaceholders = (texts: string[], data: MessageData, plainTexts: string[] = []) => [
+  ...new Set(
+    matchesIn([...texts, ...plainTexts])
+      .filter((match) => !isKnownPlaceholder(match, data))
+      .map(([match]) => match),
+  ),
+];
+
+/** The placeholders in plain texts, like a button's label or link, that exist but can only be a mention, like a role, which they can't show. */
+export const mentionPlaceholders = (plainTexts: string[], data: MessageData) => [
+  ...new Set(
+    matchesIn(plainTexts)
+      .filter((match) => isKnownPlaceholder(match, data) && !isKnownPlaceholder(match, data, true))
+      .map(([match]) => match),
+  ),
 ];

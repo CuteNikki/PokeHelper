@@ -16,7 +16,7 @@ import type {
 import type { Messages, useTranslations } from 'next-intl';
 
 import { blocksOf, boxesOf, isBox, mapBlocks, SLOT_COMPONENTS } from '@/lib/discord/parts';
-import { isHttpsLink, type MessageData, pictureSource, pictureUrl } from '@/lib/placeholders';
+import { fillPlaceholders, isButtonLink, isHttpsLink, isLinkTemplate, type MessageData, pictureSource, pictureUrl } from '@/lib/placeholders';
 
 /** A block of a message. Only those around tickets and role menus have slots, so the pages of others take them out again when they save what the editor made. */
 export type Block = WelcomeBlock | SlotBlock;
@@ -116,6 +116,21 @@ const buttonsOf = (content: MessageContent) =>
     return block.type === 'text' && block.accessory?.type === 'button' ? [block.accessory.button] : [];
   });
 
+/** What of the buttons can have placeholders, which are plain there: their labels, and their links. */
+export const buttonTemplatesOf = (content: MessageContent) =>
+  buttonsOf(content)
+    .flatMap((button) => [button.label ?? '', button.action.type === 'link' ? button.action.url : ''])
+    .filter(Boolean);
+
+/** The links of buttons, as they were written. */
+export const buttonLinksOf = (content: MessageContent) => buttonsOf(content).flatMap(({ action }) => (action.type === 'link' ? [action.url] : []));
+
+/** A button's link once its placeholders are filled in, or null when it isn't one then, which the bot leaves the button out for. */
+export function filledLink(url: string, data: MessageData) {
+  const link = fillPlaceholders(url, data, 'link').trim();
+  return isButtonLink(link) ? link : null;
+}
+
 /** Every text that was written, which can have placeholders. */
 export const textsOf = (content: MessageContent) => blocksOf(content).flatMap((block) => (block.type === 'text' && block.text !== null ? [block.text] : []));
 
@@ -132,9 +147,6 @@ export const countComponents = (content: MessageContent) =>
     if (!isBox(part)) return sum + componentsOf(part);
     return part.blocks.length === 0 ? sum : sum + 1 + part.blocks.reduce((inside, block) => inside + componentsOf(block), 0);
   }, 0);
-
-/** Links a button can open, like the bot takes them. */
-const isButtonLink = (link: string) => !/\s/.test(link.trim()) && URL.canParse(link) && ['https:', 'http:', 'discord:'].includes(new URL(link).protocol);
 
 /** The editor's texts, which the examples are written in. */
 export type EditorTexts = ReturnType<typeof useTranslations<'editor'>>;
@@ -159,7 +171,8 @@ export function partsProblem(content: MessageContent, takesPlaceholders: boolean
   if (sources.some((source) => 'url' in source && !isHttpsLink(source.url.trim()) && !(takesPlaceholders && pictureSource(source.url)))) return 'pictureLink';
   const buttons = buttonsOf(content);
   if (buttons.some((button) => !button.label?.trim() && !button.emoji)) return 'buttonLabel';
-  if (buttons.some(({ action }) => action.type === 'link' && !isButtonLink(action.url))) return 'buttonLink';
+  const isLink = takesPlaceholders ? isLinkTemplate : isButtonLink;
+  if (buttons.some(({ action }) => action.type === 'link' && !isLink(action.url.trim()))) return 'buttonLink';
   if (buttons.some(({ action }) => action.type === 'role' && !action.roleId)) return 'buttonRole';
   if (buttons.some(({ action }) => action.type === 'message' && !action.messageId)) return 'buttonMessage';
   return null;

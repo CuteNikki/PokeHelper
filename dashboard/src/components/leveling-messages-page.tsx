@@ -207,7 +207,7 @@ export function LevelingMessagesPage({ server, bot, messages, descriptions, firs
               }
               onChange={(changed) => set({ content: changed })}
             >
-              <UnknownPlaceholders texts={textsOf(content)} data={data} />
+              <UnknownPlaceholders texts={textsOf(content)} content={content} data={data} />
               <UnknownPlaceholders texts={[line, lineMany].filter((text) => text !== null)} data={dataWith(placeholders.line)} />
             </MessageEditor>
           );

@@ -1041,6 +1041,8 @@
     "bots": "For bots too",
     "botsHint": "Otherwise only people get a message.",
     "unknown": "{list} {count, plural, one {isn't a placeholder, so it stays as typed.} other {aren't placeholders, so they stay as typed.}}",
+    "mentionInButton": "{list} {count, plural, one {can only be a mention, which a button can't show, so it stays as typed there.} other {can only be mentions, which a button can't show, so they stay as typed there.}}",
+    "brokenLink": "{url} isn't a link here, so its button isn't shown.",
     "posted": "Posted in #{channel}",
     "open": "Open",
     "hintChannel": "Pick a channel first, nothing is posted without one.",
