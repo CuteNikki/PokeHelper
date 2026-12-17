@@ -95,6 +95,9 @@ export interface ServerOptions {
   channels: { id: string; name: string; type: ChannelType; parent?: string }[];
   /** Other names for the usual channels, by ID, like in another language. */
   channelNames?: Record<string, string>;
+  /** The hashes of the server's icon and banner, whose pictures whoever shows them answers for, as Discord doesn't know them. */
+  icon?: string;
+  banner?: string;
 }
 
 /** The members of the made-up server. The first one uses the commands. */
@@ -215,7 +218,8 @@ export function createClient(server?: ServerOptions): { client: ExtendedClient; 
   const guild = (client.guilds as unknown as { _add: (data: unknown) => Guild })._add({
     id: IDS.guild,
     name: server?.name ?? 'Preview Server',
-    icon: null,
+    icon: server?.icon ?? null,
+    banner: server?.banner ?? null,
     owner_id: USERS[0]!.id,
     afk_timeout: 300,
     verification_level: 1,
