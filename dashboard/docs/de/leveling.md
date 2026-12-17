@@ -48,7 +48,7 @@ Schalte im Dashboard **Öffentliche Bestenliste** ein, oder **Bestenliste auf de
 
 Dein Server steht dann auch in den [Bestenlisten aller Server](/leaderboard/leveling). Dort zählen die XP ohne Multiplikatoren, damit ein Server mit Multiplikatoren keinen Vorteil hat.
 
-Wer dort nicht mit Namen stehen will, drückt **Mich verstecken** in `/privacy`. Der Platz bleibt, nur ohne Name und Bild.
+Wer dort nicht mit Namen stehen will, drückt **Mich verstecken** in `/privacy` oder schaltet **Mich in Bestenlisten verstecken** in den [eigenen Einstellungen](/dashboard/me/privacy) ein. Der Platz bleibt, nur ohne Name und Bild.
 
 ## Befehle
 

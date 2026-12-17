@@ -9,7 +9,7 @@ Type `/friendcode set`. There's room for:
 - Pokémon Sleep
 - Pokémon TCG Pocket
 
-Type them any way you like, with or without dashes, spaces or `SW-`. Saving one empty takes it out again.
+Type them any way you like, with or without dashes, spaces or `SW-`. Saving one empty takes it out again. You can also add them in [your settings](/dashboard/me/friend-codes) on the website.
 
 ## Share them
 

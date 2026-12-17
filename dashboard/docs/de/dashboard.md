@@ -22,4 +22,10 @@ Verlässt du die Seite, ohne zu speichern, wirst du gefragt, was damit passieren
 
 Die Übersicht zeigt alle Funktionen. Der Schalter auf einer Karte schaltet die Funktion aus und wieder ein, ohne dass Einstellungen verloren gehen, und **Anleitung** öffnet ihre Anleitung. Ohne Schalter ist sie noch nicht eingerichtet. Alles, was im Dashboard noch fehlt, führt zu seiner Anleitung, denn das richtest du in Discord ein.
 
+## Deine eigenen Einstellungen
+
+Was dir gehört und nicht einem Server, findest du unter **Deine Einstellungen**, oben in der Serverliste oder im Menü hinter deinem Bild: deine Erinnerungen, deinen Geburtstag, deine Freundescodes und ob du abwesend bist. Das kann jeder öffnen, auch ohne einen Server zu verwalten.
+
+Unter **Datenschutz & Daten** versteckst du dich dort in den Bestenlisten, lädst alles herunter, was der Bot über dich gespeichert hat, oder löschst es, wie mit `/privacy`.
+
 > An einem Computer, den auch andere benutzen, meldest du dich am Ende besser ab, im Menü hinter deinem Bild. Sonst bleibst du bis zu eine Woche angemeldet.

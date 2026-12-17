@@ -2,6 +2,12 @@
 
 Was es Neues bei Poke Helper gibt, das Neueste zuerst. Kleine Fehlerbehebungen stehen nicht dabei.
 
+## 17. Dezember 2026
+
+**[Deine eigenen Einstellungen](/docs/dashboard) auf der Website.** Alles, was dir gehört und nicht einem Server, hat seinen eigenen Platz im Dashboard: Erinnerungen setzen und ändern, deinen Geburtstag eintragen und aussuchen, wo gratuliert wird, Freundescodes speichern und weggehen oder zurückkommen. Du öffnest es mit **Deine Einstellungen** in der Serverliste oder im Menü hinter deinem Bild.
+
+**Deine Daten auf der Website.** Unter **Datenschutz & Daten** kannst du dich in den Bestenlisten verstecken, alles herunterladen, was der Bot über dich gespeichert hat, oder alles löschen, ohne `/privacy`.
+
 ## 16. Dezember 2026
 
 **[Giveaways](/docs/giveaways) im Dashboard.** Richte ein Giveaway mit Regeln, Extra-Losen und Preisen nach Platz ein, sieh seinen Post so, wie Discord ihn zeigt, und starte es, wenn es fertig ist. Laufende kannst du ändern, beenden oder abbrechen, und für beendete neu ziehen.

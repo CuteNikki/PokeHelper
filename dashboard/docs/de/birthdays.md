@@ -20,7 +20,7 @@ birthday.settings
 
 ## Für deine Mitglieder
 
-Mit `/birthday` trägt man Datum und Zeitzone ein, auch in DMs. Jeder entscheidet selbst, ob das Alter gezeigt und auf welchen Servern gratuliert wird.
+Mit `/birthday` trägt man Datum und Zeitzone ein, auch in DMs. Jeder entscheidet selbst, ob das Alter gezeigt und auf welchen Servern gratuliert wird. Das geht genauso in den [eigenen Einstellungen](/dashboard/me/birthday) auf der Website.
 
 ## Gut zu wissen
 

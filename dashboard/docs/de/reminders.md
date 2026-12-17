@@ -15,7 +15,7 @@ Deine Zeitzone wählst du einmal, danach gilt sie immer.
 
 Jeden Tag, jede Woche, jeden Monat oder jedes Jahr. Die Uhrzeit bleibt gleich, auch wenn die Sommerzeit anfängt oder endet. Ein Button an der Erinnerung beendet die Wiederholung.
 
-`/remind list` zeigt deine Erinnerungen, um die zu löschen, die du nicht mehr brauchst.
+`/remind list` zeigt deine Erinnerungen, um die zu löschen, die du nicht mehr brauchst. In [deinen Einstellungen](/dashboard/me/reminders) auf der Website kannst du auch neue setzen oder Text und Zeit ändern.
 
 > Erinnerungen, die der Bot verpasst hat, weil er offline war, kommen trotzdem noch.
 

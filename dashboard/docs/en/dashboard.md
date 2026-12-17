@@ -22,4 +22,10 @@ If you leave with changes you haven't saved, you're asked what to do with them. 
 
 The overview has every feature. The switch on its card turns it off and on again without losing how it's set up, and **Docs** opens its guide. One that isn't set up yet has no switch. Whatever isn't in the dashboard yet leads to its guide, as that's set up in Discord.
 
+## Your own settings
+
+What belongs to you rather than a server is under **Your settings**, at the top of the server list or in the menu behind your picture: your reminders, birthday, friend codes and away status. Everyone can open it, also without managing a server.
+
+**Privacy & data** there hides you on the leaderboards, downloads everything the bot saved about you, or deletes it, like `/privacy` does.
+
 > On a shared computer, log out from the menu behind your picture when you're done. Otherwise you stay logged in for up to a week.

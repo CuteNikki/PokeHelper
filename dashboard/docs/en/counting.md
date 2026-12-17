@@ -33,7 +33,7 @@ counting.settings
 
 Turn on **Counting on the Website** in `/counting-config settings`, or **Public counting page** in the dashboard, and your game gets its own page with your highest number, the current run and who counted the most. Your server also joins the [leaderboards of all servers](/leaderboard), where everyone can see its name and icon. It's off until you turn it on.
 
-Members who don't want to be named there can press **Hide me** in `/privacy`. They keep their place, without their name and picture.
+Members who don't want to be named there can press **Hide me** in `/privacy`, or turn on **Hide me on leaderboards** in [their settings](/dashboard/me/privacy). They keep their place, without their name and picture.
 
 ## Good to know
 

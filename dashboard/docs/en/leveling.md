@@ -48,7 +48,7 @@ Turn on **Public leaderboard** in the dashboard, or **Leaderboard on the Website
 
 Your server also joins the [leaderboards of all servers](/leaderboard/leveling). They go by XP before multipliers, so a server with multipliers isn't ahead of one without.
 
-Members who don't want to be named there can press **Hide me** in `/privacy`. They keep their place, without their name and picture.
+Members who don't want to be named there can press **Hide me** in `/privacy`, or turn on **Hide me on leaderboards** in [their settings](/dashboard/me/privacy). They keep their place, without their name and picture.
 
 ## Commands
 

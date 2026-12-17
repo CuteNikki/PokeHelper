@@ -15,7 +15,7 @@ Pick your timezone once, and it's used from then on.
 
 Every day, week, month or year. It keeps its time on the clock when summer time starts or ends. A button on the reminder stops it.
 
-`/remind list` shows your reminders, to delete the ones you no longer need.
+`/remind list` shows your reminders, to delete the ones you no longer need. In [your settings](/dashboard/me/reminders) on the website you can also set new ones, or change their text and time.
 
 > Reminders missed while the bot was offline still go off once it's back.
 

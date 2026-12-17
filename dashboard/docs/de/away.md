@@ -12,6 +12,8 @@ Schreib einfach eine Nachricht. Du kannst auch nochmal `/afk` ohne Grund benutze
 
 Die Nachrichten, die dich erwähnt haben, kommen mit einem Link zu jeder per DM. Die neuesten 20 bleiben gespeichert.
 
+In [deinen Einstellungen](/dashboard/me/away) auf der Website kannst du auch weggehen oder zurückkommen und sehen, wer dich bisher erwähnt hat.
+
 > Wo viel los ist, kommt der Hinweis höchstens alle fünf Minuten.
 
 ## Befehle

@@ -20,7 +20,7 @@ birthday.settings
 
 ## For your members
 
-`/birthday` opens a panel to enter the date and timezone, also in DMs. They decide whether their age is shown, and on which servers the birthday is announced.
+`/birthday` opens a panel to enter the date and timezone, also in DMs. They decide whether their age is shown, and on which servers the birthday is announced. The same works in [their settings](/dashboard/me/birthday) on the website.
 
 ## Good to know
 

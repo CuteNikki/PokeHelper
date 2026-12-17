@@ -12,6 +12,8 @@ Just write a message. You can also use `/afk` again without a reason.
 
 The messages that mentioned you are sent to your DMs, with a link to each. The latest 20 are kept.
 
+In [your settings](/dashboard/me/away) on the website you can go away or come back too, and see who mentioned you so far.
+
 > In a busy channel, the notice comes once every five minutes at most.
 
 ## Commands

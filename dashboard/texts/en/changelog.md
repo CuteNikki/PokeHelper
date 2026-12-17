@@ -2,6 +2,12 @@
 
 What's new in Poke Helper, newest first. Small fixes aren't listed.
 
+## December 17, 2026
+
+**[Your own settings](/docs/dashboard) on the website.** Everything that's yours rather than a server's has its own place in the dashboard: set and change reminders, enter your birthday and pick where it's announced, save friend codes, and go away or come back. Open it with **Your settings** in the server list or the menu behind your picture.
+
+**Your data on the website.** Under **Privacy & data** you can hide yourself on the leaderboards, download everything the bot saved about you, or delete it all, without `/privacy`.
+
 ## December 16, 2026
 
 **[Giveaways](/docs/giveaways) in the dashboard.** Set up a giveaway with its rules, bonus entries and prizes by place, see its post as Discord shows it and start it when it's ready. Running ones can be changed, ended or cancelled, and ended ones drawn again.
