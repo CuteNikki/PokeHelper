@@ -177,12 +177,28 @@ export function parseDateTime(input: string, now: Date, timezone: string, words:
 /** When a reminder is due, from a duration like `2h 30m` or a date and time like `tomorrow 18:00`. */
 export function parseWhen(input: string, now: Date, timezone: string, words: Vocabulary = getVocabulary()): Date | WhenError {
   const result = parseDuration(input, now, words) ?? parseDateTime(input, now, timezone, words);
-  if (typeof result === 'string') return result;
+  return typeof result === 'string' ? result : checkWhen(result, now);
+}
+
+/** A time a reminder can be due at: after now, and not too far ahead. */
+function checkWhen(result: Date, now: Date): Date | WhenError {
   // Numbers too big for a date, like 99999999999 years, make an invalid one, which no comparison catches
   if (Number.isNaN(result.getTime())) return 'tooFar';
   if (result.getTime() <= now.getTime()) return 'past';
   if (result.getTime() > addMonths(now.getTime(), MAX_YEARS_AHEAD * 12)) return 'tooFar';
   return result;
+}
+
+/** When a reminder picked on the website is due: a date like `2026-12-24` and a time like `18:30` on the clock in a timezone. */
+export function parsePickedTime(date: string, clock: string, now: Date, timezone: string): Date | WhenError {
+  const day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  const time = /^(\d{2}):(\d{2})$/.exec(clock);
+  if (!day || !time) return 'invalid';
+  const wall: WallTime = { year: Number(day[1]), month: Number(day[2]), day: Number(day[3]), hour: Number(time[1]), minute: Number(time[2]) };
+  if (wall.month < 1 || wall.month > 12 || wall.day < 1 || wall.day > daysInMonth(wall.year, wall.month) || wall.hour > 23 || wall.minute > 59) {
+    return 'invalid';
+  }
+  return checkWhen(fromWallTime(wall, timezone), now);
 }
 
 /** The longest each repeat can be, so jumping ahead over missed ones never skips one. */

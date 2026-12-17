@@ -2,7 +2,15 @@ import { ApplicationIntegrationType, InteractionContextType, SlashCommandBuilder
 
 import { Command } from 'classes/base/command';
 
-import { countUserReminders, createReminder, getReminderTimezone, getUserReminders, MAX_REMINDERS, setReminderTimezone } from 'database/reminders';
+import {
+  countUserReminders,
+  createReminder,
+  getReminderTimezone,
+  getUserReminders,
+  MAX_REMINDER_TEXT,
+  MAX_REMINDERS,
+  setReminderTimezone,
+} from 'database/reminders';
 
 import { formatNumber } from 'utility/duration';
 import { DiscordLimits } from 'utility/discordLimits';
@@ -11,8 +19,6 @@ import { MAX_YEARS_AHEAD, parseDuration, parseWhen, type ReminderRepeat } from '
 import { buildReminderList, formatDue, postPermissions } from 'utility/reminders/view';
 import { createResponse, sendError, sendResponse } from 'utility/response';
 import { getWallTime, resolveTimezone } from 'utility/timezone';
-
-const MAX_TEXT = 1000;
 
 /** Whether the bot is on the server, and it and whoever used the command can post in the channel it was used in. */
 function canPostInChannel(interaction: ChatInputCommandInteraction): boolean {
@@ -35,7 +41,7 @@ export default new Command({
         .addStringOption((option) =>
           option.setName('when').setDescription('Like 10m, 2h 30m, 18:00, tomorrow 9am, friday 6pm or 24.12. 18:00').setRequired(true).setMaxLength(100),
         )
-        .addStringOption((option) => option.setName('text').setDescription('What to remind you of').setRequired(true).setMaxLength(MAX_TEXT))
+        .addStringOption((option) => option.setName('text').setDescription('What to remind you of').setRequired(true).setMaxLength(MAX_REMINDER_TEXT))
         .addStringOption((option) =>
           option
             .setName('repeat')

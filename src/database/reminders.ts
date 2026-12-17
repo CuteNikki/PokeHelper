@@ -6,6 +6,8 @@ import { DiscordLimits } from 'utility/discordLimits';
 
 /** The most reminders someone can have, as many as the select deleting them can list. */
 export const MAX_REMINDERS = DiscordLimits.selectOptions;
+/** The most characters a reminder's text can have. */
+export const MAX_REMINDER_TEXT = 1000;
 
 /** Someone's reminders, the next one first. */
 export const getUserReminders = (userId: string) => prisma.reminder.findMany({ where: { userId }, orderBy: { dueAt: 'asc' } });
@@ -24,6 +26,10 @@ export const createReminder = (data: Omit<Prisma.ReminderUncheckedCreateInput, '
 
 /** Delete one of someone's reminders. Returns whether there was one, as it may have gone off or been deleted meanwhile. */
 export const deleteUserReminder = async (userId: string, id: string) => (await prisma.reminder.deleteMany({ where: { id, userId } })).count > 0;
+
+/** Change one of someone's reminders. Returns whether there was one, as it may have gone off or been deleted meanwhile. */
+export const updateUserReminder = async (userId: string, id: string, data: Prisma.ReminderUpdateManyMutationInput) =>
+  (await prisma.reminder.updateMany({ where: { id, userId }, data })).count > 0;
 
 export const getReminder = (id: string) => prisma.reminder.findUnique({ where: { id } });
 

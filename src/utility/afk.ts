@@ -54,6 +54,17 @@ export async function goAfk(userId: string, reason: string | null): Promise<Date
   return since;
 }
 
+/** Set someone back from the website, which already showed who mentioned them, so nothing is sent. */
+export async function setBack(userId: string) {
+  const status = away.get(userId);
+  away.delete(userId);
+  await clearAfk(userId).catch((error: unknown) => {
+    // Still away in the database, so put it back, unless they went away again meanwhile
+    if (status && !away.has(userId)) away.set(userId, status);
+    throw error;
+  });
+}
+
 /** Forget someone's away status here, once their data was deleted. */
 export const forgetAfk = (userId: string) => away.delete(userId);
 

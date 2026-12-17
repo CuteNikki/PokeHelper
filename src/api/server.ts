@@ -34,6 +34,21 @@ import {
   startGiveawayHere,
 } from 'api/giveaways';
 import { getPublicLeaderboard } from 'api/leaderboard';
+import {
+  createMyReminder,
+  deleteMyData,
+  downloadMyData,
+  endMyAfk,
+  getMe,
+  removeMyBirthday,
+  removeMyReminder,
+  saveMyAfk,
+  saveMyBirthday,
+  saveMyFriendCodes,
+  saveMyReminder,
+  saveMyWebsite,
+  saveReminderTimezone,
+} from 'api/me';
 import { getGlobalLeveling } from 'api/levelingLeaderboard';
 import { getLeveling, saveLeveling } from 'api/leveling';
 import { getLevelingMessages, saveLevelingMessagesHere } from 'api/levelingMessages';
@@ -88,6 +103,17 @@ const hash = (text: string) => createHash('sha256').update(text).digest();
 /** Compared as hashes, so how long it takes says nothing about the secret. */
 const isSecret = (header: string | null, secret: string) => timingSafeEqual(hash(header ?? ''), hash(`Bearer ${secret}`));
 
+/** What the dashboard sent, as data. */
+async function readBody(request: Request): Promise<unknown> {
+  const text = await request.text();
+  if (text.length > MAX_BODY) throw new ApiError('invalid');
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new ApiError('invalid');
+  }
+}
+
 async function answer(request: Request, client: Client<true>): Promise<unknown> {
   const { pathname, searchParams } = new URL(request.url);
   if (request.method === 'GET' && pathname === '/bot') return describeBot(client);
@@ -108,6 +134,7 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
   }
 
   const userId = asSnowflake(request.headers.get('X-User-Id'));
+  if (root === 'me') return answerMe(request, client, userId, pathname.slice(1).split('/').slice(1), searchParams);
   if (root !== 'servers' || rest.length > 0) throw new ApiError('notFound');
 
   if (guildId === undefined) {
@@ -116,15 +143,7 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
   }
 
   const access = await requireAccess(client, asSnowflake(guildId), userId);
-  const body = async (): Promise<unknown> => {
-    const text = await request.text();
-    if (text.length > MAX_BODY) throw new ApiError('invalid');
-    try {
-      return JSON.parse(text);
-    } catch {
-      throw new ApiError('invalid');
-    }
-  };
+  const body = () => readBody(request);
   // One of several things a page has, like a role menu, has its ID where others have what's done
   if (page === 'role-menus' && action) {
     switch ([request.method, step].filter(Boolean).join(' ')) {
@@ -288,6 +307,50 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
       return saveWelcome(access, await body());
     case 'POST welcome test':
       return testWelcome(access, await body());
+    default:
+      throw new ApiError('notFound');
+  }
+}
+
+/** What's about whoever asks and not tied to a server, under /me. Changes answer with everything, as the page shows it all again. */
+async function answerMe(request: Request, client: Client<true>, userId: string, path: string[], searchParams: URLSearchParams): Promise<unknown> {
+  const [page, id, ...rest] = path;
+  if (rest.length > 0) throw new ApiError('notFound');
+  // The servers they're on, as the dashboard knows them from their login, to offer the ones they share with the bot
+  const serverIds = (searchParams.get('servers')?.split(',') ?? []).filter(Boolean).slice(0, MAX_SERVERS);
+  const body = () => readBody(request);
+  const after = async (change: Promise<unknown>) => {
+    await change;
+    return getMe(client, userId, serverIds);
+  };
+  switch ([request.method, page, id && ':id'].filter(Boolean).join(' ')) {
+    case 'GET':
+      return getMe(client, userId, serverIds);
+    case 'DELETE':
+      await deleteMyData(client, userId);
+      return null;
+    case 'GET data':
+      return downloadMyData(userId);
+    case 'PUT timezone':
+      return after(saveReminderTimezone(userId, await body()));
+    case 'POST reminders':
+      return after(createMyReminder(userId, await body(), searchParams.get('locale')));
+    case 'PUT reminders :id':
+      return after(saveMyReminder(userId, id!, await body()));
+    case 'DELETE reminders :id':
+      return after(removeMyReminder(userId, id!));
+    case 'PUT birthday':
+      return after(saveMyBirthday(userId, await body()));
+    case 'DELETE birthday':
+      return after(removeMyBirthday(userId));
+    case 'PUT friend-codes':
+      return after(saveMyFriendCodes(userId, await body()));
+    case 'PUT afk':
+      return after(saveMyAfk(userId, await body()));
+    case 'DELETE afk':
+      return after(endMyAfk(userId));
+    case 'PUT website':
+      return after(saveMyWebsite(userId, await body()));
     default:
       throw new ApiError('notFound');
   }

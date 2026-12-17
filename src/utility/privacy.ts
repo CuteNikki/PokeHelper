@@ -160,14 +160,19 @@ async function takeBackRoles(client: Client, roles: GivenRole[]) {
   }
 }
 
-/** Delete everything about whoever confirmed, in every server. */
-export async function deleteOwnData(context: SettingsContext, t: Translate): Promise<ResponsePayload> {
-  await takeBackRoles(context.client, await getGivenRoles({ userId: context.userId }));
-  const entries = await getRunningEntriesOf(context.userId);
-  await deleteUserData(context.userId);
-  forgetAfk(context.userId);
+/** Delete everything about someone, in every server, from here or the website. */
+export async function deleteEverythingAbout(client: Client, userId: string) {
+  await takeBackRoles(client, await getGivenRoles({ userId }));
+  const entries = await getRunningEntriesOf(userId);
+  await deleteUserData(userId);
+  forgetAfk(userId);
   // Their entries are gone, so the posts of the giveaways they were in show one person fewer
   for (const entry of entries) markPostChanged(entry.giveaway.guildId, entry.giveawayId);
+}
+
+/** Delete everything about whoever confirmed, in every server. */
+export async function deleteOwnData(context: SettingsContext, t: Translate): Promise<ResponsePayload> {
+  await deleteEverythingAbout(context.client, context.userId);
   return createResponse(t('privacy.user.deleted'), 'warning');
 }
 

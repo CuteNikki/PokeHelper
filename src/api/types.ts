@@ -1265,3 +1265,87 @@ export interface GiveawaySaveInput {
   settings: GiveawaySettings;
   version: string;
 }
+
+/** The games friend codes are saved for, in the order they're shown. */
+export type FriendCodeGameName = 'nintendoSwitch' | 'pokemonGo' | 'pokemonSleep' | 'tcgPocket';
+export type ReminderRepeatName = 'daily' | 'weekly' | 'monthly' | 'yearly';
+
+/** One of their reminders. */
+export interface MyReminder {
+  id: string;
+  text: string;
+  /** When it goes off next. */
+  dueAt: number;
+  repeat: ReminderRepeatName | null;
+  /** The timezone it keeps the time on the clock in, when it repeats. */
+  timezone: string;
+  delivery: 'dm' | 'channel';
+  /** The channel it goes to, for one set in a channel. Null when the bot can't see it anymore, then it goes to their DMs. */
+  place: { server: string; channel: string } | null;
+}
+
+/** A reminder as the page sends it: the date and time on the clock in their timezone. */
+export interface MyReminderInput {
+  text: string;
+  /** Like `2026-12-24`. */
+  date: string;
+  /** Like `18:30`. */
+  time: string;
+  repeat: ReminderRepeatName | null;
+  /** Only one that's already set in a channel can stay there. New ones go to their DMs. */
+  delivery: 'dm' | 'channel';
+  /** Their browser's timezone, for a first reminder before they picked one, which becomes theirs then. */
+  timezone?: string;
+}
+
+export interface MyBirthday {
+  /** Like `2000-05-01`. */
+  date: string;
+  /** Null for UTC. */
+  timezone: string | null;
+  showAge: boolean;
+  /** Announced in every server they share with the bot that announces birthdays, or only in the ones picked. */
+  everywhere: boolean;
+  serverIds: string[];
+}
+
+/** A server they share with the bot. */
+export interface MyServer {
+  id: string;
+  name: string;
+  icon: string | null;
+}
+
+/** A message that mentioned them while they're away. */
+export interface MyAfkMention {
+  id: string;
+  /** Who mentioned them, by name, or null when the bot doesn't know them. */
+  author: string | null;
+  server: string | null;
+  channel: string | null;
+  url: string;
+  at: number;
+}
+
+/** Everything about whoever is logged in that isn't tied to a server. */
+export interface MeAnswer {
+  reminders: MyReminder[];
+  /** The timezone new reminders are set in. Null until they pick one, which is UTC. */
+  timezone: string | null;
+  birthday: MyBirthday | null;
+  /** The servers they share with the bot, which their birthday can be announced in. */
+  servers: MyServer[];
+  /** Their codes, the way the games show them. */
+  friendCodes: Record<FriendCodeGameName, string | null>;
+  afk: { since: number; reason: string | null; mentions: MyAfkMention[] } | null;
+  hiddenOnWebsite: boolean;
+  limits: {
+    reminders: number;
+    reminderText: number;
+    /** How far ahead a reminder can be. */
+    yearsAhead: number;
+    afkReason: number;
+    /** A made-up code per game, the way it's typed. */
+    friendCodeExamples: Record<FriendCodeGameName, string>;
+  };
+}
