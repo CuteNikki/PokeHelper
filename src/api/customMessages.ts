@@ -5,6 +5,7 @@ import { type Guild, messageLink } from 'discord.js';
 import type { Access } from 'api/access';
 import { checkPostChannel, checkRoles } from 'api/checks';
 import { asDraftInput, asFields, asSnowflake, asText, buttonRolesOf, checkShownMessages, mapTexts, orNull, withButtonEmojis } from 'api/content';
+import { cardsAnswer } from 'api/cardsAnswer';
 import { ApiError } from 'api/error';
 import type {
   ApiErrorCode,
@@ -33,7 +34,7 @@ import { ensureGuild } from 'database/guild';
 
 import { DiscordLimits } from 'utility/discordLimits';
 import { MINUTE, SECOND } from 'utility/duration';
-import { getTranslate } from 'utility/i18next';
+import { getTranslate, guildTranslate } from 'utility/i18next';
 import {
   contentProblem,
   type ContentProblem,
@@ -119,6 +120,7 @@ async function load(guild: Guild, messageId: string): Promise<CustomMessage> {
 }
 
 export async function getCustomMessagePage({ guild }: Access, messageId: string): Promise<CustomMessageAnswer> {
+  const t = guildTranslate(guild);
   const [message, files, customMessages] = await Promise.all([load(guild, messageId), getMessageFileInfo(guild.id), customMessagesOf(guild)]);
   return {
     id: message.id,
@@ -128,6 +130,7 @@ export async function getCustomMessagePage({ guild }: Access, messageId: string)
     hasBotButtons: message.published !== null && hasBotButtons(message.published),
     uploads: uploadsOf(message.draft).flatMap((id) => files.get(id) ?? []),
     customMessages,
+    cards: cardsAnswer(['custom'], t),
     limits: { name: MAX_NAME_LENGTH, uploads: MAX_MESSAGE_FILES, uploadSize: DiscordLimits.uploadSize },
     now: Date.now(),
   };

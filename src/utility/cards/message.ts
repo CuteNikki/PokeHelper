@@ -1,14 +1,20 @@
-import type { User } from 'discord.js';
+import type { Guild, PermissionsString, User } from 'discord.js';
+
+import type { WelcomeBlock } from 'api/types';
 
 import { needsBanner, resolveCard } from 'utility/cards/resolve';
-import type { CardProblem } from 'utility/cards/card';
+import { type CardProblem, completeCard } from 'utility/cards/card';
 import { renderCard } from 'utility/cards/render';
 import { MINUTE } from 'utility/duration';
 import type { Translate } from 'utility/i18next';
 import type { LoadedFile } from 'utility/messages/build';
 import { blocksOf, mapBlocks } from 'utility/messages/parts';
 import type { Block, Content, Picture, SlotBlock } from 'utility/messages/types';
+import { missingBotPermissions } from 'utility/settings';
 import type { PlaceholderValues } from 'utility/welcome/placeholders';
+
+/** A block of any of the messages that can have cards, whose texts are null while they're the default ones. */
+type AnyBlock = Block | WelcomeBlock | SlotBlock;
 
 /** How big the banner is asked for: at least as wide as a card, in one of the sizes Discord has (powers of two). */
 const BANNER_SIZE = 1024;
@@ -33,12 +39,44 @@ export function cardBannerOf(user: User): Promise<string | null> {
 }
 
 /** The pictures of a block, beside its text or in a gallery. */
-const picturesOf = (block: Block | SlotBlock): Picture[] =>
+const picturesOf = (block: AnyBlock): Picture[] =>
   block.type === 'pictures' ? block.pictures : block.type === 'text' && block.accessory?.type === 'picture' ? [block.accessory.picture] : [];
 
+/** Content with each of its pictures changed. */
+const mapPictures = <B extends AnyBlock>(content: Content<B>, change: (picture: Picture) => Picture): Content<B> =>
+  mapBlocks(content, (block): B[] => {
+    if (block.type === 'pictures') return [{ ...block, pictures: block.pictures.map(change) }];
+    if (block.type === 'text' && block.accessory?.type === 'picture')
+      return [{ ...block, accessory: { ...block.accessory, picture: change(block.accessory.picture) } }];
+    return [block];
+  });
+
+/** Content whose cards have every part, also those saved before there were some, as the designer shows them all. */
+export const withCompleteCards = <B extends AnyBlock>(content: Content<B>): Content<B> =>
+  mapPictures(content, (picture) => ('card' in picture.source ? { ...picture, source: { card: completeCard(picture.source.card) } } : picture));
+
 /** Whether content has a card, which takes drawing before it's posted. */
-export const hasCards = (content: Content<Block | SlotBlock>) =>
-  blocksOf(content).some((block) => picturesOf(block).some((picture) => 'card' in picture.source));
+export const hasCards = (content: Content<AnyBlock>) => blocksOf(content).some((block) => picturesOf(block).some((picture) => 'card' in picture.source));
+
+/** What the bot needs in a channel besides posting there, as cards are attached as files. */
+export const cardPermissions = (content: Content<AnyBlock>): PermissionsString[] => (hasCards(content) ? ['AttachFiles'] : []);
+
+/** Content without its cards, for a channel the bot can't attach files in, where the rest of the message is still posted. */
+export function withoutCards<B extends AnyBlock>(content: Content<B>): Content<B> {
+  const isKept = (picture: Picture) => !('card' in picture.source);
+  return mapBlocks(content, (block): B[] => {
+    if (block.type === 'pictures') {
+      const pictures = block.pictures.filter(isKept);
+      return pictures.length > 0 ? [{ ...block, pictures }] : [];
+    }
+    if (block.type === 'text' && block.accessory?.type === 'picture' && !isKept(block.accessory.picture)) return [{ ...block, accessory: null }];
+    return [block];
+  });
+}
+
+/** Content as it can be posted in a channel: without its cards where the bot can't attach files. */
+export const postableIn = <B extends AnyBlock>(guild: Guild, channelId: string, content: Content<B>): Content<B> =>
+  missingBotPermissions(guild, channelId, cardPermissions(content)).length > 0 ? withoutCards(content) : content;
 
 /** The name a card is attached as. */
 const fileOf = (picture: Picture) => ({ id: `card-${picture.id}`, name: 'card.png' });
@@ -48,7 +86,7 @@ const fileOf = (picture: Picture) => ({ id: `card-${picture.id}`, name: 'card.pn
  * @param user Who it's for, whose banner is asked for when a card has it.
  * @param problems Gets the pictures that couldn't be loaded, like a background link that's gone, which are left out.
  */
-export async function drawCards<B extends Block | SlotBlock>(
+export async function drawCards<B extends AnyBlock>(
   content: Content<B>,
   values: PlaceholderValues,
   t: Translate,
@@ -74,14 +112,5 @@ export async function drawCards<B extends Block | SlotBlock>(
   };
   await Promise.all(blocksOf(content).flatMap(picturesOf).map(draw));
 
-  const swapped = (picture: Picture) => drawn.get(picture.id) ?? picture;
-  return {
-    content: mapBlocks(content, (block): B[] => {
-      if (block.type === 'pictures') return [{ ...block, pictures: block.pictures.map(swapped) }];
-      if (block.type === 'text' && block.accessory?.type === 'picture')
-        return [{ ...block, accessory: { ...block.accessory, picture: swapped(block.accessory.picture) } }];
-      return [block];
-    }),
-    files,
-  };
+  return { content: mapPictures(content, (picture) => drawn.get(picture.id) ?? picture), files };
 }

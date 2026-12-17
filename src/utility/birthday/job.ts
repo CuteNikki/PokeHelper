@@ -102,7 +102,7 @@ async function announceBirthday(guild: Guild, task: BirthdayTask, config: GuildB
   const age = showAge ? ageInYear(date, task.year) : null;
   // Everyone in the channel sees it, so it's in the server's language
   await channel
-    .send(await buildBirthdayMessage(member, config, { date, age }, guildTranslate(guild)))
+    .send(await buildBirthdayMessage(member, config, { date, age }, guildTranslate(guild), channel.id))
     .catch((error: unknown) => logger.error(error, `Failed to announce the birthday of ${task.userId} in guild ${guild.id}`));
 }
 

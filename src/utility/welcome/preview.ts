@@ -131,7 +131,7 @@ export async function runWelcomeTest(interaction: ChatInputCommandInteraction<'c
   await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
 
   const settings = (await getOrCreateWelcomeMessages(interaction.guildId))[kind];
-  const target = welcomeChannelProblem(interaction.guild, settings.channelId);
+  const target = welcomeChannelProblem(interaction.guild, settings.channelId, settings.content);
   switch (target.problem) {
     case 'noChannel':
       return sendError(interaction, t(`welcome.test.noChannel.${kind}`));

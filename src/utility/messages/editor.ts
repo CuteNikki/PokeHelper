@@ -18,6 +18,7 @@ import {
 
 import { getCustomMessages, getMessageFileInfo, hasUnpostedChanges, type CustomMessage } from 'database/customMessages';
 
+import { cardPermissions } from 'utility/cards/message';
 import { formatPermissions } from 'utility/discord';
 import { DiscordLimits } from 'utility/discordLimits';
 import { formatNumber } from 'utility/duration';
@@ -282,7 +283,7 @@ function statusLines(message: CustomMessage, context: EditorContext, t: Translat
     lines.push(t('customMessages.editor.channel', { channel: channelMention(message.channelId) }));
     const missing = missingBotPermissions(guild, message.channelId, [
       ...CUSTOM_MESSAGE_CHANNEL_PERMISSIONS,
-      ...(uploadsOf(message.draft).length > 0 ? (['AttachFiles'] as const) : []),
+      ...(uploadsOf(message.draft).length > 0 ? (['AttachFiles'] as const) : cardPermissions(message.draft)),
     ]);
     if (missing.length > 0) lines.push(warning(t('customMessages.editor.missingPermissions', { permissions: formatPermissions(missing, t) }), t));
   }
@@ -418,8 +419,9 @@ function pictureSection(message: CustomMessage, block: Block, picture: Picture, 
   const source =
     'url' in picture.source
       ? t('customMessages.picture.link', { url: picture.source.url })
-      : // Custom messages have no cards, which only welcome and leave messages can have
-        t('customMessages.picture.upload', { name: 'upload' in picture.source ? (context.files.get(picture.source.upload)?.name ?? '?') : '?' });
+      : 'card' in picture.source
+        ? t('customMessages.picture.card')
+        : t('customMessages.picture.upload', { name: context.files.get(picture.source.upload)?.name ?? '?' });
   const lines = [t('customMessages.picture.title', { position }), subtext(source)];
   if (picture.description) lines.push(subtext(t('customMessages.picture.description', { description: shorten(picture.description, SUMMARY_LENGTH) })));
   if (picture.spoiler) lines.push(subtext(t('customMessages.picture.spoiler')));

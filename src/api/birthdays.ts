@@ -1,6 +1,7 @@
 import type { Access } from 'api/access';
 import { blockedPostChannels, checkOpenChannel, checkRoles } from 'api/checks';
 import { asBoolean, asFields, asSlotContentInput, asSnowflake, asText, mapTexts, orNull } from 'api/content';
+import { cardsAnswer } from 'api/cardsAnswer';
 import { ApiError } from 'api/error';
 import { createSettingsPage } from 'api/page';
 import { checkedSlotContent } from 'api/slots';
@@ -26,14 +27,14 @@ import { guildTranslate } from 'utility/i18next';
 import { blocksOf } from 'utility/messages/content';
 import { mentionsToNames, mentionTargets, namesToMentions } from 'utility/welcome/mentions';
 import { placeholderValues } from 'utility/welcome/message';
-import { ALL_PLACEHOLDERS, defaultAgeLine, filledPlaceholders } from 'utility/welcome/placeholders';
+import { ALL_PLACEHOLDERS, defaultAgeLine, filledPlaceholders, type PlaceholderValues } from 'utility/welcome/placeholders';
 
 /** How long the line about the age can be. */
 const MAX_LINE_LENGTH = 200;
 /** Whose birthday the example is: someone who turns 21 today. */
 const EXAMPLE_AGE = 21;
 
-const asContent = asSlotContentInput({ slots: [], defaultTexts: [BIRTHDAY_TEXT_ID], hasMember: true });
+const asContent = asSlotContentInput({ slots: [], defaultTexts: [BIRTHDAY_TEXT_ID], hasMember: true, hasCards: true });
 
 /** The settings as the page sends them, with everything in them checked except for whether they fit the server. */
 export function asBirthdaySettings(value: unknown): BirthdaySettings {
@@ -81,14 +82,20 @@ const page = createSettingsPage<GuildBirthday, BirthdaySettings>({
     saveGuildBirthday(guildId, { ...settings, message: storedBirthdayMessage({ content, ageLine }) }, updatedAt),
 });
 
+/** The birthday of whoever asks, as if it was today. */
+export function birthdayExample(values: PlaceholderValues, line: string | null): PlaceholderValues {
+  const today = new Date(values.now);
+  const date = new Date(Date.UTC(today.getUTCFullYear() - EXAMPLE_AGE, today.getUTCMonth(), today.getUTCDate()));
+  return { ...values, birthday: { date, age: EXAMPLE_AGE, line } };
+}
+
 async function withServer({ guild, member }: Access, saved: Awaited<ReturnType<typeof page.get>>): Promise<BirthdaysAnswer> {
   const t = guildTranslate(guild);
   const [customMessages, values] = await Promise.all([customMessagesOf(guild), placeholderValues(member, ALL_PLACEHOLDERS)]);
-  const today = new Date(values.now);
-  const date = new Date(Date.UTC(today.getUTCFullYear() - EXAMPLE_AGE, today.getUTCMonth(), today.getUTCDate()));
   return {
     ...saved,
-    placeholders: filledPlaceholders({ ...values, birthday: { date, age: EXAMPLE_AGE, line: saved.settings.ageLine } }, t),
+    placeholders: filledPlaceholders(birthdayExample(values, saved.settings.ageLine), t),
+    cards: cardsAnswer(['birthday'], t),
     customMessages,
     now: values.now,
     defaults: { content: defaultBirthdayContent(), texts: birthdayDefaultTexts(t), color: BIRTHDAY_COLOR, ageLine: defaultAgeLine(t) },

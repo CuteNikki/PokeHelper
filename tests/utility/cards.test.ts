@@ -2,17 +2,19 @@ import { beforeAll, describe, expect, test } from 'bun:test';
 import { loadImage } from '@napi-rs/canvas';
 
 import { asCard } from 'api/cards';
+import { cardsAnswer } from 'api/cardsAnswer';
+import { asDraftInput, asSlotContentInput } from 'api/content';
 import { ApiError } from 'api/error';
 
-import { type Card, CARD_SIZE, CARD_SIZE_IDS, CARD_SIZES, defaultCard } from 'utility/cards/card';
-import { cardBannerOf, drawCards, hasCards } from 'utility/cards/message';
+import { type Card, CARD_KINDS, CARD_SIZE, CARD_SIZE_IDS, CARD_SIZES, defaultCard } from 'utility/cards/card';
+import { cardBannerOf, cardPermissions, drawCards, hasCards, withoutCards } from 'utility/cards/message';
 import { cardPresets, presetOf } from 'utility/cards/presets';
 import { renderCard } from 'utility/cards/render';
 import { resolveCard } from 'utility/cards/resolve';
-import { CARD_KINDS, cardWords } from 'utility/cards/words';
+import { cardWords } from 'utility/cards/words';
 import { isPublicAddress } from 'utility/cards/safeFetch';
 import { getTranslate, initI18Next } from 'utility/i18next';
-import type { Content, Block } from 'utility/messages/types';
+import type { Block, Content, Picture } from 'utility/messages/types';
 import type { PlaceholderValues } from 'utility/welcome/placeholders';
 
 beforeAll(() => initI18Next());
@@ -167,6 +169,53 @@ describe('cards', () => {
     expect(drawn.content.parts[0]).toMatchObject({ pictures: [{ id: 'p1', source: { upload: 'card-p1' } }] });
     expect(drawn.files.get('card-p1')?.name).toBe('card.png');
   });
+
+  test('leave out only the cards where the bot cannot attach files', () => {
+    const picture = (id: string, source: Picture['source']): Picture => ({ id, source, description: null, spoiler: false });
+    const card = { card: defaultCard('WELCOME') };
+    const link = { url: 'https://cdn.example/a.png' };
+    const content: Content<Block> = {
+      parts: [
+        { id: 'cards', type: 'pictures', pictures: [picture('c1', card)] },
+        { id: 'both', type: 'pictures', pictures: [picture('c2', card), picture('l', link)] },
+        { id: 'text', type: 'text', text: 'Hi', accessory: { type: 'picture', picture: picture('c3', card) } },
+      ],
+    };
+    expect(cardPermissions(content)).toEqual(['AttachFiles']);
+    const left = withoutCards(content);
+    expect(left.parts).toEqual([
+      { id: 'both', type: 'pictures', pictures: [picture('l', link)] },
+      { id: 'text', type: 'text', text: 'Hi', accessory: null },
+    ]);
+    expect(cardPermissions(left)).toEqual([]);
+  });
+
+  test('are taken in custom messages and announcements, at most as many as a message has files', () => {
+    const gallery = (id: string, count: number) => ({
+      id,
+      type: 'pictures',
+      pictures: Array.from({ length: count }, (_, index) => ({ id: `${id}${index}`, source: { card: defaultCard('HI') }, description: null, spoiler: false })),
+    });
+    const draft = asDraftInput(new Set());
+    expect(draft({ parts: [gallery('a', 1)] }).parts).toHaveLength(1);
+    expect(() => draft({ parts: [gallery('a', 6), gallery('b', 5)] })).toThrow(ApiError);
+    const slots = (hasCards: boolean) => asSlotContentInput({ slots: [], defaultTexts: [], hasMember: true, hasCards });
+    expect(slots(true)({ parts: [gallery('a', 1)] }).parts).toHaveLength(1);
+    // Like the messages of tickets
+    expect(() => slots(false)({ parts: [gallery('a', 1)] })).toThrow(ApiError);
+  });
+
+  test('a custom message is offered nothing about a member', () => {
+    const { options, presets } = cardsAnswer(['custom'], t());
+    expect(options.avatarImages).not.toContain('user');
+    expect(options.images).not.toContain('userBanner');
+    expect(options.progressSources).toEqual(['numbers']);
+    for (const { card } of presets.custom) {
+      expect(JSON.stringify(card)).not.toContain('{user.');
+      expect(options.avatarImages).toContain(card.avatar.image);
+      expect(options.images).toContain(card.background.image);
+    }
+  });
 });
 
 describe('isPublicAddress', () => {
@@ -223,5 +272,27 @@ describe('cardBannerOf', () => {
     await cardBannerOf(user as never);
     expect(await cardBannerOf(user as never)).toBe('https://cdn.example/k.png');
     expect(fetched).toBe(1);
+  });
+});
+
+describe('cardStarts', () => {
+  const t = () => getTranslate('en');
+
+  test('has something to say for every part, which its kind of message can have', () => {
+    for (const kind of CARD_KINDS) {
+      const { starts, options } = cardsAnswer([kind], t());
+      const { progress, bigNumber, chips } = starts[kind];
+      expect(options.progressSources).toContain(progress.source);
+      expect(chips.length).toBeLessThanOrEqual(options.maxChips);
+      const card = defaultCard('');
+      const started: Card = {
+        ...card,
+        progress: { ...card.progress, ...progress, enabled: true },
+        bigNumber: { ...card.bigNumber, ...bigNumber, enabled: true },
+        chips: { ...card.chips, items: chips, enabled: true },
+      };
+      expect(asCard(started)).toEqual(started);
+      expect([progress.label, bigNumber.value, bigNumber.label, ...chips].every(Boolean)).toBe(true);
+    }
   });
 });

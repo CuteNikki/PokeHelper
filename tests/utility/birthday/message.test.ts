@@ -32,24 +32,26 @@ const valuesWith = (age: number | null, line: string | null = null): Placeholder
   birthday: { date: new Date('2005-05-01T00:00:00Z'), age, line },
 });
 const written = (text: string) => ({ parts: [textOf('a', text)] });
-const build = (content = defaultBirthdayContent(), values = valuesWith(21), locale = 'en-US') =>
+const build = async (content = defaultBirthdayContent(), values = valuesWith(21), locale = 'en-US') =>
   JSON.stringify(
-    buildBirthdayContent(content, values, getTranslate(locale)).components?.map((component) => ('toJSON' in component ? component.toJSON() : component)),
+    (await buildBirthdayContent(content, values, getTranslate(locale), null)).components?.map((component) =>
+      'toJSON' in component ? component.toJSON() : component,
+    ),
   );
 
 describe('buildBirthdayContent', () => {
-  test('says the age only for someone who shows it', () => {
-    expect(build()).toContain('Happy birthday, <@111>! 🎂🎈 21 today!');
-    expect(build(defaultBirthdayContent(), valuesWith(null))).not.toContain('today');
-    expect(build(defaultBirthdayContent(), valuesWith(21), 'de')).toContain('Heute 21 geworden!');
+  test('says the age only for someone who shows it', async () => {
+    expect(await build()).toContain('Happy birthday, <@111>! 🎂🎈 21 today!');
+    expect(await build(defaultBirthdayContent(), valuesWith(null))).not.toContain('today');
+    expect(await build(defaultBirthdayContent(), valuesWith(21), 'de')).toContain('Heute 21 geworden!');
   });
 
-  test('takes a line of its own, which can not have itself in it', () => {
-    expect(build(written('{age.text}'), valuesWith(21, 'The {age:ordinal} one{age.text}, on {birthday}'))).toContain('The 21st one, on May 1');
+  test('takes a line of its own, which can not have itself in it', async () => {
+    expect(await build(written('{age.text}'), valuesWith(21, 'The {age:ordinal} one{age.text}, on {birthday}'))).toContain('The 21st one, on May 1');
   });
 
-  test('is the default one if nothing is left of it', () => {
-    expect(build(written('{age.text}'), valuesWith(null))).toContain('Happy birthday');
+  test('is the default one if nothing is left of it', async () => {
+    expect(await build(written('{age.text}'), valuesWith(null))).toContain('Happy birthday');
   });
 });
 

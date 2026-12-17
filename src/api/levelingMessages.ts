@@ -4,6 +4,7 @@ import type { Guild, GuildMember } from 'discord.js';
 
 import type { Access } from 'api/access';
 import { asFields, asSlotContentInput, asText, mapTexts, orNull } from 'api/content';
+import { cardsAnswer } from 'api/cardsAnswer';
 import { ApiError } from 'api/error';
 import { checkedSlotContent } from 'api/slots';
 import type { LevelingMessage, LevelingMessageKind, LevelingMessages, LevelingMessagesAnswer } from 'api/types';
@@ -43,7 +44,7 @@ import {
 import { blocksOf } from 'utility/messages/content';
 import { mentionsToNames, mentionTargets, namesToMentions } from 'utility/welcome/mentions';
 import { placeholderValues } from 'utility/welcome/message';
-import { filledPlaceholders, type PlaceholderValues, rewardsLineValues } from 'utility/welcome/placeholders';
+import { filledPlaceholders, isServerPlaceholder, type PlaceholderValues, rewardsLineValues } from 'utility/welcome/placeholders';
 
 /** What the winner and those after them earned in the example of a week or month. */
 const EXAMPLE_XP = [4200, 3650, 3100, 2500, 2150, 1600, 1250, 900, 650, 400] as const;
@@ -101,9 +102,18 @@ async function exampleLevelUp(access: Access, rewards: { roleId: string; level: 
   };
 }
 
+/** What a card of a message is filled with while it's designed: the same example as the message's, where whoever asks won or leveled up. */
+export async function levelingCardValues(access: Access, kind: LevelingMessageKind): Promise<PlaceholderValues> {
+  const config = await load(access.guild);
+  const message = levelingMessageOf(config, kind);
+  if (kind !== 'levelUp') return exampleWinner(access, [], null, message);
+  const { levelUp, rank } = await exampleLevelUp(access, config.rewards, config.levelUpChannelId ?? access.guild.id);
+  return levelUpValues(await placeholderValues(access.member, []), levelUp, rank, message);
+}
+
 /** The placeholders of a line that aren't the same in the whole message. */
 const linePlaceholders = (values: PlaceholderValues, t: Translate) =>
-  Object.fromEntries(Object.entries(filledPlaceholders(values, t)).filter(([name]) => !/^(server\b|memberCount|now)/.test(name)));
+  Object.fromEntries(Object.entries(filledPlaceholders(values, t)).filter(([name]) => !isServerPlaceholder(name)));
 
 export async function getLevelingMessages(access: Access): Promise<LevelingMessagesAnswer> {
   const { guild, member } = access;
@@ -138,6 +148,7 @@ export async function getLevelingMessages(access: Access): Promise<LevelingMessa
     },
     placeholders: forLevelingKinds((kind) => filledPlaceholders(values[kind], t)),
     lines: forLevelingKinds((kind) => linesOf(kind).map((line) => linePlaceholders(line, t))),
+    cards: cardsAnswer(LEVELING_MESSAGE_KINDS, t),
     people: [...others.map(({ id, displayName }) => ({ id, name: displayName })), ...TRAINERS],
     customMessages,
     now: levelUpExample.now,
@@ -159,7 +170,7 @@ function asPlaces(value: unknown): number {
   if (typeof value !== 'number' || !Number.isInteger(value) || value < 1 || value > MAX_PLACES) throw new ApiError('invalid');
   return value;
 }
-const asContent = asSlotContentInput({ slots: [], defaultTexts: [LEVELING_TEXT_ID], hasMember: true });
+const asContent = asSlotContentInput({ slots: [], defaultTexts: [LEVELING_TEXT_ID], hasMember: true, hasCards: true });
 
 /** A message as the page sends it. Unlike those with slots, it could be empty. */
 export function asLevelingMessage(value: unknown): LevelingMessage {

@@ -1,9 +1,6 @@
+import type { CardKind, CardStarts } from 'utility/cards/card';
 import type { CardWords } from 'utility/cards/presets';
 import type { Translate } from 'utility/i18next';
-
-/** The messages that can have cards. A custom message has no member, so its cards are about the server. */
-export const CARD_KINDS = ['welcome', 'leave', 'levelUp', 'weekly', 'monthly', 'birthday', 'custom'] as const;
-export type CardKind = (typeof CARD_KINDS)[number];
 
 /** The words a kind of message's cards start with, in the server's language, and the parts it has on. */
 export function cardWords(kind: CardKind, t: Translate): CardWords {
@@ -23,5 +20,33 @@ export function cardWords(kind: CardKind, t: Translate): CardWords {
       const members = t('welcome.card.members');
       return { label: t('welcome.card.custom'), member: members, server: { name: '{server.name}', handle: members } };
     }
+  }
+}
+
+/** The members a server is on its way to, until whoever designs the card picks a number of their own. */
+const MEMBER_GOAL = 100;
+
+/** What the parts that a kind of message's cards don't have on start with. */
+export function cardStarts(kind: CardKind, t: Translate): CardStarts {
+  const level = t('welcome.card.level');
+  const words = cardWords(kind, t);
+  const members: CardStarts = {
+    progress: { source: 'numbers', value: '{memberCount}', max: String(MEMBER_GOAL), label: `{memberCount} / ${MEMBER_GOAL}` },
+    bigNumber: { value: '{memberCount}', label: t('welcome.card.membersLabel') },
+    chips: ['{server.name}', words.member],
+  };
+  const wayToNext = (label: string): CardStarts['progress'] => ({ source: 'level', value: '', max: '', label });
+  switch (kind) {
+    case 'welcome':
+    case 'leave':
+    case 'custom':
+      return members;
+    case 'levelUp':
+      return { progress: wayToNext(t('welcome.card.levelProgress')), bigNumber: { value: '{level}', label: 'LEVEL' }, chips: [level, '#{level.rank}'] };
+    case 'weekly':
+    case 'monthly':
+      return { progress: wayToNext(level), bigNumber: words.bigNumber!, chips: [level, '{winner.xp} XP'] };
+    case 'birthday':
+      return { progress: wayToNext(level), bigNumber: words.bigNumber!, chips: ['{server.name}', level] };
   }
 }

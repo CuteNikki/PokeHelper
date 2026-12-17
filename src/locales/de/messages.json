@@ -1189,7 +1189,8 @@
       "levelProgress": "Noch {level.missingXp} XP bis Level {level.next}",
       "xp": "XP",
       "years": "JAHRE",
-      "members": "{memberCount} Mitglieder"
+      "members": "{memberCount} Mitglieder",
+      "membersLabel": "MITGLIEDER"
     },
     "defaults": {
       "welcome": "## Ein wildes {user.name} erscheint!\nWillkommen auf **{server}**, {user}!\nDu bist **#{memberCount}** in unserem Team, schau dich um und sag Hallo.",
@@ -1927,6 +1928,7 @@
       "option": "Bild {{position}}",
       "link": "Link: {{url}}",
       "upload": "Upload: **{{name}}**",
+      "card": "Karte, im Dashboard gestaltet",
       "description": "Beschreibung: {{description}}",
       "spoiler": "Spoiler",
       "missing": "Dieses hochgeladene Bild ist weg. Lad es nochmal hoch.",
@@ -1934,6 +1936,7 @@
       "uploadLabel": "Hochladen",
       "uploadDescription": "Lad ein Bild hoch oder füg unten einen Link ein",
       "uploadKeep": "Leer lassen, um das hochgeladene Bild zu behalten",
+      "cardKeep": "Lass beides leer, um die Karte aus dem Dashboard zu behalten",
       "linkLabel": "Oder ein Link",
       "linkDescription": "Ein Link zu einem Bild, der mit https:// anfängt",
       "descriptionLabel": "Beschreibung",

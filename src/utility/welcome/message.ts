@@ -17,7 +17,7 @@ import { getWelcomeMessage, type WelcomeKind } from 'database/welcome';
 import { findMember } from 'utility/discord';
 import { guildTranslate, type Translate } from 'utility/i18next';
 import type { CardProblem } from 'utility/cards/card';
-import { drawCards } from 'utility/cards/message';
+import { cardPermissions, drawCards, postableIn } from 'utility/cards/message';
 import { buildCustomMessage } from 'utility/messages/build';
 import { countText, isEmptyContent, replaceBoxes } from 'utility/messages/content';
 import { logFailure, type ResponsePayload } from 'utility/response';
@@ -158,11 +158,12 @@ export async function buildWelcomeMessage(
 export function welcomeChannelProblem(
   guild: Guild,
   channelId: string | null,
+  content: WelcomeContent | null = null,
 ): { problem: 'noChannel' | 'missingChannel' } | { problem: 'permissions'; missing: PermissionsString[] } | { problem: null; channel: SendableChannels } {
   if (!channelId) return { problem: 'noChannel' };
   const channel = guild.channels.cache.get(channelId);
   if (!channel?.isSendable()) return { problem: 'missingChannel' };
-  const missing = missingBotPermissions(guild, channel.id, WELCOME_CHANNEL_PERMISSIONS);
+  const missing = missingBotPermissions(guild, channel.id, [...WELCOME_CHANNEL_PERMISSIONS, ...(content ? cardPermissions(content) : [])]);
   return missing.length > 0 ? { problem: 'permissions', missing } : { problem: null, channel };
 }
 
@@ -193,5 +194,11 @@ export async function sendWelcomeMessage(member: GuildMember | PartialGuildMembe
   if (target.problem !== null) return;
 
   // Only a new member is pinged, never roles or @everyone in the text, and nobody by a leave message
-  await postWelcomeMessage(target.channel, member, kind, settings.content, kind === 'welcome' ? { users: [member.id] } : { parse: [] });
+  await postWelcomeMessage(
+    target.channel,
+    member,
+    kind,
+    postableIn(member.guild, target.channel.id, settings.content),
+    kind === 'welcome' ? { users: [member.id] } : { parse: [] },
+  );
 }

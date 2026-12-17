@@ -2,7 +2,7 @@ import { welcomeButtonsOf } from 'api/content';
 import type { SlotBlock, SlotContent, SlotName, WelcomeBlock, WelcomeText } from 'api/types';
 
 import type { Translate } from 'utility/i18next';
-import { buildCustomMessage, type SlotComponents } from 'utility/messages/build';
+import { buildCustomMessage, type LoadedFile, type SlotComponents } from 'utility/messages/build';
 import { type Block, type BlockOf, findBlock, mapBlocks, type MessageButton, replaceBlock, replaceBoxes, withSlots } from 'utility/messages/content';
 import type { ResponsePayload } from 'utility/response';
 import { ThemeColors } from 'utility/theme';
@@ -30,6 +30,7 @@ export function asSlotContent(value: unknown, slots: readonly SlotName[], fallba
  * @param messageId What its buttons have in their custom IDs in place of a custom message's ID.
  * @param texts What texts that are null say, by their IDs.
  * @param color The color of boxes without one.
+ * @param files The cards that were drawn for it, by the IDs its pictures have.
  */
 export function buildSlotMessage(
   messageId: string,
@@ -37,12 +38,13 @@ export function buildSlotMessage(
   texts: Record<string, string>,
   slots: SlotComponents = {},
   color: number = ThemeColors.info,
+  files: Map<string, LoadedFile> = new Map(),
 ): ResponsePayload {
   const filled = mapBlocks(content, (block): (Block | SlotBlock)[] => [
     block.type === 'text' ? { ...block, text: block.text ?? texts[block.id] ?? '' } : block,
   ]);
   const colored = replaceBoxes(filled, (box) => ({ ...box, color: box.color ?? color }));
-  return buildCustomMessage(messageId, colored, new Map(), false, slots);
+  return buildCustomMessage(messageId, colored, files, false, slots);
 }
 
 // Messages that members pick something from begin with a title and a description

@@ -401,6 +401,9 @@ export const filledPlaceholders = (values: PlaceholderValues, t: Translate) =>
     ]),
   );
 
+/** Whether a placeholder is about the server or the time, so it says the same whoever a message is for. */
+export const isServerPlaceholder = (name: string) => /^(server\b|memberCount|now)/.test(name);
+
 /** Before a style in what a placeholder is filled with, for its plain text, like `plain:relative`, or `plain:` without a style. */
 export const PLAIN = 'plain:';
 

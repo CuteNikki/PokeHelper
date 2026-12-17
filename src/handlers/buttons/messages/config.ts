@@ -173,7 +173,7 @@ export default new Button({
         const problem = await postProblem(guild.id, message.draft);
         if (problem && problem !== 'missingFiles') return sendError(interaction, t(`customMessages.problems.${problem}`));
         // Only for whoever pressed it, with buttons that do what the draft says
-        return sendResponse(interaction, await buildVersion(message, message.draft, true), { ephemeral: true });
+        return sendResponse(interaction, await buildVersion(guild, message, message.draft, true), { ephemeral: true });
       }
 
       case ID.discard: {

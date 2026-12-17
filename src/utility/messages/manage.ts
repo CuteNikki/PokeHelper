@@ -27,9 +27,10 @@ import {
   type CustomMessage,
 } from 'database/customMessages';
 
+import { cardPermissions, drawCards, hasCards } from 'utility/cards/message';
 import { formatPermissions, isMessageGone } from 'utility/discord';
 import { DiscordLimits } from 'utility/discordLimits';
-import type { Translate } from 'utility/i18next';
+import { guildTranslate, type Translate } from 'utility/i18next';
 import { logger } from 'utility/logger';
 import { buildCustomMessage, type LoadedFile } from 'utility/messages/build';
 import {
@@ -50,6 +51,7 @@ import { isDiscordFile } from 'utility/messages/convert';
 import { KeyedQueue } from 'utility/queue';
 import type { ResponsePayload } from 'utility/response';
 import { missingBotPermissions } from 'utility/settings';
+import { placeholderValuesOf } from 'utility/welcome/message';
 
 /** What the bot needs in the channel a message is posted in. Attaching files only matters for uploaded pictures. */
 export const CUSTOM_MESSAGE_CHANNEL_PERMISSIONS: PermissionsString[] = ['ViewChannel', 'SendMessages'];
@@ -72,9 +74,14 @@ async function loadFiles(guildId: string, content: MessageContent): Promise<Map<
   return new Map((await getMessageFiles(guildId, ids)).map((file) => [file.id, file]));
 }
 
-/** Build a version of a message with its uploads, like the posted one for a button that shows it, or the draft for a preview. */
-export async function buildVersion(message: CustomMessage, content: MessageContent, draft: boolean): Promise<ResponsePayload> {
-  return buildCustomMessage(message.id, content, await loadFiles(message.guildId, content), draft);
+/** Build a version of a message with its uploads and its cards drawn, like the posted one for a button that shows it, or the draft for a preview. */
+export async function buildVersion(guild: Guild, message: CustomMessage, content: MessageContent, draft: boolean): Promise<ResponsePayload> {
+  const files = await loadFiles(message.guildId, content);
+  if (!hasCards(content)) return buildCustomMessage(message.id, content, files, draft);
+  // Its cards are about the server, in the server's language, as it's the same message for everyone
+  const bot = guild.client.user;
+  const drawn = await drawCards(content, await placeholderValuesOf(guild, bot.id, []), guildTranslate(guild), bot);
+  return buildCustomMessage(message.id, drawn.content, new Map([...files, ...drawn.files]), draft);
 }
 
 /** Why a message can't be posted or previewed as it is, or null if it can, with the sizes of the server's uploads looked up. */
@@ -273,7 +280,10 @@ function pingsFor(member: GuildMember, channelId: string, content: MessageConten
 
 /** The permissions the bot is missing to post a message in a channel. */
 export const missingPostPermissions = (guild: Guild, channelId: string, content: MessageContent) =>
-  missingBotPermissions(guild, channelId, [...CUSTOM_MESSAGE_CHANNEL_PERMISSIONS, ...(uploadsOf(content).length > 0 ? UPLOAD_PERMISSIONS : [])]);
+  missingBotPermissions(guild, channelId, [
+    ...CUSTOM_MESSAGE_CHANNEL_PERMISSIONS,
+    ...(uploadsOf(content).length > 0 ? UPLOAD_PERMISSIONS : cardPermissions(content)),
+  ]);
 
 /** Why the bot can't post in a channel, or the channel if it can. */
 function channelProblem(guild: Guild, channelId: string, content: MessageContent, t: Translate): { error: string } | SendableChannels {
@@ -302,7 +312,7 @@ export async function postCustomMessage(guild: Guild, messageId: string, member:
     if ('error' in channel) return channel;
 
     try {
-      const payload = await buildVersion(message, message.draft, false);
+      const payload = await buildVersion(guild, message, message.draft, false);
       const post = message.messageId ? await fetchPost(guild, message.channelId, message.messageId) : null;
       // The files are attached again, in place of the old ones, as pictures may have been added or taken out
       const posted = post
@@ -345,7 +355,7 @@ export async function moveCustomMessage(guild: Guild, messageId: string, channel
         if (!channel?.isSendable() || missingPostPermissions(guild, channelId, message.published).length > 0) {
           throw new Error(`Can't post in the channel ${channelId}`);
         }
-        postId = (await channel.send({ ...(await buildVersion(message, message.published, false)), allowedMentions: { parse: [] } })).id;
+        postId = (await channel.send({ ...(await buildVersion(guild, message, message.published, false)), allowedMentions: { parse: [] } })).id;
       } catch (error) {
         logger.error(error, `Failed to move the custom message ${message.id} in guild ${guild.id}`);
         return;

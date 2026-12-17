@@ -890,6 +890,7 @@
       "option": "Picture {{position}}",
       "link": "Link: {{url}}",
       "upload": "Upload: **{{name}}**",
+      "card": "Card, designed on the dashboard",
       "description": "Description: {{description}}",
       "spoiler": "Spoiler",
       "missing": "This uploaded picture is gone. Upload it again.",
@@ -897,6 +898,7 @@
       "uploadLabel": "Upload",
       "uploadDescription": "Upload a picture, or paste a link below",
       "uploadKeep": "Leave it empty to keep the uploaded picture",
+      "cardKeep": "Leave both empty to keep the card from the dashboard",
       "linkLabel": "Or a link",
       "linkDescription": "A link to a picture, starting with https://",
       "descriptionLabel": "Description",
@@ -2097,7 +2099,8 @@
       "levelProgress": "{level.missingXp} XP to level {level.next}",
       "xp": "XP",
       "years": "YEARS",
-      "members": "{memberCount} members"
+      "members": "{memberCount} members",
+      "membersLabel": "MEMBERS"
     },
     "defaults": {
       "welcome": "## A wild {user.name} appeared!\nWelcome to **{server}**, {user}!\nYou're trainer **#{memberCount}** here, have a look around and say hi.",

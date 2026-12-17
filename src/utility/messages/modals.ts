@@ -162,12 +162,11 @@ export function buildTextModal(message: CustomMessage, blockId: string, text: st
 
 /** The popup of one picture: upload a new one or link one, its description, and whether it's a spoiler. */
 export function buildPictureModal(message: CustomMessage, blockId: string, itemId: string, picture: Picture | null, t: Translate): ModalBuilder {
-  const uploaded = picture && 'upload' in picture.source;
+  const uploadHint = !picture || 'url' in picture.source ? 'uploadDescription' : 'card' in picture.source ? 'cardKeep' : 'uploadKeep';
   return modal(`${MODAL}${KIND.picture}:${message.id}:${blockId}:${itemId}`, t('customMessages.picture.modalTitle')).addLabelComponents(
-    label(
-      t('customMessages.picture.uploadLabel'),
-      t(uploaded ? 'customMessages.picture.uploadKeep' : 'customMessages.picture.uploadDescription'),
-    ).setFileUploadComponent(new FileUploadBuilder().setCustomId(FIELD.upload).setFileTypes('image').setMinValues(0).setMaxValues(1).setRequired(false)),
+    label(t('customMessages.picture.uploadLabel'), t(`customMessages.picture.${uploadHint}`)).setFileUploadComponent(
+      new FileUploadBuilder().setCustomId(FIELD.upload).setFileTypes('image').setMinValues(0).setMaxValues(1).setRequired(false),
+    ),
     label(t('customMessages.picture.linkLabel'), t('customMessages.picture.linkDescription')).setTextInputComponent(
       textInput(FIELD.link, MAX_LINK_LENGTH, { value: picture && 'url' in picture.source ? picture.source.url : null, placeholder: 'https://' }),
     ),
@@ -315,7 +314,7 @@ async function readPicture(interaction: ModalSubmitInteraction<'cached'>, curren
   } else if (link) {
     if (!isHttpsLink(link)) return { error: t('customMessages.picture.invalidLink') };
     source = { url: link };
-  } else if (current && 'upload' in current.source) {
+  } else if (current && !('url' in current.source)) {
     source = current.source;
   } else {
     return { error: t('customMessages.picture.none') };

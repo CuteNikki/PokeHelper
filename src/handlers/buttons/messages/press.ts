@@ -91,7 +91,7 @@ export default new Button({
       const target = await getCustomMessage(action.messageId);
       const version = target?.guildId === interaction.guildId ? (pressed.draft ? target.draft : target.published) : null;
       if (!target || !version || isEmptyContent(version)) return reply(t('customMessages.press.messageGone'), 'error');
-      return interaction.editReply(await buildVersion(target, version, pressed.draft));
+      return interaction.editReply(await buildVersion(interaction.guild, target, version, pressed.draft));
     }
     if (action.type !== 'role') return reply(t('customMessages.press.outdated'), 'error');
 

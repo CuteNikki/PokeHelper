@@ -50,6 +50,7 @@ export async function awardXp(member: GuildMember, config: LevelingConfig, conte
     config,
     { level: newLevel, oldLevel, totalXp: levelingData.xp, channelId: channel.id, rewardRoleIds: givenRoles },
     guildTranslate(member.guild),
+    targetChannel.id,
   )
     .then((message) => targetChannel.send(message))
     .catch(logFailure(t('system.leveling.failedMessage', { level: newLevel, user: member.user.tag, id: member.id, guild: member.guild.id })));

@@ -10,6 +10,7 @@ import {
   type Block,
   blockComponents,
   blocksOf,
+  countCards,
   BUTTON_COLORS,
   type ButtonAction,
   isBox,
@@ -19,6 +20,7 @@ import {
   MAX_GALLERY_PICTURES,
   MAX_LINK_LENGTH,
   MAX_MESSAGE_COMPONENTS,
+  MAX_MESSAGE_FILES,
   MAX_PICTURE_DESCRIPTION_LENGTH,
   type MessageButton,
   type MessageContent,
@@ -124,11 +126,12 @@ const asWelcomeSource: Check<PictureSource> = (value) => {
   return { url };
 };
 
-/** A link to a picture, or one of the server's uploads, which are given by their IDs. */
+/** A link to a picture, or one of the server's uploads, which are given by their IDs, or a card where the message can have them. */
 const asCustomSource =
-  (uploads: ReadonlySet<string>): Check<PictureSource> =>
+  (uploads: ReadonlySet<string>, hasCards = false): Check<PictureSource> =>
   (value) => {
     const source = asFields(value);
+    if (hasCards && 'card' in source) return { card: asCard(source.card) };
     if ('upload' in source) {
       const upload = asId(source.upload);
       if (!uploads.has(upload)) throw new ApiError('upload');
@@ -312,6 +315,8 @@ const asAnyContent =
       0,
     );
     if (components > MAX_MESSAGE_COMPONENTS) throw new ApiError('tooMany');
+    // Each is a file of its own
+    if (countCards(mapBlocks(content, (block) => [withoutText(block)])) > MAX_MESSAGE_FILES) throw new ApiError('uploads');
     checkTextLength(content, DiscordLimits.messageTextLength);
     return content;
   };
@@ -336,25 +341,28 @@ interface SlotRules {
   defaultTexts: readonly string[];
   /** Whether it's about a member, so a picture can be a placeholder like {user.avatar}. */
   hasMember: boolean;
+  /** Whether a picture can be a card the bot draws for each message. */
+  hasCards?: boolean;
 }
 
 /** The content of a message with slots, the bot's own parts, so it's never empty. */
 export const asSlotContentInput =
-  ({ slots, defaultTexts, hasMember }: SlotRules): Check<SlotContent> =>
+  ({ slots, defaultTexts, hasMember, hasCards = false }: SlotRules): Check<SlotContent> =>
   (value) => {
-    const content = asAnyContent({ asSource: hasMember ? asWelcomeSource : asCustomSource(new Set()), placeholders: hasMember, slots })(value);
+    const asSource = hasMember ? (hasCards ? asCardOrWelcomeSource : asWelcomeSource) : asCustomSource(new Set(), hasCards);
+    const content = asAnyContent({ asSource, placeholders: hasMember, slots })(value);
     if (blocksOf(content).some((block) => block.type === 'text' && block.text === null && !defaultTexts.includes(block.id))) throw invalid();
     return content;
   };
 
 /**
- * The draft of a custom message, which may still be empty. It has no default texts.
+ * The draft of a custom message, which may still be empty. It has no default texts, and its cards are about the server.
  * @param uploads The IDs of the server's uploaded pictures.
  */
 export const asDraftInput =
   (uploads: ReadonlySet<string>): Check<MessageContent> =>
   (value) =>
-    mapBlocks(withoutSlots(asAnyContent({ asSource: asCustomSource(uploads), placeholders: false, slots: [] })(value)), (block): Block[] => {
+    mapBlocks(withoutSlots(asAnyContent({ asSource: asCustomSource(uploads, true), placeholders: false, slots: [] })(value)), (block): Block[] => {
       if (block.type !== 'text') return [block];
       if (block.text === null) throw invalid();
       return [{ ...block, text: block.text }];

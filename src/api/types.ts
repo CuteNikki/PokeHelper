@@ -1,5 +1,5 @@
 import type { ThemeName } from '../../art/themeNames';
-import type { Card, CardLine, CardOptions, CardProblem } from '../utility/cards/card';
+import type { Card, CardKind, CardLine, CardOptions, CardProblem, CardStarts } from '../utility/cards/card';
 import type { Block, BlockOf, Content, MessageContent, SlotBlock } from '../utility/messages/types';
 
 export type { ThemeName };
@@ -224,7 +224,7 @@ export interface WelcomeAnswer {
   placeholders: Record<string, PlaceholderAnswer>;
   /** In the order they were created. */
   customMessages: CustomMessageInfo[];
-  cards: WelcomeCardsAnswer;
+  cards: CardsAnswer<WelcomeKind>;
   /** When the placeholders were filled, in milliseconds, which dates are shown relative to. */
   now: number;
   /** How many roles each list of join roles can have. */
@@ -257,10 +257,12 @@ export interface WelcomeTestAnswer {
 }
 
 /** What the card designer offers. */
-export interface WelcomeCardsAnswer {
+export interface CardsAnswer<Kind extends CardKind> {
   /** The looks a card can start from, by the kind of message, whose words are its own. The first is the one new cards have. */
-  presets: Record<WelcomeKind, CardPresetAnswer[]>;
+  presets: Record<Kind, CardPresetAnswer[]>;
   options: CardOptions;
+  /** What a part says once it's switched on on a card that never had it. */
+  starts: Record<Kind, CardStarts>;
   /** What a line that's added starts as. */
   newLine: CardLine;
 }
@@ -272,9 +274,15 @@ export interface CardPresetAnswer {
   card: Card;
 }
 
+/** POST /servers/:id/cards: draw a card as it is in the designer, with an example of its kind of message. */
+export interface CardDrawInput {
+  kind: CardKind;
+  card: Card;
+}
+
 /** A card drawn for whoever designs it, with the pictures it couldn't load. */
-export interface WelcomeCardAnswer {
-  /** The PNG, as a data link. */
+export interface CardDrawAnswer {
+  /** The picture, as a data link. */
   picture: string;
   problems: CardProblem[];
 }
@@ -466,6 +474,7 @@ export interface LevelingMessagesAnswer {
    * aren't in there, as they're the same as the message's.
    */
   lines: Record<LevelingMessageKind, Record<string, PlaceholderAnswer>[]>;
+  cards: CardsAnswer<LevelingMessageKind>;
   /** Who else is mentioned in the examples. */
   people: { id: string; name: string }[];
   customMessages: CustomMessageInfo[];
@@ -875,6 +884,7 @@ export interface CustomMessageAnswer {
   uploads: UploadedPicture[];
   /** In the order they were created. */
   customMessages: CustomMessageInfo[];
+  cards: CardsAnswer<'custom'>;
   /** The most uploaded pictures in a message, and how big they can be together. */
   limits: { name: number; uploads: number; uploadSize: number };
   /** When it was asked, in milliseconds, which dates are shown relative to. */
@@ -1083,6 +1093,7 @@ export interface BirthdaysAnswer {
   /** When the placeholders were filled, in milliseconds. */
   now: number;
   defaults: SlotMessageDefaults & { ageLine: string };
+  cards: CardsAnswer<'birthday'>;
   /** How long the line about the age can be. */
   limits: { line: number };
   /** Channels where the bot is missing a permission it needs for the announcement. */

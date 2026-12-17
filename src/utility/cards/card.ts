@@ -3,6 +3,10 @@
  * saved, and the dashboard's designer changes it. The bot checks what's sent with {@link CARD_RANGES} and the lists here.
  */
 
+/** The messages that can have cards. A custom message has no member, so its cards are about the server. */
+export const CARD_KINDS = ['welcome', 'leave', 'levelUp', 'weekly', 'monthly', 'birthday', 'custom'] as const;
+export type CardKind = (typeof CARD_KINDS)[number];
+
 /** The shapes a card can have, and how big each is drawn, in pixels. */
 export const CARD_SIZES = {
   wide: { width: 1000, height: 400 },
@@ -407,6 +411,13 @@ export function completeCard(card: Card): Card {
   };
 }
 
+/** What the parts a card doesn't have yet say once they're switched on, so there's something to see right away. */
+export interface CardStarts {
+  progress: Pick<Card['progress'], 'source' | 'value' | 'max' | 'label'>;
+  bigNumber: Pick<Card['bigNumber'], 'value' | 'label'>;
+  chips: string[];
+}
+
 /** Everything the designer offers, which the dashboard gets from the API, as it can't load the bot's code. */
 export const CARD_OPTIONS = {
   size: CARD_SIZE,
@@ -427,7 +438,13 @@ export const CARD_OPTIONS = {
   maxLines: MAX_CARD_LINES,
   maxLineLength: MAX_CARD_LINE_LENGTH,
 };
-export type CardOptions = typeof CARD_OPTIONS;
+/** What a page offers, which is less of some for a message that isn't about a member. */
+export type CardOptions = Omit<typeof CARD_OPTIONS, 'images' | 'avatarImages' | 'cornerImages' | 'progressSources'> & {
+  images: readonly (typeof CARD_IMAGES)[number][];
+  avatarImages: readonly (typeof CARD_AVATAR_IMAGES)[number][];
+  cornerImages: readonly (typeof CARD_CORNER_IMAGES)[number][];
+  progressSources: readonly (typeof CARD_PROGRESS_SOURCES)[number][];
+};
 
 /** A picture of a card that couldn't be loaded, which it's drawn without. */
 export type CardProblem = 'background' | 'avatar' | 'corner';

@@ -102,7 +102,14 @@ export async function runResetJob(client: Client, period: ResetPeriod) {
       if (!channel?.isSendable()) continue;
       const [winner, ...others] = topUsers;
       if (!winner) continue;
-      await buildWinnerMessage(guild, config, period, { top: [winner, ...others], ...totals, roleId: gaveRole ? roleId : null }, guildTranslate(guild))
+      await buildWinnerMessage(
+        guild,
+        config,
+        period,
+        { top: [winner, ...others], ...totals, roleId: gaveRole ? roleId : null },
+        guildTranslate(guild),
+        channel.id,
+      )
         .then((message) => channel.send(message))
         .catch((err: unknown) => logger.error(err, `Failed to send ${period} winner announcement in guild ${guildId}:`));
     } catch (error) {

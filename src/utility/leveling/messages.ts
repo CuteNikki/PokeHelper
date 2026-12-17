@@ -1,4 +1,4 @@
-import type { Guild, GuildMember } from 'discord.js';
+import type { Guild, GuildMember, User } from 'discord.js';
 
 import type { LevelingMessage, LevelingMessageKind, LevelingMessages, ResetPeriod, SlotContent } from 'api/types';
 
@@ -14,6 +14,7 @@ import {
 
 import type { GuildLeveling } from 'generated/prisma/client';
 import { customEmojiId } from 'utility/emoji';
+import { drawCards, hasCards, postableIn } from 'utility/cards/message';
 import type { Translate } from 'utility/i18next';
 import { isEmptyContent, withoutSlots } from 'utility/messages/content';
 import { asSlotContent, buildSlotMessage, hasButtonEmoji, inBox, textOf, withoutButtonEmoji } from 'utility/messages/slots';
@@ -92,14 +93,24 @@ export const forLevelingKinds = <T>(valueOf: (kind: LevelingMessageKind) => T): 
   monthly: valueOf('monthly'),
 });
 
-/** Build a message for someone, in the server's language. Pinging is left to whoever sends it. */
-export function buildLevelingMessage(kind: LevelingMessageKind, content: SlotContent, values: PlaceholderValues, t: Translate): ResponsePayload {
+/**
+ * Build a message for someone, in the server's language, with its cards drawn. Pinging is left to whoever sends it.
+ * @param user Who it's about, whose banner a card can have, or null when Discord doesn't know them.
+ */
+export async function buildLevelingMessage(
+  kind: LevelingMessageKind,
+  content: SlotContent,
+  values: PlaceholderValues,
+  t: Translate,
+  user: User | null,
+): Promise<ResponsePayload> {
   const texts = levelingDefaultTexts(kind, t);
   const fill = (from: SlotContent) => withoutSlots(fillContent(from, (id) => texts[id] ?? '', values, t).content);
   const filled = fill(content);
   // One that only had placeholders without a value would be empty, which Discord refuses
   const shown = isEmptyContent(filled) ? fill(defaultLevelingContent(kind)) : filled;
-  return buildSlotMessage(MESSAGE_ID[kind], shown, texts, {}, LEVELING_MESSAGE_COLORS[kind]);
+  const drawn = await drawCards(shown, values, t, user);
+  return buildSlotMessage(MESSAGE_ID[kind], drawn.content, texts, {}, LEVELING_MESSAGE_COLORS[kind], drawn.files);
 }
 
 export interface LevelUp {
@@ -133,16 +144,23 @@ export const levelUpValues = (
   },
 });
 
-/** The announcement of a level up. Only the member is pinged. */
-export async function buildLevelUpMessage(member: GuildMember, config: StoredMessages, levelUp: LevelUp, t: Translate): Promise<ResponsePayload> {
+/** The announcement of a level up in a channel. Only the member is pinged. */
+export async function buildLevelUpMessage(
+  member: GuildMember,
+  config: StoredMessages,
+  levelUp: LevelUp,
+  t: Translate,
+  postChannelId: string,
+): Promise<ResponsePayload> {
   const message = levelingMessageOf(config, 'levelUp');
-  const { content, line, lineMany } = message;
+  const { line, lineMany } = message;
+  const content = postableIn(member.guild, postChannelId, message.content);
   // Their place is only looked up when it's asked for, as everyone on the leaderboard is counted for it
   const needsRank = JSON.stringify([content, line, lineMany]).toLowerCase().includes('{level.rank');
   const rank = needsRank ? await getLeaderboardPosition(member.guild.id, member.id, 'allTime', 'desc') : null;
   // Nothing else to look up, as the level is the one that was just reached
   const values = levelUpValues(await placeholderValues(member, []), levelUp, rank, message);
-  return { ...buildLevelingMessage('levelUp', content, values, t), allowedMentions: { users: [member.id] } };
+  return { ...(await buildLevelingMessage('levelUp', content, values, t, member.user)), allowedMentions: { users: [member.id] } };
 }
 
 /** Who earned the most XP in a week or month, the winner first. At most as many as a ranking can have. */
@@ -175,16 +193,21 @@ export async function winnerValues(
   return { ...winner, winner: { xp: place.xp, totalXp: place.totalXp, roleId, ranking, members, membersXp, line, places } };
 }
 
-/** The announcement of who won a week or month. It pings nobody. */
+/** The announcement of who won a week or month in a channel. It pings nobody. */
 export async function buildWinnerMessage(
   guild: Guild,
   config: StoredMessages,
   period: ResetPeriod,
   ranking: WinnerRanking,
   t: Translate,
+  postChannelId: string,
 ): Promise<ResponsePayload> {
   const message = levelingMessageOf(config, period);
-  return { ...buildLevelingMessage(period, message.content, await winnerValues(guild, ranking, message), t), allowedMentions: { users: [] } };
+  const content = postableIn(guild, postChannelId, message.content);
+  const values = await winnerValues(guild, ranking, message);
+  // Only a card asks for the winner, who may have left
+  const user = hasCards(content) ? await guild.client.users.fetch(values.user.id).catch(() => null) : null;
+  return { ...(await buildLevelingMessage(period, content, values, t, user)), allowedMentions: { users: [] } };
 }
 
 /** Take a deleted emoji off the buttons of the announcements, which Discord wouldn't take with it anymore. */

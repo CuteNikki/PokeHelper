@@ -2,7 +2,18 @@ import { randomBytes } from 'node:crypto';
 
 import { DiscordLimits } from 'utility/discordLimits';
 import { blocksOf, fromBoxlessContent, isBox, SLOT_COMPONENTS } from 'utility/messages/parts';
-import type { Block, BlockType, ButtonActionType, ButtonColor, MessageButton, MessageContent, Picture, RoleMode, SlotBlock } from 'utility/messages/types';
+import type {
+  Block,
+  BlockType,
+  ButtonActionType,
+  ButtonColor,
+  Content,
+  MessageButton,
+  MessageContent,
+  Picture,
+  RoleMode,
+  SlotBlock,
+} from 'utility/messages/types';
 
 export type * from 'utility/messages/types';
 export * from 'utility/messages/parts';
@@ -69,7 +80,7 @@ export const countComponents = (content: MessageContent) =>
 export const countText = (content: MessageContent) => blocksOf(content).reduce((sum, block) => sum + (block.type === 'text' ? block.text.length : 0), 0);
 
 /** Every picture of the message, in order. */
-export function picturesOf(content: MessageContent): Picture[] {
+export function picturesOf(content: Content<Block | SlotBlock>): Picture[] {
   return blocksOf(content).flatMap((block) => {
     if (block.type === 'pictures') return block.pictures;
     if (block.type === 'text' && block.accessory?.type === 'picture') return [block.accessory.picture];
@@ -94,6 +105,9 @@ export const uploadsOf = (content: MessageContent) => [
   ...new Set(picturesOf(content).flatMap((picture) => ('upload' in picture.source ? [picture.source.upload] : []))),
 ];
 
+/** How many cards the message has, each of which is a file of its own. */
+export const countCards = (content: Content<Block | SlotBlock>) => picturesOf(content).filter((picture) => 'card' in picture.source).length;
+
 /**
  * Whether the message shows nothing, as it has no blocks, or only blocks of pictures or buttons with none left in them, which aren't shown.
  * Empty boxes aren't shown either.
@@ -113,7 +127,7 @@ export function contentProblem(content: MessageContent, fileSizes: Map<string, n
   if (countText(content) > DiscordLimits.messageTextLength) return 'text';
   const uploads = uploadsOf(content);
   if (uploads.some((id) => !fileSizes.has(id))) return 'missingFiles';
-  if (uploads.length > MAX_MESSAGE_FILES) return 'files';
+  if (uploads.length + countCards(content) > MAX_MESSAGE_FILES) return 'files';
   if (uploads.reduce((sum, id) => sum + (fileSizes.get(id) ?? 0), 0) > DiscordLimits.uploadSize) return 'fileSize';
   return null;
 }
