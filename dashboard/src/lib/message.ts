@@ -300,12 +300,7 @@ export function examplesFor(kind: MessageKind, defaults: WelcomeAnswer['defaults
         boxOf('stats-box', EXAMPLE_COLORS.red, [textBlock('stats-title', text('leaveStatsTitle')), textBlock('stats-list', text('leaveStatsList'))]),
       ]),
       ...withLook(look('frosted'), (preset) =>
-        example('drawnGoodbye', [
-          boxOf('drawn-goodbye-box', EXAMPLE_COLORS.gray, [
-            textBlock('drawn-goodbye-text', text('leaveSendOff')),
-            cardBlock('drawn-goodbye-card', preset, softFrosted),
-          ]),
-        ]),
+        example('drawnGoodbye', [textBlock('drawn-goodbye-text', '{user}'), cardBlock('drawn-goodbye-card', preset, softFrosted)]),
       ),
     ];
   }

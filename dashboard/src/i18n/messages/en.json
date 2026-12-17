@@ -594,7 +594,7 @@
       },
       "drawnGoodbye": {
         "name": "Drawn farewell",
-        "about": "A friendly line with a card of their avatar and name"
+        "about": "Mentions them, with a card of their avatar and name"
       }
     },
     "slotExample": {
