@@ -86,6 +86,8 @@ export function Landscape({ banner = false, under = false }: { banner?: boolean;
           </svg>
         ))}
       </div>
+      {/* Behind the hills, so what falls disappears behind them rather than at the bottom edge */}
+      <SeasonMoving />
       <div className={cn('absolute inset-x-0 bottom-0', under ? 'h-96' : 'h-full')}>
         <svg
           viewBox='0 0 1440 300'
@@ -114,7 +116,6 @@ export function Landscape({ banner = false, under = false }: { banner?: boolean;
           </svg>
         )}
       </div>
-      <SeasonMoving />
     </InStep>
   );
 }

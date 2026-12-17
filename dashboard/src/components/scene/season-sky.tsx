@@ -352,7 +352,7 @@ export function SeasonFar({ className }: { className?: string }) {
   ) : null;
 }
 
-/** What's on its way through the sky, in front of the hills. Still for those who'd rather have less motion, so left out for them. */
+/** What's on its way through the sky, behind the hills. Still for those who'd rather have less motion, so left out for them. */
 export function SeasonMoving() {
   const Moving = MOVING[useSeason()];
   return Moving ? (
