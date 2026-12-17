@@ -9,8 +9,11 @@ import { blocksOf, mapBlocks } from 'utility/messages/parts';
 import type { Block, Content, Picture, SlotBlock } from 'utility/messages/types';
 import type { PlaceholderValues } from 'utility/welcome/placeholders';
 
-/** How big the banner is asked for, as big as a card is wide. */
+/** How big the banner is asked for: at least as wide as a card, in one of the sizes Discord has (powers of two). */
 const BANNER_SIZE = 1024;
+
+/** A member's profile banner for a card's background, or null without one. It isn't cached, so the user is fetched for it. */
+export const cardBannerOf = async (user: User): Promise<string | null> => (await user.fetch(true).catch(() => user)).bannerURL({ size: BANNER_SIZE }) ?? null;
 
 /** The pictures of a block, beside its text or in a gallery. */
 const picturesOf = (block: Block | SlotBlock): Picture[] =>
@@ -39,7 +42,7 @@ export async function drawCards<B extends Block | SlotBlock>(
   if (!hasCards(content)) return { content, files };
   let banner: string | null | undefined;
   const bannerOf = async () => {
-    banner ??= user ? ((await user.fetch(true).catch(() => user)).bannerURL({ size: BANNER_SIZE }) ?? null) : null;
+    banner ??= user ? await cardBannerOf(user) : null;
     return banner;
   };
 

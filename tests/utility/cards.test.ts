@@ -5,7 +5,7 @@ import { asCard } from 'api/cards';
 import { ApiError } from 'api/error';
 
 import { type Card, CARD_SIZE, defaultCard } from 'utility/cards/card';
-import { drawCards, hasCards } from 'utility/cards/message';
+import { cardBannerOf, drawCards, hasCards } from 'utility/cards/message';
 import { cardPresets, presetOf } from 'utility/cards/presets';
 import { renderCard } from 'utility/cards/render';
 import { resolveCard } from 'utility/cards/resolve';
@@ -124,5 +124,16 @@ describe('presetOf', () => {
             )
           : value;
     expect(presetOf(reordered(nightSky!.card) as Card)).toBe('nightSky');
+  });
+});
+
+describe('cardBannerOf', () => {
+  test('asks for the banner in a size Discord has', async () => {
+    const sizes: number[] = [];
+    const user = { fetch: () => Promise.resolve(user), bannerURL: (options: { size: number }) => (sizes.push(options.size), 'https://cdn.example/b.png') };
+    expect(await cardBannerOf(user as never)).toBe('https://cdn.example/b.png');
+    // The only sizes Discord's CDN takes; others throw before anything is asked
+    expect([16, 32, 64, 128, 256, 512, 1024, 2048, 4096]).toContain(sizes[0]!);
+    expect(sizes[0]).toBeGreaterThanOrEqual(CARD_SIZE.width);
   });
 });

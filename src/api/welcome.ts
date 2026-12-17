@@ -23,7 +23,8 @@ import type { CustomMessageInfo, WelcomeAnswer, WelcomeCardAnswer, WelcomeMessag
 import { getCustomMessages } from 'database/customMessages';
 import { getJoinRoles, getOrCreateWelcomeMessages, type JoinRoleIds, saveWelcomeMessages, type WelcomeKind, type WelcomeMessages } from 'database/welcome';
 
-import { CARD_OPTIONS, CARD_SIZE, cardLine, type CardProblem, cardTexts } from 'utility/cards/card';
+import { CARD_OPTIONS, cardLine, type CardProblem, cardTexts } from 'utility/cards/card';
+import { cardBannerOf } from 'utility/cards/message';
 import { cardPresets } from 'utility/cards/presets';
 import { renderCard } from 'utility/cards/render';
 import { needsBanner, resolveCard } from 'utility/cards/resolve';
@@ -147,7 +148,7 @@ export async function drawWelcomeCard({ guild, member }: Access, body: unknown):
   const t = guildTranslate(guild);
   const values = await placeholderValues(member, cardTexts(card));
   const problems: CardProblem[] = [];
-  const banner = needsBanner(card) ? ((await member.user.fetch(true).catch(() => member.user)).bannerURL({ size: CARD_SIZE.width }) ?? null) : null;
+  const banner = needsBanner(card) ? await cardBannerOf(member.user) : null;
   const picture = await renderCard(resolveCard(card, values, t, banner), problems);
   return { picture: `data:image/png;base64,${picture.toString('base64')}`, problems: [...new Set(problems)] };
 }
