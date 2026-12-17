@@ -4,6 +4,10 @@ Was es Neues bei Poke Helper gibt, das Neueste zuerst. Kleine Fehlerbehebungen s
 
 ## 17. Dezember 2026
 
+**Verfügbarkeit und Ping-Verlauf auf der [Statusseite](/status).** Neben dem, ob der Bot gerade online ist, zeigt sie, wie viel von jedem der letzten 90 Tage er online war, und seinen Ping über den letzten Tag. Zeig auf einen Tag oder Zeitpunkt oder tippe ihn an, um ihn zu sehen.
+
+**Ein neuer Look für das Maskottchen.** Weicher und runder, mit hellerem Bauch und größeren Augen, im Profilbild des Bots und auf der Website.
+
 **Videoanleitungen in der [Doku](/docs/welcome).** Jede Funktion, die du im Dashboard einrichtest, hat auf ihrer Seite ein kurzes Video mit Untertiteln, das zeigt, wie es geht, in deiner Sprache und im Design der Seite. Es läuft wie ein GIF, solange du hinschaust, und lässt sich anhalten.
 
 **Die Website geht mit den Jahreszeiten.** Wie beim Profilbild des Bots ändern sich Himmel und Hügel mit der Jahreszeit, mit Schnee, fallendem Laub, Fledermäusen oder Herzen, und das Maskottchen trägt den gleichen Hut.

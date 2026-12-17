@@ -4,6 +4,10 @@ What's new in Poke Helper, newest first. Small fixes aren't listed.
 
 ## December 17, 2026
 
+**Uptime and ping history on the [status page](/status).** Besides whether the bot is online right now, it shows how much of each of the last 90 days it was online and its ping over the last day. Point at or tap a day or a moment to see it.
+
+**A new look for the mascot.** Softer and rounder, with a paler tummy and bigger eyes, on the bot's profile picture and on the website.
+
 **Video guides in the [docs](/docs/welcome).** Each feature you set up in the dashboard has a short captioned video on its page that shows how, in your language and the site's theme. They play like a GIF while you look at them and can be paused.
 
 **The website wears the seasons.** Like the bot's profile picture, the sky and hills change with the time of year, with snow, falling leaves, bats or hearts, and the mascot puts on the same hat.
