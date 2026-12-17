@@ -1,4 +1,4 @@
-import { formatEmoji } from 'discord.js';
+import { type Client, formatEmoji } from 'discord.js';
 
 /** Long enough for a server emoji typed in full, like `<a:name:id>`. */
 export const MAX_EMOJI_LENGTH = 64;
@@ -16,6 +16,24 @@ const CUSTOM_EMOJI = /^<a?:\w{2,32}:(\d{17,20})>$/;
 
 /** The ID of a custom emoji written in full, like `<a:name:id>`, or null if it isn't one. */
 export const customEmojiId = (text: string) => CUSTOM_EMOJI.exec(text)?.[1] ?? null;
+/** The name of a custom emoji written in full, or null if it isn't one. */
+export const customEmojiName = (text: string) => (CUSTOM_EMOJI.test(text) ? text.split(':')[1]! : null);
+
+let isLockedId: (id: string) => boolean = () => false;
+/** Look up from now on whether server emojis are locked in the bot's cache, which Discord keeps up to date. */
+export const trackEmojiLocks = (client: Client) => {
+  isLockedId = (id) => client.emojis.cache.get(id)?.available === false;
+};
+/**
+ * Whether an emoji is one of a server's that's locked, since the server lost the boosts it needs. Nobody can use it then, not even the
+ * bot, so it's left out of what's posted, until the server gets them back. Settings keep it.
+ */
+export const isLockedEmoji = (emoji: string) => {
+  const id = customEmojiId(emoji);
+  return id !== null && isLockedId(id);
+};
+/** The emoji, or null when there's none or it's locked. */
+export const usableEmoji = (emoji: string | null) => (emoji && !isLockedEmoji(emoji) ? emoji : null);
 
 /**
  * Turn what was typed into an emoji: a normal one like 🔴, or one of the server's by name, like `:valor:` or `valor`, or null.

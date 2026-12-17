@@ -18,6 +18,7 @@ import {
 } from 'discord.js';
 
 import { DiscordLimits } from 'utility/discordLimits';
+import { customEmojiName, isLockedEmoji } from 'utility/emoji';
 import { type Block, type ButtonColor, type Content, isBox, type MessageButton, type Picture, type SlotBlock, type SlotName } from 'utility/messages/content';
 import type { ResponsePayload } from 'utility/response';
 
@@ -61,8 +62,11 @@ function pictureUrl(picture: Picture, files: Map<string, LoadedFile>): string | 
 
 function buildButton(messageId: string, button: MessageButton, draft: boolean): ButtonBuilder {
   const builder = new ButtonBuilder();
-  if (button.label) builder.setLabel(button.label.slice(0, DiscordLimits.buttonLabelLength));
-  if (button.emoji) builder.setEmoji(button.emoji);
+  // A locked emoji is left out, as Discord refuses it, and a button of only that has its name instead
+  const emoji = button.emoji && !isLockedEmoji(button.emoji) ? button.emoji : null;
+  const label = button.label || (button.emoji && !emoji ? customEmojiName(button.emoji) : null);
+  if (label) builder.setLabel(label.slice(0, DiscordLimits.buttonLabelLength));
+  if (emoji) builder.setEmoji(emoji);
   if (button.action.type === 'link') return builder.setStyle(ButtonStyle.Link).setURL(button.action.url);
   return builder.setStyle(BUTTON_STYLES[button.color]).setCustomId(customButtonId(messageId, button.id, draft));
 }

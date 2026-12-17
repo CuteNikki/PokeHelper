@@ -13,6 +13,7 @@ import { loadEvents } from 'loading/events';
 import { loadFonts } from 'loading/fonts';
 import { loadSelectMenus } from 'loading/selects';
 
+import { trackEmojiLocks } from 'utility/emoji';
 import { initI18Next } from 'utility/i18next';
 import { exitAfterLogging, logger, table } from 'utility/logger';
 import { measure } from 'utility/measure';
@@ -39,6 +40,7 @@ const client = new ExtendedClient({
   rest: { rejectOnRateLimit: isRenameLimit },
 });
 
+trackEmojiLocks(client);
 await initI18Next();
 
 // Last line of defense. Passed as err, so anything thrown is written out readably, also when it isn't an error
