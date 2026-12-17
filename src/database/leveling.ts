@@ -11,8 +11,8 @@ export const LEVELING_MESSAGE_COLUMNS = { levelUp: 'levelUpMessage', weekly: 'we
 >;
 type MessageColumn = (typeof LEVELING_MESSAGE_COLUMNS)[LevelingMessageKind];
 
-export const getLevelFromXP = (xp: number) => Math.floor(0.1 * Math.sqrt(xp));
-export const getXPForLevel = (level: number) => Math.pow(level / 0.1, 2);
+// Pure, so what has no database, like drawing a card, can use them too
+export { getLevelFromXP, getXPForLevel } from 'utility/leveling/xp';
 
 export const getGuildLevelingConfiguration = async (guildId: string) =>
   prisma.guildLeveling.findUnique({

@@ -39,9 +39,10 @@ export const WELCOME_CHANNEL_PERMISSIONS: PermissionsString[] = ['ViewChannel', 
 const IMAGE_SIZE = 1024;
 
 /** The level of a member, only looked up when the text asks for it. */
-async function levelOf(guildId: string, userId: string): Promise<number> {
+/** Someone's level and all their XP, none for someone who has none. */
+async function levelOf(guildId: string, userId: string): Promise<{ level: number; xp: number }> {
   const data = await getUserLevelingData(guildId, userId).catch(() => null);
-  return data ? getLevelFromXP(data.xp) : 0;
+  return data ? { level: getLevelFromXP(data.xp), xp: data.xp } : { level: 0, xp: 0 };
 }
 
 /** Whether any of the texts asks for the level. */
@@ -86,7 +87,7 @@ export async function placeholderValues(member: GuildMember | PartialGuildMember
       createdAt: member.user.createdTimestamp,
       joinedAt: member.joinedTimestamp,
       roleIds,
-      level: needsLevel(texts) ? await levelOf(guild.id, member.id) : null,
+      ...(needsLevel(texts) ? await levelOf(guild.id, member.id) : { level: null }),
     },
     server: serverValues(guild),
     now: Date.now(),
@@ -107,7 +108,7 @@ export async function placeholderValuesOf(guild: Guild, userId: string, texts: s
       createdAt: SnowflakeUtil.timestampFrom(userId),
       joinedAt: null,
       roleIds: [],
-      level: needsLevel(texts) ? await levelOf(guild.id, userId) : null,
+      ...(needsLevel(texts) ? await levelOf(guild.id, userId) : { level: null }),
     },
     server: serverValues(guild),
     now: Date.now(),

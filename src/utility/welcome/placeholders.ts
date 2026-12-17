@@ -19,6 +19,8 @@ export interface PlaceholderValues {
     roleIds: string[];
     /** Their level, or null where leveling isn't used. */
     level: number | null;
+    /** All the XP they have, looked up with their level, which a card's level bar shows. */
+    xp?: number | null;
   };
   server: {
     id: string;
