@@ -586,7 +586,7 @@
       },
       "drawnCard": {
         "name": "Drawn card",
-        "about": "A short welcome with a card of their avatar and name"
+        "about": "Pings them, with a card of their avatar and name"
       },
       "drawnSteps": {
         "name": "Card and first steps",

@@ -14,6 +14,7 @@ import type {
   WelcomeMessageInput as MessageSettings,
   WelcomeMessages as ServerSettings,
 } from 'bot/api';
+import type { Card } from 'bot/cards';
 import type { Messages, useTranslations } from 'next-intl';
 
 import { blocksOf, boxesOf, isBox, mapBlocks, SLOT_COMPONENTS } from '@/lib/discord/parts';
@@ -227,11 +228,21 @@ export const dividerBlock = (id: string, line = true): Block => ({ id, type: 'di
 export const slotBlock = (slot: SlotName): Block => ({ id: slot, type: 'slot', slot });
 export const picturesBlock = (id: string, url: string): Block => ({ id, type: 'pictures', pictures: [newPicture({ url }, `${id}-picture`)] });
 /** A drawn card in one of the looks, as a picture of its own. */
-const cardBlock = (id: string, preset: CardPresetAnswer): Block => ({
-  id,
-  type: 'pictures',
-  pictures: [newPicture({ card: structuredClone(preset.card) }, `${id}-picture`)],
-});
+const cardBlock = (id: string, preset: CardPresetAnswer, change: (card: Card) => void = () => {}): Block => {
+  const card = structuredClone(preset.card);
+  change(card);
+  return { id, type: 'pictures', pictures: [newPicture({ card }, `${id}-picture`)] };
+};
+
+/** Frosted, softened: rounder corners, a lighter badge and no shadows behind the text. */
+function softFrosted(card: Card) {
+  card.panel.radius = 44;
+  card.avatar.radius = 32;
+  const [badge, name, username] = card.lines;
+  if (badge) Object.assign(badge, { opacity: 100, badgeOpacity: 70 });
+  if (username) username.color = '#17151e';
+  for (const line of [badge, name, username]) if (line) line.shadow = false;
+}
 /** A row of buttons that link somewhere, to be changed to the server's own links. */
 export const linkButtons = (id: string, labels: string[]): Block => ({
   id,
@@ -321,7 +332,7 @@ export function examplesFor(kind: MessageKind, defaults: WelcomeAnswer['defaults
       textBlock('spotlight-text', text('welcomeSpotlight')),
       linkButtons('spotlight-buttons', [t('exampleText.welcomeSpotlightRules'), t('exampleText.welcomeSpotlightRoles')]),
     ]),
-    ...withLook(look('nightSky'), (preset) => example('drawnCard', [textBlock('drawn-text', text('welcomeLine')), cardBlock('drawn-card', preset)])),
+    ...withLook(look('frosted'), (preset) => example('drawnCard', [textBlock('drawn-text', '{user}'), cardBlock('drawn-card', preset, softFrosted)])),
     ...withLook(look('sunset'), (preset) =>
       example('drawnSteps', [
         boxOf('drawn-steps-box', EXAMPLE_COLORS.orange, [cardBlock('drawn-steps-card', preset), textBlock('drawn-steps-list', text('stepsList'))]),
