@@ -4,23 +4,15 @@ import { Pause, Play } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useTheme } from 'next-themes';
 import { cn } from 'cn';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useInView, useReducedMotion } from '@/components/motion';
 import { Button } from '@/components/ui/button';
+import { useHydrated } from '@/hooks/use-hydrated';
 
 /** The size the guides are recorded in by the bot's src/scripts/guides, so the page keeps their place before they load. */
 const SIZE = { width: 1280, height: 808 };
 const LANGUAGES = ['en', 'de'];
-
-const subscribeNever = () => () => {};
-/** Whether the page has hydrated, before which the theme isn't known to the server's HTML. */
-const useHydrated = () =>
-  useSyncExternalStore(
-    subscribeNever,
-    () => true,
-    () => false,
-  );
 
 /** Where a recorded guide is, in a language and theme, as a video or its still. */
 const sourceOf = (base: string, name: string, language: string, theme: 'light' | 'dark', kind: 'mp4' | 'webp') =>
