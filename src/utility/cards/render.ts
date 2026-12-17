@@ -375,19 +375,40 @@ function drawAvatar(context: SKRSContext2D, card: ResolvedCard, image: Image | n
 /** The text, shortened with an ellipsis until it fits. */
 function fit(context: SKRSContext2D, text: string, maxWidth: number) {
   if (context.measureText(text).width <= maxWidth) return text;
+  // By characters, so an emoji isn't cut in half
+  const characters = [...text];
+  const start = (length: number) => characters.slice(0, length).join('');
   let low = 0;
-  let high = text.length;
+  let high = characters.length;
   while (low < high) {
     const middle = Math.ceil((low + high) / 2);
-    if (context.measureText(`${text.slice(0, middle)}…`).width <= maxWidth) low = middle;
+    if (context.measureText(`${start(middle)}…`).width <= maxWidth) low = middle;
     else high = middle - 1;
   }
-  return `${text.slice(0, low).trimEnd()}…`;
+  return `${start(low).trimEnd()}…`;
 }
 
 const lineHeight = (line: CardLine) => line.size * (line.badge ? 1 + (2 * line.badgePaddingY) / 100 : line.lineHeight / 100);
 const textHeight = (lines: CardLine[], gap: number) =>
   lines.length === 0 ? 0 : lines.reduce((sum, line) => sum + lineHeight(line), 0) + gap * (lines.length - 1);
+
+/** How small a line that's too long gets, in parts of its size, before it's shortened instead. */
+const MIN_LINE_SCALE = 0.55;
+
+/** A line as big as it fits, like a long name beside a big number. */
+function shrunk(context: SKRSContext2D, line: CardLine, text: string, maxWidth: number): CardLine {
+  const setFont = ({ italic, weight, size, font, spacing }: CardLine) => {
+    context.font = `${italic ? 'italic ' : ''}${fontOf(size, font, weight)}`;
+    context.letterSpacing = `${spacing}px`;
+  };
+  setFont(line);
+  const width = context.measureText(text).width + (line.badge ? (2 * line.size * line.badgePaddingX) / 100 : 0);
+  if (width <= maxWidth) return line;
+  const scale = Math.max(MIN_LINE_SCALE, maxWidth / width);
+  const smaller = { ...line, size: line.size * scale, spacing: line.spacing * scale };
+  setFont(smaller);
+  return smaller;
+}
 
 /** Fill the text, with its outline under it and maybe a shadow. */
 function drawText(context: SKRSContext2D, line: CardLine, text: string, x: number, y: number, shadow: boolean) {
@@ -411,12 +432,12 @@ function drawText(context: SKRSContext2D, line: CardLine, text: string, x: numbe
 function drawLines(context: SKRSContext2D, lines: CardLine[], x: number, top: number, maxWidth: number, align: 'left' | 'center', gap: number) {
   context.textBaseline = 'middle';
   let y = top;
-  for (const line of lines) {
-    const height = lineHeight(line);
-    context.font = `${line.italic ? 'italic ' : ''}${line.weight} ${line.size}px "${cardFont(line.font).name}", ${FALLBACK_FONTS}`;
-    context.letterSpacing = `${line.spacing}px`;
+  for (const full of lines) {
+    const content = full.uppercase ? full.text.toUpperCase() : full.text;
+    const line = shrunk(context, full, content, maxWidth);
+    // A smaller line keeps the room of its full size, so a long name moves nothing
+    const height = lineHeight(line.badge ? line : full);
     context.globalAlpha = line.opacity / 100;
-    const content = line.uppercase ? line.text.toUpperCase() : line.text;
 
     if (line.badge) {
       const padX = (line.size * line.badgePaddingX) / 100;
@@ -437,7 +458,7 @@ function drawLines(context: SKRSContext2D, lines: CardLine[], x: number, top: nu
     }
     context.letterSpacing = '0px';
     context.globalAlpha = 1;
-    y += height + gap;
+    y += lineHeight(full) + gap;
   }
 }
 
@@ -528,22 +549,20 @@ function drawProgress(context: SKRSContext2D, progress: ResolvedCard['progress']
   context.beginPath();
   context.roundRect(x, top, width, height, radius);
   context.fill();
-  if (progress.fraction > 0) {
-    context.save();
-    context.beginPath();
-    context.roundRect(x, top, width, height, radius);
-    context.clip();
-    // The colors go across the whole bar, so a fuller one reaches further into the second
-    const gradient = context.createLinearGradient(x, 0, x + width, 0);
-    gradient.addColorStop(0, progress.color);
-    gradient.addColorStop(1, progress.color2);
-    context.fillStyle = gradient;
-    context.beginPath();
-    // At least round at both ends, so a bar that has only just started doesn't look cut off
-    context.roundRect(x, top, Math.max(height, width * progress.fraction), height, radius);
-    context.fill();
-    context.restore();
-  }
+  context.save();
+  context.beginPath();
+  context.roundRect(x, top, width, height, radius);
+  context.clip();
+  // The colors go across the whole bar, so a fuller one reaches further into the second
+  const gradient = context.createLinearGradient(x, 0, x + width, 0);
+  gradient.addColorStop(0, progress.color);
+  gradient.addColorStop(1, progress.color2);
+  context.fillStyle = gradient;
+  context.beginPath();
+  // At least round at both ends, so one that has only just started is still seen as a bar, like right after a level up
+  context.roundRect(x, top, Math.max(height, width * progress.fraction), height, radius);
+  context.fill();
+  context.restore();
   if (progress.label) {
     context.font = fontOf(progress.labelSize, progress.font, progress.weight);
     context.textBaseline = 'middle';
@@ -624,12 +643,12 @@ function column(context: SKRSContext2D, card: ResolvedCard, withBigNumber: boole
   return { height, draw };
 }
 
-/** Draw a card as a PNG. A picture that can't be loaded, like a link that's gone, is left out and said in `problems`. */
 /** PNG for messages; WebP for the dashboard's preview, as it's made and sent many times faster while a card is designed. */
 export type CardFormat = 'png' | 'webp';
 /** WebP's quality, where the preview looks the same as the PNG. */
 const WEBP_QUALITY = 90;
 
+/** Draw a card. A picture that can't be loaded, like a link that's gone, is left out and said in `problems`. */
 export async function renderCard(card: ResolvedCard, problems: CardProblem[] = [], format: CardFormat = 'png'): Promise<Buffer> {
   loadFonts();
   const parts = shown(card);
