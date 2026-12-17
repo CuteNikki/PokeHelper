@@ -4,6 +4,8 @@ What's new in Poke Helper, newest first. Small fixes aren't listed.
 
 ## December 17, 2026
 
+**Locked emojis don't break messages.** When a server loses the boosts an emoji needs, Discord locks it and won't take it on buttons or as a reaction. Poke Helper now posts without it until the boosts are back: a button keeps its label or shows the emoji's name, role menus use a number or letter in its place, and the starboard uses ⭐. Your settings keep the emoji, and the dashboard marks it with a lock.
+
 **Placeholders in buttons.** Buttons on welcome, leave, level-up, birthday and ticket messages can have placeholders in their labels and links, like **Profile of {user.name}**. The dashboard shows them filled in and warns about ones a button can't show.
 
 **Uptime and ping history on the [status page](/status).** Besides whether the bot is online right now, it shows how much of each of the last 90 days it was online and its ping over the last day. Point at or tap a day or a moment to see it.
