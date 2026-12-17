@@ -12,7 +12,10 @@ export type Person = keyof typeof PEOPLE;
 /** A Discord channel, as a window. */
 export function DiscordWindow({ channel, className, children }: { channel: string; className?: string; children: React.ReactNode }) {
   return (
-    <div className={cn('overflow-hidden rounded-2xl border border-discord-border bg-discord-chat text-left text-discord-text', className)}>
+    // Messages that come in don't hold the page in place, which would scroll it along with them
+    <div
+      className={cn('overflow-hidden rounded-2xl border border-discord-border bg-discord-chat text-left text-discord-text [overflow-anchor:none]', className)}
+    >
       <div className='flex h-12 items-center gap-2 border-b border-discord-border px-4 font-medium text-discord-heading'>
         <Hash className='size-5 text-discord-muted' />
         {channel}
