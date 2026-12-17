@@ -2356,6 +2356,10 @@
         "description": "A big picture under the text: a link, or {server.banner}, {server.icon} or {user.avatar}. Leave it empty for none."
       },
       {
+        "label": "Drawn Card",
+        "description": "A picture drawn for each member, with their avatar and name, under the text. Pick a look here, or design your own on the dashboard."
+      },
+      {
         "label": "Picture Beside the Text",
         "description": "A small picture to the right of the text: a link, or {user.avatar}, {server.icon} or {server.banner}. Leave it empty for none."
       },

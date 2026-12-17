@@ -1255,6 +1255,26 @@
         "placeholder": "https://... oder {server.banner}",
         "invalid": "Das ist kein Bild, das ich zeigen kann. Nimm einen Link, der mit https:// anfängt, oder {server.banner}, {server.icon} oder {user.avatar}."
       },
+      "card": {
+        "label": "Gezeichnete Karte",
+        "description": "Ein Bild, das für jedes Mitglied mit seinem Avatar und Namen gezeichnet wird, unter dem Text. Wähle hier einen Look, oder gestalte deine eigene im Dashboard.",
+        "custom": "Deine eigene aus dem Dashboard",
+        "none": "Keine",
+        "looks": {
+          "frosted": "Milchglas",
+          "nightSky": "Nachthimmel",
+          "sunset": "Sonnenuntergang",
+          "neon": "Neon",
+          "minimal": "Schlicht",
+          "synthwave": "Synthwave",
+          "dreamy": "Verträumt",
+          "terminal": "Terminal",
+          "sticker": "Sticker",
+          "elegant": "Elegant",
+          "headline": "Schlagzeile",
+          "mint": "Minze"
+        }
+      },
       "thumbnail": {
         "label": "Bild neben dem Text",
         "description": "Ein kleines Bild rechts neben dem Text: ein Link, oder {user.avatar}, {server.icon} oder {server.banner}. Lass es leer für keins.",
@@ -1267,6 +1287,7 @@
       },
       "preview": "Vorschau",
       "placeholders": "Platzhalter",
+      "dashboard": "Dashboard",
       "roles": {
         "enabled": {
           "label": "Beitrittsrollen",

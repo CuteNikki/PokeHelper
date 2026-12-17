@@ -2,11 +2,13 @@ import { ButtonBuilder, ButtonStyle, ChannelType, inlineCode } from 'discord.js'
 
 import { changeWelcomeContent, getOrCreateWelcomeConfig, updateJoinRoles, updateWelcomeMessage, type WelcomeConfig, type WelcomeKind } from 'database/welcome';
 
+import { CARD_PRESET_IDS, cardPresets, presetOf } from 'utility/cards/presets';
 import { DiscordLimits } from 'utility/discordLimits';
-import type { Translate } from 'utility/i18next';
+import { guildTranslate, type Translate } from 'utility/i18next';
 import { buttonIcon } from 'utility/emojis';
 import { createSettingsPanel, type Setting } from 'utility/settings';
-import { simpleParts, type SimpleParts, withSimpleParts } from 'utility/welcome/content';
+import { welcomePageUrl } from 'utility/site';
+import { cardWords, simpleParts, type SimpleParts, withSimpleParts } from 'utility/welcome/content';
 import { mentionsToNames, mentionTargets, namesToMentions } from 'utility/welcome/mentions';
 import { DEFAULT_WELCOME_COLORS, WELCOME_CHANNEL_PERMISSIONS, WELCOME_KINDS } from 'utility/welcome/message';
 import { isImageInput } from 'utility/welcome/placeholders';
@@ -20,6 +22,9 @@ export const WELCOME_CUSTOM_ID = {
 
 /** The longest link or picture placeholder for the pictures. */
 const MAX_PICTURE_LENGTH = 500;
+/** The drawn card setting's value for a message without one, and for a card designed on the dashboard. */
+const NO_CARD = 'none';
+const OWN_CARD = 'own';
 /** A color as typed, like `#3B4CCA`, with or without the #. */
 const HEX_COLOR = /^#?([0-9a-f]{6})$/i;
 
@@ -98,6 +103,28 @@ function kindSettings(kind: WelcomeKind): Setting<WelcomeConfig>[] {
       set: (guildId, image) => updateParts(guildId, { image: image ? image.trim() : null }),
     },
     {
+      type: 'choice',
+      key: `${kind}Card`,
+      category: kind,
+      label: (t) => t('welcome.settings.card.label'),
+      description: (t) => t('welcome.settings.card.description'),
+      options: [
+        { value: NO_CARD, label: (t) => t('welcome.settings.card.none') },
+        ...CARD_PRESET_IDS.map((id) => ({ value: id, label: (t: Translate) => t(`welcome.settings.card.looks.${id}`) })),
+      ],
+      // A card made on the dashboard shows as one of its own, which picking a look replaces
+      select: { placeholder: (t) => t('welcome.settings.card.custom') },
+      get: (config) => {
+        const { card } = parts(config);
+        return card ? (presetOf(card) ?? OWN_CARD) : NO_CARD;
+      },
+      set: (guildId, value, context) => {
+        // Its words are in the server's language, like the default texts
+        const preset = cardPresets(cardWords(kind, guildTranslate(context.guild))).find((each) => each.id === value);
+        return updateParts(guildId, { card: preset?.card ?? null });
+      },
+    },
+    {
       type: 'text',
       key: `${kind}Color`,
       category: kind,
@@ -162,8 +189,8 @@ const joinRoleSettings: Setting<WelcomeConfig>[] = [
   },
 ];
 
-/** The message pages have a message to preview and placeholders to look up, the roles page members who were there before. */
-function footerButtons(t: Translate, page: string): ButtonBuilder[] {
+/** The message pages have a message to preview, placeholders to look up and the dashboard, the roles page members who were there before. */
+function footerButtons(config: WelcomeConfig, t: Translate, page: string): ButtonBuilder[] {
   if (page === 'roles') {
     return [
       new ButtonBuilder()
@@ -184,6 +211,8 @@ function footerButtons(t: Translate, page: string): ButtonBuilder[] {
       .setLabel(t('welcome.settings.placeholders'))
       .setEmoji(buttonIcon('file-text'))
       .setStyle(ButtonStyle.Secondary),
+    // Where a card is designed, and everything else the panel has no settings for
+    new ButtonBuilder().setURL(welcomePageUrl(config.welcome.guildId)).setLabel(t('welcome.settings.dashboard')).setStyle(ButtonStyle.Link),
   ];
 }
 
@@ -201,6 +230,6 @@ export const welcomeSettings = createSettingsPanel<WelcomeConfig>({
   notConfigured: (t) => t('welcome.settings.title'),
   header: (config, _context, t) => (config.welcome.channelId || config.leave.channelId ? null : t('welcome.settings.noChannel')),
   tips: (t) => t('welcome.tips', { returnObjects: true }),
-  footer: (_config, t, page) => footerButtons(t, page),
+  footer: (config, t, page) => footerButtons(config, t, page),
   settings: [...WELCOME_KINDS.flatMap(kindSettings), ...joinRoleSettings],
 });

@@ -380,6 +380,12 @@ export const SCENES: Scene[] = [
     steps: [{ join: kim }, { leave: kim }],
   },
   {
+    name: 'welcome-card',
+    description: 'Picking a drawn card for the welcome message in /welcome-config, and the message with it when someone joins',
+    seed: seedWelcome,
+    steps: [{ command: '/welcome-config settings' }, { select: 'settings:welcome:welcome:welcomeCard', values: ['sunset'] }, { join: kim }],
+  },
+  {
     name: 'join-roles',
     description: 'The join roles page of /welcome-config, and giving them to members who were already there',
     seed: seedJoinRoles,

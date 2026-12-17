@@ -2166,6 +2166,26 @@
         "placeholder": "https://... or {server.banner}",
         "invalid": "That's not a picture I can show. Use a link starting with https://, or {server.banner}, {server.icon} or {user.avatar}."
       },
+      "card": {
+        "label": "Drawn Card",
+        "description": "A picture drawn for each member, with their avatar and name, under the text. Pick a look here, or design your own on the dashboard.",
+        "custom": "Your own design from the dashboard",
+        "none": "None",
+        "looks": {
+          "frosted": "Frosted",
+          "nightSky": "Night sky",
+          "sunset": "Sunset",
+          "neon": "Neon",
+          "minimal": "Minimal",
+          "synthwave": "Synthwave",
+          "dreamy": "Dreamy",
+          "terminal": "Terminal",
+          "sticker": "Sticker",
+          "elegant": "Elegant",
+          "headline": "Headline",
+          "mint": "Mint"
+        }
+      },
       "thumbnail": {
         "label": "Picture Beside the Text",
         "description": "A small picture to the right of the text: a link, or {user.avatar}, {server.icon} or {server.banner}. Leave it empty for none.",
@@ -2178,6 +2198,7 @@
       },
       "preview": "Preview",
       "placeholders": "Placeholders",
+      "dashboard": "Dashboard",
       "roles": {
         "enabled": {
           "label": "Join Roles",

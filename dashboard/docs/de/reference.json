@@ -2356,6 +2356,10 @@
         "description": "Ein großes Bild unter dem Text: ein Link, oder {server.banner}, {server.icon} oder {user.avatar}. Lass es leer für keins."
       },
       {
+        "label": "Gezeichnete Karte",
+        "description": "Ein Bild, das für jedes Mitglied mit seinem Avatar und Namen gezeichnet wird, unter dem Text. Wähle hier einen Look, oder gestalte deine eigene im Dashboard."
+      },
+      {
         "label": "Bild neben dem Text",
         "description": "Ein kleines Bild rechts neben dem Text: ein Link, oder {user.avatar}, {server.icon} oder {server.banner}. Lass es leer für keins."
       },

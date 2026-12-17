@@ -12,3 +12,6 @@ export const roleMenuPageUrl = (guildId: string, menuId: string) => `${SITE_URL}
 /** The page of a server's dashboard where a ticket panel is set up, or one of its types. */
 export const ticketPageUrl = (guildId: string, panelId: string, typeId?: string) =>
   `${SITE_URL}/dashboard/${guildId}/tickets/${panelId}${typeId ? `/${typeId}` : ''}`;
+
+/** The page of a server's dashboard where the welcome and leave messages are set up. */
+export const welcomePageUrl = (guildId: string) => `${SITE_URL}/dashboard/${guildId}/welcome`;
