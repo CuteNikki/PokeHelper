@@ -44,6 +44,7 @@
   --animate-bob: bob ease-in-out infinite alternate;
   --animate-twirl: twirl linear infinite;
   --animate-flap: flap 0.25s ease-in-out infinite alternate;
+  --animate-fold: fold 0.35s ease-in-out infinite alternate;
   --animate-burst: burst ease-out infinite;
 
   /* A cloud's way over the whole sky */
@@ -176,6 +177,12 @@
   @keyframes flap {
     to {
       scale: 1 0.3;
+    }
+  }
+  /* A butterfly's wings closing over its back */
+  @keyframes fold {
+    to {
+      scale: 0.25 1;
     }
   }
   /* A firework: bursts out, fades, then nothing until the next one */

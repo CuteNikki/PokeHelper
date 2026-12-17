@@ -37,6 +37,7 @@ function chance(index: number, aspect: Aspect) {
 const between = (index: number, aspect: Aspect, from: number, to: number) => from + chance(index, aspect) * (to - from);
 
 const PERCENT = 100;
+const SIDES = [-1, 1];
 
 /** Where each of `count` things starts and how long its way takes, in seconds, started at a different point of its way. */
 function spread(count: number, slowest: number, fastest: number) {
@@ -192,15 +193,22 @@ function Flying({
   ));
 }
 
+/** A wing, the right one, from the bat's side at x 0 and y 0, where it folds when flapping. */
+const BAT_WING = 'M4 0Q20 -26 46 -14Q38 -4 40 6Q30 0 26 8Q16 2 4 8Z';
+
+/** A little bat like on the bot's Halloween banner (art/themes/halloween.ts), its wings flapping from its sides. */
 function Bat() {
   return (
-    <svg viewBox='-30 -14 60 28' className='w-8 fill-[#1f1238] dark:fill-[#0b0616]'>
-      <g className='origin-center animate-flap'>
-        <path d='M-3 -2Q-14 -14 -28 -6Q-20 -4 -20 4Q-14 0 -10 6Q-8 0 -3 4Z' />
-        <path d='M3 -2Q14 -14 28 -6Q20 -4 20 4Q14 0 10 6Q8 0 3 4Z' />
-      </g>
-      <ellipse rx='5' ry='7' />
-      <path d='M-4 -5L-5 -11L-1 -7ZM4 -5L5 -11L1 -7Z' />
+    <svg viewBox='-48 -26 96 42' className='w-10 fill-[#1a0f2e]'>
+      {SIDES.map((side) => (
+        <g key={side} transform={`scale(${side} 1)`}>
+          <path d={BAT_WING} className='origin-[0_0] animate-flap motion-reduce:animate-none' />
+        </g>
+      ))}
+      <ellipse cy='2' rx='9' ry='12' />
+      {SIDES.map((side) => (
+        <path key={side} d={`M${side * 3} -8L${side * 8} -18L${side * 9} -6Z`} />
+      ))}
     </svg>
   );
 }
@@ -210,7 +218,7 @@ const BUTTERFLY_COLORS = ['#ffd43b', '#d0bfff', '#ffc9de'];
 function Butterfly({ color }: { color: string }) {
   return (
     <svg viewBox='-14 -12 28 24' className='w-9'>
-      <g className='origin-center animate-flap [animation-duration:0.35s]' fill={color}>
+      <g className='origin-[0_0] animate-fold motion-reduce:animate-none' fill={color}>
         <ellipse cx='-6' cy='-4' rx='7' ry='6' />
         <ellipse cx='6' cy='-4' rx='7' ry='6' />
         <ellipse cx='-5' cy='5' rx='5' ry='4' />
