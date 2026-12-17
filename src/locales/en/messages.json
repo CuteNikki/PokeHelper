@@ -108,7 +108,8 @@
     "outdated": "Someone else changed that setting since you opened this, so nothing happened. Here's how it looks now.",
     "text": {
       "edit": "Edit",
-      "usingDefault": "Uses the default text"
+      "usingDefault": "Uses the default text",
+      "lockedEmoji": "This emoji is locked, as the server lost the boosts it needs. Until they're back, I post without it or with a standard emoji instead."
     },
     "tips": "**{{icon.lightbulb}} Good to know**"
   },

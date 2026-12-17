@@ -108,7 +108,8 @@
     "outdated": "Jemand anderes hat die Einstellung geändert, seit du das hier geöffnet hast, also hat sich nichts getan. So sieht's jetzt aus.",
     "text": {
       "edit": "Bearbeiten",
-      "usingDefault": "Nutzt den Standardtext"
+      "usingDefault": "Nutzt den Standardtext",
+      "lockedEmoji": "Dieses Emoji ist gesperrt, weil der Server die nötigen Boosts verloren hat. Bis sie zurück sind, poste ich ohne es oder mit einem Standard-Emoji."
     },
     "tips": "**{{icon.lightbulb}} Gut zu wissen**"
   },

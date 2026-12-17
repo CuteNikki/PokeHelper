@@ -28,6 +28,7 @@ import { buttonIcon, switchIcon } from 'utility/emojis';
 import type { Translate } from 'utility/i18next';
 
 import { formatNumber } from 'utility/duration';
+import { isLockedEmoji } from 'utility/emoji';
 import { messageOf, type ResponsePayload } from 'utility/response';
 import { DiscordLimits } from 'utility/discordLimits';
 import { createResponse } from 'utility/response';
@@ -522,7 +523,9 @@ function addSetting<C>(container: ContainerBuilder, context: SettingsContext, pa
       const shown = text !== null && setting.formatValue ? setting.formatValue(text, t) : text;
       // Quoted, so the text stands apart from the setting's description, and cut short so long texts don't take over the panel
       const preview = shown === null ? t('settings.none') : quote(shorten(shown, TEXT_PREVIEW_LENGTH));
-      const extra = [value === null && setting.defaultText ? subtext(t('settings.text.usingDefault')) : null, preview].filter((line) => line !== null);
+      // An emoji the server lost its boosts for, which the bot leaves out or stands in for until they're back
+      const locked = value !== null && isLockedEmoji(value) ? t('settings.warning', { warning: t('settings.text.lockedEmoji') }) : null;
+      const extra = [value === null && setting.defaultText ? subtext(t('settings.text.usingDefault')) : null, preview, locked].filter((line) => line !== null);
       container.addSectionComponents(
         new SectionBuilder().addTextDisplayComponents(new TextDisplayBuilder().setContent(describe(setting, t, extra))).setButtonAccessory(
           new ButtonBuilder()
