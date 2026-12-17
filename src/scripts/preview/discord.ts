@@ -138,7 +138,7 @@ export const snowflake = () => SnowflakeUtil.generate().toString();
 const construct = <T>(type: unknown, ...args: unknown[]): T => Reflect.construct(type as new (...args: unknown[]) => T, args);
 
 /** Names a made-up member's picture in its address on Discord, which `pictureOf` turns back into the picture. */
-const AVATAR_HASH = 'preview';
+export const AVATAR_HASH = 'preview';
 const AVATAR_URL = /^https:\/\/cdn\.discordapp\.com\/avatars\/(\d+)\/preview\./;
 
 /** The picture of the member whose avatar a URL on Discord is, if it's one of the made-up ones. */

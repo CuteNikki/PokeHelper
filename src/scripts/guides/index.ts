@@ -15,7 +15,7 @@ import { join } from 'node:path';
 import { chromium, type Browser } from 'playwright-core';
 
 import { prepareDatabase, startDatabase } from '../preview/database';
-import { IDS, USERS } from '../preview/discord';
+import { AVATAR_HASH, IDS, USERS } from '../preview/discord';
 import { Director, STAGE, stagePage } from './director';
 import { GUIDES, type Guide } from './guides';
 import { GUIDE_LANGUAGES, GUIDE_PICTURES, guideServer, type GuideLanguage } from './world';
@@ -187,6 +187,7 @@ try {
         DISCORD_CLIENT_SECRET: 'guide',
         SESSION_SECRET: crypto.randomUUID() + crypto.randomUUID(),
         GUIDE_USER: ALEX.id,
+        GUIDE_USER_AVATAR: AVATAR_HASH,
         GUIDE_SERVER: IDS.guild,
         GUIDE_SERVER_NAME: server.name,
         GUIDE_SERVER_ICON: GUIDE_PICTURES.icon,

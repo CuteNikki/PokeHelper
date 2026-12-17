@@ -1,8 +1,9 @@
 import { createCanvas, type SKRSContext2D } from '@napi-rs/canvas';
 
 /**
- * The made-up server's icon and banner for the video guides: a little town on green hills under a morning sky, drawn here as
- * Discord doesn't have them. Sizes are in parts of the picture's height, so the square icon and the wide banner match.
+ * The made-up server's icon and banner for the video guides, a little town on green hills under a morning sky, and its owner's
+ * picture, a round friendly face, drawn here as Discord doesn't have them. The town's sizes are in parts of the picture's height, so
+ * the square icon and the wide banner match.
  */
 
 /** Discord's sizes: icons are square, banners 16:9. */
@@ -65,6 +66,37 @@ function town(width: number, height: number) {
   const size = height * 0.17;
   ROOFS.forEach((roof, index) => house(context, width / 2 + (index - 1) * size * 1.4, height * (far.top + 0.06), size, roof));
   hill(near);
+  return canvas.toBuffer('image/png');
+}
+
+/** Alex's picture: a round face with rosy cheeks on a warm background. */
+export function drawAvatar() {
+  const size = ICON_SIZE;
+  const canvas = createCanvas(size, size);
+  const context = canvas.getContext('2d');
+  const background = context.createLinearGradient(0, 0, size, size);
+  background.addColorStop(0, '#ffd6e0');
+  background.addColorStop(1, '#ffe9c7');
+  context.fillStyle = background;
+  context.fillRect(0, 0, size, size);
+  const circle = (x: number, y: number, radius: number, color: string) => {
+    context.fillStyle = color;
+    context.beginPath();
+    context.arc(size * x, size * y, size * radius, 0, Math.PI * 2);
+    context.fill();
+  };
+  circle(0.5, 0.6, 0.34, '#8fd3c1');
+  for (const side of [-1, 1]) {
+    circle(0.5 + side * 0.12, 0.55, 0.045, '#2b2d42');
+    circle(0.5 + side * 0.12 + 0.015, 0.535, 0.015, '#fff');
+    circle(0.5 + side * 0.2, 0.66, 0.05, '#f7a1b5');
+  }
+  context.strokeStyle = '#2b2d42';
+  context.lineWidth = size * 0.022;
+  context.lineCap = 'round';
+  context.beginPath();
+  context.arc(size * 0.5, size * 0.64, size * 0.05, 0.15 * Math.PI, 0.85 * Math.PI);
+  context.stroke();
   return canvas.toBuffer('image/png');
 }
 

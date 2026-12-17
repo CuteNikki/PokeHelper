@@ -49,10 +49,15 @@ for (const [key, render] of emojis.wantedEmojis()) {
   pictures[`emojis/${id}`] = picture.toString('base64');
 }
 emojis.useEmojis(known);
-if (process.env.GUIDE_PICTURES) writeFileSync(process.env.GUIDE_PICTURES, JSON.stringify(pictures));
 // The everyday look, so the guides don't show the season they were recorded in
 await updateBotProfile({ override: 'standard' });
-const { client } = discord.createClient(guideServer(language, [...discord.USERS]));
+// The server's owner, who records the guides, with a picture of their own, which the member examples show big
+const avatar = art.drawAvatar();
+const [owner, ...others] = discord.USERS as [(typeof discord.USERS)[number], ...typeof discord.USERS];
+pictures[`avatars/${owner.id}/${discord.AVATAR_HASH}`] = avatar.toString('base64');
+if (process.env.GUIDE_PICTURES) writeFileSync(process.env.GUIDE_PICTURES, JSON.stringify(pictures));
+const users = [{ ...owner, avatar: `data:image/png;base64,${avatar.toString('base64')}` }, ...others];
+const { client } = discord.createClient(guideServer(language, users));
 // Somewhere for what the dashboard posts, like a custom message, which nobody sees, but is there for the bot to change it later
 discord.useChat(new discord.Chat());
 // It never logs in, which the API waits for before it answers
