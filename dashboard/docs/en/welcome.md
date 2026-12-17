@@ -40,6 +40,8 @@ Dates take a style after a colon, like `{user.joinedAt:duration}`. Discord shows
 
 Numbers can be ordinals: `{memberCount:ordinal}` becomes 1,284th.
 
+Buttons can have placeholders too, in their labels and links, like a button **Profile of {user.name}** opening `https://example.com/?id={user.id}`. Discord shows labels as plain text, so `{user}` is their name there and dates are written out, without a time. Placeholders that can only be a mention, like `{user.roles}`, don't work in buttons. A button whose link isn't one once filled in, like `{server.vanity}` on a server without one, is left out.
+
 ## Roles for new members
 
 **Join Roles** in the same panel gives roles to everyone who joins. On servers with rules screening, they get them once they've accepted the rules.

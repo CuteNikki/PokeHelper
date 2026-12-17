@@ -40,6 +40,8 @@ Daten nehmen nach einem Doppelpunkt einen Stil, wie `{user.joinedAt:duration}`. 
 
 Zahlen können auch eine Reihenfolge zeigen: Aus `{memberCount:ordinal}` wird 1.284.
 
+Auch Buttons können Platzhalter haben, in ihrer Beschriftung und ihrem Link, etwa ein Button **Profil von {user.name}**, der `https://example.com/?id={user.id}` öffnet. Discord zeigt Beschriftungen als einfachen Text, darum ist `{user}` dort der Name, und Daten werden ausgeschrieben, ohne Uhrzeit. Platzhalter, die nur eine Erwähnung sein können, wie `{user.roles}`, gehen in Buttons nicht. Ein Button, dessen Link ausgefüllt keiner ist, wie `{server.vanity}` auf einem Server ohne, wird weggelassen.
+
 ## Rollen für neue Mitglieder
 
 **Beitrittsrollen** an der gleichen Stelle geben allen, die beitreten, eine Rolle. Müssen Mitglieder auf deinem Server erst die Regeln annehmen, bekommen sie die Rollen danach.
