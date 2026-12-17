@@ -1299,7 +1299,11 @@
       "note": "Nur du siehst diese Vorschau, mit dir als Mitglied. Niemand wurde gepingt.",
       "unknown": "{{icon.triangle-alert}} Diese Platzhalter kenne ich nicht, oder sie nehmen diesen Stil nicht, darum stehen sie da wie getippt: {{list}}",
       "badImage": "{{icon.triangle-alert}} {{image}} hat hier kein Bild, darum wird es nicht angezeigt.",
-      "badLink": "{{icon.triangle-alert}} {{url}} ist hier kein Link, darum wird sein Button nicht angezeigt."
+      "badLink": "{{icon.triangle-alert}} {{url}} ist hier kein Link, darum wird sein Button nicht angezeigt.",
+      "card": {
+        "background": "{{icon.triangle-alert}} Das Hintergrundbild der Karte konnte nicht geladen werden, darum wird sie ohne es gezeichnet.",
+        "avatar": "{{icon.triangle-alert}} Das Avatarbild konnte nicht geladen werden, darum zeigt die Karte dort eine einfache Farbe."
+      }
     },
     "list": {
       "title": "### {{icon.file-text}} Platzhalter",

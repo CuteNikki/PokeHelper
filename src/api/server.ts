@@ -81,7 +81,7 @@ import {
   saveTicketsSwitch,
   saveTicketTypePage,
 } from 'api/tickets';
-import { getWelcome, saveWelcome, testWelcome } from 'api/welcome';
+import { drawWelcomeCard, getWelcome, saveWelcome, testWelcome } from 'api/welcome';
 
 import { getFeatureStates } from 'database/features';
 
@@ -309,6 +309,8 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
       return saveWelcome(access, await body());
     case 'POST welcome test':
       return testWelcome(access, await body());
+    case 'POST welcome card':
+      return drawWelcomeCard(access, await body());
     default:
       throw new ApiError('notFound');
   }

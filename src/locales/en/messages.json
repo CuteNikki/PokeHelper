@@ -2210,7 +2210,11 @@
       "note": "Only you see this preview, with you as the member. Nobody was pinged.",
       "unknown": "{{icon.triangle-alert}} I don't know these placeholders, or they don't take that style, so they're shown as typed: {{list}}",
       "badImage": "{{icon.triangle-alert}} {{image}} has no picture here, so it isn't shown.",
-      "badLink": "{{icon.triangle-alert}} {{url}} isn't a link here, so its button isn't shown."
+      "badLink": "{{icon.triangle-alert}} {{url}} isn't a link here, so its button isn't shown.",
+      "card": {
+        "background": "{{icon.triangle-alert}} The card's background picture couldn't be loaded, so it's drawn without it.",
+        "avatar": "{{icon.triangle-alert}} The avatar couldn't be loaded, so the card shows a plain color in its place."
+      }
     },
     "list": {
       "title": "### {{icon.file-text}} Placeholders",

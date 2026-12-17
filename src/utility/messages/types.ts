@@ -1,3 +1,5 @@
+import type { Card } from '../cards/card';
+
 /**
  * A box that blocks are shown in, Discord's container, with an optional color bar. Boxes don't go in boxes.
  * @template B What its blocks are, which welcome messages have a little differently.
@@ -27,7 +29,8 @@ export interface Content<B = Block> {
 export type MessageContent = Content<Block>;
 
 /** Where a picture comes from: a file uploaded to the bot, by its ID, or a link. */
-export type PictureSource = { upload: string } | { url: string };
+/** A picture uploaded to the bot, a link, or a card the bot draws for each member, which only welcome and leave messages have. */
+export type PictureSource = { upload: string } | { url: string } | { card: Card };
 
 export interface Picture {
   id: string;

@@ -16,6 +16,8 @@ import { getWelcomeMessage, type WelcomeKind } from 'database/welcome';
 
 import { findMember } from 'utility/discord';
 import { guildTranslate, type Translate } from 'utility/i18next';
+import type { CardProblem } from 'utility/cards/card';
+import { drawCards } from 'utility/cards/message';
 import { buildCustomMessage } from 'utility/messages/build';
 import { countText, isEmptyContent, replaceBoxes } from 'utility/messages/content';
 import { logFailure, type ResponsePayload } from 'utility/response';
@@ -117,6 +119,8 @@ export interface BuiltWelcomeMessage extends Pick<FilledContent, 'unknown' | 'mi
   payload: ResponsePayload;
   /** How long the text is, which counts toward the limit of the whole message. */
   textLength: number;
+  /** The pictures a card couldn't load, like a background link that's gone, which it's drawn without. */
+  cardProblems: CardProblem[];
 }
 
 /** The message for a member, in the server's language. Pinging is left to whoever sends it. */
@@ -130,14 +134,18 @@ export async function buildWelcomeMessage(
   const filled = fillWelcomeContent(content, kind, values, t);
   // One that only had placeholders without a value would be empty, which Discord refuses
   const shown = isEmptyContent(filled.content) ? fillWelcomeContent(defaultWelcomeContent(), kind, values, t).content : filled.content;
+  // Its cards are drawn for the member, which are its only uploads
+  const cardProblems: CardProblem[] = [];
+  const drawn = await drawCards(shown, values, t, member.user, cardProblems);
 
   return {
-    // Its buttons are found by the kind of message, and it has no uploaded pictures. A box without a color has the one of its kind
+    // Its buttons are found by the kind of message. A box without a color has the one of its kind
     payload: buildCustomMessage(
       kind,
-      replaceBoxes(shown, (box) => ({ ...box, color: box.color ?? DEFAULT_WELCOME_COLORS[kind] })),
-      new Map(),
+      replaceBoxes(drawn.content, (box) => ({ ...box, color: box.color ?? DEFAULT_WELCOME_COLORS[kind] })),
+      drawn.files,
     ),
+    cardProblems: [...new Set(cardProblems)],
     unknown: filled.unknown,
     missingPictures: filled.missingPictures,
     brokenLinks: filled.brokenLinks,

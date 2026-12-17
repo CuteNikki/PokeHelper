@@ -1,5 +1,6 @@
 import type { Guild } from 'discord.js';
 
+import { asCard } from 'api/cards';
 import { ApiError } from 'api/error';
 import type { Box, CustomMessageInfo, Part, SlotBlock, SlotName, SlotContent, WelcomeBlock, WelcomeContent } from 'api/types';
 
@@ -315,9 +316,15 @@ const asAnyContent =
     return content;
   };
 
+/** A picture of a welcome or leave message, which can also be a card the bot draws for each member. */
+const asCardOrWelcomeSource: Check<PictureSource> = (value) => {
+  const source = asFields(value);
+  return 'card' in source ? { card: asCard(source.card) } : asWelcomeSource(source);
+};
+
 /** The content of a welcome or leave message, which Discord would take. */
 export const asWelcomeContentInput: Check<WelcomeContent> = (value) => {
-  const content = withoutSlots(asAnyContent({ asSource: asWelcomeSource, placeholders: true, slots: [] })(value));
+  const content = withoutSlots(asAnyContent({ asSource: asCardOrWelcomeSource, placeholders: true, slots: [] })(value));
   if (blocksOf(content).length === 0) throw new ApiError('empty');
   return content;
 };

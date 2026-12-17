@@ -46,6 +46,7 @@ export async function handleWelcomePreview(interaction: ButtonInteraction): Prom
     built.unknown.length > 0 ? t('welcome.preview.unknown', { list: built.unknown.map((placeholder) => inlineCode(placeholder)).join(', ') }) : null,
     ...built.missingPictures.map((picture) => t('welcome.preview.badImage', { image: inlineCode(picture) })),
     ...built.brokenLinks.map((url) => t('welcome.preview.badLink', { url: inlineCode(url) })),
+    ...built.cardProblems.map((problem) => t(`welcome.preview.card.${problem}`)),
   ].filter((warning) => warning !== null);
   const notes = [...warnings, subtext(t('welcome.preview.note'))].join('\n');
   const notice = createResponse(notes, warnings.length > 0 ? 'warning' : 'info').components ?? [];

@@ -1,4 +1,5 @@
 import type { ThemeName } from '../../art/themeNames';
+import type { CardProblem } from '../utility/cards/card';
 import type { Block, BlockOf, Content, MessageContent, SlotBlock } from '../utility/messages/types';
 
 export type { ThemeName };
@@ -252,6 +253,13 @@ export interface WelcomeTestInput {
 
 export interface WelcomeTestAnswer {
   url: string;
+}
+
+/** A card drawn for whoever designs it, with the pictures it couldn't load. */
+export interface WelcomeCardAnswer {
+  /** The PNG, as a data link. */
+  picture: string;
+  problems: CardProblem[];
 }
 
 /** A channel, category or role that earns more or less XP. */

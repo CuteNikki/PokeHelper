@@ -16,12 +16,16 @@ import {
   orNull,
   withButtonEmojis,
 } from 'api/content';
+import { asCard } from 'api/cards';
 import { ApiError } from 'api/error';
-import type { CustomMessageInfo, WelcomeAnswer, WelcomeMessageInput, WelcomeTestAnswer } from 'api/types';
+import type { CustomMessageInfo, WelcomeAnswer, WelcomeCardAnswer, WelcomeMessageInput, WelcomeTestAnswer } from 'api/types';
 
 import { getCustomMessages } from 'database/customMessages';
 import { getJoinRoles, getOrCreateWelcomeMessages, type JoinRoleIds, saveWelcomeMessages, type WelcomeKind, type WelcomeMessages } from 'database/welcome';
 
+import { CARD_SIZE, type CardProblem, cardTexts } from 'utility/cards/card';
+import { renderCard } from 'utility/cards/render';
+import { needsBanner, resolveCard } from 'utility/cards/resolve';
 import { DiscordLimits } from 'utility/discordLimits';
 import { SECOND } from 'utility/duration';
 import { guildTranslate } from 'utility/i18next';
@@ -34,6 +38,8 @@ import { ALL_PLACEHOLDERS, filledPlaceholders } from 'utility/welcome/placeholde
 
 /** Posting to try a message out: a few in a row, but not enough to flood a channel. */
 const TEST_LIMIT = { uses: 3, window: 30 * SECOND };
+/** How often someone's cards are drawn while they design one, which the designer asks for a moment after each change. */
+const CARD_LIMIT = { uses: 30, window: 10 * SECOND };
 
 /** Something for each of the two messages. */
 const forKinds = <T>(valueOf: (kind: WelcomeKind) => T) => ({ welcome: valueOf('welcome'), leave: valueOf('leave') });
@@ -125,4 +131,16 @@ export async function testWelcome(access: Access, body: unknown): Promise<Welcom
   const message = await postWelcomeMessage(target.channel, member, kind, content, { parse: [] });
   if (!message) throw new ApiError('postFailed');
   return { url: message.url };
+}
+
+/** A card as it is in the designer, drawn with whoever asks as the member, as a PNG they show right away. */
+export async function drawWelcomeCard({ guild, member }: Access, body: unknown): Promise<WelcomeCardAnswer> {
+  const card = asCard(asFields(body).card);
+  if (takeBurst(`welcome-card:${guild.id}:${member.id}`, CARD_LIMIT) !== null) throw new ApiError('tooFast');
+  const t = guildTranslate(guild);
+  const values = await placeholderValues(member, cardTexts(card));
+  const problems: CardProblem[] = [];
+  const banner = needsBanner(card) ? ((await member.user.fetch(true).catch(() => member.user)).bannerURL({ size: CARD_SIZE.width }) ?? null) : null;
+  const picture = await renderCard(resolveCard(card, values, t, banner), problems);
+  return { picture: `data:image/png;base64,${picture.toString('base64')}`, problems: [...new Set(problems)] };
 }

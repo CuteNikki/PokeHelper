@@ -53,9 +53,10 @@ export function parseCustomButtonId(customId: string): { messageId: string; butt
   return messageId && buttonId ? { messageId, buttonId, draft: mark === DRAFT_MARK } : null;
 }
 
-/** Where a picture is shown from, or null for an upload that's gone. */
+/** Where a picture is shown from, or null for an upload that's gone, or a card, which is drawn and given as an upload before it's built. */
 function pictureUrl(picture: Picture, files: Map<string, LoadedFile>): string | null {
   if ('url' in picture.source) return picture.source.url;
+  if ('card' in picture.source) return null;
   const file = files.get(picture.source.upload);
   return file ? `attachment://${attachmentName(file)}` : null;
 }

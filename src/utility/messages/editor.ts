@@ -418,7 +418,8 @@ function pictureSection(message: CustomMessage, block: Block, picture: Picture, 
   const source =
     'url' in picture.source
       ? t('customMessages.picture.link', { url: picture.source.url })
-      : t('customMessages.picture.upload', { name: context.files.get(picture.source.upload)?.name ?? '?' });
+      : // Custom messages have no cards, which only welcome and leave messages can have
+        t('customMessages.picture.upload', { name: 'upload' in picture.source ? (context.files.get(picture.source.upload)?.name ?? '?') : '?' });
   const lines = [t('customMessages.picture.title', { position }), subtext(source)];
   if (picture.description) lines.push(subtext(t('customMessages.picture.description', { description: shorten(picture.description, SUMMARY_LENGTH) })));
   if (picture.spoiler) lines.push(subtext(t('customMessages.picture.spoiler')));

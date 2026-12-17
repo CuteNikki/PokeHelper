@@ -1,5 +1,6 @@
 import type { Content, SlotBlock, SlotContent, WelcomeBlock, WelcomeContent, WelcomeKind, WelcomeText } from 'api/types';
 
+import { cardTexts } from 'utility/cards/card';
 import { DiscordLimits } from 'utility/discordLimits';
 import type { Translate } from 'utility/i18next';
 import {
@@ -52,6 +53,8 @@ export function asWelcomeContent(value: unknown): WelcomeContent {
 const isText = (block: WelcomeBlock): block is WelcomeText => block.type === 'text';
 const isPictures = (block: WelcomeBlock): block is BlockOf<'pictures'> => block.type === 'pictures';
 const linkOf = (picture: Picture | undefined) => (picture && 'url' in picture.source ? picture.source.url : null);
+/** The placeholders' texts of a picture: its link, or a card's lines and background link. */
+const pictureTemplates = (picture: Picture) => ('card' in picture.source ? cardTexts(picture.source.card) : [linkOf(picture) ?? []].flat());
 
 /**
  * The parts /welcome-config has settings for: the first text, the picture beside it, the first picture on its own, and the first box's
@@ -123,12 +126,12 @@ const buttonTemplates = (button: MessageButton) => [button.label ?? '', button.a
 /** Every text with placeholders in the content: the texts, with the default ones written out, the links of pictures, and buttons. */
 export function templatesOf(content: SlotContent, defaultText: DefaultText): string[] {
   return blocksOf(content).flatMap((block) => {
-    if (block.type === 'pictures') return block.pictures.flatMap((picture) => linkOf(picture) ?? []);
+    if (block.type === 'pictures') return block.pictures.flatMap(pictureTemplates);
     if (block.type === 'buttons') return block.buttons.flatMap(buttonTemplates);
     if (block.type !== 'text') return [];
-    const beside = block.accessory?.type === 'picture' ? linkOf(block.accessory.picture) : null;
+    const beside = block.accessory?.type === 'picture' ? pictureTemplates(block.accessory.picture) : [];
     const button = block.accessory?.type === 'button' ? buttonTemplates(block.accessory.button) : [];
-    return [block.text ?? defaultText(block.id), ...(beside ? [beside] : []), ...button];
+    return [block.text ?? defaultText(block.id), ...beside, ...button];
   });
 }
 
@@ -177,6 +180,11 @@ export function fillContent(
     return [];
   };
   const fillPicture = (picture: Picture): Picture[] => {
+    // A card is drawn later, with its own placeholders filled in then. Its unknown ones are found here, like those of the texts
+    if ('card' in picture.source) {
+      cardTexts(picture.source.card).forEach((text) => fill(text, 'plain'));
+      return [picture];
+    }
     const link = linkOf(picture);
     const url = link === null ? '' : fill(link);
     if (isHttpsLink(url)) return [{ ...picture, source: { url } }];
