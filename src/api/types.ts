@@ -59,6 +59,23 @@ export interface StatusAnswer {
   theme: ThemeName;
 }
 
+/** A stretch of time on the status page, like a day: how many of its minutes the bot was online, out of those it was keeping track. */
+export interface StatusStretch {
+  /** When it starts, as an ISO time. */
+  start: string;
+  online: number;
+  /** None before the history began, and only the minutes so far in the stretch that's going on. */
+  tracked: number;
+  /** Its average ping in milliseconds, or null when it wasn't online or hadn't heard back from Discord yet. */
+  ping: number | null;
+}
+
+/** GET /status/history: each of the last days, oldest first, and the last day in short stretches. */
+export interface StatusHistoryAnswer {
+  days: StatusStretch[];
+  recent: StatusStretch[];
+}
+
 /** GET /servers: the bot, and the servers it's on out of the ones that were asked about. */
 export interface ServersAnswer {
   bot: BotAnswer;

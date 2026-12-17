@@ -12,6 +12,7 @@ import { runVoiceXpJob } from 'utility/leveling/voice';
 import { runTempBanJob } from 'utility/moderation/tempBans';
 import { runReminderJob } from 'utility/reminders/job';
 import { runProfileThemeJob } from 'utility/profileTheme';
+import { runStatusSampleJob } from 'utility/statusHistory';
 import { forgetOldUnposted } from 'utility/starboard';
 import { scheduleJob } from 'utility/scheduler';
 import { DAY, MINUTE, SECOND } from 'utility/duration';
@@ -26,6 +27,8 @@ const TEMP_BAN_INTERVAL = MINUTE;
 const GIVEAWAY_INTERVAL = 15 * SECOND;
 /** How often giveaway posts are updated, like their number of participants, so a busy one isn't edited with every click. */
 const GIVEAWAY_POST_INTERVAL = 5 * SECOND;
+/** How often the status history is noted: twice a minute, so a run that comes late still notes every minute. */
+const STATUS_SAMPLE_INTERVAL = 30 * SECOND;
 /** How often voice XP is given, each time for a minute in voice. */
 const VOICE_XP_INTERVAL = MINUTE;
 
@@ -53,5 +56,6 @@ export default new Event({
       await runClaimJob(client);
     });
     scheduleJob('giveaway drafts', JOB_INTERVAL, () => deleteOldDrafts());
+    scheduleJob('status history', STATUS_SAMPLE_INTERVAL, () => runStatusSampleJob(client));
   },
 });

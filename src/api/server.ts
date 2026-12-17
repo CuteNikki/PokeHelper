@@ -87,6 +87,7 @@ import { getFeatureStates } from 'database/features';
 
 import { DiscordLimits } from 'utility/discordLimits';
 import { logger } from 'utility/logger';
+import { describeStatusHistory } from 'utility/statusHistory';
 
 /**
  * The bot's API for its dashboard, on API_PORT (8081 by default) and only with an API_SECRET, which the dashboard has to send. It says who's
@@ -118,6 +119,7 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
   const { pathname, searchParams } = new URL(request.url);
   if (request.method === 'GET' && pathname === '/bot') return describeBot(client);
   if (request.method === 'GET' && pathname === '/status') return describeStatus(client);
+  if (request.method === 'GET' && pathname === '/status/history') return describeStatusHistory();
 
   const [root, guildId, page, action, step, ...rest] = pathname.slice(1).split('/');
   if (request.method === 'GET' && root === 'leaderboards' && action === undefined) {

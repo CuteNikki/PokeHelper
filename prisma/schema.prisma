@@ -934,6 +934,15 @@ model BotProfile {
   updatedAt DateTime @updatedAt
 }
 
+// The bot's ping once a minute while it's connected, for the history on the website's status page. A minute without a row is one it
+// was offline. Kept for as long as the page shows
+model StatusSample {
+  // The minute, to the start of it
+  at   DateTime @id
+  // Milliseconds to Discord and back, or null before the first heartbeat was answered
+  ping Int?
+}
+
 // Whether a message is posted when members join or when they leave
 enum WelcomeKind {
   welcome
