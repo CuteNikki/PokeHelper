@@ -1,1 +1,1 @@
-A Pokémon bot for your community: counting, leveling, tickets, welcome messages, giveaways, moderation, logs, birthdays, role menus, temp voice, a starboard, reminders, a Pokédex and a quiz.
+A Pokémon bot for your community, with a dashboard: counting, leveling, giveaways, tickets, welcome and custom messages, moderation, logs, birthdays, role menus, temp voice, a Pokédex and more.

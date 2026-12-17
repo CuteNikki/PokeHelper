@@ -1,14 +1,14 @@
 **A helper for your Pokémon community 🎉**
 
-Poke Helper brings the games and tools a community server needs, in a look that changes with the seasons.
+Poke Helper brings the games and tools a community server needs, in a look that changes with the seasons. Set it all up in its dashboard at https://pokehelper.xyz/dashboard, or with buttons right in Discord.
 
 **🎮 Fun**
 
 • **Counting:** count up together, with lives, math like `6*7`, records and a leaderboard
 
-• **Leveling:** XP for chatting and voice, rank cards, weekly and monthly leaderboards and level-up roles
+• **Leveling:** XP for chatting and voice, rank cards, weekly and monthly leaderboards, also on the website, and level-up roles
 
-• **Pokédex:** look up any Pokémon with its types, stats and evolutions, shiny too
+• **Pokédex:** look up any Pokémon with its types, stats and evolutions, shiny too, and any move, ability, item, berry, nature or place, with type charts and which types your team is weak to
 
 • **Who's that Pokémon?** Guess a Pokémon from its silhouette, with hints
 
@@ -22,7 +22,7 @@ Poke Helper brings the games and tools a community server needs, in a look that 
 
 **🛠️ Tools**
 
-• **Moderation:** warn, time out, kick and ban, also for a while, with a DM telling them why, and everyone's case history to sort, change and delete, all also from the menu on someone's name
+• **Moderation:** warn, time out, kick and ban, also for a while, clear messages in bulk, with a DM telling them why, and everyone's case history to sort, change and delete, all also from the menu on someone's name
 
 • **Server logs:** edited and deleted messages, members, moderation, roles, channels, voice and giveaways, with who did it and a Copy IDs button that works on phones
 
@@ -36,6 +36,8 @@ Poke Helper brings the games and tools a community server needs, in a look that 
 
 • **Suggestions:** members suggest with `/suggest`, everyone votes with buttons, and staff approve, plan or deny with a reason, also anonymously, with a thread each
 
+• **Custom messages:** rules, announcements or info with your own pictures and buttons, posted and kept up to date from the dashboard
+
 • **Welcome and leave messages:** your own text with placeholders like the member count, a picture and your color, with a preview
 
 • **Sticky messages:** keep a message, like a channel's rules, at the bottom of the chat
@@ -48,10 +50,14 @@ Poke Helper brings the games and tools a community server needs, in a look that 
 
 **✨ Easy to use**
 
-• Settings panels with buttons instead of a long list of commands
+• A dashboard with every setting, which shows each message as Discord will, and docs with a short video for every feature
+
+• Or settings panels with buttons right in Discord, instead of a long list of commands
+
+• Your own reminders, birthday, friend codes and away status on the website too
 
 • Every feature can be turned off without losing its settings
 
 • English and German, following each member's Discord language
 
-• `/privacy` to download or delete your data at any time
+• `/privacy` or the website to download or delete your data at any time

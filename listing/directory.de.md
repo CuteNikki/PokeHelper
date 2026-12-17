@@ -1,14 +1,14 @@
 **Ein Helfer für deine Pokémon-Community 🎉**
 
-Poke Helper bringt die Spiele und Tools mit, die ein Community-Server braucht, in einem Look, der sich mit den Jahreszeiten ändert.
+Poke Helper bringt die Spiele und Tools mit, die ein Community-Server braucht, in einem Look, der sich mit den Jahreszeiten ändert. Richte alles in seinem Dashboard unter https://pokehelper.xyz/dashboard ein, oder mit Buttons direkt in Discord.
 
 **🎮 Spaß**
 
 • **Zählen:** zusammen hochzählen, mit Leben, Rechnungen wie `6*7`, Rekorden und einer Bestenliste
 
-• **Leveling:** XP fürs Schreiben und im Voice, Rangkarten, wöchentliche und monatliche Bestenlisten und Rollen fürs Level-Up
+• **Leveling:** XP fürs Schreiben und im Voice, Rangkarten, wöchentliche und monatliche Bestenlisten, auch auf der Website, und Rollen fürs Level-Up
 
-• **Pokédex:** schau jedes Pokémon nach, mit Typen, Werten und Entwicklungen, auch shiny
+• **Pokédex:** schau jedes Pokémon nach, mit Typen, Werten und Entwicklungen, auch shiny, dazu Attacken, Fähigkeiten, Items, Beeren, Wesen und Orte, mit Typentabellen und den Schwächen deines Teams
 
 • **Wer ist das Pokémon?** Errate ein Pokémon an seinem Umriss, mit Tipps
 
@@ -22,7 +22,7 @@ Poke Helper bringt die Spiele und Tools mit, die ein Community-Server braucht, i
 
 **🛠️ Tools**
 
-• **Moderation:** verwarnen, Timeout geben, kicken und bannen, auch auf Zeit, mit einer DM, die sagt warum, und dem Verlauf der Fälle von allen zum Sortieren, Ändern und Löschen, alles auch übers Menü am Namen
+• **Moderation:** verwarnen, Timeout geben, kicken und bannen, auch auf Zeit, viele Nachrichten auf einmal löschen, mit einer DM, die sagt warum, und dem Verlauf der Fälle von allen zum Sortieren, Ändern und Löschen, alles auch übers Menü am Namen
 
 • **Server-Logs:** bearbeitete und gelöschte Nachrichten, Mitglieder, Moderation, Rollen, Kanäle, Voice und Giveaways, mit wer es war und einem IDs-kopieren-Button, der auch am Handy geht
 
@@ -36,6 +36,8 @@ Poke Helper bringt die Spiele und Tools mit, die ein Community-Server braucht, i
 
 • **Vorschläge:** Mitglieder schlagen mit `/vorschlagen` etwas vor, alle stimmen per Button ab, und das Team nimmt an, plant oder lehnt ab, mit Grund, auch anonym, mit einem Thread zu jedem
 
+• **Eigene Nachrichten:** Regeln, Ankündigungen oder Infos mit deinen eigenen Bildern und Buttons, gepostet und aktuell gehalten übers Dashboard
+
 • **Willkommens- und Abschiedsnachrichten:** dein eigener Text mit Platzhaltern wie der Mitgliederzahl, einem Bild und deiner Farbe, mit Vorschau
 
 • **Sticky-Nachrichten:** halt eine Nachricht, wie die Regeln eines Kanals, immer unten im Chat
@@ -48,10 +50,14 @@ Poke Helper bringt die Spiele und Tools mit, die ein Community-Server braucht, i
 
 **✨ Einfach zu benutzen**
 
-• Einstellungen mit Buttons statt einer langen Liste an Befehlen
+• Ein Dashboard mit allen Einstellungen, das jede Nachricht so zeigt, wie Discord es tun wird, und eine Doku mit einem kurzen Video zu jeder Funktion
+
+• Oder Einstellungen mit Buttons direkt in Discord, statt einer langen Liste an Befehlen
+
+• Deine eigenen Erinnerungen, dein Geburtstag, deine Freundescodes und dein Abwesend-Status auch auf der Website
 
 • Jedes Feature lässt sich ausschalten, ohne dass die Einstellungen weg sind
 
 • Deutsch und Englisch, je nachdem, auf welcher Sprache jemand Discord hat
 
-• `/datenschutz`, um deine Daten jederzeit runterzuladen oder zu löschen
+• `/datenschutz` oder die Website, um deine Daten jederzeit runterzuladen oder zu löschen
