@@ -1,4 +1,4 @@
-import type { ThemeName } from './themes';
+import type { ThemeName } from './themeNames';
 
 /**
  * Which theme the bot wears on a day. Holidays come first, then the season, so every day of the year has one. Days are counted in UTC,

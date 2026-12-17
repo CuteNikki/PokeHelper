@@ -8,6 +8,7 @@ import { pride } from './pride';
 import { spring } from './spring';
 import { standard } from './standard';
 import { summer } from './summer';
+import type { ThemeName } from '../themeNames';
 import type { Theme } from './types';
 import { valentines } from './valentines';
 import { winter } from './winter';
@@ -26,6 +27,6 @@ export const THEMES = {
   easter,
   pride,
   birthday,
-} satisfies Record<string, Theme>;
+} satisfies Record<ThemeName, Theme>;
 
-export type ThemeName = keyof typeof THEMES;
+export type { ThemeName };
