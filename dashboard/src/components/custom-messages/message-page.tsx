@@ -15,6 +15,7 @@ import { PREVIEW_PAGE } from '@/components/settings/preview-columns';
 import { Section, SELECT_WIDTH, Setting } from '@/components/settings/section';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useCardTools } from '@/hooks/use-card-tools';
 import { useDraft } from '@/hooks/use-draft';
 import { useProblemText } from '@/hooks/use-problem-text';
 import { useUploads } from '@/hooks/use-uploads';
@@ -76,6 +77,7 @@ export function CustomMessagePage({ server, bot, message }: CustomMessagePagePro
     save: (draft, { version }) => saveCustomMessage(server.id, message.id, { settings: draft, version }),
   });
   const set = (changes: Partial<CustomMessageSettings>) => change((before) => ({ ...before, ...changes }));
+  const cards = useCardTools(server.id, answer.cards);
   // Nothing about a member is in a custom message, so its texts take no placeholders
   const data: MessageData = {
     server,
@@ -84,6 +86,7 @@ export function CustomMessagePage({ server, bot, message }: CustomMessagePagePro
     placeholders: {},
     customMessages: answer.customMessages,
     now: answer.now,
+    cards: cards.custom,
     descriptions: { placeholders: {}, styles: {} },
   };
   // While it's being written anew, the saved name stays in the title
@@ -99,7 +102,7 @@ export function CustomMessagePage({ server, bot, message }: CustomMessagePagePro
           content={settings.content}
           defaultText={() => null}
           defaultColor={null}
-          examples={customMessageExamples(t)}
+          examples={customMessageExamples(answer, t)}
           previewHint={t('previewHint')}
           settings={
             <GeneralSection

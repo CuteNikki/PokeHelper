@@ -20,6 +20,7 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useLeaving } from '@/components/unsaved-provider';
+import { useCardTools } from '@/hooks/use-card-tools';
 import { useDraft } from '@/hooks/use-draft';
 import { useProblemText } from '@/hooks/use-problem-text';
 import { lineExamples } from '@/lib/line-examples';
@@ -83,6 +84,7 @@ export function LevelingMessagesPage({ server, bot, messages, descriptions, firs
     save: (draft, { version }) => saveLevelingMessages(server.id, { messages: draft, version }),
   });
   const { defaults, people, channels, customMessages, now, limits } = answer;
+  const cards = useCardTools(server.id, answer.cards);
   const levelingPath = serverPath(server.id, 'leveling');
 
   /** What each placeholder is. Those about the winner are the ones about any member, under their own name. */
@@ -94,13 +96,14 @@ export function LevelingMessagesPage({ server, bot, messages, descriptions, firs
         return [name, own ?? descriptions.placeholders[name.replace(/^winner/, 'user')] ?? ''];
       }),
     );
-  const dataWith = (placeholders: MessageData['placeholders']): MessageData => ({
+  const dataWith = (entry: LevelingMessageKind, placeholders: MessageData['placeholders']): MessageData => ({
     server,
     bot,
     placeholders,
     people,
     customMessages,
     now,
+    cards: cards[entry],
     descriptions: { ...descriptions, placeholders: describe(Object.keys(placeholders)) },
   });
 
@@ -124,13 +127,13 @@ export function LevelingMessagesPage({ server, bot, messages, descriptions, firs
           // The example level up shows the line that fits how many roles it comes with
           const shownLine = entry === 'levelUp' && answer.exampleRoles > 1 ? lineMany || defaultLineMany : line || defaultLine;
           const placeholders = levelingPlaceholders({ line: shownLine, places }, entry, answer);
-          const data = dataWith(placeholders.message);
+          const data = dataWith(entry, placeholders.message);
           const set = (changes: Partial<LevelingMessage>) => change((before) => ({ ...before, [entry]: { ...before[entry], ...changes } }));
           // A line that's the default is saved as none, so it follows the default
           const lineEditor = (text: string | null, defaultText: string, onChange: (changed: string | null) => void) => (
             <TextEditor
               text={text ?? defaultText}
-              data={dataWith(placeholders.line)}
+              data={dataWith(entry, placeholders.line)}
               length={(text ?? defaultText).length}
               max={limits.line}
               lengthLabel={tPage('line.length')}
@@ -144,7 +147,7 @@ export function LevelingMessagesPage({ server, bot, messages, descriptions, firs
               content={content}
               defaultText={(id) => defaults[entry].texts[id] ?? null}
               defaultColor={defaults[entry].color}
-              examples={levelingExamples(entry, defaults, tEditor)}
+              examples={levelingExamples(entry, answer, tEditor)}
               previewHint={tPage(`previewHint.${entry}`)}
               settings={
                 <PlaceSection kind={entry} hint={placeHint(entry)}>
@@ -208,7 +211,7 @@ export function LevelingMessagesPage({ server, bot, messages, descriptions, firs
               onChange={(changed) => set({ content: changed })}
             >
               <UnknownPlaceholders texts={textsOf(content)} content={content} data={data} />
-              <UnknownPlaceholders texts={[line, lineMany].filter((text) => text !== null)} data={dataWith(placeholders.line)} />
+              <UnknownPlaceholders texts={[line, lineMany].filter((text) => text !== null)} data={dataWith(entry, placeholders.line)} />
             </MessageEditor>
           );
         }}

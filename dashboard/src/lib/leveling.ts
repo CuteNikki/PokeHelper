@@ -2,6 +2,7 @@ import type { LevelingAnswer, LevelingMessageKind, LevelingMessages, LevelingMes
 
 import {
   boxOf,
+  cardBlock,
   dividerBlock,
   type EditorTexts,
   type Example,
@@ -11,6 +12,7 @@ import {
   type Problem,
   slotExamples,
   textBlock,
+  withLook,
   withPicture,
 } from '@/lib/message';
 import { fillPlaceholders } from '@/lib/placeholders';
@@ -45,13 +47,15 @@ export function levelingMessagesProblem(messages: LevelingMessages): { kind: Lev
   return null;
 }
 
-/** A text with a picture of someone beside it, like their avatar. */
 /** Announcements to start from: the default one, the same without a box, a single line, and some that make more of it. */
-export function levelingExamples(kind: LevelingMessageKind, defaults: LevelingMessagesAnswer['defaults'], t: EditorTexts): Example[] {
+export function levelingExamples(kind: LevelingMessageKind, { defaults, cards }: LevelingMessagesAnswer, t: EditorTexts): Example[] {
   // Raw, as the texts have the placeholders' braces
   const text = (key: 'Line' | 'Card' | 'CardFooter' | 'Quiet' | 'Evolving' | 'EvolvingText' | 'Podium' | 'PodiumFooter' | 'Shoutout' | 'Spotlight') =>
     t.raw(`exampleText.${kind}${key}` as 'exampleText.levelUpLine') as string;
-  const example = (name: 'line' | 'card' | 'quiet' | 'evolving' | 'podium' | 'shoutout' | 'spotlight', parts: Example['content']['parts']): Example => ({
+  const example = (
+    name: 'line' | 'card' | 'quiet' | 'evolving' | 'podium' | 'shoutout' | 'spotlight' | 'drawnLevelUp' | 'drawnWinner' | 'drawnRanking',
+    parts: Example['content']['parts'],
+  ): Example => ({
     name: t(`example.${name}.name`),
     description: t(`example.${name}.about`),
     content: { parts },
@@ -91,7 +95,23 @@ export function levelingExamples(kind: LevelingMessageKind, defaults: LevelingMe
             ]),
           ]),
         ];
-  return [...slotExamples(defaults[kind].content, null, t), example('line', [textBlock('line', text('Line'))]), ...own];
+  const looks = cards.presets[kind];
+  const drawn =
+    kind === 'levelUp'
+      ? withLook(looks, 'midnight', (look) => example('drawnLevelUp', [textBlock('drawn-text', text('Line')), cardBlock('drawn-card', look)]))
+      : [
+          ...withLook(looks, 'frosted', (look) => example('drawnWinner', [textBlock('drawn-text', text('Line')), cardBlock('drawn-card', look)])),
+          ...withLook(looks, 'midnight', (look) =>
+            example('drawnRanking', [
+              boxOf('drawn-ranking-box', EXAMPLE_COLORS.pink, [
+                cardBlock('drawn-ranking-card', look),
+                textBlock('drawn-ranking', '{ranking}'),
+                textBlock('drawn-ranking-footer', text('PodiumFooter')),
+              ]),
+            ]),
+          ),
+        ];
+  return [...slotExamples(defaults[kind].content, null, t), example('line', [textBlock('line', text('Line'))]), ...own, ...drawn];
 }
 
 /** The placeholder that puts the line in the text, which is written below the message: about the roles of a level, or each line of the ranking. */

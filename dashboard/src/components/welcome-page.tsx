@@ -3,10 +3,10 @@
 import type { JoinRolesSettings, ServerAnswer, WelcomeAnswer } from 'bot/api';
 import { Send } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useMemo, useTransition } from 'react';
+import { useTransition } from 'react';
 import { toast } from 'sonner';
 
-import { drawWelcomeCard, saveWelcome, testWelcome } from '@/app/dashboard/[serverId]/welcome/actions';
+import { saveWelcome, testWelcome } from '@/app/dashboard/[serverId]/welcome/actions';
 import { EditorLayout, MessageEditor } from '@/components/editor/message-editor';
 import { UnknownPlaceholders } from '@/components/editor/unknown-placeholders';
 import { PageHeader } from '@/components/page-header';
@@ -20,11 +20,12 @@ import { Section, SELECT_WIDTH, Setting } from '@/components/settings/section';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
+import { useCardTools } from '@/hooks/use-card-tools';
 import { useDraft } from '@/hooks/use-draft';
 import { useProblemText } from '@/hooks/use-problem-text';
 import { examplesFor, type MessageKind, messageProblem, type MessageSettings, problemOf, textsOf } from '@/lib/message';
 import { withoutSlots } from '@/lib/discord/parts';
-import type { CardTools, MessageData } from '@/lib/placeholders';
+import type { MessageData } from '@/lib/placeholders';
 
 interface GeneralSectionProps {
   kind: MessageKind;
@@ -108,12 +109,8 @@ export function WelcomePage({ server, bot, welcome, descriptions, kind }: Welcom
   const roleList = (key: 'memberRoles' | 'botRoles') => (
     <TargetList kind='role' server={server} max={limits.joinRoles} ids={joinRoles[key]} givable onChange={(ids) => changeRoles({ [key]: ids })} />
   );
-  // The same while the page is open, so a card is only drawn again when it changes
-  const cards = useMemo<CardTools>(
-    () => ({ ...answer.cards, presets: answer.cards.presets[kind], draw: (card) => drawWelcomeCard(server.id, card) }),
-    [answer.cards, kind, server.id],
-  );
-  const data: MessageData = { server, bot, placeholders, customMessages, now, descriptions, cards };
+  const cards = useCardTools(server.id, answer.cards);
+  const data: MessageData = { server, bot, placeholders, customMessages, now, descriptions, cards: cards[kind] };
 
   const changeMessage = (changed: MessageKind, changes: Partial<MessageSettings>) =>
     change((before) => ({ ...before, messages: { ...before.messages, [changed]: { ...before.messages[changed], ...changes } } }));

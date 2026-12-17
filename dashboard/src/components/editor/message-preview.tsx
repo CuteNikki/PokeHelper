@@ -150,7 +150,7 @@ function PictureView({ picture, data, layout }: { picture: Picture; data: Messag
     return (
       <span
         className={cn('grid w-full place-content-center rounded-lg bg-(--background-mod-subtle) text-xs text-(--text-muted)', !drawn.error && 'animate-pulse')}
-        style={{ aspectRatio: cardRatio(data.cards.options) }}
+        style={{ aspectRatio: cardRatio(data.cards.options, card) }}
       >
         {drawn.error ? t('cardFailed') : t('drawingCard')}
       </span>

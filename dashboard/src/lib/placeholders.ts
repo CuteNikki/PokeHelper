@@ -1,5 +1,5 @@
-import type { CardPresetAnswer, CustomMessageInfo, PlaceholderAnswer, ServerAnswer, UploadedPicture, WelcomeCardAnswer, WelcomeCardsAnswer } from 'bot/api';
-import type { Card } from 'bot/cards';
+import type { CardDrawAnswer, CardPresetAnswer, CardsAnswer, CustomMessageInfo, PlaceholderAnswer, ServerAnswer, UploadedPicture } from 'bot/api';
+import type { Card, CardKind, CardStarts } from 'bot/cards';
 
 import type { ActionResult } from '@/lib/action';
 
@@ -14,14 +14,17 @@ export interface Uploads {
   upload: (pictureId: string, file: File) => void;
 }
 
-/** What a message is shown with: the server, and what its placeholders say for whoever is logged in. */
 /** What a message with drawn cards needs for them: the looks they can start from, and a way to draw one for whoever looks. */
-export interface CardTools extends Omit<WelcomeCardsAnswer, 'presets'> {
+export interface CardTools extends Omit<CardsAnswer<CardKind>, 'presets' | 'starts'> {
+  starts: CardStarts;
+  kind: CardKind;
+  serverId: string;
   /** The first is the one new cards have. */
   presets: CardPresetAnswer[];
-  draw: (card: Card) => Promise<ActionResult<WelcomeCardAnswer>>;
+  draw: (card: Card) => Promise<ActionResult<CardDrawAnswer>>;
 }
 
+/** What a message is shown with: the server, and what its placeholders say for whoever is logged in. */
 export interface MessageData {
   bot: { name: string; avatar: string };
   server: ServerAnswer;
@@ -32,7 +35,7 @@ export interface MessageData {
   people?: { id: string; name: string }[];
   /** Pictures from files, or none for messages that only take links. */
   uploads?: Uploads;
-  /** Drawn cards, which only welcome and leave messages have. */
+  /** Drawn cards, for messages that can have them, which those of tickets and role menus can't. */
   cards?: CardTools;
   /** When the placeholders were filled, in milliseconds. */
   now: number;

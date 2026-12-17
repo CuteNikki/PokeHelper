@@ -16,7 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { Toggle } from '@/components/ui/toggle';
-import { cardRatio, fontOf, nearestWeight, useDrawnCard } from '@/lib/cards';
+import { cardRatio, fontOf, nearestWeight, switchedOn, useDrawnCard } from '@/lib/cards';
 import { MAX_LINK } from '@/lib/message';
 import type { CardTools } from '@/lib/placeholders';
 
@@ -28,12 +28,19 @@ const useTools = () => use(ToolsContext)!;
 
 /* eslint-disable @next/next/no-img-element -- The card is drawn by the bot as a PNG, which comes as a data link */
 
+/** The most of the window's height a card takes up in the designer, so there's room for its settings under a square one too. */
+const MAX_CARD_HEIGHT = '40dvh';
+
 /** The card as the bot draws it, for whoever looks, which keeps its size while it's drawn, so nothing below it moves. */
 export function DrawnCard({ card, tools, className }: { card: Card; tools: CardTools; className?: string }) {
   const t = useTranslations('cardDesigner');
   const { answer, isDrawing, error } = useDrawnCard(card, tools);
+  const ratio = cardRatio(tools.options, card);
   return (
-    <div className={cn('relative overflow-hidden rounded-lg bg-muted', className)} style={{ aspectRatio: cardRatio(tools.options) }}>
+    <div
+      className={cn('relative mx-auto overflow-hidden rounded-lg bg-muted', className)}
+      style={{ aspectRatio: ratio, maxWidth: `calc(${MAX_CARD_HEIGHT} * ${ratio})` }}
+    >
       {answer && <img src={answer.picture} alt='' className={cn('size-full transition-opacity', isDrawing && 'opacity-70')} />}
       {!answer && (
         <span className={cn('absolute inset-0 grid place-content-center text-muted-foreground', !error && 'animate-pulse')}>
@@ -57,6 +64,7 @@ interface CardDesignerProps {
 export function CardDesigner({ card, tools, open, onOpenChange, onChange }: CardDesignerProps) {
   const t = useTranslations('cardDesigner');
   const { answer } = useDrawnCard(open ? card : null, tools);
+  const isAboutServer = tools.kind === 'custom';
   const set = <K extends keyof Card>(key: K, changes: Partial<Card[K]>) => onChange({ ...card, [key]: { ...(card[key] as object), ...changes } });
 
   return (
@@ -65,7 +73,7 @@ export function CardDesigner({ card, tools, open, onOpenChange, onChange }: Card
         <DialogContent className='flex max-h-[calc(100dvh-2rem)] flex-col gap-0 p-0 sm:max-w-3xl'>
           <DialogHeader className='p-4 pb-3'>
             <DialogTitle>{t('title')}</DialogTitle>
-            <DialogDescription>{t('description')}</DialogDescription>
+            <DialogDescription>{t(isAboutServer ? 'descriptionServer' : 'description')}</DialogDescription>
           </DialogHeader>
           <div className='border-b px-4 pb-4'>
             <DrawnCard card={card} tools={tools} />
@@ -78,13 +86,23 @@ export function CardDesigner({ card, tools, open, onOpenChange, onChange }: Card
           <div className='flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-4'>
             <Presets presets={tools.presets} onPick={(preset) => onChange(structuredClone(preset.card))} />
             <Section title={t('sections.layout')} defaultOpen>
-              <ChoiceField
-                label={t('layout.label')}
-                value={card.layout}
-                options={tools.options.layouts}
-                optionLabel={(value) => t(`layout.${value}`)}
-                onChange={(layout) => onChange({ ...card, layout })}
-              />
+              <Fields>
+                <ChoiceField
+                  label={t('size.label')}
+                  value={card.size}
+                  options={Object.keys(tools.options.sizes) as Card['size'][]}
+                  optionLabel={(value) => t(`size.${value}`)}
+                  onChange={(size) => onChange({ ...card, size })}
+                />
+                <ChoiceField
+                  label={t('layout.label')}
+                  value={card.size === 'square' ? STACKED[card.layout] : card.layout}
+                  // A square card has no room for text beside the avatar
+                  options={card.size === 'square' ? tools.options.layouts.filter((layout) => STACKED[layout] === layout) : tools.options.layouts}
+                  optionLabel={(value) => t(`layout.${value}`)}
+                  onChange={(layout) => onChange({ ...card, layout })}
+                />
+              </Fields>
             </Section>
             <BackgroundSection card={card} set={(changes) => set('background', changes)} />
             <DecorSection card={card} set={(changes) => set('decor', changes)} />
@@ -104,6 +122,10 @@ export function CardDesigner({ card, tools, open, onOpenChange, onChange }: Card
               </Fields>
             </Section>
             <LinesSection lines={card.lines} onChange={(lines) => onChange({ ...card, lines })} />
+            <ProgressSection card={card} set={(changes) => set('progress', changes)} />
+            <BigNumberSection card={card} set={(changes) => set('bigNumber', changes)} />
+            <ChipsSection card={card} set={(changes) => set('chips', changes)} />
+            <CornerSection card={card} set={(changes) => set('corner', changes)} />
           </div>
           <DialogFooter className='m-0'>
             <Button onClick={() => onOpenChange(false)}>{t('done')}</Button>
@@ -113,6 +135,9 @@ export function CardDesigner({ card, tools, open, onOpenChange, onChange }: Card
     </ToolsContext>
   );
 }
+
+/** Where the avatar is on a card that has it above or below the text, like the bot draws a square one. */
+const STACKED: Record<Card['layout'], Card['layout']> = { row: 'stack', 'row-reverse': 'stack-reverse', stack: 'stack', 'stack-reverse': 'stack-reverse' };
 
 function Presets({ presets, onPick }: { presets: CardPresetAnswer[]; onPick: (preset: CardPresetAnswer) => void }) {
   const t = useTranslations('cardDesigner');
@@ -256,6 +281,56 @@ function ChoiceField<T extends string | number>({
   );
 }
 
+function TextInputField({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
+  const id = useId();
+  const { options } = useTools();
+  return (
+    <Labeled label={label} id={id}>
+      <Input id={id} value={value} maxLength={options.maxLineLength} onChange={(event) => onChange(event.target.value)} />
+    </Labeled>
+  );
+}
+
+function LinkField({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
+  const id = useId();
+  return (
+    <Labeled label={label} id={id}>
+      <Input
+        id={id}
+        type='url'
+        value={value}
+        maxLength={MAX_LINK}
+        placeholder='https://example.com/picture.png'
+        onChange={(event) => onChange(event.target.value)}
+      />
+    </Labeled>
+  );
+}
+
+/** A font and one of the weights it has. A weight the new font doesn't have becomes its closest one. */
+function FontFields({ value, onChange }: { value: Pick<CardLine, 'font' | 'weight'>; onChange: (value: Pick<CardLine, 'font' | 'weight'>) => void }) {
+  const t = useTranslations('cardDesigner.lines');
+  const { options } = useTools();
+  return (
+    <>
+      <ChoiceField
+        label={t('font')}
+        value={value.font}
+        options={options.fonts.map((each) => each.id)}
+        optionLabel={(font) => fontOf(options, font).name}
+        onChange={(font) => onChange({ font, weight: nearestWeight(options, font, value.weight) })}
+      />
+      <ChoiceField
+        label={t('weight')}
+        value={value.weight}
+        options={fontOf(options, value.font).weights}
+        optionLabel={(weight) => t(`weights.${weight as 400}`)}
+        onChange={(weight) => onChange({ font: value.font, weight })}
+      />
+    </>
+  );
+}
+
 /** A switch, with the fields that only matter while it's on under it. */
 function SwitchField({
   label,
@@ -294,7 +369,7 @@ function ShadowFields({ value, onChange }: { value: CardShadow; onChange: (value
   );
 }
 
-interface SectionProps<K extends 'background' | 'decor' | 'panel' | 'avatar'> {
+interface SectionProps<K extends 'background' | 'decor' | 'panel' | 'avatar' | 'progress' | 'bigNumber' | 'chips' | 'corner'> {
   card: Card;
   set: (changes: Partial<Card[K]>) => void;
 }
@@ -302,7 +377,6 @@ interface SectionProps<K extends 'background' | 'decor' | 'panel' | 'avatar'> {
 function BackgroundSection({ card: { background }, set }: SectionProps<'background'>) {
   const t = useTranslations('cardDesigner');
   const { options } = useTools();
-  const id = useId();
   const isImage = background.type === 'image';
   return (
     <Section title={t('sections.background')}>
@@ -323,18 +397,7 @@ function BackgroundSection({ card: { background }, set }: SectionProps<'backgrou
             onChange={(image) => set({ image })}
           />
         )}
-        {isImage && background.image === 'url' && (
-          <Labeled label={t('background.url')} id={id}>
-            <Input
-              id={id}
-              type='url'
-              value={background.url}
-              maxLength={MAX_LINK}
-              placeholder='https://example.com/picture.png'
-              onChange={(event) => set({ url: event.target.value })}
-            />
-          </Labeled>
-        )}
+        {isImage && background.image === 'url' && <LinkField label={t('background.url')} value={background.url} onChange={(url) => set({ url })} />}
         {isImage && <RangeField label={t('background.blur')} range='backgroundBlur' value={background.blur} onChange={(blur) => set({ blur })} />}
         {isImage && <RangeField label={t('background.dim')} range='dim' unit='%' value={background.dim} onChange={(dim) => set({ dim })} />}
         {isImage && (
@@ -441,11 +504,20 @@ function PanelSection({ card: { panel }, set }: SectionProps<'panel'>) {
 
 function AvatarSection({ card: { avatar }, set }: SectionProps<'avatar'>) {
   const t = useTranslations('cardDesigner');
+  const { options } = useTools();
   return (
     <Section title={t('sections.avatar')}>
       <Fields>
         <SwitchField label={t('avatar.enabled')} checked={avatar.enabled} onChange={(enabled) => set({ enabled })}>
           <Fields>
+            <ChoiceField
+              label={t('avatar.image')}
+              value={avatar.image}
+              options={options.avatarImages}
+              optionLabel={(value) => t(`avatar.images.${value}`)}
+              onChange={(image) => set({ image })}
+            />
+            {avatar.image === 'url' && <LinkField label={t('background.url')} value={avatar.url} onChange={(url) => set({ url })} />}
             <RangeField label={t('avatar.size')} range='avatarSize' value={avatar.size} onChange={(size) => set({ size })} />
             <RangeField label={t('avatar.radius')} range='avatarRadius' unit='%' value={avatar.radius} onChange={(radius) => set({ radius })} />
             <SwitchField label={t('avatar.ring')} checked={avatar.ring} onChange={(ring) => set({ ring })}>
@@ -463,9 +535,133 @@ function AvatarSection({ card: { avatar }, set }: SectionProps<'avatar'>) {
   );
 }
 
+function ProgressSection({ card, set }: SectionProps<'progress'>) {
+  const t = useTranslations('cardDesigner.progress');
+  const tools = useTools();
+  const { options } = tools;
+  const { progress } = card;
+  return (
+    <Section title={t('title')}>
+      <SwitchField label={t('enabled')} checked={progress.enabled} onChange={(enabled) => set(enabled ? switchedOn('progress', card, tools) : { enabled })}>
+        <Fields>
+          <ChoiceField
+            label={t('source')}
+            value={progress.source}
+            options={options.progressSources}
+            optionLabel={(value) => t(`sources.${value}`)}
+            onChange={(source) => set({ source })}
+          />
+          <TextInputField label={t('label')} value={progress.label} onChange={(label) => set({ label })} />
+          {progress.source === 'numbers' && (
+            <>
+              <TextInputField label={t('value')} value={progress.value} onChange={(value) => set({ value })} />
+              <TextInputField label={t('max')} value={progress.max} onChange={(max) => set({ max })} />
+            </>
+          )}
+          <ColorField label={t('color')} value={progress.color} onChange={(color) => set({ color })} />
+          <ColorField label={t('color2')} value={progress.color2} onChange={(color2) => set({ color2 })} />
+          <RangeField label={t('height')} range='progressHeight' value={progress.height} onChange={(height) => set({ height })} />
+          <RangeField label={t('radius')} range='badgeRadius' unit='%' value={progress.radius} onChange={(radius) => set({ radius })} />
+          <ColorField label={t('trackColor')} value={progress.trackColor} onChange={(trackColor) => set({ trackColor })} />
+          <RangeField label={t('trackOpacity')} range='opacity' unit='%' value={progress.trackOpacity} onChange={(trackOpacity) => set({ trackOpacity })} />
+          <FontFields value={progress} onChange={set} />
+          <RangeField label={t('labelSize')} range='textSize' value={progress.labelSize} onChange={(labelSize) => set({ labelSize })} />
+          <ColorField label={t('labelColor')} value={progress.labelColor} onChange={(labelColor) => set({ labelColor })} />
+        </Fields>
+      </SwitchField>
+    </Section>
+  );
+}
+
+function BigNumberSection({ card, set }: SectionProps<'bigNumber'>) {
+  const t = useTranslations('cardDesigner.bigNumber');
+  const tools = useTools();
+  const { bigNumber } = card;
+  return (
+    <Section title={t('title')}>
+      <SwitchField label={t('enabled')} checked={bigNumber.enabled} onChange={(enabled) => set(enabled ? switchedOn('bigNumber', card, tools) : { enabled })}>
+        <Fields>
+          <TextInputField label={t('value')} value={bigNumber.value} onChange={(value) => set({ value })} />
+          <TextInputField label={t('label')} value={bigNumber.label} onChange={(label) => set({ label })} />
+          <FontFields value={bigNumber} onChange={set} />
+          <RangeField label={t('size')} range='bigNumberSize' value={bigNumber.size} onChange={(size) => set({ size })} />
+          <ColorField label={t('color')} value={bigNumber.color} onChange={(color) => set({ color })} />
+          <RangeField label={t('labelSize')} range='textSize' value={bigNumber.labelSize} onChange={(labelSize) => set({ labelSize })} />
+          <ColorField label={t('labelColor')} value={bigNumber.labelColor} onChange={(labelColor) => set({ labelColor })} />
+        </Fields>
+      </SwitchField>
+    </Section>
+  );
+}
+
+function ChipsSection({ card, set }: SectionProps<'chips'>) {
+  const t = useTranslations('cardDesigner.chips');
+  const tools = useTools();
+  const { options } = tools;
+  const { chips } = card;
+  // An empty one is left out, so there's a field for each there can be
+  const items = Array.from({ length: options.maxChips }, (_, index) => chips.items[index] ?? '');
+  return (
+    <Section title={t('title')}>
+      <SwitchField label={t('enabled')} checked={chips.enabled} onChange={(enabled) => set(enabled ? switchedOn('chips', card, tools) : { enabled })}>
+        <div className='flex flex-col gap-4'>
+          <p className='text-muted-foreground'>{t('hint')}</p>
+          <Fields>
+            {items.map((item, index) => (
+              <TextInputField
+                key={index}
+                label={t('item', { position: index + 1 })}
+                value={item}
+                onChange={(text) => set({ items: items.map((each, at) => (at === index ? text : each)) })}
+              />
+            ))}
+            <FontFields value={chips} onChange={set} />
+            <RangeField label={t('size')} range='textSize' value={chips.size} onChange={(size) => set({ size })} />
+            <ColorField label={t('color')} value={chips.color} onChange={(color) => set({ color })} />
+            <ColorField label={t('fill')} value={chips.fill} onChange={(fill) => set({ fill })} />
+            <RangeField label={t('fillOpacity')} range='opacity' unit='%' value={chips.fillOpacity} onChange={(fillOpacity) => set({ fillOpacity })} />
+            <RangeField label={t('radius')} range='badgeRadius' unit='%' value={chips.radius} onChange={(radius) => set({ radius })} />
+          </Fields>
+        </div>
+      </SwitchField>
+    </Section>
+  );
+}
+
+function CornerSection({ card: { corner }, set }: SectionProps<'corner'>) {
+  const t = useTranslations('cardDesigner');
+  const { options } = useTools();
+  return (
+    <Section title={t('corner.title')}>
+      <SwitchField label={t('corner.enabled')} checked={corner.enabled} onChange={(enabled) => set({ enabled })}>
+        <Fields>
+          <ChoiceField
+            label={t('corner.image')}
+            value={corner.image}
+            options={options.cornerImages}
+            optionLabel={(value) => t(`background.images.${value}`)}
+            onChange={(image) => set({ image })}
+          />
+          {corner.image === 'url' && <LinkField label={t('background.url')} value={corner.url} onChange={(url) => set({ url })} />}
+          <ChoiceField
+            label={t('corner.position')}
+            value={corner.position}
+            options={options.corners}
+            optionLabel={(value) => t(`corner.positions.${value}`)}
+            onChange={(position) => set({ position })}
+          />
+          <RangeField label={t('corner.size')} range='cornerSize' value={corner.size} onChange={(size) => set({ size })} />
+          <RangeField label={t('corner.radius')} range='avatarRadius' unit='%' value={corner.radius} onChange={(radius) => set({ radius })} />
+          <RangeField label={t('corner.opacity')} range='opacity' unit='%' value={corner.opacity} onChange={(opacity) => set({ opacity })} />
+        </Fields>
+      </SwitchField>
+    </Section>
+  );
+}
+
 function LinesSection({ lines, onChange }: { lines: CardLine[]; onChange: (lines: CardLine[]) => void }) {
   const t = useTranslations('cardDesigner.lines');
-  const { options, newLine } = useTools();
+  const { options, newLine, kind } = useTools();
   const change = (index: number, line: CardLine) => onChange(lines.map((each, at) => (at === index ? line : each)));
   const move = (index: number, by: number) => {
     const next = [...lines];
@@ -476,7 +672,7 @@ function LinesSection({ lines, onChange }: { lines: CardLine[]; onChange: (lines
   return (
     <Section title={t('title')} defaultOpen>
       <div className='flex flex-col gap-3'>
-        <p className='text-muted-foreground'>{t('hint')}</p>
+        <p className='text-muted-foreground'>{t(kind === 'custom' ? 'hintServer' : 'hint')}</p>
         {lines.map((line, index) => (
           <LineFields
             // Lines have no IDs of their own, and moving one keeps its fields with it this way as long as it's open
@@ -514,10 +710,7 @@ interface LineFieldsProps {
 
 function LineFields({ line, position, isFirst, isLast, onChange, onMove, onRemove }: LineFieldsProps) {
   const t = useTranslations('cardDesigner.lines');
-  const id = useId();
   const set = (changes: Partial<CardLine>) => onChange({ ...line, ...changes });
-  const { options } = useTools();
-  const font = fontOf(options, line.font);
   return (
     <Collapsible className='group/line rounded-lg border'>
       <div className='flex items-center gap-1 p-1 pl-3'>
@@ -536,25 +729,9 @@ function LineFields({ line, position, isFirst, isLast, onChange, onMove, onRemov
         </Button>
       </div>
       <CollapsibleContent className='flex flex-col gap-4 border-t p-3'>
-        <Labeled label={t('text')} id={id}>
-          <Input id={id} value={line.text} maxLength={options.maxLineLength} onChange={(event) => set({ text: event.target.value })} />
-        </Labeled>
+        <TextInputField label={t('text')} value={line.text} onChange={(text) => set({ text })} />
         <Fields>
-          <ChoiceField
-            label={t('font')}
-            value={line.font}
-            options={options.fonts.map((each) => each.id)}
-            optionLabel={(value) => fontOf(options, value).name}
-            // A weight the new font doesn't have becomes its closest one
-            onChange={(picked) => set({ font: picked, weight: nearestWeight(options, picked, line.weight) })}
-          />
-          <ChoiceField
-            label={t('weight')}
-            value={line.weight}
-            options={font.weights}
-            optionLabel={(value) => t(`weights.${value as 400}`)}
-            onChange={(weight) => set({ weight })}
-          />
+          <FontFields value={line} onChange={set} />
           <RangeField label={t('size')} range='lineSize' value={line.size} onChange={(size) => set({ size })} />
           <ColorField label={t('color')} value={line.color} onChange={(color) => set({ color })} />
           <RangeField label={t('opacity')} range='lineOpacity' unit='%' value={line.opacity} onChange={(opacity) => set({ opacity })} />

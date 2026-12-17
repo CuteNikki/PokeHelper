@@ -4,6 +4,7 @@ import type { Messages } from 'next-intl';
 
 import {
   boxOf,
+  cardBlock,
   dividerBlock,
   type EditorTexts,
   type Example,
@@ -12,6 +13,7 @@ import {
   picturesBlock,
   slotExamples,
   textBlock,
+  withLook,
   withPicture,
 } from '@/lib/message';
 import { fillPlaceholders, isKnownPlaceholder, type MessageData, PLACEHOLDER_PATTERN, PLAIN } from '@/lib/placeholders';
@@ -30,7 +32,7 @@ export function birthdayPlaceholders(line: string, { placeholders }: BirthdaysAn
 }
 
 /** Messages to start from: the default one, the same without a box, and ones from a quiet line to a party. */
-export function birthdayExamples(defaults: BirthdaysAnswer['defaults'], t: EditorTexts): Example[] {
+export function birthdayExamples({ defaults, cards }: BirthdaysAnswer, t: EditorTexts): Example[] {
   const example = (name: keyof Messages['editor']['example'], parts: MessageContent['parts']): Example => ({
     name: t(`example.${name}.name`),
     description: t(`example.${name}.about`),
@@ -59,5 +61,8 @@ export function birthdayExamples(defaults: BirthdaysAnswer['defaults'], t: Edito
         textBlock('card-wishes', text('birthdayCardWishes')),
       ]),
     ]),
+    ...withLook(cards.presets.birthday, 'pastel', (look) =>
+      example('drawnBirthday', [textBlock('drawn-text', text('birthdayLine')), cardBlock('drawn-card', look)]),
+    ),
   ];
 }

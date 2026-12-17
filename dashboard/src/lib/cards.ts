@@ -1,7 +1,7 @@
 'use client';
 
-import type { ApiErrorCode, WelcomeCardAnswer } from 'bot/api';
-import type { Card, CardOptions } from 'bot/cards';
+import type { ApiErrorCode, CardDrawAnswer } from 'bot/api';
+import type { Card, CardLine, CardOptions } from 'bot/cards';
 import { useEffect, useRef, useState } from 'react';
 
 import type { CardTools } from '@/lib/placeholders';
@@ -11,13 +11,13 @@ const DRAW_DELAY = 100;
 /** How many drawn cards are kept, so going back to a look shows it right away. */
 const KEPT = 30;
 
-type DrawResult = { answer: WelcomeCardAnswer } | { error: ApiErrorCode };
+type DrawResult = { answer: CardDrawAnswer } | { error: ApiErrorCode };
 
-const drawn = new Map<string, WelcomeCardAnswer>();
+const drawn = new Map<string, CardDrawAnswer>();
 /** Cards being drawn, which the designer, the preview and the picture's field all show, so each is only asked for once. */
 const drawing = new Map<string, Promise<DrawResult>>();
 
-function keep(key: string, answer: WelcomeCardAnswer) {
+function keep(key: string, answer: CardDrawAnswer) {
   drawn.delete(key);
   drawn.set(key, answer);
   if (drawn.size > KEPT) drawn.delete(drawn.keys().next().value!);
@@ -36,19 +36,20 @@ function draw(key: string, card: Card, tools: CardTools): Promise<DrawResult> {
 
 export interface DrawnCard {
   /** The last one drawn, shown while a newer one is drawn. */
-  answer: WelcomeCardAnswer | null;
+  answer: CardDrawAnswer | null;
   isDrawing: boolean;
   error: ApiErrorCode | null;
 }
 
 /**
- * A card drawn by the bot, with whoever looks as the member, a moment after it changes. Only one is drawn at a time, and when it's back
+ * A card drawn by the bot, with an example of its message, a moment after it changes. Only one is drawn at a time, and when it's back
  * the card as it is by then, so a slider being dragged is drawn as it goes and changes made quickly don't wait in line.
  */
 export function useDrawnCard(card: Card | null, tools: CardTools | undefined): DrawnCard {
-  const key = card && JSON.stringify(card);
+  // The same card says something else in another server or kind of message
+  const key = card && tools ? `${tools.serverId}:${tools.kind}:${JSON.stringify(card)}` : null;
   // The last drawing that came back, for the card it was of
-  const [last, setLast] = useState<{ key: string; answer: WelcomeCardAnswer | null; error: ApiErrorCode | null } | null>(null);
+  const [last, setLast] = useState<{ key: string; answer: CardDrawAnswer | null; error: ApiErrorCode | null } | null>(null);
   const [isBusy, setIsBusy] = useState(false);
   // The card as it is now, which a drawing that was waiting draws instead of the one it was waiting for
   const latest = useRef({ key, card });
@@ -101,5 +102,29 @@ export const fontOf = ({ fonts }: CardOptions, id: string) => fonts.find((font) 
 export const nearestWeight = (options: CardOptions, font: string, weight: number) =>
   (fontOf(options, font).weights as readonly number[]).reduce((best, each) => (Math.abs(each - weight) < Math.abs(best - weight) ? each : best));
 
-/** The CSS aspect ratio of a card. */
-export const cardRatio = ({ size }: CardOptions) => `${size.width} / ${size.height}`;
+/** How see-through the track of a bar and the fill of a chip start, behind text of the same color. */
+const QUIET_FILL = 18;
+
+/**
+ * A part as it is once it's switched on. One that never said anything starts with something to see, in the font and colors of the card's
+ * texts, so it can be read on any look.
+ */
+export function switchedOn<K extends 'progress' | 'bigNumber' | 'chips'>(part: K, card: Card, { options, starts }: CardTools): Partial<Card[K]> {
+  const { progress, bigNumber, chips } = card;
+  const isNew = { progress: !progress.label && !progress.value, bigNumber: !bigNumber.value && !bigNumber.label, chips: !chips.items.some(Boolean) }[part];
+  const [first, ...others] = card.lines;
+  if (!isNew || !first) return { enabled: true } as Partial<Card[K]>;
+  const main = others.reduce((biggest, line) => (line.size > biggest.size ? line : biggest), first);
+  const ink = main.color;
+  const muted = card.lines.at(-1)!.color;
+  const styleOf = ({ weight }: Pick<CardLine, 'weight'>) => ({ font: main.font, weight: nearestWeight(options, main.font, weight) });
+  const parts: { [Part in 'progress' | 'bigNumber' | 'chips']: Partial<Card[Part]> } = {
+    progress: { ...starts.progress, ...styleOf(progress), color: ink, color2: ink, trackColor: ink, trackOpacity: QUIET_FILL, labelColor: muted },
+    bigNumber: { ...starts.bigNumber, ...styleOf(bigNumber), color: ink, labelColor: muted },
+    chips: { items: starts.chips, ...styleOf(chips), color: ink, fill: ink, fillOpacity: QUIET_FILL },
+  };
+  return { ...parts[part], enabled: true } as Partial<Card[K]>;
+}
+
+/** How wide a card is for its height, which depends on the shape it has. */
+export const cardRatio = ({ sizes }: CardOptions, { size }: Card) => sizes[size].width / sizes[size].height;

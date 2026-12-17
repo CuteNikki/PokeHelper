@@ -595,6 +595,22 @@
       "drawnGoodbye": {
         "name": "Gezeichneter Abschied",
         "about": "Erwähnt sie, mit einer Karte mit Avatar und Namen"
+      },
+      "drawnLevelUp": {
+        "name": "Gezeichnetes Level-Up",
+        "about": "Eine Karte mit Avatar und XP-Balken"
+      },
+      "drawnWinner": {
+        "name": "Gezeichneter Sieg",
+        "about": "Eine Karte mit Avatar, Namen und den verdienten XP"
+      },
+      "drawnRanking": {
+        "name": "Karte und Rangliste",
+        "about": "Die Siegerkarte in einem Kasten, mit allen dahinter"
+      },
+      "drawnBirthday": {
+        "name": "Gezeichneter Geburtstag",
+        "about": "Eine Karte mit Avatar, Namen und Alter"
       }
     },
     "slotExample": {
@@ -1766,6 +1782,10 @@
       "roles": {
         "name": "Team",
         "about": "Wer wer im Team ist"
+      },
+      "drawnNews": {
+        "name": "Gezeichnete Ankündigung",
+        "about": "Eine Karte mit Icon und Namen deines Servers, und etwas Text"
       }
     },
     "exampleText": {
@@ -2628,7 +2648,8 @@
     "hex": "{color} als Hex-Code",
     "problems": {
       "background": "Das Hintergrundbild konnte nicht geladen werden, darum wird die Karte ohne es gezeichnet.",
-      "avatar": "Das Avatarbild konnte nicht geladen werden, darum zeigt die Karte dort eine einfache Farbe."
+      "avatar": "Das Avatarbild konnte nicht geladen werden, darum zeigt die Karte dort eine einfache Farbe.",
+      "corner": "Das Bild in der Ecke konnte nicht geladen werden, darum wird die Karte ohne es gezeichnet."
     },
     "presets": {
       "title": "Mit einem Look starten",
@@ -2725,6 +2746,12 @@
     },
     "avatar": {
       "enabled": "Avatar zeigen",
+      "image": "Bild",
+      "images": {
+        "user": "Avatar des Mitglieds",
+        "serverIcon": "Server-Icon",
+        "url": "Ein Link"
+      },
       "size": "Größe",
       "radius": "Rundung",
       "ring": "Ring",
@@ -2779,7 +2806,71 @@
       "badgeRadius": "Abzeichenrundung",
       "badgePaddingX": "Platz links und rechts",
       "badgePaddingY": "Platz oben und unten",
-      "shadow": "Schatten"
+      "shadow": "Schatten",
+      "hintServer": "Bis zu vier Textzeilen, mit Platzhaltern wie {server.name} und {memberCount}. Eine Zeile, die am Ende leer ist, fällt weg."
+    },
+    "descriptionServer": "Die Karte wird gezeichnet, wenn die Nachricht gepostet wird, mit Icon und Namen deines Servers.",
+    "size": {
+      "label": "Form",
+      "wide": "Breit",
+      "tall": "Hoch",
+      "square": "Quadratisch"
+    },
+    "progress": {
+      "title": "Fortschrittsbalken",
+      "enabled": "Fortschrittsbalken zeigen",
+      "source": "Zeigt",
+      "sources": {
+        "level": "Weg zum nächsten Level",
+        "numbers": "Zwei Zahlen"
+      },
+      "label": "Text darunter",
+      "value": "Aktueller Stand",
+      "max": "Voll bei",
+      "color": "Erste Farbe",
+      "color2": "Zweite Farbe",
+      "height": "Höhe",
+      "radius": "Rundung",
+      "trackColor": "Leerer Teil",
+      "trackOpacity": "Deckkraft leerer Teil",
+      "labelSize": "Textgröße",
+      "labelColor": "Textfarbe"
+    },
+    "bigNumber": {
+      "title": "Große Zahl",
+      "enabled": "Große Zahl zeigen",
+      "value": "Zahl",
+      "label": "Text darunter",
+      "size": "Größe",
+      "color": "Farbe",
+      "labelSize": "Textgröße",
+      "labelColor": "Textfarbe"
+    },
+    "chips": {
+      "title": "Chips",
+      "enabled": "Chips zeigen",
+      "hint": "Kleine Schildchen in einer Reihe unter den Zeilen, mit Platzhaltern. Leere fallen weg.",
+      "item": "Chip {position}",
+      "size": "Größe",
+      "color": "Textfarbe",
+      "fill": "Hintergrund",
+      "fillOpacity": "Deckkraft Hintergrund",
+      "radius": "Rundung"
+    },
+    "corner": {
+      "title": "Bild in der Ecke",
+      "enabled": "Bild in einer Ecke zeigen",
+      "image": "Bild",
+      "position": "Ecke",
+      "positions": {
+        "topLeft": "Oben links",
+        "topRight": "Oben rechts",
+        "bottomLeft": "Unten links",
+        "bottomRight": "Unten rechts"
+      },
+      "size": "Größe",
+      "radius": "Rundung",
+      "opacity": "Deckkraft"
     }
   }
 }

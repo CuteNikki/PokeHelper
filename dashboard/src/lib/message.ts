@@ -14,7 +14,6 @@ import type {
   WelcomeMessageInput as MessageSettings,
   WelcomeMessages as ServerSettings,
 } from 'bot/api';
-import type { Card } from 'bot/cards';
 import type { Messages, useTranslations } from 'next-intl';
 
 import { blocksOf, boxesOf, isBox, mapBlocks, SLOT_COMPONENTS } from '@/lib/discord/parts';
@@ -101,6 +100,9 @@ const picturesOf = (content: MessageContent) =>
 export const uploadsOf = (content: MessageContent) => [
   ...new Set(picturesOf(content).flatMap(({ source }) => ('upload' in source && source.upload ? [source.upload] : []))),
 ];
+
+/** How many cards the content has, each of which is sent as a file. */
+export const countCards = (content: MessageContent) => picturesOf(content).filter(({ source }) => 'card' in source).length;
 
 /** Change what one picture is, wherever it is in the content. It stays as it is if the picture is gone. */
 export function setPictureSource(content: MessageContent, id: string, source: PictureSource): MessageContent {
@@ -228,20 +230,15 @@ export const dividerBlock = (id: string, line = true): Block => ({ id, type: 'di
 export const slotBlock = (slot: SlotName): Block => ({ id: slot, type: 'slot', slot });
 export const picturesBlock = (id: string, url: string): Block => ({ id, type: 'pictures', pictures: [newPicture({ url }, `${id}-picture`)] });
 /** A drawn card in one of the looks, as a picture of its own. */
-const cardBlock = (id: string, preset: CardPresetAnswer, change: (card: Card) => void = () => {}): Block => {
-  const card = structuredClone(preset.card);
-  change(card);
-  return { id, type: 'pictures', pictures: [newPicture({ card }, `${id}-picture`)] };
-};
-
-/** Frosted, softened: rounder corners, a lighter badge and no shadows behind the text. */
-function softFrosted(card: Card) {
-  card.panel.radius = 44;
-  card.avatar.radius = 32;
-  const [badge, name, username] = card.lines;
-  if (badge) Object.assign(badge, { opacity: 100, badgeOpacity: 70 });
-  if (username) username.color = '#17151e';
-  for (const line of [badge, name, username]) if (line) line.shadow = false;
+export const cardBlock = (id: string, { card }: CardPresetAnswer): Block => ({
+  id,
+  type: 'pictures',
+  pictures: [newPicture({ card: structuredClone(card) }, `${id}-picture`)],
+});
+/** An example with a card in a look, or none when the look isn't there, like where cards can't be drawn. */
+export function withLook(looks: CardPresetAnswer[], id: string, make: (look: CardPresetAnswer) => Example): Example[] {
+  const look = looks.find((preset) => preset.id === id);
+  return look ? [make(look)] : [];
 }
 /** A row of buttons that link somewhere, to be changed to the server's own links. */
 export const linkButtons = (id: string, labels: string[]): Block => ({
@@ -274,7 +271,6 @@ export const EXAMPLE_COLORS = {
  * changed. With the card looks, some have a drawn card.
  */
 export function examplesFor(kind: MessageKind, defaults: WelcomeAnswer['defaults'], t: EditorTexts, looks: CardPresetAnswer[] = []): Example[] {
-  const look = (id: string) => looks.find((preset) => preset.id === id);
   const example = (name: keyof Messages['editor']['example'], parts: MessageContent['parts']): Example => ({
     name: t(`example.${name}.name`),
     description: t(`example.${name}.about`),
@@ -299,9 +295,7 @@ export function examplesFor(kind: MessageKind, defaults: WelcomeAnswer['defaults
       example('stats', [
         boxOf('stats-box', EXAMPLE_COLORS.red, [textBlock('stats-title', text('leaveStatsTitle')), textBlock('stats-list', text('leaveStatsList'))]),
       ]),
-      ...withLook(look('frosted'), (preset) =>
-        example('drawnGoodbye', [textBlock('drawn-goodbye-text', '{user}'), cardBlock('drawn-goodbye-card', preset, softFrosted)]),
-      ),
+      ...withLook(looks, 'frosted', (look) => example('drawnGoodbye', [textBlock('drawn-goodbye-text', '{user}'), cardBlock('drawn-goodbye-card', look)])),
     ];
   }
   return [
@@ -330,15 +324,12 @@ export function examplesFor(kind: MessageKind, defaults: WelcomeAnswer['defaults
       textBlock('spotlight-text', text('welcomeSpotlight')),
       linkButtons('spotlight-buttons', [t('exampleText.welcomeSpotlightRules'), t('exampleText.welcomeSpotlightRoles')]),
     ]),
-    ...withLook(look('frosted'), (preset) => example('drawnCard', [textBlock('drawn-text', '{user}'), cardBlock('drawn-card', preset, softFrosted)])),
-    ...withLook(look('sunset'), (preset) =>
+    ...withLook(looks, 'frosted', (look) => example('drawnCard', [textBlock('drawn-text', '{user}'), cardBlock('drawn-card', look)])),
+    ...withLook(looks, 'sunset', (look) =>
       example('drawnSteps', [
-        boxOf('drawn-steps-box', EXAMPLE_COLORS.orange, [cardBlock('drawn-steps-card', preset), textBlock('drawn-steps-list', text('stepsList'))]),
+        boxOf('drawn-steps-box', EXAMPLE_COLORS.orange, [cardBlock('drawn-steps-card', look), textBlock('drawn-steps-list', text('stepsList'))]),
         linkButtons('drawn-steps-buttons', [t('exampleText.welcomeSpotlightRules'), t('exampleText.welcomeSpotlightRoles')]),
       ]),
     ),
   ];
 }
-
-/** An example with a card in a look, or none when the look isn't there, like where cards can't be drawn. */
-const withLook = (preset: CardPresetAnswer | undefined, make: (preset: CardPresetAnswer) => Example): Example[] => (preset ? [make(preset)] : []);

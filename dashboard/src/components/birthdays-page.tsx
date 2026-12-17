@@ -19,6 +19,7 @@ import { Section, SELECT_WIDTH, Setting } from '@/components/settings/section';
 import { SelectSkeleton, SwitchSkeleton } from '@/components/settings/skeletons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
+import { useCardTools } from '@/hooks/use-card-tools';
 import { useDraft } from '@/hooks/use-draft';
 import { useProblemText } from '@/hooks/use-problem-text';
 import { lineExamples } from '@/lib/line-examples';
@@ -84,6 +85,7 @@ export function BirthdaysPage({ server, bot, birthdays, descriptions }: Birthday
     save: (draft, { version }) => saveBirthdays(server.id, { settings: draft, version }),
   });
   const { defaults, customMessages, now, limits, blockedChannels } = answer;
+  const cards = useCardTools(server.id, answer.cards);
   const { content, ageLine } = settings;
   const set = (changes: Partial<BirthdaySettings>) => change((before) => ({ ...before, ...changes }));
   const idOf = (key: string) => `${id}-${key}`;
@@ -95,6 +97,7 @@ export function BirthdaysPage({ server, bot, birthdays, descriptions }: Birthday
     placeholders,
     customMessages,
     now,
+    cards: cards.birthday,
     descriptions: { ...descriptions, placeholders: { ...descriptions.placeholders, ...own } },
   });
   const line = ageLine ?? defaults.ageLine;
@@ -110,7 +113,7 @@ export function BirthdaysPage({ server, bot, birthdays, descriptions }: Birthday
           content={content}
           defaultText={(textId) => defaults.texts[textId] ?? null}
           defaultColor={defaults.color}
-          examples={birthdayExamples(defaults, tEditor)}
+          examples={birthdayExamples(answer, tEditor)}
           previewHint={tPage('previewHint')}
           settings={
             <GeneralSection

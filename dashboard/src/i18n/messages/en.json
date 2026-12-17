@@ -595,6 +595,22 @@
       "drawnGoodbye": {
         "name": "Drawn farewell",
         "about": "Mentions them, with a card of their avatar and name"
+      },
+      "drawnLevelUp": {
+        "name": "Drawn level up",
+        "about": "A card with their avatar and an XP bar"
+      },
+      "drawnWinner": {
+        "name": "Drawn winner",
+        "about": "A card with the winner and the XP they earned"
+      },
+      "drawnRanking": {
+        "name": "Card and ranking",
+        "about": "The winner's card in a box, with everyone after them"
+      },
+      "drawnBirthday": {
+        "name": "Drawn birthday",
+        "about": "A card with their avatar, name and age"
       }
     },
     "slotExample": {
@@ -1766,6 +1782,10 @@
       "roles": {
         "name": "Team",
         "about": "Who is who on the team"
+      },
+      "drawnNews": {
+        "name": "Drawn announcement",
+        "about": "A card with your server's icon and name, and some text"
       }
     },
     "exampleText": {
@@ -2628,7 +2648,8 @@
     "hex": "{color} as a hex code",
     "problems": {
       "background": "The background picture couldn't be loaded, so the card is drawn without it.",
-      "avatar": "The avatar couldn't be loaded, so the card shows a plain color in its place."
+      "avatar": "The avatar couldn't be loaded, so the card shows a plain color in its place.",
+      "corner": "The picture in the corner couldn't be loaded, so the card is drawn without it."
     },
     "presets": {
       "title": "Start from a look",
@@ -2724,7 +2745,13 @@
       "shadow": "Shadow"
     },
     "avatar": {
-      "enabled": "Show their avatar",
+      "enabled": "Show the avatar",
+      "image": "Picture",
+      "images": {
+        "user": "Their avatar",
+        "serverIcon": "Server icon",
+        "url": "A link"
+      },
       "size": "Size",
       "radius": "Roundness",
       "ring": "Ring",
@@ -2779,7 +2806,71 @@
       "badgeRadius": "Badge roundness",
       "badgePaddingX": "Room left and right",
       "badgePaddingY": "Room above and below",
-      "shadow": "Shadow"
+      "shadow": "Shadow",
+      "hintServer": "Up to four lines of text, with placeholders like {server.name} and {memberCount}. A line that ends up empty is left out."
+    },
+    "descriptionServer": "The card is drawn when the message is posted, with your server's icon and name.",
+    "size": {
+      "label": "Shape",
+      "wide": "Wide",
+      "tall": "Tall",
+      "square": "Square"
+    },
+    "progress": {
+      "title": "Progress bar",
+      "enabled": "Show a progress bar",
+      "source": "Shows",
+      "sources": {
+        "level": "The way to their next level",
+        "numbers": "Two numbers"
+      },
+      "label": "Text under it",
+      "value": "How far it is",
+      "max": "Where it's full",
+      "color": "First color",
+      "color2": "Second color",
+      "height": "Height",
+      "radius": "Roundness",
+      "trackColor": "Empty part",
+      "trackOpacity": "Empty part opacity",
+      "labelSize": "Text size",
+      "labelColor": "Text color"
+    },
+    "bigNumber": {
+      "title": "Big number",
+      "enabled": "Show a big number",
+      "value": "Number",
+      "label": "Text under it",
+      "size": "Size",
+      "color": "Color",
+      "labelSize": "Text size",
+      "labelColor": "Text color"
+    },
+    "chips": {
+      "title": "Chips",
+      "enabled": "Show chips",
+      "hint": "Small labels in a row under the lines, with placeholders. Empty ones are left out.",
+      "item": "Chip {position}",
+      "size": "Size",
+      "color": "Text color",
+      "fill": "Background",
+      "fillOpacity": "Background opacity",
+      "radius": "Roundness"
+    },
+    "corner": {
+      "title": "Corner picture",
+      "enabled": "Show a picture in a corner",
+      "image": "Picture",
+      "position": "Corner",
+      "positions": {
+        "topLeft": "Top left",
+        "topRight": "Top right",
+        "bottomLeft": "Bottom left",
+        "bottomRight": "Bottom right"
+      },
+      "size": "Size",
+      "radius": "Roundness",
+      "opacity": "Opacity"
     }
   }
 }

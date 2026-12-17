@@ -1,7 +1,20 @@
 import type { CustomMessageAnswer, CustomMessageSettings, UploadedPicture } from 'bot/api';
 import type { Messages, useTranslations } from 'next-intl';
 
-import { boxOf, dividerBlock, type Example, EXAMPLE_COLORS, type MessageButton, partsProblem, type Problem, textBlock, uploadsOf } from '@/lib/message';
+import {
+  boxOf,
+  cardBlock,
+  countCards,
+  dividerBlock,
+  type Example,
+  EXAMPLE_COLORS,
+  type MessageButton,
+  partsProblem,
+  type Problem,
+  textBlock,
+  uploadsOf,
+  withLook,
+} from '@/lib/message';
 
 /** Why a message can't be saved yet: something of what it says, or one of these, by its text in customMessagesPage.problems. */
 export type MessageProblem = { part: Problem } | { message: keyof Messages['customMessagesPage']['problems']; max?: number };
@@ -18,7 +31,7 @@ export function customMessageProblem(
   const part = partsProblem(content, false);
   if (part) return { part };
   const uploads = uploadsOf(content);
-  if (uploads.length > limits.uploads) return { message: 'uploads', max: limits.uploads };
+  if (uploads.length + countCards(content) > limits.uploads) return { message: 'uploads', max: limits.uploads };
   if (uploads.reduce((sum, id) => sum + (files.get(id)?.size ?? 0), 0) > limits.uploadSize) {
     return { message: 'uploadSize', max: limits.uploadSize / MEGABYTE };
   }
@@ -26,7 +39,7 @@ export function customMessageProblem(
 }
 
 /** Messages to start from, in the page's language. */
-export function customMessageExamples(t: ReturnType<typeof useTranslations<'customMessagesPage'>>): Example[] {
+export function customMessageExamples({ cards }: CustomMessageAnswer, t: ReturnType<typeof useTranslations<'customMessagesPage'>>): Example[] {
   const example = (name: keyof Messages['customMessagesPage']['examples'], parts: Example['content']['parts']): Example => ({
     name: t(`examples.${name}.name`),
     description: t(`examples.${name}.about`),
@@ -87,5 +100,12 @@ export function customMessageExamples(t: ReturnType<typeof useTranslations<'cust
     example('roles', [
       boxOf('roles-box', EXAMPLE_COLORS.green, [textBlock('roles-title', t('exampleText.staffTitle')), textBlock('roles-list', t('exampleText.staffList'))]),
     ]),
+    ...withLook(cards.presets.custom, 'pastel', (look) =>
+      example('drawnNews', [
+        cardBlock('drawn-news-card', look),
+        textBlock('drawn-news-title', t('exampleText.newsTitle')),
+        textBlock('drawn-news-text', t('exampleText.newsText')),
+      ]),
+    ),
   ];
 }
