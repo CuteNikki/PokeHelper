@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 
 import { saveStarboard } from '@/app/dashboard/[serverId]/starboard/actions';
-import { EmojiPicker, emojiPicture, written } from '@/components/editor/emoji-picker';
+import { EmojiPicker, PickedEmoji, written } from '@/components/editor/emoji-picker';
 import { PageHeader } from '@/components/page-header';
 import { SaveBar } from '@/components/save-bar';
 import { ChannelSelect, POST_CHANNELS } from '@/components/settings/channel-select';
@@ -95,8 +95,7 @@ export function StarboardPage({ server, starboard }: { server: ServerAnswer; sta
         emoji={
           <EmojiPicker server={server} bot={false} onPick={(picked) => set({ emoji: typeof picked === 'string' ? picked : written(picked) })}>
             <Button id={idOf('emoji')} type='button' variant='outline' size='icon' aria-label={t('starboardPage.emoji.pick')}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- Emoji pictures are tiny and come in the size they're shown in */}
-              <img src={emojiPicture(settings.emoji)} alt='' className='size-5 object-contain' />
+              <PickedEmoji emoji={settings.emoji} server={server} />
             </Button>
           </EmojiPicker>
         }

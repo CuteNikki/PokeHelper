@@ -4,7 +4,7 @@ import type { RoleMenuSettings, ServerAnswer } from 'bot/api';
 import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-import { EmojiPicker, emojiPicture, written } from '@/components/editor/emoji-picker';
+import { EmojiPicker, PickedEmoji, written } from '@/components/editor/emoji-picker';
 import { IconButton } from '@/components/editor/icon-button';
 import { Sortable, SortableRow } from '@/components/settings/sortable';
 import { Count } from '@/components/settings/target-list';
@@ -73,8 +73,7 @@ function RoleRow({ server, role: { roleId, emoji }, onEmoji, onRemove }: RoleRow
     <SortableRow id={roleId} moveLabel={t('roleMenusPage.role.move', { role: name })} className='gap-1 p-1.5 text-sm'>
       <EmojiPicker server={server} onPick={(picked) => onEmoji(typeof picked === 'string' ? picked : written(picked))}>
         <Button variant='outline' size='icon-sm' aria-label={t('roleMenusPage.role.emoji', { role: name })} title={t('editor.emoji.change')}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- Emoji pictures are tiny and come in the size they're shown in */}
-          <img src={emojiPicture(emoji)} alt='' className='size-5 object-contain' />
+          <PickedEmoji emoji={emoji} server={server} />
         </Button>
       </EmojiPicker>
       <span className='min-w-0 flex-1 pl-2'>

@@ -838,6 +838,7 @@
       "botMore": "Poke Helper Typen und mehr",
       "locked": "Gesperrt",
       "lockedHint": "Gesperrt, weil der Server die Boosts dafür verloren hat",
+      "leftOut": "Gesperrt, weil der Server die nötigen Boosts verloren hat. Bis sie zurück sind, postet Poke Helper ohne es oder mit einem Standard-Emoji.",
       "sections": "Emoji-Bereiche",
       "groups": {
         "people": "Personen",

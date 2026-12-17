@@ -838,6 +838,7 @@
       "botMore": "Poke Helper types and more",
       "locked": "Locked",
       "lockedHint": "Locked, as the server lost the boosts it needs for it",
+      "leftOut": "Locked, as the server lost the boosts it needs. Until they're back, Poke Helper posts without it or with a standard emoji instead.",
       "sections": "Emoji sections",
       "groups": {
         "people": "People",

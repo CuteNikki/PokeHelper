@@ -11,6 +11,7 @@ import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { twemojiUrl } from '@/lib/discord/markdown';
 import { type StandardEmoji, useStandardEmojis } from '@/lib/emoji-data';
+import { lockedEmoji } from '@/lib/locked-emojis';
 import type { MessageData } from '@/lib/placeholders';
 
 type Server = MessageData['server'];
@@ -31,6 +32,23 @@ export function emojiPicture(emoji: string) {
 }
 
 /* eslint-disable @next/next/no-img-element -- Emoji pictures are tiny and come in the size they're shown in */
+
+/** A picked emoji's picture, greyed out with a lock while it's locked, which the bot leaves out of its posts until the server's boosts are back. */
+export function PickedEmoji({ emoji, server }: { emoji: string; server: Pick<Server, 'emojis'> }) {
+  const t = useTranslations('editor.emoji');
+  const isLocked = lockedEmoji(emoji, server) !== null;
+  return (
+    <span className='relative flex' title={isLocked ? t('leftOut') : undefined}>
+      <img src={emojiPicture(emoji)} alt='' className={cn('size-5 object-contain', isLocked && 'opacity-40 grayscale')} />
+      {isLocked && (
+        <>
+          <Lock aria-hidden className='absolute inset-0 m-auto size-3 text-foreground' />
+          <span className='sr-only'>{t('leftOut')}</span>
+        </>
+      )}
+    </span>
+  );
+}
 
 type StandardSection = 'people' | 'nature' | 'food' | 'activities' | 'travel' | 'objects' | 'symbols' | 'flags';
 
@@ -339,7 +357,7 @@ export function ButtonEmoji({
       onRemove={value ? () => onChange(null) : undefined}
     >
       <InputGroupButton size='icon-xs' aria-label={value ? t('change') : t('pick')} title={value ? t('change') : t('pick')}>
-        {value ? <img src={emojiPicture(value)} alt='' className='size-5' /> : <SmilePlus />}
+        {value ? <PickedEmoji emoji={value} server={server} /> : <SmilePlus />}
       </InputGroupButton>
     </EmojiPicker>
   );
