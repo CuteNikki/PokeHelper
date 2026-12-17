@@ -9,6 +9,7 @@ import { useState } from 'react';
 import { useTimeZone } from '@/components/local-time';
 import { emojiImage, markdown } from '@/lib/discord/markdown';
 import { namesOf } from '@/lib/discord/names';
+import { usableEmoji } from '@/lib/locked-emojis';
 import type { MessageData } from '@/lib/placeholders';
 
 /** As many buttons as Discord puts in a row. */
@@ -88,9 +89,11 @@ interface PanelTypesProps {
 }
 
 /** What tickets are opened with, as Discord shows it on a panel. */
-export function PanelTypes({ data, types, useSelect, words, isOn }: PanelTypesProps) {
+export function PanelTypes({ data, types: saved, useSelect, words, isOn }: PanelTypesProps) {
   const t = useTranslations('ticketsPage.preview');
   const names = namesOf(data, useLocale(), useTimeZone());
+  // A locked emoji is left out, like the bot does
+  const types = saved.map((type) => ({ ...type, emoji: usableEmoji(type.emoji, data.server) }));
   const emojiOf = (emoji: string) => <span className='contents' dangerouslySetInnerHTML={{ __html: emojiImage(emoji, names) }} />;
   return (
     <div className='grid grid-cols-1 gap-2'>

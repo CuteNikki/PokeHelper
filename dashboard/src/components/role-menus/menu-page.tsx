@@ -23,6 +23,7 @@ import { Switch } from '@/components/ui/switch';
 import { useDraft } from '@/hooks/use-draft';
 import { useProblemText } from '@/hooks/use-problem-text';
 import { serverPath } from '@/lib/pages';
+import { withShownEmojis } from '@/lib/locked-emojis';
 import type { MessageData } from '@/lib/placeholders';
 import { roleMenuExamples, roleMenuProblem, roleMenuTextLength } from '@/lib/role-menus';
 
@@ -124,7 +125,8 @@ export function RoleMenuPage({ server, bot, menu }: RoleMenuPageProps) {
     now: answer.now,
     descriptions: { placeholders: {}, styles: {} },
   };
-  const { roles } = settings;
+  // As the bot posts them, with a locked emoji as another one
+  const roles = withShownEmojis(settings.roles, server);
   const isOn = settings.enabled && answer.isFeatureOn;
   const status = <MenuStatus server={server} botName={bot.name} menu={answer} isChanged={bar.isOpen} onAnswer={setAnswer} />;
 

@@ -12,6 +12,7 @@ import { emojiImage, markdown, type Names } from '@/lib/discord/markdown';
 import { isBox } from '@/lib/discord/parts';
 import type { Block, Box, DefaultText, MessageButton, MessageContent, Picture, SlotViews } from '@/lib/message';
 import { filledLink, urlOf } from '@/lib/message';
+import { lockedEmoji } from '@/lib/locked-emojis';
 import { namesToMentions } from '@/lib/mentions';
 import { fillPlaceholders, hasPlaceholders, isLinkTemplate, type MessageData } from '@/lib/placeholders';
 
@@ -179,14 +180,17 @@ function ButtonView({ button, data, names }: { button: MessageButton; data: Mess
   // Discord makes link buttons grey
   const color = button.action.type === 'link' ? 'secondary' : button.color;
   // Plain, as Discord shows no markdown or mentions in a label
-  const label = button.label && fillPlaceholders(button.label, data, 'plain').trim();
+  // Left out while it's locked, like the bot does, which shows its name when there's nothing else
+  const locked = lockedEmoji(button.emoji, data.server);
+  const emoji = locked ? null : button.emoji;
+  const label = (button.label && fillPlaceholders(button.label, data, 'plain').trim()) || (locked && locked.name);
   // Left out like the bot does, when its link isn't one once filled in. One that's still being written stays, to show where it is
   if (button.action.type === 'link' && hasPlaceholders(data) && isLinkTemplate(button.action.url) && !filledLink(button.action.url, data)) return null;
   return (
     <span className={cn('button', color)}>
       {/* Made by the same markdown code as the text, which escapes what it's given */}
-      {button.emoji && <span className='contents' dangerouslySetInnerHTML={{ __html: emojiImage(button.emoji, names) }} />}
-      {(label || !button.emoji) && <span className='label'>{label || t('noLabel')}</span>}
+      {emoji && <span className='contents' dangerouslySetInnerHTML={{ __html: emojiImage(emoji, names) }} />}
+      {(label || !emoji) && <span className='label'>{label || t('noLabel')}</span>}
       {button.action.type === 'link' && <ExternalIcon />}
     </span>
   );
