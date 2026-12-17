@@ -74,6 +74,7 @@ import { env } from '@/lib/env';
 /** The bot's API. It's told who asks, and checks what they may do by itself. */
 
 const TIMEOUT = 10_000;
+const THEME_TIMEOUT = 2000;
 
 export class BotError extends Error {
   constructor(readonly code: ApiErrorCode) {
@@ -82,13 +83,13 @@ export class BotError extends Error {
 }
 
 /** Ask for something as it's answered, which is all right then. */
-async function request(userId: string | null, path: string, method: string, body?: BodyInit): Promise<Response> {
+async function request(userId: string | null, path: string, method: string, body?: BodyInit, timeout = TIMEOUT): Promise<Response> {
   const response = await fetch(`${env.botApiUrl}${path}`, {
     method,
     headers: { Authorization: `Bearer ${env.botApiSecret}`, ...(userId && { 'X-User-Id': userId }) },
     body,
     cache: 'no-store',
-    signal: AbortSignal.timeout(TIMEOUT),
+    signal: AbortSignal.timeout(timeout),
   }).catch(() => {
     // It's restarting or offline
     throw new BotError('unavailable');
@@ -106,6 +107,8 @@ const leaderboardsPath = (serverId: string) => `/leaderboards/${encodeURICompone
 
 export const fetchBot = () => ask<BotAnswer>(null, '/bot');
 export const fetchStatus = () => ask<StatusAnswer>(null, '/status');
+/** The theme the bot wears, which every page waits for the first time, so not for long when the bot is restarting. */
+export const fetchTheme = async () => ((await (await request(null, '/status', 'GET', undefined, THEME_TIMEOUT)).json()) as StatusAnswer).theme;
 /** For everyone, whoever is logged in or nobody. */
 export function fetchLeaderboard(serverId: string, { period, page }: { period: string | null; page: string | null }, userId: string | null) {
   const query = new URLSearchParams({ ...(period && { period }), ...(page && { page }) });

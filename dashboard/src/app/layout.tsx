@@ -5,6 +5,7 @@ import { Geist, Geist_Mono, Noto_Sans, Nunito } from 'next/font/google';
 
 import { Providers } from '@/components/providers';
 import { SITE_NAME, siteUrl } from '@/lib/metadata';
+import { currentSeason } from '@/lib/season';
 
 import './globals.css';
 import './discord.css';
@@ -28,16 +29,19 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const season = await currentSeason();
   return (
     <html
       lang={await getLocale()}
       className={`${geistSans.variable} ${geistMono.variable} ${nunito.variable} ${notoSans.variable}`}
       data-scroll-behavior='smooth'
+      // The scene's colors for the season, in globals.css
+      data-season={season}
       suppressHydrationWarning
     >
       <body className='font-sans antialiased'>
         <NextIntlClientProvider>
-          <Providers>{children}</Providers>
+          <Providers season={season}>{children}</Providers>
         </NextIntlClientProvider>
       </body>
     </html>

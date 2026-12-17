@@ -1,6 +1,7 @@
 import { cn } from 'cn';
 
 import { InStep } from '@/components/scene/in-step';
+import { SeasonFar, SeasonMoving } from '@/components/scene/season-sky';
 
 /** The puffs of a cloud, as circles on a flat base. */
 const PUFFS = [
@@ -48,7 +49,7 @@ const STARS = [
 ];
 
 /**
- * The bot's world, as a background: hills in tints of one blue, with stars in the dark theme. Filling a screen, it ends in the page's own
+ * The bot's world, as a background: hills in tints of one blue, or of the season the bot wears, with stars in the dark theme. Filling a screen, it ends in the page's own
  * background and falls behind while scrolling. As a banner, it does neither.
  * @param under Whether the hills are always the same height, so there's a place above them that's free for text.
  */
@@ -69,12 +70,13 @@ export function Landscape({ banner = false, under = false }: { banner?: boolean;
           />
         ))}
       </div>
+      <SeasonFar className={cn(!banner && 'parallax [--depth:14rem]')} />
       <div className={cn('absolute inset-0 dark:opacity-15', !banner && 'parallax [--depth:12rem]')}>
         {CLOUDS.map(({ top, size, at, opacity }) => (
           <svg
             key={at}
             viewBox='-28 -42 124 78'
-            className={cn('absolute left-0 animate-cross fill-white motion-reduce:hidden', size, opacity)}
+            className={cn('absolute left-0 animate-cross fill-cloud motion-reduce:hidden', size, opacity)}
             style={{ top, animationDelay: `-${at}s` }}
           >
             {PUFFS.map(([x, y, r]) => (
@@ -102,7 +104,7 @@ export function Landscape({ banner = false, under = false }: { banner?: boolean;
         {LIGHTS.map(([left, bottom, delay]) => (
           <span
             key={left}
-            className='absolute size-1.5 animate-rise rounded-full bg-white shadow-[0_0_0.75rem_0.125rem_white] motion-reduce:hidden dark:bg-sun dark:shadow-sun/60'
+            className='absolute size-1.5 animate-rise rounded-full bg-glow shadow-[0_0_0.75rem_0.125rem_white] shadow-glow motion-reduce:hidden dark:shadow-glow/60'
             style={{ left: `${left}%`, bottom: `${bottom}%`, animationDelay: `${delay}s` }}
           />
         ))}
@@ -112,6 +114,7 @@ export function Landscape({ banner = false, under = false }: { banner?: boolean;
           </svg>
         )}
       </div>
+      <SeasonMoving />
     </InStep>
   );
 }

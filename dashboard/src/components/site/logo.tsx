@@ -1,6 +1,8 @@
 import { cn } from 'cn';
 import Link from 'next/link';
 
+import { SeasonLogo } from '@/components/site/season-logo';
+
 export function Logo({ className }: { className?: string }) {
   return (
     <Link
@@ -10,8 +12,7 @@ export function Logo({ className }: { className?: string }) {
         className,
       )}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element -- Small already */}
-      <img src='/poke-helper.png' alt='' className='size-8 rounded-full' />
+      <SeasonLogo />
       Poke Helper
     </Link>
   );

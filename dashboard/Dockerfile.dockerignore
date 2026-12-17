@@ -1,9 +1,10 @@
-# What the dashboard's image is built without, from the repository's root: only the dashboard and the bot's API
-# types go in. The bot's image has its own list, .dockerignore
+# What the dashboard's image is built without, from the repository's root: only the dashboard, the bot's API types and
+# the names of its themes go in. The bot's image has its own list, .dockerignore
 *
 !dashboard
 !src/api/types.ts
 !src/utility/messages/types.ts
+!art/themeNames.ts
 dashboard/node_modules
 dashboard/.next
 dashboard/.env*

@@ -4,6 +4,8 @@ Was es Neues bei Poke Helper gibt, das Neueste zuerst. Kleine Fehlerbehebungen s
 
 ## 17. Dezember 2026
 
+**Die Website geht mit den Jahreszeiten.** Wie beim Profilbild des Bots ändern sich Himmel und Hügel mit der Jahreszeit, mit Schnee, fallendem Laub, Fledermäusen oder Herzen, und das Maskottchen trägt den gleichen Hut.
+
 **[Deine eigenen Einstellungen](/docs/dashboard) auf der Website.** Alles, was dir gehört und nicht einem Server, hat seinen eigenen Platz im Dashboard: Erinnerungen setzen und ändern, deinen Geburtstag eintragen und aussuchen, wo gratuliert wird, Freundescodes speichern und weggehen oder zurückkommen. Du öffnest es mit **Deine Einstellungen** in der Serverliste oder im Menü hinter deinem Bild.
 
 **Deine Daten auf der Website.** Unter **Datenschutz & Daten** kannst du dich in den Bestenlisten verstecken, alles herunterladen, was der Bot über dich gespeichert hat, oder alles löschen, ohne `/privacy`.

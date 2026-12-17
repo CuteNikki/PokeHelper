@@ -36,6 +36,15 @@
   --animate-crown: crown 0.7s cubic-bezier(0.34, 1.4, 0.64, 1) backwards;
   --animate-pop: pop 0.4s cubic-bezier(0.34, 1.6, 0.64, 1) backwards;
   --animate-fill: fill 1s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  /* The season's sky, each thing at its own pace, set where it's used */
+  --animate-fall: fall linear infinite;
+  --animate-float: float ease-out infinite;
+  --animate-fly: fly linear infinite;
+  --animate-sway: sway ease-in-out infinite alternate;
+  --animate-bob: bob ease-in-out infinite alternate;
+  --animate-twirl: twirl linear infinite;
+  --animate-flap: flap 0.25s ease-in-out infinite alternate;
+  --animate-burst: burst ease-out infinite;
 
   /* A cloud's way over the whole sky */
   @keyframes cross {
@@ -112,6 +121,78 @@
       opacity: 0;
     }
   }
+  /* Things in the season's sky, in a box with container-type: size, so they go all the way through it however big it is */
+  @keyframes fall {
+    from {
+      translate: 0 -2rem;
+    }
+    to {
+      translate: 0 calc(100cqh + 2rem);
+    }
+  }
+  @keyframes float {
+    0% {
+      opacity: 0;
+      translate: 0 0;
+    }
+    15%,
+    70% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      translate: 0 -70cqh;
+    }
+  }
+  @keyframes fly {
+    from {
+      translate: -4rem 0;
+    }
+    to {
+      translate: calc(100cqw + 4rem) 0;
+    }
+  }
+  @keyframes sway {
+    from {
+      translate: -1rem 0;
+    }
+    to {
+      translate: 1rem 0;
+    }
+  }
+  @keyframes bob {
+    from {
+      translate: 0 -0.75rem;
+    }
+    to {
+      translate: 0 0.75rem;
+    }
+  }
+  @keyframes twirl {
+    to {
+      rotate: 1turn;
+    }
+  }
+  @keyframes flap {
+    to {
+      scale: 1 0.3;
+    }
+  }
+  /* A firework: bursts out, fades, then nothing until the next one */
+  @keyframes burst {
+    0% {
+      opacity: 1;
+      scale: 0.1;
+    }
+    30% {
+      opacity: 0;
+      scale: 1;
+    }
+    100% {
+      opacity: 0;
+      scale: 1;
+    }
+  }
 
   --font-sans: var(--font-geist-sans);
   --font-heading: var(--font-nunito);
@@ -139,6 +220,8 @@
   --color-dawn: var(--dawn);
   --color-ridge-far: var(--ridge-far);
   --color-ridge-near: var(--ridge-near);
+  --color-cloud: var(--cloud);
+  --color-glow: var(--glow);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -213,6 +296,9 @@
   --dawn: #cfdfff;
   --ridge-far: #c9dafd;
   --ridge-near: #e2ebfe;
+  --cloud: #ffffff;
+  /* The little lights rising over the hills */
+  --glow: #ffffff;
 
   --discord: #ffffff;
   /* The chat behind the pictures of messages, Discord's own today */
@@ -260,6 +346,7 @@
   --dawn: #151b4d;
   --ridge-far: #1a2152;
   --ridge-near: #121632;
+  --glow: var(--sun);
 
   --discord: #313338;
   --discord-chat: #1a1a1e;
@@ -273,6 +360,114 @@
   --discord-mention: #3c4270;
   --discord-mention-text: #c9cdfb;
   --discord-grey: #4e5058;
+}
+
+/* The landscape in the season the bot wears (lib/season.ts), in its colors but as pale or as dark as the everyday one, so text stays
+   easy to read in front of it. Every season has both, as the light one comes after .dark. The rest of the site stays in the bot's blue. */
+[data-season='spring'] {
+  --dawn: #d6e7ff;
+  --ridge-far: #c6e8d0;
+  --ridge-near: #e5f5ea;
+}
+.dark[data-season='spring'] {
+  --dawn: #172552;
+  --ridge-far: #17392f;
+  --ridge-near: #10211c;
+  --glow: #ffb7d5;
+}
+[data-season='easter'] {
+  --dawn: #d3ecff;
+  --ridge-far: #cbebcd;
+  --ridge-near: #e7f6e5;
+}
+.dark[data-season='easter'] {
+  --dawn: #16284f;
+  --ridge-far: #183a2c;
+  --ridge-near: #10221b;
+  --glow: #fff07a;
+}
+[data-season='summer'] {
+  --dawn: #bfe2ff;
+  --ridge-far: #bfe6c2;
+  --ridge-near: #e2f5df;
+}
+.dark[data-season='summer'] {
+  --dawn: #132a5c;
+  --ridge-far: #163a2c;
+  --ridge-near: #0f221a;
+  --glow: #ffd75e;
+}
+[data-season='autumn'] {
+  --dawn: #ffdfbd;
+  --ridge-far: #f3c99e;
+  --ridge-near: #fbe7d3;
+  --cloud: #fff7ee;
+  --glow: #fff3e3;
+}
+.dark[data-season='autumn'] {
+  --dawn: #3a2018;
+  --ridge-far: #4a2b1b;
+  --ridge-near: #231510;
+  --glow: #ffb347;
+}
+[data-season='winter'] {
+  --dawn: #d0e0f5;
+  --ridge-far: #e3ebf7;
+  --ridge-near: #f4f7fc;
+}
+.dark[data-season='winter'] {
+  --dawn: #15223f;
+  --ridge-far: #2a3a5c;
+  --ridge-near: #182239;
+  --glow: #cfe0ff;
+}
+[data-season='halloween'] {
+  --dawn: #e3d1f7;
+  --ridge-far: #cbb2e7;
+  --ridge-near: #ece1f7;
+  --cloud: #f7f0ff;
+  --glow: #ffb347;
+}
+.dark[data-season='halloween'] {
+  --dawn: #2b1652;
+  --ridge-far: #241440;
+  --ridge-near: #150c26;
+  --glow: #ffb347;
+}
+[data-season='christmas'] {
+  --dawn: #cad9f8;
+  --ridge-far: #e2eafb;
+  --ridge-near: #f5f8fe;
+  --glow: #ffe27a;
+}
+.dark[data-season='christmas'] {
+  --dawn: #16244f;
+  --ridge-far: #2c3d70;
+  --ridge-near: #18213f;
+  --glow: #ffe27a;
+}
+[data-season='newYear'] {
+  --dawn: #dad8f8;
+  --ridge-far: #cfcff3;
+  --ridge-near: #e9e9fb;
+  --glow: #ffd75e;
+}
+.dark[data-season='newYear'] {
+  --dawn: #0f1236;
+  --ridge-far: #1d2050;
+  --ridge-near: #111330;
+  --glow: #ffd75e;
+}
+[data-season='valentines'] {
+  --dawn: #ffd6e4;
+  --ridge-far: #ffc6d8;
+  --ridge-near: #ffe7ef;
+}
+.dark[data-season='valentines'] {
+  --dawn: #3b1430;
+  --ridge-far: #4b1b3c;
+  --ridge-near: #250e20;
+  --glow: #ff8fb8;
 }
 
 @layer base {
