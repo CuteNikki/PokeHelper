@@ -5,6 +5,7 @@ import { createCanvas, GlobalFonts, type Image, loadImage, type SKRSContext2D } 
 
 import { type Card, type CardLine, cardFont, type CardProblem, type CardShadow } from 'utility/cards/card';
 import { fetchPicture } from 'utility/cards/safeFetch';
+import { MINUTE } from 'utility/duration';
 
 /** A card with everything filled in for one member: its size, the pictures it draws and the lines with their placeholders' values. */
 export interface ResolvedCard extends Omit<Card, 'background' | 'avatar'> {
@@ -58,10 +59,27 @@ const rgba = (hex: string, opacity: number) => {
   return `rgba(${(value >> 16) & 255}, ${(value >> 8) & 255}, ${value & 255}, ${opacity / 100})`;
 };
 
+/** How long a loaded picture is kept, so drawing a card again while it's designed doesn't download it again. */
+const PICTURE_KEPT = { time: 5 * MINUTE, count: 30 };
+const pictures = new Map<string, { image: Promise<Image>; at: number }>();
+
+/** A picture, downloaded once for a while, also when several cards ask for it at the same time. One that failed is tried again next time. */
+function picture(url: string): Promise<Image> {
+  const now = Date.now();
+  const kept = pictures.get(url);
+  if (kept && now - kept.at < PICTURE_KEPT.time) return kept.image;
+  const image = fetchPicture(url).then((data) => loadImage(data));
+  pictures.delete(url);
+  pictures.set(url, { image, at: now });
+  if (pictures.size > PICTURE_KEPT.count) pictures.delete(pictures.keys().next().value!);
+  image.catch(() => pictures.get(url)?.image === image && pictures.delete(url));
+  return image;
+}
+
 async function load(url: string | null, what: CardProblem, problems: CardProblem[]): Promise<Image | null> {
   if (!url) return null;
   try {
-    return await loadImage(await fetchPicture(url));
+    return await picture(url);
   } catch {
     problems.push(what);
     return null;
@@ -421,7 +439,12 @@ function drawLines(context: SKRSContext2D, lines: CardLine[], x: number, top: nu
 const STACKED_AVATAR = { min: 60, room: 8 };
 
 /** Draw a card as a PNG. A picture that can't be loaded, like a link that's gone, is left out and said in `problems`. */
-export async function renderCard(card: ResolvedCard, problems: CardProblem[] = []): Promise<Buffer> {
+/** PNG for messages; WebP for the dashboard's preview, as it's made and sent many times faster while a card is designed. */
+export type CardFormat = 'png' | 'webp';
+/** WebP's quality, where the preview looks the same as the PNG. */
+const WEBP_QUALITY = 90;
+
+export async function renderCard(card: ResolvedCard, problems: CardProblem[] = [], format: CardFormat = 'png'): Promise<Buffer> {
   loadFonts();
   const [background, avatar] = await Promise.all([
     load(card.background.imageUrl, 'background', problems),
@@ -492,5 +515,5 @@ export async function renderCard(card: ResolvedCard, problems: CardProblem[] = [
     if (size > 0) drawAvatar(context, card, avatar, panel.x + (panel.w - size) / 2, isAvatarFirst ? top : top + textH + gap, size);
     drawLines(context, card.lines, innerLeft, isAvatarFirst ? top + size + gap : top, innerWidth, 'center', lineGap);
   }
-  return canvas.toBuffer('image/png');
+  return format === 'webp' ? canvas.encode('webp', WEBP_QUALITY) : canvas.encode('png');
 }

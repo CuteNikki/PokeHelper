@@ -130,10 +130,22 @@ describe('presetOf', () => {
 describe('cardBannerOf', () => {
   test('asks for the banner in a size Discord has', async () => {
     const sizes: number[] = [];
-    const user = { fetch: () => Promise.resolve(user), bannerURL: (options: { size: number }) => (sizes.push(options.size), 'https://cdn.example/b.png') };
+    const user = {
+      id: 'sized',
+      fetch: () => Promise.resolve(user),
+      bannerURL: (options: { size: number }) => (sizes.push(options.size), 'https://cdn.example/b.png'),
+    };
     expect(await cardBannerOf(user as never)).toBe('https://cdn.example/b.png');
     // The only sizes Discord's CDN takes; others throw before anything is asked
     expect([16, 32, 64, 128, 256, 512, 1024, 2048, 4096]).toContain(sizes[0]!);
     expect(sizes[0]).toBeGreaterThanOrEqual(CARD_SIZE.width);
+  });
+
+  test("keeps a member's banner for a while instead of asking Discord every time", async () => {
+    let fetched = 0;
+    const user = { id: 'kept', fetch: () => (fetched++, Promise.resolve(user)), bannerURL: () => 'https://cdn.example/k.png' };
+    await cardBannerOf(user as never);
+    expect(await cardBannerOf(user as never)).toBe('https://cdn.example/k.png');
+    expect(fetched).toBe(1);
   });
 });

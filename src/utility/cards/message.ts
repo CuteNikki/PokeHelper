@@ -3,6 +3,7 @@ import type { User } from 'discord.js';
 import { needsBanner, resolveCard } from 'utility/cards/resolve';
 import type { CardProblem } from 'utility/cards/card';
 import { renderCard } from 'utility/cards/render';
+import { MINUTE } from 'utility/duration';
 import type { Translate } from 'utility/i18next';
 import type { LoadedFile } from 'utility/messages/build';
 import { blocksOf, mapBlocks } from 'utility/messages/parts';
@@ -12,8 +13,24 @@ import type { PlaceholderValues } from 'utility/welcome/placeholders';
 /** How big the banner is asked for: at least as wide as a card, in one of the sizes Discord has (powers of two). */
 const BANNER_SIZE = 1024;
 
-/** A member's profile banner for a card's background, or null without one. It isn't cached, so the user is fetched for it. */
-export const cardBannerOf = async (user: User): Promise<string | null> => (await user.fetch(true).catch(() => user)).bannerURL({ size: BANNER_SIZE }) ?? null;
+/** How long a member's banner is kept, so a card designed with it doesn't ask Discord for it again every time. */
+const BANNER_KEPT = { time: 5 * MINUTE, count: 100 };
+const banners = new Map<string, { url: Promise<string | null>; at: number }>();
+
+/** A member's profile banner for a card's background, or null without one. Discord.js doesn't cache it, so the user is fetched for it. */
+export function cardBannerOf(user: User): Promise<string | null> {
+  const now = Date.now();
+  const kept = banners.get(user.id);
+  if (kept && now - kept.at < BANNER_KEPT.time) return kept.url;
+  const url = user
+    .fetch(true)
+    .catch(() => user)
+    .then((fetched) => fetched.bannerURL({ size: BANNER_SIZE }) ?? null);
+  banners.delete(user.id);
+  banners.set(user.id, { url, at: now });
+  if (banners.size > BANNER_KEPT.count) banners.delete(banners.keys().next().value!);
+  return url;
+}
 
 /** The pictures of a block, beside its text or in a gallery. */
 const picturesOf = (block: Block | SlotBlock): Picture[] =>
