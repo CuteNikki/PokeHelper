@@ -4,6 +4,8 @@ What's new in Poke Helper, newest first. Small fixes aren't listed.
 
 ## December 17, 2026
 
+**Leaderboards are on the website for every server.** Leveling and counting leaderboards now start out public, so your server shows up on the [leaderboards](/leaderboard) and ranks with the others. Turn them off with **Public leaderboard** and **Public counting page** in the dashboard. Members can still hide themselves with `/privacy`.
+
 **Drawn cards for welcome and leave messages.** A picture made for each member, with their avatar and name on it. Start from one of 12 looks and change everything in the dashboard's [card designer](/docs/welcome): layout, background, pattern, fonts, colors and shadows. In Discord, `/welcome-config settings` picks a look.
 
 **Locked emojis don't break messages.** When a server loses the boosts an emoji needs, Discord locks it and won't take it on buttons or as a reaction. Poke Helper now posts without it until the boosts are back: a button keeps its label or shows the emoji's name, role menus use a number or letter in its place, and the starboard uses ⭐. Your settings keep the emoji, and the dashboard marks it with a lock.
