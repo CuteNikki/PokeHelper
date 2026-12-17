@@ -469,8 +469,8 @@
       "label": "Status",
       "short": "Whether the bot is online",
       "title": "Status",
-      "about": "Whether Poke Helper is online right now.",
-      "intro": "Whether Poke Helper is online right now. This page checks again every {seconds} seconds.",
+      "about": "Whether Poke Helper is online right now, and how it did over the last 90 days.",
+      "intro": "Whether Poke Helper is online right now, and how it did over the last 90 days. This page checks again every {seconds} seconds.",
       "online": "Online",
       "offline": "Offline",
       "offlineText": "The bot isn't answering. It may be restarting, which takes about a minute.",
@@ -478,7 +478,35 @@
       "pingValue": "{ms} ms",
       "pingUnknown": "Measuring",
       "since": "Connected",
-      "servers": "Servers"
+      "servers": "Servers",
+      "history": {
+        "uptime": "Uptime",
+        "uptimeText": "How much of each day Poke Helper was online, with days in UTC. Point at or tap a day to see it.",
+        "last24": "Last 24 hours",
+        "last30": "Last 30 days",
+        "last90": "Last 90 days",
+        "noData": "No data yet",
+        "daysAgo": "{count} days ago",
+        "today": "Today",
+        "levels": {
+          "up": "Online",
+          "short": "Short outage",
+          "long": "Long outage",
+          "none": "No data"
+        },
+        "online": "{percent} online",
+        "offline": "Offline",
+        "offlineFor": "offline for {duration}",
+        "pingAverage": "{ms} ms ping",
+        "days": "Each day's uptime",
+        "ping": "Ping",
+        "pingText": "How long Discord takes to answer, over the last 24 hours, in steps of 10 minutes. Lower is better. Point at or tap the chart to see a moment.",
+        "average": "Average",
+        "highest": "Highest",
+        "hoursAgo": "{count} hours ago",
+        "now": "Now",
+        "chart": "Ping over the last 24 hours, {average} on average"
+      }
     }
   },
   "editor": {

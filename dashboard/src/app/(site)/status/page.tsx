@@ -3,7 +3,9 @@ import { connection } from 'next/server';
 import { getFormatter, getTranslations } from 'next-intl/server';
 
 import { Refresh } from '@/components/site/refresh';
-import { fetchStatus } from '@/lib/bot';
+import { PingHistory } from '@/components/status/ping-history';
+import { UptimeHistory } from '@/components/status/uptime-history';
+import { fetchStatus, fetchStatusHistory } from '@/lib/bot';
 import { pageMetadata } from '@/lib/metadata';
 import { cn } from 'cn';
 
@@ -20,7 +22,7 @@ export default async function Page() {
   const t = await getTranslations('pages.status');
   const format = await getFormatter();
   // Offline, restarting or not connected to Discord yet all look the same from here
-  const status = await fetchStatus().catch(() => null);
+  const [status, history] = await Promise.all([fetchStatus().catch(() => null), fetchStatusHistory()]);
   const facts = status && [
     { label: t('ping'), value: status.ping === null ? t('pingUnknown') : t('pingValue', { ms: status.ping }) },
     { label: t('since'), value: format.relativeTime(new Date(status.since)) },
@@ -49,6 +51,20 @@ export default async function Page() {
           <p className='mt-3 text-pretty text-muted-foreground'>{t('offlineText')}</p>
         )}
       </section>
+      {history && (
+        <>
+          <section className='mt-6 max-w-3xl rounded-2xl border bg-muted/40 p-5 sm:p-6'>
+            <h2 className='font-heading text-2xl font-extrabold'>{t('history.uptime')}</h2>
+            <p className='mt-1 text-pretty text-muted-foreground'>{t('history.uptimeText')}</p>
+            <UptimeHistory days={history.days} recent={history.recent} />
+          </section>
+          <section className='mt-6 max-w-3xl rounded-2xl border bg-muted/40 p-5 sm:p-6'>
+            <h2 className='font-heading text-2xl font-extrabold'>{t('history.ping')}</h2>
+            <p className='mt-1 text-pretty text-muted-foreground'>{t('history.pingText')}</p>
+            <PingHistory recent={history.recent} />
+          </section>
+        </>
+      )}
     </div>
   );
 }

@@ -60,6 +60,7 @@ import type {
   StarboardAnswer,
   StarboardSaveInput,
   StatusAnswer,
+  StatusHistoryAnswer,
   SuggestionsAnswer,
   SuggestionsSaveInput,
   UploadedPicture,
@@ -107,6 +108,12 @@ const leaderboardsPath = (serverId: string) => `/leaderboards/${encodeURICompone
 
 export const fetchBot = () => ask<BotAnswer>(null, '/bot');
 export const fetchStatus = () => ask<StatusAnswer>(null, '/status');
+let lastHistory: StatusHistoryAnswer | null = null;
+/** The bot's uptime and ping history, or else the last one it gave, as the status page is looked at most when the bot is offline. */
+export async function fetchStatusHistory() {
+  lastHistory = await ask<StatusHistoryAnswer>(null, '/status/history').catch(() => lastHistory);
+  return lastHistory;
+}
 /** The theme the bot wears, which every page waits for the first time, so not for long when the bot is restarting. */
 export const fetchTheme = async () => ((await (await request(null, '/status', 'GET', undefined, THEME_TIMEOUT)).json()) as StatusAnswer).theme;
 /** For everyone, whoever is logged in or nobody. */

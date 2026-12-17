@@ -469,8 +469,8 @@
       "label": "Status",
       "short": "Ob der Bot gerade online ist",
       "title": "Status",
-      "about": "Ob Poke Helper gerade online ist.",
-      "intro": "Ob Poke Helper gerade online ist. Diese Seite prüft alle {seconds} Sekunden neu.",
+      "about": "Ob Poke Helper gerade online ist, und wie es in den letzten 90 Tagen lief.",
+      "intro": "Ob Poke Helper gerade online ist, und wie es in den letzten 90 Tagen lief. Diese Seite prüft alle {seconds} Sekunden neu.",
       "online": "Online",
       "offline": "Offline",
       "offlineText": "Der Bot antwortet nicht. Vielleicht startet er gerade neu, das dauert etwa eine Minute.",
@@ -478,7 +478,35 @@
       "pingValue": "{ms} ms",
       "pingUnknown": "Wird gemessen",
       "since": "Verbunden",
-      "servers": "Server"
+      "servers": "Server",
+      "history": {
+        "uptime": "Verfügbarkeit",
+        "uptimeText": "Wie viel von jedem Tag Poke Helper online war, mit Tagen in UTC. Zeig auf einen Tag oder tippe ihn an, um ihn zu sehen.",
+        "last24": "Letzte 24 Stunden",
+        "last30": "Letzte 30 Tage",
+        "last90": "Letzte 90 Tage",
+        "noData": "Noch keine Daten",
+        "daysAgo": "Vor {count} Tagen",
+        "today": "Heute",
+        "levels": {
+          "up": "Online",
+          "short": "Kurzer Ausfall",
+          "long": "Langer Ausfall",
+          "none": "Keine Daten"
+        },
+        "online": "{percent} online",
+        "offline": "Offline",
+        "offlineFor": "{duration} offline",
+        "pingAverage": "{ms} ms Ping",
+        "days": "Verfügbarkeit jedes Tages",
+        "ping": "Ping",
+        "pingText": "Wie lange Discord zum Antworten braucht, über die letzten 24 Stunden, in Schritten von 10 Minuten. Weniger ist besser. Zeig auf das Diagramm oder tippe es an, um einen Zeitpunkt zu sehen.",
+        "average": "Durchschnitt",
+        "highest": "Höchster",
+        "hoursAgo": "Vor {count} Stunden",
+        "now": "Jetzt",
+        "chart": "Ping über die letzten 24 Stunden, im Durchschnitt {average}"
+      }
     }
   },
   "editor": {
