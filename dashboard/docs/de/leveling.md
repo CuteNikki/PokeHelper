@@ -46,7 +46,7 @@ Neben der Bestenliste für immer gibt es eine, die jeden Montag neu anfängt, un
 
 ## Auf der Website
 
-Schalte im Dashboard **Öffentliche Bestenliste** ein, oder **Bestenliste auf der Website** in `/leveling-config settings`, und deine Bestenliste bekommt eine eigene Seite, insgesamt, für die Woche und für den Monat. Alle können sie öffnen, und `/leaderboard` bekommt einen Button dorthin. Vorher ist sie aus.
+Mit **Öffentliche Bestenliste** im Dashboard, oder **Bestenliste auf der Website** in `/leveling-config settings`, bekommt deine Bestenliste eine eigene Seite, insgesamt, für die Woche und für den Monat. Alle können sie öffnen, und `/leaderboard` bekommt einen Button dorthin. Sie ist an, solange du sie nicht ausschaltest.
 
 Dein Server steht dann auch in den [Bestenlisten aller Server](/leaderboard/leveling). Dort zählen die XP ohne Multiplikatoren, damit ein Server mit Multiplikatoren keinen Vorteil hat.
 

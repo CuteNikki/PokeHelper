@@ -33,7 +33,7 @@ counting.settings
 
 ## Auf der Website
 
-Schalte **Zählen auf der Website** in `/counting-config settings` ein, oder **Öffentliche Zählseite** im Dashboard, und euer Spiel bekommt eine eigene Seite mit eurer höchsten Zahl, der aktuellen Runde und wer am meisten gezählt hat. Dein Server steht dann auch in den [Bestenlisten aller Server](/leaderboard), wo alle seinen Namen und sein Icon sehen. Vorher ist es aus.
+Mit **Zählen auf der Website** in `/counting-config settings`, oder **Öffentliche Zählseite** im Dashboard, bekommt euer Spiel eine eigene Seite mit eurer höchsten Zahl, der aktuellen Runde und wer am meisten gezählt hat. Dein Server steht dann auch in den [Bestenlisten aller Server](/leaderboard), wo alle seinen Namen und sein Icon sehen. Es ist an, solange du es nicht ausschaltest.
 
 Wer dort nicht mit Namen stehen will, drückt **Mich verstecken** in `/privacy` oder schaltet **Mich in Bestenlisten verstecken** in den [eigenen Einstellungen](/dashboard/me/privacy) ein. Der Platz bleibt, nur ohne Name und Bild.
 

@@ -1,6 +1,6 @@
 # Datenschutzerklärung
 
-_Zuletzt geändert: 16. Dezember 2026_
+_Zuletzt geändert: 17. Dezember 2026_
 
 Hier steht, welche Daten der Discord-Bot **Poke Helper** ("der Bot") und seine Website mit dem Dashboard verarbeiten, warum, auf welcher Rechtsgrundlage und wie lange sie gespeichert werden, wie es die Datenschutz-Grundverordnung (DSGVO) verlangt.
 
@@ -64,7 +64,7 @@ Für Server-Logs liest der Bot Informationen, die Discord ihm gibt, wie Beitritt
 
 **Anmeldung im Dashboard:** Du meldest dich mit Discord an. Discord nennt der Website deine Discord-ID, deinen Namen, dein Bild und auf welchen Servern du bist, mit deinen Berechtigungen dort. Damit zeigt sie dir die Server, die du verwaltest, und der Bot prüft bei jeder Anfrage, ob du das darfst. Nichts davon wird in einer Datenbank gespeichert. Deine ID, dein Name, die Adresse deines Bildes und der Zugang, den Discord gegeben hat, stehen verschlüsselt in einem Cookie in deinem Browser, der spätestens nach einer Woche endet. Beim Abmelden wird er gelöscht und der Zugang beendet. Was du änderst, wird als Einstellung deines Servers gespeichert, ohne wer es geändert hat.
 
-**Bestenlisten:** Das Team eines Servers kann dessen Bestenlisten für Leveling und Zählen auf die Website stellen. Sie sind aus, solange das Team sie nicht einschaltet. Alle sehen dann deinen Namen und dein Bild auf diesem Server, dein Level, deine XP, wie viele Zahlen du gezählt hast, wie viele davon richtig waren, und deinen Platz. Diese Server stehen außerdem zusammen in Bestenlisten, mit Namen und Icon des Servers, und ihre Mitglieder danach, wie viel sie auf allen davon gezählt und wie viele XP sie verdient haben, mit deinem Namen und Bild auf Discord und auf wie vielen Servern das war. Suchmaschinen wird gesagt, dass sie diese Seiten nicht aufnehmen sollen. Mit **Mich verstecken** in `/privacy` fehlen dein Name und dein Bild auf allen Servern, und nur dein Platz und diese Zahlen bleiben. Sie fehlen auch, sobald du den Server verlässt, oder alle davon, wo Server zusammen in einer Liste stehen. Bist du angemeldet, zeigt dir die Seite mit deiner Discord-ID deinen eigenen Platz.
+**Bestenlisten:** Die Bestenlisten eines Servers für Leveling und Zählen stehen auf der Website, solange das Team des Servers sie nicht ausschaltet. Alle sehen dort deinen Namen und dein Bild auf diesem Server, dein Level, deine XP, wie viele Zahlen du gezählt hast, wie viele davon richtig waren, und deinen Platz. Diese Server stehen außerdem zusammen in Bestenlisten, mit Namen und Icon des Servers, und ihre Mitglieder danach, wie viel sie auf allen davon gezählt und wie viele XP sie verdient haben, mit deinem Namen und Bild auf Discord und auf wie vielen Servern das war. Suchmaschinen wird gesagt, dass sie diese Seiten nicht aufnehmen sollen. Mit **Mich verstecken** in `/privacy` fehlen dein Name und dein Bild auf allen Servern, und nur dein Platz und diese Zahlen bleiben. Sie fehlen auch, sobald du den Server verlässt, oder alle davon, wo Server zusammen in einer Liste stehen. Bist du angemeldet, zeigt dir die Seite mit deiner Discord-ID deinen eigenen Platz.
 
 **Cookies und Speicher im Browser:** Es wird nur gespeichert, was die Website zum Funktionieren braucht, deshalb gibt es keinen Cookie-Banner (§ 25 Abs. 2 Nr. 2 TDDDG). Es gibt keine Werbung, Analyse oder Tracker.
 
