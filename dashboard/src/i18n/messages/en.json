@@ -200,6 +200,10 @@
       "reminders": "Reminders",
       "afk": "Away"
     },
+    "video": {
+      "play": "Play the video",
+      "pause": "Pause the video"
+    },
     "search": {
       "button": "Search the docs",
       "about": "Guides, their parts and commands",

@@ -19,7 +19,7 @@ export const useReducedMotion = () =>
   );
 
 /** Whether an element is on the screen, or with `once`, whether it ever was. */
-function useInView(ref: RefObject<HTMLElement | null>, once = false) {
+export function useInView(ref: RefObject<HTMLElement | null>, once = false) {
   const [inView, setInView] = useState(false);
   useEffect(() => {
     const element = ref.current;

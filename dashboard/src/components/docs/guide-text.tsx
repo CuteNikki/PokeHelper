@@ -3,6 +3,7 @@ import { isValidElement } from 'react';
 import type { Components } from 'react-markdown';
 
 import { Commands, Definitions } from '@/components/docs/reference';
+import { GuideVideo } from '@/components/docs/guide-video';
 import { DiscordView } from '@/components/site/discord-view';
 import type { DiscordViewName } from '@/lib/discord-messages';
 import { Prose } from '@/components/site/prose';
@@ -33,11 +34,18 @@ function Block({ kind, content }: { kind: string; content: string }) {
   }
 }
 
-/** How guides show the bot's real messages, written like a picture: `![The welcome message](discord/welcome)`. */
+/**
+ * How guides show the bot's real messages and the recorded guides of the dashboard, written like a picture:
+ * `![The welcome message](discord/welcome)` or `![Setting up welcome messages](guide/welcome)`.
+ */
 const PICTURE = 'discord/';
+const VIDEO = 'guide/';
 
 const COMPONENTS: Components = {
   img: ({ src, alt = '' }) => {
+    if (typeof src === 'string' && src.startsWith(VIDEO)) {
+      return <GuideVideo name={src.slice(VIDEO.length)} label={alt} className='mt-6 rounded-2xl border shadow-lg shadow-primary/5 dark:shadow-black/30' />;
+    }
     if (typeof src !== 'string' || !src.startsWith(PICTURE)) throw new Error(`Guides only show the bot's messages, not ${String(src)}`);
     return (
       <DiscordView

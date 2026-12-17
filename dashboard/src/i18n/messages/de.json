@@ -200,6 +200,10 @@
       "reminders": "Erinnerungen",
       "afk": "Abwesend"
     },
+    "video": {
+      "play": "Video abspielen",
+      "pause": "Video anhalten"
+    },
     "search": {
       "button": "Doku durchsuchen",
       "about": "Anleitungen, ihre Abschnitte und Befehle",
