@@ -24,6 +24,15 @@ welcome.settings.welcome
 
 Leave messages have the same settings, in a channel of their own. They don't ping anyone.
 
+## Drawn cards
+
+A drawn card is a picture made for each member, with their avatar, their name and the words you pick on it. It's drawn when they join or leave.
+
+- **In the dashboard**, add a picture to the message and pick **Drawn card** as its source. **Design card** opens the designer: start from one of 12 looks, then change the layout, background, pattern, panel, avatar and up to 4 lines of text, each with its own font, color and shadow. Lines can have placeholders, like `{user.name}` or `Member #{memberCount}`.
+- **In Discord**, **Drawn Card** in `/welcome-config settings` picks one of the looks, or **None** to take it out. A card designed in the dashboard shows there as your own design, and picking a look replaces it.
+
+For the background you can use the member's banner or avatar, the server's banner or icon, or a link to a picture. If it can't be loaded, the card is drawn without it.
+
 ## Placeholders
 
 Write one in the text, and it's filled in for each member. You can also type `#channels`, `@roles` and `:emojis:` by their names, and they turn into real ones.

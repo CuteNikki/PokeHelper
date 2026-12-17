@@ -24,6 +24,15 @@ welcome.settings.welcome
 
 Abschiedsnachrichten haben die gleichen Einstellungen und einen eigenen Kanal. Sie pingen niemanden.
 
+## Gezeichnete Karten
+
+Eine gezeichnete Karte ist ein Bild, das für jedes Mitglied gemacht wird, mit seinem Avatar, seinem Namen und den Worten, die du wählst. Sie wird gezeichnet, wenn jemand beitritt oder geht.
+
+- **Im Dashboard** fügst du der Nachricht ein Bild hinzu und wählst **Gezeichnete Karte** als Quelle. **Karte gestalten** öffnet den Designer: Fang mit einem von 12 Looks an und ändere dann Aufbau, Hintergrund, Muster, Fläche, Avatar und bis zu 4 Textzeilen, jede mit eigener Schrift, Farbe und eigenem Schatten. Zeilen können Platzhalter haben, etwa `{user.name}` oder `Mitglied #{memberCount}`.
+- **In Discord** wählst du unter **Gezeichnete Karte** in `/welcome-config settings` einen der Looks, oder **Keine**, um sie herauszunehmen. Eine im Dashboard gestaltete Karte steht dort als deine eigene, und ein Look ersetzt sie.
+
+Als Hintergrund kannst du das Banner oder den Avatar des Mitglieds nehmen, das Banner oder Icon des Servers, oder einen Link zu einem Bild. Lässt es sich nicht laden, wird die Karte ohne gezeichnet.
+
 ## Platzhalter
 
 Schreib einen in den Text, und er wird für jedes Mitglied ausgefüllt. Du kannst auch `#kanäle`, `@rollen` und `:emojis:` mit ihrem Namen schreiben, daraus werden echte.
