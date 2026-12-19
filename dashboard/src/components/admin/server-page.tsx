@@ -62,10 +62,9 @@ function Owner({ server }: { server: AdminServerAnswer }) {
           <span className='size-10 shrink-0 rounded-full bg-muted' />
         )}
         <span className='grid min-w-0'>
-          <span className='truncate text-sm font-medium'>{owner?.globalName ?? username ?? server.ownerId}</span>
-          <span className='truncate text-xs text-muted-foreground tabular-nums'>
-            {[username && `@${username}`, server.ownerId].filter(Boolean).join(' · ')}
-          </span>
+          <span className='truncate text-sm font-medium'>{owner?.globalName ?? username ?? t('unknown')}</span>
+          {username && <span className='truncate text-xs text-muted-foreground'>@{username}</span>}
+          <span className='truncate text-xs text-muted-foreground tabular-nums'>{server.ownerId}</span>
         </span>
       </dd>
     </div>
@@ -282,7 +281,10 @@ export function AdminServerSkeleton() {
                     <Skeleton className='h-4 w-28' />
                   </span>
                   <span className='flex h-4 items-center'>
-                    <Skeleton className='h-3 w-48' />
+                    <Skeleton className='h-3 w-20' />
+                  </span>
+                  <span className='flex h-4 items-center'>
+                    <Skeleton className='h-3 w-36' />
                   </span>
                 </span>
               </div>
