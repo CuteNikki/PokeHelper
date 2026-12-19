@@ -149,8 +149,8 @@ export function AdminServersSkeleton() {
       }
       tools={
         <>
-          <Skeleton className='h-9 min-w-0 flex-1 basis-48 rounded-md' />
-          <Skeleton className='h-9 w-full rounded-md sm:w-44' />
+          <Skeleton className='h-8 min-w-0 flex-1 basis-48 rounded-lg' />
+          <Skeleton className='h-8 w-full rounded-lg sm:w-44' />
         </>
       }
       list={
