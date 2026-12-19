@@ -2445,6 +2445,11 @@
         "reactionHint": "People react to a message that's already there, like your announcement."
       }
     },
+    "end": {
+      "for": "Runs for",
+      "in": "Ends in",
+      "at": "Ends at"
+    },
     "preview": {
       "hint": "How the post looks in Discord, as it's saved. A draft is shown as if it started now.",
       "hintReaction": "Your message with the reaction to enter. The bot adds it when it starts and takes it off at the end."
@@ -2476,12 +2481,12 @@
         "hint": "Where it's posted when you start it."
       },
       "durationMinutes": {
-        "label": "Runs for",
-        "hint": "Counted from when you start it."
+        "label": "End",
+        "hint": "A duration counted from when you start it, or a date and time in your time zone."
       },
       "endsAt": {
-        "label": "Ends in",
-        "hint": "From now. Change it to end it earlier or let it run longer."
+        "label": "End",
+        "hint": "A duration from now, or a date and time in your time zone. Change it to end it earlier or let it run longer."
       },
       "pingRoleId": {
         "label": "Ping",

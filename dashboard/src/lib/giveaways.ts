@@ -7,6 +7,9 @@ export const GIVEAWAY_CHANNELS: ServerChannel['kind'][] = ['text', 'announcement
 
 const MINUTE = 60 * 1000;
 
+/** A day, which most giveaways run for, like /giveaway suggests. */
+export const NEW_DURATION = 24 * 60;
+
 const isWhole = (value: number, min: number, max: number) => Number.isInteger(value) && value >= min && value <= max;
 
 export const isWinnerCount = (value: number, max: number) => isWhole(value, 1, max);
@@ -16,6 +19,13 @@ export const minutesLeft = (endsAt: number, now: number) => Math.round((endsAt -
 
 /** When a running giveaway ends, from the minutes left. */
 export const endsAtIn = (minutes: number, now: number) => now + minutes * MINUTE;
+
+/** A time on the next whole minute, as the date and time fields can't show seconds. */
+export const wholeMinute = (time: number) => Math.ceil(time / MINUTE) * MINUTE;
+
+/** Whether an end is as it was saved, or as far from now as a giveaway can run. */
+export const isEndValid = (endsAt: number | null, saved: number | null, now: number, range: { min: number; max: number }) =>
+  endsAt === saved || (endsAt !== null && isDuration(minutesLeft(endsAt, now), range));
 
 /** What's wrong with the settings, or null when they can be saved. */
 export type GiveawayProblem =

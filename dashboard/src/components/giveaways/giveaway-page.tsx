@@ -3,12 +3,13 @@
 import type { GiveawayAnswer, GiveawayPlacePrize, GiveawaySettings, ServerAnswer } from 'bot/api';
 import { Plus, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useId } from 'react';
+import { useId, useState } from 'react';
 
 import { deleteGiveaway, saveGiveaway } from '@/app/dashboard/[serverId]/giveaways/actions';
 import { EmojiPicker, PickedEmoji, written } from '@/components/editor/emoji-picker';
 import { IconButton } from '@/components/editor/icon-button';
 import { MessagePreview } from '@/components/editor/message-preview';
+import { EndInput, type EndMode } from '@/components/giveaways/end-input';
 import { ReactionMessage } from '@/components/giveaways/reaction-message';
 import { GiveawayStatus } from '@/components/giveaways/giveaway-status';
 import { useTimeZone } from '@/components/local-time';
@@ -30,7 +31,7 @@ import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { useDraft } from '@/hooks/use-draft';
 import { namesOf } from '@/lib/discord/names';
-import { endsAtIn, GIVEAWAY_CHANNELS, giveawayProblem, isWinnerCount, minutesLeft } from '@/lib/giveaways';
+import { endsAtIn, GIVEAWAY_CHANNELS, giveawayProblem, isEndValid, isWinnerCount, minutesLeft, NEW_DURATION, wholeMinute } from '@/lib/giveaways';
 import { serverPath } from '@/lib/pages';
 import type { MessageData } from '@/lib/placeholders';
 
@@ -246,6 +247,8 @@ export function GiveawayPage({ server, bot, giveaway }: GiveawayPageProps) {
     },
     save: (draft, { version }) => saveGiveaway(server.id, giveaway.id, { settings: draft, version }),
   });
+  // How a running one's end is changed, which isn't saved, as both change the same end
+  const [endMode, setEndMode] = useState<EndMode>('duration');
   const set = (changes: Partial<GiveawaySettings>) => change((before) => ({ ...before, ...changes }));
   const idOf = (control: Control) => `${id}-${control}`;
   const { limits, status } = answer;
@@ -340,13 +343,30 @@ export function GiveawayPage({ server, bot, giveaway }: GiveawayPageProps) {
                   </Button>
                 </EmojiPicker>
               ) : undefined,
+              // A planned end is kept when it starts, and without one it ends its duration after the start
               durationMinutes: (
-                <DurationInput
+                <EndInput
                   id={idOf('durationMinutes')}
                   label={t('settings.durationMinutes.label')}
-                  value={settings.durationMinutes}
-                  isValid={isDuration(settings.durationMinutes, limits.duration)}
-                  onChange={(minutes) => set({ durationMinutes: minutes ?? Number.NaN })}
+                  from='start'
+                  mode={settings.endsAt === null ? 'duration' : 'date'}
+                  onMode={(mode) =>
+                    set({
+                      endsAt:
+                        mode === 'duration'
+                          ? null
+                          : wholeMinute(endsAtIn(isDuration(settings.durationMinutes, limits.duration) ? settings.durationMinutes : NEW_DURATION, Date.now())),
+                    })
+                  }
+                  duration={settings.durationMinutes}
+                  endsAt={settings.endsAt ?? Number.NaN}
+                  isValid={
+                    settings.endsAt === null
+                      ? isDuration(settings.durationMinutes, limits.duration)
+                      : isEndValid(settings.endsAt, answer.settings.endsAt, answer.now, limits.duration)
+                  }
+                  onDuration={(durationMinutes) => set({ durationMinutes })}
+                  onEndsAt={(endsAt) => set({ endsAt })}
                 />
               ),
               pingRoleId: isReaction ? undefined : (
@@ -362,12 +382,17 @@ export function GiveawayPage({ server, bot, giveaway }: GiveawayPageProps) {
             }
           : {
               endsAt: (
-                <DurationInput
+                <EndInput
                   id={idOf('endsAt')}
                   label={t('settings.endsAt.label')}
-                  value={settings.endsAt === null ? null : minutesLeft(settings.endsAt, answer.now)}
-                  isValid={settings.endsAt === answer.settings.endsAt || isDuration(minutesLeft(settings.endsAt ?? Number.NaN, answer.now), limits.duration)}
-                  onChange={(minutes) => set({ endsAt: endsAtIn(minutes ?? Number.NaN, answer.now) })}
+                  from='now'
+                  mode={endMode}
+                  onMode={setEndMode}
+                  duration={settings.endsAt === null ? Number.NaN : minutesLeft(settings.endsAt, answer.now)}
+                  endsAt={settings.endsAt ?? Number.NaN}
+                  isValid={isEndValid(settings.endsAt, answer.settings.endsAt, answer.now, limits.duration)}
+                  onDuration={(minutes) => set({ endsAt: endsAtIn(minutes, answer.now) })}
+                  onEndsAt={(endsAt) => set({ endsAt })}
                 />
               ),
             }),
@@ -489,6 +514,12 @@ export function GiveawaySkeleton() {
   const select = <Skeleton className={`h-8 rounded-lg ${SELECT_WIDTH}`} />;
   const duration = <Skeleton className='h-8 w-58 rounded-lg' />;
   const number = <Skeleton className='h-8 w-28 rounded-lg' />;
+  const end = (
+    <div className='flex flex-col items-start gap-2'>
+      <Skeleton className='h-7.25 w-37 rounded-lg' />
+      {duration}
+    </div>
+  );
   const picker = <Skeleton className='h-7 w-28 rounded-lg' />;
   return (
     <div aria-busy>
@@ -503,7 +534,7 @@ export function GiveawaySkeleton() {
           host: select,
           winnerCount: number,
           channelId: select,
-          durationMinutes: duration,
+          durationMinutes: end,
           pingRoleId: select,
           requiredRoleIds: picker,
           blockedRoleIds: picker,

@@ -2445,6 +2445,11 @@
         "reactionHint": "Man reagiert auf eine Nachricht, die schon da ist, z. B. deine Ankündigung."
       }
     },
+    "end": {
+      "for": "Läuft für",
+      "in": "Endet in",
+      "at": "Endet am"
+    },
     "preview": {
       "hint": "So sieht der Post in Discord aus, wie er gespeichert ist. Ein Entwurf wird gezeigt, als würde er jetzt starten.",
       "hintReaction": "Deine Nachricht mit der Reaktion zum Mitmachen. Der Bot fügt sie beim Start hinzu und nimmt sie am Ende wieder weg."
@@ -2476,12 +2481,12 @@
         "hint": "Wo es gepostet wird, wenn du es startest."
       },
       "durationMinutes": {
-        "label": "Läuft für",
-        "hint": "Ab dem Start gezählt."
+        "label": "Ende",
+        "hint": "Eine Dauer ab dem Start oder ein Datum mit Uhrzeit in deiner Zeitzone."
       },
       "endsAt": {
-        "label": "Endet in",
-        "hint": "Ab jetzt. Änder es, um es früher zu beenden oder länger laufen zu lassen."
+        "label": "Ende",
+        "hint": "Eine Dauer ab jetzt oder ein Datum mit Uhrzeit in deiner Zeitzone. Änder es, um es früher zu beenden oder länger laufen zu lassen."
       },
       "pingRoleId": {
         "label": "Ping",

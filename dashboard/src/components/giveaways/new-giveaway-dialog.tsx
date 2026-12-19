@@ -9,8 +9,9 @@ import { toast } from 'sonner';
 
 import { createGiveaway } from '@/app/dashboard/[serverId]/giveaways/actions';
 import { EmojiPicker, PickedEmoji, written } from '@/components/editor/emoji-picker';
+import { EndInput, type EndMode } from '@/components/giveaways/end-input';
 import { ChannelSelect } from '@/components/settings/channel-select';
-import { DurationInput, isDuration } from '@/components/settings/duration-input';
+import { isDuration } from '@/components/settings/duration-input';
 import { LinkField } from '@/components/settings/link-field';
 import { NumberInput } from '@/components/settings/target-list';
 import { Button } from '@/components/ui/button';
@@ -19,11 +20,9 @@ import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useLeaving } from '@/components/unsaved-provider';
-import { GIVEAWAY_CHANNELS, isWinnerCount } from '@/lib/giveaways';
+import { endsAtIn, GIVEAWAY_CHANNELS, isEndValid, isWinnerCount, NEW_DURATION, wholeMinute } from '@/lib/giveaways';
 import { serverPath } from '@/lib/pages';
 
-/** A day, which most giveaways run for, like /giveaway suggests. */
-const NEW_DURATION = 24 * 60;
 /** What a giveaway on a message enters with, unless another is picked, like in Discord. */
 const NEW_EMOJI = '🎉';
 
@@ -46,6 +45,8 @@ export function NewGiveawayDialog({ server, answer, isFull }: NewGiveawayDialogP
   const id = useId();
   const { limits } = answer;
   const [isOpen, setIsOpen] = useState(false);
+  // When it was opened, which a date is checked against, as the page can't look at the clock while it draws
+  const [openedAt, setOpenedAt] = useState(0);
   const [isCreating, startCreating] = useTransition();
   const [prize, setPrize] = useState('');
   const [kind, setKind] = useState<Kind>('button');
@@ -53,15 +54,25 @@ export function NewGiveawayDialog({ server, answer, isFull }: NewGiveawayDialogP
   const [link, setLink] = useState('');
   const [emoji, setEmoji] = useState(NEW_EMOJI);
   const [winnerCount, setWinnerCount] = useState(1);
-  const [duration, setDuration] = useState<number | null>(NEW_DURATION);
+  const [duration, setDuration] = useState(NEW_DURATION);
+  const [endMode, setEndMode] = useState<EndMode>('duration');
+  const [endsAt, setEndsAt] = useState(Number.NaN);
+  const isDurationValid = isDuration(duration, limits.duration);
+  const isEndReady = endMode === 'duration' ? isDurationValid : isEndValid(endsAt, null, openedAt, limits.duration);
   const place = kind === 'reaction' ? (link.trim() ? { messageLink: link.trim(), emoji } : null) : channelId ? { channelId } : null;
-  const isReady =
-    prize.trim() !== '' && place !== null && isWinnerCount(winnerCount, limits.winners) && duration !== null && isDuration(duration, limits.duration);
+  const isReady = prize.trim() !== '' && place !== null && isWinnerCount(winnerCount, limits.winners) && isEndReady;
 
   function create(event: React.FormEvent) {
     event.preventDefault();
-    if (!isReady || !place || duration === null) return;
-    const input: GiveawayCreateInput = { prize: prize.trim(), winnerCount, durationMinutes: duration, ...place };
+    if (!isReady || !place) return;
+    // With a date, the duration only stays for when the date is taken away again on its page
+    const input: GiveawayCreateInput = {
+      prize: prize.trim(),
+      winnerCount,
+      durationMinutes: isDurationValid ? duration : NEW_DURATION,
+      ...(endMode === 'date' && { endsAt }),
+      ...place,
+    };
     startCreating(async () => {
       const result = await createGiveaway(server.id, input).catch(() => ({ error: 'unavailable' }) as const);
       if ('error' in result) {
@@ -74,7 +85,14 @@ export function NewGiveawayDialog({ server, answer, isFull }: NewGiveawayDialogP
   }
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !isCreating && setIsOpen(open)}>
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (isCreating) return;
+        setIsOpen(open);
+        if (open) setOpenedAt(Date.now());
+      }}
+    >
       <DialogTrigger asChild>
         <Button variant='outline' className='shrink-0' disabled={isFull}>
           <Plus />
@@ -157,12 +175,21 @@ export function NewGiveawayDialog({ server, answer, isFull }: NewGiveawayDialogP
             </Field>
             <Field className='w-auto gap-1.5'>
               <FieldLabel htmlFor={`${id}-duration`}>{tSettings('durationMinutes.label')}</FieldLabel>
-              <DurationInput
+              <EndInput
                 id={`${id}-duration`}
                 label={tSettings('durationMinutes.label')}
-                value={duration}
-                isValid={isDuration(duration, limits.duration)}
-                onChange={setDuration}
+                from='start'
+                mode={endMode}
+                onMode={(mode) => {
+                  setEndMode(mode);
+                  // A date starts where the duration would end, if the giveaway was started now
+                  if (mode === 'date' && Number.isNaN(endsAt)) setEndsAt(wholeMinute(endsAtIn(isDurationValid ? duration : NEW_DURATION, Date.now())));
+                }}
+                duration={duration}
+                endsAt={endsAt}
+                isValid={isEndReady}
+                onDuration={setDuration}
+                onEndsAt={setEndsAt}
               />
             </Field>
           </div>
