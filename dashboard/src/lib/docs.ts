@@ -1,5 +1,7 @@
 import type { Messages } from 'next-intl';
 import type { FeatureName } from 'bot/api';
+
+import { featureAt } from '@/lib/pages';
 import {
   AlarmClock,
   BookOpen,
@@ -116,4 +118,22 @@ export function guideFor(feature: FeatureName) {
   const guide = GUIDES.find((candidate) => candidate.feature === feature);
   if (!guide) throw new Error(`There's no guide for ${feature}`);
   return guide;
+}
+
+/** The guides for pages of the dashboard that aren't a feature's settings, a server's or their own, by their path. The others are about the dashboard itself. */
+const PAGE_GUIDES: Record<string, GuideSlug> = {
+  cases: 'moderation',
+  reminders: 'reminders',
+  birthday: 'birthdays',
+  'friend-codes': 'friend-codes',
+  away: 'away',
+};
+
+/** The guide for a page of the dashboard, like a feature's for its settings, or none for the admin pages. */
+export function guideAt(address: string): GuideSlug | null {
+  const feature = featureAt(address);
+  if (feature) return guideFor(feature.feature).slug;
+  const [, dashboard, server, path] = address.split('/');
+  if (dashboard !== 'dashboard' || !server || server === 'admin') return null;
+  return (path && PAGE_GUIDES[path]) || 'dashboard';
 }

@@ -349,6 +349,7 @@
     },
     "changeFeature": "{name} ändern",
     "setUpFeature": "{name} einrichten",
+    "docsFor": "Anleitung: {name}",
     "leaderboards": {
       "leveling": "Leveling-Bestenliste",
       "counting": "Zähl-Bestenliste"

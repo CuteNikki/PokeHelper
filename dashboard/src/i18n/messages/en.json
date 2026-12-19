@@ -349,6 +349,7 @@
     },
     "changeFeature": "Change {name}",
     "setUpFeature": "Set up {name}",
+    "docsFor": "Guide: {name}",
     "leaderboards": {
       "leveling": "Leveling leaderboard",
       "counting": "Counting leaderboard"
