@@ -29,6 +29,7 @@ The bot only stores what its features need. Everything is tied to Discord IDs, w
 - **Tickets:** the tickets you opened, with their type and number, what you answered to their questions, how you rated them, and when they were opened, answered and closed, the tickets you were added to, and the ones you claimed or closed as staff. What's said in a ticket is in its channel on Discord, not in the database.
 - **Suggestions:** the suggestions you made with `/suggest`, with their text, number, status and the reason staff gave, whether you posted them anonymously, your votes on suggestions, and the ones you gave a status as staff. Staff can see who made an anonymous suggestion, and who voted which way.
 - **Away status:** whether you're away with `/afk`, since when and why, and the messages that mentioned you meanwhile, with who sent them and where, so you can be sent the list when you're back. If you mention someone who's away, your message is noted for them the same way. This is the same in every server.
+- **How you use the bot:** how often you used each of its commands, buttons, menus and popups, per server and day, without what you entered. A server's staff see the members who used it most on the server's insights page in the dashboard.
 - **Roles the bot gave you**, like a birthday role or the weekly or monthly leveling role, so it can take them away again.
 
 - **Leaderboards on the website:** whether you hid yourself there with `/privacy`.
@@ -39,8 +40,9 @@ The bot only stores what its features need. Everything is tied to Discord IDs, w
 - Its giveaways: what's given away, who can enter, how long they run and their posts.
 - Its ticket panels and ticket types, with their staff roles, questions and settings.
 - Its suggestion settings, with the staff roles.
+- How much it's used, per hour and day: how often each command, button, menu and popup was used, how many messages members wrote in each channel, and how many members joined and left, only as numbers, without who. The totals of all servers together are shown on the website.
 
-**Legal basis:** providing the features you and your server use (Art. 6(1)(b) GDPR). Your birthday and friend codes are only stored because you entered them yourself, to have your birthday announced and to share your codes. Moderation cases are kept for the legitimate interest of a server's staff in moderating their server (Art. 6(1)(f) GDPR).
+**Legal basis:** providing the features you and your server use (Art. 6(1)(b) GDPR). Your birthday and friend codes are only stored because you entered them yourself, to have your birthday announced and to share your codes. Moderation cases are kept for the legitimate interest of a server's staff in moderating their server (Art. 6(1)(f) GDPR). How the bot is used is counted for the legitimate interest of a server's staff in seeing how their server uses it, and ours in improving it (Art. 6(1)(f) GDPR).
 
 ## Messages
 
@@ -114,6 +116,7 @@ The bot's developer can see every server the bot is on, on a page of the dashboa
 - **Action counts** stay until you delete your data with `/privacy`, which deletes the counts of actions you did and the ones done with you, as they aren't tied to one server.
 - **Hiding yourself** on the website's leaderboards lasts until you show yourself again, or delete your data with `/privacy`, which also deletes this choice.
 - **Temporary voice channels** are forgotten once they're deleted. Saved settings for your next channel stay until you delete them with `/privacy`.
+- **Usage** by the hour is kept for 30 days, and by the day until the server's data is deleted. How often you used the bot is kept for 90 days, and deleting your data with `/privacy` deletes it.
 - **The bot's own log** is kept for 14 days.
 - **Backups** are kept for a week.
 - Server managers can reset the settings of a feature, like with `/logs-config reset`, or delete all of the server's data with `/privacy`.

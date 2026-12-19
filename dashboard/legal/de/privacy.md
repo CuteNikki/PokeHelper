@@ -29,6 +29,7 @@ Der Bot speichert nur, was seine Funktionen brauchen. Alles hängt an Discord-ID
 - **Tickets:** die Tickets, die du geöffnet hast, mit Typ und Nummer, was du auf die Fragen geantwortet hast, wie du sie bewertet hast und wann sie geöffnet, beantwortet und geschlossen wurden, die Tickets, zu denen du hinzugefügt wurdest, und die, die du als Teammitglied übernommen oder geschlossen hast. Was in einem Ticket geschrieben wird, steht in seinem Kanal auf Discord und nicht in der Datenbank.
 - **Vorschläge:** die Vorschläge, die du mit `/suggest` gemacht hast, mit Text, Nummer, Status und dem Grund des Teams, ob du sie anonym gepostet hast, deine Stimmen zu Vorschlägen und die, denen du als Teammitglied einen Status gegeben hast. Das Team kann sehen, von wem ein anonymer Vorschlag ist und wer wie abgestimmt hat.
 - **Abwesenheit:** ob du mit `/afk` abwesend bist, seit wann und warum, und die Nachrichten, die dich in der Zeit erwähnt haben, mit von wem und wo, damit du die Liste bekommst, wenn du zurück bist. Erwähnst du jemanden, der abwesend ist, wird deine Nachricht genauso für die Person notiert. Das gilt auf jedem Server gleich.
+- **Wie du den Bot nutzt:** wie oft du jeden seiner Befehle, Buttons, Menüs und Popups benutzt hast, pro Server und Tag, ohne was du eingegeben hast. Das Team eines Servers sieht auf der Insights-Seite des Servers im Dashboard, wer ihn am meisten benutzt hat.
 - **Rollen, die dir der Bot gegeben hat**, wie eine Geburtstagsrolle oder die Rolle für die Woche oder den Monat beim Leveling, damit er sie wieder wegnehmen kann.
 
 - **Bestenlisten auf der Website:** ob du dich dort mit `/privacy` versteckt hast.
@@ -39,8 +40,9 @@ Der Bot speichert nur, was seine Funktionen brauchen. Alles hängt an Discord-ID
 - Seine Giveaways: was verlost wird, wer mitmachen kann, wie lange sie laufen und ihre Posts.
 - Seine Ticket-Panels und Ticket-Typen, mit Team-Rollen, Fragen und Einstellungen.
 - Seine Einstellungen für Vorschläge, mit den Team-Rollen.
+- Wie viel er genutzt wird, pro Stunde und Tag: wie oft jeder Befehl, Button, jedes Menü und Popup benutzt wurde, wie viele Nachrichten Mitglieder in jedem Kanal geschrieben haben und wie viele Mitglieder beigetreten sind und den Server verlassen haben, nur als Zahlen, ohne wer. Die Summen aller Server zusammen stehen auf der Website.
 
-**Rechtsgrundlage:** Bereitstellung der Funktionen, die du und dein Server nutzen (Art. 6 Abs. 1 lit. b DSGVO). Dein Geburtstag und deine Freundescodes werden nur gespeichert, weil du sie selbst eingetragen hast, damit dir gratuliert wird und du deine Codes teilen kannst. Moderationsfälle werden im berechtigten Interesse des Serverteams gespeichert, seinen Server zu moderieren (Art. 6 Abs. 1 lit. f DSGVO).
+**Rechtsgrundlage:** Bereitstellung der Funktionen, die du und dein Server nutzen (Art. 6 Abs. 1 lit. b DSGVO). Dein Geburtstag und deine Freundescodes werden nur gespeichert, weil du sie selbst eingetragen hast, damit dir gratuliert wird und du deine Codes teilen kannst. Moderationsfälle werden im berechtigten Interesse des Serverteams gespeichert, seinen Server zu moderieren (Art. 6 Abs. 1 lit. f DSGVO). Wie der Bot genutzt wird, wird im berechtigten Interesse des Serverteams gezählt, zu sehen, wie sein Server ihn nutzt, und in unserem, ihn zu verbessern (Art. 6 Abs. 1 lit. f DSGVO).
 
 ## Nachrichten
 
@@ -114,6 +116,7 @@ Wer den Bot entwickelt, kann alle Server sehen, auf denen der Bot ist, auf einer
 - **Zähler für Aktionen** bleiben, bis du deine Daten mit `/privacy` löschst. Dabei werden die Zähler der Aktionen gelöscht, die du gemacht hast, und der, die mit dir gemacht wurden, denn sie gehören nicht zu einem einzelnen Server.
 - **Dass du dich versteckt hast**, auf den Bestenlisten der Website, bleibt gespeichert, bis du dich wieder anzeigst oder deine Daten mit `/privacy` löschst, was auch diese Wahl löscht.
 - **Temporäre Sprachkanäle** werden vergessen, sobald sie gelöscht sind. Gespeicherte Einstellungen für deinen nächsten Kanal bleiben, bis du sie mit `/privacy` löschst.
+- **Nutzung** pro Stunde wird 30 Tage gespeichert und pro Tag, bis die Daten des Servers gelöscht werden. Wie oft du den Bot benutzt hast, wird 90 Tage gespeichert, und wenn du deine Daten mit `/privacy` löschst, wird es gelöscht.
 - **Das eigene Log des Bots** wird 14 Tage gespeichert.
 - **Backups** werden eine Woche gespeichert.
 - Wer einen Server verwaltet, kann die Einstellungen einer Funktion zurücksetzen, zum Beispiel mit `/logs-config reset`, oder mit `/privacy` alle Daten des Servers löschen.
