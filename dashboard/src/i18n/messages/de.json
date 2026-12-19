@@ -347,17 +347,12 @@
       "saved": "{count} gespeichert",
       "notSetUp": "Ungenutzt"
     },
-    "change": "Ändern",
     "changeFeature": "{name} ändern",
-    "setUp": "Einrichten",
     "setUpFeature": "{name} einrichten",
-    "docs": "Anleitung",
-    "docsOf": "Anleitung zu {name}",
     "leaderboards": {
       "leveling": "Leveling-Bestenliste",
       "counting": "Zähl-Bestenliste"
     },
-    "inDiscord": "In Discord einrichten:",
     "unsaved": {
       "bar": "Nicht gespeicherte Änderungen",
       "saved": "Gespeichert",
@@ -369,12 +364,10 @@
     },
     "cards": {
       "welcome": {
-        "title": "Willkommen",
-        "about": "Begrüß, wer neu kommt"
+        "title": "Willkommen"
       },
       "farewell": {
-        "title": "Abschied",
-        "about": "Verabschiede, wer geht"
+        "title": "Abschied"
       },
       "join-roles": {
         "title": "Beitrittsrollen",

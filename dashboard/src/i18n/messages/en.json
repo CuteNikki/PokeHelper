@@ -347,17 +347,12 @@
       "saved": "{count} saved",
       "notSetUp": "Not set up"
     },
-    "change": "Change",
     "changeFeature": "Change {name}",
-    "setUp": "Set up",
     "setUpFeature": "Set up {name}",
-    "docs": "Docs",
-    "docsOf": "Docs for {name}",
     "leaderboards": {
       "leveling": "Leveling leaderboard",
       "counting": "Counting leaderboard"
     },
-    "inDiscord": "Set up in Discord:",
     "unsaved": {
       "bar": "Unsaved changes",
       "saved": "Saved",
@@ -369,12 +364,10 @@
     },
     "cards": {
       "welcome": {
-        "title": "Welcome",
-        "about": "Greet who joins"
+        "title": "Welcome"
       },
       "farewell": {
-        "title": "Farewell",
-        "about": "Say goodbye to who leaves"
+        "title": "Farewell"
       },
       "join-roles": {
         "title": "Join roles",

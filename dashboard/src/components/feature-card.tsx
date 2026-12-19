@@ -1,13 +1,11 @@
-import { useLocale, useTranslations } from 'next-intl';
-import { ArrowRight, BookOpen } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import type { FeatureState } from 'bot/api';
 import { cn } from 'cn';
 import Link from 'next/link';
 
 import { FeatureSwitch } from '@/components/feature-switch';
 import { Skeleton } from '@/components/ui/skeleton';
-import { guideFor, guidePath } from '@/lib/docs';
-import { localizeCommand } from '@/lib/reference';
+import { guideFor } from '@/lib/docs';
 import { cardOf, type FeaturePage, serverPath } from '@/lib/pages';
 
 interface FeatureCardProps {
@@ -31,73 +29,34 @@ function State({ serverId, page, state, name }: FeatureCardProps & { name: strin
   return count ? t('saved', { count }) : t('notSetUp');
 }
 
-/** What can be done with a card, above the link that covers all of it. */
-const LINK = 'flex items-center gap-1 rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50';
 /** Makes a link cover its card, so clicking anywhere on it works. */
-const COVER = 'outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-3 focus-visible:after:ring-ring/50';
+const COVER = 'outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-3 focus-visible:after:ring-ring/50';
 
-/** A feature of a server: whether it's on, and the ways to its page here and to its guide. */
+/** A feature of a server on one line: its name, which opens its page, and whether it's on. */
 export function FeatureCard({ serverId, page, state }: FeatureCardProps) {
   const t = useTranslations();
-  const locale = useLocale();
   const guide = guideFor(page.feature);
   const name = page.card ? t(`dashboard.cards.${page.card.name}.title`) : t(`guides.${guide.slug}.title`);
   const Icon = page.card?.icon ?? guide.icon;
   const isSetUp = !state || state.enabled !== null || Boolean(state.count);
-  const change = (
-    <>
-      {t(isSetUp ? 'dashboard.change' : 'dashboard.setUp')} <ArrowRight className='size-3.5' />
-    </>
-  );
-  const docs = (
-    <>
-      <BookOpen className='size-3.5' /> {t('dashboard.docs')}
-    </>
-  );
+  const title = 'min-w-0 flex-1 font-heading leading-tight font-extrabold wrap-break-word';
   return (
-    <div className={cn('relative flex h-full gap-3 rounded-2xl border bg-muted/40 p-5', serverId && 'lift')}>
-      <Icon className='mt-0.5 size-5 shrink-0 text-primary dark:text-ring' />
-      <div className='flex min-w-0 flex-1 flex-col gap-1'>
-        <div className='flex items-start justify-between gap-2'>
-          <h4 className='min-w-0 font-heading text-lg leading-tight font-extrabold wrap-break-word'>{name}</h4>
-          <div className='relative z-10 flex h-6 shrink-0 items-center gap-2 text-xs text-muted-foreground'>
-            <State serverId={serverId} page={page} state={state} name={name} />
-          </div>
-        </div>
-        <p className='text-sm text-muted-foreground'>{page.card ? t(`dashboard.cards.${page.card.name}.about`) : t(`guides.${guide.slug}.about`)}</p>
-        {!page.path && (
-          <p className='mt-1 text-sm text-muted-foreground'>
-            {t('dashboard.inDiscord')} <code className='font-mono text-xs text-foreground'>{localizeCommand(page.command, locale)}</code>
-          </p>
-        )}
-        {/* At the bottom, so they line up with the ones of the cards beside it */}
-        <div className='mt-auto flex items-center justify-between gap-4 pt-2 text-sm font-medium'>
-          {page.path &&
-            (serverId ? (
-              <Link
-                href={serverPath(serverId, page.path)}
-                prefetch={false}
-                aria-label={t(isSetUp ? 'dashboard.changeFeature' : 'dashboard.setUpFeature', { name })}
-                className={cn(LINK, COVER, 'text-primary dark:text-ring')}
-              >
-                {change}
-              </Link>
-            ) : (
-              <span className={cn(LINK, 'text-primary dark:text-ring')}>{change}</span>
-            ))}
-          {serverId ? (
-            <Link
-              href={guidePath(guide.slug)}
-              prefetch={false}
-              aria-label={t('dashboard.docsOf', { name })}
-              className={cn(LINK, 'text-muted-foreground transition-colors hover:text-foreground', page.path ? 'relative z-10' : COVER)}
-            >
-              {docs}
-            </Link>
-          ) : (
-            <span className={cn(LINK, 'text-muted-foreground')}>{docs}</span>
-          )}
-        </div>
+    <div className={cn('relative flex h-full min-h-14 items-center gap-3 rounded-xl border bg-muted/40 px-4 py-3', serverId && page.path && 'lift')}>
+      <Icon aria-hidden className='size-5 shrink-0 text-primary dark:text-ring' />
+      {serverId && page.path ? (
+        <Link
+          href={serverPath(serverId, page.path)}
+          prefetch={false}
+          aria-label={t(isSetUp ? 'dashboard.changeFeature' : 'dashboard.setUpFeature', { name })}
+          className={cn(title, COVER)}
+        >
+          {name}
+        </Link>
+      ) : (
+        <span className={title}>{name}</span>
+      )}
+      <div className='relative z-10 flex h-6 shrink-0 items-center gap-2 text-xs text-muted-foreground'>
+        <State serverId={serverId} page={page} state={state} name={name} />
       </div>
     </div>
   );
