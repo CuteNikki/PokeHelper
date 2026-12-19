@@ -8,6 +8,7 @@ import { useTimeZone } from '@/components/local-time';
 import { PageHeader } from '@/components/page-header';
 import { SETTINGS_PAGE } from '@/components/settings/list-setting';
 import { Section } from '@/components/settings/section';
+import { usePermissionName } from '@/hooks/use-permission-name';
 
 export const CASE_ICONS: Record<CaseType, LucideIcon> = {
   warn: TriangleAlert,
@@ -26,13 +27,6 @@ export function caseStateOf(modCase: CaseSummary, now: number): CaseState {
   if (modCase.endedAt !== null) return 'ended';
   if (modCase.expiresAt === null) return modCase.type === 'ban' ? 'forGood' : null;
   return modCase.expiresAt > now ? 'running' : 'ranOut';
-}
-
-/** A permission as Discord shows it, like Ban Members, for the ones cases need, or spelled out from its code name for any other. */
-function usePermissionName() {
-  const t = useTranslations('casesPage.permissions');
-  type Name = Parameters<typeof t>[0];
-  return (permission: string) => (t.has(permission as Name) ? t(permission as Name) : permission.replace(/(?<=[a-z])(?=[A-Z])/g, ' '));
 }
 
 /** Why someone can't change a case, in words, with the name of who it's about. */

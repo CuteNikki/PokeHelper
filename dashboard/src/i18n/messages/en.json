@@ -467,11 +467,6 @@
       "title": "Only for moderators",
       "text": "A server's cases are only for members with the Moderate Members permission, like /cases in Discord."
     },
-    "permissions": {
-      "ModerateMembers": "Moderate Members",
-      "KickMembers": "Kick Members",
-      "BanMembers": "Ban Members"
-    },
     "issues": {
       "self": "You can't do that to yourself.",
       "bot": "Nobody can do that to the bot.",
@@ -579,6 +574,73 @@
         "done": "Deleted the case."
       }
     }
+  },
+  "commandsPage": {
+    "title": "Command permissions",
+    "access": {
+      "loginAgain": "To change who can use commands, log in again so Discord lets the dashboard do it.",
+      "loginButton": "Log in again",
+      "manageRoles": "Discord only lets members with the Manage Roles permission change who can use commands."
+    },
+    "all": {
+      "title": "All commands",
+      "hint": "Who can use the bot's commands, unless a command has its own settings. The same as Server Settings > Integrations in Discord."
+    },
+    "list": {
+      "title": "Commands",
+      "hint": "Give a command its own settings to make it different from the rest.",
+      "none": "The bot has no commands right now.",
+      "synced": "Synced",
+      "own": "{count, plural, one {# own setting} other {# own settings}}",
+      "search": "Search commands",
+      "noMatch": "No command has that name."
+    },
+    "kinds": {
+      "slash": "Slash command",
+      "user": "Menu on members",
+      "message": "Menu on messages"
+    },
+    "defaults": {
+      "everyone": "Everyone can use it.",
+      "admins": "Only admins can use it.",
+      "needs": "Members with {permissions} can use it."
+    },
+    "editor": {
+      "members": "Roles and members",
+      "channels": "Channels",
+      "noMembers": "Nothing yet, so it goes by the permissions the commands need.",
+      "noChannels": "Nothing yet, so the commands work in every channel.",
+      "allChannels": "All channels",
+      "allow": "Allowed",
+      "deny": "Not allowed",
+      "addMember": "Add a member",
+      "searchMember": "Search members by name or ID",
+      "typeName": "Type a name or an ID.",
+      "searching": "Searching..."
+    },
+    "item": {
+      "back": "Command permissions",
+      "about": "Command",
+      "facts": {
+        "description": "What it does",
+        "default": "Without settings"
+      },
+      "permissions": "Permissions",
+      "own": {
+        "label": "Own settings",
+        "hint": "When this is off, the command goes by the settings for all commands."
+      },
+      "emptyProblem": "Add a role, member or channel, or turn its own settings off."
+    }
+  },
+  "permissionNames": {
+    "Administrator": "Administrator",
+    "BanMembers": "Ban Members",
+    "KickMembers": "Kick Members",
+    "ManageChannels": "Manage Channels",
+    "ManageGuild": "Manage Server",
+    "ManageMessages": "Manage Messages",
+    "ModerateMembers": "Moderate Members"
   },
   "admin": {
     "title": "Admin",
@@ -697,7 +759,9 @@
     "uploads": "Uploaded pictures can be up to 10 MB, also all of a message together.",
     "notModerator": "Only members who can moderate members can do that.",
     "caseIssue": "You can't change this case anymore. The page now says why.",
-    "notRunning": "It isn't on anymore, so its end can't be changed."
+    "notRunning": "It isn't on anymore, so its end can't be changed.",
+    "loginAgain": "Discord needs you to log in again for this. Log out and back in, then try again.",
+    "discordRefused": "Discord didn't allow that. You need the Manage Roles permission and to be able to use the command yourself."
   },
   "pickers": {
     "pickChannel": "Pick a channel",

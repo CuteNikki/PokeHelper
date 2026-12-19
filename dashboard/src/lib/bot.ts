@@ -18,6 +18,8 @@ import type {
   AdminServersAnswer,
   ApiErrorAnswer,
   ApiErrorCode,
+  CommandsAnswer,
+  MemberSearchAnswer,
   BirthdaysAnswer,
   BirthdaysSaveInput,
   BotAnswer,
@@ -201,6 +203,10 @@ export const putSuggestions = (userId: string, serverId: string, input: Suggesti
   ask<SuggestionsAnswer>(userId, `${serverPath(serverId)}/suggestions`, 'PUT', input);
 
 /** A page of a server's cases, counted from 1, of one type or all, about a member found by ID or name, or everyone. */
+export const fetchCommands = (userId: string, serverId: string) => ask<CommandsAnswer>(userId, `${serverPath(serverId)}/commands`);
+export const searchMembers = (userId: string, serverId: string, search: string) =>
+  ask<MemberSearchAnswer>(userId, `${serverPath(serverId)}/member-search?${new URLSearchParams({ search })}`);
+
 export interface CaseListQuery {
   type: CaseType | null;
   search: string;

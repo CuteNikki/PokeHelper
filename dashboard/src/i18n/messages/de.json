@@ -467,11 +467,6 @@
       "title": "Nur für die Moderation",
       "text": "Die Fälle eines Servers sehen nur Mitglieder, die andere in den Timeout schicken dürfen, wie bei /cases in Discord."
     },
-    "permissions": {
-      "ModerateMembers": "Mitglieder in den Timeout schicken",
-      "KickMembers": "Mitglieder kicken",
-      "BanMembers": "Mitglieder bannen"
-    },
     "issues": {
       "self": "Das kannst du nicht mit dir selbst machen.",
       "bot": "Das kann niemand mit dem Bot machen.",
@@ -579,6 +574,73 @@
         "done": "Der Fall wurde gelöscht."
       }
     }
+  },
+  "commandsPage": {
+    "title": "Befehlsrechte",
+    "access": {
+      "loginAgain": "Melde dich noch einmal an, damit Discord das Dashboard ändern lässt, wer Befehle nutzen kann.",
+      "loginButton": "Neu anmelden",
+      "manageRoles": "Discord lässt nur Mitglieder mit der Berechtigung Rollen verwalten ändern, wer Befehle nutzen kann."
+    },
+    "all": {
+      "title": "Alle Befehle",
+      "hint": "Wer die Befehle des Bots nutzen kann, außer ein Befehl hat eigene Einstellungen. Das Gleiche wie Servereinstellungen > Integrationen in Discord."
+    },
+    "list": {
+      "title": "Befehle",
+      "hint": "Gib einem Befehl eigene Einstellungen, damit er anders ist als die anderen.",
+      "none": "Der Bot hat gerade keine Befehle.",
+      "synced": "Synchronisiert",
+      "own": "{count, plural, one {# eigene Einstellung} other {# eigene Einstellungen}}",
+      "search": "Befehle suchen",
+      "noMatch": "Kein Befehl hat diesen Namen."
+    },
+    "kinds": {
+      "slash": "Slash-Befehl",
+      "user": "Menü bei Mitgliedern",
+      "message": "Menü bei Nachrichten"
+    },
+    "defaults": {
+      "everyone": "Alle können ihn nutzen.",
+      "admins": "Nur Admins können ihn nutzen.",
+      "needs": "Mitglieder mit {permissions} können ihn nutzen."
+    },
+    "editor": {
+      "members": "Rollen und Mitglieder",
+      "channels": "Kanäle",
+      "noMembers": "Noch nichts, also zählen die Berechtigungen, die die Befehle brauchen.",
+      "noChannels": "Noch nichts, also gehen die Befehle in jedem Kanal.",
+      "allChannels": "Alle Kanäle",
+      "allow": "Erlaubt",
+      "deny": "Nicht erlaubt",
+      "addMember": "Mitglied hinzufügen",
+      "searchMember": "Mitglieder nach Name oder ID suchen",
+      "typeName": "Gib einen Namen oder eine ID ein.",
+      "searching": "Wird gesucht..."
+    },
+    "item": {
+      "back": "Befehlsrechte",
+      "about": "Befehl",
+      "facts": {
+        "description": "Was er macht",
+        "default": "Ohne Einstellungen"
+      },
+      "permissions": "Rechte",
+      "own": {
+        "label": "Eigene Einstellungen",
+        "hint": "Ist das aus, gelten für den Befehl die Einstellungen für alle Befehle."
+      },
+      "emptyProblem": "Füge eine Rolle, ein Mitglied oder einen Kanal hinzu, oder schalte die eigenen Einstellungen aus."
+    }
+  },
+  "permissionNames": {
+    "Administrator": "Administrator",
+    "BanMembers": "Mitglieder bannen",
+    "KickMembers": "Mitglieder kicken",
+    "ManageChannels": "Kanäle verwalten",
+    "ManageGuild": "Server verwalten",
+    "ManageMessages": "Nachrichten verwalten",
+    "ModerateMembers": "Mitglieder in den Timeout schicken"
   },
   "admin": {
     "title": "Admin",
@@ -697,7 +759,9 @@
     "uploads": "Hochgeladene Bilder können bis zu 10 MB groß sein, auch alle einer Nachricht zusammen.",
     "notModerator": "Das können nur Mitglieder, die Mitglieder moderieren dürfen.",
     "caseIssue": "Du kannst diesen Fall nicht mehr ändern. Die Seite sagt jetzt, warum.",
-    "notRunning": "Er läuft nicht mehr, darum lässt sich sein Ende nicht ändern."
+    "notRunning": "Er läuft nicht mehr, darum lässt sich sein Ende nicht ändern.",
+    "loginAgain": "Discord braucht dafür eine neue Anmeldung. Melde dich ab und wieder an, dann versuch es noch einmal.",
+    "discordRefused": "Discord hat das nicht erlaubt. Du brauchst die Berechtigung Rollen verwalten und musst den Befehl selbst nutzen können."
   },
   "pickers": {
     "pickChannel": "Kanal auswählen",

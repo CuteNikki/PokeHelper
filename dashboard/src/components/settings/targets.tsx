@@ -54,15 +54,19 @@ interface TargetPickerProps {
   max: number;
   /** Whether only roles that can be given are offered. */
   givable?: boolean;
+  /** What's offered first, which isn't a role or channel of its own, like everyone. */
+  special?: { id: string; name: string; label: React.ReactNode }[];
+  /** Whether every channel is offered, also stages and those the bot can't see, and categories only group them. */
+  everyChannel?: boolean;
   /** Pick or unpick one. */
   onToggle: (id: string) => void;
 }
 
 /** A button that opens a searchable list of the server's channels or roles, to pick several in a row. */
-export function TargetPicker({ kind, server, picked, max, givable = false, onToggle }: TargetPickerProps) {
+export function TargetPicker({ kind, server, picked, max, givable = false, special = [], everyChannel = false, onToggle }: TargetPickerProps) {
   const t = useTranslations('pickers');
   const isFull = picked.length >= max;
-  const item = (id: string, name: string, className?: string) => (
+  const item = (id: string, name: string, className?: string, label: React.ReactNode = <TargetName kind={kind} id={id} server={server} />) => (
     <CommandItem
       key={id}
       value={id}
@@ -72,13 +76,13 @@ export function TargetPicker({ kind, server, picked, max, givable = false, onTog
       className={className}
       onSelect={() => onToggle(id)}
     >
-      <TargetName kind={kind} id={id} server={server} />
+      {label}
     </CommandItem>
   );
 
   const roles = server.roles.filter((role) => !givable || role.canGive || picked.includes(role.id));
   // The bot's settings don't take stages, and it doesn't see what happens in channels it has no access to
-  const channels = server.channels.filter((channel) => (channel.kind !== 'stage' && channel.canView) || picked.includes(channel.id));
+  const channels = server.channels.filter((channel) => everyChannel || (channel.kind !== 'stage' && channel.canView) || picked.includes(channel.id));
   const groups = [{ id: null, name: '' }, ...server.categories].map((category) => ({
     category,
     channels: channels.filter((channel) => channel.categoryId === category.id),
@@ -94,17 +98,18 @@ export function TargetPicker({ kind, server, picked, max, givable = false, onTog
       </PopoverTrigger>
       <PopoverContent align='start' className='w-72 gap-0 p-0'>
         <Command filter={searchByName}>
-          <CommandInput placeholder={t(kind === 'role' ? 'searchRole' : 'searchChannel')} />
+          <CommandInput placeholder={t(kind === 'role' ? 'searchRole' : everyChannel ? 'searchTextChannel' : 'searchChannel')} />
           <CommandList>
             <CommandEmpty>{t('none')}</CommandEmpty>
+            {special.length > 0 && <CommandGroup>{special.map((entry) => item(entry.id, entry.name, undefined, entry.label))}</CommandGroup>}
             {kind === 'role' ? (
               <CommandGroup>{roles.map((role) => item(role.id, role.name))}</CommandGroup>
             ) : (
               groups.map(({ category, channels: list }) =>
                 category.id === null && list.length === 0 ? null : (
-                  <CommandGroup key={category.id}>
-                    {category.id !== null && item(category.id, category.name, 'font-medium')}
-                    {list.map((channel) => item(channel.id, channel.name, cn(category.id !== null && 'pl-6')))}
+                  <CommandGroup key={category.id} heading={everyChannel ? category.name : undefined}>
+                    {category.id !== null && !everyChannel && item(category.id, category.name, 'font-medium')}
+                    {list.map((channel) => item(channel.id, channel.name, cn(category.id !== null && !everyChannel && 'pl-6')))}
                   </CommandGroup>
                 ),
               )
