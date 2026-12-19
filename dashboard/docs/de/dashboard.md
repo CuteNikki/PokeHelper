@@ -22,7 +22,7 @@ Verlässt du die Seite, ohne zu speichern, wirst du gefragt, was damit passieren
 
 Die Übersicht beginnt mit dem, was Aufmerksamkeit braucht: Vorschläge, die auf eine Antwort warten, Tickets, die niemand übernommen hat, Gewinnspiele, die nie gestartet wurden, und Funktionen, die an sind, aber nichts tun. Darunter siehst du die Aktivität der letzten 7 Tage, die neuesten Fälle und Änderungen, und Buttons, mit denen du direkt ein Gewinnspiel startest oder eine Nachricht schreibst.
 
-Danach kommen alle Funktionen. Der Schalter auf einer Karte schaltet die Funktion aus und wieder ein, ohne dass Einstellungen verloren gehen. Ohne Schalter ist sie noch nicht eingerichtet. **Docs** oben auf jeder Seite öffnet die passende Anleitung in einem neuen Tab.
+Danach kommen alle Funktionen. Der Schalter auf einer Karte schaltet die Funktion aus und wieder ein, ohne dass Einstellungen verloren gehen. Ohne Schalter ist sie noch nicht eingerichtet. **Doku** oben auf jeder Seite öffnet die passende Anleitung in einem neuen Tab.
 
 ## Wer Befehle nutzen kann
 
