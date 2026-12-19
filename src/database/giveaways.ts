@@ -45,6 +45,8 @@ export interface NewDraft {
   prize: string;
   winnerCount: number;
   durationMinutes: number;
+  /** A planned end, which starting keeps, instead of counting the duration from the start. */
+  endsAt?: Date | null;
   /** For a giveaway on a message that's already there: the message, and the emoji its reactions enter with. */
   messageId?: string;
   reactionEmoji?: string;

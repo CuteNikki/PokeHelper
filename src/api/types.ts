@@ -1399,6 +1399,8 @@ export type GiveawayCreateInput = {
   prize: string;
   winnerCount: number;
   durationMinutes: number;
+  /** A planned end in milliseconds, which starting keeps, instead of counting the duration from the start. */
+  endsAt?: number | null;
 } & ({ channelId: string } | { messageLink: string; emoji: string });
 
 export interface GiveawayCreateAnswer {

@@ -222,12 +222,20 @@ async function placeOf(guild: Guild, input: Record<string, unknown>) {
   return { channelId: target.channelId, messageId: message.id, reactionEmoji: asReactionEmoji(guild, input.emoji) };
 }
 
+/** Whether an end, in milliseconds, is as far from now as a giveaway can run. */
+function isEndInRange(endsAt: number) {
+  const minutes = (endsAt - Date.now()) / MINUTE;
+  return minutes >= MIN_DURATION_MINUTES && minutes <= MAX_DURATION_MINUTES;
+}
+
 export async function createGiveawayHere({ guild, member }: Access, body: unknown): Promise<GiveawayCreateAnswer> {
   const input = asFields(body);
   const prize = asText(MAX_PRIZE_LENGTH)(input.prize).trim();
   if (!prize) throw invalid();
   const winnerCount = asWhole(MIN_WINNERS, MAX_WINNERS)(input.winnerCount);
   const durationMinutes = asWhole(MIN_DURATION_MINUTES, MAX_DURATION_MINUTES)(input.durationMinutes);
+  const endsAt = input.endsAt === undefined ? null : orNull(asWhole(0, Number.MAX_SAFE_INTEGER))(input.endsAt);
+  if (endsAt !== null && !isEndInRange(endsAt)) throw invalid();
   const draft = await createDraft({
     guildId: guild.id,
     ...(await placeOf(guild, input)),
@@ -237,6 +245,7 @@ export async function createGiveawayHere({ guild, member }: Access, body: unknow
     prize,
     winnerCount,
     durationMinutes,
+    endsAt: endsAt === null ? null : new Date(endsAt),
   }).catch((error: unknown) => {
     // Someone set one up on the same message after it was checked, as a message can only have one
     throw (error as { code?: string } | null)?.code === 'P2002' ? new ApiError('taken') : error;
@@ -383,10 +392,7 @@ export async function saveGiveawayPage(access: Access, giveawayId: string, body:
     settings.reactionEmoji !== null && settings.reactionEmoji !== current.reactionEmoji ? asReactionEmoji(guild, settings.reactionEmoji) : null;
   // A running one always has its end, and a draft can have a planned one instead of counting its duration from the start
   if (!isDraft && settings.endsAt === null) throw invalid();
-  if (settings.endsAt !== null && settings.endsAt !== current.endsAt) {
-    const minutes = (settings.endsAt - Date.now()) / MINUTE;
-    if (minutes < MIN_DURATION_MINUTES || minutes > MAX_DURATION_MINUTES) throw invalid();
-  }
+  if (settings.endsAt !== null && settings.endsAt !== current.endsAt && !isEndInRange(settings.endsAt)) throw invalid();
 
   // A role can only be required, blocked or give bonus entries
   const bonusIds = settings.bonusRoles.map(({ roleId }) => roleId);
