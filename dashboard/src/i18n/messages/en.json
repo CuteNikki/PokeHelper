@@ -2431,17 +2431,27 @@
       "text": "What you give away, where, to how many and for how long. The rest, like who can enter, comes on its page before you start it.",
       "prizePlaceholder": "Shiny Charizard",
       "create": "Create",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "kind": "How people enter",
+      "emoji": "Emoji to react with",
+      "kinds": {
+        "button": "With a button",
+        "buttonHint": "The bot posts the giveaway with a button to enter.",
+        "reaction": "Reactions on your message",
+        "reactionHint": "People react to a message that's already there, like your announcement."
+      }
     },
     "preview": {
-      "hint": "How the post looks in Discord, as it's saved. A draft is shown as if it started now."
+      "hint": "How the post looks in Discord, as it's saved. A draft is shown as if it started now.",
+      "hintReaction": "Your message with the reaction to enter. The bot adds it when it starts and takes it off at the end."
     },
     "rulesHint": "Everyone can enter unless you set rules. Members who don't meet them are told why when they try.",
     "bonusHint": "Members with these roles get more chances to win, up to {bonus} extra entries each.",
     "settings": {
       "prize": {
         "label": "Prize",
-        "hint": "What's given away, the title of the post."
+        "hint": "What's given away, the title of the post.",
+        "hintReaction": "What's given away, named in the reply with the winners."
       },
       "description": {
         "label": "Description",
@@ -2523,6 +2533,10 @@
       "dmWinners": {
         "label": "Message winners",
         "hint": "Tell winners in a direct message, besides the reply to the post."
+      },
+      "reactionEmoji": {
+        "label": "Emoji",
+        "hint": "What people react with to enter. It can only be changed before the start."
       }
     },
     "status": {
@@ -2561,7 +2575,12 @@
         "text": "All winners are replaced with new ones from everyone else who entered. The new ones get the same prizes.",
         "confirm": "Reroll",
         "keep": "Keep them"
-      }
+      },
+      "draftReaction": "Not started yet. Starting adds the reaction to your message in #{channel}.",
+      "permissionsReaction": "{bot} can't react in #{channel}. It needs to see the channel, read the history, add reactions and send messages there.",
+      "messageGone": "The message was deleted, or its channel was. Make a new giveaway on another message.",
+      "cancelReaction": "It ends without winners, and the bot takes its reaction off. This can't be undone.",
+      "startedReaction": "Started. Reactions on the message count from now on."
     },
     "results": {
       "none": "Nobody won, as nobody who entered could.",
@@ -2578,7 +2597,8 @@
       "title": "Delete {name}?",
       "confirm": "Delete",
       "cancel": "Keep it",
-      "done": "Giveaway deleted."
+      "done": "Giveaway deleted.",
+      "hintReaction": "It's deleted with its entries. Your message stays."
     },
     "problems": {
       "prize": "The giveaway needs a prize.",

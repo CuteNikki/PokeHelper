@@ -38,6 +38,7 @@ export function GiveawayStatus({ server, botName, giveaway, isChanged, onAnswer 
   const [isActing, startActing] = useTransition();
   const { status, settings, problem, url, participants } = giveaway;
   const channel = server.channels.find((entry) => entry.id === settings.channelId)?.name ?? '';
+  const isReaction = settings.reactionEmoji !== null;
 
   function act(action: GiveawayAction, done: string) {
     startActing(async () => {
@@ -55,7 +56,7 @@ export function GiveawayStatus({ server, botName, giveaway, isChanged, onAnswer 
     if (isChanged) return tStatus('unsaved');
     switch (status) {
       case 'draft':
-        return tStatus('draft', { channel });
+        return tStatus(isReaction ? 'draftReaction' : 'draft', { channel });
       case 'active':
         return tStatus('active', { time: format.format(settings.endsAt ?? 0), count: participants });
       case 'ended':
@@ -66,13 +67,14 @@ export function GiveawayStatus({ server, botName, giveaway, isChanged, onAnswer 
   }
 
   const warnings = [
-    ...(problem ? [problem === 'permissions' ? tStatus('permissions', { bot: botName, channel }) : tStatus('channelGone')] : []),
+    ...(problem ? [problem === 'permissions' ? tStatus(isReaction ? 'permissionsReaction' : 'permissions', { bot: botName, channel }) : tStatus(problem)] : []),
     ...(giveaway.isFeatureOn ? [] : [status === 'active' ? tStatus('featureOffRunning') : tStatus('featureOff')]),
   ];
   const confirmTexts = (key: 'endNow' | 'cancel' | 'reroll'): ConfirmTexts => ({
     button: tStatus(`${key}.button`),
     title: tStatus(`${key}.title`),
-    text: tStatus(`${key}.text`),
+    // There's no post to say it was cancelled, only the bot's reaction to take off
+    text: key === 'cancel' && isReaction ? tStatus('cancelReaction') : tStatus(`${key}.text`),
     confirm: tStatus(`${key}.confirm`),
     keep: tStatus(`${key}.keep`),
   });
@@ -98,7 +100,10 @@ export function GiveawayStatus({ server, botName, giveaway, isChanged, onAnswer 
           </Button>
         )}
         {status === 'draft' && (
-          <Button disabled={isChanged || isActing || problem !== null || !giveaway.isFeatureOn} onClick={() => act('start', tStatus('started'))}>
+          <Button
+            disabled={isChanged || isActing || problem !== null || !giveaway.isFeatureOn}
+            onClick={() => act('start', tStatus(isReaction ? 'startedReaction' : 'started'))}
+          >
             <Send />
             {tStatus('start')}
           </Button>

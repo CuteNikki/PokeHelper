@@ -6,8 +6,10 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useId } from 'react';
 
 import { deleteGiveaway, saveGiveaway } from '@/app/dashboard/[serverId]/giveaways/actions';
+import { EmojiPicker, PickedEmoji, written } from '@/components/editor/emoji-picker';
 import { IconButton } from '@/components/editor/icon-button';
 import { MessagePreview } from '@/components/editor/message-preview';
+import { ReactionMessage } from '@/components/giveaways/reaction-message';
 import { GiveawayStatus } from '@/components/giveaways/giveaway-status';
 import { useTimeZone } from '@/components/local-time';
 import { PageHeader } from '@/components/page-header';
@@ -40,6 +42,7 @@ type Control =
   | 'durationMinutes'
   | 'endsAt'
   | 'channelId'
+  | 'reactionEmoji'
   | 'pingRoleId'
   | 'requiredRoleIds'
   | 'requireAllRoles'
@@ -62,15 +65,24 @@ interface LayoutProps {
   /** Who won, for one that's over, which can't be changed anymore. */
   results?: React.ReactNode;
   preview: React.ReactNode;
+  previewHint: string;
   idOf: (control: Control) => string;
   limits: { winners: number; bonus: number; roles: number };
+  /** Whether it's on a message that's already there, which has no post of its own to name or delete. */
+  isReaction?: boolean;
 }
 
-function Layout({ controls, results, preview, idOf, limits }: LayoutProps) {
+function Layout({ controls, results, preview, previewHint, idOf, limits, isReaction = false }: LayoutProps) {
   const t = useTranslations('giveawaysPage');
   const setting = (key: Exclude<Control, 'delete'>, wide = true) =>
     controls[key] !== undefined && (
-      <Setting key={key} id={idOf(key)} label={t(`settings.${key}.label`)} hint={t(`settings.${key}.hint`, limits)} wide={wide}>
+      <Setting
+        key={key}
+        id={idOf(key)}
+        label={t(`settings.${key}.label`)}
+        hint={isReaction && key === 'prize' ? t('settings.prize.hintReaction') : t(`settings.${key}.hint`, limits)}
+        wide={wide}
+      >
         {controls[key]}
       </Setting>
     );
@@ -93,6 +105,7 @@ function Layout({ controls, results, preview, idOf, limits }: LayoutProps) {
               {setting('host')}
               {setting('winnerCount', false)}
               {setting('channelId')}
+              {setting('reactionEmoji', false)}
               {setting('durationMinutes')}
               {setting('endsAt')}
               {setting('pingRoleId')}
@@ -101,7 +114,7 @@ function Layout({ controls, results, preview, idOf, limits }: LayoutProps) {
             <Section title={t('sections.results')}>{results}</Section>
           )
         }
-        hint={t('preview.hint')}
+        hint={previewHint}
         preview={preview}
       >
         <div className='grid grid-cols-1 gap-6'>
@@ -128,7 +141,7 @@ function Layout({ controls, results, preview, idOf, limits }: LayoutProps) {
           )}
           {controls.delete !== undefined && (
             <Section title={t('sections.delete')}>
-              <Setting id={idOf('delete')} label={t('delete.label')} hint={t('delete.hint')}>
+              <Setting id={idOf('delete')} label={t('delete.label')} hint={t(isReaction ? 'delete.hintReaction' : 'delete.hint')}>
                 {controls.delete}
               </Setting>
             </Section>
@@ -237,6 +250,8 @@ export function GiveawayPage({ server, bot, giveaway }: GiveawayPageProps) {
   const idOf = (control: Control) => `${id}-${control}`;
   const { limits, status } = answer;
   const isOpen = status === 'draft' || status === 'active';
+  // One on a message that's already there has no post of its own to set up, only the emoji people react with
+  const isReaction = answer.settings.reactionEmoji !== null;
   const name = answer.number ? t('name', { prize: answer.settings.prize, number: answer.number }) : answer.settings.prize;
   const data: MessageData = {
     server,
@@ -275,7 +290,7 @@ export function GiveawayPage({ server, bot, giveaway }: GiveawayPageProps) {
             onChange={(event) => set({ prize: event.target.value })}
           />
         ),
-        description: (
+        description: isReaction ? undefined : (
           <Textarea
             id={idOf('description')}
             aria-label={t('settings.description.label')}
@@ -307,7 +322,7 @@ export function GiveawayPage({ server, bot, giveaway }: GiveawayPageProps) {
         ),
         ...(status === 'draft'
           ? {
-              channelId: (
+              channelId: isReaction ? undefined : (
                 <ChannelSelect
                   id={idOf('channelId')}
                   server={server}
@@ -318,6 +333,13 @@ export function GiveawayPage({ server, bot, giveaway }: GiveawayPageProps) {
                   onChange={(channelId) => channelId && set({ channelId })}
                 />
               ),
+              reactionEmoji: isReaction ? (
+                <EmojiPicker server={server} bot={false} onPick={(picked) => set({ reactionEmoji: typeof picked === 'string' ? picked : written(picked) })}>
+                  <Button id={idOf('reactionEmoji')} type='button' variant='outline' size='icon' aria-label={t('settings.reactionEmoji.label')}>
+                    <PickedEmoji emoji={settings.reactionEmoji ?? ''} server={server} />
+                  </Button>
+                </EmojiPicker>
+              ) : undefined,
               durationMinutes: (
                 <DurationInput
                   id={idOf('durationMinutes')}
@@ -327,7 +349,7 @@ export function GiveawayPage({ server, bot, giveaway }: GiveawayPageProps) {
                   onChange={(minutes) => set({ durationMinutes: minutes ?? Number.NaN })}
                 />
               ),
-              pingRoleId: (
+              pingRoleId: isReaction ? undefined : (
                 <RoleSelect
                   id={idOf('pingRoleId')}
                   server={server}
@@ -412,7 +434,7 @@ export function GiveawayPage({ server, bot, giveaway }: GiveawayPageProps) {
         texts={{
           button: t('delete.button'),
           title: t('delete.title', { name }),
-          hint: t('delete.hint'),
+          hint: t(isReaction ? 'delete.hintReaction' : 'delete.hint'),
           confirm: t('delete.confirm'),
           cancel: t('delete.cancel'),
           done: t('delete.done'),
@@ -430,18 +452,28 @@ export function GiveawayPage({ server, bot, giveaway }: GiveawayPageProps) {
         controls={controls}
         idOf={idOf}
         limits={limits}
+        isReaction={isReaction}
         results={<Results giveaway={answer} data={data} />}
+        previewHint={t(isReaction ? 'preview.hintReaction' : 'preview.hint')}
         preview={
           <>
-            <MessagePreview
-              content={answer.post}
-              data={data}
-              names={namesOf(data, locale, timeZone)}
-              defaultText={() => null}
-              defaultColor={null}
-              slots={{}}
-              onOpen={() => undefined}
-            />
+            {isReaction ? (
+              <ReactionMessage
+                data={data}
+                emoji={settings.reactionEmoji ?? ''}
+                count={answer.participants + (status === 'draft' || status === 'active' ? 1 : 0)}
+              />
+            ) : (
+              <MessagePreview
+                content={answer.post}
+                data={data}
+                names={namesOf(data, locale, timeZone)}
+                defaultText={() => null}
+                defaultColor={null}
+                slots={{}}
+                onOpen={() => undefined}
+              />
+            )}
             <GiveawayStatus server={server} botName={bot.name} giveaway={answer} isChanged={bar.isOpen} onAnswer={setAnswer} />
           </>
         }
@@ -464,6 +496,7 @@ export function GiveawaySkeleton() {
       <Layout
         idOf={(control) => control}
         limits={{ winners: 25, bonus: 10, roles: 5 }}
+        previewHint={t('preview.hint')}
         controls={{
           prize: select,
           description: <Skeleton className='h-16 rounded-lg' />,

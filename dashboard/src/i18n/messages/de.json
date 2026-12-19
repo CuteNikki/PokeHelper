@@ -2431,17 +2431,27 @@
       "text": "Was du verlost, wo, an wie viele und wie lange. Der Rest, wie wer mitmachen kann, kommt auf seiner Seite, bevor du es startest.",
       "prizePlaceholder": "Shiny Glurak",
       "create": "Erstellen",
-      "cancel": "Abbrechen"
+      "cancel": "Abbrechen",
+      "kind": "Wie man mitmacht",
+      "emoji": "Emoji zum Reagieren",
+      "kinds": {
+        "button": "Mit einem Button",
+        "buttonHint": "Der Bot postet das Giveaway mit einem Button zum Mitmachen.",
+        "reaction": "Reaktionen auf deine Nachricht",
+        "reactionHint": "Man reagiert auf eine Nachricht, die schon da ist, z. B. deine Ankündigung."
+      }
     },
     "preview": {
-      "hint": "So sieht der Post in Discord aus, wie er gespeichert ist. Ein Entwurf wird gezeigt, als würde er jetzt starten."
+      "hint": "So sieht der Post in Discord aus, wie er gespeichert ist. Ein Entwurf wird gezeigt, als würde er jetzt starten.",
+      "hintReaction": "Deine Nachricht mit der Reaktion zum Mitmachen. Der Bot fügt sie beim Start hinzu und nimmt sie am Ende wieder weg."
     },
     "rulesHint": "Alle können mitmachen, außer du legst Regeln fest. Wer sie nicht erfüllt, erfährt beim Versuch, warum.",
     "bonusHint": "Mitglieder mit diesen Rollen haben mehr Gewinnchancen, bis zu {bonus} zusätzliche Teilnahmen pro Rolle.",
     "settings": {
       "prize": {
         "label": "Preis",
-        "hint": "Was verlost wird, der Titel des Posts."
+        "hint": "Was verlost wird, der Titel des Posts.",
+        "hintReaction": "Was verlost wird, genannt in der Antwort mit den Gewinnern."
       },
       "description": {
         "label": "Beschreibung",
@@ -2523,6 +2533,10 @@
       "dmWinners": {
         "label": "Gewinner anschreiben",
         "hint": "Gewinner per Direktnachricht benachrichtigen, neben der Antwort auf den Post."
+      },
+      "reactionEmoji": {
+        "label": "Emoji",
+        "hint": "Womit man reagiert, um mitzumachen. Lässt sich nur vor dem Start ändern."
       }
     },
     "status": {
@@ -2561,7 +2575,12 @@
         "text": "Alle Gewinner werden durch neue aus allen anderen Teilnehmern ersetzt. Die neuen bekommen dieselben Preise.",
         "confirm": "Neu ziehen",
         "keep": "Behalten"
-      }
+      },
+      "draftReaction": "Noch nicht gestartet. Beim Start kommt die Reaktion an deine Nachricht in #{channel}.",
+      "permissionsReaction": "{bot} kann in #{channel} nicht reagieren. Es muss den Kanal sehen, den Verlauf lesen, Reaktionen hinzufügen und Nachrichten senden können.",
+      "messageGone": "Die Nachricht wurde gelöscht, oder ihr Kanal. Mach ein neues Giveaway auf einer anderen Nachricht.",
+      "cancelReaction": "Es endet ohne Gewinner, und der Bot nimmt seine Reaktion weg. Das lässt sich nicht rückgängig machen.",
+      "startedReaction": "Gestartet. Reaktionen auf die Nachricht zählen ab jetzt."
     },
     "results": {
       "none": "Niemand hat gewonnen, da niemand von den Teilnehmern gewinnen konnte.",
@@ -2578,7 +2597,8 @@
       "title": "{name} löschen?",
       "confirm": "Löschen",
       "cancel": "Behalten",
-      "done": "Giveaway gelöscht."
+      "done": "Giveaway gelöscht.",
+      "hintReaction": "Es wird mit seinen Teilnahmen gelöscht. Deine Nachricht bleibt."
     },
     "problems": {
       "prize": "Das Giveaway braucht einen Preis.",
