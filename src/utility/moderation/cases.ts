@@ -20,48 +20,20 @@ import {
   TextInputStyle,
 } from 'discord.js';
 
-import {
-  CASE_SORTS,
-  CASE_TYPES,
-  type CaseSort,
-  createCase,
-  deleteCase,
-  endCase,
-  getCase,
-  getRelatedCases,
-  getUserCases,
-  setCaseEnd,
-  setCaseReason,
-  undoCase,
-} from 'database/moderation';
+import { CASE_SORTS, CASE_TYPES, type CaseSort, deleteCase, getCase, getRelatedCases, getUserCases, setCaseReason } from 'database/moderation';
 import { getReminderTimezone } from 'database/reminders';
 
 import type { ModCase, ModCaseType } from 'generated/prisma/client';
-import { fetchMember } from 'utility/discord';
 import { DiscordLimits } from 'utility/discordLimits';
 import { DURATION_INPUT_LENGTH, SECOND } from 'utility/duration';
 import { buttonIcon, textIcon } from 'utility/emojis';
 import { getTranslate, type Translate } from 'utility/i18next';
-import { userRef, userSubject, when } from 'utility/logs/format';
+import { userRef, when } from 'utility/logs/format';
 import { buildTextModal } from 'utility/modal';
+import { caseChangeIssue, deleteIssue, isRunningTempBan, liftCase, moveCaseEnd } from 'utility/moderation/caseActions';
 import { canChangeEnd, END_NOW, type EndError, parseNewEnd } from 'utility/moderation/end';
 import { MOD_PANEL_PREFIX } from 'utility/moderation/panel';
-import {
-  auditReason,
-  buildCaseDm,
-  CASE_ICONS,
-  caseNumber,
-  fetchBanned,
-  formatUntil,
-  happenedAnyway,
-  MAX_BAN_DAYS,
-  MAX_REASON_LENGTH,
-  MAX_TIMEOUT_DAYS,
-  moderationProblem,
-  MODERATOR_PERMISSIONS,
-  oneAtATime,
-  permissionProblem,
-} from 'utility/moderation/run';
+import { CASE_ICONS, caseNumber, formatUntil, MAX_BAN_DAYS, MAX_REASON_LENGTH, MAX_TIMEOUT_DAYS, describeIssue, oneAtATime } from 'utility/moderation/run';
 import { buildPageModal, buildPageRow, clampPage, type PageButton, readPageInput } from 'utility/pagination';
 import { messageOf, quietMessageOf, type ResponsePayload, sendError, withNotice } from 'utility/response';
 import { quote, shorten } from 'utility/text';
@@ -315,9 +287,6 @@ export function renderCase(guild: Guild, modCase: ModCase, related: ModCase[], s
 const renderCaseView = async (guild: Guild, modCase: ModCase, state: CasesState, t: Translate) =>
   renderCase(guild, modCase, await getRelatedCases(modCase), state, t);
 
-/** Whether a case is a temporary ban that's still on, which the bot lifts once it runs out, as long as its case is there. */
-const isRunningTempBan = (modCase: ModCase) => modCase.type === 'ban' && !modCase.endedAt && modCase.expiresAt !== null;
-
 function renderDeleteQuestion(modCase: ModCase, state: CasesState, t: Translate): ResponsePayload {
   const question = t('moderation.cases.delete.question', { number: caseNumber(modCase, t) });
   const container = new ContainerBuilder()
@@ -343,23 +312,10 @@ function renderDeleteQuestion(modCase: ModCase, state: CasesState, t: Translate)
 const listWithNotice = async (guild: Guild, state: CasesState, notice: string, kind: 'success' | 'info', t: Translate) =>
   withNotice(notice, kind, await renderCaseList(guild, state, t));
 
-/**
- * Why a moderator can't change or delete a case, or null if they can: not cases about themselves, or about members whose highest role
- * isn't below theirs, like for moderating them, and only with the permission its type needs, like Ban Members for a ban. The server's
- * owner can change any.
- */
+/** Why a moderator can't change or delete a case, said in Discord, or null if they can, see {@link caseChangeIssue}. */
 async function changeProblem(interaction: ButtonInteraction<'cached'> | ModalSubmitInteraction<'cached'>, modCase: ModCase, t: Translate) {
-  const { guild, member: moderator } = interaction;
-  if (moderator.id === guild.ownerId) return null;
-  if (modCase.userId === moderator.id) return t('moderation.cases.ownCase');
-  const notAllowed = permissionProblem(moderator, MODERATOR_PERMISSIONS[modCase.type], t);
-  if (notAllowed) return notAllowed;
-  const member = await fetchMember(guild, modCase.userId);
-  if (member === undefined) return t('moderation.problems.memberUnknown');
-  if (member && member.roles.highest.comparePositionTo(moderator.roles.highest) >= 0) {
-    return t('moderation.problems.aboveYou', { user: userSubject(member.user) });
-  }
-  return null;
+  const issue = await caseChangeIssue(interaction.guild, interaction.member, modCase);
+  return issue && describeIssue(issue, t);
 }
 
 /** The case a button is about, or the list again saying it's gone, as someone may have deleted it meanwhile. */
@@ -439,9 +395,7 @@ export async function handleCasesButton(interaction: ButtonInteraction<'cached'>
       const problem = await changeProblem(interaction, modCase, t);
       if (problem) return sendError(interaction, problem);
       // Deleting it makes it a ban for good, which only those who can ban may do, like changing its end
-      if (isRunningTempBan(modCase) && !interaction.member.permissions.has('BanMembers')) {
-        return sendError(interaction, t('moderation.cases.delete.noBanPermission'));
-      }
+      if (deleteIssue(interaction.member, modCase)) return sendError(interaction, t('moderation.cases.delete.noBanPermission'));
       await deleteCase(interaction.guildId, modCase.id);
       const notice = t('moderation.cases.delete.done', { number: caseNumber(modCase, t) });
       return interaction.editReply(await listWithNotice(interaction.guild, state, notice, 'success', t));
@@ -530,55 +484,22 @@ function buildEndModal(modCase: ModCase, state: CasesState, t: Translate): Modal
     );
 }
 
-/** End a running timeout or ban right away, as a case of its own. The case is made first, so the logs find it, and taken back if Discord says no. */
+/** End a running timeout or ban right away from the popup, as a case of its own, see {@link liftCase}. */
 async function endNow(interaction: ModalSubmitInteraction<'cached'>, modCase: ModCase, state: CasesState, t: Translate): Promise<unknown> {
-  const { guild } = interaction;
   const reason = interaction.fields.getTextInputValue(END_REASON_INPUT_ID).trim() || null;
-  const type = modCase.type === 'ban' ? 'unban' : 'untimeout';
-
-  // Asked of Discord first, as it may be over already, like when it was lifted while the bot was offline. Then its case only ends
-  let act: (auditReason: string) => Promise<unknown>;
-  let stillOn: boolean;
-  if (type === 'unban') {
-    if (!interaction.member.permissions.has('BanMembers')) return sendError(interaction, t('moderation.cases.endModal.noBanPermission'));
-    const banned = await fetchBanned(guild, modCase.userId);
-    if (banned === undefined) return sendError(interaction, t('moderation.problems.banUnknown'));
-    stillOn = banned;
-    act = (audit) => guild.members.unban(modCase.userId, audit);
-  } else {
-    const member = await fetchMember(guild, modCase.userId);
-    if (member === undefined) return sendError(interaction, t('moderation.problems.memberUnknown'));
-    if (!member) return sendError(interaction, t('moderation.problems.notMember'));
-    const problem = moderationProblem(guild, interaction.member, member.user, member, 'untimeout', t);
-    if (problem) return sendError(interaction, problem);
-    stillOn = member.isCommunicationDisabled();
-    act = (audit) => member.timeout(null, audit);
+  const result = await liftCase(interaction.guild, interaction.member, modCase, reason);
+  if ('issue' in result) {
+    // Said like before, when only lifting a ban had its own words
+    if (result.issue.kind === 'noPermission') return sendError(interaction, t('moderation.cases.endModal.noBanPermission'));
+    return sendError(interaction, describeIssue(result.issue, t));
   }
-  if (!stillOn) {
-    await endCase(modCase.id);
-    const ended = (await getCase(guild.id, modCase.id)) ?? { ...modCase, endedAt: new Date() };
+  if ('failed' in result) return sendError(interaction, t('moderation.failed'));
+  if ('alreadyOver' in result) {
     const notice = t('moderation.cases.endModal.alreadyOver', { number: caseNumber(modCase, t) });
-    return interaction.editReply(withNotice(notice, 'info', await renderCaseView(guild, ended, state, t)));
+    return interaction.editReply(withNotice(notice, 'info', await renderCaseView(interaction.guild, result.alreadyOver, state, t)));
   }
-
-  const lifted = await createCase({ guildId: guild.id, type, userId: modCase.userId, moderatorId: interaction.user.id, reason });
-  try {
-    await act(auditReason(interaction.user, reason));
-  } catch (error) {
-    if (!(await happenedAnyway(error, guild, modCase.userId, type, null))) {
-      await undoCase(lifted);
-      return sendError(interaction, t('moderation.failed'));
-    }
-  }
-  // Told by DM like with /untimeout. Someone unbanned rarely shares a server with the bot to get one, like with /unban
-  if (type === 'untimeout') {
-    const user = await interaction.client.users.fetch(modCase.userId).catch(() => null);
-    await user?.send(buildCaseDm(guild, lifted, getTranslate(guild.preferredLocale))).catch(() => null);
-  }
-
-  const ended = (await getCase(guild.id, modCase.id)) ?? { ...modCase, endedAt: lifted.createdAt };
-  const notice = t('moderation.cases.endModal.doneNow', { number: caseNumber(lifted, t) });
-  return interaction.editReply(withNotice(notice, 'success', await renderCaseView(guild, ended, state, t)));
+  const notice = t('moderation.cases.endModal.doneNow', { number: caseNumber(result.lifted, t) });
+  return interaction.editReply(withNotice(notice, 'success', await renderCaseView(interaction.guild, result.ended, state, t)));
 }
 
 function endProblem(error: EndError, type: 'timeout' | 'ban', t: Translate): string {
@@ -607,27 +528,17 @@ async function changeEnd(interaction: ModalSubmitInteraction<'cached'>, id: stri
   if (end === END_NOW) return endNow(interaction, modCase, state, t);
   if (typeof end === 'string') return sendError(interaction, endProblem(end, type, t));
 
-  const reason = auditReason(interaction.user, t('moderation.cases.endModal.audit', { number: caseNumber(modCase, t) }));
-  if (type === 'ban') {
-    if (!interaction.member.permissions.has('BanMembers')) return sendError(interaction, t('moderation.cases.endModal.noBanPermission'));
-  } else {
-    const member = await fetchMember(interaction.guild, modCase.userId);
-    if (member === undefined) return sendError(interaction, t('moderation.problems.memberUnknown'));
-    if (!member) return sendError(interaction, t('moderation.problems.notMember'));
-    const problem = moderationProblem(interaction.guild, interaction.member, member.user, member, 'timeout', t);
-    if (problem) return sendError(interaction, problem);
-    try {
-      await member.disableCommunicationUntil(end, reason);
-    } catch (error) {
-      if (!(await happenedAnyway(error, interaction.guild, modCase.userId, 'timeout', end))) return sendError(interaction, t('moderation.failed'));
-    }
+  const result = await moveCaseEnd(interaction.guild, interaction.member, modCase, end, t);
+  if ('notRunning' in result) return sendError(interaction, t('moderation.cases.endModal.notRunning'));
+  if ('failed' in result) return sendError(interaction, t('moderation.failed'));
+  if ('issue' in result) {
+    if (result.issue.kind === 'noPermission') return sendError(interaction, t('moderation.cases.endModal.noBanPermission'));
+    return sendError(interaction, describeIssue(result.issue, t));
   }
-
-  if (!(await setCaseEnd(interaction.guildId, modCase.id, end))) return sendError(interaction, t('moderation.cases.endModal.notRunning'));
   const notice = end
     ? t('moderation.cases.endModal.done', { number: caseNumber(modCase, t), until: formatUntil(end) })
     : t('moderation.cases.endModal.doneNever', { number: caseNumber(modCase, t) });
-  return interaction.editReply(withNotice(notice, 'success', await renderCaseView(interaction.guild, { ...modCase, expiresAt: end }, state, t)));
+  return interaction.editReply(withNotice(notice, 'success', await renderCaseView(interaction.guild, result.moved, state, t)));
 }
 
 /** Someone's case history from its first page, newest first, for `/cases` and the Cases menu on their name. */

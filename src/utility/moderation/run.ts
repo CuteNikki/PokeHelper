@@ -96,15 +96,67 @@ export const MODERATOR_PERMISSIONS: Record<ModCaseType, PermissionsString> = {
   unban: 'BanMembers',
 };
 
+/**
+ * Why a moderation action or a change to a case can't be done, as data, so Discord and the dashboard can each say it their own way:
+ * - `self`, `bot` and `owner`: who it's about can't be moderated
+ * - `missing`: the bot lacks a permission, `noPermission`: the moderator does
+ * - `aboveYou`: their highest role isn't below the moderator's, `aboveMe`: or the bot's, `admin`: admins can't be timed out
+ * - for cases, `ownCase`: it's about the moderator, `memberUnknown` and `banUnknown`: Discord couldn't be asked, `notMember`: they left
+ */
+export type ModerationIssue =
+  | { kind: 'self' | 'bot' | 'owner' | 'ownCase' | 'memberUnknown' | 'banUnknown' | 'notMember' }
+  | { kind: 'missing' | 'noPermission'; permission: PermissionsString }
+  | { kind: 'aboveYou' | 'aboveMe' | 'admin'; user: User };
+
+/** What an issue says in Discord. */
+export function describeIssue(issue: ModerationIssue, t: Translate): string {
+  switch (issue.kind) {
+    case 'noPermission':
+      return t('moderation.panel.noPermission', { permission: t(`permission.${issue.permission}`) });
+    case 'missing':
+      return t('moderation.problems.missing', { permission: t(`permission.${issue.permission}`) });
+    case 'aboveYou':
+    case 'aboveMe':
+    case 'admin':
+      return t(`moderation.problems.${issue.kind}`, { user: userSubject(issue.user) });
+    case 'ownCase':
+      return t('moderation.cases.ownCase');
+    default:
+      return t(`moderation.problems.${issue.kind}`);
+  }
+}
+
 /** Why a moderator isn't allowed to do something, or null if they are. */
-export const permissionProblem = (moderator: GuildMember, permission: PermissionsString, t: Translate) =>
-  moderator.permissions.has(permission) ? null : t('moderation.panel.noPermission', { permission: t(`permission.${permission}`) });
+export const permissionIssue = (moderator: GuildMember, permission: PermissionsString): ModerationIssue | null =>
+  moderator.permissions.has(permission) ? null : { kind: 'noPermission', permission };
+
+/** Why a moderator isn't allowed to do something, said in Discord, or null if they are. */
+export const permissionProblem = (moderator: GuildMember, permission: PermissionsString, t: Translate) => {
+  const issue = permissionIssue(moderator, permission);
+  return issue && describeIssue(issue, t);
+};
 
 /**
  * Why someone can't do a moderation action to someone, or null if they can: not to themselves, the bot or the server's owner,
  * only to members whose highest role is below theirs, and only what the bot is allowed to do. Those who aren't on the server, like for
  * a ban by ID, only need the bot's permission.
  */
+export function moderationIssue(guild: Guild, moderator: GuildMember, user: User, member: GuildMember | null, type: ModCaseType): ModerationIssue | null {
+  const rules = ACTION_RULES[type];
+  if (user.id === moderator.id) return { kind: 'self' };
+  if (user.id === guild.client.user.id) return { kind: 'bot' };
+  if (user.id === guild.ownerId) return { kind: 'owner' };
+  if (rules.permission && !guild.members.me?.permissions.has(rules.permission)) return { kind: 'missing', permission: rules.permission };
+  if (!member) return null;
+  // The owner is above everyone, whatever their roles
+  if (moderator.id !== guild.ownerId && member.roles.highest.comparePositionTo(moderator.roles.highest) >= 0) return { kind: 'aboveYou', user };
+  // Discord never lets admins be timed out, wherever the bot's role is, so moving it wouldn't help
+  if ((type === 'timeout' || type === 'untimeout') && member.permissions.has('Administrator')) return { kind: 'admin', user };
+  if (rules.canAct && !rules.canAct(member)) return { kind: 'aboveMe', user };
+  return null;
+}
+
+/** Why someone can't do a moderation action to someone, said in Discord, see {@link moderationIssue}. */
 export function moderationProblem(
   guild: Guild,
   moderator: GuildMember,
@@ -113,23 +165,8 @@ export function moderationProblem(
   type: ModCaseType,
   t: Translate,
 ): string | null {
-  const rules = ACTION_RULES[type];
-  const mention = userSubject(user);
-  if (user.id === moderator.id) return t('moderation.problems.self');
-  if (user.id === guild.client.user.id) return t('moderation.problems.bot');
-  if (user.id === guild.ownerId) return t('moderation.problems.owner');
-  if (rules.permission && !guild.members.me?.permissions.has(rules.permission)) {
-    return t('moderation.problems.missing', { permission: t(`permission.${rules.permission}`) });
-  }
-  if (!member) return null;
-  // The owner is above everyone, whatever their roles
-  if (moderator.id !== guild.ownerId && member.roles.highest.comparePositionTo(moderator.roles.highest) >= 0) {
-    return t('moderation.problems.aboveYou', { user: mention });
-  }
-  // Discord never lets admins be timed out, wherever the bot's role is, so moving it wouldn't help
-  if ((type === 'timeout' || type === 'untimeout') && member.permissions.has('Administrator')) return t('moderation.problems.admin', { user: mention });
-  if (rules.canAct && !rules.canAct(member)) return t('moderation.problems.aboveMe', { user: mention });
-  return null;
+  const issue = moderationIssue(guild, moderator, user, member, type);
+  return issue && describeIssue(issue, t);
 }
 
 /** Whether someone is banned from a server, asked of Discord, or undefined if it couldn't be asked. */
