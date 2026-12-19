@@ -2,6 +2,10 @@ import 'server-only';
 
 import type {
   AdminMembersAnswer,
+  AdminUsageAnswer,
+  InsightsAnswer,
+  InsightsRange,
+  PublicUsageAnswer,
   AdminMemberSort,
   AdminServerAnswer,
   AdminServersAnswer,
@@ -119,6 +123,8 @@ const leaderboardsPath = (serverId: string) => `/leaderboards/${encodeURICompone
 
 export const fetchBot = () => ask<BotAnswer>(null, '/bot');
 export const fetchStatus = () => ask<StatusAnswer>(null, '/status');
+/** How much the bot was used, for the website, or null while the bot can't say. */
+export const fetchPublicUsage = () => ask<PublicUsageAnswer>(null, '/status/usage').catch(() => null);
 let lastHistory: StatusHistoryAnswer | null = null;
 /** The bot's uptime and ping history, or else the last one it gave, as the status page is looked at most when the bot is offline. */
 export async function fetchStatusHistory() {
@@ -146,6 +152,9 @@ export function fetchGlobalLeveling({ board, period, page }: { board: string | n
 }
 /** Every server the bot is on, which only its developers get. */
 export const fetchAdminServers = (userId: string) => ask<AdminServersAnswer>(userId, '/admin/servers');
+export const fetchAdminUsage = (userId: string, range: InsightsRange) => ask<AdminUsageAnswer>(userId, `/admin/usage?range=${range}`);
+export const fetchAnyInsights = (userId: string, serverId: string, range: InsightsRange) =>
+  ask<InsightsAnswer>(userId, `/admin/servers/${encodeURIComponent(serverId)}/insights?range=${range}`);
 export const fetchAdminServer = (userId: string, serverId: string) => ask<AdminServerAnswer>(userId, `/admin/servers/${encodeURIComponent(serverId)}`);
 /** The first time, the bot loads all of a server's members, which takes a while on big servers. */
 const MEMBERS_TIMEOUT = 60_000;
@@ -190,6 +199,8 @@ export interface SuggestionListQuery {
   page: number;
 }
 const suggestionListPath = (serverId: string, search: Record<string, string>) => `${serverPath(serverId)}/suggestion-list?${new URLSearchParams(search)}`;
+export const fetchInsights = (userId: string, serverId: string, range: InsightsRange) =>
+  ask<InsightsAnswer>(userId, `${serverPath(serverId)}/insights?range=${range}`);
 export const fetchSuggestionList = (userId: string, serverId: string, { status, page }: SuggestionListQuery) =>
   ask<SuggestionListAnswer>(userId, suggestionListPath(serverId, { ...(status && { status }), page: String(page) }));
 export const deleteSuggestionsWithStatus = (userId: string, serverId: string, status: SuggestionStatus, keepPosts: boolean) =>

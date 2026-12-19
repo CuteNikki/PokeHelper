@@ -382,6 +382,84 @@
       }
     }
   },
+  "insights": {
+    "title": "Insights",
+    "range": "Zeitraum",
+    "ranges": {
+      "day": "24 Stunden",
+      "week": "7 Tage",
+      "month": "30 Tage",
+      "quarter": "90 Tage",
+      "year": "12 Monate"
+    },
+    "nothingYet": "Noch nichts gezählt. Die Nutzung wird ab dem 19. Dezember 2026 gezählt.",
+    "countedSince": "Gezählt seit dem {date}.",
+    "activity": "Aktivität",
+    "activityHint": "Wähl eine Zahl, um sie im Verlauf zu sehen. Änderungen vergleichen mit dem Zeitraum davor. Tage werden in UTC gezählt.",
+    "chart": "{metric} im Verlauf",
+    "now": "Jetzt",
+    "change": "{direction, select, down {{change} weniger} other {{change} mehr}}",
+    "metrics": {
+      "commands": {
+        "label": "Befehle",
+        "count": "{count, plural, one {# Befehl} other {# Befehle}}"
+      },
+      "components": {
+        "label": "Buttons und Menüs",
+        "count": "{count, plural, one {# Button oder Menü} other {# Buttons und Menüs}}"
+      },
+      "messages": {
+        "label": "Nachrichten",
+        "count": "{count, plural, one {# Nachricht} other {# Nachrichten}}"
+      },
+      "joins": {
+        "label": "Beitritte",
+        "count": "{count, plural, one {# Mitglied beigetreten} other {# Mitglieder beigetreten}}"
+      },
+      "leaves": {
+        "label": "Abgänge",
+        "count": "{count, plural, one {# Mitglied gegangen} other {# Mitglieder gegangen}}"
+      }
+    },
+    "lists": {
+      "commands": "Meistgenutzte Befehle",
+      "features": "Meistgenutzte Funktionen",
+      "featuresHint": "Nach ihren Buttons, Menüs und Popups.",
+      "members": "Aktivste Mitglieder",
+      "membersHint": "Wer den Bot am meisten benutzt hat, nach ganzen Tagen gezählt.",
+      "channels": "Aktivste Kanäle",
+      "channelsHint": "Nach Nachrichten der Mitglieder, Threads in ihrem Kanal.",
+      "servers": "Meistgenutzte Server",
+      "serversHint": "Nach Befehlen, Buttons, Menüs und Popups.",
+      "none": "Noch nichts."
+    },
+    "unknownMember": "Jemand, der gegangen ist",
+    "deletedChannel": "Gelöschter Kanal",
+    "directMessages": "Direktnachrichten",
+    "unknownServer": "Ein Server, den der Bot verlassen hat",
+    "features": {
+      "birthday": "Geburtstage",
+      "confirm": "Bestätigungen",
+      "counting": "Zählen",
+      "fun": "Aktionen",
+      "general": "Allgemein",
+      "giveaway": "Giveaways",
+      "leveling": "Leveling",
+      "logs": "Logs",
+      "messages": "Eigene Nachrichten",
+      "moderation": "Moderation",
+      "pokemon": "Pokémon",
+      "reminders": "Erinnerungen",
+      "role-menu": "Rollenmenüs",
+      "settings": "Einstellungsfenster",
+      "starboard": "Starboard",
+      "sticky": "Sticky-Nachrichten",
+      "suggestions": "Vorschläge",
+      "temp-voice": "Temporäre Sprachkanäle",
+      "tickets": "Tickets",
+      "welcome": "Willkommen und Abschied"
+    }
+  },
   "admin": {
     "title": "Admin",
     "onlyDevelopers": "Nur für Entwickler",

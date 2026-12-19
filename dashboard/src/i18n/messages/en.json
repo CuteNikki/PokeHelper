@@ -382,6 +382,84 @@
       }
     }
   },
+  "insights": {
+    "title": "Insights",
+    "range": "Range",
+    "ranges": {
+      "day": "24 hours",
+      "week": "7 days",
+      "month": "30 days",
+      "quarter": "90 days",
+      "year": "12 months"
+    },
+    "nothingYet": "Nothing counted yet. Usage is counted from December 19, 2026 on.",
+    "countedSince": "Counted since {date}.",
+    "activity": "Activity",
+    "activityHint": "Pick a number to see it over time. Changes compare with the range before. Days are counted in UTC.",
+    "chart": "{metric} over time",
+    "now": "Now",
+    "change": "{direction, select, down {{change} less} other {{change} more}}",
+    "metrics": {
+      "commands": {
+        "label": "Commands",
+        "count": "{count, plural, one {# command} other {# commands}}"
+      },
+      "components": {
+        "label": "Buttons and menus",
+        "count": "{count, plural, one {# button or menu} other {# buttons and menus}}"
+      },
+      "messages": {
+        "label": "Messages",
+        "count": "{count, plural, one {# message} other {# messages}}"
+      },
+      "joins": {
+        "label": "Joins",
+        "count": "{count, plural, one {# member joined} other {# members joined}}"
+      },
+      "leaves": {
+        "label": "Leaves",
+        "count": "{count, plural, one {# member left} other {# members left}}"
+      }
+    },
+    "lists": {
+      "commands": "Top commands",
+      "features": "Top features",
+      "featuresHint": "By their buttons, menus and popups.",
+      "members": "Most active members",
+      "membersHint": "Who used the bot most, counted by whole days.",
+      "channels": "Most active channels",
+      "channelsHint": "By members' messages, with threads in their channel.",
+      "servers": "Top servers",
+      "serversHint": "By commands, buttons, menus and popups.",
+      "none": "Nothing yet."
+    },
+    "unknownMember": "Someone who left",
+    "deletedChannel": "Deleted channel",
+    "directMessages": "Direct messages",
+    "unknownServer": "A server the bot left",
+    "features": {
+      "birthday": "Birthdays",
+      "confirm": "Confirmations",
+      "counting": "Counting",
+      "fun": "Actions",
+      "general": "General",
+      "giveaway": "Giveaways",
+      "leveling": "Leveling",
+      "logs": "Logs",
+      "messages": "Custom messages",
+      "moderation": "Moderation",
+      "pokemon": "Pokémon",
+      "reminders": "Reminders",
+      "role-menu": "Role menus",
+      "settings": "Settings panels",
+      "starboard": "Starboard",
+      "sticky": "Sticky messages",
+      "suggestions": "Suggestions",
+      "temp-voice": "Temporary voice",
+      "tickets": "Tickets",
+      "welcome": "Welcome and leave"
+    }
+  },
   "admin": {
     "title": "Admin",
     "onlyDevelopers": "Only for developers",
