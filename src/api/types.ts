@@ -1853,3 +1853,14 @@ export interface HistoryAnswer {
   areas: string[];
   people: CasePerson[];
 }
+
+/** GET /servers/:id/overview: what staff could look at, for the top of the server's overview. */
+export interface OverviewAnswer {
+  /** Suggestions nobody gave a status yet. */
+  pendingSuggestions: number;
+  /** Open tickets nobody claimed yet, and the channel of the one waiting longest, to go to in Discord. */
+  unclaimedTickets: number;
+  oldestTicketChannelId: string | null;
+  /** Giveaways that were set up but never started. */
+  giveawayDrafts: number;
+}

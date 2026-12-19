@@ -79,6 +79,7 @@ import {
 } from 'api/suggestions';
 import { getCommandPermissions, noteCommandPermissions, searchMembers } from 'api/commands';
 import { getHistory, withHistory } from 'api/history';
+import { getOverview } from 'api/overview';
 import { getCaseList, getCasePage, liftCaseHere, removeCase, saveCaseEnd, saveCaseReason } from 'api/cases';
 import { getStickies, saveStickies } from 'api/sticky';
 import { getTempVoice, saveTempVoice } from 'api/tempVoice';
@@ -305,6 +306,8 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
           return describeServer(access);
         case 'GET features':
           return getFeatureStates(access.guild.id);
+        case 'GET overview':
+          return getOverview(access);
         case 'GET logs':
           return getLogSettings(access);
         case 'PUT logs':
