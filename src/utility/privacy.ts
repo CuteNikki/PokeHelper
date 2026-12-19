@@ -30,6 +30,7 @@ import { formatPermissions, isDiscordError } from 'utility/discord';
 import { buttonIcon } from 'utility/emojis';
 import { runCountingTask } from 'utility/counting/game';
 import { buildConfirmation } from 'utility/confirm';
+import { removeReactionOf } from 'utility/giveaways/reactions';
 import { markPostChanged } from 'utility/giveaways/sync';
 import { getTranslate, type Translate } from 'utility/i18next';
 import { logger } from 'utility/logger';
@@ -168,6 +169,11 @@ export async function deleteEverythingAbout(client: Client, userId: string) {
   forgetAfk(userId);
   // Their entries are gone, so the posts of the giveaways they were in show one person fewer
   for (const entry of entries) markPostChanged(entry.giveaway.guildId, entry.giveawayId);
+  // A reaction that stays on a giveaway's message would enter them again when the reactions are read before the draw
+  for (const { giveaway } of entries) {
+    const guild = client.guilds.cache.get(giveaway.guildId);
+    if (guild) await removeReactionOf(guild, giveaway, userId);
+  }
 }
 
 /** Delete everything about whoever confirmed, in every server. */

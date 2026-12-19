@@ -103,7 +103,7 @@ export async function takeDownPost(guild: Guild, giveaway: Giveaway) {
  * Take someone's reaction off a reaction giveaway's message, when staff take them out of it. Needs Manage Messages, as it's their reaction.
  * Whether they're out: true for a giveaway with its own post, and when the message or their reaction is gone already.
  */
-export async function removeReactionOf(guild: Guild, giveaway: Giveaway, userId: string) {
+export async function removeReactionOf(guild: Guild, giveaway: Pick<Giveaway, 'id' | 'channelId' | 'messageId' | 'reactionEmoji'>, userId: string) {
   if (!isReactionGiveaway(giveaway) || !giveaway.messageId) return true;
   const message = await fetchGiveawayMessage(guild, giveaway.channelId, giveaway.messageId);
   if (message === null) return true;
