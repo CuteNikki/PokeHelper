@@ -1066,6 +1066,8 @@ export type ApiErrorCode =
   /** Too many uploaded pictures, or too big ones. */
   | 'uploads'
   | 'postFailed'
+  /** A giveaway draft's planned end has passed, so it can't be started. */
+  | 'endPassed'
   /** The feature is turned off, which it has to be on for. */
   | 'featureOff'
   | 'failed';

@@ -15,6 +15,7 @@ import {
   cancelGiveaway,
   countEntries,
   countGiveaways,
+  isEndPassed,
   createDraft,
   deleteGiveaway,
   getAllWinners,
@@ -468,6 +469,7 @@ export async function startGiveawayHere(access: Access, giveawayId: string): Pro
   if (!giveawaysEnabled) throw new ApiError('featureOff');
   if (active.active >= MAX_ACTIVE_GIVEAWAYS) throw new ApiError('limit');
   if (problemOf(guild, giveaway)) throw new ApiError('channel');
+  if (isEndPassed(giveaway)) throw new ApiError('endPassed');
   const result = await publishDraft(guild, giveaway.id, member.id, guildTranslate(guild));
   if ('error' in result) {
     logger.debug(`Couldn't start giveaway ${giveaway.id} from the dashboard: ${result.error}`);

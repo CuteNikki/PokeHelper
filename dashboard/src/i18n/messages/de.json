@@ -481,6 +481,7 @@
     "tooLong": "Der Text ist länger, als Discord erlaubt.",
     "tooMany": "Die Nachricht hat mehr Teile, als Discord erlaubt.",
     "postFailed": "Discord hat die Nachricht nicht angenommen. Prüf ihre Links und Bilder.",
+    "endPassed": "Sein geplantes Ende ist vorbei. Stell zuerst ein neues Ende ein.",
     "featureOff": "Giveaways sind ausgeschaltet. Schalte sie ein, um eins zu starten.",
     "failed": "Da ist etwas schiefgelaufen. Versuch es gleich nochmal.",
     "limit": "Mehr davon gehen nicht. Lösch zuerst eins.",
