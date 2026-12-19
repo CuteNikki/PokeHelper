@@ -7,7 +7,7 @@ import { usePathname } from 'next/navigation';
 import { GROUPS, guidePath } from '@/lib/docs';
 import { MORE_PAGES } from '@/lib/site';
 
-const LINK =
+export const NAV_LINK =
   'flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-sm text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current]:bg-primary/10 aria-[current]:text-primary dark:aria-[current]:bg-ring/15 dark:aria-[current]:text-ring';
 
 /** Every guide, and the site's other pages, with the one that's open marked. */
@@ -22,7 +22,7 @@ export function DocsNav() {
           <ul className='mt-2 grid gap-0.5'>
             {guides.map(({ slug, icon: Icon }) => (
               <li key={slug}>
-                <Link href={guidePath(slug)} aria-current={pathname === guidePath(slug) ? 'page' : undefined} className={LINK}>
+                <Link href={guidePath(slug)} aria-current={pathname === guidePath(slug) ? 'page' : undefined} className={NAV_LINK}>
                   <Icon className='size-4 shrink-0' />
                   {t(`guides.${slug}.title`)}
                 </Link>
@@ -36,7 +36,7 @@ export function DocsNav() {
         <ul className='mt-2 grid gap-0.5'>
           {MORE_PAGES.map(({ page, href, icon: Icon }) => (
             <li key={page}>
-              <Link href={href} aria-current={pathname === href ? 'page' : undefined} className={LINK}>
+              <Link href={href} aria-current={pathname === href ? 'page' : undefined} className={NAV_LINK}>
                 <Icon className='size-4 shrink-0' />
                 {t(`pages.${page}.label`)}
               </Link>
