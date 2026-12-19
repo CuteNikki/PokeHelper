@@ -1864,3 +1864,20 @@ export interface OverviewAnswer {
   /** Giveaways that were set up but never started. */
   giveawayDrafts: number;
 }
+
+/** A server on the home page: one that's public in Discord's server discovery, so anyone can find it there already. */
+export interface ShowcaseServer {
+  name: string;
+  /** Its icon's address, or null for none. */
+  icon: string | null;
+  members: number;
+}
+
+/** GET /status/home: what the home page shows of how much the bot is used, and the biggest public servers it's on. */
+export interface HomeAnswer {
+  servers: number;
+  /** The members of all its servers added up, so someone on two servers counts twice. */
+  members: number;
+  usage: PublicUsageAnswer;
+  showcase: ShowcaseServer[];
+}

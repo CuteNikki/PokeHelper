@@ -66,7 +66,7 @@ import {
   saveRoleMenuPage,
   saveRoleMenusSwitch,
 } from 'api/roleMenus';
-import { describeBot, describeServer, describeStatus, listServers } from 'api/servers';
+import { describeBot, describeHome, describeServer, describeStatus, listServers } from 'api/servers';
 import { getStarboardSettings, saveStarboardSettings } from 'api/starboard';
 import {
   getSuggestionList,
@@ -137,6 +137,7 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
   if (request.method === 'GET' && pathname === '/status') return describeStatus(client);
   if (request.method === 'GET' && pathname === '/status/history') return describeStatusHistory();
   if (request.method === 'GET' && pathname === '/status/usage') return getPublicUsage();
+  if (request.method === 'GET' && pathname === '/status/home') return describeHome(client);
 
   const [root, guildId, page, action, step, ...rest] = pathname.slice(1).split('/');
   if (request.method === 'GET' && root === 'leaderboards' && action === undefined) {

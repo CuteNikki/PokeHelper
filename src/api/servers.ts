@@ -1,7 +1,8 @@
-import { ChannelType, type Client, type Guild, type GuildMember, OAuth2Scopes, type PermissionsString } from 'discord.js';
+import { ChannelType, type Client, type Guild, GuildFeature, type GuildMember, OAuth2Scopes, type PermissionsString } from 'discord.js';
 
 import type { Access } from 'api/access';
-import type { BotAnswer, ServerAnswer, ServerChannel, ServerMember, ServersAnswer, ServerSummary, StatusAnswer } from 'api/types';
+import { getPublicUsage } from 'api/insights';
+import type { BotAnswer, HomeAnswer, ServerAnswer, ServerChannel, ServerMember, ServersAnswer, ServerSummary, StatusAnswer } from 'api/types';
 
 import { getBotProfile } from 'database/botProfile';
 
@@ -60,6 +61,29 @@ export const describeStatus = async (client: Client<true>): Promise<StatusAnswer
   // status is still worth answering, with the theme of the day
   theme: wantedTheme(client, (await getBotProfile().catch(() => null))?.override ?? null),
 });
+
+/** How many public servers the home page shows at most. */
+const SHOWCASE_SIZE = 8;
+/** How big their icons are asked for, twice the size they're shown in for sharp screens. */
+const SHOWCASE_ICON_SIZE = 128;
+
+/**
+ * How much the bot is used, and its biggest servers that are public in Discord's server discovery, for the home page. Only those are named,
+ * as anyone can find them there already; the others aren't shown without asking them.
+ */
+export async function describeHome(client: Client<true>): Promise<HomeAnswer> {
+  const guilds = [...client.guilds.cache.values()];
+  return {
+    servers: guilds.length,
+    members: guilds.reduce((total, guild) => total + guild.memberCount, 0),
+    usage: await getPublicUsage(),
+    showcase: guilds
+      .filter((guild) => guild.features.includes(GuildFeature.Discoverable))
+      .toSorted((a, b) => b.memberCount - a.memberCount)
+      .slice(0, SHOWCASE_SIZE)
+      .map((guild) => ({ name: guild.name, icon: guild.iconURL({ size: SHOWCASE_ICON_SIZE }), members: guild.memberCount })),
+  };
+}
 
 /** The bot, and the servers it's on out of the ones asked about, which the dashboard knows from Discord. */
 export async function listServers(client: Client<true>, userId: string, guildIds: string[]): Promise<ServersAnswer> {
