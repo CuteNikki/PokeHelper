@@ -2740,6 +2740,7 @@
       "missingChannel": "Ich finde den Kanal nicht mehr, in den es soll. Such dir unter Grundlegendes einen anderen aus.",
       "missingPermissions": "Ich kann es da nicht posten, mir fehlen diese Berechtigungen: {{permissions}}.",
       "gone": "Diesen Entwurf gibt es nicht mehr. Er wurde gestartet, weggeworfen oder einen Tag lang nicht gestartet. Richte mit {{command.giveaway start}} einen neuen ein.",
+      "endPassed": "Sein geplantes Ende ist vorbei. Stell im Dashboard ein neues Ende oder eine Dauer ein, oder hier eine Dauer.",
       "start": "Starten",
       "discard": "Wegwerfen",
       "preview": "-# Vorschau",

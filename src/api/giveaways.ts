@@ -381,7 +381,8 @@ export async function saveGiveawayPage(access: Access, giveawayId: string, body:
   if (!isDraft && settings.reactionEmoji !== current.reactionEmoji) throw invalid();
   const reactionEmoji =
     settings.reactionEmoji !== null && settings.reactionEmoji !== current.reactionEmoji ? asReactionEmoji(guild, settings.reactionEmoji) : null;
-  if (isDraft !== (settings.endsAt === null)) throw invalid();
+  // A running one always has its end, and a draft can have a planned one instead of counting its duration from the start
+  if (!isDraft && settings.endsAt === null) throw invalid();
   if (settings.endsAt !== null && settings.endsAt !== current.endsAt) {
     const minutes = (settings.endsAt - Date.now()) / MINUTE;
     if (minutes < MIN_DURATION_MINUTES || minutes > MAX_DURATION_MINUTES) throw invalid();
@@ -413,7 +414,13 @@ export async function saveGiveawayPage(access: Access, giveawayId: string, body:
     winnerRoleId: settings.winnerRoleId,
     dmWinners: settings.dmWinners,
     ...(isDraft
-      ? { durationMinutes: settings.durationMinutes, channelId: settings.channelId, pingRoleId: settings.pingRoleId, ...(reactionEmoji && { reactionEmoji }) }
+      ? {
+          durationMinutes: settings.durationMinutes,
+          channelId: settings.channelId,
+          pingRoleId: settings.pingRoleId,
+          ...(reactionEmoji && { reactionEmoji }),
+          ...(settings.endsAt !== current.endsAt && { endsAt: settings.endsAt === null ? null : new Date(settings.endsAt) }),
+        }
       : settings.endsAt !== current.endsAt && { endsAt: new Date(settings.endsAt ?? Date.now()) }),
   });
   if (!isSaved) throw new ApiError('outdated');

@@ -248,7 +248,8 @@ export function getGiveawaySettings(giveawayId: string): SettingsPanel {
         placeholder: (t) => t('giveaway.settings.durationPlaceholder'),
         // Once it runs, it's when it ends that can change, see below
         hidden: (giveaway) => !isDraft(giveaway),
-        get: (giveaway) => minutesText(giveaway.durationMinutes),
+        // A planned end, set on the dashboard, shows as the time left until it, and typing a duration here goes back to counting from the start
+        get: (giveaway) => minutesText(giveaway.endsAt ? minutesLeft(giveaway) : giveaway.durationMinutes),
         formatValue: (value, t) => formatMinutes(parseMinutes(value, 0, Infinity) ?? 0, t),
         validate: (text, t) =>
           parseMinutes(text, MIN_DURATION_MINUTES, MAX_DURATION_MINUTES) === null
@@ -256,7 +257,7 @@ export function getGiveawaySettings(giveawayId: string): SettingsPanel {
             : null,
         set: async (_guildId, text) => {
           const durationMinutes = text ? parseMinutes(text, MIN_DURATION_MINUTES, MAX_DURATION_MINUTES) : null;
-          if (durationMinutes) await updateGiveaway(giveawayId, { durationMinutes });
+          if (durationMinutes) await updateGiveaway(giveawayId, { durationMinutes, endsAt: null });
         },
       },
       {

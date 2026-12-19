@@ -1364,7 +1364,7 @@ export interface GiveawaySummary {
   prize: string;
   status: GiveawayStatus;
   channelId: string;
-  /** When it ends or ended, in milliseconds, or null for a draft. */
+  /** When it ends or ended, in milliseconds. A draft's planned end, or null for a draft that counts its duration from the start. */
   endsAt: number | null;
   endedAt: number | null;
   participants: number;
@@ -1425,9 +1425,9 @@ export interface GiveawaySettings {
   /** Who it's from as the post says it, or null for whoever set it up. */
   host: string | null;
   winnerCount: number;
-  /** How long it runs once started. Only changes for a draft. */
+  /** How long it runs once started, unless a draft has a planned end. Only changes for a draft. */
   durationMinutes: number;
-  /** When it ends, in milliseconds. Only for a running one, null for a draft. */
+  /** When it ends, in milliseconds. A draft can have a planned end, which starting keeps, or null to end its duration after the start. */
   endsAt: number | null;
   /** Where it's posted, and who's pinged when it starts. Only change for a draft. */
   channelId: string;

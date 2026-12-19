@@ -159,26 +159,34 @@ export const setBonusRole = (giveawayId: string, roleId: string, bonus: number |
   });
 
 /** Why a draft couldn't be started. */
-export type StartRefusal = 'notDraft' | 'full';
+export type StartRefusal = 'notDraft' | 'full' | 'endPassed';
 
-/** Start a draft with the server's next number and its end time, or say why it couldn't. The post is sent afterwards. */
+/** Whether a draft's planned end is too close or gone, as it has to run at least a minute. */
+export const isEndPassed = (draft: Pick<Giveaway, 'endsAt'>, now = new Date()) =>
+  draft.endsAt !== null && draft.endsAt.getTime() - now.getTime() < MIN_DURATION_MINUTES * MINUTE;
+
+/**
+ * Start a draft with the server's next number and its end time, or say why it couldn't. The post is sent afterwards. A draft ends at
+ * its planned end if it has one, and otherwise its duration after now.
+ */
 export const startGiveaway = (guildId: string, id: string, now = new Date()) =>
   prisma.$transaction(async (tx): Promise<Giveaway | StartRefusal> => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`giveaways:${guildId}`}))`;
     const draft = await tx.giveaway.findFirst({ where: { id, guildId, status: 'draft' } });
     if (!draft) return 'notDraft';
+    if (isEndPassed(draft, now)) return 'endPassed';
     if ((await tx.giveaway.count({ where: { guildId, status: 'active' } })) >= MAX_ACTIVE_GIVEAWAYS) return 'full';
     const { giveawayCount } = await tx.guild.update({ where: { guildId }, data: { giveawayCount: { increment: 1 } }, select: { giveawayCount: true } });
     return tx.giveaway.update({
       where: { id },
-      data: { status: 'active', number: giveawayCount, endsAt: new Date(now.getTime() + draft.durationMinutes * MINUTE) },
+      data: { status: 'active', number: giveawayCount, endsAt: draft.endsAt ?? new Date(now.getTime() + draft.durationMinutes * MINUTE) },
       include: withRoles,
     });
   });
 
-/** Turn a started giveaway back into a draft, like when its post couldn't be sent. Its number isn't used again. */
-export const unstartGiveaway = (id: string) =>
-  prisma.giveaway.updateMany({ where: { id, status: 'active', messageId: null }, data: { status: 'draft', number: null, endsAt: null } });
+/** Turn a started giveaway back into a draft, like when its post couldn't be sent, with the end it was planned to have. Its number isn't used again. */
+export const unstartGiveaway = (id: string, plannedEnd: Date | null) =>
+  prisma.giveaway.updateMany({ where: { id, status: 'active', messageId: null }, data: { status: 'draft', number: null, endsAt: plannedEnd } });
 
 /** Remember a giveaway's post, or that it's gone with null. */
 export const setGiveawayMessage = (id: string, messageId: string | null) => prisma.giveaway.updateMany({ where: { id }, data: { messageId } });

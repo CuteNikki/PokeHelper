@@ -4,6 +4,7 @@ import { getFeatureSwitches } from 'database/features';
 import {
   forgetReactionGiveaways,
   getGiveaway,
+  isEndPassed,
   type Giveaway,
   MAX_ACTIVE_GIVEAWAYS,
   setGiveawayMessage,
@@ -64,6 +65,7 @@ async function startOnMessage(guild: Guild, draft: Giveaway & { reactionEmoji: s
   const started = await startGiveaway(guild.id, draft.id);
   if (started === 'notDraft') return { error: t('giveaway.draft.gone') };
   if (started === 'full') return { error: t('giveaway.draft.full', { max: formatNumber(MAX_ACTIVE_GIVEAWAYS, t) }) };
+  if (started === 'endPassed') return { error: t('giveaway.draft.endPassed') };
   forgetReactionGiveaways(guild.id);
   // In the background, as a message with many reactions takes a while to read
   readReactionEntriesSoon(guild, started.id);
@@ -84,6 +86,8 @@ export async function publishDraft(guild: Guild, giveawayId: string, byId: strin
   const [draft, { giveawaysEnabled }] = await Promise.all([getGiveaway(guild.id, giveawayId), getFeatureSwitches(guild.id)]);
   if (draft?.status !== 'draft') return { error: t('giveaway.draft.gone') };
   if (!giveawaysEnabled) return { error: t('giveaway.draft.off') };
+  // Checked before anything is done, like reacting to the message, though starting checks it again
+  if (isEndPassed(draft)) return { error: t('giveaway.draft.endPassed') };
   if (isReactionGiveaway(draft)) return startOnMessage(guild, draft, byId, t);
 
   // Checked before it starts, so a giveaway is never running without a post
@@ -95,6 +99,7 @@ export async function publishDraft(guild: Guild, giveawayId: string, byId: strin
   const started = await startGiveaway(guild.id, giveawayId);
   if (started === 'notDraft') return { error: t('giveaway.draft.gone') };
   if (started === 'full') return { error: t('giveaway.draft.full', { max: formatNumber(MAX_ACTIVE_GIVEAWAYS, t) }) };
+  if (started === 'endPassed') return { error: t('giveaway.draft.endPassed') };
 
   let message;
   try {
@@ -102,7 +107,7 @@ export async function publishDraft(guild: Guild, giveawayId: string, byId: strin
   } catch (error) {
     // Like when the permissions changed meanwhile. Back to a draft, so it can be started again once it can be posted
     logger.warn(error, `Failed to post giveaway ${started.id} in channel ${channel.id} of guild ${guild.id}`);
-    await unstartGiveaway(started.id);
+    await unstartGiveaway(started.id, draft.endsAt);
     return { error: t('giveaway.draft.postFailed') };
   }
 
@@ -113,7 +118,7 @@ export async function publishDraft(guild: Guild, giveawayId: string, byId: strin
     // ended. So it's taken down again, and starting the draft again posts it anew
     logger.error(error, `Failed to save the post of giveaway ${started.id}`);
     await message.delete().catch(() => null);
-    await unstartGiveaway(started.id).catch(() => null);
+    await unstartGiveaway(started.id, draft.endsAt).catch(() => null);
     return { error: t('giveaway.draft.postFailed') };
   }
 

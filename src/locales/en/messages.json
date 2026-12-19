@@ -2823,6 +2823,7 @@
       "missingChannel": "I can't find the channel it goes in anymore. Pick another one under Basics.",
       "missingPermissions": "I can't post it there, as I'm missing these permissions: {{permissions}}.",
       "gone": "This draft is gone. It was started, thrown away, or not started for a day. Set up a new one with {{command.giveaway start}}.",
+      "endPassed": "Its planned end has passed. Set a new end or a duration on the dashboard, or a duration here.",
       "start": "Start",
       "discard": "Throw away",
       "preview": "-# Preview",
