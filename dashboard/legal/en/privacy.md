@@ -77,7 +77,7 @@ To write server logs, the bot reads information Discord shares with it, like mem
 - `locale`, for a year: the language you picked for the website. It's only set when you pick one.
 - `theme`, in the browser's local storage until you clear it: whether you picked the light or dark design.
 
-**Pictures from elsewhere:** in the dashboard and on leaderboards, your browser loads profile pictures and server icons straight from Discord, and pictures in a server's messages from wherever they're hosted. These services see your IP address when it does. Everything else, fonts included, comes from the website itself.
+**Pictures from elsewhere:** in the dashboard, on leaderboards and on the home page, your browser loads profile pictures and server icons straight from Discord, and pictures in a server's messages from wherever they're hosted. These services see your IP address when it does. Everything else, fonts included, comes from the website itself.
 
 **Legal basis:** providing the website and the dashboard you use (Art. 6(1)(b) GDPR), for leaderboards, the legitimate interest of a server's community in showing theirs (Art. 6(1)(f) GDPR), which you can object to at any time with **Hide me**, and for notes about errors, the legitimate interest in keeping the website secure and working (Art. 6(1)(f) GDPR).
 

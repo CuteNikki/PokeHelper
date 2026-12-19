@@ -77,7 +77,7 @@ Für Server-Logs liest der Bot Informationen, die Discord ihm gibt, wie Beitritt
 - `locale`, für ein Jahr: die Sprache, die du für die Website gewählt hast. Er wird nur gesetzt, wenn du eine wählst.
 - `theme`, im lokalen Speicher des Browsers, bis du ihn leerst: ob du das helle oder dunkle Design gewählt hast.
 
-**Bilder von anderswo:** Im Dashboard und auf Bestenlisten lädt dein Browser Profilbilder und Server-Icons direkt von Discord, und Bilder in den Nachrichten eines Servers von dort, wo sie liegen. Diese Dienste sehen dabei deine IP-Adresse. Alles andere, auch Schriften, kommt von der Website selbst.
+**Bilder von anderswo:** Im Dashboard, auf Bestenlisten und auf der Startseite lädt dein Browser Profilbilder und Server-Icons direkt von Discord, und Bilder in den Nachrichten eines Servers von dort, wo sie liegen. Diese Dienste sehen dabei deine IP-Adresse. Alles andere, auch Schriften, kommt von der Website selbst.
 
 **Rechtsgrundlage:** Bereitstellung der Website und des Dashboards, die du nutzt (Art. 6 Abs. 1 lit. b DSGVO), bei Bestenlisten das berechtigte Interesse einer Server-Community, ihre zu zeigen (Art. 6 Abs. 1 lit. f DSGVO), dem du jederzeit mit **Mich verstecken** widersprechen kannst, und bei Notizen zu Fehlern das berechtigte Interesse, die Website sicher und funktionsfähig zu halten (Art. 6 Abs. 1 lit. f DSGVO).
 
