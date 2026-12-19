@@ -2,7 +2,7 @@ Im Dashboard änderst du die Einstellungen des Bots im Browser und siehst dabei,
 
 ## Anmelden
 
-Klick oben auf **Anmelden** und bestätige mit Discord. Die Website sieht deinen Namen, dein Bild und auf welchen Servern du bist. Sie kann keine Nachrichten lesen und nichts in deinem Namen tun.
+Klick oben auf **Anmelden** und bestätige mit Discord. Die Website sieht deinen Namen, dein Bild und auf welchen Servern du bist. Sie kann keine Nachrichten lesen. In deinem Namen kann sie nur ändern, wer die Befehle des Bots nutzen darf, wenn du das unter **Befehlsrechte** speicherst.
 
 Du siehst die Server, auf denen du die Berechtigung **Server verwalten** hast und der Bot schon ist. Darunter stehen die ohne ihn, um ihn dort hinzuzufügen.
 
@@ -21,6 +21,10 @@ Verlässt du die Seite, ohne zu speichern, wirst du gefragt, was damit passieren
 ## Was du ändern kannst
 
 Die Übersicht zeigt alle Funktionen. Der Schalter auf einer Karte schaltet die Funktion aus und wieder ein, ohne dass Einstellungen verloren gehen, und **Anleitung** öffnet ihre Anleitung. Ohne Schalter ist sie noch nicht eingerichtet. Alles, was im Dashboard noch fehlt, führt zu seiner Anleitung, denn das richtest du in Discord ein.
+
+## Wer Befehle nutzen kann
+
+**Befehlsrechte** legt fest, welche Rollen, Mitglieder und Kanäle die Befehle des Bots nutzen können, wie **Servereinstellungen > Integrationen** in Discord, und beide zeigen dieselben Einstellungen. **Alle Befehle** gilt für jeden Befehl, und ein Befehl mit eigenen Einstellungen richtet sich stattdessen nach denen. Discord lässt sie dich nur mit der Berechtigung **Rollen verwalten** ändern, und nur für Befehle, die du selbst nutzen kannst.
 
 ## Deine eigenen Einstellungen
 
