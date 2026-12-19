@@ -26,6 +26,10 @@ Die Übersicht zeigt alle Funktionen. Der Schalter auf einer Karte schaltet die 
 
 **Berechtigungen** legt fest, welche Rollen, Mitglieder und Kanäle die Befehle des Bots nutzen können, wie **Servereinstellungen > Integrationen** in Discord, und beide zeigen dieselben Einstellungen. **Alle Befehle** gilt für jeden Befehl, und ein Befehl mit eigenen Einstellungen richtet sich stattdessen nach denen. Discord lässt sie dich nur mit der Berechtigung **Rollen verwalten** ändern, und nur für Befehle, die du selbst nutzen kannst.
 
+## Sehen, wer was geändert hat
+
+**Verlauf** zeigt, was in den letzten 90 Tagen auf dem Server geändert wurde, im Dashboard und in Discord: wer es war, wann, und bei jeder Einstellung den alten und neuen Wert. Wähl oben eine Seite oder eine Person, um nur deren Änderungen zu sehen.
+
 ## Deine eigenen Einstellungen
 
 Was dir gehört und nicht einem Server, findest du unter **Deine Einstellungen**, oben in der Serverliste oder im Menü hinter deinem Bild: deine Erinnerungen, deinen Geburtstag, deine Freundescodes und ob du abwesend bist. Das kann jeder öffnen, auch ohne einen Server zu verwalten.

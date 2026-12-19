@@ -26,6 +26,10 @@ The overview has every feature. The switch on its card turns it off and on again
 
 **Permissions** sets which roles, members and channels can use the bot's commands, like **Server Settings > Integrations** in Discord, and both show the same settings. **All commands** applies to every command, and a command with its own settings goes by those instead. Discord only lets you change them with the **Manage Roles** permission, and only for commands you can use yourself.
 
+## See who changed what
+
+**History** lists what was changed on the server in the last 90 days, in the dashboard and in Discord: who did it, when, and each setting's old and new value. Pick a page or a person at the top to see only their changes.
+
 ## Your own settings
 
 What belongs to you rather than a server is under **Your settings**, at the top of the server list or in the menu behind your picture: your reminders, birthday, friend codes and away status. Everyone can open it, also without managing a server.
