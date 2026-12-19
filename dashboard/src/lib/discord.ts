@@ -2,10 +2,15 @@ import 'server-only';
 
 import { env } from '@/lib/env';
 
-/** What the dashboard asks Discord itself: who someone is, and which servers they're on. Everything else comes from the bot. */
+/**
+ * What the dashboard asks Discord itself: who someone is, which servers they're on, and changing who may use the bot's commands, which only
+ * someone's own token can do. Everything else comes from the bot.
+ */
 
 const API = 'https://discord.com/api/v10';
-const SCOPES = 'identify guilds';
+/** What's needed to change who may use the bot's commands on a server. Logins from before it was asked for don't have it. */
+export const COMMAND_PERMISSIONS_SCOPE = 'applications.commands.permissions.update';
+const SCOPES = `identify guilds ${COMMAND_PERMISSIONS_SCOPE}`;
 const TIMEOUT = 10_000;
 /** Discord only allows asking for someone's servers about once a second, and every page needs them. */
 const SERVERS_LIFETIME = 30_000;
@@ -29,6 +34,15 @@ export class DiscordError extends Error {
   constructor(readonly status: number) {
     super(`Discord answered with ${status}`);
   }
+}
+
+/** Who a command permission is about, in Discord's numbers. */
+const TARGET_TYPES = { role: 1, user: 2, channel: 3 } as const;
+
+export interface CommandPermission {
+  id: string;
+  type: keyof typeof TARGET_TYPES;
+  allow: boolean;
 }
 
 const redirectUri = () => `${env.dashboardUrl}/api/auth/callback`;
@@ -66,12 +80,25 @@ const postForm = (path: string, fields: Record<string, string>) =>
     body: new URLSearchParams(fields),
   });
 
-/** Turn the code someone comes back from Discord with into a token, with how many seconds it's valid. */
+/** Turn the code someone comes back from Discord with into a token, with how many seconds it's valid and what it allows. */
 export async function exchangeCode(code: string) {
   const response = await postForm('/oauth2/token', { grant_type: 'authorization_code', code, redirect_uri: redirectUri() });
   if (!response.ok) throw new DiscordError(response.status);
-  const { access_token, expires_in } = (await response.json()) as { access_token: string; expires_in: number };
-  return { token: access_token, seconds: expires_in };
+  const { access_token, expires_in, scope } = (await response.json()) as { access_token: string; expires_in: number; scope: string };
+  return { token: access_token, seconds: expires_in, scopes: scope.split(' ') };
+}
+
+/**
+ * Replace who may use one of the bot's commands on a server, or all of them by the application's ID, with someone's own token, as Discord
+ * doesn't let bots do it. Discord checks that they may: they need to manage the server and its roles, and be able to use the command.
+ */
+export async function putCommandPermissions(token: string, serverId: string, commandId: string, permissions: CommandPermission[]) {
+  const response = await request(`/applications/${env.clientId}/guilds/${serverId}/commands/${commandId}/permissions`, {
+    method: 'PUT',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ permissions: permissions.map(({ id, type, allow }) => ({ id, type: TARGET_TYPES[type], permission: allow })) }),
+  });
+  if (!response.ok) throw new DiscordError(response.status);
 }
 
 /** Make a token worthless when logging out. If Discord can't be reached, it still ends by itself after a week. */

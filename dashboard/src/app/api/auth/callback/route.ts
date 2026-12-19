@@ -7,8 +7,8 @@ import { startSession, takeLogin } from '@/lib/session';
 
 async function logIn(code: string) {
   try {
-    const { token, seconds } = await exchangeCode(code);
-    await startSession({ user: await fetchUser(token), token }, seconds);
+    const { token, seconds, scopes } = await exchangeCode(code);
+    await startSession({ user: await fetchUser(token), token, scopes }, seconds);
     return true;
   } catch (error) {
     console.error('Failed to log someone in', error);

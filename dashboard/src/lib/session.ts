@@ -12,12 +12,15 @@ import type { DiscordUser } from '@/lib/discord';
 import { env } from '@/lib/env';
 
 /**
- * Who's logged in, kept in an encrypted cookie rather than a database. It has their Discord token, which only says who they are and which
- * servers they're on, and never reaches the browser's scripts. What they may do is checked by the bot on every request.
+ * Who's logged in, kept in an encrypted cookie rather than a database. It has their Discord token, which says who they are and which servers
+ * they're on, and can change who may use the bot's commands, and never reaches the browser's scripts. What they may do is checked by the bot
+ * on every request.
  */
 export interface Session {
   user: DiscordUser;
   token: string;
+  /** What the token allows, missing in logins from before it was kept. */
+  scopes?: string[];
 }
 
 /** What's remembered while they're at Discord logging in. */

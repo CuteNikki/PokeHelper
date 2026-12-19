@@ -1027,6 +1027,10 @@ export type ApiErrorCode =
   | 'caseIssue'
   /** A timeout or ban isn't on anymore, so its end can't be changed. */
   | 'notRunning'
+  /** Only the dashboard: their login is from before it could change who may use commands, or Discord doesn't take it anymore. */
+  | 'loginAgain'
+  /** Only the dashboard: Discord didn't let them change who may use a command, as they lack a permission it needs. */
+  | 'discordRefused'
   /** There's no such server, or the bot isn't on it. */
   | 'notFound'
   /** They aren't allowed to manage the server. */
