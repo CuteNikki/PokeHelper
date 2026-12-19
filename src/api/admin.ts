@@ -30,7 +30,7 @@ const AVATAR_SIZE = 64;
  * What only the bot's developers may see: every server it's on. Checked on every request, like a server's managers, so it goes by the
  * Developer Portal and not by anything the dashboard says.
  */
-async function requireDeveloper(client: Client<true>, userId: string) {
+export async function requireDeveloper(client: Client<true>, userId: string) {
   if (!(await isDeveloper(client, userId))) throw new ApiError('forbidden');
 }
 

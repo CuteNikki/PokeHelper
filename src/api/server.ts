@@ -5,6 +5,7 @@ import { t } from 'i18next';
 
 import { requireAccess, requireRecentAccess } from 'api/access';
 import { describeAnyServer, listAllServers, listAnyMembers } from 'api/admin';
+import { getAdminUsage, getAnyInsights, getInsights, getPublicUsage } from 'api/insights';
 import { asSnowflake } from 'api/content';
 import { drawCard } from 'api/drawCard';
 import { getBirthdays, saveBirthdays } from 'api/birthdays';
@@ -130,6 +131,7 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
   if (request.method === 'GET' && pathname === '/bot') return describeBot(client);
   if (request.method === 'GET' && pathname === '/status') return describeStatus(client);
   if (request.method === 'GET' && pathname === '/status/history') return describeStatusHistory();
+  if (request.method === 'GET' && pathname === '/status/usage') return getPublicUsage();
 
   const [root, guildId, page, action, step, ...rest] = pathname.slice(1).split('/');
   if (request.method === 'GET' && root === 'leaderboards' && action === undefined) {
@@ -147,9 +149,11 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
 
   const userId = asSnowflake(request.headers.get('X-User-Id'));
   if (root === 'admin') {
+    if (request.method === 'GET' && guildId === 'usage' && page === undefined) return getAdminUsage(client, userId, searchParams.get('range'));
     if (request.method !== 'GET' || guildId !== 'servers' || step !== undefined) throw new ApiError('notFound');
     if (page === undefined) return listAllServers(client, userId);
     if (action === 'members') return listAnyMembers(client, userId, asSnowflake(page), searchParams);
+    if (action === 'insights') return getAnyInsights(client, userId, asSnowflake(page), searchParams.get('range'));
     if (action !== undefined) throw new ApiError('notFound');
     return describeAnyServer(client, userId, asSnowflake(page));
   }
@@ -287,6 +291,8 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
       return getSuggestionSettings(access);
     case 'PUT suggestions':
       return saveSuggestionSettings(access, await body());
+    case 'GET insights':
+      return getInsights(access, searchParams.get('range'));
     case 'GET suggestion-list':
       return getSuggestionList(access, searchParams.get('status'), searchParams.get('page'));
     case 'DELETE suggestion-list':

@@ -1,4 +1,4 @@
-import type { UsageKind } from 'generated/prisma/client';
+import { Prisma, type UsageKind } from 'generated/prisma/client';
 
 import { prisma } from 'database/index';
 
@@ -54,3 +54,76 @@ export const forgetOldUsage = (hoursBefore: Date, membersBefore: Date) =>
     prisma.usageHour.deleteMany({ where: { hour: { lt: hoursBefore } } }),
     prisma.usageMember.deleteMany({ where: { day: { lt: membersBefore } } }),
   ]);
+
+/** Which table counts are read from: the hours, kept for a while, or the days, kept for good. */
+export type UsageTable = 'hour' | 'day';
+
+const TABLES = {
+  hour: { table: Prisma.raw('"UsageHour"'), at: Prisma.raw('"hour"') },
+  day: { table: Prisma.raw('"UsageDay"'), at: Prisma.raw('"day"') },
+} as const;
+
+/** One server's counts, or every server's with null. */
+const inServer = (guildId: string | null) => (guildId === null ? Prisma.empty : Prisma.sql`AND "guildId" = ${guildId}`);
+
+/** How often each kind of thing happened in each hour or day from a time on. */
+export function countByStretch(from: UsageTable, guildId: string | null, since: Date, until: Date) {
+  const { table, at } = TABLES[from];
+  return prisma.$queryRaw<{ at: Date; kind: UsageKind; count: number }[]>`
+    SELECT ${at} AS "at", "kind", sum("count")::int AS "count"
+    FROM ${table}
+    WHERE ${at} >= ${since} AND ${at} < ${until} ${inServer(guildId)}
+    GROUP BY 1, 2`;
+}
+
+/** How often each kind of thing happened between two times. */
+export function countByKind(from: UsageTable, guildId: string | null, since: Date, until: Date) {
+  const { table, at } = TABLES[from];
+  return prisma.$queryRaw<{ kind: UsageKind; count: number }[]>`
+    SELECT "kind", sum("count")::int AS "count"
+    FROM ${table}
+    WHERE ${at} >= ${since} AND ${at} < ${until} ${inServer(guildId)}
+    GROUP BY 1`;
+}
+
+/**
+ * The names of these kinds used most between two times, with how often. With `feature`, names are counted by their feature, the part
+ * before the slash, like `giveaway` for `giveaway/join`.
+ */
+export function countByName(from: UsageTable, guildId: string | null, kinds: UsageKind[], since: Date, until: Date, limit: number, feature = false) {
+  const { table, at } = TABLES[from];
+  const name = feature ? Prisma.sql`split_part("name", '/', 1)` : Prisma.sql`"name"`;
+  return prisma.$queryRaw<{ name: string; count: number }[]>`
+    SELECT ${name} AS "name", sum("count")::int AS "count"
+    FROM ${table}
+    WHERE ${at} >= ${since} AND ${at} < ${until} AND "kind"::text = ANY(${kinds}::text[]) ${inServer(guildId)}
+    GROUP BY 1
+    ORDER BY 2 DESC, 1
+    LIMIT ${limit}`;
+}
+
+/** The servers that used the bot most between two times, with how often. */
+export function countByServer(from: UsageTable, kinds: UsageKind[], since: Date, until: Date, limit: number) {
+  const { table, at } = TABLES[from];
+  return prisma.$queryRaw<{ name: string; count: number }[]>`
+    SELECT "guildId" AS "name", sum("count")::int AS "count"
+    FROM ${table}
+    WHERE ${at} >= ${since} AND ${at} < ${until} AND "kind"::text = ANY(${kinds}::text[])
+    GROUP BY 1
+    ORDER BY 2 DESC, 1
+    LIMIT ${limit}`;
+}
+
+/** The members of a server who used the bot most from a day on, with how often. */
+export const countByMember = (guildId: string, since: Date, limit: number) =>
+  prisma.$queryRaw<{ name: string; count: number }[]>`
+    SELECT "userId" AS "name", sum("count")::int AS "count"
+    FROM "UsageMember"
+    WHERE "guildId" = ${guildId} AND "day" >= ${since}
+    GROUP BY 1
+    ORDER BY 2 DESC, 1
+    LIMIT ${limit}`;
+
+/** The first day anything was counted, for a server or for all, or null before then. */
+export const firstUsageDay = async (guildId: string | null) =>
+  (await prisma.usageDay.findFirst({ where: guildId === null ? {} : { guildId }, orderBy: { day: 'asc' }, select: { day: true } }))?.day ?? null;

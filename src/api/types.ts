@@ -1598,3 +1598,65 @@ export interface MeAnswer {
     friendCodeExamples: Record<FriendCodeGameName, string>;
   };
 }
+
+/** How far back insights go: the last day or week by the hour, or the last month, quarter or year by the day. */
+export type InsightsRange = 'day' | 'week' | 'month' | 'quarter' | 'year';
+
+/** What's counted, added up: commands, the bot's buttons, menus and popups, members' messages, and members joining and leaving. */
+export interface UsageTotals {
+  commands: number;
+  components: number;
+  messages: number;
+  joins: number;
+  leaves: number;
+}
+
+/** One hour or day of a range, from when it starts, in milliseconds. */
+export interface UsageStretch extends UsageTotals {
+  start: number;
+}
+
+/** Something used, with how often: a command, a feature, a member, a channel or a server, by its name or ID. */
+export interface UsageRank {
+  name: string;
+  count: number;
+}
+
+/** GET /servers/:id/insights?range=: how much a server used the bot over a range, and what and who most. */
+export interface InsightsAnswer {
+  range: InsightsRange;
+  ranges: InsightsRange[];
+  /** How long each stretch is. Hours and days are in UTC. */
+  stretch: 'hour' | 'day';
+  /** Each stretch of the range, oldest first, the last one still going on. */
+  stretches: UsageStretch[];
+  totals: UsageTotals;
+  /** The range before it, as long, to compare with. */
+  previous: UsageTotals;
+  /** When anything was first counted, in milliseconds, or null before then. Nothing was counted before the bot began to. */
+  since: number | null;
+  now: number;
+  /** Commands with their subcommands, like `giveaway start`. */
+  commands: UsageRank[];
+  /** What buttons, menus and popups belong to, like `giveaway`, which is what the dashboard names them by. */
+  features: UsageRank[];
+  /** Members by ID, with how often they used commands, buttons, menus and popups. */
+  members: UsageRank[];
+  /** Channels by ID, with how many messages members wrote there. */
+  channels: UsageRank[];
+  people: ServerMember[];
+}
+
+/** GET /admin/usage?range=: the same for every server together, with the servers that used the bot most. */
+export interface AdminUsageAnswer extends Omit<InsightsAnswer, 'members' | 'channels' | 'people'> {
+  /** Servers by ID, with how often their members used commands, buttons, menus and popups. `@me` is direct messages. */
+  servers: (UsageRank & { serverName: string | null })[];
+}
+
+/** GET /status/usage: how much the bot was used, today in UTC and since it began counting, for the website. */
+export interface PublicUsageAnswer {
+  today: { commands: number; interactions: number };
+  total: { commands: number; interactions: number };
+  /** When counting began, in milliseconds, or null before then. */
+  since: number | null;
+}
