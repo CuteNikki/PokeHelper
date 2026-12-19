@@ -1395,12 +1395,12 @@ export interface GiveawaysSettings {
 }
 
 /** POST /servers/:id/giveaways: a new draft, with what it can't be without. */
-export interface GiveawayCreateInput {
+/** A new draft: posted in a channel, or on a message that's already there, which people react to with the emoji to enter. */
+export type GiveawayCreateInput = {
   prize: string;
-  channelId: string;
   winnerCount: number;
   durationMinutes: number;
-}
+} & ({ channelId: string } | { messageLink: string; emoji: string });
 
 export interface GiveawayCreateAnswer {
   id: string;
@@ -1446,6 +1446,11 @@ export interface GiveawaySettings {
   claimMinutes: number | null;
   winnerRoleId: string | null;
   dmWinners: boolean;
+  /**
+   * The emoji people react with to enter, for a giveaway on a message that's already there, or null for one with its own post. Can only
+   * change for a draft, and only to another emoji, as a draft stays the kind it is.
+   */
+  reactionEmoji: string | null;
 }
 
 /** Someone who won, who was replaced if they didn't claim in time or were rerolled. */

@@ -27,6 +27,7 @@ const settings = {
   claimMinutes: null,
   winnerRoleId: null,
   dmWinners: true,
+  reactionEmoji: null,
 };
 
 const roleIds = (count: number) => Array.from({ length: count }, (_, index) => String(10_000_000_000_000_010n + BigInt(index)));

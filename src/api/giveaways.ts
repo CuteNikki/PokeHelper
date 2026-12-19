@@ -19,6 +19,7 @@ import {
   deleteGiveaway,
   getAllWinners,
   getGiveaway,
+  getGiveawayByMessage,
   type Giveaway,
   listDrafts,
   listGiveaways,
@@ -43,13 +44,15 @@ import {
 } from 'database/giveaways';
 import { getGuildLevelingConfiguration } from 'database/leveling';
 
+import { parseMessageLink } from 'utility/discord';
 import { MINUTE } from 'utility/duration';
+import { MAX_EMOJI_LENGTH, parseEmoji } from 'utility/emoji';
 import { endGiveaway, refreshEntriesSoon, rerollWinners } from 'utility/giveaways/end';
 import { GIVEAWAY_CHANNEL_PERMISSIONS, GIVEAWAY_CHANNEL_TYPES } from 'utility/giveaways/ids';
 import { logGiveaway } from 'utility/giveaways/logs';
 import { prizeOf } from 'utility/giveaways/prizes';
 import { publishDraft, renderPost } from 'utility/giveaways/publish';
-import { removeOwnReaction, takeDownPost } from 'utility/giveaways/reactions';
+import { fetchGiveawayMessage, isReactionGiveaway, REACTION_GIVEAWAY_PERMISSIONS, removeOwnReaction, takeDownPost } from 'utility/giveaways/reactions';
 import { syncPost } from 'utility/giveaways/sync';
 import { guildTranslate } from 'utility/i18next';
 import { logger } from 'utility/logger';
@@ -116,6 +119,7 @@ export function asGiveawaySettings(value: unknown): GiveawaySettings {
     claimMinutes: orNull(asWhole(MIN_CLAIM_MINUTES, MAX_CLAIM_MINUTES))(sent.claimMinutes),
     winnerRoleId: orNull(asSnowflake)(sent.winnerRoleId),
     dmWinners: asBoolean(sent.dmWinners),
+    reactionEmoji: orNull(asText(MAX_EMOJI_LENGTH))(sent.reactionEmoji),
   };
 }
 
@@ -142,6 +146,7 @@ export const settingsOf = (giveaway: Giveaway): GiveawaySettings => ({
   claimMinutes: giveaway.claimMinutes,
   winnerRoleId: giveaway.winnerRoleId,
   dmWinners: giveaway.dmWinners,
+  reactionEmoji: giveaway.reactionEmoji,
 });
 
 /** By what's in the settings and where it is, as starting or ending it changes what can be changed. */
@@ -189,21 +194,52 @@ export async function saveGiveawaysSwitch(access: Access, body: unknown): Promis
   return getGiveawayList(access);
 }
 
+/** Long enough for any message link, like one of Discord's test versions. */
+const MAX_LINK_LENGTH = 200;
+
+/** The emoji a reaction giveaway enters with, as it's saved: a normal one or one the bot can use. */
+function asReactionEmoji(guild: Guild, value: unknown) {
+  const emoji = parseEmoji(asText(MAX_EMOJI_LENGTH)(value), usableEmojis(guild));
+  if (!emoji) throw new ApiError('emoji');
+  return emoji;
+}
+
+/** Where a new draft goes: a channel to post in, or a message to be on, which the bot has to be able to see and react to. */
+async function placeOf(guild: Guild, input: Record<string, unknown>) {
+  if (!('messageLink' in input)) {
+    const channelId = asSnowflake(input.channelId);
+    checkChannelFor(guild, channelId, null, CHANNEL_TYPES, GIVEAWAY_CHANNEL_PERMISSIONS);
+    return { channelId };
+  }
+  const target = parseMessageLink(asText(MAX_LINK_LENGTH)(input.messageLink));
+  if (target?.guildId !== guild.id) throw new ApiError('messageLink');
+  if (!guild.channels.cache.get(target.channelId)?.isTextBased()) throw new ApiError('messageLink');
+  if (missingBotPermissions(guild, target.channelId, REACTION_GIVEAWAY_PERMISSIONS).length > 0) throw new ApiError('reactions');
+  const message = await fetchGiveawayMessage(guild, target.channelId, target.messageId);
+  if (message === undefined) throw new ApiError('unavailable');
+  if (!message) throw new ApiError('messageLink');
+  if (await getGiveawayByMessage(message.id)) throw new ApiError('taken');
+  return { channelId: target.channelId, messageId: message.id, reactionEmoji: asReactionEmoji(guild, input.emoji) };
+}
+
 export async function createGiveawayHere({ guild, member }: Access, body: unknown): Promise<GiveawayCreateAnswer> {
   const input = asFields(body);
   const prize = asText(MAX_PRIZE_LENGTH)(input.prize).trim();
   if (!prize) throw invalid();
-  const channelId = asSnowflake(input.channelId);
-  checkChannelFor(guild, channelId, null, CHANNEL_TYPES, GIVEAWAY_CHANNEL_PERMISSIONS);
+  const winnerCount = asWhole(MIN_WINNERS, MAX_WINNERS)(input.winnerCount);
+  const durationMinutes = asWhole(MIN_DURATION_MINUTES, MAX_DURATION_MINUTES)(input.durationMinutes);
   const draft = await createDraft({
     guildId: guild.id,
-    channelId,
+    ...(await placeOf(guild, input)),
     hostId: member.id,
     host: null,
     locale: guild.preferredLocale,
     prize,
-    winnerCount: asWhole(MIN_WINNERS, MAX_WINNERS)(input.winnerCount),
-    durationMinutes: asWhole(MIN_DURATION_MINUTES, MAX_DURATION_MINUTES)(input.durationMinutes),
+    winnerCount,
+    durationMinutes,
+  }).catch((error: unknown) => {
+    // Someone set one up on the same message after it was checked, as a message can only have one
+    throw (error as { code?: string } | null)?.code === 'P2002' ? new ApiError('taken') : error;
   });
   if (!draft) throw new ApiError('limit');
   return { id: draft.id };
@@ -271,7 +307,8 @@ function previewOf(guild: Guild, giveaway: Giveaway, participants: number, winne
 function problemOf(guild: Guild, giveaway: Giveaway): GiveawayProblem | null {
   if (!isChangeable(giveaway)) return null;
   if (!guild.channels.cache.has(giveaway.channelId)) return 'channelGone';
-  return missingBotPermissions(guild, giveaway.channelId, GIVEAWAY_CHANNEL_PERMISSIONS).length > 0 ? 'permissions' : null;
+  const needed = isReactionGiveaway(giveaway) ? REACTION_GIVEAWAY_PERMISSIONS : GIVEAWAY_CHANNEL_PERMISSIONS;
+  return missingBotPermissions(guild, giveaway.channelId, needed).length > 0 ? 'permissions' : null;
 }
 
 export async function getGiveawayPage({ guild }: Access, giveawayId: string): Promise<GiveawayAnswer> {
@@ -335,6 +372,13 @@ export async function saveGiveawayPage(access: Access, giveawayId: string, body:
 
   // What only a draft can change stays as it is once it runs, and only a running one has an end to move
   if (!isDraft && (settings.channelId !== current.channelId || settings.pingRoleId !== current.pingRoleId)) throw invalid();
+  // A reaction giveaway stays on its message, with an emoji to change only while it's a draft, and one with its own post stays that kind
+  const isOnMessage = current.reactionEmoji !== null;
+  if (isOnMessage !== (settings.reactionEmoji !== null)) throw invalid();
+  if (isOnMessage && (settings.channelId !== current.channelId || settings.pingRoleId !== null)) throw invalid();
+  if (!isDraft && settings.reactionEmoji !== current.reactionEmoji) throw invalid();
+  const reactionEmoji =
+    settings.reactionEmoji !== null && settings.reactionEmoji !== current.reactionEmoji ? asReactionEmoji(guild, settings.reactionEmoji) : null;
   if (isDraft !== (settings.endsAt === null)) throw invalid();
   if (settings.endsAt !== null && settings.endsAt !== current.endsAt) {
     const minutes = (settings.endsAt - Date.now()) / MINUTE;
@@ -352,7 +396,7 @@ export async function saveGiveawayPage(access: Access, giveawayId: string, body:
     [...currentRuleIds, ...(current.pingRoleId ? [current.pingRoleId] : [])],
   );
   checkRoles(access, settings.winnerRoleId ? [settings.winnerRoleId] : [], current.winnerRoleId ? [current.winnerRoleId] : []);
-  if (isDraft) checkChannelFor(guild, settings.channelId, current.channelId, CHANNEL_TYPES, GIVEAWAY_CHANNEL_PERMISSIONS);
+  if (isDraft && !isOnMessage) checkChannelFor(guild, settings.channelId, current.channelId, CHANNEL_TYPES, GIVEAWAY_CHANNEL_PERMISSIONS);
 
   const isSaved = await updateGiveaway(giveaway.id, {
     prize: settings.prize,
@@ -367,7 +411,7 @@ export async function saveGiveawayPage(access: Access, giveawayId: string, body:
     winnerRoleId: settings.winnerRoleId,
     dmWinners: settings.dmWinners,
     ...(isDraft
-      ? { durationMinutes: settings.durationMinutes, channelId: settings.channelId, pingRoleId: settings.pingRoleId }
+      ? { durationMinutes: settings.durationMinutes, channelId: settings.channelId, pingRoleId: settings.pingRoleId, ...(reactionEmoji && { reactionEmoji }) }
       : settings.endsAt !== current.endsAt && { endsAt: new Date(settings.endsAt ?? Date.now()) }),
   });
   if (!isSaved) throw new ApiError('outdated');
