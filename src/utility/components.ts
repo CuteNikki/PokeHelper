@@ -1,11 +1,14 @@
 import type { AnySelectMenuInteraction, ButtonInteraction, PermissionsString } from 'discord.js';
 import { t } from 'i18next';
 
+import { handlerName } from 'loading/components';
+
 import { formatPermissions } from 'utility/discord';
 import { getTranslate } from 'utility/i18next';
 import { logger } from 'utility/logger';
 import { takeBurst, takeCooldown, waitMessage } from 'utility/rateLimit';
 import { sendError } from 'utility/response';
+import { countUsage } from 'utility/usage';
 
 /** What the button and select handlers have in common, which the checks before running one need. */
 interface ComponentHandler<I> {
@@ -65,6 +68,7 @@ export async function handleComponent<I extends ButtonInteraction | AnySelectMen
   const freeAt = takeBurst(`${options.customId}:${interaction.user.id}`);
   if (freeAt !== null) return sendError(interaction, waitMessage(freeAt, translate));
 
+  countUsage({ guildId: interaction.guildId, kind: kind === 'button' ? 'button' : 'select', name: handlerName(handler), userId: interaction.user.id });
   try {
     await options.execute(interaction);
   } catch (error) {

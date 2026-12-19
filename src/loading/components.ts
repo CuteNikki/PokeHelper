@@ -4,6 +4,12 @@ import { t } from 'i18next';
 import { getFilesFrom } from 'utility/files';
 import { logger } from 'utility/logger';
 
+/** The name of each loaded handler, its file in its folder without the extension, like `giveaway/claim`, which its usage is counted as. */
+const handlerNames = new WeakMap<object, string>();
+
+/** The name a button or select handler is counted as. */
+export const handlerName = (handler: object) => handlerNames.get(handler) ?? 'unknown';
+
 /** What a button or select handler has to have to be loaded. */
 interface ComponentHandler {
   options: { customId: string; execute: unknown };
@@ -38,6 +44,7 @@ export async function loadComponents<T extends ComponentHandler>(
       const file = filePath.split('/').slice(-2).join('/');
       if (isComponentHandler(handler)) {
         handlers.set(handler.options.customId, handler as T);
+        handlerNames.set(handler, filePath.slice(filePath.lastIndexOf(`${folder}/`) + folder.length + 1).replace(/\.[jt]s$/, ''));
         tableData.push({ file, customId: handler.options.customId, valid: true });
       } else {
         // So the files counted are only the ones loaded

@@ -11,6 +11,7 @@ import { getTranslate } from 'utility/i18next';
 import { logger } from 'utility/logger';
 import { takeCooldown, waitMessage } from 'utility/rateLimit';
 import { sendError } from 'utility/response';
+import { countUsage } from 'utility/usage';
 
 export default new Event({
   name: Events.InteractionCreate,
@@ -41,6 +42,12 @@ export default new Event({
       const freeAt = takeCooldown(command.options.data.name, interaction.user.id, command.options.cooldown);
       if (freeAt !== null) return sendError(interaction, waitMessage(freeAt, translate));
     }
+
+    // With its subcommand, like `giveaway start`, as that's what was used. A context menu is its name, like `Giveaway`
+    const name = interaction.isChatInputCommand()
+      ? [interaction.commandName, interaction.options.getSubcommandGroup(false), interaction.options.getSubcommand(false)].filter(Boolean).join(' ')
+      : interaction.commandName;
+    countUsage({ guildId: interaction.guildId, kind: 'command', name, userId: interaction.user.id });
 
     try {
       // Inside the try, so a database outage gets an error reply too

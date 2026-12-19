@@ -1,4 +1,4 @@
-import { Events } from 'discord.js';
+import { Events, type ModalSubmitInteraction } from 'discord.js';
 
 import { Event } from 'classes/base/event';
 
@@ -23,6 +23,7 @@ import { POKEDEX_SEARCH_MODAL_PREFIX } from 'utility/pokedex/entry';
 import { GUESS_MODAL_PREFIX, handleGuessModal } from 'utility/pokedex/guess';
 import { handlePokedexSearchModal } from 'utility/pokedex/pageRender';
 import { sendError } from 'utility/response';
+import { countUsage } from 'utility/usage';
 import { handleMoveReactionMenuModal, handleNewReactionMenuModal } from 'utility/roleMenuSetup';
 import { SETTINGS_CUSTOM_ID_PREFIX } from 'utility/settings';
 import { handleServerInfoModal, SERVER_INFO_PAGE_MODAL_PREFIX } from 'utility/serverInfo';
@@ -37,6 +38,50 @@ import { handleCloseModal, TICKET_CLOSE_MODAL_ID } from 'utility/tickets/interac
 import { handleTicketForm, TICKET_FORM_PREFIX } from 'utility/tickets/open';
 import { handleNewTicketTypeModal } from 'utility/tickets/setup';
 
+/** A popup's handler: what its custom ID starts with or is, and the name its usage is counted as, by feature and action like buttons. */
+interface PopupRoute {
+  name: string;
+  matches: (customId: string) => boolean;
+  handle: (interaction: ModalSubmitInteraction) => Promise<unknown>;
+}
+
+const startsWith = (prefix: string) => (customId: string) => customId.startsWith(prefix);
+const is =
+  (...ids: string[]) =>
+  (customId: string) =>
+    ids.includes(customId);
+/** For popups that only work on a server the bot is on. */
+const inServer =
+  (handle: (interaction: ModalSubmitInteraction<'cached'>) => Promise<unknown>) =>
+  async (interaction: ModalSubmitInteraction): Promise<unknown> =>
+    interaction.inCachedGuild() ? handle(interaction) : undefined;
+
+// In order, the first match wins
+const ROUTES: PopupRoute[] = [
+  { name: 'settings/edit', matches: startsWith(SETTINGS_CUSTOM_ID_PREFIX), handle: handleSettingsModal },
+  { name: 'leveling/leaderboardPage', matches: startsWith(LEADERBOARD_PAGE_MODAL_PREFIX), handle: handleLeaderboardPageModal },
+  { name: 'counting/page', matches: startsWith(COUNTING_PAGE_MODAL_PREFIX), handle: handleCountingPageModal },
+  { name: 'pokemon/search', matches: startsWith(POKEDEX_SEARCH_MODAL_PREFIX), handle: handlePokedexSearchModal },
+  { name: 'pokemon/guess', matches: startsWith(GUESS_MODAL_PREFIX), handle: handleGuessModal },
+  { name: 'temp-voice/edit', matches: startsWith(TEMP_VOICE_EDIT_MODAL_PREFIX), handle: handleTempVoiceModal },
+  { name: 'sticky/edit', matches: startsWith(STICKY_MODAL_PREFIX), handle: handleStickyModal },
+  { name: 'moderation/casesPage', matches: startsWith(CASES_PREFIX), handle: handleCasesModal },
+  { name: 'general/serverInfoPage', matches: startsWith(SERVER_INFO_PAGE_MODAL_PREFIX), handle: handleServerInfoModal },
+  { name: 'tickets/newType', matches: startsWith(TICKET_CONFIG_ID.newType), handle: handleNewTicketTypeModal },
+  { name: 'tickets/open', matches: startsWith(TICKET_FORM_PREFIX), handle: handleTicketForm },
+  { name: 'tickets/close', matches: is(TICKET_CLOSE_MODAL_ID), handle: handleCloseModal },
+  { name: 'suggestions/new', matches: is(SUGGESTION_FORM_ID), handle: handleSuggestionForm },
+  { name: 'role-menu/newOnMessage', matches: startsWith(ROLE_MENU_CUSTOM_ID.newOnMessage), handle: handleNewReactionMenuModal },
+  { name: 'role-menu/move', matches: startsWith(ROLE_MENU_CUSTOM_ID.moveTo), handle: handleMoveReactionMenuModal },
+  { name: 'suggestions/status', matches: startsWith(SUGGESTION_STATUS_PREFIX), handle: handleStatusModal },
+  { name: 'suggestions/manage', matches: startsWith(SUGGESTION_MANAGE_PREFIX), handle: handleSuggestionManageModal },
+  { name: 'giveaway/onMessage', matches: startsWith(REACTION_GIVEAWAY_MODAL_PREFIX), handle: handleReactionGiveawayModal },
+  { name: 'messages/edit', matches: startsWith(CUSTOM_MESSAGE_CONFIG_ID.modal), handle: handleCustomMessageModal },
+  { name: 'giveaway/participantsPage', matches: startsWith(PARTICIPANTS_PREFIX), handle: inServer(handleParticipantsModal) },
+  { name: 'moderation/panel', matches: startsWith(MOD_PANEL_PREFIX), handle: inServer(handleModerationPanelModal) },
+  { name: 'general/copy', matches: is(COPY_IDS_MODAL_ID, FRIEND_CODES_COPY_MODAL_ID), handle: closeCopyModal },
+];
+
 /** Popups are handled by their custom ID, like buttons, so they work however long they were open, even across restarts. */
 export default new Event({
   name: Events.InteractionCreate,
@@ -44,32 +89,11 @@ export default new Event({
   async execute(_client, interaction) {
     if (!interaction.isModalSubmit()) return;
 
+    const route = ROUTES.find((entry) => entry.matches(interaction.customId));
+    if (!route) return sendError(interaction, getTranslate(interaction.locale)('system.outdated'));
+    countUsage({ guildId: interaction.guildId, kind: 'modal', name: route.name, userId: interaction.user.id });
     try {
-      if (interaction.customId.startsWith(SETTINGS_CUSTOM_ID_PREFIX)) await handleSettingsModal(interaction);
-      else if (interaction.customId.startsWith(LEADERBOARD_PAGE_MODAL_PREFIX)) await handleLeaderboardPageModal(interaction);
-      else if (interaction.customId.startsWith(COUNTING_PAGE_MODAL_PREFIX)) await handleCountingPageModal(interaction);
-      else if (interaction.customId.startsWith(POKEDEX_SEARCH_MODAL_PREFIX)) await handlePokedexSearchModal(interaction);
-      else if (interaction.customId.startsWith(GUESS_MODAL_PREFIX)) await handleGuessModal(interaction);
-      else if (interaction.customId.startsWith(TEMP_VOICE_EDIT_MODAL_PREFIX)) await handleTempVoiceModal(interaction);
-      else if (interaction.customId.startsWith(STICKY_MODAL_PREFIX)) await handleStickyModal(interaction);
-      else if (interaction.customId.startsWith(CASES_PREFIX)) await handleCasesModal(interaction);
-      else if (interaction.customId.startsWith(SERVER_INFO_PAGE_MODAL_PREFIX)) await handleServerInfoModal(interaction);
-      else if (interaction.customId.startsWith(TICKET_CONFIG_ID.newType)) await handleNewTicketTypeModal(interaction);
-      else if (interaction.customId.startsWith(TICKET_FORM_PREFIX)) await handleTicketForm(interaction);
-      else if (interaction.customId === TICKET_CLOSE_MODAL_ID) await handleCloseModal(interaction);
-      else if (interaction.customId === SUGGESTION_FORM_ID) await handleSuggestionForm(interaction);
-      else if (interaction.customId.startsWith(ROLE_MENU_CUSTOM_ID.newOnMessage)) await handleNewReactionMenuModal(interaction);
-      else if (interaction.customId.startsWith(ROLE_MENU_CUSTOM_ID.moveTo)) await handleMoveReactionMenuModal(interaction);
-      else if (interaction.customId.startsWith(SUGGESTION_STATUS_PREFIX)) await handleStatusModal(interaction);
-      else if (interaction.customId.startsWith(SUGGESTION_MANAGE_PREFIX)) await handleSuggestionManageModal(interaction);
-      else if (interaction.customId.startsWith(REACTION_GIVEAWAY_MODAL_PREFIX)) await handleReactionGiveawayModal(interaction);
-      else if (interaction.customId.startsWith(CUSTOM_MESSAGE_CONFIG_ID.modal)) await handleCustomMessageModal(interaction);
-      else if (interaction.customId.startsWith(PARTICIPANTS_PREFIX)) {
-        if (interaction.inCachedGuild()) await handleParticipantsModal(interaction);
-      } else if (interaction.customId.startsWith(MOD_PANEL_PREFIX)) {
-        if (interaction.inCachedGuild()) await handleModerationPanelModal(interaction);
-      } else if (interaction.customId === COPY_IDS_MODAL_ID || interaction.customId === FRIEND_CODES_COPY_MODAL_ID) await closeCopyModal(interaction);
-      else await sendError(interaction, getTranslate(interaction.locale)('system.outdated'));
+      await route.handle(interaction);
     } catch (error) {
       logger.error(error, `Failed to handle the popup ${interaction.customId}`);
       await sendError(interaction, getTranslate(interaction.locale)('system.modal.error'));

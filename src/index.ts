@@ -19,6 +19,7 @@ import { exitAfterLogging, logger, table } from 'utility/logger';
 import { measure } from 'utility/measure';
 import { serveStatus } from 'utility/status';
 import { isRenameLimit } from 'utility/tempVoice/channel';
+import { flushUsage } from 'utility/usage';
 
 const client = new ExtendedClient({
   intents: [
@@ -50,6 +51,10 @@ process.on('uncaughtException', (error) => {
   logger.fatal({ err: error }, t('system.process.uncaughtException'));
   exitAfterLogging(1);
 });
+// Stopped, like by a restart: the usage counted since it was last saved is saved first
+for (const signal of ['SIGTERM', 'SIGINT'] as const) {
+  process.once(signal, () => void flushUsage().finally(() => process.exit(0)));
+}
 
 await Promise.all([
   measure(t('system.database.loaded'), () => prisma.$connect()),

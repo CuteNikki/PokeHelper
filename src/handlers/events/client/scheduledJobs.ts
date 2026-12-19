@@ -14,6 +14,7 @@ import { runReminderJob } from 'utility/reminders/job';
 import { runProfileThemeJob } from 'utility/profileTheme';
 import { runStatusSampleJob } from 'utility/statusHistory';
 import { forgetOldUnposted } from 'utility/starboard';
+import { flushUsage, runUsageCleanup } from 'utility/usage';
 import { scheduleJob } from 'utility/scheduler';
 import { DAY, MINUTE, SECOND } from 'utility/duration';
 
@@ -31,6 +32,8 @@ const GIVEAWAY_POST_INTERVAL = 5 * SECOND;
 const STATUS_SAMPLE_INTERVAL = 30 * SECOND;
 /** How often voice XP is given, each time for a minute in voice. */
 const VOICE_XP_INTERVAL = MINUTE;
+/** How often the usage counted is saved, at most this much of it lost when the bot stops without saving. */
+const USAGE_INTERVAL = 30 * SECOND;
 
 /** Started once the bot is ready, as the jobs need the guilds, and running right away catches up on what was missed while offline. */
 export default new Event({
@@ -57,5 +60,7 @@ export default new Event({
     });
     scheduleJob('giveaway drafts', JOB_INTERVAL, () => deleteOldDrafts());
     scheduleJob('status history', STATUS_SAMPLE_INTERVAL, () => runStatusSampleJob(client));
+    scheduleJob('usage', USAGE_INTERVAL, flushUsage);
+    scheduleJob('usage cleanup', DAY, () => runUsageCleanup());
   },
 });
