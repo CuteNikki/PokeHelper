@@ -245,7 +245,7 @@ export interface AdminMember {
 
 export type AdminMemberSort = 'newest' | 'oldest' | 'newAccounts' | 'oldAccounts' | 'name';
 
-/** GET /admin/servers/:id/members, with `query` for a part of a name or ID, `role`, `sort`, `page` from 1 and `size`. */
+/** GET /admin/servers/:id/members, with `query` for a part of a name or ID, `roles` they all have (IDs with commas), `sort`, `page` from 1 and `size`. */
 export interface AdminMembersAnswer {
   members: AdminMember[];
   /** How many were found, and the page shown out of how many, which is the last one if a later one was asked for. */

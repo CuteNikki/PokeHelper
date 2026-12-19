@@ -109,6 +109,9 @@ async function invitesOf(guild: Guild): Promise<AdminInvite[] | null> {
 /** The longest search for members, as names can't be longer. */
 const MAX_QUERY = 32;
 
+/** The most roles members are filtered by at once, which is as many as a server can have. */
+const MAX_ROLES = 250;
+
 /** Members being loaded per server, so asking twice at once loads them once. */
 const loading = new Map<string, Promise<unknown>>();
 
@@ -157,7 +160,7 @@ const MEMBER_ORDERS: Record<AdminMemberSort, (a: GuildMember, b: GuildMember) =>
 /** The first is the default. */
 const SORTS = Object.keys(MEMBER_ORDERS) as AdminMemberSort[];
 
-/** A page of a server's members, found by a part of their names or ID, and by a role they have, in the order asked for. */
+/** A page of a server's members, found by a part of their names or ID, and by roles they all have, in the order asked for. */
 export async function listAnyMembers(client: Client<true>, userId: string, guildId: string, params: URLSearchParams): Promise<AdminMembersAnswer> {
   await requireDeveloper(client, userId);
   const guild = client.guilds.cache.get(guildId);
@@ -165,7 +168,11 @@ export async function listAnyMembers(client: Client<true>, userId: string, guild
   if (!guild.available) throw new ApiError('unavailable');
 
   const query = params.get('query')?.trim().slice(0, MAX_QUERY).toLowerCase() ?? '';
-  const role = params.get('role') ? asSnowflake(params.get('role')) : null;
+  // A member needs all of them, like Discord's own filter
+  const roles = (params.get('roles')?.split(',') ?? [])
+    .filter(Boolean)
+    .slice(0, MAX_ROLES)
+    .map((id) => asSnowflake(id));
   const sort = asOneOf(SORTS)(params.get('sort') ?? SORTS[0]);
   const size = Number(params.get('size') ?? PAGE_SIZES[0]);
   if (!PAGE_SIZES.includes(size)) throw new ApiError('invalid');
@@ -173,7 +180,7 @@ export async function listAnyMembers(client: Client<true>, userId: string, guild
   await loadAllMembers(guild);
   const found = [
     ...guild.members.cache
-      .filter((member) => !role || member.roles.cache.has(role))
+      .filter((member) => roles.every((id) => member.roles.cache.has(id)))
       .filter(
         (member) =>
           !query || [member.id, member.user.username, member.user.globalName ?? '', member.nickname ?? ''].some((text) => text.toLowerCase().includes(query)),
