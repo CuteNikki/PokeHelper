@@ -8,7 +8,7 @@ import { useId, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { createRoleMenu } from '@/app/dashboard/[serverId]/role-menus/actions';
-import { LinkField } from '@/components/role-menus/link-field';
+import { LinkField } from '@/components/settings/link-field';
 import { ChannelSelect, POST_CHANNELS } from '@/components/settings/channel-select';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';

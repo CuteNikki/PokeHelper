@@ -516,6 +516,10 @@
       "minutes": "Minuten",
       "hours": "Stunden",
       "days": "Tage"
+    },
+    "messageLink": {
+      "label": "Link zur Nachricht",
+      "hint": "Rechtsklick auf die Nachricht in Discord, dann Nachrichtenlink kopieren."
     }
   },
   "legal": {
@@ -1457,10 +1461,6 @@
       "other": "Reaktionen auf deiner Nachricht",
       "otherHint": "Mitglieder reagieren auf eine Nachricht, die es schon gibt, wie deine Regeln.",
       "create": "Erstellen"
-    },
-    "link": {
-      "label": "Link zur Nachricht",
-      "hint": "Rechtsklick auf die Nachricht in Discord, dann Nachrichtenlink kopieren."
     },
     "cancel": "Abbrechen",
     "settings": {

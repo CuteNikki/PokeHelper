@@ -516,6 +516,10 @@
       "minutes": "minutes",
       "hours": "hours",
       "days": "days"
+    },
+    "messageLink": {
+      "label": "Message link",
+      "hint": "Right-click the message in Discord and pick Copy Message Link."
     }
   },
   "legal": {
@@ -1457,10 +1461,6 @@
       "other": "Reactions on your message",
       "otherHint": "Members react to a message that's already there, like your rules.",
       "create": "Create"
-    },
-    "link": {
-      "label": "Message link",
-      "hint": "Right-click the message in Discord and pick Copy Message Link."
     },
     "cancel": "Cancel",
     "settings": {
