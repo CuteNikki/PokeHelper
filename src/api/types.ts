@@ -227,6 +227,27 @@ export interface AdminServerAnswer extends AdminServerSummary {
   stickers: AdminSticker[];
 }
 
+export interface AdminMember {
+  id: string;
+  username: string;
+  /** The name they picked to show everywhere, and the one they have on the server, or null for none. */
+  globalName: string | null;
+  nickname: string | null;
+  avatar: string;
+  isBot: boolean;
+  /** Null when Discord doesn't say, which it does for some who joined long ago. */
+  joinedAt: number | null;
+  /** From the highest down, without @everyone, as IDs of the server's roles. */
+  roleIds: string[];
+}
+
+/** GET /admin/servers/:id/members, with `query` for names that start with it or an ID, and `after` for the next page. */
+export interface AdminMembersAnswer {
+  members: AdminMember[];
+  /** What to send as `after` for more, or null when there are none. */
+  next: string | null;
+}
+
 export interface AdminEmoji {
   id: string;
   name: string;

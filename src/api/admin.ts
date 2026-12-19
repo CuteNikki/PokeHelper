@@ -1,12 +1,23 @@
-import { ChannelType, type Client, type Guild, type GuildBasedChannel, StickerFormatType } from 'discord.js';
+import { ChannelType, type Client, type Guild, type GuildBasedChannel, type GuildMember, StickerFormatType } from 'discord.js';
 
-import type { AdminChannel, AdminInvite, AdminRole, AdminServerAnswer, AdminServersAnswer, AdminServerSummary } from 'api/types';
+import type {
+  AdminMember,
+  AdminMembersAnswer,
+  AdminChannel,
+  AdminInvite,
+  AdminRole,
+  AdminServerAnswer,
+  AdminServersAnswer,
+  AdminServerSummary,
+} from 'api/types';
+import { asSnowflake } from 'api/content';
 import { ApiError } from 'api/error';
 import { CHANNEL_KINDS, INVITE_PERMISSIONS, summaryOf } from 'api/servers';
 
 import { getFeatureStates } from 'database/features';
 
 import { isDeveloper } from 'utility/developers';
+import { fetchMember } from 'utility/discord';
 
 /** How big emojis are asked for, twice the size they're shown in, for sharp screens. */
 const EMOJI_SIZE = 64;
@@ -92,6 +103,56 @@ async function invitesOf(guild: Guild): Promise<AdminInvite[] | null> {
         expiresAt: invite.expiresTimestamp,
       })) ?? null
   );
+}
+
+/** The longest search for members, as names can't be longer. */
+const MAX_QUERY = 32;
+
+/** How many members a page of them has, which is the most Discord gives at once. */
+const MEMBERS_PER_PAGE = 100;
+
+const memberOf = (member: GuildMember): AdminMember => ({
+  id: member.id,
+  username: member.user.username,
+  globalName: member.user.globalName,
+  nickname: member.nickname,
+  avatar: member.displayAvatarURL({ size: AVATAR_SIZE }),
+  isBot: member.user.bot,
+  joinedAt: member.joinedTimestamp,
+  roleIds: member.roles.cache
+    .filter((role) => role.id !== member.guild.id)
+    .sort((a, b) => b.position - a.position)
+    .map((role) => role.id),
+});
+
+/**
+ * A page of a server's members, asked from Discord each time instead of loading them all into the cache, which takes long on big servers.
+ * Without a query, by ID, as Discord lists them. A query finds names that start with it, like Discord's search, or someone by their ID.
+ */
+export async function listAnyMembers(
+  client: Client<true>,
+  userId: string,
+  guildId: string,
+  query: string | null,
+  after: string | null,
+): Promise<AdminMembersAnswer> {
+  await requireDeveloper(client, userId);
+  const guild = client.guilds.cache.get(guildId);
+  if (!guild) throw new ApiError('notFound');
+  if (!guild.available) throw new ApiError('unavailable');
+
+  const search = query?.trim().slice(0, MAX_QUERY);
+  if (search) {
+    if (/^\d{17,20}$/.test(search)) {
+      const member = await fetchMember(guild, search);
+      if (member === undefined) throw new ApiError('unavailable');
+      return { members: member ? [memberOf(member)] : [], next: null };
+    }
+    const found = await guild.members.search({ query: search, limit: MEMBERS_PER_PAGE, cache: false });
+    return { members: found.map(memberOf), next: null };
+  }
+  const page = await guild.members.list({ limit: MEMBERS_PER_PAGE, cache: false, ...(after && { after: asSnowflake(after) }) });
+  return { members: page.map(memberOf), next: page.size === MEMBERS_PER_PAGE ? (page.lastKey() ?? null) : null };
 }
 
 export async function describeAnyServer(client: Client<true>, userId: string, guildId: string): Promise<AdminServerAnswer> {

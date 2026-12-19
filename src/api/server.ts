@@ -4,7 +4,7 @@ import type { Client } from 'discord.js';
 import { t } from 'i18next';
 
 import { requireAccess, requireRecentAccess } from 'api/access';
-import { describeAnyServer, listAllServers } from 'api/admin';
+import { describeAnyServer, listAllServers, listAnyMembers } from 'api/admin';
 import { asSnowflake } from 'api/content';
 import { drawCard } from 'api/drawCard';
 import { getBirthdays, saveBirthdays } from 'api/birthdays';
@@ -139,8 +139,11 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
 
   const userId = asSnowflake(request.headers.get('X-User-Id'));
   if (root === 'admin') {
-    if (request.method !== 'GET' || guildId !== 'servers' || action !== undefined) throw new ApiError('notFound');
-    return page === undefined ? listAllServers(client, userId) : describeAnyServer(client, userId, asSnowflake(page));
+    if (request.method !== 'GET' || guildId !== 'servers' || step !== undefined) throw new ApiError('notFound');
+    if (page === undefined) return listAllServers(client, userId);
+    if (action === 'members') return listAnyMembers(client, userId, asSnowflake(page), searchParams.get('query'), searchParams.get('after'));
+    if (action !== undefined) throw new ApiError('notFound');
+    return describeAnyServer(client, userId, asSnowflake(page));
   }
   if (root === 'me') return answerMe(request, client, userId, pathname.slice(1).split('/').slice(1), searchParams);
   if (root !== 'servers' || rest.length > 0) throw new ApiError('notFound');
