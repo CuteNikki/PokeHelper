@@ -1,6 +1,6 @@
 'use client';
 
-import type { ServerAnswer, SuggestionsAnswer, SuggestionSettings } from 'bot/api';
+import type { ServerAnswer, SuggestionListAnswer, SuggestionsAnswer, SuggestionSettings } from 'bot/api';
 import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 
@@ -12,6 +12,7 @@ import { ListSetting, SETTINGS_PAGE } from '@/components/settings/list-setting';
 import { Section, SELECT_WIDTH, Setting } from '@/components/settings/section';
 import { PickerSkeleton, SelectSkeleton, SwitchSkeleton } from '@/components/settings/skeletons';
 import { TargetList } from '@/components/settings/target-list';
+import { SuggestionList, SuggestionListSkeleton } from '@/components/suggestions/list';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { useDraft } from '@/hooks/use-draft';
@@ -29,12 +30,14 @@ interface LayoutProps {
   staff: React.ReactNode;
   limit: React.ReactNode;
   hours: React.ReactNode;
+  /** The suggestions themselves, under their settings. */
+  list: React.ReactNode;
   /** A channel threads can't be started in, which the bot has to be allowed to first. */
   noThreads?: string;
   idOf: (key: string) => string;
 }
 
-function Layout({ toggle, channel, staff, limit, hours, noThreads, idOf }: LayoutProps) {
+function Layout({ toggle, channel, staff, limit, hours, list, noThreads, idOf }: LayoutProps) {
   const t = useTranslations('suggestionsPage');
   const setting = (key: ToggleKey, hint = t(`${key}.hint`)) => (
     <Setting id={idOf(key)} label={t(`${key}.label`)} hint={hint}>
@@ -65,11 +68,12 @@ function Layout({ toggle, channel, staff, limit, hours, noThreads, idOf }: Layou
           {hours}
         </Setting>
       </Section>
+      {list}
     </div>
   );
 }
 
-export function SuggestionsPage({ server, suggestions }: { server: ServerAnswer; suggestions: SuggestionsAnswer }) {
+export function SuggestionsPage({ server, suggestions, list }: { server: ServerAnswer; suggestions: SuggestionsAnswer; list: SuggestionListAnswer }) {
   const t = useTranslations();
   const id = useId();
   const { limits, blockedChannels, noThreadChannels } = suggestions;
@@ -88,6 +92,7 @@ export function SuggestionsPage({ server, suggestions }: { server: ServerAnswer;
       <PageHeader title={t('guides.suggestions.title')} />
       <Layout
         idOf={idOf}
+        list={<SuggestionList server={server} list={list} />}
         noThreads={settings.threads && channel && noThreadChannels.includes(channel.id) ? channel.name : undefined}
         toggle={(key) => <Switch id={idOf(key)} checked={settings[key]} onCheckedChange={(checked) => set({ [key]: checked })} />}
         channel={
@@ -158,6 +163,7 @@ export function SuggestionsSkeleton() {
         staff={<PickerSkeleton />}
         limit={<SelectSkeleton />}
         hours={<SelectSkeleton />}
+        list={<SuggestionListSkeleton />}
       />
     </div>
   );

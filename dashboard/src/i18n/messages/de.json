@@ -2220,6 +2220,82 @@
       "hint": "Wie lange ein Vorschlag zur Grenze zählt.",
       "hours": "{count, plural, one {# Stunde} other {# Stunden}}",
       "days": "{count, plural, one {# Tag} other {# Tage}}"
+    },
+    "statuses": {
+      "pending": "Offen",
+      "approved": "Angenommen",
+      "planned": "Geplant",
+      "implemented": "Umgesetzt",
+      "denied": "Abgelehnt"
+    },
+    "unknownUser": "Unbekannt",
+    "list": {
+      "title": "Vorschläge",
+      "hint": "Die neuesten zuerst. Öffne einen, um ihn zu beantworten oder zu löschen.",
+      "filter": "Vorschläge zeigen",
+      "all": "Alle ({count})",
+      "withStatus": "{status} ({count})",
+      "none": "Noch keine Vorschläge. Mitglieder machen sie mit /vorschlagen.",
+      "noneWithStatus": "Kein Vorschlag hat diesen Status.",
+      "name": "#{number} {text}",
+      "row": "{author} · {time} · {up} dafür, {down} dagegen",
+      "rowAnonymous": "{author} (anonym) · {time} · {up} dafür, {down} dagegen",
+      "total": "{count, plural, one {# Vorschlag} other {# Vorschläge}}"
+    },
+    "deleteAll": {
+      "button": "Alle löschen",
+      "title": "{count, plural, one {Den # Vorschlag} other {Alle # Vorschläge}} mit dem Status {status} löschen?",
+      "hint": "Ihre Stimmen werden mitgelöscht. Posts, die du behältst, bleiben im Kanal, aber man kann nicht mehr darüber abstimmen.",
+      "confirm": "Mit Posts löschen",
+      "keepPosts": "Posts behalten",
+      "cancel": "Abbrechen",
+      "done": "{count, plural, one {# Vorschlag gelöscht.} other {# Vorschläge gelöscht.}}"
+    },
+    "item": {
+      "title": "Vorschlag #{number}",
+      "back": "Vorschläge",
+      "sections": {
+        "suggestion": "Vorschlag",
+        "answer": "Antwort",
+        "delete": "Löschen"
+      },
+      "facts": {
+        "author": "Von",
+        "posted": "Gepostet",
+        "votes": "Stimmen",
+        "channel": "Kanal",
+        "post": "Post",
+        "thread": "Thread"
+      },
+      "authorName": "{name}",
+      "authorAnonymous": "{name}, anonym. Das sieht nur dein Team.",
+      "votes": "{up} dafür, {down} dagegen",
+      "deletedChannel": "Gelöschter Kanal",
+      "openPost": "In Discord öffnen",
+      "noPost": "Gelöscht",
+      "openThread": "In Discord öffnen",
+      "answerHint": "Steht am Post, wie bei einer Antwort in Discord. Wer ihn geschrieben hat, bekommt eine DM, wenn das eingestellt ist.",
+      "status": {
+        "label": "Status",
+        "hint": "Noch nicht beantwortet.",
+        "by": "Gesetzt von {name} am {time}."
+      },
+      "reason": {
+        "label": "Grund",
+        "hint": "Optional, steht beim Status.",
+        "placeholder": "Warum er diesen Status hat"
+      },
+      "delete": {
+        "label": "Vorschlag löschen",
+        "hint": "Er wird mit seinen Stimmen gelöscht.",
+        "button": "Löschen",
+        "title": "Vorschlag #{number} löschen?",
+        "dialogHint": "Seine Stimmen werden mitgelöscht. Ein Post, den du behältst, bleibt im Kanal, aber man kann nicht mehr darüber abstimmen.",
+        "confirm": "Mit Post löschen",
+        "keepPost": "Post behalten",
+        "cancel": "Abbrechen",
+        "done": "Vorschlag gelöscht."
+      }
     }
   },
   "birthdaysPage": {

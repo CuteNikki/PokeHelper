@@ -65,8 +65,13 @@ import type {
   StarboardSaveInput,
   StatusAnswer,
   StatusHistoryAnswer,
+  SuggestionAnswer,
+  SuggestionListAnswer,
   SuggestionsAnswer,
+  SuggestionsDeletedAnswer,
   SuggestionsSaveInput,
+  SuggestionStatus,
+  SuggestionStatusInput,
   UploadedPicture,
   WelcomeAnswer,
   WelcomeSaveInput,
@@ -178,6 +183,24 @@ export const putStarboard = (userId: string, serverId: string, input: StarboardS
 export const fetchSuggestions = (userId: string, serverId: string) => ask<SuggestionsAnswer>(userId, `${serverPath(serverId)}/suggestions`);
 export const putSuggestions = (userId: string, serverId: string, input: SuggestionsSaveInput) =>
   ask<SuggestionsAnswer>(userId, `${serverPath(serverId)}/suggestions`, 'PUT', input);
+
+/** A page of a server's suggestions, counted from 1, all of them or the ones with a status. */
+export interface SuggestionListQuery {
+  status: SuggestionStatus | null;
+  page: number;
+}
+const suggestionListPath = (serverId: string, search: Record<string, string>) => `${serverPath(serverId)}/suggestion-list?${new URLSearchParams(search)}`;
+export const fetchSuggestionList = (userId: string, serverId: string, { status, page }: SuggestionListQuery) =>
+  ask<SuggestionListAnswer>(userId, suggestionListPath(serverId, { ...(status && { status }), page: String(page) }));
+export const deleteSuggestionsWithStatus = (userId: string, serverId: string, status: SuggestionStatus, keepPosts: boolean) =>
+  ask<SuggestionsDeletedAnswer>(userId, suggestionListPath(serverId, { status, ...(keepPosts && { post: 'keep' }) }), 'DELETE');
+const suggestionPath = (serverId: string, suggestionId: string) => `${serverPath(serverId)}/suggestions/${encodeURIComponent(suggestionId)}`;
+export const fetchSuggestion = (userId: string, serverId: string, suggestionId: string) =>
+  ask<SuggestionAnswer>(userId, suggestionPath(serverId, suggestionId));
+export const putSuggestionStatus = (userId: string, serverId: string, suggestionId: string, input: SuggestionStatusInput) =>
+  ask<SuggestionAnswer>(userId, suggestionPath(serverId, suggestionId), 'PUT', input);
+export const deleteSuggestion = (userId: string, serverId: string, suggestionId: string, keepPost: boolean) =>
+  ask<null>(userId, `${suggestionPath(serverId, suggestionId)}${keepPost ? '?post=keep' : ''}`, 'DELETE');
 export const fetchBirthdays = (userId: string, serverId: string) => ask<BirthdaysAnswer>(userId, `${serverPath(serverId)}/birthdays`);
 export const putBirthdays = (userId: string, serverId: string, input: BirthdaysSaveInput) =>
   ask<BirthdaysAnswer>(userId, `${serverPath(serverId)}/birthdays`, 'PUT', input);

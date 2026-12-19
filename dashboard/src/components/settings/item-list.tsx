@@ -14,7 +14,10 @@ const TEXT = 'flex min-w-0 flex-1 gap-x-3 gap-y-1 max-sm:flex-col sm:items-cente
 
 interface ItemListProps {
   count: number;
-  max: number;
+  /** How many there can be, shown under the list unless it has a footer. */
+  max?: number;
+  /** What's under the list instead of how many there are of how many there can be, like page buttons. */
+  footer?: React.ReactNode;
   /** What it says while there are none. */
   none: string;
   /** An ItemRow for each. */
@@ -22,7 +25,7 @@ interface ItemListProps {
 }
 
 /** What a server has several of, like role menus, which each have their own page. */
-export function ItemList({ count, max, none, children }: ItemListProps) {
+export function ItemList({ count, max, footer, none, children }: ItemListProps) {
   const t = useTranslations('pickers');
   return (
     <div className='grid grid-cols-1 gap-2'>
@@ -31,7 +34,7 @@ export function ItemList({ count, max, none, children }: ItemListProps) {
       ) : (
         <p className='rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground'>{none}</p>
       )}
-      <p className='text-right text-xs text-muted-foreground tabular-nums'>{t('count', { count, max })}</p>
+      {footer ?? <p className='text-right text-xs text-muted-foreground tabular-nums'>{t('count', { count, max: max ?? count })}</p>}
     </div>
   );
 }
@@ -88,7 +91,8 @@ export function ItemLink({ href, icon: Icon, picture, iconLabel, name, hint, sta
 /** How many items the list shows while it loads. */
 const LOADING_ITEMS = 2;
 
-export function ItemListSkeleton() {
+/** @param footer What's under the list instead of how many there are. */
+export function ItemListSkeleton({ footer }: { footer?: React.ReactNode }) {
   return (
     <div className='grid grid-cols-1 gap-2'>
       <ul className={LIST}>
@@ -111,7 +115,7 @@ export function ItemListSkeleton() {
           </li>
         ))}
       </ul>
-      <Skeleton className='ml-auto h-4 w-12' />
+      {footer ?? <Skeleton className='ml-auto h-4 w-12' />}
     </div>
   );
 }

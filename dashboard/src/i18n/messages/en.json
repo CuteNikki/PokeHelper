@@ -2220,6 +2220,82 @@
       "hint": "How long a suggestion counts toward the limit.",
       "hours": "{count, plural, one {# hour} other {# hours}}",
       "days": "{count, plural, one {# day} other {# days}}"
+    },
+    "statuses": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "planned": "Planned",
+      "implemented": "Implemented",
+      "denied": "Denied"
+    },
+    "unknownUser": "Unknown user",
+    "list": {
+      "title": "Suggestions",
+      "hint": "Newest first. Open one to answer or delete it.",
+      "filter": "Show suggestions",
+      "all": "All ({count})",
+      "withStatus": "{status} ({count})",
+      "none": "No suggestions yet. Members make them with /suggest.",
+      "noneWithStatus": "No suggestions have this status.",
+      "name": "#{number} {text}",
+      "row": "{author} · {time} · {up} for, {down} against",
+      "rowAnonymous": "{author} (anonymous) · {time} · {up} for, {down} against",
+      "total": "{count, plural, one {# suggestion} other {# suggestions}}"
+    },
+    "deleteAll": {
+      "button": "Delete all",
+      "title": "Delete {count, plural, one {the # suggestion} other {all # suggestions}} with the status {status}?",
+      "hint": "Their votes are deleted with them. Posts you keep stay in the channel, but can't be voted on anymore.",
+      "confirm": "Delete with posts",
+      "keepPosts": "Keep the posts",
+      "cancel": "Cancel",
+      "done": "{count, plural, one {# suggestion deleted.} other {# suggestions deleted.}}"
+    },
+    "item": {
+      "title": "Suggestion #{number}",
+      "back": "Suggestions",
+      "sections": {
+        "suggestion": "Suggestion",
+        "answer": "Answer",
+        "delete": "Delete"
+      },
+      "facts": {
+        "author": "By",
+        "posted": "Posted",
+        "votes": "Votes",
+        "channel": "Channel",
+        "post": "Post",
+        "thread": "Thread"
+      },
+      "authorName": "{name}",
+      "authorAnonymous": "{name}, anonymously. Only your staff sees this.",
+      "votes": "{up} for, {down} against",
+      "deletedChannel": "Deleted channel",
+      "openPost": "Open in Discord",
+      "noPost": "Deleted",
+      "openThread": "Open in Discord",
+      "answerHint": "Shown on the post, like when it's answered in Discord. The author gets a DM if they're told.",
+      "status": {
+        "label": "Status",
+        "hint": "Not answered yet.",
+        "by": "Set by {name} on {time}."
+      },
+      "reason": {
+        "label": "Reason",
+        "hint": "Optional, shown with the status.",
+        "placeholder": "Why it has this status"
+      },
+      "delete": {
+        "label": "Delete suggestion",
+        "hint": "It's deleted with its votes.",
+        "button": "Delete",
+        "title": "Delete suggestion #{number}?",
+        "dialogHint": "Its votes are deleted with it. A post you keep stays in the channel, but can't be voted on anymore.",
+        "confirm": "Delete with post",
+        "keepPost": "Keep the post",
+        "cancel": "Cancel",
+        "done": "Suggestion deleted."
+      }
     }
   },
   "birthdaysPage": {
