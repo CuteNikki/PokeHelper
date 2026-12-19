@@ -141,7 +141,7 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
   if (root === 'admin') {
     if (request.method !== 'GET' || guildId !== 'servers' || step !== undefined) throw new ApiError('notFound');
     if (page === undefined) return listAllServers(client, userId);
-    if (action === 'members') return listAnyMembers(client, userId, asSnowflake(page), searchParams.get('query'), searchParams.get('after'));
+    if (action === 'members') return listAnyMembers(client, userId, asSnowflake(page), searchParams);
     if (action !== undefined) throw new ApiError('notFound');
     return describeAnyServer(client, userId, asSnowflake(page));
   }

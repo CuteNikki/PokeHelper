@@ -237,15 +237,24 @@ export interface AdminMember {
   isBot: boolean;
   /** Null when Discord doesn't say, which it does for some who joined long ago. */
   joinedAt: number | null;
+  /** When their account was made. */
+  createdAt: number;
   /** From the highest down, without @everyone, as IDs of the server's roles. */
   roleIds: string[];
 }
 
-/** GET /admin/servers/:id/members, with `query` for names that start with it or an ID, and `after` for the next page. */
+export type AdminMemberSort = 'newest' | 'oldest' | 'newAccounts' | 'oldAccounts' | 'name';
+
+/** GET /admin/servers/:id/members, with `query` for a part of a name or ID, `role`, `sort`, `page` from 1 and `size`. */
 export interface AdminMembersAnswer {
   members: AdminMember[];
-  /** What to send as `after` for more, or null when there are none. */
-  next: string | null;
+  /** How many were found, and the page shown out of how many, which is the last one if a later one was asked for. */
+  total: number;
+  page: number;
+  pages: number;
+  /** How they can be listed, and how many a page can have, the first being the default. */
+  sorts: AdminMemberSort[];
+  sizes: number[];
 }
 
 export interface AdminEmoji {

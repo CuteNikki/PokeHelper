@@ -1,6 +1,7 @@
 import { ChannelType, type Client, type Guild, type GuildBasedChannel, type GuildMember, StickerFormatType } from 'discord.js';
 
 import type {
+  AdminMemberSort,
   AdminMember,
   AdminMembersAnswer,
   AdminChannel,
@@ -10,14 +11,14 @@ import type {
   AdminServersAnswer,
   AdminServerSummary,
 } from 'api/types';
-import { asSnowflake } from 'api/content';
+import { asOneOf, asSnowflake } from 'api/content';
 import { ApiError } from 'api/error';
 import { CHANNEL_KINDS, INVITE_PERMISSIONS, summaryOf } from 'api/servers';
 
 import { getFeatureStates } from 'database/features';
 
 import { isDeveloper } from 'utility/developers';
-import { fetchMember } from 'utility/discord';
+import { logger } from 'utility/logger';
 
 /** How big emojis are asked for, twice the size they're shown in, for sharp screens. */
 const EMOJI_SIZE = 64;
@@ -108,8 +109,25 @@ async function invitesOf(guild: Guild): Promise<AdminInvite[] | null> {
 /** The longest search for members, as names can't be longer. */
 const MAX_QUERY = 32;
 
-/** How many members a page of them has, which is the most Discord gives at once. */
-const MEMBERS_PER_PAGE = 100;
+/** Members being loaded per server, so asking twice at once loads them once. */
+const loading = new Map<string, Promise<unknown>>();
+
+/**
+ * Loads all of a server's members into the cache, unless they're there already, which filtering by role and counting need. Discord sends
+ * them over the gateway, a thousand at a time, so even a big server takes seconds, and only the first time.
+ */
+async function loadAllMembers(guild: Guild) {
+  if (knowsAllMembers(guild)) return;
+  let load = loading.get(guild.id);
+  if (!load) {
+    load = guild.members
+      .fetch()
+      .catch((error: unknown) => logger.warn(error, `Failed to load the members of guild ${guild.id}`))
+      .finally(() => loading.delete(guild.id));
+    loading.set(guild.id, load);
+  }
+  await load;
+}
 
 const memberOf = (member: GuildMember): AdminMember => ({
   id: member.id,
@@ -119,40 +137,52 @@ const memberOf = (member: GuildMember): AdminMember => ({
   avatar: member.displayAvatarURL({ size: AVATAR_SIZE }),
   isBot: member.user.bot,
   joinedAt: member.joinedTimestamp,
+  createdAt: member.user.createdTimestamp,
   roleIds: member.roles.cache
     .filter((role) => role.id !== member.guild.id)
     .sort((a, b) => b.position - a.position)
     .map((role) => role.id),
 });
 
-/**
- * A page of a server's members, asked from Discord each time instead of loading them all into the cache, which takes long on big servers.
- * Without a query, by ID, as Discord lists them. A query finds names that start with it, like Discord's search, or someone by their ID.
- */
-export async function listAnyMembers(
-  client: Client<true>,
-  userId: string,
-  guildId: string,
-  query: string | null,
-  after: string | null,
-): Promise<AdminMembersAnswer> {
+/** How many members a page can have, the first being the default. */
+const PAGE_SIZES = [25, 50, 100];
+
+const MEMBER_ORDERS: Record<AdminMemberSort, (a: GuildMember, b: GuildMember) => number> = {
+  newest: (a, b) => (b.joinedTimestamp ?? 0) - (a.joinedTimestamp ?? 0),
+  oldest: (a, b) => (a.joinedTimestamp ?? 0) - (b.joinedTimestamp ?? 0),
+  newAccounts: (a, b) => b.user.createdTimestamp - a.user.createdTimestamp,
+  oldAccounts: (a, b) => a.user.createdTimestamp - b.user.createdTimestamp,
+  name: (a, b) => a.displayName.localeCompare(b.displayName, 'en'),
+};
+/** The first is the default. */
+const SORTS = Object.keys(MEMBER_ORDERS) as AdminMemberSort[];
+
+/** A page of a server's members, found by a part of their names or ID, and by a role they have, in the order asked for. */
+export async function listAnyMembers(client: Client<true>, userId: string, guildId: string, params: URLSearchParams): Promise<AdminMembersAnswer> {
   await requireDeveloper(client, userId);
   const guild = client.guilds.cache.get(guildId);
   if (!guild) throw new ApiError('notFound');
   if (!guild.available) throw new ApiError('unavailable');
 
-  const search = query?.trim().slice(0, MAX_QUERY);
-  if (search) {
-    if (/^\d{17,20}$/.test(search)) {
-      const member = await fetchMember(guild, search);
-      if (member === undefined) throw new ApiError('unavailable');
-      return { members: member ? [memberOf(member)] : [], next: null };
-    }
-    const found = await guild.members.search({ query: search, limit: MEMBERS_PER_PAGE, cache: false });
-    return { members: found.map(memberOf), next: null };
-  }
-  const page = await guild.members.list({ limit: MEMBERS_PER_PAGE, cache: false, ...(after && { after: asSnowflake(after) }) });
-  return { members: page.map(memberOf), next: page.size === MEMBERS_PER_PAGE ? (page.lastKey() ?? null) : null };
+  const query = params.get('query')?.trim().slice(0, MAX_QUERY).toLowerCase() ?? '';
+  const role = params.get('role') ? asSnowflake(params.get('role')) : null;
+  const sort = asOneOf(SORTS)(params.get('sort') ?? SORTS[0]);
+  const size = Number(params.get('size') ?? PAGE_SIZES[0]);
+  if (!PAGE_SIZES.includes(size)) throw new ApiError('invalid');
+
+  await loadAllMembers(guild);
+  const found = [
+    ...guild.members.cache
+      .filter((member) => !role || member.roles.cache.has(role))
+      .filter(
+        (member) =>
+          !query || [member.id, member.user.username, member.user.globalName ?? '', member.nickname ?? ''].some((text) => text.toLowerCase().includes(query)),
+      )
+      .values(),
+  ].sort(MEMBER_ORDERS[sort]);
+  const pages = Math.max(1, Math.ceil(found.length / size));
+  const page = Math.min(Math.max(1, Math.trunc(Number(params.get('page') ?? 1)) || 1), pages);
+  return { members: found.slice((page - 1) * size, page * size).map(memberOf), total: found.length, page, pages, sorts: SORTS, sizes: PAGE_SIZES };
 }
 
 export async function describeAnyServer(client: Client<true>, userId: string, guildId: string): Promise<AdminServerAnswer> {
@@ -161,6 +191,8 @@ export async function describeAnyServer(client: Client<true>, userId: string, gu
   if (!guild) throw new ApiError('notFound');
   if (!guild.available) throw new ApiError('unavailable');
 
+  // Before anything else, so the roles and bots are counted
+  await loadAllMembers(guild);
   // Asked over REST, for how many are online, which the cache doesn't know
   const [owner, counted, features, invites] = await Promise.all([
     guild.fetchOwner().catch(() => null),
