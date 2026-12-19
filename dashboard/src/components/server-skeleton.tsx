@@ -1,3 +1,5 @@
+import { AdminServerSkeleton } from '@/components/admin/server-page';
+import { AdminServersSkeleton } from '@/components/admin/servers-page';
 import { AppSidebarSkeleton } from '@/components/app-sidebar';
 import { OverviewSkeleton } from '@/components/dashboard-skeletons';
 import { BirthdaysSkeleton } from '@/components/birthdays-page';
@@ -33,7 +35,7 @@ import { WelcomeSkeleton } from '@/components/welcome-page';
 function MeSkeleton() {
   return (
     <SidebarProvider>
-      <AppSidebarSkeleton isMe />
+      <AppSidebarSkeleton place='me' />
       <SidebarInset className='min-w-0'>
         <ByPage
           pages={{
@@ -51,8 +53,21 @@ function MeSkeleton() {
   );
 }
 
+/** The developers' pages before the sidebar is there. */
+function AdminSkeleton() {
+  return (
+    <SidebarProvider>
+      <AppSidebarSkeleton place='admin' />
+      <SidebarInset className='min-w-0'>
+        {/* After /dashboard/admin comes a server's ID, which is a page to ByPage */}
+        <ByPage pages={{ '': <AdminServersSkeleton /> }} fallback={<AdminServerSkeleton />} />
+      </SidebarInset>
+    </SidebarProvider>
+  );
+}
+
 /** A server's page before its sidebar is there, with the coming page's own skeleton. Or their own settings, which are in the same place. */
-export const ServerSkeleton = () => <ByPlace server={<ServerPageSkeleton />} me={<MeSkeleton />} />;
+export const ServerSkeleton = () => <ByPlace server={<ServerPageSkeleton />} me={<MeSkeleton />} admin={<AdminSkeleton />} />;
 
 function ServerPageSkeleton() {
   return (

@@ -14,8 +14,11 @@ export function ByPage({ pages, fallback }: ByPageProps) {
   return pages[[page, ...items.map(() => '*')].join('/')] ?? fallback;
 }
 
-/** A server's skeleton, or one of their own settings, which are at /dashboard/me, as a loading file doesn't know which is coming. */
-export function ByPlace({ server, me }: { server: React.ReactNode; me: React.ReactNode }) {
+/**
+ * A server's skeleton, or one of their own settings, which are at /dashboard/me, or the developers' pages at /dashboard/admin, as a loading
+ * file doesn't know which is coming.
+ */
+export function ByPlace({ server, me, admin }: { server: React.ReactNode; me: React.ReactNode; admin: React.ReactNode }) {
   const [, , place] = usePathname().split('/');
-  return place === 'me' ? me : server;
+  return place === 'me' ? me : place === 'admin' ? admin : server;
 }

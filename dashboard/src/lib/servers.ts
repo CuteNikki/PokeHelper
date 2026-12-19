@@ -17,6 +17,8 @@ export interface ServerList {
   bot: { name: string; avatar: string };
   servers: ServerSummary[];
   others: OtherServer[];
+  /** Whether they're one of the bot's developers, who see every server it's on. */
+  isDeveloper: boolean;
 }
 
 function inviteTo(invite: string, serverId: string) {
@@ -36,7 +38,7 @@ export const getServerList = cache(async (): Promise<ServerList> => {
     if (error instanceof DiscordError && error.status === 401) redirect('/login?error=expired');
     throw error;
   });
-  const { bot, servers } = await fetchBotServers(
+  const { bot, servers, isDeveloper } = await fetchBotServers(
     user.id,
     managed.map((server) => server.id),
   );
@@ -48,6 +50,7 @@ export const getServerList = cache(async (): Promise<ServerList> => {
       .filter((server) => !withBot.has(server.id))
       .map((server) => ({ ...server, invite: inviteTo(bot.invite, server.id) }))
       .toSorted(byName),
+    isDeveloper,
   };
 });
 

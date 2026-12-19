@@ -62,6 +62,10 @@ export function featureAt(address: string) {
 export const ME_PATH = '/dashboard/me';
 export const mePath = (path?: string) => `${ME_PATH}${path ? `/${path}` : ''}`;
 
+/** Every server the bot is on, which only its developers see. */
+export const ADMIN_PATH = '/dashboard/admin';
+export const adminPath = (serverId?: string) => `${ADMIN_PATH}${serverId ? `/${serverId}` : ''}`;
+
 /** The pages of their own settings, after the overview. */
 export const ME_PAGES = [
   { path: 'reminders', name: 'reminders', icon: AlarmClock },

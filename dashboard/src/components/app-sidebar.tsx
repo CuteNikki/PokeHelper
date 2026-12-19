@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import type { ServerSummary } from 'bot/api';
-import { LayoutDashboard, type LucideIcon } from 'lucide-react';
+import { LayoutDashboard, type LucideIcon, Server } from 'lucide-react';
 import { cn } from 'cn';
 import { usePathname } from 'next/navigation';
 
@@ -26,7 +26,7 @@ import { useLeaving } from '@/components/unsaved-provider';
 import { UserMenu } from '@/components/user-menu';
 import type { DiscordUser } from '@/lib/discord';
 import { guideFor } from '@/lib/docs';
-import { FEATURE_GROUPS, ME_PAGES, ME_PATH, mePath, serverPath } from '@/lib/pages';
+import { ADMIN_PATH, FEATURE_GROUPS, ME_PAGES, ME_PATH, mePath, serverPath } from '@/lib/pages';
 import type { ServerList } from '@/lib/servers';
 
 interface AppSidebarProps {
@@ -34,6 +34,8 @@ interface AppSidebarProps {
   server: ServerSummary | null;
   list: ServerList;
   user: DiscordUser;
+  /** For the pages only the bot's developers see, instead of their own settings. */
+  isAdmin?: boolean;
 }
 
 /** A page's link: null for a feature without a page here, undefined while the server loads. */
@@ -147,6 +149,23 @@ function MePages() {
   );
 }
 
+/** The pages only the bot's developers see. */
+function AdminPages() {
+  const t = useTranslations('admin');
+  const pathname = usePathname();
+  return (
+    <SidebarContent>
+      <SidebarGroup>
+        <SidebarGroupContent>
+          <SidebarMenu>
+            <PageItem name={t('servers.title')} icon={Server} href={ADMIN_PATH} isActive={pathname === ADMIN_PATH || pathname.startsWith(`${ADMIN_PATH}/`)} />
+          </SidebarMenu>
+        </SidebarGroupContent>
+      </SidebarGroup>
+    </SidebarContent>
+  );
+}
+
 function Header({ children }: { children: React.ReactNode }) {
   const { leaveLink } = useLeaving();
   return (
@@ -172,13 +191,13 @@ function ButtonSkeleton({ round, lines }: { round?: boolean; lines: number }) {
   );
 }
 
-export function AppSidebar({ server, list, user }: AppSidebarProps) {
+export function AppSidebar({ server, list, user, isAdmin = false }: AppSidebarProps) {
   return (
     <Sidebar>
       <Header>
-        <ServerSwitcher server={server} user={user} {...list} />
+        <ServerSwitcher server={server} user={user} isAdmin={isAdmin} {...list} />
       </Header>
-      {server ? <Pages serverId={server.id} /> : <MePages />}
+      {server ? <Pages serverId={server.id} /> : isAdmin ? <AdminPages /> : <MePages />}
       <SidebarFooter>
         <UserMenu user={user} />
       </SidebarFooter>
@@ -186,14 +205,14 @@ export function AppSidebar({ server, list, user }: AppSidebarProps) {
   );
 }
 
-/** The sidebar while a server loads, the same but for what comes from Discord. With `isMe`, for their own settings. */
-export function AppSidebarSkeleton({ isMe = false }: { isMe?: boolean }) {
+/** The sidebar while a server loads, the same but for what comes from Discord. With `place`, for their own settings or the developers' pages. */
+export function AppSidebarSkeleton({ place = 'server' }: { place?: 'server' | 'me' | 'admin' }) {
   return (
     <Sidebar>
       <Header>
         <ButtonSkeleton lines={2} />
       </Header>
-      {isMe ? <MePages /> : <Pages />}
+      {place === 'me' ? <MePages /> : place === 'admin' ? <AdminPages /> : <Pages />}
       <SidebarFooter>
         <ButtonSkeleton round lines={1} />
       </SidebarFooter>

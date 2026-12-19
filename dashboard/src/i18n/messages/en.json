@@ -377,6 +377,59 @@
       }
     }
   },
+  "admin": {
+    "title": "Bot admin",
+    "onlyDevelopers": "Only for developers",
+    "servers": {
+      "title": "Servers",
+      "count": "Servers",
+      "members": "Members in total",
+      "search": "Find by name, ID or owner",
+      "sort": "Sort by",
+      "sorts": {
+        "members": "Most members",
+        "joined": "Newest first",
+        "name": "Name"
+      },
+      "hint": "{owner} · added {joined}",
+      "none": "No server found."
+    },
+    "server": {
+      "about": "About",
+      "owner": "Owner",
+      "members": "Members",
+      "online": "Online",
+      "bots": "Bots",
+      "unknown": "Unknown",
+      "created": "Created",
+      "joined": "Bot added",
+      "boosts": "Boosts",
+      "boostsValue": "{count} (level {level})",
+      "locale": "Language",
+      "emojis": "Emojis",
+      "stickers": "Stickers",
+      "features": "Features in use",
+      "noFeatures": "Nothing set up yet.",
+      "permissions": "Missing permissions",
+      "permissionsHint": "What the bot's features use that it wasn't given.",
+      "allPermissions": "The bot has every permission it uses.",
+      "invites": "Invites",
+      "vanity": "Custom invite link",
+      "invitesHidden": "The bot needs Manage Server to see invites.",
+      "noInvites": "No invites.",
+      "invitedBy": "by {name}",
+      "uses": "{uses, plural, one {# use} other {# uses}}",
+      "usesOf": "{uses} of {max} uses",
+      "expires": "expires {time}",
+      "neverExpires": "never expires",
+      "channels": "Channels",
+      "hidden": "The bot can't see it",
+      "roles": "Roles",
+      "admin": "Admin",
+      "managed": "Integration",
+      "rolesUncounted": "Member counts show once the bot knows every member of the server."
+    }
+  },
   "errors": {
     "unauthorized": "You aren't logged in anymore. Reload the page to log in again.",
     "notFound": "The bot isn't on this server anymore.",

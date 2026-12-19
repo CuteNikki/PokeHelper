@@ -377,6 +377,59 @@
       }
     }
   },
+  "admin": {
+    "title": "Bot-Verwaltung",
+    "onlyDevelopers": "Nur für Entwickler",
+    "servers": {
+      "title": "Server",
+      "count": "Server",
+      "members": "Mitglieder insgesamt",
+      "search": "Nach Name, ID oder Besitzer suchen",
+      "sort": "Sortieren nach",
+      "sorts": {
+        "members": "Meiste Mitglieder",
+        "joined": "Neueste zuerst",
+        "name": "Name"
+      },
+      "hint": "{owner} · hinzugefügt am {joined}",
+      "none": "Kein Server gefunden."
+    },
+    "server": {
+      "about": "Übersicht",
+      "owner": "Besitzer",
+      "members": "Mitglieder",
+      "online": "Online",
+      "bots": "Bots",
+      "unknown": "Unbekannt",
+      "created": "Erstellt",
+      "joined": "Bot hinzugefügt",
+      "boosts": "Boosts",
+      "boostsValue": "{count} (Stufe {level})",
+      "locale": "Sprache",
+      "emojis": "Emojis",
+      "stickers": "Sticker",
+      "features": "Genutzte Funktionen",
+      "noFeatures": "Noch nichts eingerichtet.",
+      "permissions": "Fehlende Berechtigungen",
+      "permissionsHint": "Was die Funktionen des Bots brauchen, er aber nicht bekommen hat.",
+      "allPermissions": "Der Bot hat alle Berechtigungen, die er braucht.",
+      "invites": "Einladungen",
+      "vanity": "Eigener Einladungslink",
+      "invitesHidden": "Der Bot braucht \"Server verwalten\", um Einladungen zu sehen.",
+      "noInvites": "Keine Einladungen.",
+      "invitedBy": "von {name}",
+      "uses": "{uses, plural, one {# Nutzung} other {# Nutzungen}}",
+      "usesOf": "{uses} von {max} Nutzungen",
+      "expires": "läuft ab am {time}",
+      "neverExpires": "läuft nie ab",
+      "channels": "Kanäle",
+      "hidden": "Der Bot kann ihn nicht sehen",
+      "roles": "Rollen",
+      "admin": "Admin",
+      "managed": "Integration",
+      "rolesUncounted": "Mitgliederzahlen erscheinen, sobald der Bot alle Mitglieder des Servers kennt."
+    }
+  },
   "errors": {
     "unauthorized": "Du bist nicht mehr angemeldet. Lade die Seite neu, um dich wieder anzumelden.",
     "notFound": "Der Bot ist nicht mehr auf diesem Server.",

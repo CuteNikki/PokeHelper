@@ -1,0 +1,280 @@
+'use client';
+
+import type { AdminChannel, AdminInvite, AdminRole, AdminServerAnswer } from 'bot/api';
+import { cn } from 'cn';
+import { ChevronDown, EyeOff, ExternalLink, Hash, type LucideIcon, Megaphone, MessagesSquare, Radio, Volume2 } from 'lucide-react';
+import { useFormatter, useTranslations } from 'next-intl';
+
+import { useTimeZone } from '@/components/local-time';
+import { PageHeader } from '@/components/page-header';
+import { ServerIcon } from '@/components/server-icon';
+import { SETTINGS_PAGE } from '@/components/settings/list-setting';
+import { Skeleton } from '@/components/ui/skeleton';
+import { guideFor } from '@/lib/docs';
+import { ADMIN_PATH, cardOf, FEATURE_GROUPS } from '@/lib/pages';
+
+const CHANNEL_ICONS: Record<AdminChannel['kind'], LucideIcon> = {
+  category: ChevronDown,
+  text: Hash,
+  announcement: Megaphone,
+  voice: Volume2,
+  stage: Radio,
+  forum: MessagesSquare,
+};
+
+const LIST = 'grid grid-cols-1 divide-y overflow-hidden rounded-xl border';
+const NONE = 'rounded-xl border border-dashed p-4 text-center text-sm text-muted-foreground';
+
+function Block({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <section className='grid grid-cols-1 content-start gap-3 rounded-2xl border p-4 sm:p-6'>
+      <div>
+        <h2 className='font-heading text-lg font-extrabold'>{title}</h2>
+        {hint && <p className='mt-1 text-sm text-muted-foreground'>{hint}</p>}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function Fact({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className='min-w-0'>
+      <dt className='text-xs text-muted-foreground'>{label}</dt>
+      <dd className='flex h-6 min-w-0 items-center gap-2 text-sm font-medium'>{children}</dd>
+    </div>
+  );
+}
+
+function Channel({ channel }: { channel: AdminChannel }) {
+  const t = useTranslations('admin.server');
+  const Icon = CHANNEL_ICONS[channel.kind];
+  const isCategory = channel.kind === 'category';
+  return (
+    <li className={cn('flex items-center gap-2 px-3 py-1.5 text-sm', isCategory ? 'pt-3 text-xs font-semibold text-muted-foreground uppercase' : 'pl-6')}>
+      <Icon aria-hidden className='size-4 shrink-0 text-muted-foreground' />
+      <span className={cn('min-w-0 truncate', !channel.canView && 'text-muted-foreground')}>{channel.name}</span>
+      {!channel.canView && <EyeOff role='img' aria-label={t('hidden')} className='ml-auto size-3.5 shrink-0 text-muted-foreground' />}
+    </li>
+  );
+}
+
+function Role({ role }: { role: AdminRole }) {
+  const t = useTranslations('admin.server');
+  const format = useFormatter();
+  const tags = [role.isAdmin && t('admin'), role.isManaged && t('managed')].filter(Boolean);
+  return (
+    <li className='flex items-center gap-2 px-3 py-2 text-sm'>
+      <span
+        aria-hidden
+        className='size-3 shrink-0 rounded-full bg-muted-foreground/40'
+        style={role.color ? { backgroundColor: `#${role.color.toString(16).padStart(6, '0')}` } : undefined}
+      />
+      <span className='min-w-0 flex-1 truncate'>{role.name}</span>
+      {tags.length > 0 && <span className='shrink-0 text-xs text-muted-foreground'>{tags.join(', ')}</span>}
+      {role.members !== null && <span className='w-12 shrink-0 text-right text-xs text-muted-foreground tabular-nums'>{format.number(role.members)}</span>}
+    </li>
+  );
+}
+
+function Invite({ invite }: { invite: AdminInvite }) {
+  const t = useTranslations('admin.server');
+  const format = useFormatter();
+  const timeZone = useTimeZone();
+  const details = [
+    invite.channel && `#${invite.channel}`,
+    invite.inviter && t('invitedBy', { name: invite.inviter }),
+    invite.maxUses ? t('usesOf', { uses: invite.uses, max: invite.maxUses }) : t('uses', { uses: invite.uses }),
+    invite.expiresAt ? t('expires', { time: format.dateTime(invite.expiresAt, { dateStyle: 'medium', timeStyle: 'short', timeZone }) }) : t('neverExpires'),
+  ].filter(Boolean);
+  return (
+    <li className='flex items-center gap-3 p-3'>
+      <span className='grid min-w-0 flex-1'>
+        <a href={invite.url} target='_blank' rel='noreferrer' className='flex w-fit max-w-full items-center gap-1 text-sm font-medium hover:underline'>
+          <span className='truncate'>{invite.url.replace(/^https:\/\//, '')}</span>
+          <ExternalLink aria-hidden className='size-3.5 shrink-0 text-muted-foreground' />
+        </a>
+        <span className='text-xs text-muted-foreground'>{details.join(' · ')}</span>
+      </span>
+    </li>
+  );
+}
+
+/** A permission the way Discord's code names it, like ManageMessages, with spaces between the words. */
+const readable = (permission: string) => permission.replace(/(?<=[a-z])(?=[A-Z])/g, ' ');
+
+/** The names of the features a server uses, in the dashboard's order. */
+function useFeaturesInUse(features: AdminServerAnswer['features']) {
+  const t = useTranslations();
+  return FEATURE_GROUPS.flatMap(({ pages }) => pages)
+    .filter((page) => features[cardOf(page)].on)
+    .map((page) => (page.card ? t(`dashboard.cards.${page.card.name}.title`) : t(`guides.${guideFor(page.feature).slug}.title`)));
+}
+
+/** Everything the bot can tell about one of its servers. */
+export function AdminServerPage({ server }: { server: AdminServerAnswer }) {
+  const t = useTranslations('admin');
+  const format = useFormatter();
+  const timeZone = useTimeZone();
+  const inUse = useFeaturesInUse(server.features);
+  const date = (time: number) => format.dateTime(time, { dateStyle: 'medium', timeZone });
+  const channels = server.channels.filter((channel) => channel.kind !== 'category').length;
+
+  return (
+    <>
+      <PageHeader title={server.name} back={{ href: ADMIN_PATH, label: t('servers.title') }} />
+      <div className={SETTINGS_PAGE}>
+        <div className='flex items-center gap-4'>
+          <ServerIcon name={server.name} icon={server.icon} className='size-16 rounded-2xl text-lg' />
+          <div className='grid min-w-0'>
+            <p className='truncate font-heading text-2xl font-extrabold'>{server.name}</p>
+            <p className='truncate text-sm text-muted-foreground tabular-nums'>{server.id}</p>
+          </div>
+        </div>
+        {server.description && <p className='text-sm text-muted-foreground'>{server.description}</p>}
+
+        <Block title={t('server.about')}>
+          <dl className='grid grid-cols-2 gap-4 sm:grid-cols-3'>
+            <Fact label={t('server.owner')}>
+              {server.owner && (
+                // eslint-disable-next-line @next/next/no-img-element -- Discord already has it in this size
+                <img src={server.owner.avatar} alt='' className='size-5 shrink-0 rounded-full' />
+              )}
+              <span className='truncate'>{server.ownerName ?? server.ownerId}</span>
+            </Fact>
+            <Fact label={t('server.members')}>{format.number(server.members)}</Fact>
+            <Fact label={t('server.online')}>{server.online === null ? t('server.unknown') : format.number(server.online)}</Fact>
+            <Fact label={t('server.bots')}>{server.bots === null ? t('server.unknown') : format.number(server.bots)}</Fact>
+            <Fact label={t('server.created')}>{date(server.createdAt)}</Fact>
+            <Fact label={t('server.joined')}>{date(server.joinedAt)}</Fact>
+            <Fact label={t('server.boosts')}>{t('server.boostsValue', { count: server.boosts, level: server.boostLevel })}</Fact>
+            <Fact label={t('server.locale')}>{server.locale}</Fact>
+            <Fact label={t('server.channels')}>{format.number(channels)}</Fact>
+            <Fact label={t('server.roles')}>{format.number(server.roles.length)}</Fact>
+            <Fact label={t('server.emojis')}>{format.number(server.emojis)}</Fact>
+            <Fact label={t('server.stickers')}>{format.number(server.stickers)}</Fact>
+          </dl>
+        </Block>
+
+        <Block title={t('server.features')}>
+          {inUse.length > 0 ? (
+            <ul className='flex flex-wrap gap-2'>
+              {inUse.map((name) => (
+                <li key={name} className='rounded-full border bg-muted/40 px-3 py-1 text-sm'>
+                  {name}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className={NONE}>{t('server.noFeatures')}</p>
+          )}
+        </Block>
+
+        <Block title={t('server.permissions')} hint={t('server.permissionsHint')}>
+          {server.missingPermissions.length > 0 ? (
+            <ul className='flex flex-wrap gap-2'>
+              {server.missingPermissions.map((permission) => (
+                <li key={permission} className='rounded-full border border-destructive/40 bg-destructive/10 px-3 py-1 text-sm'>
+                  {readable(permission)}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className={NONE}>{t('server.allPermissions')}</p>
+          )}
+        </Block>
+
+        <Block title={t('server.invites')}>
+          {server.vanityUrl && (
+            <Fact label={t('server.vanity')}>
+              <a href={server.vanityUrl} target='_blank' rel='noreferrer' className='truncate hover:underline'>
+                {server.vanityUrl.replace(/^https:\/\//, '')}
+              </a>
+            </Fact>
+          )}
+          {server.invites === null ? (
+            <p className={NONE}>{t('server.invitesHidden')}</p>
+          ) : server.invites.length > 0 ? (
+            <ul className={LIST}>
+              {server.invites.map((invite) => (
+                <Invite key={invite.code} invite={invite} />
+              ))}
+            </ul>
+          ) : (
+            <p className={NONE}>{t('server.noInvites')}</p>
+          )}
+        </Block>
+
+        <div className='grid grid-cols-1 gap-6 md:grid-cols-2'>
+          <Block title={t('server.channels')}>
+            <ul className='overflow-hidden rounded-xl border py-1'>
+              {server.channels.map((channel) => (
+                <Channel key={channel.id} channel={channel} />
+              ))}
+            </ul>
+          </Block>
+          <Block title={t('server.roles')} hint={server.roles.some((role) => role.members === null) ? t('server.rolesUncounted') : undefined}>
+            <ul className={LIST}>
+              {server.roles.map((role) => (
+                <Role key={role.id} role={role} />
+              ))}
+            </ul>
+          </Block>
+        </div>
+      </div>
+    </>
+  );
+}
+
+/** How many facts, channels and roles show while it loads. */
+const LOADING = { facts: 12, rows: 6 };
+
+export function AdminServerSkeleton() {
+  const t = useTranslations('admin');
+  const rows = (
+    <ul className={LIST}>
+      {Array.from({ length: LOADING.rows }, (_, index) => (
+        <li key={index} className='flex h-9 items-center px-3'>
+          <Skeleton className='h-4 w-32' />
+        </li>
+      ))}
+    </ul>
+  );
+  return (
+    <>
+      <PageHeader title='' back={{ label: t('servers.title') }} />
+      <div className={SETTINGS_PAGE}>
+        <div className='flex items-center gap-4'>
+          <Skeleton className='size-16 shrink-0 rounded-2xl' />
+          <div className='grid gap-2'>
+            <Skeleton className='h-7 w-48' />
+            <Skeleton className='h-4 w-36' />
+          </div>
+        </div>
+        <Block title={t('server.about')}>
+          <dl className='grid grid-cols-2 gap-4 sm:grid-cols-3'>
+            {Array.from({ length: LOADING.facts }, (_, index) => (
+              <div key={index}>
+                <Skeleton className='my-0.5 h-3 w-16' />
+                <span className='flex h-6 items-center'>
+                  <Skeleton className='h-4 w-24' />
+                </span>
+              </div>
+            ))}
+          </dl>
+        </Block>
+        <Block title={t('server.features')}>
+          <Skeleton className='h-8 w-full rounded-full' />
+        </Block>
+        <Block title={t('server.permissions')} hint={t('server.permissionsHint')}>
+          <Skeleton className='h-8 w-full rounded-full' />
+        </Block>
+        <Block title={t('server.invites')}>{rows}</Block>
+        <div className='grid grid-cols-1 gap-6 md:grid-cols-2'>
+          <Block title={t('server.channels')}>{rows}</Block>
+          <Block title={t('server.roles')}>{rows}</Block>
+        </div>
+      </div>
+    </>
+  );
+}

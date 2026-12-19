@@ -1,6 +1,8 @@
 import 'server-only';
 
 import type {
+  AdminServerAnswer,
+  AdminServersAnswer,
   ApiErrorAnswer,
   ApiErrorCode,
   BirthdaysAnswer,
@@ -135,6 +137,9 @@ export function fetchGlobalLeveling({ board, period, page }: { board: string | n
   const query = new URLSearchParams({ ...(board && { board }), ...(period && { period }), ...(page && { page }) });
   return ask<GlobalLevelingAnswer>(userId, `/leaderboards/leveling?${query}`);
 }
+/** Every server the bot is on, which only its developers get. */
+export const fetchAdminServers = (userId: string) => ask<AdminServersAnswer>(userId, '/admin/servers');
+export const fetchAdminServer = (userId: string, serverId: string) => ask<AdminServerAnswer>(userId, `/admin/servers/${encodeURIComponent(serverId)}`);
 export const fetchBotServers = (userId: string, ids: string[]) => ask<ServersAnswer>(userId, `/servers?ids=${ids.join(',')}`);
 export const fetchServer = (userId: string, serverId: string) => ask<ServerAnswer>(userId, serverPath(serverId));
 export const fetchFeatures = (userId: string, serverId: string) => ask<FeaturesAnswer>(userId, `${serverPath(serverId)}/features`);

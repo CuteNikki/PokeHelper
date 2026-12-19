@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import type { ServerSummary } from 'bot/api';
-import { ChevronsUpDown, LayoutGrid, Plus } from 'lucide-react';
+import { ChevronsUpDown, LayoutGrid, Plus, Server } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
 
@@ -12,21 +12,24 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@/components/ui/sidebar';
 import { useLeaving } from '@/components/unsaved-provider';
 import type { DiscordUser } from '@/lib/discord';
-import { ME_PATH, serverPath } from '@/lib/pages';
+import { ADMIN_PATH, ME_PATH, serverPath } from '@/lib/pages';
 import { onReturn } from '@/lib/on-return';
 import type { ServerList } from '@/lib/servers';
 
-/** The value of their own settings in the list, which no server's ID can be. */
+/** The values of their own settings and the developers' pages in the list, which no server's ID can be. */
 const ME_VALUE = 'me';
+const ADMIN_VALUE = 'admin';
 
 interface ServerSwitcherProps extends ServerList {
   /** The server whose pages are shown, or null for their own settings. */
   server: ServerSummary | null;
   user: DiscordUser;
+  /** On the pages only the bot's developers see. */
+  isAdmin: boolean;
 }
 
 /** Switches between servers and stays on the same page, so the same setting can be looked at in another server. Their own settings are first. */
-export function ServerSwitcher({ server, user, bot, servers, others }: ServerSwitcherProps) {
+export function ServerSwitcher({ server, user, isAdmin, bot, servers, others, isDeveloper }: ServerSwitcherProps) {
   const t = useTranslations();
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
@@ -41,6 +44,7 @@ export function ServerSwitcher({ server, user, bot, servers, others }: ServerSwi
   }
   // From their own settings, which no server has, to the server's overview
   const switchTo = (id: string) => leaveTo(server ? pathname.replace(`/${server.id}`, `/${id}`) : serverPath(id));
+  const current = server ? server.name : t(isAdmin ? 'admin.title' : 'dashboard.switcher.yourSettings');
 
   function addTo(invite: string) {
     setOpen(false);
@@ -53,13 +57,23 @@ export function ServerSwitcher({ server, user, bot, servers, others }: ServerSwi
       <SidebarMenuItem>
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>
-            <SidebarMenuButton size='lg' aria-label={t('dashboard.switcher.label', { name: server?.name ?? t('dashboard.switcher.yourSettings') })}>
+            <SidebarMenuButton size='lg' aria-label={t('dashboard.switcher.label', { name: current })}>
               {server ? (
                 <>
                   <ServerIcon name={server.name} icon={server.icon} />
                   <span className='grid min-w-0 flex-1 leading-tight'>
                     <span className='truncate font-medium'>{server.name}</span>
                     <span className='truncate text-xs text-muted-foreground'>{t('common.members', { count: server.members })}</span>
+                  </span>
+                </>
+              ) : isAdmin ? (
+                <>
+                  <span className='grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground'>
+                    <Server className='size-4' />
+                  </span>
+                  <span className='grid min-w-0 flex-1 leading-tight'>
+                    <span className='truncate font-medium'>{current}</span>
+                    <span className='truncate text-xs text-muted-foreground'>{t('admin.onlyDevelopers')}</span>
                   </span>
                 </>
               ) : (
@@ -76,7 +90,7 @@ export function ServerSwitcher({ server, user, bot, servers, others }: ServerSwi
             </SidebarMenuButton>
           </PopoverTrigger>
           <PopoverContent align='start' className='w-(--radix-popover-trigger-width) min-w-64 p-0'>
-            <Command defaultValue={server?.id ?? ME_VALUE}>
+            <Command defaultValue={server?.id ?? (isAdmin ? ADMIN_VALUE : ME_VALUE)}>
               <CommandInput placeholder={t('dashboard.switcher.find')} />
               <CommandList>
                 <CommandEmpty>{t('dashboard.switcher.none')}</CommandEmpty>
@@ -84,13 +98,21 @@ export function ServerSwitcher({ server, user, bot, servers, others }: ServerSwi
                   <CommandItem
                     value={ME_VALUE}
                     keywords={[t('dashboard.switcher.yourSettings'), user.name]}
-                    data-checked={!server}
+                    data-checked={!server && !isAdmin}
                     onSelect={() => leaveTo(ME_PATH)}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element -- Discord already has it in this size */}
                     <img src={user.avatar} alt='' className='size-6 rounded-md' />
                     <span className='truncate'>{t('dashboard.switcher.yourSettings')}</span>
                   </CommandItem>
+                  {isDeveloper && (
+                    <CommandItem value={ADMIN_VALUE} keywords={[t('admin.title')]} data-checked={isAdmin} onSelect={() => leaveTo(ADMIN_PATH)}>
+                      <span className='grid size-6 place-items-center rounded-md bg-primary text-primary-foreground'>
+                        <Server className='size-3.5' />
+                      </span>
+                      <span className='truncate'>{t('admin.title')}</span>
+                    </CommandItem>
+                  )}
                 </CommandGroup>
                 <CommandGroup heading={t('dashboard.switcher.servers')}>
                   {servers.map((entry) => (
