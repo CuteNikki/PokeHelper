@@ -21,6 +21,14 @@ Verlos etwas, mit Regeln dafür, wer mitmachen darf. Der Bot zieht die Gewinner 
 giveaway.settings
 ```
 
+## Auf einer Nachricht, die schon da ist
+
+Du verlost etwas in deiner eigenen Ankündigung? Rechtsklick darauf, **Apps > Giveaway** wählen, und Preis, Dauer und Emoji eintragen. Im Dashboard drückst du **Neues Giveaway**, wählst **Reaktionen auf deine Nachricht** und fügst den Link der Nachricht ein.
+
+Beim Start reagiert der Bot auf die Nachricht, und alle, die mit demselben Emoji reagieren, sind dabei, auch die, die schon vorher reagiert haben. Deine Nachricht ändert er nie. Wenn die Zeit um ist, antwortet er darauf mit den Gewinnern und nimmt seine eigene Reaktion weg.
+
+Regeln, Bonus-Lose und die Einstellungen für Gewinner funktionieren genauso. Der Bot muss im Kanal Reaktionen hinzufügen und Nachrichten senden können, und um jemandes Reaktion zu entfernen, wenn du die Person aus dem Giveaway nimmst, **Nachrichten verwalten**.
+
 ## Wer mitmachen kann
 
 Mitglieder klicken auf **Mitmachen**. Passt eine Regel nicht, erfahren sie welche, und ab wann es geht, wenn es nur Zeit braucht. Beim Ziehen werden die Regeln nochmal geprüft, damit niemand gewinnt, der sie nicht mehr erfüllt.
@@ -33,7 +41,7 @@ Sie werden gezogen, wenn die Zeit um ist, unter dem Post gepingt und können ein
 
 ## Währenddessen und danach
 
-`/giveaway list` zeigt alle, um eins jetzt zu beenden, zu ändern, abzubrechen, nochmal zu ziehen oder zu löschen. Schneller geht es, wenn du den Post rechtsklickst und **Apps > Giveaway verwalten** wählst.
+`/giveaway list` zeigt alle, um eins jetzt zu beenden, zu ändern, abzubrechen, nochmal zu ziehen oder zu löschen. Schneller geht es, wenn du den Post rechtsklickst und **Apps > Giveaway** wählst.
 
 > Mit einem **Account-Alter** hältst du Accounts raus, die nur für das Giveaway erstellt wurden.
 

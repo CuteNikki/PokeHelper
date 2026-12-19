@@ -21,6 +21,14 @@ Give something away, with rules for who can enter and winners who are drawn and 
 giveaway.settings
 ```
 
+## On a message that's already there
+
+Giving something away in your own announcement? Right-click it, pick **Apps > Giveaway**, and fill in the prize, how long it runs and the emoji. In the dashboard, press **New giveaway**, pick **Reactions on your message** and paste the message's link.
+
+When it starts, the bot reacts to the message, and everyone who reacts with the same emoji is in, even those who reacted before. It never changes your message. When the time is up it replies to it with the winners and takes its own reaction off.
+
+The rules, bonus entries and winner settings work the same. The bot needs to add reactions and send messages in the channel, and to take someone's reaction off when you remove them from the giveaway, **Manage Messages**.
+
 ## Who can enter
 
 Members press **Join**. If they don't meet a rule, they're told which one, and when they will if it only takes time. The rules are checked again when the winners are drawn, so nobody wins who no longer meets them.
@@ -33,7 +41,7 @@ They're drawn when the time is up, pinged under the post, and can get a DM and a
 
 ## While it runs, and after
 
-`/giveaway list` shows all of them, to end one now, change it, cancel it, draw a winner again or delete it. Right-clicking the post and picking **Apps > Manage giveaway** gets you there faster.
+`/giveaway list` shows all of them, to end one now, change it, cancel it, draw a winner again or delete it. Right-clicking the post and picking **Apps > Giveaway** gets you there faster.
 
 > Set an **Account age** to keep out accounts that were only made for the giveaway.
 
