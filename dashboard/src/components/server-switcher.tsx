@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import type { ServerSummary } from 'bot/api';
-import { ChevronsUpDown, LayoutGrid, Plus, Server } from 'lucide-react';
+import { ChevronsUpDown, LayoutGrid, Plus } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
 
@@ -68,9 +68,8 @@ export function ServerSwitcher({ server, user, isAdmin, bot, servers, others, is
                 </>
               ) : isAdmin ? (
                 <>
-                  <span className='grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground'>
-                    <Server className='size-4' />
-                  </span>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- Discord already has it in this size */}
+                  <img src={bot.avatar} alt='' className='size-8 shrink-0 rounded-lg' />
                   <span className='grid min-w-0 flex-1 leading-tight'>
                     <span className='truncate font-medium'>{current}</span>
                     <span className='truncate text-xs text-muted-foreground'>{t('admin.onlyDevelopers')}</span>
@@ -107,9 +106,8 @@ export function ServerSwitcher({ server, user, isAdmin, bot, servers, others, is
                   </CommandItem>
                   {isDeveloper && (
                     <CommandItem value={ADMIN_VALUE} keywords={[t('admin.title')]} data-checked={isAdmin} onSelect={() => leaveTo(ADMIN_PATH)}>
-                      <span className='grid size-6 place-items-center rounded-md bg-primary text-primary-foreground'>
-                        <Server className='size-3.5' />
-                      </span>
+                      {/* eslint-disable-next-line @next/next/no-img-element -- Discord already has it in this size */}
+                      <img src={bot.avatar} alt='' className='size-6 rounded-md' />
                       <span className='truncate'>{t('admin.title')}</span>
                     </CommandItem>
                   )}
