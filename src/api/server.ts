@@ -77,7 +77,8 @@ import {
   saveSuggestionSettings,
   saveSuggestionStatus,
 } from 'api/suggestions';
-import { getCommandPermissions, searchMembers } from 'api/commands';
+import { getCommandPermissions, noteCommandPermissions, searchMembers } from 'api/commands';
+import { getHistory, withHistory } from 'api/history';
 import { getCaseList, getCasePage, liftCaseHere, removeCase, saveCaseEnd, saveCaseReason } from 'api/cases';
 import { getStickies, saveStickies } from 'api/sticky';
 import { getTempVoice, saveTempVoice } from 'api/tempVoice';
@@ -99,6 +100,7 @@ import { getWelcome, saveWelcome, testWelcome } from 'api/welcome';
 import { getFeatureStates } from 'database/features';
 
 import { DiscordLimits } from 'utility/discordLimits';
+import { asActor } from 'utility/history';
 import { logger } from 'utility/logger';
 import { describeStatusHistory } from 'utility/statusHistory';
 
@@ -171,216 +173,225 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
   const isCardDrawing = request.method === 'POST' && page === 'cards' && action === undefined;
   const access = await (isCardDrawing ? requireRecentAccess : requireAccess)(client, asSnowflake(guildId), userId);
   const body = () => readBody(request);
-  // One of several things a page has, like a role menu, has its ID where others have what's done
-  if (page === 'role-menus' && action) {
-    switch ([request.method, step].filter(Boolean).join(' ')) {
-      case 'GET':
-        return getRoleMenuPage(access, action);
-      case 'PUT':
-        return saveRoleMenuPage(access, action, await body());
-      case 'DELETE':
-        return removeRoleMenu(access, action);
-      case 'POST post':
-        return postRoleMenuAgain(access, action);
-      case 'POST move':
-        return moveRoleMenuTo(access, action, await body());
-      default:
-        throw new ApiError('notFound');
-    }
-  }
+  // What's changed is noted as theirs in the server's history
+  return asActor({ userId, source: 'dashboard' }, () =>
+    withHistory(access, request.method, page, action, step, async () => {
+      // One of several things a page has, like a role menu, has its ID where others have what's done
+      if (page === 'role-menus' && action) {
+        switch ([request.method, step].filter(Boolean).join(' ')) {
+          case 'GET':
+            return getRoleMenuPage(access, action);
+          case 'PUT':
+            return saveRoleMenuPage(access, action, await body());
+          case 'DELETE':
+            return removeRoleMenu(access, action);
+          case 'POST post':
+            return postRoleMenuAgain(access, action);
+          case 'POST move':
+            return moveRoleMenuTo(access, action, await body());
+          default:
+            throw new ApiError('notFound');
+        }
+      }
 
-  if (page === 'giveaways' && action) {
-    switch ([request.method, step].filter(Boolean).join(' ')) {
-      case 'GET':
-        return getGiveawayPage(access, action);
-      case 'PUT':
-        return saveGiveawayPage(access, action, await body());
-      case 'DELETE':
-        return removeGiveaway(access, action);
-      case 'POST start':
-        return startGiveawayHere(access, action);
-      case 'POST end':
-        return endGiveawayHere(access, action);
-      case 'POST cancel':
-        return cancelGiveawayHere(access, action);
-      case 'POST reroll':
-        return rerollGiveawayHere(access, action);
-      default:
-        throw new ApiError('notFound');
-    }
-  }
+      if (page === 'giveaways' && action) {
+        switch ([request.method, step].filter(Boolean).join(' ')) {
+          case 'GET':
+            return getGiveawayPage(access, action);
+          case 'PUT':
+            return saveGiveawayPage(access, action, await body());
+          case 'DELETE':
+            return removeGiveaway(access, action);
+          case 'POST start':
+            return startGiveawayHere(access, action);
+          case 'POST end':
+            return endGiveawayHere(access, action);
+          case 'POST cancel':
+            return cancelGiveawayHere(access, action);
+          case 'POST reroll':
+            return rerollGiveawayHere(access, action);
+          default:
+            throw new ApiError('notFound');
+        }
+      }
 
-  if (page === 'cases' && action) {
-    switch ([request.method, step].filter(Boolean).join(' ')) {
-      case 'GET':
-        return getCasePage(access, action);
-      case 'PUT':
-        return saveCaseReason(access, action, await body());
-      case 'DELETE':
-        return removeCase(access, action);
-      case 'PUT end':
-        return saveCaseEnd(access, action, await body());
-      case 'POST lift':
-        return liftCaseHere(access, action, await body());
-      default:
-        throw new ApiError('notFound');
-    }
-  }
+      if (page === 'cases' && action) {
+        switch ([request.method, step].filter(Boolean).join(' ')) {
+          case 'GET':
+            return getCasePage(access, action);
+          case 'PUT':
+            return saveCaseReason(access, action, await body());
+          case 'DELETE':
+            return removeCase(access, action);
+          case 'PUT end':
+            return saveCaseEnd(access, action, await body());
+          case 'POST lift':
+            return liftCaseHere(access, action, await body());
+          default:
+            throw new ApiError('notFound');
+        }
+      }
 
-  if (page === 'suggestions' && action && !step) {
-    switch (request.method) {
-      case 'GET':
-        return getSuggestionPage(access, action);
-      case 'PUT':
-        return saveSuggestionStatus(access, action, await body());
-      case 'DELETE':
-        return removeSuggestionHere(access, action, searchParams.get('post'));
-      default:
-        throw new ApiError('notFound');
-    }
-  }
+      if (page === 'suggestions' && action && !step) {
+        switch (request.method) {
+          case 'GET':
+            return getSuggestionPage(access, action);
+          case 'PUT':
+            return saveSuggestionStatus(access, action, await body());
+          case 'DELETE':
+            return removeSuggestionHere(access, action, searchParams.get('post'));
+          default:
+            throw new ApiError('notFound');
+        }
+      }
 
-  if (page === 'tickets' && action) {
-    switch ([request.method, step].filter(Boolean).join(' ')) {
-      case 'GET':
-        return getTicketPanelPage(access, action);
-      case 'PUT':
-        return saveTicketPanelPage(access, action, await body());
-      case 'DELETE':
-        return removeTicketPanel(access, action);
-      case 'POST post':
-        return postTicketPanelAgain(access, action);
-      case 'POST types':
-        return createTicketTypeHere(access, action, await body());
-      default:
-        throw new ApiError('notFound');
-    }
-  }
+      if (page === 'tickets' && action) {
+        switch ([request.method, step].filter(Boolean).join(' ')) {
+          case 'GET':
+            return getTicketPanelPage(access, action);
+          case 'PUT':
+            return saveTicketPanelPage(access, action, await body());
+          case 'DELETE':
+            return removeTicketPanel(access, action);
+          case 'POST post':
+            return postTicketPanelAgain(access, action);
+          case 'POST types':
+            return createTicketTypeHere(access, action, await body());
+          default:
+            throw new ApiError('notFound');
+        }
+      }
 
-  if (page === 'ticket-types' && action && !step) {
-    switch (request.method) {
-      case 'GET':
-        return getTicketTypePage(access, action);
-      case 'PUT':
-        return saveTicketTypePage(access, action, await body());
-      case 'DELETE':
-        return removeTicketType(access, action);
-      default:
-        throw new ApiError('notFound');
-    }
-  }
+      if (page === 'ticket-types' && action && !step) {
+        switch (request.method) {
+          case 'GET':
+            return getTicketTypePage(access, action);
+          case 'PUT':
+            return saveTicketTypePage(access, action, await body());
+          case 'DELETE':
+            return removeTicketType(access, action);
+          default:
+            throw new ApiError('notFound');
+        }
+      }
 
-  if (page === 'messages' && action) {
-    switch ([request.method, step].filter(Boolean).join(' ')) {
-      case 'GET':
-        return getCustomMessagePage(access, action);
-      case 'PUT':
-        return saveCustomMessagePage(access, action, await body());
-      case 'DELETE':
-        return removeCustomMessageHere(access, action, searchParams.get('post'));
-      case 'POST post':
-        return postCustomMessageHere(access, action);
-      case 'POST discard':
-        return discardCustomMessageChanges(access, action);
-      default:
-        throw new ApiError('notFound');
-    }
-  }
-  if (page === 'pictures' && action && !step && request.method === 'GET') return showPicture(access, action);
+      if (page === 'messages' && action) {
+        switch ([request.method, step].filter(Boolean).join(' ')) {
+          case 'GET':
+            return getCustomMessagePage(access, action);
+          case 'PUT':
+            return saveCustomMessagePage(access, action, await body());
+          case 'DELETE':
+            return removeCustomMessageHere(access, action, searchParams.get('post'));
+          case 'POST post':
+            return postCustomMessageHere(access, action);
+          case 'POST discard':
+            return discardCustomMessageChanges(access, action);
+          default:
+            throw new ApiError('notFound');
+        }
+      }
+      if (page === 'pictures' && action && !step && request.method === 'GET') return showPicture(access, action);
 
-  if (page === 'features' && action && !step) {
-    if (request.method !== 'PUT') throw new ApiError('notFound');
-    return switchFeature(access, action, await body());
-  }
+      if (page === 'commands' && action && !step && request.method === 'POST') return noteCommandPermissions(access, action, await body());
 
-  switch ([request.method, page, action, step].filter(Boolean).join(' ')) {
-    case 'GET':
-      return describeServer(access);
-    case 'GET features':
-      return getFeatureStates(access.guild.id);
-    case 'GET logs':
-      return getLogSettings(access);
-    case 'PUT logs':
-      return saveLogSettings(access, await body());
-    case 'GET starboard':
-      return getStarboardSettings(access);
-    case 'PUT starboard':
-      return saveStarboardSettings(access, await body());
-    case 'GET suggestions':
-      return getSuggestionSettings(access);
-    case 'PUT suggestions':
-      return saveSuggestionSettings(access, await body());
-    case 'GET commands':
-      return getCommandPermissions(access);
-    case 'GET member-search':
-      return searchMembers(access, searchParams.get('search'));
-    case 'GET cases':
-      return getCaseList(access, searchParams.get('type'), searchParams.get('search'), searchParams.get('page'));
-    case 'GET insights':
-      return getInsights(access, searchParams.get('range'));
-    case 'GET suggestion-list':
-      return getSuggestionList(access, searchParams.get('status'), searchParams.get('page'));
-    case 'DELETE suggestion-list':
-      return removeSuggestionsHere(access, searchParams.get('status'), searchParams.get('post'));
-    case 'GET birthdays':
-      return getBirthdays(access);
-    case 'PUT birthdays':
-      return saveBirthdays(access, await body());
-    case 'GET sticky-messages':
-      return getStickies(access);
-    case 'PUT sticky-messages':
-      return saveStickies(access, await body());
-    case 'GET temporary-voice':
-      return getTempVoice(access);
-    case 'PUT temporary-voice':
-      return saveTempVoice(access, await body());
-    case 'GET counting':
-      return getCountingSettings(access);
-    case 'PUT counting':
-      return saveCountingSettings(access, await body());
-    case 'GET leveling':
-      return getLeveling(access);
-    case 'PUT leveling':
-      return saveLeveling(access, await body());
-    case 'GET leveling-messages':
-      return getLevelingMessages(access);
-    case 'PUT leveling-messages':
-      return saveLevelingMessagesHere(access, await body());
-    case 'GET messages':
-      return getCustomMessageList(access);
-    case 'POST messages':
-      return createCustomMessageHere(access, await body());
-    case 'POST pictures':
-      return uploadPicture(access, searchParams.get('name'), new Uint8Array(await request.arrayBuffer()));
-    case 'GET giveaways':
-      return getGiveawayList(access);
-    case 'PUT giveaways':
-      return saveGiveawaysSwitch(access, await body());
-    case 'POST giveaways':
-      return createGiveawayHere(access, await body());
-    case 'GET role-menus':
-      return getRoleMenuList(access);
-    case 'PUT role-menus':
-      return saveRoleMenusSwitch(access, await body());
-    case 'POST role-menus':
-      return createRoleMenuHere(access, await body());
-    case 'GET tickets':
-      return getTicketPanelList(access);
-    case 'PUT tickets':
-      return saveTicketsSwitch(access, await body());
-    case 'POST tickets':
-      return createTicketPanelHere(access, await body());
-    case 'GET welcome':
-      return getWelcome(access);
-    case 'PUT welcome':
-      return saveWelcome(access, await body());
-    case 'POST welcome test':
-      return testWelcome(access, await body());
-    case 'POST cards':
-      return drawCard(access, await body());
-    default:
-      throw new ApiError('notFound');
-  }
+      if (page === 'features' && action && !step) {
+        if (request.method !== 'PUT') throw new ApiError('notFound');
+        return switchFeature(access, action, await body());
+      }
+
+      switch ([request.method, page, action, step].filter(Boolean).join(' ')) {
+        case 'GET':
+          return describeServer(access);
+        case 'GET features':
+          return getFeatureStates(access.guild.id);
+        case 'GET logs':
+          return getLogSettings(access);
+        case 'PUT logs':
+          return saveLogSettings(access, await body());
+        case 'GET starboard':
+          return getStarboardSettings(access);
+        case 'PUT starboard':
+          return saveStarboardSettings(access, await body());
+        case 'GET suggestions':
+          return getSuggestionSettings(access);
+        case 'PUT suggestions':
+          return saveSuggestionSettings(access, await body());
+        case 'GET history':
+          return getHistory(access, searchParams.get('area'), searchParams.get('user'), searchParams.get('page'));
+        case 'GET commands':
+          return getCommandPermissions(access);
+        case 'GET member-search':
+          return searchMembers(access, searchParams.get('search'));
+        case 'GET cases':
+          return getCaseList(access, searchParams.get('type'), searchParams.get('search'), searchParams.get('page'));
+        case 'GET insights':
+          return getInsights(access, searchParams.get('range'));
+        case 'GET suggestion-list':
+          return getSuggestionList(access, searchParams.get('status'), searchParams.get('page'));
+        case 'DELETE suggestion-list':
+          return removeSuggestionsHere(access, searchParams.get('status'), searchParams.get('post'));
+        case 'GET birthdays':
+          return getBirthdays(access);
+        case 'PUT birthdays':
+          return saveBirthdays(access, await body());
+        case 'GET sticky-messages':
+          return getStickies(access);
+        case 'PUT sticky-messages':
+          return saveStickies(access, await body());
+        case 'GET temporary-voice':
+          return getTempVoice(access);
+        case 'PUT temporary-voice':
+          return saveTempVoice(access, await body());
+        case 'GET counting':
+          return getCountingSettings(access);
+        case 'PUT counting':
+          return saveCountingSettings(access, await body());
+        case 'GET leveling':
+          return getLeveling(access);
+        case 'PUT leveling':
+          return saveLeveling(access, await body());
+        case 'GET leveling-messages':
+          return getLevelingMessages(access);
+        case 'PUT leveling-messages':
+          return saveLevelingMessagesHere(access, await body());
+        case 'GET messages':
+          return getCustomMessageList(access);
+        case 'POST messages':
+          return createCustomMessageHere(access, await body());
+        case 'POST pictures':
+          return uploadPicture(access, searchParams.get('name'), new Uint8Array(await request.arrayBuffer()));
+        case 'GET giveaways':
+          return getGiveawayList(access);
+        case 'PUT giveaways':
+          return saveGiveawaysSwitch(access, await body());
+        case 'POST giveaways':
+          return createGiveawayHere(access, await body());
+        case 'GET role-menus':
+          return getRoleMenuList(access);
+        case 'PUT role-menus':
+          return saveRoleMenusSwitch(access, await body());
+        case 'POST role-menus':
+          return createRoleMenuHere(access, await body());
+        case 'GET tickets':
+          return getTicketPanelList(access);
+        case 'PUT tickets':
+          return saveTicketsSwitch(access, await body());
+        case 'POST tickets':
+          return createTicketPanelHere(access, await body());
+        case 'GET welcome':
+          return getWelcome(access);
+        case 'PUT welcome':
+          return saveWelcome(access, await body());
+        case 'POST welcome test':
+          return testWelcome(access, await body());
+        case 'POST cards':
+          return drawCard(access, await body());
+        default:
+          throw new ApiError('notFound');
+      }
+    }),
+  );
 }
 
 /** What's about whoever asks and not tied to a server, under /me. Changes answer with everything, as the page shows it all again. */

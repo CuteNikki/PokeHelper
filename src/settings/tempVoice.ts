@@ -77,6 +77,7 @@ function status(creator: TempVoiceCreator, guild: Guild, t: Translate): string {
 export function getTempVoiceSettings(creatorId: string): SettingsPanel {
   return createSettingsPanel<TempVoiceCreator>({
     id: `${TEMP_VOICE_PANEL_PREFIX}${creatorId}`,
+    history: { area: 'temporary-voice' },
     title: (t) => t('tempVoice.config.title'),
     permissions: ['ManageChannels'],
     // The panel's custom IDs carry the join channel's ID, so make sure it's one of this server

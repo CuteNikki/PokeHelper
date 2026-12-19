@@ -17,6 +17,7 @@ export const CUSTOM_MESSAGE_PANEL_PREFIX = 'cmsg-';
 export function getCustomMessageSettings(messageId: string): SettingsPanel {
   return createSettingsPanel<CustomMessage>({
     id: `${CUSTOM_MESSAGE_PANEL_PREFIX}${messageId}`,
+    history: { area: 'messages', item: (message) => message.name },
     title: (t) => t('customMessages.settings.title'),
     permissions: ['ManageGuild'],
     // The custom IDs carry the message's ID, so make sure it's one of this server

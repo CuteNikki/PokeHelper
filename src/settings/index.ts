@@ -136,3 +136,32 @@ function buildModal(modal: SettingsModal) {
     paragraph: modal.paragraph,
   });
 }
+
+/** The panels by the dashboard's page their settings are on, for names of settings in the server's history. One of several things has a panel each, which name their settings alike. */
+const PANELS_BY_PAGE: Record<string, () => SettingsPanel> = {
+  logs: () => logSettings,
+  leveling: () => levelingSettings,
+  starboard: () => starboardSettings,
+  counting: () => countingSettings,
+  suggestions: () => suggestionSettings,
+  birthdays: () => birthdaySettings,
+  welcome: () => welcomeSettings,
+  'role-menus': () => getRoleMenuSettings(''),
+  giveaways: () => getGiveawaySettings(''),
+  tickets: () => getTicketPanelSettings(''),
+  'ticket-types': () => getTicketTypeSettings(''),
+  messages: () => getCustomMessageSettings(''),
+  'temporary-voice': () => getTempVoiceSettings(''),
+};
+
+/**
+ * The name of a setting of a dashboard page, from the settings panel in Discord, which mostly calls them alike: the same, or without Id at
+ * the end, like defaultChannel for defaultChannelId, or with the start before the last part left out, like channel for levelUpChannelId.
+ */
+export function settingLabel(page: string, key: string) {
+  const panel = PANELS_BY_PAGE[page]?.();
+  if (!panel) return null;
+  const last = key.split('.').at(-1) ?? key;
+  const short = last.replace(/Ids?$/, (ending) => (ending === 'Ids' ? 's' : ''));
+  return panel.labelOf(last) ?? panel.labelOf(short) ?? null;
+}

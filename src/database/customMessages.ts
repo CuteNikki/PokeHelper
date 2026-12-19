@@ -4,6 +4,7 @@ import { Prisma, type CustomMessage as CustomMessageRow } from 'generated/prisma
 
 import { HOUR } from 'utility/duration';
 import { asContent, emptyContent, uploadsOf, type MessageContent } from 'utility/messages/content';
+import { recordChange } from 'utility/history';
 
 /** A custom message with its draft and posted version read. */
 export type CustomMessage = Omit<CustomMessageRow, 'draft' | 'published'> & { draft: MessageContent; published: MessageContent | null };
@@ -36,7 +37,9 @@ export async function getCustomMessages(guildId: string) {
 export const countCustomMessages = async (guildId: string) => prisma.customMessage.count({ where: { guildId } });
 
 export async function createCustomMessage(guildId: string, name: string, channelId: string | null, draft = emptyContent()) {
-  return read(await prisma.customMessage.create({ data: { guildId, name, channelId, draft: json(draft) } }));
+  const message = read(await prisma.customMessage.create({ data: { guildId, name, channelId, draft: json(draft) } }));
+  recordChange({ guildId, area: 'messages', action: 'created', item: name });
+  return message;
 }
 
 export async function updateCustomMessage(id: string, data: Partial<Pick<CustomMessageRow, 'name' | 'channelId' | 'messageId'>>) {
@@ -60,7 +63,11 @@ export async function discardDraft(message: CustomMessage) {
   return read(await prisma.customMessage.update({ where: { id: message.id }, data: { draft: json(message.published), editedAt: message.postedAt } }));
 }
 
-export const deleteCustomMessage = async (id: string) => prisma.customMessage.delete({ where: { id } });
+export async function deleteCustomMessage(id: string) {
+  const message = await prisma.customMessage.delete({ where: { id } });
+  recordChange({ guildId: message.guildId, area: 'messages', action: 'deleted', item: message.name });
+  return message;
+}
 
 /** Forget the posts of messages that were deleted, like by hand, so their editors say they aren't posted. */
 export const forgetCustomMessagePosts = async (messageIds: string[]) =>

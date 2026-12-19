@@ -1,3 +1,4 @@
+import type { ChangeAction } from 'api/types';
 import { bold, channelMention, type Guild, messageLink, userMention } from 'discord.js';
 
 import type { Giveaway, NewWinner } from 'database/giveaways';
@@ -6,6 +7,7 @@ import { formatNumber } from 'utility/duration';
 import { groupByPrize } from 'utility/giveaways/prizes';
 import type { Translate } from 'utility/i18next';
 import { sendLog, type LogKind } from 'utility/logs/send';
+import { recordChange } from 'utility/history';
 
 /** What happened to a giveaway, which is logged in the giveaways group. */
 export type GiveawayLogEvent = 'giveawayStarted' | 'giveawayEnded' | 'giveawayRerolled' | 'giveawayCancelled' | 'giveawayDeleted' | 'giveawayRulesChanged';
@@ -23,6 +25,13 @@ const KINDS: Record<GiveawayLogEvent, LogKind> = {
  * Log something that happened to a giveaway, if the server logs it. Never throws.
  * @param byId Who did it. Null when the bot did it by itself, like when its time ran out.
  */
+const HISTORY_ACTIONS: Partial<Record<GiveawayLogEvent, ChangeAction>> = {
+  giveawayStarted: 'started',
+  giveawayEnded: 'ended',
+  giveawayCancelled: 'cancelled',
+  giveawayRerolled: 'rerolled',
+};
+
 export function logGiveaway(
   guild: Guild,
   event: GiveawayLogEvent,
@@ -30,6 +39,9 @@ export function logGiveaway(
   byId: string | null,
   details: (t: Translate) => (string | null)[] = () => [],
 ) {
+  // What staff did goes in the server's history too. Deleting is noted where it's deleted
+  const action = HISTORY_ACTIONS[event];
+  if (byId && action) recordChange({ guildId: guild.id, area: 'giveaways', action, item: giveaway.prize });
   return sendLog(guild, event, (t) => ({
     kind: KINDS[event],
     label: t(`logs.labels.${event}`),

@@ -12,6 +12,7 @@ const update = (guildId: string, query: Partial<Omit<GuildBirthday, 'guildId' | 
 
 export const birthdaySettings = createSettingsPanel<GuildBirthday>({
   id: 'birthday',
+  history: { area: 'birthdays' },
   title: (t) => t('birthday.settings.title'),
   permissions: ['ManageGuild'],
   // Birthdays start turned off, so there's always a configuration to show

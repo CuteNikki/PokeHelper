@@ -5,6 +5,7 @@ import { withJson } from 'database/json';
 import type { SlotContent } from 'api/types';
 
 import type { Prisma, Ticket, TicketMode, TicketPriority, TicketStatus, TicketType } from 'generated/prisma/client';
+import { recordChange } from 'utility/history';
 
 export type { Ticket, TicketMode, TicketPriority, TicketStatus, TicketType };
 
@@ -48,7 +49,9 @@ export const countTicketPanels = async (guildId: string) => prisma.ticketPanel.c
 
 export async function createTicketPanel(guildId: string, channelId: string, name: string) {
   await ensureGuild(guildId);
-  return prisma.ticketPanel.create({ data: { guildId, channelId, name }, include: withTypes });
+  const panel = await prisma.ticketPanel.create({ data: { guildId, channelId, name }, include: withTypes });
+  recordChange({ guildId, area: 'tickets', action: 'created', item: name });
+  return panel;
 }
 
 export const updateTicketPanel = async (
@@ -83,7 +86,11 @@ export const saveTicketPanel = async (id: string, { typeIds, ...columns }: Ticke
   });
 
 /** Delete a panel with its types. Their tickets stay, without a type, so they still count in the stats. */
-export const deleteTicketPanel = async (id: string) => prisma.ticketPanel.delete({ where: { id } });
+export async function deleteTicketPanel(id: string) {
+  const panel = await prisma.ticketPanel.delete({ where: { id } });
+  recordChange({ guildId: panel.guildId, area: 'tickets', action: 'deleted', item: panel.name });
+  return panel;
+}
 
 /** Forget the posts of panels whose messages were deleted, so their settings say they aren't posted. */
 export const forgetTicketPanelMessages = async (messageIds: string[]) =>
@@ -99,7 +106,9 @@ export const countTicketTypes = async (panelId: string) => prisma.ticketType.cou
 export async function createTicketType(panel: Pick<TicketPanel, 'id' | 'guildId'>, name: string) {
   const { _max } = await prisma.ticketType.aggregate({ where: { panelId: panel.id }, _max: { position: true } });
   const position = _max.position === null ? 0 : _max.position + 1;
-  return prisma.ticketType.create({ data: { guildId: panel.guildId, panelId: panel.id, position, name }, include: withPanel });
+  const type = await prisma.ticketType.create({ data: { guildId: panel.guildId, panelId: panel.id, position, name }, include: withPanel });
+  recordChange({ guildId: panel.guildId, area: 'ticket-types', action: 'created', item: name });
+  return type;
 }
 
 /** What can be changed of a type. Its position is the panel's to change. */
@@ -120,7 +129,11 @@ export const saveTicketType = async (id: string, data: TicketTypeChanges, isCurr
     return true;
   });
 
-export const deleteTicketType = async (id: string) => prisma.ticketType.delete({ where: { id } });
+export async function deleteTicketType(id: string) {
+  const type = await prisma.ticketType.delete({ where: { id } });
+  recordChange({ guildId: type.guildId, area: 'ticket-types', action: 'deleted', item: type.name });
+  return type;
+}
 
 /** Take a deleted role out of the staff of every type of a server. */
 export async function removeRoleFromTicketTypes(guildId: string, roleId: string) {

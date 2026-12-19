@@ -19,6 +19,7 @@ import { createResponse, sendError, sendResponse } from 'utility/response';
 import { removeSticky, runStickyTask, STICKY_CHANNEL_TYPES } from 'utility/sticky';
 import { renderStickyList } from 'utility/stickyList';
 import { buildStickyModal, stickyChannelProblem } from 'utility/stickyModal';
+import { recordChange } from 'utility/history';
 
 export default new Command({
   data: new SlashCommandBuilder()
@@ -91,6 +92,7 @@ async function handleRemove(interaction: ChatInputCommandInteraction<'cached'>):
 
   await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
   const removed = await runStickyTask(channel.id, () => removeSticky(channel.id, channel));
+  if (removed) recordChange({ guildId: interaction.guildId, area: 'sticky-messages', action: 'deleted', item: channel.name });
   const mention = channelMention(channel.id);
   return sendResponse(
     interaction,

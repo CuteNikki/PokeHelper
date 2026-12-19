@@ -27,6 +27,7 @@ import { DiscordLimits } from 'utility/discordLimits';
 import { getTranslate } from 'utility/i18next';
 import { createResponse, sendResponse } from 'utility/response';
 import { settingsContext } from 'utility/settings';
+import { recordChange } from 'utility/history';
 
 export default new Command({
   data: new SlashCommandBuilder()
@@ -87,6 +88,7 @@ async function handleCreate(interaction: ChatInputCommandInteraction<'cached'>):
   if (await getTempVoiceChannel(channel.id)) return error(t('tempVoice.config.isTemporary'));
 
   const creator = await createTempVoiceCreator(interaction.guildId, channel.id);
+  recordChange({ guildId: interaction.guildId, area: 'temporary-voice', action: 'created', item: channel.name });
   return sendResponse(interaction, await getTempVoiceSettings(creator.id).render(settingsContext(interaction), t), { ephemeral: true });
 }
 

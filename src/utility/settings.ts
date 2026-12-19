@@ -25,7 +25,8 @@ import {
 import { formatPermissions } from 'utility/discord';
 import type { IconName } from 'utility/icons';
 import { buttonIcon, switchIcon } from 'utility/emojis';
-import type { Translate } from 'utility/i18next';
+import { getTranslate, type Translate } from 'utility/i18next';
+import { diffSettings, recordChange } from 'utility/history';
 
 import { formatNumber } from 'utility/duration';
 import { isLockedEmoji } from 'utility/emoji';
@@ -265,6 +266,8 @@ export interface SettingsPanelDefinition<C> {
   footer?: (config: C, t: Translate, page: string) => ButtonBuilder[];
   /** Runs after any setting was saved, before the panel is shown again, like to update a posted role menu. */
   onSaved?: (context: SettingsContext) => Promise<unknown>;
+  /** Where changes go in the server's history: the dashboard's page, which is the panel's ID by default, and the name of what's changed, for panels of one of several things. */
+  history?: { area: string; item?: (config: C) => string | null };
   settings: Setting<C>[];
 }
 
@@ -326,6 +329,53 @@ export interface SettingsPanel {
   submitModal: (context: SettingsContext, id: ParsedSettingsCustomId, input: string, t: Translate) => Promise<Omit<SettingsResult, 'modal' | 'outdated'>>;
   /** Runs after any setting was saved. */
   onSaved?: (context: SettingsContext) => Promise<unknown>;
+  /** The name of a setting in both languages of the dashboard, for the server's history, or null if the panel has none by that key. */
+  labelOf: (key: string) => { en: string; de: string } | null;
+}
+
+/** How entries of a setting are saved and noted in the history, which needs the server, while the setting only gets its ID. */
+const entrySavers = new WeakMap<object, (guild: Guild, targetId: string, value: number | string | null) => Promise<void>>();
+
+const HISTORY_LANGUAGES = { en: getTranslate('en-US'), de: getTranslate('de') };
+
+/**
+ * A setting whose changes are noted in the server's history, with its name in both languages of the dashboard. What it was before is
+ * loaded again right before saving, as the panel may be old. Personal settings aren't a server's, so they aren't noted.
+ */
+function notedSetting<C>(definition: SettingsPanelDefinition<C>, setting: Setting<C>): Setting<C> {
+  if (definition.scope === 'user') return setting;
+  const area = definition.history?.area ?? definition.id;
+  const label = { en: setting.label(HISTORY_LANGUAGES.en), de: setting.label(HISTORY_LANGUAGES.de) };
+  const note = (guild: Guild, config: C | null, before: unknown, after: unknown) =>
+    recordChange({
+      guildId: guild.id,
+      area,
+      action: 'changed',
+      item: config && definition.history?.item ? definition.history.item(config) : null,
+      fields: diffSettings(guild, before, after).map((field) => ({ ...field, key: setting.key, label })),
+    });
+
+  if (setting.type === 'entries' || setting.type === 'textEntries') {
+    const entries = { ...setting } as AnyEntriesSetting<C>;
+    entrySavers.set(entries, async (guild, targetId, value) => {
+      const config = await definition.load(guild.id, { client: guild.client, guild, userId: '' });
+      const before = config ? entries.get(config).find((entry) => entry.targetId === targetId) : undefined;
+      await entries.set(guild.id, targetId, value);
+      note(guild, config, before ? [targetId, before.value] : null, value === null ? null : [targetId, value]);
+    });
+    return entries as Setting<C>;
+  }
+  const plain = setting;
+  return {
+    ...plain,
+    async set(scopeId: string, value: never, context: SettingsContext) {
+      const config = await definition.load(scopeId, context);
+      const before = config ? plain.get(config) : undefined;
+      const result = await plain.set(scopeId, value, context);
+      if (context.guild) note(context.guild, config, before, value);
+      return result;
+    },
+  } as Setting<C>;
 }
 
 /** The context of a panel used through an interaction, like a command or a click on the panel. */
@@ -667,7 +717,8 @@ function addEntries<C>(container: ContainerBuilder, guild: Guild, panelId: strin
 }
 
 async function saveEntry<C>(guild: Guild, setting: AnyEntriesSetting<C>, targetId: string, value: number | string | null) {
-  await setting.set(guild.id, targetId, value);
+  const save = entrySavers.get(setting);
+  await (save ? save(guild, targetId, value) : setting.set(guild.id, targetId, value));
   setting.onSaved?.(guild, targetId, value);
 }
 
@@ -733,7 +784,8 @@ export function buildSwitchSection(label: string, description: string, on: boole
  * Its components are handled by `buttons/settings` and `selects/settings`, which find panels through `settings/index`, so add new ones there.
  */
 export function createSettingsPanel<C>(definition: SettingsPanelDefinition<C>): SettingsPanel {
-  const findSetting = (key: string) => definition.settings.find((setting) => setting.key === key);
+  const settings = definition.settings.map((setting) => notedSetting(definition, setting));
+  const findSetting = (key: string) => settings.find((setting) => setting.key === key);
   /** The pages shown for a configuration, or all of them while it isn't loaded. */
   const categoriesFor = (config?: C) => definition.categories?.filter((category) => !config || !category.hidden?.(config)) ?? [];
   const resolvePage = (page?: string, config?: C) => {
@@ -750,6 +802,10 @@ export function createSettingsPanel<C>(definition: SettingsPanelDefinition<C>): 
     id: definition.id,
     scope,
     permissions: definition.permissions,
+    labelOf(key) {
+      const setting = definition.settings.find((entry) => entry.key === key);
+      return setting ? { en: setting.label(HISTORY_LANGUAGES.en), de: setting.label(HISTORY_LANGUAGES.de) } : null;
+    },
 
     async render(context, t, requestedPage) {
       const config = await definition.load(scopeIdOf(context), context);

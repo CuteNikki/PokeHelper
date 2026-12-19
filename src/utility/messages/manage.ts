@@ -52,6 +52,7 @@ import { KeyedQueue } from 'utility/queue';
 import type { ResponsePayload } from 'utility/response';
 import { missingBotPermissions } from 'utility/settings';
 import { placeholderValuesOf } from 'utility/welcome/message';
+import { recordChange } from 'utility/history';
 
 /** What the bot needs in the channel a message is posted in. Attaching files only matters for uploaded pictures. */
 export const CUSTOM_MESSAGE_CHANNEL_PERMISSIONS: PermissionsString[] = ['ViewChannel', 'SendMessages'];
@@ -301,31 +302,35 @@ function channelProblem(guild: Guild, channelId: string, content: MessageContent
  * show, just has its draft made the version they show. Pings follow what the member posting it may ping, and editing never pings.
  */
 export async function postCustomMessage(guild: Guild, messageId: string, member: GuildMember, t: Translate): Promise<Outcome> {
-  return queue.run(guild.id, async () => {
-    const message = await getCustomMessage(messageId);
-    if (message?.guildId !== guild.id) return { error: t('customMessages.notFound') };
-    const problem = await postProblem(guild.id, message.draft);
-    if (problem) return { error: t(`customMessages.problems.${problem}`) };
+  const outcome = await queue.run(guild.id, () => post(guild, messageId, member, t));
+  if ('message' in outcome) recordChange({ guildId: guild.id, area: 'messages', action: 'posted', item: outcome.message.name });
+  return outcome;
+}
 
-    if (!message.channelId) return { message: await publishDraft(message.id, message.draft, null) };
-    const channel = channelProblem(guild, message.channelId, message.draft, t);
-    if ('error' in channel) return channel;
+async function post(guild: Guild, messageId: string, member: GuildMember, t: Translate): Promise<Outcome> {
+  const message = await getCustomMessage(messageId);
+  if (message?.guildId !== guild.id) return { error: t('customMessages.notFound') };
+  const problem = await postProblem(guild.id, message.draft);
+  if (problem) return { error: t(`customMessages.problems.${problem}`) };
 
-    try {
-      const payload = await buildVersion(guild, message, message.draft, false);
-      const post = message.messageId ? await fetchPost(guild, message.channelId, message.messageId) : null;
-      // The files are attached again, in place of the old ones, as pictures may have been added or taken out
-      const posted = post
-        ? await post.edit({ ...payload, attachments: [] })
-        : await channel.send({ ...payload, allowedMentions: pingsFor(member, channel.id, message.draft) });
-      const published = await publishDraft(message.id, message.draft, posted.id);
-      await deleteUnusedFiles(guild.id);
-      return { message: published };
-    } catch (error) {
-      logger.error(error, `Failed to post the custom message ${message.id} in guild ${guild.id}`);
-      return { error: t('customMessages.post.failed') };
-    }
-  });
+  if (!message.channelId) return { message: await publishDraft(message.id, message.draft, null) };
+  const channel = channelProblem(guild, message.channelId, message.draft, t);
+  if ('error' in channel) return channel;
+
+  try {
+    const payload = await buildVersion(guild, message, message.draft, false);
+    const post = message.messageId ? await fetchPost(guild, message.channelId, message.messageId) : null;
+    // The files are attached again, in place of the old ones, as pictures may have been added or taken out
+    const posted = post
+      ? await post.edit({ ...payload, attachments: [] })
+      : await channel.send({ ...payload, allowedMentions: pingsFor(member, channel.id, message.draft) });
+    const published = await publishDraft(message.id, message.draft, posted.id);
+    await deleteUnusedFiles(guild.id);
+    return { message: published };
+  } catch (error) {
+    logger.error(error, `Failed to post the custom message ${message.id} in guild ${guild.id}`);
+    return { error: t('customMessages.post.failed') };
+  }
 }
 
 /** Throw away the draft's changes, back to the posted version. */

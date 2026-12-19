@@ -160,6 +160,7 @@ function status(menu: MenuSettings, guild: Guild, t: Translate): string {
 export function getRoleMenuSettings(menuId: string): SettingsPanel {
   return createSettingsPanel<MenuSettings>({
     id: `${ROLE_MENU_PANEL_PREFIX}${menuId}`,
+    history: { area: 'role-menus', item: (menu) => menu.name },
     title: (t) => t('roleMenu.settings.title'),
     permissions: ['ManageGuild'],
     categories: [

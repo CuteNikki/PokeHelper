@@ -21,6 +21,7 @@ import { forgetLogConfig } from 'utility/logs/send';
 import { setRoleMenusEnabled } from 'utility/roleMenu';
 import { setStickiesEnabled } from 'utility/sticky';
 import { setTicketsEnabled } from 'utility/tickets/panel';
+import { diffSettings, recordChange } from 'utility/history';
 
 const setCountingEnabled = (guildId: string, enabled: boolean) =>
   runCountingTask(guildId, async () => {
@@ -56,5 +57,6 @@ export async function switchFeature({ guild }: Access, name: string, body: unkno
   // Turning on what's on already isn't nothing: it would start the week of leveling over
   if (states[name].enabled === enabled) return states;
   await settle(SWITCHES[name](guild, enabled));
+  recordChange({ guildId: guild.id, area: name, action: 'changed', fields: diffSettings(guild, { enabled: states[name].enabled }, { enabled }) });
   return getFeatureStates(guild.id);
 }

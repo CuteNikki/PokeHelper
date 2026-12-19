@@ -142,6 +142,7 @@ async function changeTypeMessage(typeId: string, change: (content: SlotContent) 
 export function getTicketPanelSettings(panelId: string): SettingsPanel {
   return createSettingsPanel<TicketPanel>({
     id: `${TICKET_PANEL_PREFIX}${panelId}`,
+    history: { area: 'tickets', item: (panel) => panel.name },
     title: (t) => t('tickets.config.title'),
     permissions: ['ManageGuild'],
     // The custom IDs carry the panel's ID, so make sure it's a panel of this server
@@ -287,6 +288,7 @@ export function getTicketTypeSettings(typeId: string): SettingsPanel {
 
   return createSettingsPanel<TicketTypeWithPanel>({
     id: `${TICKET_TYPE_PREFIX}${typeId}`,
+    history: { area: 'ticket-types', item: (type) => type.name },
     title: (t) => t('tickets.config.type.title'),
     permissions: ['ManageGuild'],
     categories: [

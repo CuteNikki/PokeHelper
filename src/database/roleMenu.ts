@@ -7,6 +7,7 @@ import { withJson } from 'database/json';
 import { type ReactionRoleMenu, type RoleMenuStyle } from 'generated/prisma/client';
 
 import { RecentCache } from 'utility/cache';
+import { recordChange } from 'utility/history';
 
 // Roles are listed in the order they were added, which is the order of their buttons
 const withRoles = { roles: { orderBy: { createdAt: 'asc' } } } as const;
@@ -51,6 +52,7 @@ export async function createRoleMenu(
     include: withRoles,
   });
   reactionMenuMessages.forget(guildId);
+  recordChange({ guildId, area: 'role-menus', action: 'created', item: name });
   return menu;
 }
 
@@ -63,7 +65,11 @@ export async function updateRoleMenu(
   return menu;
 }
 
-export const deleteRoleMenu = async (id: string) => prisma.reactionRoleMenu.delete({ where: { id } });
+export async function deleteRoleMenu(id: string) {
+  const menu = await prisma.reactionRoleMenu.delete({ where: { id } });
+  recordChange({ guildId: menu.guildId, area: 'role-menus', action: 'deleted', item: menu.name });
+  return menu;
+}
 
 /** What can be changed of a menu all at once. Its message is moved and posted on its own. */
 export type RoleMenuChanges = Pick<ReactionRoleMenu, 'name' | 'enabled' | 'singleChoice' | 'removeOnUnreact' | 'requiredRoleIds'> & {

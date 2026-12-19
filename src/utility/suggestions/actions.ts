@@ -15,6 +15,7 @@ import { guildTranslate } from 'utility/i18next';
 import { logger } from 'utility/logger';
 import { KeyedQueue } from 'utility/queue';
 import { buildStatusDm, buildSuggestionMessage } from 'utility/suggestions/message';
+import { diffSettings, recordChange } from 'utility/history';
 
 /**
  * What staff do to suggestions, from a post's buttons, the list in Discord or the dashboard, done the same way from all of them.
@@ -57,9 +58,17 @@ export async function changeSuggestionStatus(guild: Guild, suggestionId: string,
     await refreshPost(guild, saved).catch((error: unknown) =>
       logger.warn(error, `Couldn't update the post of suggestion #${saved.number} in guild ${saved.guildId}`),
     );
-    return { saved, changed: saved.status !== before.status || saved.reason !== before.reason };
+    return { saved, before, changed: saved.status !== before.status || saved.reason !== before.reason };
   });
   if (!result) return null;
+  const { before, saved } = result;
+  recordChange({
+    guildId: guild.id,
+    area: 'suggestions',
+    action: 'changed',
+    item: `#${saved.number}`,
+    fields: diffSettings(guild, { status: before.status, reason: before.reason }, { status: saved.status, reason: saved.reason }),
+  });
 
   const config = await getGuildSuggestions(guild.id);
   if (result.changed && status !== 'pending' && config?.dmAuthor && result.saved.authorId !== byId) await sendStatusDm(guild, result.saved);
@@ -95,6 +104,15 @@ async function deletePosts(guild: Guild, suggestions: Suggestion[]) {
   }
 }
 
+/** How many suggestion numbers the history names at most when several are deleted at once. */
+const MAX_NAMED = 10;
+
+/** Suggestions by their numbers, like #3, #7, for the history. */
+function numbersOf(suggestions: Suggestion[]) {
+  const numbers = suggestions.map((suggestion) => `#${suggestion.number}`);
+  return numbers.length > MAX_NAMED ? `${numbers.slice(0, MAX_NAMED).join(', ')}, …` : numbers.join(', ');
+}
+
 /**
  * Delete suggestions with their votes, and their posts and threads too, unless the posts are kept, whose buttons then say it's gone.
  * Forgotten before the posts are deleted, so deleting them doesn't look like a post deleted by hand. How many were deleted.
@@ -104,6 +122,7 @@ export async function removeSuggestions(guild: Guild, suggestions: Suggestion[],
     guild.id,
     suggestions.map((suggestion) => suggestion.id),
   );
+  if (count > 0) recordChange({ guildId: guild.id, area: 'suggestions', action: 'deleted', item: numbersOf(suggestions) });
   if (withPosts) await deletePosts(guild, suggestions);
   return count;
 }

@@ -12,6 +12,7 @@ import { missingBotPermissions } from 'utility/settings';
 import { addStickyChannel, MAX_STICKY_LENGTH, postStickyNow, removeSticky, runStickyTask, STICKY_MODAL_PREFIX, STICKY_TEXT_INPUT_ID } from 'utility/sticky';
 import { renderStickyList } from 'utility/stickyList';
 import type { ResponseKind } from 'utility/theme';
+import { recordChange } from 'utility/history';
 
 /** The permissions the bot needs to post a sticky message, in a thread or another channel. */
 export const stickyPermissions = (isThread: boolean): PermissionsString[] => ['ViewChannel', isThread ? 'SendMessagesInThreads' : 'SendMessages'];
@@ -59,6 +60,7 @@ export async function handleStickyModal(interaction: ModalSubmitInteraction): Pr
   if (!text) {
     await defer();
     const removed = await runStickyTask(channelId, () => removeSticky(channelId, channel?.isTextBased() ? channel : undefined));
+    if (removed) recordChange({ guildId: interaction.guildId, area: 'sticky-messages', action: 'deleted', item: channel?.name ?? null });
     return removed ? answer(t('sticky.remove.done', { channel: mention }), 'success') : answer(t('sticky.set.empty'), 'error');
   }
   if (!channel?.isTextBased()) return sendError(interaction, t('sticky.set.gone'));
@@ -70,6 +72,14 @@ export async function handleStickyModal(interaction: ModalSubmitInteraction): Pr
   const saved = await saveSticky(interaction.guildId, channelId, text);
   if (!saved) return answer(t('sticky.set.full', { max: formatNumber(MAX_STICKIES, t) }), 'error');
   addStickyChannel(channelId);
+  recordChange({
+    guildId: interaction.guildId,
+    area: 'sticky-messages',
+    action: saved.changed ? 'changed' : 'created',
+    item: channel.name,
+    // The text is too long for the history, which only says that it changed
+    fields: saved.changed ? [{ key: 'text', label: null, before: { kind: 'other' }, after: { kind: 'other' } }] : [],
+  });
 
   // Kept for when they're turned on again
   if (!(await getFeatureSwitches(interaction.guildId)).stickiesEnabled) return answer(t('sticky.set.turnedOff', { channel: mention }), 'warning');

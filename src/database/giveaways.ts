@@ -5,6 +5,7 @@ import { RecentCache } from 'utility/cache';
 import type { GiveawayRoleKind, GiveawayStatus, Prisma } from 'generated/prisma/client';
 import { DiscordLimits } from 'utility/discordLimits';
 import { DAY, MINUTE } from 'utility/duration';
+import { recordChange } from 'utility/history';
 
 /** The most giveaways a server can have running at once. */
 export const MAX_ACTIVE_GIVEAWAYS = 25;
@@ -53,14 +54,17 @@ export interface NewDraft {
 }
 
 /** Add a draft, or null if the server already has the most drafts there can be. */
-export const createDraft = (data: NewDraft) =>
-  prisma.$transaction(async (tx) => {
+export async function createDraft(data: NewDraft) {
+  const draft = await prisma.$transaction(async (tx) => {
     // One at a time per server, so two at once can't both pass the count and go over the limit
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`giveaways:${data.guildId}`}))`;
     if ((await tx.giveaway.count({ where: { guildId: data.guildId, status: 'draft' } })) >= MAX_DRAFTS) return null;
     await tx.guild.upsert({ where: { guildId: data.guildId }, update: {}, create: { guildId: data.guildId } });
     return tx.giveaway.create({ data, include: withRoles });
   });
+  if (draft) recordChange({ guildId: data.guildId, area: 'giveaways', action: 'created', item: draft.prize });
+  return draft;
+}
 
 /** A giveaway of a server, or null if it doesn't exist or belongs to another server. */
 export const getGiveaway = (guildId: string, id: string) => prisma.giveaway.findFirst({ where: { id, guildId }, include: withRoles });
@@ -194,7 +198,12 @@ export const unstartGiveaway = (id: string, plannedEnd: Date | null) =>
 export const setGiveawayMessage = (id: string, messageId: string | null) => prisma.giveaway.updateMany({ where: { id }, data: { messageId } });
 
 /** Delete a giveaway or draft, with its entries and winners. Returns whether it was still there. */
-export const deleteGiveaway = async (guildId: string, id: string) => (await prisma.giveaway.deleteMany({ where: { id, guildId } })).count > 0;
+export async function deleteGiveaway(guildId: string, id: string) {
+  const giveaway = await prisma.giveaway.findFirst({ where: { id, guildId }, select: { prize: true } });
+  const isDeleted = (await prisma.giveaway.deleteMany({ where: { id, guildId } })).count > 0;
+  if (isDeleted) recordChange({ guildId, area: 'giveaways', action: 'deleted', item: giveaway?.prize ?? null });
+  return isDeleted;
+}
 
 /** How many giveaways a server has running. */
 export const countActiveGiveaways = (guildId: string) => prisma.giveaway.count({ where: { guildId, status: 'active' } });

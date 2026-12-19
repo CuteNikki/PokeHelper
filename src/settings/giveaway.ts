@@ -146,6 +146,7 @@ const minutesLeft = (giveaway: Giveaway) => Math.max(1, Math.ceil(((giveaway.end
 export function getGiveawaySettings(giveawayId: string): SettingsPanel {
   const panel = createSettingsPanel<GiveawayConfig>({
     id: `${GIVEAWAY_PANEL_PREFIX}${giveawayId}`,
+    history: { area: 'giveaways', item: (giveaway) => giveaway.prize },
     title: (t) => t('giveaway.draft.title'),
     permissions: ['ManageGuild'],
     categories: [

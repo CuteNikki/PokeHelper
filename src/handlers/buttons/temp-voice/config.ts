@@ -9,6 +9,7 @@ import { buildQuestion } from 'utility/confirm';
 import { getTranslate } from 'utility/i18next';
 import { createResponse, sendError, withNotice } from 'utility/response';
 import { settingsContext } from 'utility/settings';
+import { recordChange } from 'utility/history';
 
 /** The buttons that act on one join channel, followed by its ID. */
 const ACTIONS = [TEMP_VOICE_CONFIG_ID.delete, TEMP_VOICE_CONFIG_ID.confirmDelete, TEMP_VOICE_CONFIG_ID.back];
@@ -55,6 +56,8 @@ export default new Button({
       case TEMP_VOICE_CONFIG_ID.confirmDelete: {
         // The channel itself stays, it's only no longer a join channel. Channels made with it stay until they're empty
         await deleteTempVoiceCreator(creator.id);
+        const channel = interaction.guild.channels.cache.get(creator.channelId);
+        recordChange({ guildId: interaction.guildId, area: 'temporary-voice', action: 'deleted', item: channel?.name ?? null });
         return interaction.editReply(withNotice(t('tempVoice.config.deleted'), 'success', await renderTempVoiceList(interaction.guild, t)));
       }
 
