@@ -7,7 +7,7 @@ Its own role has to be **above** the role it should give, under **Server Setting
 ## A command doesn't show up
 
 - Commands that change settings are only shown to people who are allowed to use them, mostly those with **Manage Server**. The [command list](/docs/commands) says what each one needs.
-- Someone may have limited the command under **Server Settings > Integrations**, or under **Command permissions** in the dashboard.
+- Someone may have limited the command under **Server Settings > Integrations**, or under **Permissions** in the dashboard.
 - Restarting Discord loads its list of commands again.
 
 ## Nothing is posted

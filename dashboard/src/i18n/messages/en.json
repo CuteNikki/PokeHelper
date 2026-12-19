@@ -576,7 +576,7 @@
     }
   },
   "commandsPage": {
-    "title": "Command permissions",
+    "title": "Permissions",
     "access": {
       "loginAgain": "To change who can use commands, log in again so Discord lets the dashboard do it.",
       "loginButton": "Log in again",
@@ -619,7 +619,7 @@
       "searching": "Searching..."
     },
     "item": {
-      "back": "Command permissions",
+      "back": "Permissions",
       "about": "Command",
       "facts": {
         "description": "What it does",

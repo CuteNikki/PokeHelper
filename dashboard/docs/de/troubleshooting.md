@@ -7,7 +7,7 @@ Seine eigene Rolle muss unter **Servereinstellungen > Rollen** **über** der Rol
 ## Ein Befehl wird nicht angezeigt
 
 - Befehle, die Einstellungen ändern, sehen nur die, die sie benutzen dürfen, meistens alle mit **Server verwalten**. In der [Liste der Befehle](/docs/commands) steht, was man für welchen braucht.
-- Vielleicht hat jemand den Befehl unter **Servereinstellungen > Integrationen** eingeschränkt, oder im Dashboard unter **Befehlsrechte**.
+- Vielleicht hat jemand den Befehl unter **Servereinstellungen > Integrationen** eingeschränkt, oder im Dashboard unter **Berechtigungen**.
 - Wenn du Discord neu startest, lädt es die Liste der Befehle neu.
 
 ## Es wird nichts gepostet

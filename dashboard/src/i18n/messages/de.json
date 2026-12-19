@@ -576,7 +576,7 @@
     }
   },
   "commandsPage": {
-    "title": "Befehlsrechte",
+    "title": "Berechtigungen",
     "access": {
       "loginAgain": "Melde dich noch einmal an, damit Discord das Dashboard ändern lässt, wer Befehle nutzen kann.",
       "loginButton": "Neu anmelden",
@@ -619,7 +619,7 @@
       "searching": "Wird gesucht..."
     },
     "item": {
-      "back": "Befehlsrechte",
+      "back": "Berechtigungen",
       "about": "Befehl",
       "facts": {
         "description": "Was er macht",

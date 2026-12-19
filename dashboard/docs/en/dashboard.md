@@ -2,7 +2,7 @@ The dashboard is where you change the bot's settings in your browser, next to a 
 
 ## Log in
 
-Click **Log in** at the top and confirm with Discord. The website sees your name, your picture and which servers you're on. It can't read messages. The only thing it can do in your name is change who may use the bot's commands, when you save that under **Command permissions**.
+Click **Log in** at the top and confirm with Discord. The website sees your name, your picture and which servers you're on. It can't read messages. The only thing it can do in your name is change who may use the bot's commands, when you save that under **Permissions**.
 
 You see the servers where you have the **Manage Server** permission and the bot has been added. Servers you manage without the bot are listed below them, to add it there.
 
@@ -24,7 +24,7 @@ The overview has every feature. The switch on its card turns it off and on again
 
 ## Who can use commands
 
-**Command permissions** sets which roles, members and channels can use the bot's commands, like **Server Settings > Integrations** in Discord, and both show the same settings. **All commands** applies to every command, and a command with its own settings goes by those instead. Discord only lets you change them with the **Manage Roles** permission, and only for commands you can use yourself.
+**Permissions** sets which roles, members and channels can use the bot's commands, like **Server Settings > Integrations** in Discord, and both show the same settings. **All commands** applies to every command, and a command with its own settings goes by those instead. Discord only lets you change them with the **Manage Roles** permission, and only for commands you can use yourself.
 
 ## Your own settings
 
