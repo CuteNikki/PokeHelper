@@ -11,7 +11,7 @@ import type { OtherServer } from '@/lib/servers';
 export function AddServers({ servers }: { servers: OtherServer[] }) {
   const router = useRouter();
   return (
-    <ul className='mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3'>
+    <ul className='mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3'>
       {servers.map((server) => (
         <li key={server.id}>
           <a

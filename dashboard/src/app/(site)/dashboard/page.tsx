@@ -33,7 +33,7 @@ export default async function Page() {
       }
     >
       {servers.length > 0 && (
-        <ul className='grid gap-5 sm:grid-cols-2 lg:grid-cols-3'>
+        <ul className='grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3'>
           {servers.map((server, index) => (
             <li key={server.id} className='reveal-load' style={order(index + 1)}>
               <Link
