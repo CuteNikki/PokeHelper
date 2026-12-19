@@ -1258,3 +1258,56 @@ model MessageFile {
 
   @@index([guildId])
 }
+
+// What usage is counted: what members did with the bot, and what happened on the server
+enum UsageKind {
+  command // a slash command, with its subcommand, or a context menu
+  button
+  select
+  modal
+  message // a message by a member, by channel
+  join
+  leave
+}
+
+// How often something happened on a server in an hour, kept for 30 days. Not tied to the server's row, as direct messages count
+// too, as server `@me`, so it's deleted with the server's data by hand
+model UsageHour {
+  guildId String
+  // The hour, to the start of it, in UTC
+  hour    DateTime
+  kind    UsageKind
+  // The command, the component's feature and action like `giveaway/join`, or for messages the channel
+  name    String
+  count   Int
+
+  @@id([guildId, hour, kind, name])
+  @@index([hour])
+}
+
+// The same by day, kept as long as the server's data
+model UsageDay {
+  guildId String
+  // The day, to its start, in UTC
+  day     DateTime
+  kind    UsageKind
+  name    String
+  count   Int
+
+  @@id([guildId, day, kind, name])
+  @@index([day])
+}
+
+// Who used what on a server on a day, kept for 90 days. Only what members did with the bot, not their messages, joins or leaves
+model UsageMember {
+  guildId String
+  userId  String
+  day     DateTime
+  kind    UsageKind
+  name    String
+  count   Int
+
+  @@id([guildId, userId, day, kind, name])
+  @@index([userId])
+  @@index([day])
+}
