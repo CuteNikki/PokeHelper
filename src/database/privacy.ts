@@ -40,6 +40,7 @@ export async function getUserData(userId: string) {
     suggestionVotes,
     suggestionsDecided,
     afkMentionsMade,
+    usage,
   ] = await Promise.all([
     prisma.user.findUnique({
       where: { userId },
@@ -130,6 +131,7 @@ export async function getUserData(userId: string) {
       select: { guildId: true, number: true, status: true, statusAt: true },
     }),
     prisma.afkMention.findMany({ where: { authorId: userId }, select: { guildId: true, channelId: true, messageId: true, createdAt: true } }),
+    prisma.usageMember.findMany({ where: { userId }, select: { guildId: true, day: true, kind: true, name: true, count: true }, orderBy: { day: 'asc' } }),
   ]);
 
   return {
@@ -205,6 +207,8 @@ export async function getUserData(userId: string) {
       // Others' suggestions they gave a status as staff, without what was suggested, by whom or why
       decided: suggestionsDecided,
     },
+    // How often they used the bot's commands, buttons, menus and popups, per server and day, kept for 90 days
+    usage,
     tempVoice: {
       // Channels they own in full, and for others' channels only which lists they're on
       channels: voiceChannels.map((channel) =>
@@ -228,7 +232,8 @@ export async function getUserData(userId: string) {
  * giveaways they started, which are the server's too, while their drafts go. They're taken out of giveaways they entered, and as winners
  * only their ID goes, so a giveaway still shows how many won. Closed tickets they opened are deleted, and open ones lose their answers
  * but stay open, as they're in use. In others' tickets, only their ID is taken out, as who claimed or closed them. Their suggestions and
- * votes are deleted, and on others' suggestions only their ID goes, as who gave the status. So do their mentions of others who are away.
+ * votes are deleted, and on others' suggestions only their ID goes, as who gave the status. So do their mentions of others who are
+ * away, and what's counted of their use of the bot.
  */
 export async function deleteUserData(userId: string) {
   const without = (ids: string[]) => ids.filter((id) => id !== userId);
@@ -247,6 +252,7 @@ export async function deleteUserData(userId: string) {
     await tx.guildLeveling.updateMany({ where: { monthlyLastWinner: userId }, data: { monthlyLastWinner: null } });
     await tx.tempVoiceSettings.deleteMany({ where: { userId } });
     await tx.giveawayEntry.deleteMany({ where: { userId } });
+    await tx.usageMember.deleteMany({ where: { userId } });
     // A prize they still had to claim wasn't theirs yet, so its time to claim ends now, and the claim job gives it to someone else
     await tx.giveawayWinner.updateMany({
       where: { userId, claimBy: { not: null }, claimedAt: null, replacedAt: null },
@@ -297,10 +303,18 @@ export async function deleteUserData(userId: string) {
 
 /**
  * Everything stored about a server: its settings, its members' levels and counting stats, its moderation cases, its giveaways, its tickets,
- * its suggestions and its custom messages. The numbers of each counting run are left out, as there can be many, and so are the uploaded
- * pictures' data, only named.
+ * its suggestions, its custom messages and how much it was used by day. The numbers of each counting run are left out, as there can be
+ * many, and so are the uploaded pictures' data, only named.
  */
-export const getGuildData = (guildId: string) =>
+export async function getGuildData(guildId: string) {
+  const [guild, usage] = await Promise.all([
+    findGuildData(guildId),
+    prisma.usageDay.findMany({ where: { guildId }, omit: { guildId: true }, orderBy: { day: 'asc' } }),
+  ]);
+  return guild && { ...guild, usage };
+}
+
+const findGuildData = (guildId: string) =>
   prisma.guild.findUnique({
     where: { guildId },
     include: {
@@ -336,7 +350,14 @@ export const getGuildData = (guildId: string) =>
 /** Delete everything stored about a server, as if the bot was just added. Everything else belongs to it and goes with it, but mentions of people who are away. */
 export async function deleteGuildData(guildId: string) {
   // Mentions of people who are away belong to them, not the server, so they don't go with it by themselves
-  await prisma.$transaction([prisma.afkMention.deleteMany({ where: { guildId } }), prisma.guild.deleteMany({ where: { guildId } })]);
+  // Neither is usage, which isn't tied to the server's row, as direct messages count too
+  await prisma.$transaction([
+    prisma.afkMention.deleteMany({ where: { guildId } }),
+    prisma.usageHour.deleteMany({ where: { guildId } }),
+    prisma.usageDay.deleteMany({ where: { guildId } }),
+    prisma.usageMember.deleteMany({ where: { guildId } }),
+    prisma.guild.deleteMany({ where: { guildId } }),
+  ]);
   forgetGuild(guildId);
   forgetCountingChannel(guildId);
 }
