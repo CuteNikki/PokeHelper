@@ -78,7 +78,7 @@ export function UsageView<T extends UsageBase>({ answer: first, load, lists }: U
         : null;
 
   return (
-    <div aria-busy={isLoading} className={cn('grid gap-6 transition-opacity', isLoading && 'opacity-60')}>
+    <div aria-busy={isLoading} className={cn('grid grid-cols-1 gap-6 transition-opacity', isLoading && 'opacity-60')}>
       <div className='flex flex-wrap items-center justify-between gap-x-4 gap-y-2'>
         <RangePicker value={answer.range} disabled={isLoading} onPick={pickRange} />
         <p className='min-h-[2lh] text-sm text-muted-foreground sm:min-h-[1lh]'>{note}</p>
