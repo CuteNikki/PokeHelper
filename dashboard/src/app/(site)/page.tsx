@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { cn } from 'cn';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { Suspense } from 'react';
 
 import { CountingChat, GeneralChat, RankChat, RoleChat, TicketChat } from '@/components/home/chats';
 import { GuessGame } from '@/components/home/guess-game';
@@ -11,6 +12,7 @@ import { Landscape } from '@/components/scene/landscape';
 import { PeekingMascot } from '@/components/scene/peeking-mascot';
 import { Pokedex } from '@/components/home/pokedex';
 import { Setup } from '@/components/home/setup';
+import { Showcase, ShowcaseSkeleton } from '@/components/home/showcase';
 import { Reveal } from '@/components/motion';
 import { DiscordFonts } from '@/components/site/discord-fonts';
 import { Button } from '@/components/ui/button';
@@ -93,6 +95,7 @@ function Feature({
 
 export default function Page() {
   const t = useTranslations();
+  const showcaseTitle = <Title highlight={t('home.showcase.highlight')}>{t('home.showcase.title')}</Title>;
   return (
     <>
       <DiscordFonts />
@@ -117,6 +120,10 @@ export default function Page() {
           </div>
         </div>
       </section>
+
+      <Suspense fallback={<ShowcaseSkeleton title={showcaseTitle} />}>
+        <Showcase title={showcaseTitle} />
+      </Suspense>
 
       <div id='features' className='shell scroll-mt-14 py-20 sm:py-28'>
         <Reveal>

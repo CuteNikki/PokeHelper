@@ -32,6 +32,7 @@ import type {
   FeatureInput,
   FeatureCardName,
   FeaturesAnswer,
+  HomeAnswer,
   OverviewAnswer,
   HistoryAnswer,
   CountingAnswer,
@@ -137,6 +138,13 @@ export const fetchBot = () => ask<BotAnswer>(null, '/bot');
 export const fetchStatus = () => ask<StatusAnswer>(null, '/status');
 /** How much the bot was used, for the website, or null while the bot can't say. */
 export const fetchPublicUsage = () => ask<PublicUsageAnswer>(null, '/status/usage').catch(() => null);
+/** Short, so the home page doesn't wait long for its numbers while the bot is offline. */
+const HOME_TIMEOUT = 2000;
+/** The home page's numbers and public servers, or null while the bot doesn't answer, when the page goes without them. */
+export const fetchHome = () =>
+  request(null, '/status/home', 'GET', undefined, HOME_TIMEOUT)
+    .then((response) => response.json() as Promise<HomeAnswer>)
+    .catch(() => null);
 let lastHistory: StatusHistoryAnswer | null = null;
 /** The bot's uptime and ping history, or else the last one it gave, as the status page is looked at most when the bot is offline. */
 export async function fetchStatusHistory() {

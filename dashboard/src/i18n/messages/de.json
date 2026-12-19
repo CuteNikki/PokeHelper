@@ -74,6 +74,18 @@
   "home": {
     "title": "Alles, was deine Pokémon-Community braucht. <mark>In einem Bot.</mark>",
     "subtitle": "Spiele für alle und die Werkzeuge für deinen Server. Kostenlos und mit ein paar Klicks eingerichtet.",
+    "showcase": {
+      "title": "Schon zu Hause",
+      "highlight": "in Communitys wie deiner.",
+      "stats": {
+        "servers": "Server",
+        "members": "Mitglieder darauf",
+        "commands": "Genutzte Befehle",
+        "uses": "Nutzungen"
+      },
+      "since": "Nutzungen sind Befehle, Buttons und Menüs zusammen, gezählt seit dem {date}.",
+      "members": "{count, plural, one {# Mitglied} other {# Mitglieder}}"
+    },
     "features": {
       "title": "Spiele zum Mitmachen.",
       "highlight": "Werkzeuge für den Rest."

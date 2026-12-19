@@ -74,6 +74,18 @@
   "home": {
     "title": "Everything your Pokémon community needs. <mark>In one bot.</mark>",
     "subtitle": "Games to play together, and the tools to run your server. Free, and set up in a few clicks.",
+    "showcase": {
+      "title": "Already at home",
+      "highlight": "in communities like yours.",
+      "stats": {
+        "servers": "Servers",
+        "members": "Members on them",
+        "commands": "Commands used",
+        "uses": "Uses"
+      },
+      "since": "Uses are commands, buttons and menus together, counted since {date}.",
+      "members": "{count, plural, one {# member} other {# members}}"
+    },
     "features": {
       "title": "Games to play.",
       "highlight": "Tools to run it all."
