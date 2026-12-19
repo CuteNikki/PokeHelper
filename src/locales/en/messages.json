@@ -2833,7 +2833,10 @@
       "tooMany": "This server already has {{max}} drafts. Start or throw away one first, or wait a day, as drafts that aren't started are deleted then.",
       "off": "Giveaways are turned off on this server right now. Turn them on in {{command.giveaway list}} first, then start it.",
       "pickChannel": "Giveaways can only be posted in text and announcement channels, not here. Pick one with the channel option.",
-      "tooManyPlaces": "The prizes by place are for {{places}} winners, but there are only {{winners}}, so the last ones won't be given."
+      "tooManyPlaces": "The prizes by place are for {{places}} winners, but there are only {{winners}}, so the last ones won't be given.",
+      "reactionHeader": "This is a draft of a giveaway on [this message]({{url}}). **Start** adds my {{emoji}} reaction to it, and everyone who reacts with {{emoji}} enters. The rules are checked when the winners are drawn. Until then only you can see it, and drafts that aren't started are deleted after a day.",
+      "messageGone": "I can't find the message anymore, so it can't start there. Throw the draft away and start a new one on another message.",
+      "reactFailed": "I couldn't react to the message with its emoji. Pick a normal emoji or one of this server's under When and where, then try again."
     },
     "settings": {
       "categories": {
@@ -2846,7 +2849,7 @@
       "tips": {
         "basics": [
           "The preview below shows what Start posts.",
-          "Right-click a giveaway's post and pick Apps > Manage giveaway to open its panel without looking for it in the list."
+          "Right-click a giveaway's post and pick Apps > Giveaway to open its panel without looking for it in the list."
         ],
         "when": ["How long it runs counts from when it starts, and for one that's running already, from now."],
         "rules": [
@@ -2946,6 +2949,21 @@
         "invalid": "Write one prize per line, with how many winners get it in front, like 2x Rare Candy. At most {{max}} winners each.",
         "tooMany": "That's more than {{max}} prizes.",
         "tooLong": "A prize's name can be at most {{max}} characters long."
+      },
+      "emoji": {
+        "label": "Emoji",
+        "description": "Everyone who reacts to the message with it enters",
+        "placeholder": "🎉 or :name:",
+        "invalid": "I can't use that emoji. Pick a normal one or one of this server's."
+      },
+      "reactionTips": {
+        "basics": ["Right-click a giveaway's message and pick Apps > Giveaway to open its panel without looking for it in the list."],
+        "when": ["How long it runs counts from when it starts, and for one that's running already, from now."],
+        "rules": [
+          "The rules are checked when the winners are drawn, so reactions from people who don't meet them don't count.",
+          "A role can only be one of required, blocked or bonus. Picking it for another moves it there."
+        ],
+        "bonus": ["Bonus entries add up: someone with two bonus roles gets both, on top of their 1 entry."]
       }
     },
     "join": {
@@ -3094,10 +3112,19 @@
       "rerollAll": "Replace all",
       "replacedCount_one": "{{count}} winner was replaced.",
       "replacedCount_other": "{{count}} winners were replaced.",
-      "moreWinners": "- and {{count}} more"
+      "moreWinners": "- and {{count}} more",
+      "reaction": "Entered by reacting with {{emoji}}",
+      "cantRemoveReaction": "I couldn't take their reaction off the message, so they'd be back in at the draw. Give me Manage Messages in that channel, then try again."
     },
     "edit": {
       "header": "It's running, so changes show on its post right away. Its channel can't change anymore, and its ping was already sent."
+    },
+    "onMessage": {
+      "title": "Giveaway on this message",
+      "prizeDescription": "What the winners get",
+      "durationDescription": "How long it runs once it's started, like 1h, 3d or 2 weeks",
+      "winnersDescription": "How many win",
+      "taken": "This message already has a giveaway. Open it with Apps > Giveaway."
     }
   },
   "actions": {

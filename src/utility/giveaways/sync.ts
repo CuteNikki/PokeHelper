@@ -31,7 +31,8 @@ export async function giveawayChannel(guild: Guild, channelId: string): Promise<
 export const syncPost = (guild: Guild, giveawayId: string) =>
   queue.run(giveawayId, async () => {
     const giveaway = await getGiveaway(guild.id, giveawayId);
-    if (!giveaway?.messageId) return;
+    // A reaction giveaway's message is someone else's, which the bot can't edit
+    if (!giveaway?.messageId || giveaway.reactionEmoji) return;
     const channel = await giveawayChannel(guild, giveaway.channelId);
     // The channel was deleted, and the post with it. When it isn't known, the post is kept, to be updated next time
     if (channel === null) return setGiveawayMessage(giveaway.id, null);

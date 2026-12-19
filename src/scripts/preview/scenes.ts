@@ -2,7 +2,10 @@ import { createCanvas } from '@napi-rs/canvas';
 import { ButtonStyle, ComponentType } from 'discord.js';
 
 import type { ExtendedClient } from 'classes/base/client';
+import { getGiveaway } from 'database/giveaways';
 import { prisma } from 'database/index';
+
+import { endGiveaway } from 'utility/giveaways/end';
 
 import type { Block, Box, MessageContent } from 'utility/messages/content';
 
@@ -374,6 +377,29 @@ export const SCENES: Scene[] = [
     description: 'The giveaway list, a giveaway from it, and the ended ones',
     seed: seedGiveaways,
     steps: [{ command: '/giveaway list' }, { click: 'Manage' }, { click: 'Back' }, { click: 'gwm:list:ended:0:tab' }],
+  },
+  {
+    name: 'giveaway-on-message',
+    description: 'A giveaway on an announcement that is already there, entered by reacting to it, and its draw',
+    steps: [
+      { say: '## Winter event\nReact with 🎉 for a chance to win a Shiny Charizard!', as: alex },
+      { react: '🎉', on: 'Winter event', as: sam },
+      { app: 'Giveaway', on: 'Winter event' },
+      { submit: { prize: 'Shiny Charizard', duration: '3d', winners: '1', emoji: '🎉' } },
+      { click: 'Start' },
+      { react: '🎉', on: 'Winter event', as: robin },
+      { react: '🎉', on: 'Winter event', as: kim },
+      { react: '❤️', on: 'Winter event', as: jo },
+      { app: 'Giveaway', on: 'Winter event' },
+      {
+        label: 'The giveaway ends',
+        run: async (client) => {
+          const guild = client.guilds.cache.get(IDS.guild)!;
+          const { id } = await prisma.giveaway.findFirstOrThrow({ where: { status: 'active' } });
+          await endGiveaway(guild, (await getGiveaway(IDS.guild, id))!, alex);
+        },
+      },
+    ],
   },
   {
     name: 'suggestion-list',

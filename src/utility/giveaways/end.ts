@@ -6,7 +6,6 @@ import {
   type Client,
   ContainerBuilder,
   type Guild,
-  type GuildMember,
   MessageFlags,
   messageLink,
   TextDisplayBuilder,
@@ -33,10 +32,11 @@ import {
 } from 'database/giveaways';
 import { getLevelFromXP } from 'database/leveling';
 
-import { DiscordLimits } from 'utility/discordLimits';
-import { MINUTE, SECOND } from 'utility/duration';
+import { MINUTE } from 'utility/duration';
 import { buttonIcon } from 'utility/emojis';
 import { type Candidate, drawWinners } from 'utility/giveaways/draw';
+import { FETCH_CHUNK, fetchMembers } from 'utility/giveaways/members';
+import { isReactionGiveaway, readReactionEntries, removeOwnReaction } from 'utility/giveaways/reactions';
 import { logGiveaway, winnersDetail } from 'utility/giveaways/logs';
 import { GIVEAWAY_CUSTOM_ID } from 'utility/giveaways/post';
 import { groupByPrize, prizeOf, prizePlan } from 'utility/giveaways/prizes';
@@ -48,45 +48,6 @@ import { quietMessageOf } from 'utility/response';
 import { canGiveRole } from 'utility/roles';
 import { KeyedQueue } from 'utility/queue';
 import { ThemeColors } from 'utility/theme';
-
-/** As many members as Discord sends back for one request. */
-const FETCH_CHUNK = DiscordLimits.membersPerRequest;
-/** How often a chunk of members is asked for when Discord says to wait, before giving up until the next try. */
-const FETCH_TRIES = 5;
-
-/** How long Discord said to wait before asking for members again, or null if the error isn't that. */
-function retryAfter(error: unknown): number | null {
-  const seconds = (error as { data?: { retry_after?: unknown } } | null)?.data?.retry_after;
-  return typeof seconds === 'number' ? seconds * SECOND : null;
-}
-
-/**
- * Members of a server, from the cache or else from Discord a chunk at a time. When Discord says to slow down, that chunk is asked for
- * again after waiting, so a big giveaway isn't started over. Those who left aren't in it.
- */
-async function fetchMembers(guild: Guild, userIds: string[]): Promise<Map<string, GuildMember>> {
-  const members = new Map<string, GuildMember>();
-  const missing: string[] = [];
-  for (const userId of userIds) {
-    const cached = guild.members.cache.get(userId);
-    if (cached) members.set(userId, cached);
-    else missing.push(userId);
-  }
-  for (let start = 0; start < missing.length; start += FETCH_CHUNK) {
-    const chunk = missing.slice(start, start + FETCH_CHUNK);
-    for (let tried = 1; ; tried++) {
-      try {
-        for (const [userId, member] of await guild.members.fetch({ user: chunk })) members.set(userId, member);
-        break;
-      } catch (error) {
-        const wait = retryAfter(error);
-        if (wait === null || tried >= FETCH_TRIES) throw error;
-        await Bun.sleep(wait);
-      }
-    }
-  }
-  return members;
-}
 
 /** Work out everyone's entries in a running giveaway again. Members who left keep theirs, as they can't win anyway. */
 async function refreshAllEntries(guild: Guild, giveaway: Giveaway) {
@@ -301,13 +262,19 @@ const draws = new KeyedQueue();
  */
 export const endGiveaway = (guild: Guild, giveaway: Giveaway, byId: string | null = null): Promise<boolean> =>
   draws.run(giveaway.id, async () => {
+    // Reactions that came or went while the bot was offline count too. Only before the first try, as later ones only follow changes
+    if (isReactionGiveaway(giveaway)) await readReactionEntries(guild, giveaway.id);
     // Drawn again when it was changed while drawing, like its end moved later, with what it is now, a few times at most
     for (let attempt = 0; attempt < MAX_DRAW_ATTEMPTS; attempt++) {
       // As it is by now, as it may have been ended or changed while waiting, like its end moved later after the job found it
       const current = await getGiveaway(guild.id, giveaway.id);
       if (current?.status !== 'active') return false;
       if (!byId && current.endsAt && current.endsAt > new Date()) return false;
-      if (await drawAndEnd(guild, current, byId)) return true;
+      if (await drawAndEnd(guild, current, byId)) {
+        // So people don't keep reacting to one that's over. Theirs stay, as the message isn't the bot's
+        await removeOwnReaction(guild, current);
+        return true;
+      }
     }
     return false;
   });

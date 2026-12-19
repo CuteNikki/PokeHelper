@@ -1,5 +1,7 @@
 import { prisma } from 'database/index';
 
+import { RecentCache } from 'utility/cache';
+
 import type { GiveawayRoleKind, GiveawayStatus, Prisma } from 'generated/prisma/client';
 import { DiscordLimits } from 'utility/discordLimits';
 import { DAY, MINUTE } from 'utility/duration';
@@ -43,6 +45,9 @@ export interface NewDraft {
   prize: string;
   winnerCount: number;
   durationMinutes: number;
+  /** For a giveaway on a message that's already there: the message, and the emoji its reactions enter with. */
+  messageId?: string;
+  reactionEmoji?: string;
 }
 
 /** Add a draft, or null if the server already has the most drafts there can be. */
@@ -60,6 +65,24 @@ export const getGiveaway = (guildId: string, id: string) => prisma.giveaway.find
 
 /** The giveaway a message is the post of, or null if it isn't one. */
 export const getGiveawayByMessage = (messageId: string) => prisma.giveaway.findUnique({ where: { messageId }, include: withRoles });
+
+/** The messages of a server's running reaction giveaways, so a reaction only looks for a giveaway on those. */
+const reactionMessages = new RecentCache<Set<string>>(1000);
+
+/** Whether a message may be the one of a running reaction giveaway, to look it up with {@link getGiveawayByMessage}. */
+export const mayHaveReactionGiveaway = async (guildId: string, messageId: string) =>
+  (
+    await reactionMessages.get(guildId, async () => {
+      const giveaways = await prisma.giveaway.findMany({
+        where: { guildId, status: 'active', reactionEmoji: { not: null }, messageId: { not: null } },
+        select: { messageId: true },
+      });
+      return new Set(giveaways.map((giveaway) => giveaway.messageId!));
+    })
+  ).has(messageId);
+
+/** Look up a server's reaction giveaways again, after one started. Ones that ended can stay, as the lookup then finds them ended. */
+export const forgetReactionGiveaways = (guildId: string) => reactionMessages.forget(guildId);
 
 /** The fields of a giveaway that can be changed directly. */
 export type GiveawayUpdate = Pick<
@@ -79,6 +102,7 @@ export type GiveawayUpdate = Pick<
   | 'winnerRoleId'
   | 'pingRoleId'
   | 'dmWinners'
+  | 'reactionEmoji'
 >;
 
 const CHANGEABLE: GiveawayStatus[] = ['draft', 'active'];
@@ -181,6 +205,24 @@ export const enterGiveaway = (giveawayId: string, userId: string, entries: numbe
     if (giveaway?.status !== 'active' || !giveaway.endsAt || giveaway.endsAt <= now) return 'ended';
     const { count } = await tx.giveawayEntry.createMany({ data: [{ giveawayId, userId, entries }], skipDuplicates: true });
     return count > 0 ? 'added' : 'already';
+  });
+
+/**
+ * Make the entries of a running giveaway exactly these, like the reactions on its message read again: who isn't in them is taken out,
+ * who's new is added, and everyone's count is set. Returns false if it isn't running anymore, so nothing changed.
+ */
+export const setAllEntries = (giveawayId: string, entries: { userId: string; entries: number }[]) =>
+  prisma.$transaction(async (tx) => {
+    // Locked until the entries are saved, like entering, so ending it waits for them
+    const [giveaway] = await tx.$queryRaw<{ status: string }[]>`SELECT status::text AS status FROM "Giveaway" WHERE id = ${giveawayId} FOR SHARE`;
+    if (giveaway?.status !== 'active') return false;
+    await tx.giveawayEntry.deleteMany({ where: { giveawayId, userId: { notIn: entries.map((entry) => entry.userId) } } });
+    await tx.giveawayEntry.createMany({ data: entries.map((entry) => ({ giveawayId, ...entry })), skipDuplicates: true });
+    const byCount = Map.groupBy(entries, (entry) => entry.entries);
+    for (const [count, list] of byCount) {
+      await tx.giveawayEntry.updateMany({ where: { giveawayId, userId: { in: list.map((entry) => entry.userId) } }, data: { entries: count } });
+    }
+    return true;
   });
 
 /** Take someone out of a giveaway. Returns whether they were in it. */

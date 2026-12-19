@@ -2,6 +2,7 @@ import {
   ButtonBuilder,
   ButtonStyle,
   channelMention,
+  messageLink,
   ChannelType,
   type Guild,
   type PermissionsString,
@@ -34,13 +35,15 @@ import {
 import { getGuildLevelingConfiguration } from 'database/leveling';
 
 import { formatPermissions } from 'utility/discord';
-import { buttonIcon } from 'utility/emojis';
+import { MAX_EMOJI_LENGTH, parseEmoji } from 'utility/emoji';
+import { buttonIcon, serverEmojis } from 'utility/emojis';
 import { DURATION_INPUT_LENGTH, formatNumber, MINUTE } from 'utility/duration';
 import { refreshEntriesSoon } from 'utility/giveaways/end';
 import { GIVEAWAY_CHANNEL_PERMISSIONS, manageId } from 'utility/giveaways/ids';
 import { formatMinutes, minutesText, parseMinutes, parseWhole } from 'utility/giveaways/input';
 import { buildGiveawayPost } from 'utility/giveaways/post';
 import { formatPlacePrizes, parsePlacePrizes } from 'utility/giveaways/prizes';
+import { isReactionGiveaway, REACTION_GIVEAWAY_PERMISSIONS } from 'utility/giveaways/reactions';
 import { rulesOf } from 'utility/giveaways/rules';
 import { syncPost } from 'utility/giveaways/sync';
 import type { Translate } from 'utility/i18next';
@@ -75,7 +78,11 @@ function placesWarning(giveaway: Giveaway, t: Translate): string[] {
 
 /** What a draft says above its settings: where it goes, and what's missing for it to be posted there. */
 function draftHeader(giveaway: Giveaway, guild: { channels: { cache: { has: (id: string) => boolean } } } | null, missing: PermissionsString[], t: Translate) {
-  const lines = [t('giveaway.draft.header', { channel: channelMention(giveaway.channelId) })];
+  const lines = [
+    isReactionGiveaway(giveaway) && giveaway.messageId
+      ? t('giveaway.draft.reactionHeader', { url: messageLink(giveaway.channelId, giveaway.messageId), emoji: giveaway.reactionEmoji })
+      : t('giveaway.draft.header', { channel: channelMention(giveaway.channelId) }),
+  ];
   if (guild && !guild.channels.cache.has(giveaway.channelId)) lines.push(t('settings.warning', { warning: t('giveaway.draft.missingChannel') }));
   else if (missing.length > 0) {
     lines.push(t('settings.warning', { warning: t('giveaway.draft.missingPermissions', { permissions: formatPermissions(missing, t) }) }));
@@ -157,7 +164,14 @@ export function getGiveawaySettings(giveawayId: string): SettingsPanel {
     notConfigured: (t) => t('giveaway.draft.gone'),
     header: (giveaway, { guild }, t) =>
       isDraft(giveaway)
-        ? draftHeader(giveaway, guild, guild ? missingBotPermissions(guild, giveaway.channelId, GIVEAWAY_CHANNEL_PERMISSIONS) : [], t)
+        ? draftHeader(
+            giveaway,
+            guild,
+            guild
+              ? missingBotPermissions(guild, giveaway.channelId, isReactionGiveaway(giveaway) ? REACTION_GIVEAWAY_PERMISSIONS : GIVEAWAY_CHANNEL_PERMISSIONS)
+              : [],
+            t,
+          )
         : [t('giveaway.edit.header'), ...placesWarning(giveaway, t)].join('\n'),
     footer: (giveaway, t) =>
       isDraft(giveaway)
@@ -167,7 +181,8 @@ export function getGiveawaySettings(giveawayId: string): SettingsPanel {
     onSaved: async ({ guild }) => {
       if (guild) await syncPost(guild, giveawayId);
     },
-    tips: (t) => t('giveaway.settings.tips', { returnObjects: true }),
+    // A reaction giveaway has no post to preview, and its rules are only checked at the draw, as a reaction can't be refused
+    tips: (t, giveaway) => t(isReactionGiveaway(giveaway) ? 'giveaway.settings.reactionTips' : 'giveaway.settings.tips', { returnObjects: true }),
     settings: [
       {
         type: 'text',
@@ -186,6 +201,8 @@ export function getGiveawaySettings(giveawayId: string): SettingsPanel {
         type: 'text',
         key: 'description',
         category: 'basics',
+        // It's shown on the giveaway's own post, which a reaction giveaway doesn't have
+        hidden: isReactionGiveaway,
         maxLength: MAX_DESCRIPTION_LENGTH,
         paragraph: true,
         label: (t) => t('giveaway.settings.description.label'),
@@ -271,8 +288,8 @@ export function getGiveawaySettings(giveawayId: string): SettingsPanel {
         channelTypes: [ChannelType.GuildText, ChannelType.GuildAnnouncement],
         required: true,
         botPermissions: GIVEAWAY_CHANNEL_PERMISSIONS,
-        // Its post can't move once it's posted
-        hidden: (giveaway) => !isDraft(giveaway),
+        // Its post can't move once it's posted, and a reaction giveaway is on its message
+        hidden: (giveaway) => !isDraft(giveaway) || isReactionGiveaway(giveaway),
         label: (t) => t('giveaway.settings.channel.label'),
         description: (t) => t('giveaway.settings.channel.description'),
         get: (giveaway) => giveaway.channelId,
@@ -281,13 +298,31 @@ export function getGiveawaySettings(giveawayId: string): SettingsPanel {
         },
       },
       {
+        type: 'text',
+        key: 'emoji',
+        category: 'when',
+        maxLength: MAX_EMOJI_LENGTH,
+        required: true,
+        // Only before it starts, as the reactions with another emoji would then be the entries
+        hidden: (giveaway) => !isDraft(giveaway) || !isReactionGiveaway(giveaway),
+        label: (t) => t('giveaway.settings.emoji.label'),
+        description: (t) => t('giveaway.settings.emoji.description'),
+        placeholder: (t) => t('giveaway.settings.emoji.placeholder'),
+        get: (giveaway) => giveaway.reactionEmoji,
+        validate: (text, t, { guild }) => (guild && parseEmoji(text, serverEmojis(guild)) ? null : t('giveaway.settings.emoji.invalid')),
+        set: async (_guildId, text, { guild }) => {
+          const emoji = text && guild ? parseEmoji(text, serverEmojis(guild)) : null;
+          if (emoji) await updateGiveaway(giveawayId, { reactionEmoji: emoji });
+        },
+      },
+      {
         type: 'role',
         key: 'ping',
         category: 'when',
         label: (t) => t('giveaway.settings.ping.label'),
         description: (t) => t('giveaway.settings.ping.description'),
-        // Only pinged when it starts
-        hidden: (giveaway) => !isDraft(giveaway),
+        // Only pinged when its post is sent, which a reaction giveaway doesn't have
+        hidden: (giveaway) => !isDraft(giveaway) || isReactionGiveaway(giveaway),
         get: (giveaway) => giveaway.pingRoleId,
         set: (_guildId, pingRoleId) => updateGiveaway(giveawayId, { pingRoleId }),
       },
@@ -434,7 +469,8 @@ export function getGiveawaySettings(giveawayId: string): SettingsPanel {
       const guild = context.guild;
       if (page && page !== PREVIEW_PAGE) return payload;
       const giveaway = guild ? await getGiveaway(guild.id, giveawayId) : null;
-      if (!guild || giveaway?.status !== 'draft') return payload;
+      // A reaction giveaway has no post of its own, its message is already there
+      if (!guild || giveaway?.status !== 'draft' || isReactionGiveaway(giveaway)) return payload;
       const post = buildGiveawayPost(
         giveaway,
         rulesOf(giveaway, (roleId) => guild.roles.cache.has(roleId)),

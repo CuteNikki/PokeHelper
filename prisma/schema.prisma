@@ -794,8 +794,11 @@ model Giveaway {
 
   // Where it's posted, who set it up, and who's hosting it
   channelId String
-  // The post. Null for drafts, and once the post is gone
+  // The post. Null for drafts, and once the post is gone. For a reaction giveaway, the message it's on, someone else's, set from the draft on
   messageId String? @unique
+  // The emoji whose reactions on that message are the entries, as it's written in a message, like 🎉 or <:name:id>. Null for a giveaway
+  // with its own post and a button to enter
+  reactionEmoji String?
   hostId    String
   // Who it's from as the post says it, which can be anyone or anything, like a team or a company. Null for whoever set it up
   host      String?

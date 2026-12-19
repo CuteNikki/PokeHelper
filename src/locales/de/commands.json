@@ -747,8 +747,8 @@
       }
     }
   },
-  "Manage giveaway": {
-    "name": "Giveaway verwalten"
+  "Giveaway": {
+    "name": "Giveaway"
   },
   "react": {
     "name": "reagieren",

@@ -2750,7 +2750,10 @@
       "tooMany": "Dieser Server hat schon {{max}} Entwürfe. Starte oder wirf erst einen weg, oder warte einen Tag, dann werden nicht gestartete Entwürfe gelöscht.",
       "off": "Giveaways sind auf diesem Server gerade ausgeschaltet. Schalte sie erst in {{command.giveaway list}} an, dann starte es.",
       "pickChannel": "Giveaways lassen sich nur in Text- und Ankündigungskanälen posten, nicht hier. Such dir mit der Kanal-Option einen aus.",
-      "tooManyPlaces": "Die Preise nach Platz sind für {{places}} Gewinner, es gibt aber nur {{winners}}, also werden die letzten nicht vergeben."
+      "tooManyPlaces": "Die Preise nach Platz sind für {{places}} Gewinner, es gibt aber nur {{winners}}, also werden die letzten nicht vergeben.",
+      "reactionHeader": "Das ist ein Entwurf eines Giveaways auf [dieser Nachricht]({{url}}). **Starten** setzt meine Reaktion {{emoji}} darunter, und alle, die mit {{emoji}} reagieren, machen mit. Die Regeln werden geprüft, wenn die Gewinner gezogen werden. Bis dahin siehst nur du es, und Entwürfe, die nicht gestartet werden, werden nach einem Tag gelöscht.",
+      "messageGone": "Ich finde die Nachricht nicht mehr, also kann es dort nicht starten. Wirf den Entwurf weg und starte einen neuen auf einer anderen Nachricht.",
+      "reactFailed": "Ich konnte mit dem Emoji nicht auf die Nachricht reagieren. Such dir unter Wann und wo ein normales Emoji oder eins dieses Servers aus und versuch es nochmal."
     },
     "settings": {
       "categories": {
@@ -2763,7 +2766,7 @@
       "tips": {
         "basics": [
           "Die Vorschau unten zeigt, was Starten postet.",
-          "Klick mit rechts auf den Post eines Giveaways und wähl Apps > Giveaway verwalten, um sein Panel zu öffnen, ohne es in der Liste zu suchen."
+          "Klick mit rechts auf den Post eines Giveaways und wähl Apps > Giveaway, um sein Panel zu öffnen, ohne es in der Liste zu suchen."
         ],
         "when": ["Wie lange es läuft, zählt ab dem Start, und bei einem, das schon läuft, ab jetzt."],
         "rules": [
@@ -2863,6 +2866,21 @@
         "invalid": "Schreib einen Preis pro Zeile, mit der Anzahl der Gewinner davor, wie 2x Sonderbonbon. Höchstens {{max}} Gewinner pro Preis.",
         "tooMany": "Das sind mehr als {{max}} Preise.",
         "tooLong": "Der Name eines Preises darf höchstens {{max}} Zeichen lang sein."
+      },
+      "emoji": {
+        "label": "Emoji",
+        "description": "Alle, die damit auf die Nachricht reagieren, machen mit",
+        "placeholder": "🎉 oder :name:",
+        "invalid": "Dieses Emoji kann ich nicht nutzen. Nimm ein normales oder eins dieses Servers."
+      },
+      "reactionTips": {
+        "basics": ["Klick mit rechts auf die Nachricht eines Giveaways und wähl Apps > Giveaway, um sein Panel zu öffnen, ohne es in der Liste zu suchen."],
+        "when": ["Wie lange es läuft, zählt ab dem Start, und bei einem, das schon läuft, ab jetzt."],
+        "rules": [
+          "Die Regeln werden geprüft, wenn die Gewinner gezogen werden. Reaktionen von Leuten, die sie nicht erfüllen, zählen dann nicht.",
+          "Eine Rolle kann nur eins sein: benötigt, ausgeschlossen oder Extra-Lose. Wählst du sie woanders aus, wandert sie dahin."
+        ],
+        "bonus": ["Extra-Lose zählen zusammen: Wer zwei Rollen mit Extra-Losen hat, bekommt beide, zusätzlich zu seinem einen Los."]
       }
     },
     "join": {
@@ -3011,10 +3029,19 @@
       "rerollAll": "Alle ersetzen",
       "replacedCount_one": "{{count}} Gewinner wurde ersetzt.",
       "replacedCount_other": "{{count}} Gewinner wurden ersetzt.",
-      "moreWinners": "- und {{count}} weitere"
+      "moreWinners": "- und {{count}} weitere",
+      "reaction": "Mitmachen mit der Reaktion {{emoji}}",
+      "cantRemoveReaction": "Ich konnte die Reaktion nicht von der Nachricht nehmen, dann wäre die Person bei der Ziehung wieder dabei. Gib mir in dem Kanal Nachrichten verwalten und versuch es nochmal."
     },
     "edit": {
       "header": "Es läuft, also siehst du Änderungen sofort auf seinem Post. Der Kanal lässt sich nicht mehr ändern, und der Ping wurde schon gesendet."
+    },
+    "onMessage": {
+      "title": "Giveaway auf dieser Nachricht",
+      "prizeDescription": "Was die Gewinner bekommen",
+      "durationDescription": "Wie lange es läuft, sobald es gestartet ist, z. B. 1h, 3T oder 2 Wochen",
+      "winnersDescription": "Wie viele gewinnen",
+      "taken": "Diese Nachricht hat schon ein Giveaway. Öffne es mit Apps > Giveaway."
     }
   },
   "actions": {

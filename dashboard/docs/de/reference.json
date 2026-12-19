@@ -689,8 +689,8 @@
       ]
     },
     {
-      "id": "Manage giveaway",
-      "name": "Giveaway verwalten",
+      "id": "Giveaway",
+      "name": "Giveaway",
       "category": "giveaway",
       "kind": "message",
       "description": null,
@@ -1952,6 +1952,10 @@
       {
         "label": "Preise nach Platz",
         "description": "Andere Preise für die ersten gezogenen Gewinner, einer pro Zeile, wie 1x Shiny Glurak. Die anderen Gewinner bekommen den Preis aus Grundlegendes"
+      },
+      {
+        "label": "Emoji",
+        "description": "Alle, die damit auf die Nachricht reagieren, machen mit"
       }
     ],
     "leveling.settings": [

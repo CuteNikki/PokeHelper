@@ -689,8 +689,8 @@
       ]
     },
     {
-      "id": "Manage giveaway",
-      "name": "Manage giveaway",
+      "id": "Giveaway",
+      "name": "Giveaway",
       "category": "giveaway",
       "kind": "message",
       "description": null,
@@ -1952,6 +1952,10 @@
       {
         "label": "Prizes by place",
         "description": "Other prizes for the first winners drawn, one per line, like 1x Shiny Charizard. The other winners get the Prize from Basics"
+      },
+      {
+        "label": "Emoji",
+        "description": "Everyone who reacts to the message with it enters"
       }
     ],
     "leveling.settings": [

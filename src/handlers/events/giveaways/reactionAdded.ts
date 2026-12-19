@@ -1,0 +1,14 @@
+import { Events } from 'discord.js';
+
+import { Event } from 'classes/base/event';
+
+import { handleGiveawayReaction } from 'utility/giveaways/reactions';
+
+/** Someone reacted, which enters them into a reaction giveaway on the message with its emoji. */
+export default new Event({
+  name: Events.MessageReactionAdd,
+  once: false,
+  async execute(client, reaction, user) {
+    await handleGiveawayReaction(client, reaction, user, true);
+  },
+});

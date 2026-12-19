@@ -49,9 +49,9 @@ import { logGiveaway } from 'utility/giveaways/logs';
 import { MANAGE_ACTIONS, MANAGE_PREFIX, type ManageAction, manageId } from 'utility/giveaways/ids';
 import { openParticipantsId } from 'utility/giveaways/participants';
 import { prizeOf } from 'utility/giveaways/prizes';
+import { removeOwnReaction, removeReactionOf, takeDownPost } from 'utility/giveaways/reactions';
 import { markPostChanged, syncPost } from 'utility/giveaways/sync';
 import { getTranslate, type Translate } from 'utility/i18next';
-import { logger } from 'utility/logger';
 import { quietMessageOf, type ResponsePayload, sendError, withNotice } from 'utility/response';
 import { buildPageRow, clampPage } from 'utility/pagination';
 import { buildSwitchSection, settingsContext } from 'utility/settings';
@@ -195,6 +195,8 @@ export async function renderGiveawayPanel(guild: Guild, giveaway: Giveaway, t: T
     status,
     t('giveaway.manage.channel', { channel: channelMention(giveaway.channelId) }),
     t('giveaway.manage.post', { post }),
+    // Entered by reacting to someone else's message, instead of with the button of its own post
+    ...(giveaway.reactionEmoji ? [t('giveaway.manage.reaction', { emoji: giveaway.reactionEmoji })] : []),
     t('giveaway.manage.winnerCount', { count: giveaway.winnerCount }),
     t('giveaway.manage.participants', { count: participants }),
     // Only when bonus entries make them more than one each
@@ -282,12 +284,6 @@ export async function renderGiveawayPanel(guild: Guild, giveaway: Giveaway, t: T
   return quietMessageOf(container);
 }
 
-async function deletePost(guild: Guild, giveaway: Giveaway) {
-  const channel = guild.channels.cache.get(giveaway.channelId);
-  if (!giveaway.messageId || !channel?.isTextBased()) return;
-  await channel.messages.delete(giveaway.messageId).catch((error: unknown) => logger.debug(error, `Couldn't delete the post of giveaway ${giveaway.id}`));
-}
-
 const isTab = (value: string | undefined): value is GiveawayTab => TABS.includes(value as GiveawayTab);
 
 /** The buttons of the giveaway list and of a giveaway's panel. Everything they need is in their custom ID, so they never stop working. */
@@ -363,6 +359,7 @@ export async function handleManageButton(interaction: ButtonInteraction<'cached'
     case 'cancelYes':
       if (!(await cancelGiveaway(giveaway.id))) return panelWith(t('giveaway.manage.notRunning'), 'info');
       await syncPost(interaction.guild, giveaway.id);
+      await removeOwnReaction(interaction.guild, giveaway);
       await logGiveaway(interaction.guild, 'giveawayCancelled', giveaway, interaction.user.id);
       return panelWith(t('giveaway.manage.cancelled'), 'success');
 
@@ -381,7 +378,7 @@ export async function handleManageButton(interaction: ButtonInteraction<'cached'
     case 'deleteYes':
       // A running one has to be ended or cancelled first, so nobody's entry disappears without a word
       if (giveaway.status === 'active') return panelWith(t('giveaway.manage.stillRunning'), 'info');
-      await deletePost(interaction.guild, giveaway);
+      await takeDownPost(interaction.guild, giveaway);
       await deleteGiveaway(interaction.guildId, giveaway.id);
       await logGiveaway(interaction.guild, 'giveawayDeleted', giveaway, interaction.user.id);
       return interaction.editReply(withNotice(t('giveaway.manage.deleted'), 'success', await renderGiveawayList(interaction.guild, 'ended', t)));
@@ -402,6 +399,10 @@ export async function handleManageSelect(interaction: AnySelectMenuInteraction<'
 
   if (action === 'remove') {
     const userId = interaction.values[0];
+    // Their reaction comes off too, or reading the reactions again at the draw would put them back in
+    if (userId && giveaway.status === 'active' && !(await removeReactionOf(interaction.guild, giveaway, userId))) {
+      return interaction.editReply(withNotice(t('giveaway.manage.cantRemoveReaction'), 'error', await renderGiveawayPanel(interaction.guild, giveaway, t)));
+    }
     const removed = !!userId && giveaway.status === 'active' && (await leaveGiveaway(giveaway.id, userId));
     if (removed) markPostChanged(interaction.guildId, giveaway.id);
     const notice = removed ? t('giveaway.manage.removed', { user: userMention(userId) }) : t('giveaway.manage.notEntered');

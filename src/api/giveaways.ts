@@ -49,6 +49,7 @@ import { GIVEAWAY_CHANNEL_PERMISSIONS, GIVEAWAY_CHANNEL_TYPES } from 'utility/gi
 import { logGiveaway } from 'utility/giveaways/logs';
 import { prizeOf } from 'utility/giveaways/prizes';
 import { publishDraft, renderPost } from 'utility/giveaways/publish';
+import { removeOwnReaction, takeDownPost } from 'utility/giveaways/reactions';
 import { syncPost } from 'utility/giveaways/sync';
 import { guildTranslate } from 'utility/i18next';
 import { logger } from 'utility/logger';
@@ -432,6 +433,7 @@ export async function cancelGiveawayHere(access: Access, giveawayId: string): Pr
   const giveaway = await load(guild, giveawayId);
   if (!(await cancelGiveaway(giveaway.id))) throw new ApiError('outdated');
   await settle(syncPost(guild, giveaway.id));
+  await removeOwnReaction(guild, giveaway);
   await logGiveaway(guild, 'giveawayCancelled', giveaway, member.id);
   return getGiveawayPage(access, giveaway.id);
 }
@@ -450,12 +452,8 @@ export async function rerollGiveawayHere(access: Access, giveawayId: string): Pr
 export async function removeGiveaway({ guild, member }: Access, giveawayId: string): Promise<null> {
   const giveaway = await load(guild, giveawayId);
   if (giveaway.status === 'active') throw new ApiError('outdated');
-  if (giveaway.messageId) {
-    const channel = guild.channels.cache.get(giveaway.channelId);
-    if (channel?.isTextBased()) {
-      await channel.messages.delete(giveaway.messageId).catch((error: unknown) => logger.debug(error, `Couldn't delete the post of giveaway ${giveaway.id}`));
-    }
-  }
+  // Not a draft's message, which only a reaction giveaway has, and the bot hasn't reacted to yet
+  if (giveaway.status !== 'draft') await takeDownPost(guild, giveaway);
   await deleteGiveaway(guild.id, giveaway.id);
   if (giveaway.status !== 'draft') await logGiveaway(guild, 'giveawayDeleted', giveaway, member.id);
   return null;
