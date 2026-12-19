@@ -3,6 +3,13 @@ import 'server-only';
 import type {
   AdminMembersAnswer,
   AdminUsageAnswer,
+  CaseAnswer,
+  CaseEndInput,
+  CaseLiftAnswer,
+  CaseLiftInput,
+  CaseListAnswer,
+  CaseReasonInput,
+  CaseType,
   InsightsAnswer,
   InsightsRange,
   PublicUsageAnswer,
@@ -192,6 +199,24 @@ export const putStarboard = (userId: string, serverId: string, input: StarboardS
 export const fetchSuggestions = (userId: string, serverId: string) => ask<SuggestionsAnswer>(userId, `${serverPath(serverId)}/suggestions`);
 export const putSuggestions = (userId: string, serverId: string, input: SuggestionsSaveInput) =>
   ask<SuggestionsAnswer>(userId, `${serverPath(serverId)}/suggestions`, 'PUT', input);
+
+/** A page of a server's cases, counted from 1, of one type or all, about a member found by ID or name, or everyone. */
+export interface CaseListQuery {
+  type: CaseType | null;
+  search: string;
+  page: number;
+}
+export const fetchCaseList = (userId: string, serverId: string, { type, search, page }: CaseListQuery) =>
+  ask<CaseListAnswer>(userId, `${serverPath(serverId)}/cases?${new URLSearchParams({ ...(type && { type }), ...(search && { search }), page: String(page) })}`);
+const casePath = (serverId: string, caseId: string) => `${serverPath(serverId)}/cases/${encodeURIComponent(caseId)}`;
+export const fetchCase = (userId: string, serverId: string, caseId: string) => ask<CaseAnswer>(userId, casePath(serverId, caseId));
+export const putCaseReason = (userId: string, serverId: string, caseId: string, input: CaseReasonInput) =>
+  ask<CaseAnswer>(userId, casePath(serverId, caseId), 'PUT', input);
+export const deleteCase = (userId: string, serverId: string, caseId: string) => ask<null>(userId, casePath(serverId, caseId), 'DELETE');
+export const putCaseEnd = (userId: string, serverId: string, caseId: string, input: CaseEndInput) =>
+  ask<CaseAnswer>(userId, `${casePath(serverId, caseId)}/end`, 'PUT', input);
+export const postCaseLift = (userId: string, serverId: string, caseId: string, input: CaseLiftInput) =>
+  ask<CaseLiftAnswer>(userId, `${casePath(serverId, caseId)}/lift`, 'POST', input);
 
 /** A page of a server's suggestions, counted from 1, all of them or the ones with a status. */
 export interface SuggestionListQuery {

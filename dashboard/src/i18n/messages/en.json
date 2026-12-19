@@ -460,6 +460,126 @@
       "welcome": "Welcome and leave"
     }
   },
+  "casesPage": {
+    "title": "Moderation cases",
+    "noReason": "No reason given.",
+    "notModerator": {
+      "title": "Only for moderators",
+      "text": "A server's cases are only for members with the Moderate Members permission, like /cases in Discord."
+    },
+    "permissions": {
+      "ModerateMembers": "Moderate Members",
+      "KickMembers": "Kick Members",
+      "BanMembers": "Ban Members"
+    },
+    "issues": {
+      "self": "You can't do that to yourself.",
+      "bot": "Nobody can do that to the bot.",
+      "owner": "Nobody can do that to who owns the server.",
+      "ownCase": "This case is about you, so someone else has to change it.",
+      "memberUnknown": "Discord couldn't be asked whether {member} is on the server. Reload the page in a moment.",
+      "banUnknown": "Discord couldn't be asked whether {member} is banned. Reload the page in a moment.",
+      "notMember": "{member} isn't on the server anymore.",
+      "aboveYou": "{member}'s highest role isn't below yours, so you can't change their cases.",
+      "aboveMe": "{member}'s highest role isn't below the bot's. Move the bot's role above theirs in the server settings.",
+      "admin": "{member} has the Administrator permission, and Discord doesn't let anyone time out admins.",
+      "missing": "The bot is missing the {permission} permission for that.",
+      "noPermission": "You need the {permission} permission to change this case."
+    },
+    "types": {
+      "warn": "Warn",
+      "timeout": "Timeout",
+      "untimeout": "Timeout removed",
+      "kick": "Kick",
+      "ban": "Ban",
+      "unban": "Unban"
+    },
+    "states": {
+      "forGood": "For good"
+    },
+    "list": {
+      "title": "Cases",
+      "hint": "Every warn, timeout, kick and ban, newest first. Open one to change its reason, change when it ends, or delete it.",
+      "search": "Find by member name or ID",
+      "filter": "Type",
+      "all": "All types ({count})",
+      "withType": "{type} ({count})",
+      "none": "No cases yet. They're made by /warn, /timeout, /kick and /ban, and when someone is moderated in Discord itself.",
+      "noneFound": "No cases found.",
+      "total": "{count, plural, one {# case} other {# cases}}",
+      "name": "Case {number}: {member}",
+      "until": "until {date}"
+    },
+    "item": {
+      "title": "Case {number}",
+      "back": "Moderation cases",
+      "left": "not on the server",
+      "unknownUser": "Discord doesn't know them anymore",
+      "unknownModerator": "Unknown, Discord's audit log didn't say",
+      "until": "Lasts until {time}",
+      "ranOut": "Ran out {time}",
+      "ended": "Ended {time}",
+      "relatedName": "Case {number}",
+      "endedThis": "Ended this case, {time}",
+      "endedByThis": "Was ended by this case, {time}",
+      "relatedHint": "The case that ended this one, and the ones it ended.",
+      "runningHint": "It's still on. Changes here happen in Discord right away.",
+      "cancel": "Cancel",
+      "sections": {
+        "case": "Case",
+        "related": "Related cases",
+        "reason": "Reason",
+        "running": "Still on",
+        "delete": "Delete"
+      },
+      "facts": {
+        "type": "Type",
+        "member": "Member",
+        "moderator": "Moderator",
+        "date": "Date",
+        "end": "End"
+      },
+      "reason": {
+        "label": "Reason",
+        "hint": "Why it happened. Changing it doesn't tell the member."
+      },
+      "end": {
+        "label": "When it ends",
+        "hintBan": "Change when the ban is lifted, make it one for good, or lift it now.",
+        "hintTimeout": "Change when the timeout ends, or end it now.",
+        "button": "Change end",
+        "title": "Change the end of case {number}",
+        "dialogHintBan": "The bot lifts the ban then. A temporary ban can be at most {days} days long.",
+        "dialogHintTimeout": "A timeout can be at most {days} days long, that's as long as Discord allows.",
+        "forGood": "Ban for good",
+        "confirm": "Change end",
+        "done": "Changed when it ends.",
+        "doneForGood": "It's a ban for good now."
+      },
+      "lift": {
+        "buttonBan": "Unban now",
+        "buttonTimeout": "End timeout now",
+        "titleBan": "Lift the ban of case {number} now?",
+        "titleTimeout": "End the timeout of case {number} now?",
+        "hint": "It gets a case of its own, with the reason you give.",
+        "reason": "Reason (optional)",
+        "confirmBan": "Unban",
+        "confirmTimeout": "End timeout",
+        "done": "Ended now, with a case of its own.",
+        "alreadyOver": "It was already over, so only the case was ended."
+      },
+      "delete": {
+        "label": "Delete case",
+        "hint": "Its number isn't used again.",
+        "button": "Delete",
+        "title": "Delete case {number}?",
+        "dialogHint": "It's gone for good, also from the member's history in /cases.",
+        "dialogHintTempBan": "It's gone for good, also from the member's history in /cases. The ban stays, for good, as nothing lifts it then.",
+        "confirm": "Delete",
+        "done": "Deleted the case."
+      }
+    }
+  },
   "admin": {
     "title": "Admin",
     "onlyDevelopers": "Only for developers",
@@ -574,7 +694,10 @@
     "noRoom": "The message has too many different reactions, so there's no room for the menu's. Take some off it first.",
     "upload": "An uploaded picture is gone, as it wasn't saved in time. Upload it again.",
     "notPicture": "That's not a picture Discord shows. It takes PNG, JPEG, GIF and WebP.",
-    "uploads": "Uploaded pictures can be up to 10 MB, also all of a message together."
+    "uploads": "Uploaded pictures can be up to 10 MB, also all of a message together.",
+    "notModerator": "Only members who can moderate members can do that.",
+    "caseIssue": "You can't change this case anymore. The page now says why.",
+    "notRunning": "It isn't on anymore, so its end can't be changed."
   },
   "pickers": {
     "pickChannel": "Pick a channel",

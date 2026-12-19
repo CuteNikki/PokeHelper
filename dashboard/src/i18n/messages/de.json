@@ -460,6 +460,126 @@
       "welcome": "Willkommen und Abschied"
     }
   },
+  "casesPage": {
+    "title": "Moderationsfälle",
+    "noReason": "Kein Grund angegeben.",
+    "notModerator": {
+      "title": "Nur für die Moderation",
+      "text": "Die Fälle eines Servers sehen nur Mitglieder, die andere in den Timeout schicken dürfen, wie bei /cases in Discord."
+    },
+    "permissions": {
+      "ModerateMembers": "Mitglieder in den Timeout schicken",
+      "KickMembers": "Mitglieder kicken",
+      "BanMembers": "Mitglieder bannen"
+    },
+    "issues": {
+      "self": "Das kannst du nicht mit dir selbst machen.",
+      "bot": "Das kann niemand mit dem Bot machen.",
+      "owner": "Das kann niemand mit der Person machen, der der Server gehört.",
+      "ownCase": "In diesem Fall geht es um dich, also muss ihn jemand anderes ändern.",
+      "memberUnknown": "Discord konnte nicht gefragt werden, ob {member} auf dem Server ist. Lade die Seite gleich neu.",
+      "banUnknown": "Discord konnte nicht gefragt werden, ob {member} gebannt ist. Lade die Seite gleich neu.",
+      "notMember": "{member} ist nicht mehr auf dem Server.",
+      "aboveYou": "Die höchste Rolle von {member} ist nicht unter deiner, also kannst du die Fälle der Person nicht ändern.",
+      "aboveMe": "Die höchste Rolle von {member} ist nicht unter der des Bots. Schieb die Rolle des Bots in den Servereinstellungen über ihre.",
+      "admin": "{member} hat die Berechtigung Administrator, und Discord lässt niemanden Admins einen Timeout geben.",
+      "missing": "Dem Bot fehlt dafür die Berechtigung {permission}.",
+      "noPermission": "Du brauchst die Berechtigung {permission}, um diesen Fall zu ändern."
+    },
+    "types": {
+      "warn": "Verwarnung",
+      "timeout": "Timeout",
+      "untimeout": "Timeout aufgehoben",
+      "kick": "Kick",
+      "ban": "Bann",
+      "unban": "Entbannung"
+    },
+    "states": {
+      "forGood": "Für immer"
+    },
+    "list": {
+      "title": "Fälle",
+      "hint": "Alle Verwarnungen, Timeouts, Kicks und Banns, die neuesten zuerst. Öffne einen, um den Grund oder das Ende zu ändern oder ihn zu löschen.",
+      "search": "Nach Name oder ID suchen",
+      "filter": "Art",
+      "all": "Alle Arten ({count})",
+      "withType": "{type} ({count})",
+      "none": "Noch keine Fälle. Sie entstehen durch /warn, /timeout, /kick und /ban, und wenn jemand direkt in Discord moderiert wird.",
+      "noneFound": "Keine Fälle gefunden.",
+      "total": "{count, plural, one {# Fall} other {# Fälle}}",
+      "name": "Fall {number}: {member}",
+      "until": "bis {date}"
+    },
+    "item": {
+      "title": "Fall {number}",
+      "back": "Moderationsfälle",
+      "left": "nicht auf dem Server",
+      "unknownUser": "Discord kennt die Person nicht mehr",
+      "unknownModerator": "Unbekannt, das Audit-Log von Discord hat es nicht verraten",
+      "until": "Läuft bis {time}",
+      "ranOut": "Abgelaufen {time}",
+      "ended": "Beendet {time}",
+      "relatedName": "Fall {number}",
+      "endedThis": "Hat diesen Fall beendet, {time}",
+      "endedByThis": "Wurde von diesem Fall beendet, {time}",
+      "relatedHint": "Der Fall, der diesen beendet hat, und die Fälle, die dieser beendet hat.",
+      "runningHint": "Er läuft noch. Änderungen hier passieren sofort in Discord.",
+      "cancel": "Abbrechen",
+      "sections": {
+        "case": "Fall",
+        "related": "Zugehörige Fälle",
+        "reason": "Grund",
+        "running": "Läuft noch",
+        "delete": "Löschen"
+      },
+      "facts": {
+        "type": "Art",
+        "member": "Mitglied",
+        "moderator": "Moderation",
+        "date": "Datum",
+        "end": "Ende"
+      },
+      "reason": {
+        "label": "Grund",
+        "hint": "Warum es passiert ist. Das Mitglied erfährt nichts von einer Änderung."
+      },
+      "end": {
+        "label": "Wann er endet",
+        "hintBan": "Ändere, wann der Bann aufgehoben wird, mach ihn dauerhaft oder heb ihn jetzt auf.",
+        "hintTimeout": "Ändere, wann der Timeout endet, oder beende ihn jetzt.",
+        "button": "Ende ändern",
+        "title": "Ende von Fall {number} ändern",
+        "dialogHintBan": "Der Bot hebt den Bann dann auf. Ein Bann auf Zeit geht höchstens {days} Tage.",
+        "dialogHintTimeout": "Ein Timeout geht höchstens {days} Tage, länger lässt Discord nicht zu.",
+        "forGood": "Für immer bannen",
+        "confirm": "Ende ändern",
+        "done": "Das Ende wurde geändert.",
+        "doneForGood": "Der Bann gilt jetzt für immer."
+      },
+      "lift": {
+        "buttonBan": "Jetzt entbannen",
+        "buttonTimeout": "Timeout jetzt beenden",
+        "titleBan": "Bann von Fall {number} jetzt aufheben?",
+        "titleTimeout": "Timeout von Fall {number} jetzt beenden?",
+        "hint": "Das bekommt einen eigenen Fall, mit dem Grund, den du angibst.",
+        "reason": "Grund (optional)",
+        "confirmBan": "Entbannen",
+        "confirmTimeout": "Timeout beenden",
+        "done": "Jetzt beendet, mit einem eigenen Fall.",
+        "alreadyOver": "Er war schon vorbei, darum wurde nur der Fall beendet."
+      },
+      "delete": {
+        "label": "Fall löschen",
+        "hint": "Seine Nummer wird nicht wieder vergeben.",
+        "button": "Löschen",
+        "title": "Fall {number} löschen?",
+        "dialogHint": "Er ist dann für immer weg, auch aus dem Verlauf des Mitglieds in /cases.",
+        "dialogHintTempBan": "Er ist dann für immer weg, auch aus dem Verlauf des Mitglieds in /cases. Der Bann bleibt, für immer, weil ihn dann nichts mehr aufhebt.",
+        "confirm": "Löschen",
+        "done": "Der Fall wurde gelöscht."
+      }
+    }
+  },
   "admin": {
     "title": "Admin",
     "onlyDevelopers": "Nur für Entwickler",
@@ -574,7 +694,10 @@
     "noRoom": "Die Nachricht hat zu viele verschiedene Reaktionen, für die vom Menü ist kein Platz. Nimm zuerst ein paar runter.",
     "upload": "Ein hochgeladenes Bild ist weg, weil es nicht rechtzeitig gespeichert wurde. Lade es nochmal hoch.",
     "notPicture": "Das ist kein Bild, das Discord zeigt. Es gehen PNG, JPEG, GIF und WebP.",
-    "uploads": "Hochgeladene Bilder können bis zu 10 MB groß sein, auch alle einer Nachricht zusammen."
+    "uploads": "Hochgeladene Bilder können bis zu 10 MB groß sein, auch alle einer Nachricht zusammen.",
+    "notModerator": "Das können nur Mitglieder, die Mitglieder moderieren dürfen.",
+    "caseIssue": "Du kannst diesen Fall nicht mehr ändern. Die Seite sagt jetzt, warum.",
+    "notRunning": "Er läuft nicht mehr, darum lässt sich sein Ende nicht ändern."
   },
   "pickers": {
     "pickChannel": "Kanal auswählen",

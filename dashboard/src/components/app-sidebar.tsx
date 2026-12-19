@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import type { ServerSummary } from 'bot/api';
-import { ChartLine, LayoutDashboard, type LucideIcon, Server } from 'lucide-react';
+import { ChartLine, Gavel, LayoutDashboard, type LucideIcon, Server } from 'lucide-react';
 import { cn } from 'cn';
 import { usePathname } from 'next/navigation';
 
@@ -83,6 +83,12 @@ function Pages({ serverId }: { serverId?: string }) {
           <SidebarMenu>
             <PageItem name={t('dashboard.overview')} icon={LayoutDashboard} href={overview} isActive={pathname === overview} />
             <PageItem name={t('insights.title')} icon={ChartLine} href={pathTo('insights')} isActive={pathname === pathTo('insights')} />
+            <PageItem
+              name={t('casesPage.title')}
+              icon={Gavel}
+              href={pathTo('cases')}
+              isActive={pathname === pathTo('cases') || (serverId !== undefined && pathname.startsWith(`${pathTo('cases')}/`))}
+            />
           </SidebarMenu>
         </SidebarGroupContent>
       </SidebarGroup>
