@@ -334,7 +334,7 @@
       "servers": "Deine Server",
       "add": "{bot} hinzufügen zu",
       "all": "Alle Server",
-      "yourSettings": "Deine Einstellungen",
+      "yourSettings": "Einstellungen",
       "you": "Du"
     },
     "state": {
@@ -378,7 +378,7 @@
     }
   },
   "admin": {
-    "title": "Bot-Verwaltung",
+    "title": "Admin",
     "onlyDevelopers": "Nur für Entwickler",
     "servers": {
       "title": "Server",
