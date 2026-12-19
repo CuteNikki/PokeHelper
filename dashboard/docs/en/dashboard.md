@@ -20,7 +20,9 @@ If you leave with changes you haven't saved, you're asked what to do with them. 
 
 ## What you can change
 
-The overview has every feature. The switch on its card turns it off and on again without losing how it's set up, and **Docs** opens its guide. One that isn't set up yet has no switch. Whatever isn't in the dashboard yet leads to its guide, as that's set up in Discord.
+The overview starts with what needs attention: suggestions waiting for an answer, tickets nobody claimed, giveaways that were never started, and features that are on but do nothing. Under it are the last 7 days of activity, the latest cases and the latest changes, and buttons to start a giveaway or write a message right away.
+
+Below that is every feature. The switch on its card turns it off and on again without losing how it's set up. One that isn't set up yet has no switch.
 
 ## Who can use commands
 

@@ -20,7 +20,9 @@ Verlässt du die Seite, ohne zu speichern, wirst du gefragt, was damit passieren
 
 ## Was du ändern kannst
 
-Die Übersicht zeigt alle Funktionen. Der Schalter auf einer Karte schaltet die Funktion aus und wieder ein, ohne dass Einstellungen verloren gehen, und **Anleitung** öffnet ihre Anleitung. Ohne Schalter ist sie noch nicht eingerichtet. Alles, was im Dashboard noch fehlt, führt zu seiner Anleitung, denn das richtest du in Discord ein.
+Die Übersicht beginnt mit dem, was Aufmerksamkeit braucht: Vorschläge, die auf eine Antwort warten, Tickets, die niemand übernommen hat, Gewinnspiele, die nie gestartet wurden, und Funktionen, die an sind, aber nichts tun. Darunter siehst du die Aktivität der letzten 7 Tage, die neuesten Fälle und Änderungen, und Buttons, mit denen du direkt ein Gewinnspiel startest oder eine Nachricht schreibst.
+
+Danach kommen alle Funktionen. Der Schalter auf einer Karte schaltet die Funktion aus und wieder ein, ohne dass Einstellungen verloren gehen. Ohne Schalter ist sie noch nicht eingerichtet.
 
 ## Wer Befehle nutzen kann
 
