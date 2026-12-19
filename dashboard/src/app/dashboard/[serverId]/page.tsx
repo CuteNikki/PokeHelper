@@ -9,10 +9,12 @@ import { PageHeader } from '@/components/page-header';
 import { Landscape } from '@/components/scene/landscape';
 import { PeekingMascot } from '@/components/scene/peeking-mascot';
 import { ServerIcon } from '@/components/server-icon';
-import { fetchFeatures } from '@/lib/bot';
+import { Attention, Glance, LatestCases, LatestChanges } from '@/components/overview/sections';
+import { fetchCaseList, fetchFeatures, fetchHistory, fetchInsights, fetchOverview } from '@/lib/bot';
+import { orNotModerator } from '@/lib/cases';
 import { order } from '@/lib/order';
 import { countingPath, leaderboardPath } from '@/lib/leaderboard';
-import { cardOf, FEATURE_GROUPS } from '@/lib/pages';
+import { cardOf, FEATURE_GROUPS, NEW_SEARCH, QUICK_ACTIONS, serverPath } from '@/lib/pages';
 import { Button } from '@/components/ui/button';
 import { getServer, orNotFound } from '@/lib/servers';
 import { requireSession } from '@/lib/session';
@@ -26,7 +28,15 @@ export default async function Page({ params }: PageProps<'/dashboard/[serverId]'
   const { serverId } = await params;
   const { user } = await requireSession();
   const t = await getTranslations();
-  const [server, features] = await Promise.all([getServer(serverId), orNotFound(fetchFeatures(user.id, serverId))]);
+  const [server, features, waiting, insights, cases, history] = await Promise.all([
+    getServer(serverId),
+    orNotFound(fetchFeatures(user.id, serverId)),
+    orNotFound(fetchOverview(user.id, serverId)),
+    orNotFound(fetchInsights(user.id, serverId, 'week')),
+    // Only those who can moderate members see cases
+    orNotModerator(orNotFound(fetchCaseList(user.id, serverId, { type: null, search: '', page: 1 }))),
+    orNotFound(fetchHistory(user.id, serverId, { area: null, user: null, page: 1 })),
+  ]);
   // The server's leaderboards on the website, once they're public
   const leaderboards = [
     { key: 'leveling' as const, path: leaderboardPath(serverId), isThere: features.leveling.hasLeaderboard },
@@ -53,20 +63,34 @@ export default async function Page({ params }: PageProps<'/dashboard/[serverId]'
           </div>
           <PeekingMascot className='absolute right-10 bottom-0 max-sm:hidden' />
         </div>
-        {leaderboards.length > 0 && (
-          <div className='mt-4 flex reveal-load flex-wrap gap-2'>
-            {leaderboards.map(({ key, path }) => (
-              <Button key={key} variant='outline' size='sm' asChild>
-                <Link href={path} prefetch={false}>
-                  <Trophy />
-                  {t(`dashboard.leaderboards.${key}`)}
-                </Link>
-              </Button>
-            ))}
+        <div className='mt-4 flex reveal-load flex-wrap gap-2'>
+          {QUICK_ACTIONS.map(({ key, icon: Icon, path }) => (
+            <Button key={key} variant='outline' size='sm' asChild>
+              <Link href={`${serverPath(serverId, path)}?${NEW_SEARCH}`} prefetch={false}>
+                <Icon />
+                {t(`overview.quick.${key}`)}
+              </Link>
+            </Button>
+          ))}
+          {leaderboards.map(({ key, path }) => (
+            <Button key={key} variant='outline' size='sm' asChild>
+              <Link href={path} prefetch={false}>
+                <Trophy />
+                {t(`dashboard.leaderboards.${key}`)}
+              </Link>
+            </Button>
+          ))}
+        </div>
+        <div className='mt-6 grid reveal-load grid-cols-1 gap-6' style={order(1)}>
+          <Attention server={server} waiting={waiting} features={features} />
+          <Glance server={server} insights={insights} />
+          <div className={cases ? 'grid grid-cols-1 gap-6 lg:grid-cols-2' : 'grid grid-cols-1'}>
+            {cases && <LatestCases server={server} list={cases} />}
+            <LatestChanges server={server} history={history} />
           </div>
-        )}
+        </div>
         {FEATURE_GROUPS.map((group, index) => (
-          <section key={group.label} className='mt-10 reveal-load' style={order(index + 1)}>
+          <section key={group.label} className='mt-10 reveal-load' style={order(index + 2)}>
             <h3 className='font-heading text-2xl font-extrabold'>{t(`dashboard.groups.${group.label}`)}</h3>
             <ul className='mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 xl:grid-cols-3'>
               {group.pages.map((page) => (

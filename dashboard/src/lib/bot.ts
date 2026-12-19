@@ -32,6 +32,7 @@ import type {
   FeatureInput,
   FeatureCardName,
   FeaturesAnswer,
+  OverviewAnswer,
   HistoryAnswer,
   CountingAnswer,
   CountingSaveInput,
@@ -193,6 +194,7 @@ export async function fetchAdminMembers(userId: string, serverId: string, { quer
 export const fetchBotServers = (userId: string, ids: string[]) => ask<ServersAnswer>(userId, `/servers?ids=${ids.join(',')}`);
 export const fetchServer = (userId: string, serverId: string) => ask<ServerAnswer>(userId, serverPath(serverId));
 export const fetchFeatures = (userId: string, serverId: string) => ask<FeaturesAnswer>(userId, `${serverPath(serverId)}/features`);
+export const fetchOverview = (userId: string, serverId: string) => ask<OverviewAnswer>(userId, `${serverPath(serverId)}/overview`);
 export const putFeature = (userId: string, serverId: string, feature: FeatureCardName, input: FeatureInput) =>
   ask<FeaturesAnswer>(userId, `${serverPath(serverId)}/features/${feature}`, 'PUT', input);
 export const fetchLogs = (userId: string, serverId: string) => ask<LogsAnswer>(userId, `${serverPath(serverId)}/logs`);

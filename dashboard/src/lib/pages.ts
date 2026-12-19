@@ -1,6 +1,6 @@
 import type { FeatureCardName, FeatureName } from 'bot/api';
 import type { LucideIcon } from 'lucide-react';
-import { AlarmClock, Cake, Handshake, Moon, ShieldCheck, UserMinus, UserPlus } from 'lucide-react';
+import { AlarmClock, Cake, Gift, Handshake, MessageSquarePlus, Moon, ShieldCheck, UserMinus, UserPlus } from 'lucide-react';
 import type { Messages } from 'next-intl';
 
 /** A feature's settings. Its name and icon are the ones of its guide, unless it's a part of a feature with a card of its own. */
@@ -46,6 +46,12 @@ export const FEATURE_GROUPS: { label: keyof Messages['dashboard']['groups']; pag
     ],
   },
 ];
+
+/** What's set up most often, a click away on the overview, by the page it's set up on, whose dialog for a new one opens. */
+export const QUICK_ACTIONS = [
+  { key: 'giveaway', icon: Gift, path: 'giveaways' },
+  { key: 'message', icon: MessageSquarePlus, path: 'custom-messages' },
+] as const;
 
 /** Which card of the overview a page has: its own, or its feature's. */
 export const cardOf = (page: FeaturePage): FeatureCardName => page.card?.name ?? page.feature;

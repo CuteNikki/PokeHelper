@@ -1,12 +1,14 @@
 import { useTranslations } from 'next-intl';
 
 import { FeatureCard } from '@/components/feature-card';
+import { SectionsSkeleton } from '@/components/overview/sections';
+import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/page-header';
 import { Hero } from '@/components/scene/hero';
 import { Landscape } from '@/components/scene/landscape';
 import { PeekingMascot } from '@/components/scene/peeking-mascot';
 import { Skeleton } from '@/components/ui/skeleton';
-import { cardOf, FEATURE_GROUPS } from '@/lib/pages';
+import { cardOf, FEATURE_GROUPS, QUICK_ACTIONS } from '@/lib/pages';
 
 /*
  * What the dashboard's pages look like while they load: the same frames, with skeletons where the server's details and
@@ -49,9 +51,10 @@ export function ServerListSkeleton({ cards }: { cards: number }) {
   );
 }
 
-/** A server's overview: its banner, then the features' cards, which only wait for whether they're used. */
+/** A server's overview: its banner, quick actions and sections, then the features' cards, which only wait for whether they're used. */
 export function OverviewSkeleton() {
   const t = useTranslations('dashboard');
+  const tOverview = useTranslations('overview');
   return (
     <>
       <PageHeader title={t('overview')} />
@@ -68,6 +71,17 @@ export function OverviewSkeleton() {
             </span>
           </div>
           <PeekingMascot className='absolute right-10 bottom-0 max-sm:hidden' />
+        </div>
+        <div className='mt-4 flex flex-wrap gap-2'>
+          {QUICK_ACTIONS.map(({ key, icon: Icon }) => (
+            <Button key={key} variant='outline' size='sm' disabled>
+              <Icon />
+              {tOverview(`quick.${key}`)}
+            </Button>
+          ))}
+        </div>
+        <div className='mt-6 grid grid-cols-1 gap-6'>
+          <SectionsSkeleton />
         </div>
         {FEATURE_GROUPS.map((group) => (
           <section key={group.label} className='mt-10'>

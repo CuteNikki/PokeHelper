@@ -41,7 +41,8 @@ function Layout({ tools, children }: { tools: React.ReactNode; children: React.R
   );
 }
 
-function CaseRow({ server, modCase, member, now }: { server: ServerAnswer; modCase: CaseSummary; member: string; now: number }) {
+/** A case in a list, which opens its page. */
+export function CaseRow({ server, modCase, member, now }: { server: ServerAnswer; modCase: CaseSummary; member: string; now: number }) {
   const t = useTranslations('casesPage');
   const format = useFormatter();
   const timeZone = useTimeZone();

@@ -375,6 +375,32 @@
       }
     }
   },
+  "overview": {
+    "quick": {
+      "giveaway": "Neues Gewinnspiel",
+      "message": "Neue Nachricht"
+    },
+    "attention": {
+      "title": "Braucht Aufmerksamkeit",
+      "hint": "Was auf dein Team wartet, und Funktionen, die an sind, aber nichts tun.",
+      "none": "Gerade wartet nichts auf dich.",
+      "suggestions": "Warten auf eine Antwort",
+      "suggestionsCount": "{count, plural, one {# wartet} other {# warten}}",
+      "tickets": "Öffnet das älteste in Discord",
+      "ticketsCount": "{count} offen",
+      "drafts": "Eingerichtet, aber nie gestartet",
+      "draftsCount": "{count, plural, one {# Entwurf} other {# Entwürfe}}",
+      "allOff": "Eingeschaltet, aber jedes einzelne ist aus",
+      "allOffState": "Nichts aktiv"
+    },
+    "glance": {
+      "title": "Letzte 7 Tage",
+      "hint": "Wie viel der Server den Bot genutzt hat, verglichen mit den 7 Tagen davor."
+    },
+    "cases": "Neueste Fälle",
+    "changes": "Neueste Änderungen",
+    "seeAll": "Alle ansehen"
+  },
   "insights": {
     "title": "Insights",
     "range": "Zeitraum",

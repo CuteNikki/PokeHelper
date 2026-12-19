@@ -53,6 +53,8 @@ interface ItemRowProps {
   name: string;
   hint: string;
   state: { tone: Tone; label: string };
+  /** Whether it goes somewhere else, like Discord, which opens in a new tab. */
+  external?: boolean;
 }
 
 export const ItemRow = (props: ItemRowProps) => (
@@ -62,10 +64,14 @@ export const ItemRow = (props: ItemRowProps) => (
 );
 
 /** The link to an item's page, for rows that have something beside it, like a handle to drag them. */
-export function ItemLink({ href, icon: Icon, picture, iconLabel, name, hint, state, className }: ItemRowProps & { className?: string }) {
+export function ItemLink({ href, icon: Icon, picture, iconLabel, name, hint, state, external, className }: ItemRowProps & { className?: string }) {
   const { leaveLink } = useLeaving();
   return (
-    <a href={href} onClick={leaveLink} className={cn(ROW, 'transition-colors outline-none hover:bg-muted/60 focus-visible:bg-muted/60', className)}>
+    <a
+      href={href}
+      {...(external ? { target: '_blank', rel: 'noreferrer' } : { onClick: leaveLink })}
+      className={cn(ROW, 'transition-colors outline-none hover:bg-muted/60 focus-visible:bg-muted/60', className)}
+    >
       {picture ? (
         // eslint-disable-next-line @next/next/no-img-element -- Emoji pictures are tiny and come in the size they're shown in
         <img src={picture} alt={iconLabel ?? ''} className='size-5 shrink-0 object-contain' />

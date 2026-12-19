@@ -156,7 +156,16 @@ function Change({ field, allChannelsId }: { field: ChangeField; allChannelsId: s
   );
 }
 
-function Entry({ entry, answer, server }: { entry: ChangeEntryInfo; answer: HistoryAnswer; server: ServerAnswer }) {
+interface EntryProps {
+  entry: ChangeEntryInfo;
+  answer: HistoryAnswer;
+  server: ServerAnswer;
+  /** Without what each setting was and became, like on the overview. */
+  compact?: boolean;
+}
+
+/** Who changed what and when, and unless it's compact, each setting before and after. */
+export function Entry({ entry, answer, server, compact }: EntryProps) {
   const t = useTranslations('historyPage');
   const when = useWhen();
   const areaOf = useArea();
@@ -190,7 +199,7 @@ function Entry({ entry, answer, server }: { entry: ChangeEntryInfo; answer: Hist
             : t.rich(`actions.${entry.action}.item`, { area, item: entry.item, b: bold })}
         </span>
       </p>
-      {entry.fields.length > 0 && (
+      {!compact && entry.fields.length > 0 && (
         <dl className='grid grid-cols-1 gap-x-4 gap-y-1.5 rounded-lg bg-muted/40 p-2.5 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)]'>
           {entry.fields.map((field) => (
             <div key={field.key} className='grid grid-cols-subgrid gap-y-0.5 sm:col-span-2'>

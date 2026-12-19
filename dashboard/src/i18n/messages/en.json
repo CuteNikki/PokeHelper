@@ -375,6 +375,32 @@
       }
     }
   },
+  "overview": {
+    "quick": {
+      "giveaway": "New giveaway",
+      "message": "New message"
+    },
+    "attention": {
+      "title": "Needs attention",
+      "hint": "What's waiting for your team, and features that are on but do nothing.",
+      "none": "Nothing is waiting for you right now.",
+      "suggestions": "Waiting for an answer",
+      "suggestionsCount": "{count} waiting",
+      "tickets": "Opens the oldest in Discord",
+      "ticketsCount": "{count} unclaimed",
+      "drafts": "Set up, but never started",
+      "draftsCount": "{count, plural, one {# draft} other {# drafts}}",
+      "allOff": "Turned on, but each one is turned off",
+      "allOffState": "Nothing active"
+    },
+    "glance": {
+      "title": "Last 7 days",
+      "hint": "How much the server used the bot, compared with the 7 days before."
+    },
+    "cases": "Latest cases",
+    "changes": "Latest changes",
+    "seeAll": "See all"
+  },
   "insights": {
     "title": "Insights",
     "range": "Range",
