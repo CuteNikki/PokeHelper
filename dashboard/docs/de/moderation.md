@@ -16,6 +16,8 @@ Aus allem wird ein nummerierter Fall, auch wenn es über Discord selbst passiert
 
 ![Die Fälle eines Mitglieds von /cases](discord/cases)
 
+Alle Fälle eines Servers findest du auch im [Dashboard](/dashboard) unter **Moderationsfälle**. Dort kannst du sie nach Mitglied und Art durchsuchen und genauso ändern. Wie bei `/cases` sehen sie nur Mitglieder, die andere in den Timeout schicken dürfen.
+
 Beim Ende verschieben `+1d` und `-2h` es, `3d` zählt ab jetzt, `never` macht einen Bann dauerhaft, und `0` beendet es sofort.
 
 ## Schneller

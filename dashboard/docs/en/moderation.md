@@ -16,6 +16,8 @@ Every action becomes a numbered case, also when it's done through Discord itself
 
 ![A member's cases from /cases](discord/cases)
 
+All of a server's cases are also in the [dashboard](/dashboard) under **Moderation cases**, where you can search them by member and type and change them the same way. Like `/cases`, only members with the **Moderate Members** permission see them.
+
 When changing the end, `+1d` and `-2h` move it, `3d` counts from now, `never` makes a ban one for good, and `0` ends it right away.
 
 ## Faster
