@@ -41,8 +41,9 @@ export async function saveCommandPermissions(serverId: string, commandId: string
   if (!isCommand || !Array.isArray(overwrites) || overwrites.length > limit || !overwrites.every(isOverwrite)) return { error: 'invalid' };
   if (new Set(overwrites.map((entry) => entry.id)).size !== overwrites.length) return { error: 'invalid' };
 
+  const sent = overwrites.map(({ id, type, allow }) => ({ id, type, allow }));
   try {
-    await putCommandPermissions(session.token, serverId, commandId, overwrites);
+    await putCommandPermissions(session.token, serverId, commandId, sent);
   } catch (error) {
     if (error instanceof DiscordError && error.status === 401) return { error: 'loginAgain' };
     if (error instanceof DiscordError && error.status === 403) return { error: 'discordRefused' };
@@ -50,6 +51,10 @@ export async function saveCommandPermissions(serverId: string, commandId: string
     console.error('Failed to change command permissions', error);
     return { error: 'unavailable' };
   }
+  // Discord changed it for them, so the bot didn't see it: it's told, for the server's history. Saved already, so failing to tell it isn't an error
+  await bot
+    .postCommandHistory(session.user.id, serverId, commandId, current.answer.overwrites[commandId] ?? [], sent)
+    .catch((error: unknown) => console.error('Failed to note changed command permissions', error));
   revalidatePath('/dashboard/[serverId]', 'layout');
   return askBot((userId) => bot.fetchCommands(userId, serverId));
 }
