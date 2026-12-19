@@ -18,6 +18,7 @@ import type {
   AdminServersAnswer,
   ApiErrorAnswer,
   ApiErrorCode,
+  CommandOverwrite,
   CommandsAnswer,
   MemberSearchAnswer,
   BirthdaysAnswer,
@@ -31,6 +32,7 @@ import type {
   FeatureInput,
   FeatureCardName,
   FeaturesAnswer,
+  HistoryAnswer,
   CountingAnswer,
   CountingSaveInput,
   LevelingAnswer,
@@ -203,6 +205,15 @@ export const putSuggestions = (userId: string, serverId: string, input: Suggesti
   ask<SuggestionsAnswer>(userId, `${serverPath(serverId)}/suggestions`, 'PUT', input);
 
 /** A page of a server's cases, counted from 1, of one type or all, about a member found by ID or name, or everyone. */
+export interface HistoryQuery {
+  area: string | null;
+  user: string | null;
+  page: number;
+}
+export const fetchHistory = (userId: string, serverId: string, { area, user, page }: HistoryQuery) =>
+  ask<HistoryAnswer>(userId, `${serverPath(serverId)}/history?${new URLSearchParams({ ...(area && { area }), ...(user && { user }), page: String(page) })}`);
+export const postCommandHistory = (userId: string, serverId: string, commandId: string, before: CommandOverwrite[], after: CommandOverwrite[]) =>
+  ask<null>(userId, `${serverPath(serverId)}/commands/${encodeURIComponent(commandId)}`, 'POST', { before, after });
 export const fetchCommands = (userId: string, serverId: string) => ask<CommandsAnswer>(userId, `${serverPath(serverId)}/commands`);
 export const searchMembers = (userId: string, serverId: string, search: string) =>
   ask<MemberSearchAnswer>(userId, `${serverPath(serverId)}/member-search?${new URLSearchParams({ search })}`);

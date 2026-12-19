@@ -633,6 +633,175 @@
       "emptyProblem": "Füge eine Rolle, ein Mitglied oder einen Kanal hinzu, oder schalte die eigenen Einstellungen aus."
     }
   },
+  "historyPage": {
+    "title": "Verlauf",
+    "list": {
+      "title": "Änderungen",
+      "hint": "Wer in den letzten 90 Tagen was geändert hat, im Dashboard und in Discord.",
+      "area": "Seite",
+      "allAreas": "Alle Seiten",
+      "person": "Person",
+      "everyone": "Alle",
+      "none": "In den letzten 90 Tagen wurde nichts geändert.",
+      "noneFound": "Keine passenden Änderungen."
+    },
+    "sources": {
+      "dashboard": "Dashboard",
+      "discord": "Discord"
+    },
+    "actions": {
+      "changed": {
+        "plain": "<b>{area}</b> geändert",
+        "item": "<b>{item}</b> in {area} geändert"
+      },
+      "created": {
+        "plain": "Etwas in <b>{area}</b> erstellt",
+        "item": "<b>{item}</b> in {area} erstellt"
+      },
+      "deleted": {
+        "plain": "Etwas in <b>{area}</b> gelöscht",
+        "item": "<b>{item}</b> in {area} gelöscht"
+      },
+      "started": {
+        "plain": "Etwas in <b>{area}</b> gestartet",
+        "item": "<b>{item}</b> in {area} gestartet"
+      },
+      "ended": {
+        "plain": "Etwas in <b>{area}</b> beendet",
+        "item": "<b>{item}</b> in {area} beendet"
+      },
+      "cancelled": {
+        "plain": "Etwas in <b>{area}</b> abgebrochen",
+        "item": "<b>{item}</b> in {area} abgebrochen"
+      },
+      "rerolled": {
+        "plain": "Neue Gewinner in <b>{area}</b> ausgelost",
+        "item": "Neue Gewinner für <b>{item}</b> in {area} ausgelost"
+      },
+      "posted": {
+        "plain": "Etwas in <b>{area}</b> gepostet",
+        "item": "<b>{item}</b> in {area} gepostet"
+      }
+    },
+    "values": {
+      "none": "Nichts",
+      "on": "An",
+      "off": "Aus",
+      "allChannels": "Alle Kanäle",
+      "unknown": "Unbekannt",
+      "count": "{count, plural, one {# Eintrag} other {# Einträge}}",
+      "changed": "Geändert",
+      "added": "Hinzugefügt",
+      "removed": "Entfernt",
+      "reordered": "Reihenfolge geändert",
+      "to": "zu"
+    },
+    "fields": {
+      "common": {
+        "enabled": "Eingeschaltet",
+        "name": "Name",
+        "channelId": "Kanal",
+        "status": "Status",
+        "reason": "Grund",
+        "text": "Text",
+        "content": "Nachricht",
+        "parts": "Nachricht",
+        "message": "Nachricht",
+        "color": "Farbe"
+      },
+      "logs": {
+        "channels": {
+          "messages": "Kanal für Nachrichten",
+          "members": "Kanal für Mitglieder",
+          "moderation": "Kanal für Moderation",
+          "server": "Kanal für den Server",
+          "voice": "Kanal für Sprache",
+          "giveaways": "Kanal für Giveaways"
+        },
+        "disabledGroups": "Ausgeschaltete Gruppen",
+        "disabledEvents": "Ausgeschaltete Ereignisse"
+      },
+      "suggestions": {
+        "limitCount": "Vorschläge pro Mitglied"
+      },
+      "birthdays": {
+        "content": {
+          "parts": "Nachricht"
+        },
+        "ageLine": "Zeile mit dem Alter"
+      },
+      "sticky-messages": {
+        "stickies": "Sticky-Nachrichten"
+      },
+      "temporary-voice": {
+        "creators": "Beitrittskanäle"
+      },
+      "counting": {
+        "maxLives": "Leben"
+      },
+      "leveling": {
+        "levelUpChannelId": "Kanal für Level-ups"
+      },
+      "leveling-messages": {
+        "messages": {
+          "levelUp": {
+            "content": "Nachricht für Level-up",
+            "places": "Level-up: Plätze",
+            "line": "Level-up: Zeile",
+            "lineMany": "Level-up: Zeile für mehrere"
+          },
+          "weekly": {
+            "content": "Nachricht für Wochensieger",
+            "places": "Wochensieger: Plätze",
+            "line": "Wochensieger: Zeile",
+            "lineMany": "Wochensieger: Zeile für mehrere"
+          },
+          "monthly": {
+            "content": "Nachricht für Monatssieger",
+            "places": "Monatssieger: Plätze",
+            "line": "Monatssieger: Zeile",
+            "lineMany": "Monatssieger: Zeile für mehrere"
+          }
+        }
+      },
+      "welcome": {
+        "messages": {
+          "welcome": {
+            "enabled": "Willkommensnachricht",
+            "channelId": "Kanal für Willkommen",
+            "bots": "Bots willkommen heißen",
+            "content": "Text der Willkommensnachricht"
+          },
+          "leave": {
+            "enabled": "Abschiedsnachricht",
+            "channelId": "Kanal für Abschiede",
+            "bots": "Bots verabschieden",
+            "content": "Text der Abschiedsnachricht"
+          }
+        },
+        "joinRoles": {
+          "enabled": "Beitrittsrollen",
+          "memberRoles": "Rollen für Mitglieder",
+          "botRoles": "Rollen für Bots"
+        }
+      },
+      "messages": {
+        "content": {
+          "parts": "Nachricht"
+        }
+      },
+      "commands": {
+        "allowed": "Erlaubt",
+        "notAllowed": "Nicht erlaubt"
+      },
+      "tickets": {
+        "typeIds": "Ticket-Typen"
+      },
+      "ticket-types": {
+        "questions": "Fragen"
+      }
+    }
+  },
   "permissionNames": {
     "Administrator": "Administrator",
     "BanMembers": "Mitglieder bannen",

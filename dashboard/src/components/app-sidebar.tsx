@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import type { ServerSummary } from 'bot/api';
-import { ChartLine, Gavel, LayoutDashboard, type LucideIcon, Server, SquareSlash } from 'lucide-react';
+import { ChartLine, Gavel, History, LayoutDashboard, type LucideIcon, Server, SquareSlash } from 'lucide-react';
 import { cn } from 'cn';
 import { usePathname } from 'next/navigation';
 
@@ -89,6 +89,7 @@ function Pages({ serverId }: { serverId?: string }) {
               href={pathTo('cases')}
               isActive={pathname === pathTo('cases') || (serverId !== undefined && pathname.startsWith(`${pathTo('cases')}/`))}
             />
+            <PageItem name={t('historyPage.title')} icon={History} href={pathTo('history')} isActive={pathname === pathTo('history')} />
             <PageItem
               name={t('commandsPage.title')}
               icon={SquareSlash}

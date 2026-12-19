@@ -633,6 +633,175 @@
       "emptyProblem": "Add a role, member or channel, or turn its own settings off."
     }
   },
+  "historyPage": {
+    "title": "History",
+    "list": {
+      "title": "Changes",
+      "hint": "Who changed what in the last 90 days, on the dashboard and in Discord.",
+      "area": "Page",
+      "allAreas": "All pages",
+      "person": "Person",
+      "everyone": "Everyone",
+      "none": "Nothing was changed in the last 90 days.",
+      "noneFound": "No changes match."
+    },
+    "sources": {
+      "dashboard": "Dashboard",
+      "discord": "Discord"
+    },
+    "actions": {
+      "changed": {
+        "plain": "Changed <b>{area}</b>",
+        "item": "Changed <b>{item}</b> in {area}"
+      },
+      "created": {
+        "plain": "Created something in <b>{area}</b>",
+        "item": "Created <b>{item}</b> in {area}"
+      },
+      "deleted": {
+        "plain": "Deleted something in <b>{area}</b>",
+        "item": "Deleted <b>{item}</b> in {area}"
+      },
+      "started": {
+        "plain": "Started something in <b>{area}</b>",
+        "item": "Started <b>{item}</b> in {area}"
+      },
+      "ended": {
+        "plain": "Ended something in <b>{area}</b>",
+        "item": "Ended <b>{item}</b> in {area}"
+      },
+      "cancelled": {
+        "plain": "Cancelled something in <b>{area}</b>",
+        "item": "Cancelled <b>{item}</b> in {area}"
+      },
+      "rerolled": {
+        "plain": "Drew new winners in <b>{area}</b>",
+        "item": "Drew new winners for <b>{item}</b> in {area}"
+      },
+      "posted": {
+        "plain": "Posted something in <b>{area}</b>",
+        "item": "Posted <b>{item}</b> in {area}"
+      }
+    },
+    "values": {
+      "none": "None",
+      "on": "On",
+      "off": "Off",
+      "allChannels": "All channels",
+      "unknown": "Unknown",
+      "count": "{count, plural, one {# entry} other {# entries}}",
+      "changed": "Changed",
+      "added": "Added",
+      "removed": "Removed",
+      "reordered": "Order changed",
+      "to": "to"
+    },
+    "fields": {
+      "common": {
+        "enabled": "Turned on",
+        "name": "Name",
+        "channelId": "Channel",
+        "status": "Status",
+        "reason": "Reason",
+        "text": "Text",
+        "content": "Message",
+        "parts": "Message",
+        "message": "Message",
+        "color": "Color"
+      },
+      "logs": {
+        "channels": {
+          "messages": "Channel for messages",
+          "members": "Channel for members",
+          "moderation": "Channel for moderation",
+          "server": "Channel for the server",
+          "voice": "Channel for voice",
+          "giveaways": "Channel for giveaways"
+        },
+        "disabledGroups": "Groups turned off",
+        "disabledEvents": "Events turned off"
+      },
+      "suggestions": {
+        "limitCount": "Suggestions per member"
+      },
+      "birthdays": {
+        "content": {
+          "parts": "Message"
+        },
+        "ageLine": "Age line"
+      },
+      "sticky-messages": {
+        "stickies": "Sticky messages"
+      },
+      "temporary-voice": {
+        "creators": "Join channels"
+      },
+      "counting": {
+        "maxLives": "Lives"
+      },
+      "leveling": {
+        "levelUpChannelId": "Level up channel"
+      },
+      "leveling-messages": {
+        "messages": {
+          "levelUp": {
+            "content": "Level up message",
+            "places": "Level up: places",
+            "line": "Level up: line",
+            "lineMany": "Level up: line for several"
+          },
+          "weekly": {
+            "content": "Weekly winners message",
+            "places": "Weekly winners: places",
+            "line": "Weekly winners: line",
+            "lineMany": "Weekly winners: line for several"
+          },
+          "monthly": {
+            "content": "Monthly winners message",
+            "places": "Monthly winners: places",
+            "line": "Monthly winners: line",
+            "lineMany": "Monthly winners: line for several"
+          }
+        }
+      },
+      "welcome": {
+        "messages": {
+          "welcome": {
+            "enabled": "Welcome message",
+            "channelId": "Welcome channel",
+            "bots": "Welcome bots",
+            "content": "Welcome message text"
+          },
+          "leave": {
+            "enabled": "Leave message",
+            "channelId": "Leave channel",
+            "bots": "Say goodbye to bots",
+            "content": "Leave message text"
+          }
+        },
+        "joinRoles": {
+          "enabled": "Join roles",
+          "memberRoles": "Roles for members",
+          "botRoles": "Roles for bots"
+        }
+      },
+      "messages": {
+        "content": {
+          "parts": "Message"
+        }
+      },
+      "commands": {
+        "allowed": "Allowed",
+        "notAllowed": "Not allowed"
+      },
+      "tickets": {
+        "typeIds": "Ticket types"
+      },
+      "ticket-types": {
+        "questions": "Questions"
+      }
+    }
+  },
   "permissionNames": {
     "Administrator": "Administrator",
     "BanMembers": "Ban Members",
