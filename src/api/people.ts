@@ -1,6 +1,6 @@
 import type { Client, Guild } from 'discord.js';
 
-import type { PublicPerson, ServerMember } from 'api/types';
+import type { CasePerson, PublicPerson, ServerMember } from 'api/types';
 
 import { RecentCache } from 'utility/cache';
 import { fetchMember } from 'utility/discord';
@@ -56,6 +56,23 @@ export async function peopleOf(guild: Guild, userIds: string[]): Promise<ServerM
       if (member) return { id, name: member.displayName };
       const user = await guild.client.users.fetch(id).catch(() => null);
       return user ? { id, name: user.displayName } : null;
+    }),
+  );
+  return found.filter((person) => person !== null);
+}
+
+/**
+ * People with their pictures and whether they're still on the server, from the server, or else from Discord, leaving out anyone it
+ * doesn't know anymore. For moderation cases, which are often about people who left or were banned.
+ */
+export async function membersOf(guild: Guild, userIds: string[]): Promise<CasePerson[]> {
+  const picture = { extension: 'webp', size: AVATAR_SIZE } as const;
+  const found = await Promise.all(
+    [...new Set(userIds)].map(async (id): Promise<CasePerson | null> => {
+      const member = guild.members.cache.get(id) ?? (await guild.members.fetch(id).catch(() => null));
+      if (member) return { id, name: member.displayName, username: member.user.username, avatar: member.displayAvatarURL(picture), isMember: true };
+      const user = await guild.client.users.fetch(id).catch(() => null);
+      return user && { id, name: user.displayName, username: user.username, avatar: user.displayAvatarURL(picture), isMember: false };
     }),
   );
   return found.filter((person) => person !== null);

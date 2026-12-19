@@ -77,6 +77,7 @@ import {
   saveSuggestionSettings,
   saveSuggestionStatus,
 } from 'api/suggestions';
+import { getCaseList, getCasePage, liftCaseHere, removeCase, saveCaseEnd, saveCaseReason } from 'api/cases';
 import { getStickies, saveStickies } from 'api/sticky';
 import { getTempVoice, saveTempVoice } from 'api/tempVoice';
 import {
@@ -208,6 +209,23 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
     }
   }
 
+  if (page === 'cases' && action) {
+    switch ([request.method, step].filter(Boolean).join(' ')) {
+      case 'GET':
+        return getCasePage(access, action);
+      case 'PUT':
+        return saveCaseReason(access, action, await body());
+      case 'DELETE':
+        return removeCase(access, action);
+      case 'PUT end':
+        return saveCaseEnd(access, action, await body());
+      case 'POST lift':
+        return liftCaseHere(access, action, await body());
+      default:
+        throw new ApiError('notFound');
+    }
+  }
+
   if (page === 'suggestions' && action && !step) {
     switch (request.method) {
       case 'GET':
@@ -291,6 +309,8 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
       return getSuggestionSettings(access);
     case 'PUT suggestions':
       return saveSuggestionSettings(access, await body());
+    case 'GET cases':
+      return getCaseList(access, searchParams.get('type'), searchParams.get('search'), searchParams.get('page'));
     case 'GET insights':
       return getInsights(access, searchParams.get('range'));
     case 'GET suggestion-list':

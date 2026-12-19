@@ -1021,6 +1021,12 @@ export interface CustomMessageSaveInput {
 /** Why something wasn't done. */
 export type ApiErrorCode =
   | 'unauthorized'
+  /** They can't moderate members, which a server's cases need. */
+  | 'notModerator'
+  /** A case can't be changed by them, or not anymore: its answer says why. */
+  | 'caseIssue'
+  /** A timeout or ban isn't on anymore, so its end can't be changed. */
+  | 'notRunning'
   /** There's no such server, or the bot isn't on it. */
   | 'notFound'
   /** They aren't allowed to manage the server. */
@@ -1218,6 +1224,97 @@ export interface SuggestionListAnswer {
   statuses: SuggestionStatus[];
   /** The authors, by name. */
   people: ServerMember[];
+}
+
+export type CaseType = 'warn' | 'timeout' | 'untimeout' | 'kick' | 'ban' | 'unban';
+
+/** Someone a case is about or who made it, with whether they're still on the server. */
+export interface CasePerson extends ServerMember {
+  username: string;
+  avatar: string;
+  isMember: boolean;
+}
+
+/**
+ * Why a case can't be changed, deleted or ended by whoever looks at it, like in Discord: it's about them (`ownCase`), they or the bot
+ * lack a permission (`noPermission`, `missing`), the member is above them or the bot (`aboveYou`, `aboveMe`), admins can't be timed out
+ * (`admin`), they left (`notMember`), or Discord couldn't be asked (`memberUnknown`, `banUnknown`).
+ */
+export type CaseIssue =
+  | { kind: 'self' | 'bot' | 'owner' | 'ownCase' | 'memberUnknown' | 'banUnknown' | 'notMember' | 'aboveYou' | 'aboveMe' | 'admin' }
+  | { kind: 'missing' | 'noPermission'; permission: string };
+
+export interface CaseSummary {
+  id: string;
+  /** Counted per server, like case 12. */
+  number: number;
+  type: CaseType;
+  userId: string;
+  /** Null when Discord's audit log didn't say. */
+  moderatorId: string | null;
+  reason: string | null;
+  createdAt: number;
+  /** When a timeout or temporary ban runs out, or null for ones that don't. */
+  expiresAt: number | null;
+  /** When it was ended before it ran out, like by an unban. */
+  endedAt: number | null;
+}
+
+/** GET /servers/:id/cases?type=&search=&page=: a page of the server's cases, newest first, for those who can moderate members. */
+export interface CaseListAnswer {
+  cases: CaseSummary[];
+  /** The type listed, or null for all of them. */
+  type: CaseType | null;
+  /** The member searched for, by ID or name, or empty for everyone. */
+  search: string;
+  /** How many of each type the search finds, for the filter. */
+  counts: Record<CaseType, number>;
+  /** How many the filter finds, and the page shown of all pages, counted from 1. */
+  total: number;
+  page: number;
+  pages: number;
+  /** The types in the order they're shown in. */
+  types: CaseType[];
+  people: CasePerson[];
+}
+
+/** GET /servers/:id/cases/:caseId: a case with what's related to it, and what whoever asks may do with it. */
+export interface CaseAnswer extends CaseSummary {
+  /** The case that ended this one, and the ones this one ended. */
+  related: (CaseSummary & { endedThis: boolean })[];
+  /** Why they can't change its reason or delete it, or null if they can. */
+  changeIssue: CaseIssue | null;
+  /** Why they can't delete it, past `changeIssue`: deleting a temporary ban that's on makes it one for good, which needs Ban Members. */
+  deleteIssue: CaseIssue | null;
+  /** Whether it's a timeout or ban that's still on, so its end can be changed or it can be ended now. */
+  isRunning: boolean;
+  /** Whether it's a temporary ban that's still on, which deleting makes one for good. */
+  isRunningTempBan: boolean;
+  /** The longest a timeout or ban can run from now, in days. */
+  maxDays: number;
+  limits: { reason: number };
+  people: CasePerson[];
+}
+
+/** PUT /servers/:id/cases/:caseId: its new reason, or null to take it away. */
+export interface CaseReasonInput {
+  reason: string | null;
+}
+
+/** PUT /servers/:id/cases/:caseId/end: when a running timeout or ban ends now, or null to make a ban one for good. */
+export interface CaseEndInput {
+  expiresAt: number | null;
+}
+
+/** POST /servers/:id/cases/:caseId/lift: end a running timeout or ban right away, as a case of its own, with why. */
+export interface CaseLiftInput {
+  reason: string | null;
+}
+
+/** What changing a case's end or ending it says, besides the case: whether it was over already, so only its case ended. */
+export interface CaseLiftAnswer {
+  case: CaseAnswer;
+  alreadyOver: boolean;
 }
 
 /** DELETE /servers/:id/suggestion-list?status=&post=keep: how many were deleted. */

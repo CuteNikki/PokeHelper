@@ -136,3 +136,20 @@ export const getRelatedCases = (modCase: ModCase) =>
     orderBy: { createdAt: 'asc' },
     take: DiscordLimits.buttonsPerRow,
   });
+
+/**
+ * A page of a server's cases, newest first, of one type or all, about some people or everyone, with how many there are of each type
+ * for the same people.
+ */
+export async function listServerCases(guildId: string, type: ModCaseType | null, userIds: string[] | null, skip: number, take: number) {
+  const where: Prisma.ModCaseWhereInput = { guildId, ...(userIds && { userId: { in: userIds } }) };
+  const [cases, groups] = await Promise.all([
+    prisma.modCase.findMany({ where: { ...where, ...(type && { type }) }, orderBy: [{ createdAt: 'desc' }, { number: 'desc' }], skip, take }),
+    prisma.modCase.groupBy({ by: ['type'], where, _count: { _all: true } }),
+  ]);
+  const counts = Object.fromEntries(CASE_TYPES.map((each) => [each, groups.find((group) => group.type === each)?._count._all ?? 0])) as Record<
+    ModCaseType,
+    number
+  >;
+  return { cases, counts };
+}

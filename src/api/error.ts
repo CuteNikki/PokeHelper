@@ -3,6 +3,9 @@ import type { ApiErrorAnswer, ApiErrorCode } from 'api/types';
 const STATUS: Partial<Record<ApiErrorCode, number>> = {
   unauthorized: 401,
   forbidden: 403,
+  notModerator: 403,
+  caseIssue: 409,
+  notRunning: 409,
   notFound: 404,
   gone: 404,
   outdated: 409,
