@@ -6,7 +6,6 @@ import {
   type Guild,
   type GuildMember,
   LabelBuilder,
-  messageLink,
   MessageFlags,
   ModalBuilder,
   type ModalSubmitInteraction,
@@ -30,7 +29,6 @@ import {
   getSuggestionTimesSince,
   getSuggestionVoters,
   type GuildSuggestions,
-  setSuggestionStatus,
   type Suggestion,
   type SuggestionStatus,
   updateSuggestion,
@@ -43,11 +41,10 @@ import { formatDuration, HOUR } from 'utility/duration';
 import { textIcon } from 'utility/emojis';
 import { getTranslate, guildTranslate, type Translate } from 'utility/i18next';
 import { logger } from 'utility/logger';
-import { KeyedQueue } from 'utility/queue';
 import { createResponse, sendError, sendResponse } from 'utility/response';
 import { missingBotPermissions } from 'utility/settings';
+import { changeSuggestionStatus, suggestionQueue } from 'utility/suggestions/actions';
 import {
-  buildStatusDm,
   buildSuggestionMessage,
   buildVoterList,
   isVotingOpen,
@@ -72,7 +69,6 @@ const STATUS_INPUT_ID = 'status';
 const REASON_INPUT_ID = 'reason';
 
 /** One change to a suggestion at a time, so quick votes don't edit its post with counts that are already outdated. */
-const queue = new KeyedQueue();
 
 /** Whether someone may set a suggestion's status: whoever can manage the server, or has one of the staff roles. */
 export const canManageSuggestions = (member: GuildMember, config: Pick<GuildSuggestions, 'staffRoleIds'> | null) =>
@@ -187,16 +183,6 @@ export async function handleSuggestionForm(interaction: ModalSubmitInteraction) 
   return interaction.editReply(createResponse(t(key, { number: suggestion.number, url: message.url }), 'success'));
 }
 
-/** Edit a suggestion's post to show what it is now. A post that's gone is forgotten. */
-async function refreshPost(guild: Guild, suggestion: Suggestion) {
-  if (!suggestion.messageId) return;
-  const channel = guild.channels.cache.get(suggestion.channelId);
-  if (!channel?.isTextBased()) return;
-  const message = await channel.messages.fetch(suggestion.messageId).catch(() => null);
-  if (!message) return;
-  await message.edit(buildSuggestionMessage(suggestion, await countSuggestionVotes(suggestion.id), guildTranslate(guild)));
-}
-
 /** A vote button: vote, switch the vote or take it back, and show the new counts on the post. */
 async function vote(interaction: ButtonInteraction<'cached'>, up: boolean, t: Translate) {
   // The post is updated with the new counts, so the press only needs an answer
@@ -205,7 +191,7 @@ async function vote(interaction: ButtonInteraction<'cached'>, up: boolean, t: Tr
   if (!suggestion) return sendError(interaction, t('suggestions.post.gone'));
   if (!isVotingOpen(suggestion.status)) return sendError(interaction, t('suggestions.post.closed'));
 
-  return queue.run(suggestion.id, async () => {
+  return suggestionQueue.run(suggestion.id, async () => {
     // Read again, as staff may have decided it or it may have been deleted while waiting in the queue
     const current = await getSuggestion(suggestion.id);
     if (!current) return sendError(interaction, t('suggestions.post.gone'));
@@ -216,9 +202,9 @@ async function vote(interaction: ButtonInteraction<'cached'>, up: boolean, t: Tr
 }
 
 /** The popup staff set a suggestion's status in, which shows who suggested it, also when it's anonymous. */
-function buildStatusModal(suggestion: Suggestion, authorName: string, t: Translate) {
+export function buildStatusModal(suggestion: Suggestion, authorName: string, t: Translate, customId = `${SUGGESTION_STATUS_PREFIX}${suggestion.id}`) {
   return new ModalBuilder()
-    .setCustomId(`${SUGGESTION_STATUS_PREFIX}${suggestion.id}`)
+    .setCustomId(customId)
     .setTitle(t('suggestions.manage.title', { number: suggestion.number }).slice(0, DiscordLimits.modalTitleLength))
     .addTextDisplayComponents(
       new TextDisplayBuilder().setContent(t(suggestion.anonymous ? 'suggestions.manage.authorAnonymous' : 'suggestions.manage.author', { user: authorName })),
@@ -300,15 +286,6 @@ export async function handleSuggestionButton(interaction: ButtonInteraction) {
   }
 }
 
-/** Tell the author their suggestion has a new status, in their DMs, in the server's language. Someone who doesn't take DMs isn't told. */
-async function sendStatusDm(guild: Guild, suggestion: Suggestion) {
-  const url = suggestion.messageId ? messageLink(suggestion.channelId, suggestion.messageId, guild.id) : null;
-  const user = await guild.client.users.fetch(suggestion.authorId).catch(() => null);
-  await user
-    ?.send(buildStatusDm(suggestion, guild.name, url, guildTranslate(guild)))
-    .catch((error: unknown) => logger.debug(error, `Couldn't tell ${suggestion.authorId} about suggestion #${suggestion.number}`));
-}
-
 /** The status popup was sent: save the status and reason, update the post, and tell the author if it changed. */
 export async function handleStatusModal(interaction: ModalSubmitInteraction) {
   const t = getTranslate(interaction.locale);
@@ -326,17 +303,8 @@ export async function handleStatusModal(interaction: ModalSubmitInteraction) {
   const status = picked as SuggestionStatus;
   const reason = interaction.fields.getTextInputValue(REASON_INPUT_ID).trim() || null;
 
-  const { updated, changed } = await queue.run(suggestion.id, async () => {
-    // Compared with what it was right before, not when the popup was sent, as other staff can have changed it meanwhile
-    const before = (await getSuggestion(suggestion.id)) ?? suggestion;
-    const saved = await setSuggestionStatus(suggestion.id, status, reason, interaction.user.id);
-    await refreshPost(interaction.guild, saved).catch((error: unknown) =>
-      logger.warn(error, `Couldn't update the post of suggestion #${saved.number} in guild ${saved.guildId}`),
-    );
-    return { updated: saved, changed: saved.status !== before.status || saved.reason !== before.reason };
-  });
-
-  if (changed && status !== 'pending' && config?.dmAuthor && updated.authorId !== interaction.user.id) await sendStatusDm(interaction.guild, updated);
+  const updated = await changeSuggestionStatus(interaction.guild, suggestion.id, status, reason, interaction.user.id);
+  if (!updated) return interaction.editReply(createResponse(t('suggestions.post.gone'), 'error'));
 
   const statusText = `${textIcon(STATUS_ICONS[status])} ${t(`suggestions.status.${status}`)}`;
   return interaction.editReply(createResponse(t('suggestions.manage.saved', { number: updated.number, status: statusText }), 'success'));

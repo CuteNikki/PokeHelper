@@ -81,7 +81,41 @@ export const deleteSuggestionByMessage = async (messageId: string) => prisma.sug
 /** Forget the suggestions whose posts were deleted at once, like with a purge. */
 export const deleteSuggestionsByMessages = async (messageIds: string[]) => prisma.suggestion.deleteMany({ where: { messageId: { in: messageIds } } });
 
+/** A server's suggestion, or null if it has none with that ID. */
+export const getGuildSuggestion = async (guildId: string, id: string) => prisma.suggestion.findFirst({ where: { id, guildId } });
+
+/** A page of a server's suggestions, newest first, all of them or the ones with a status, and how many there are. */
+export async function listSuggestions(guildId: string, status: SuggestionStatus | null, skip: number, take: number) {
+  const where = { guildId, ...(status && { status }) };
+  const [suggestions, total] = await Promise.all([
+    prisma.suggestion.findMany({ where, orderBy: { number: 'desc' }, skip, take }),
+    prisma.suggestion.count({ where }),
+  ]);
+  return { suggestions, total };
+}
+
+/** How many suggestions a server has with each status. */
+export async function countSuggestionsByStatus(guildId: string): Promise<Record<SuggestionStatus, number>> {
+  const groups = await prisma.suggestion.groupBy({ by: ['status'], where: { guildId }, _count: { _all: true } });
+  const count = (status: SuggestionStatus) => groups.find((group) => group.status === status)?._count._all ?? 0;
+  return { pending: count('pending'), approved: count('approved'), planned: count('planned'), implemented: count('implemented'), denied: count('denied') };
+}
+
+/** A server's suggestions with a status, to delete them with their posts. */
+export const getSuggestionsWithStatus = async (guildId: string, status: SuggestionStatus) => prisma.suggestion.findMany({ where: { guildId, status } });
+
+/** Delete some of a server's suggestions with their votes, only ones of that server. How many were deleted. */
+export const deleteSuggestions = async (guildId: string, ids: string[]) => (await prisma.suggestion.deleteMany({ where: { guildId, id: { in: ids } } })).count;
+
 // Votes
+
+/** How many voted for and against each of some suggestions, by their ID. One without votes has none on both sides. */
+export async function countVotesOf(suggestionIds: string[]): Promise<Map<string, SuggestionVotes>> {
+  const groups = await prisma.suggestionVote.groupBy({ by: ['suggestionId', 'up'], where: { suggestionId: { in: suggestionIds } }, _count: { _all: true } });
+  const votes = new Map(suggestionIds.map((id) => [id, { up: 0, down: 0 }]));
+  for (const group of groups) votes.get(group.suggestionId)![group.up ? 'up' : 'down'] = group._count._all;
+  return votes;
+}
 
 /** How many voted for and against a suggestion. */
 export async function countSuggestionVotes(suggestionId: string): Promise<SuggestionVotes> {
