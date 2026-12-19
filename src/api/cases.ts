@@ -1,7 +1,7 @@
 import type { Guild } from 'discord.js';
 
 import type { Access } from 'api/access';
-import { asFields, asOneOf, asText, orNull } from 'api/content';
+import { asFields, asOneOf, asText, orNull, SNOWFLAKE } from 'api/content';
 import { ApiError } from 'api/error';
 import { membersOf } from 'api/people';
 import type { CaseAnswer, CaseIssue, CaseListAnswer, CaseLiftAnswer, CaseSummary } from 'api/types';
@@ -20,7 +20,6 @@ import { DAY } from 'utility/duration';
 const LIST_PAGE_SIZE = 20;
 /** How many members a search by name looks for. */
 const SEARCH_LIMIT = 25;
-const SNOWFLAKE = /^\d{17,20}$/;
 
 const asType = asOneOf(CASE_TYPES);
 

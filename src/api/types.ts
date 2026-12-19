@@ -1236,6 +1236,11 @@ export interface CommandOverwrite {
   allow: boolean;
 }
 
+/** GET /servers/:id/member-search: the members whose names start with the text, or whose ID it is. */
+export interface MemberSearchAnswer {
+  members: CasePerson[];
+}
+
 /** One of the bot's commands, as Discord lists it in the server's settings. */
 export interface CommandInfo {
   id: string;
@@ -1257,8 +1262,8 @@ export interface CommandsAnswer {
   commands: CommandInfo[];
   /** The permissions of each command, by its ID or the application's, leaving out those without any. */
   overwrites: Record<string, CommandOverwrite[]>;
-  /** The members the permissions are about, by name. */
-  people: ServerMember[];
+  /** The members the permissions are about. */
+  people: CasePerson[];
   /** Whether whoever asks can manage roles, which Discord needs to change command permissions. */
   canManageRoles: boolean;
   /** The most permissions a command can have. */
@@ -1267,7 +1272,7 @@ export interface CommandsAnswer {
 
 export type CaseType = 'warn' | 'timeout' | 'untimeout' | 'kick' | 'ban' | 'unban';
 
-/** Someone a case is about or who made it, with whether they're still on the server. */
+/** Someone a case or command permission is about, or who made a case, with whether they're still on the server. */
 export interface CasePerson extends ServerMember {
   username: string;
   avatar: string;

@@ -95,8 +95,11 @@ const asId: Check<string> = (value) => {
   return value;
 };
 
+/** What Discord's IDs look like. */
+export const SNOWFLAKE = /^\d{16,20}$/;
+
 export const asSnowflake: Check<string> = (value) => {
-  if (typeof value !== 'string' || !/^\d{16,20}$/.test(value)) throw invalid();
+  if (typeof value !== 'string' || !SNOWFLAKE.test(value)) throw invalid();
   return value;
 };
 

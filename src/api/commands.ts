@@ -1,9 +1,10 @@
 import { ApplicationCommandPermissionType, ApplicationCommandType } from 'discord.js';
 
 import type { Access } from 'api/access';
+import { SNOWFLAKE } from 'api/content';
 import { ApiError } from 'api/error';
-import { peopleOf } from 'api/people';
-import type { CommandInfo, CommandOverwrite, CommandsAnswer, CommandTargetType } from 'api/types';
+import { membersOf } from 'api/people';
+import type { CommandInfo, CommandOverwrite, CommandsAnswer, CommandTargetType, MemberSearchAnswer } from 'api/types';
 
 import { RecentCache } from 'utility/cache';
 
@@ -11,6 +12,8 @@ import { RecentCache } from 'utility/cache';
 const COMMANDS_LIFETIME = 10 * 60 * 1000;
 /** The most permissions Discord takes for a command. */
 const MAX_OVERWRITES = 100;
+/** How many members a search finds at most, which is what fits in the list to pick from. */
+const SEARCH_LIMIT = 10;
 
 const KINDS: Partial<Record<ApplicationCommandType, CommandInfo['kind']>> = {
   [ApplicationCommandType.ChatInput]: 'slash',
@@ -63,8 +66,20 @@ export async function getCommandPermissions(access: Access): Promise<CommandsAns
     allChannelsId: (BigInt(guild.id) - 1n).toString(),
     commands: list,
     overwrites,
-    people: await peopleOf(guild, userIds),
+    people: await membersOf(guild, userIds),
     canManageRoles: member.permissions.has('ManageRoles'),
     limit: MAX_OVERWRITES,
   };
+}
+
+/** The members whose names start with the text, or whose ID it is, to give their own permissions for commands. */
+export async function searchMembers(access: Access, search: string | null): Promise<MemberSearchAnswer> {
+  const text = (search ?? '').trim().slice(0, 100);
+  if (!text) return { members: [] };
+  const { guild } = access;
+  if (SNOWFLAKE.test(text)) return { members: (await membersOf(guild, [text])).filter((person) => person.isMember) };
+  const found = await guild.members.search({ query: text, limit: SEARCH_LIMIT }).catch(() => {
+    throw new ApiError('unavailable');
+  });
+  return { members: await membersOf(guild, [...found.keys()]) };
 }
