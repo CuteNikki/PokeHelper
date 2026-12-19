@@ -461,7 +461,7 @@
     }
   },
   "casesPage": {
-    "title": "Moderationsfälle",
+    "title": "Moderation",
     "noReason": "Kein Grund angegeben.",
     "notModerator": {
       "title": "Nur für die Moderation",
@@ -512,7 +512,7 @@
     },
     "item": {
       "title": "Fall {number}",
-      "back": "Moderationsfälle",
+      "back": "Moderation",
       "left": "nicht auf dem Server",
       "unknownUser": "Discord kennt die Person nicht mehr",
       "unknownModerator": "Unbekannt, das Audit-Log von Discord hat es nicht verraten",

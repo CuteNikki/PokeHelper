@@ -461,7 +461,7 @@
     }
   },
   "casesPage": {
-    "title": "Moderation cases",
+    "title": "Moderation",
     "noReason": "No reason given.",
     "notModerator": {
       "title": "Only for moderators",
@@ -512,7 +512,7 @@
     },
     "item": {
       "title": "Case {number}",
-      "back": "Moderation cases",
+      "back": "Moderation",
       "left": "not on the server",
       "unknownUser": "Discord doesn't know them anymore",
       "unknownModerator": "Unknown, Discord's audit log didn't say",
