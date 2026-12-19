@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { cache } from 'react';
 
 import { AdminServerPage } from '@/components/admin/server-page';
-import { fetchAdminServer } from '@/lib/bot';
+import { fetchAdminMembers, fetchAdminServer } from '@/lib/bot';
 import { orNotFound } from '@/lib/servers';
 import { requireSession } from '@/lib/session';
 
@@ -14,5 +14,8 @@ export async function generateMetadata({ params }: PageProps<'/dashboard/admin/[
 }
 
 export default async function Page({ params }: PageProps<'/dashboard/admin/[serverId]'>) {
-  return <AdminServerPage server={await getServer((await params).serverId)} />;
+  const { serverId } = await params;
+  const { user } = await requireSession();
+  const [server, members] = await Promise.all([getServer(serverId), orNotFound(fetchAdminMembers(user.id, serverId, {}))]);
+  return <AdminServerPage server={server} members={members} />;
 }

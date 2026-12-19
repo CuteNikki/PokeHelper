@@ -430,7 +430,13 @@
       "rolesUncounted": "Mitgliederzahlen erscheinen, sobald der Bot alle Mitglieder des Servers kennt.",
       "noEmojis": "Keine Emojis.",
       "noStickers": "Keine Sticker.",
-      "locked": "{name} (gesperrt, der Server hat seine Boosts verloren)"
+      "locked": "{name} (gesperrt, der Server hat seine Boosts verloren)",
+      "searchMembers": "Nach Name oder ID suchen",
+      "noMembers": "Keine Mitglieder gefunden.",
+      "loadMore": "Mehr laden",
+      "memberJoined": "Beigetreten am {date}",
+      "bot": "Bot",
+      "moreRoles": "+{count}"
     }
   },
   "errors": {

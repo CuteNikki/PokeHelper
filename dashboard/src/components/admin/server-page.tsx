@@ -1,10 +1,11 @@
 'use client';
 
-import type { AdminChannel, AdminEmoji, AdminInvite, AdminRole, AdminServerAnswer, AdminSticker } from 'bot/api';
+import type { AdminChannel, AdminEmoji, AdminInvite, AdminMembersAnswer, AdminRole, AdminServerAnswer, AdminSticker } from 'bot/api';
 import { cn } from 'cn';
 import { ChevronDown, EyeOff, ExternalLink, Hash, type LucideIcon, Megaphone, MessagesSquare, Radio, Sticker, Volume2 } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 
+import { Members, MembersSkeleton, roleColor } from '@/components/admin/members';
 import { useTimeZone } from '@/components/local-time';
 import { PageHeader } from '@/components/page-header';
 import { ServerIcon } from '@/components/server-icon';
@@ -92,11 +93,7 @@ function Role({ role }: { role: AdminRole }) {
   const tags = [role.isAdmin && t('admin'), role.isManaged && t('managed')].filter(Boolean);
   return (
     <li className='flex items-center gap-2 px-3 py-2 text-sm'>
-      <span
-        aria-hidden
-        className='size-3 shrink-0 rounded-full bg-muted-foreground/40'
-        style={role.color ? { backgroundColor: `#${role.color.toString(16).padStart(6, '0')}` } : undefined}
-      />
+      <span aria-hidden className='size-3 shrink-0 rounded-full bg-muted-foreground/40' style={{ backgroundColor: roleColor(role.color) }} />
       <span className='min-w-0 flex-1 truncate'>{role.name}</span>
       {tags.length > 0 && <span className='shrink-0 text-xs text-muted-foreground'>{tags.join(', ')}</span>}
       {role.members !== null && <span className='w-12 shrink-0 text-right text-xs text-muted-foreground tabular-nums'>{format.number(role.members)}</span>}
@@ -179,7 +176,7 @@ function useFeaturesInUse(features: AdminServerAnswer['features']) {
 }
 
 /** Everything the bot can tell about one of its servers. */
-export function AdminServerPage({ server }: { server: AdminServerAnswer }) {
+export function AdminServerPage({ server, members }: { server: AdminServerAnswer; members: AdminMembersAnswer }) {
   const t = useTranslations('admin');
   const format = useFormatter();
   const timeZone = useTimeZone();
@@ -283,6 +280,10 @@ export function AdminServerPage({ server }: { server: AdminServerAnswer }) {
           </Block>
         </div>
 
+        <Block title={t('server.members')}>
+          <Members serverId={server.id} first={members} roles={server.roles} />
+        </Block>
+
         <Block title={t('server.emojis')}>
           {server.emojis.length > 0 ? (
             <ul className='flex flex-wrap gap-2'>
@@ -376,6 +377,9 @@ export function AdminServerSkeleton() {
           <Block title={t('server.channels')}>{rows}</Block>
           <Block title={t('server.roles')}>{rows}</Block>
         </div>
+        <Block title={t('server.members')}>
+          <MembersSkeleton />
+        </Block>
         <Block title={t('server.emojis')}>
           <div className='flex flex-wrap gap-2'>
             {Array.from({ length: LOADING.emojis }, (_, index) => (
