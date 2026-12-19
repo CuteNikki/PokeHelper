@@ -1202,6 +1202,10 @@
         "name": "einstellungen",
         "description": "Ändere Vorschlags-Kanal, Threads, anonyme Vorschläge, Team-Rollen und mehr"
       },
+      "list": {
+        "name": "liste",
+        "description": "Sieh dir die Vorschläge dieses Servers an, um ihren Status zu ändern oder sie zu löschen"
+      },
       "reset": {
         "name": "zurücksetzen",
         "description": "Setz die Vorschlags-Einstellungen dieses Servers zurück"

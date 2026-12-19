@@ -28,6 +28,7 @@ import { SETTINGS_CUSTOM_ID_PREFIX } from 'utility/settings';
 import { handleServerInfoModal, SERVER_INFO_PAGE_MODAL_PREFIX } from 'utility/serverInfo';
 import { STICKY_MODAL_PREFIX } from 'utility/sticky';
 import { handleStatusModal, handleSuggestionForm, SUGGESTION_FORM_ID, SUGGESTION_STATUS_PREFIX } from 'utility/suggestions/interactions';
+import { handleSuggestionManageModal, SUGGESTION_MANAGE_PREFIX } from 'utility/suggestions/manage';
 import { handleStickyModal } from 'utility/stickyModal';
 import { handleTempVoiceModal } from 'utility/tempVoice/controls';
 import { TEMP_VOICE_EDIT_MODAL_PREFIX } from 'utility/tempVoice/panel';
@@ -59,6 +60,7 @@ export default new Event({
       else if (interaction.customId.startsWith(ROLE_MENU_CUSTOM_ID.newOnMessage)) await handleNewReactionMenuModal(interaction);
       else if (interaction.customId.startsWith(ROLE_MENU_CUSTOM_ID.moveTo)) await handleMoveReactionMenuModal(interaction);
       else if (interaction.customId.startsWith(SUGGESTION_STATUS_PREFIX)) await handleStatusModal(interaction);
+      else if (interaction.customId.startsWith(SUGGESTION_MANAGE_PREFIX)) await handleSuggestionManageModal(interaction);
       else if (interaction.customId.startsWith(CUSTOM_MESSAGE_CONFIG_ID.modal)) await handleCustomMessageModal(interaction);
       else if (interaction.customId.startsWith(PARTICIPANTS_PREFIX)) {
         if (interaction.inCachedGuild()) await handleParticipantsModal(interaction);

@@ -1560,6 +1560,12 @@
           "options": []
         },
         {
+          "id": "list",
+          "name": "list",
+          "description": "See this server's suggestions, and change their status or delete them",
+          "options": []
+        },
+        {
           "id": "reset",
           "name": "reset",
           "description": "Reset the suggestion settings of this server",

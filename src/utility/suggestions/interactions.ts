@@ -240,10 +240,7 @@ async function askForStatus(interaction: ButtonInteraction<'cached'>, t: Transla
   const [suggestion, config] = await Promise.all([getSuggestionByMessage(interaction.message.id), getGuildSuggestions(interaction.guildId)]);
   if (!suggestion) return sendError(interaction, t('suggestions.post.gone'));
   if (!canManageSuggestions(interaction.member, config)) return sendError(interaction, t('suggestions.manage.staffOnly'));
-  // The name from what's known already, as asking Discord could take too long
-  const author = interaction.guild.members.cache.get(suggestion.authorId)?.user ?? interaction.client.users.cache.get(suggestion.authorId);
-  const name = author ? `${author.displayName} (@${author.username})` : suggestion.authorId;
-  return interaction.showModal(buildStatusModal(suggestion, name, t));
+  return interaction.showModal(buildStatusModal(suggestion, authorNameOf(interaction.guild, suggestion), t));
 }
 
 /** The Votes button, or a button of the list of who voted: one side of the votes, for staff only, starting with who voted for it. */
@@ -286,6 +283,19 @@ export async function handleSuggestionButton(interaction: ButtonInteraction) {
   }
 }
 
+/** The status and reason given in a status popup, or null if the status isn't one there is. */
+export function readStatusModal(interaction: ModalSubmitInteraction): { status: SuggestionStatus; reason: string | null } | null {
+  const picked = interaction.fields.getRadioGroup(STATUS_INPUT_ID);
+  if (!picked || !SUGGESTION_STATUSES.includes(picked as SuggestionStatus)) return null;
+  return { status: picked as SuggestionStatus, reason: interaction.fields.getTextInputValue(REASON_INPUT_ID).trim() || null };
+}
+
+/** The name of a suggestion's author for the status popup, from what's known already, as asking Discord could take too long for a popup. */
+export function authorNameOf(guild: Guild, suggestion: Suggestion) {
+  const author = guild.members.cache.get(suggestion.authorId)?.user ?? guild.client.users.cache.get(suggestion.authorId);
+  return author ? `${author.displayName} (@${author.username})` : suggestion.authorId;
+}
+
 /** The status popup was sent: save the status and reason, update the post, and tell the author if it changed. */
 export async function handleStatusModal(interaction: ModalSubmitInteraction) {
   const t = getTranslate(interaction.locale);
@@ -298,10 +308,9 @@ export async function handleStatusModal(interaction: ModalSubmitInteraction) {
   // Checked again, as roles can have changed while the popup was open
   if (!canManageSuggestions(interaction.member, config)) return interaction.editReply(createResponse(t('suggestions.manage.staffOnly'), 'error'));
 
-  const picked = interaction.fields.getRadioGroup(STATUS_INPUT_ID);
-  if (!picked || !SUGGESTION_STATUSES.includes(picked as SuggestionStatus)) return interaction.editReply(createResponse(t('system.outdated'), 'error'));
-  const status = picked as SuggestionStatus;
-  const reason = interaction.fields.getTextInputValue(REASON_INPUT_ID).trim() || null;
+  const answer = readStatusModal(interaction);
+  if (!answer) return interaction.editReply(createResponse(t('system.outdated'), 'error'));
+  const { status, reason } = answer;
 
   const updated = await changeSuggestionStatus(interaction.guild, suggestion.id, status, reason, interaction.user.id);
   if (!updated) return interaction.editReply(createResponse(t('suggestions.post.gone'), 'error'));

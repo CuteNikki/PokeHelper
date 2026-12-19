@@ -1560,6 +1560,12 @@
           "options": []
         },
         {
+          "id": "list",
+          "name": "liste",
+          "description": "Sieh dir die Vorschläge dieses Servers an, um ihren Status zu ändern oder sie zu löschen",
+          "options": []
+        },
+        {
           "id": "reset",
           "name": "zurücksetzen",
           "description": "Setz die Vorschlags-Einstellungen dieses Servers zurück",

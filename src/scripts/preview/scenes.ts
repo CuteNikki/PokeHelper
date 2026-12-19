@@ -65,6 +65,47 @@ const DAY = 24 * HOUR;
 const ago = (ms: number) => new Date(Date.now() - ms);
 const from = (ms: number) => new Date(Date.now() + ms);
 
+/** Suggestions with every status and some votes, more than fit on one page. */
+async function seedSuggestions() {
+  await prisma.guildSuggestions.create({ data: { guildId: IDS.guild, channelId: IDS.general } });
+  const suggestions = [
+    {
+      text: 'A channel for trading shiny Pokémon, so trades stop getting lost in general.',
+      authorId: alex,
+      status: 'approved',
+      reason: 'Coming this weekend!',
+      up: [sam, robin, kim, jo],
+      down: [],
+    },
+    { text: 'Weekly raid nights on Fridays.', authorId: sam, status: 'planned', up: [alex, kim], down: [jo] },
+    { text: 'Let us pick a role color when we reach level 10.', authorId: robin, anonymous: true, status: 'pending', up: [alex], down: [sam] },
+    { text: 'A bot command that shows type matchups.', authorId: kim, status: 'implemented', reason: 'Try /pokedex!', up: [alex, sam, robin], down: [] },
+    { text: 'Delete the general channel.', authorId: jo, status: 'denied', reason: "We'd rather keep it.", up: [], down: [alex, sam, robin, kim] },
+    { text: 'Movie nights in the voice channel.', authorId: alex, status: 'pending', up: [robin], down: [] },
+    { text: 'Ping everyone for every message.', authorId: jo, status: 'denied', up: [], down: [alex, kim] },
+  ] as const;
+  for (const [index, suggestion] of suggestions.entries()) {
+    const decided = suggestion.status !== 'pending';
+    await prisma.suggestion.create({
+      data: {
+        guildId: IDS.guild,
+        number: index + 1,
+        authorId: suggestion.authorId,
+        anonymous: 'anonymous' in suggestion,
+        text: suggestion.text,
+        channelId: IDS.general,
+        messageId: snowflake(),
+        status: suggestion.status,
+        reason: 'reason' in suggestion ? suggestion.reason : null,
+        statusById: decided ? alex : null,
+        statusAt: decided ? ago((suggestions.length - index) * HOUR) : null,
+        createdAt: ago((suggestions.length - index) * DAY),
+        votes: { create: [...suggestion.up.map((userId) => ({ userId, up: true })), ...suggestion.down.map((userId) => ({ userId, up: false }))] },
+      },
+    });
+  }
+}
+
 /** Running and ended giveaways with entries, more than fit on one page. */
 async function seedGiveaways() {
   const giveaways = [
@@ -333,6 +374,22 @@ export const SCENES: Scene[] = [
     description: 'The giveaway list, a giveaway from it, and the ended ones',
     seed: seedGiveaways,
     steps: [{ command: '/giveaway list' }, { click: 'Manage' }, { click: 'Back' }, { click: 'gwm:list:ended:0:tab' }],
+  },
+  {
+    name: 'suggestion-list',
+    description: 'The suggestion list, a suggestion from it, changing its status, deleting it, and deleting all denied ones',
+    seed: seedSuggestions,
+    steps: [
+      { command: '/suggestion-config list' },
+      { click: 'sgm:list:all:1' },
+      { click: 'Manage' },
+      { click: 'Change status' },
+      { submit: { status: 'planned', reason: 'After the raid nights.' } },
+      { click: 'Delete' },
+      { click: 'Keep the post' },
+      { select: 'sgm:filter', values: ['denied'] },
+      { click: 'Delete all 2' },
+    ],
   },
   {
     name: 'counting',
