@@ -259,7 +259,8 @@ export interface SettingsPanelDefinition<C> {
   /** Text shown under the title, like where a role menu is posted. */
   header?: (config: C, context: SettingsContext, t: Translate) => string | null;
   /** Tips shown under the settings, from the translations: a list, or a list per category for panels with categories. */
-  tips?: (t: Translate) => unknown;
+  /** With what's set, for tips that depend on it, like ones about a kind of item. */
+  tips?: (t: Translate, config: C) => unknown;
   /** Buttons shown under the settings, for actions that aren't settings, like deleting a role menu. Panels with categories get the page shown. */
   footer?: (config: C, t: Translate, page: string) => ButtonBuilder[];
   /** Runs after any setting was saved, before the panel is shown again, like to update a posted role menu. */
@@ -786,7 +787,7 @@ export function createSettingsPanel<C>(definition: SettingsPanelDefinition<C>): 
         addSetting(container, context, definition.id, page, setting, config, t);
       });
 
-      const tips = tipsFor(definition.tips?.(t), page);
+      const tips = tipsFor(definition.tips?.(t, config), page);
       if (tips.length > 0) {
         container
           .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Large))
