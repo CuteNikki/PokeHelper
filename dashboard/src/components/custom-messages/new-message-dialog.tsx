@@ -13,15 +13,16 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { useLeaving } from '@/components/unsaved-provider';
+import { useStartOpen } from '@/hooks/use-start-open';
 import { serverPath } from '@/lib/pages';
 
 /** Asks what a new message is called and where it goes, then opens its page, where it's written. */
-export function NewMessageDialog({ server, maxName, isFull }: { server: ServerAnswer; maxName: number; isFull: boolean }) {
+export function NewMessageDialog({ server, maxName, isFull, startOpen }: { server: ServerAnswer; maxName: number; isFull: boolean; startOpen?: boolean }) {
   const t = useTranslations();
   const tPage = useTranslations('customMessagesPage');
   const { navigate } = useLeaving();
   const id = useId();
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(useStartOpen(startOpen, isFull));
   const [isCreating, startCreating] = useTransition();
   const [name, setName] = useState('');
   const [channelId, setChannelId] = useState<string | null>();

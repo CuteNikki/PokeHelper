@@ -70,7 +70,14 @@ function GiveawayRow({ server, giveaway }: { server: ServerAnswer; giveaway: Giv
   );
 }
 
-export function GiveawaysPage({ server, giveaways }: { server: ServerAnswer; giveaways: GiveawaysAnswer }) {
+interface GiveawaysPageProps {
+  server: ServerAnswer;
+  giveaways: GiveawaysAnswer;
+  /** Whether the dialog for a new one is open from the start. */
+  startNew?: boolean;
+}
+
+export function GiveawaysPage({ server, giveaways, startNew }: GiveawaysPageProps) {
   const t = useTranslations();
   const id = useId();
   const { answer, settings, change, bar } = useDraft({
@@ -97,7 +104,7 @@ export function GiveawaysPage({ server, giveaways }: { server: ServerAnswer; giv
       <Layout
         id={id}
         toggle={<Switch id={id} checked={settings.enabled} onCheckedChange={(enabled) => change(() => ({ enabled }))} />}
-        action={<NewGiveawayDialog server={server} answer={answer} isFull={drafts.length >= limits.drafts} />}
+        action={<NewGiveawayDialog server={server} answer={answer} isFull={drafts.length >= limits.drafts} startOpen={startNew} />}
         drafts={list(drafts, limits.drafts, t('giveawaysPage.list.noDrafts'))}
         running={list(ofStatus('active'), limits.active, t('giveawaysPage.list.noRunning'))}
         ended={list(ended, Math.max(answer.endedTotal, ended.length), t('giveawaysPage.list.noEnded'))}

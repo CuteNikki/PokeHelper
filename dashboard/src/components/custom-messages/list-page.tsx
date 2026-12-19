@@ -46,12 +46,19 @@ function MessageRow({ server, message }: { server: ServerAnswer; message: Custom
   );
 }
 
-export function CustomMessagesPage({ server, customMessages: { messages, limits } }: { server: ServerAnswer; customMessages: CustomMessagesAnswer }) {
+interface CustomMessagesPageProps {
+  server: ServerAnswer;
+  customMessages: CustomMessagesAnswer;
+  /** Whether the dialog for a new one is open from the start. */
+  startNew?: boolean;
+}
+
+export function CustomMessagesPage({ server, customMessages: { messages, limits }, startNew }: CustomMessagesPageProps) {
   const t = useTranslations();
   return (
     <>
       <PageHeader title={t('guides.custom-messages.title')} />
-      <Layout action={<NewMessageDialog server={server} maxName={limits.name} isFull={messages.length >= limits.messages} />}>
+      <Layout action={<NewMessageDialog server={server} maxName={limits.name} isFull={messages.length >= limits.messages} startOpen={startNew} />}>
         <ItemList count={messages.length} max={limits.messages} none={t('customMessagesPage.list.none')}>
           {messages.map((message) => (
             <MessageRow key={message.id} server={server} message={message} />

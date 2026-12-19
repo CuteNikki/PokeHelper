@@ -50,6 +50,9 @@ export const FEATURE_GROUPS: { label: keyof Messages['dashboard']['groups']; pag
 /** Which card of the overview a page has: its own, or its feature's. */
 export const cardOf = (page: FeaturePage): FeatureCardName => page.card?.name ?? page.feature;
 
+/** The address's search that opens a page's dialog for something new right away, which the overview's quick actions link with. */
+export const NEW_SEARCH = 'new';
+
 export const serverPath = (serverId: string, path?: string) => `/dashboard/${serverId}${path ? `/${path}` : ''}`;
 
 /** The feature whose settings are at an address of the dashboard, like `/dashboard/123/leveling`. */

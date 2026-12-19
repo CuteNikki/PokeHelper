@@ -20,6 +20,7 @@ import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useLeaving } from '@/components/unsaved-provider';
+import { useStartOpen } from '@/hooks/use-start-open';
 import { endsAtIn, GIVEAWAY_CHANNELS, isEndValid, isWinnerCount, NEW_DURATION, wholeMinute } from '@/lib/giveaways';
 import { serverPath } from '@/lib/pages';
 
@@ -34,19 +35,22 @@ interface NewGiveawayDialogProps {
   server: ServerAnswer;
   answer: GiveawaysAnswer;
   isFull: boolean;
+  /** Whether it's open from the start, as the page was opened from the overview's quick action. */
+  startOpen?: boolean;
 }
 
 /** Asks for what a giveaway can't be without, then opens its page, where everything else is set before it's started. */
-export function NewGiveawayDialog({ server, answer, isFull }: NewGiveawayDialogProps) {
+export function NewGiveawayDialog({ server, answer, isFull, startOpen }: NewGiveawayDialogProps) {
   const t = useTranslations();
   const tNew = useTranslations('giveawaysPage.new');
   const tSettings = useTranslations('giveawaysPage.settings');
   const { navigate } = useLeaving();
   const id = useId();
   const { limits } = answer;
-  const [isOpen, setIsOpen] = useState(false);
+  const opensAtStart = useStartOpen(startOpen, isFull);
+  const [isOpen, setIsOpen] = useState(opensAtStart);
   // When it was opened, which a date is checked against, as the page can't look at the clock while it draws
-  const [openedAt, setOpenedAt] = useState(0);
+  const [openedAt, setOpenedAt] = useState(() => (opensAtStart ? Date.now() : 0));
   const [isCreating, startCreating] = useTransition();
   const [prize, setPrize] = useState('');
   const [kind, setKind] = useState<Kind>('button');
