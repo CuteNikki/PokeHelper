@@ -202,7 +202,8 @@ export interface AdminInvite {
 
 /** GET /admin/servers/:id: everything about a server the bot can tell its developers. */
 export interface AdminServerAnswer extends AdminServerSummary {
-  owner: { id: string; name: string; avatar: string } | null;
+  /** Their username, and the name they picked to show everywhere, or null for none. */
+  owner: { id: string; name: string; globalName: string | null; avatar: string } | null;
   /** About how many are online, or null when Discord didn't say. */
   online: number | null;
   /** Null when the bot doesn't know all the members. */

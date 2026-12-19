@@ -108,7 +108,9 @@ export async function describeAnyServer(client: Client<true>, userId: string, gu
   return {
     ...summarize(guild),
     ownerName: owner?.user.username ?? null,
-    owner: owner ? { id: owner.id, name: owner.user.username, avatar: owner.displayAvatarURL({ size: AVATAR_SIZE }) } : null,
+    owner: owner
+      ? { id: owner.id, name: owner.user.username, globalName: owner.user.globalName, avatar: owner.user.displayAvatarURL({ size: AVATAR_SIZE }) }
+      : null,
     online: counted?.approximatePresenceCount ?? null,
     bots: knowsAllMembers(guild) ? guild.members.cache.filter((member) => member.user.bot).size : null,
     boostLevel: guild.premiumTier,

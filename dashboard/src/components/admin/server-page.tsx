@@ -46,6 +46,32 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
   );
 }
 
+/** The owner gets a line of their own, as their names and ID don't fit beside the other facts. */
+function Owner({ server }: { server: AdminServerAnswer }) {
+  const t = useTranslations('admin.server');
+  const { owner } = server;
+  const username = owner?.name ?? server.ownerName;
+  return (
+    <div className='col-span-full min-w-0'>
+      <dt className='text-xs text-muted-foreground'>{t('owner')}</dt>
+      <dd className='mt-1 flex items-center gap-3'>
+        {owner ? (
+          // eslint-disable-next-line @next/next/no-img-element -- Discord already has it in this size
+          <img src={owner.avatar} alt='' className='size-10 shrink-0 rounded-full' />
+        ) : (
+          <span className='size-10 shrink-0 rounded-full bg-muted' />
+        )}
+        <span className='grid min-w-0'>
+          <span className='truncate text-sm font-medium'>{owner?.globalName ?? username ?? server.ownerId}</span>
+          <span className='truncate text-xs text-muted-foreground tabular-nums'>
+            {[username && `@${username}`, server.ownerId].filter(Boolean).join(' · ')}
+          </span>
+        </span>
+      </dd>
+    </div>
+  );
+}
+
 function Channel({ channel }: { channel: AdminChannel }) {
   const t = useTranslations('admin.server');
   const Icon = CHANNEL_ICONS[channel.kind];
@@ -135,13 +161,7 @@ export function AdminServerPage({ server }: { server: AdminServerAnswer }) {
 
         <Block title={t('server.about')}>
           <dl className='grid grid-cols-2 gap-4 sm:grid-cols-3'>
-            <Fact label={t('server.owner')}>
-              {server.owner && (
-                // eslint-disable-next-line @next/next/no-img-element -- Discord already has it in this size
-                <img src={server.owner.avatar} alt='' className='size-5 shrink-0 rounded-full' />
-              )}
-              <span className='truncate'>{server.ownerName ?? server.ownerId}</span>
-            </Fact>
+            <Owner server={server} />
             <Fact label={t('server.members')}>{format.number(server.members)}</Fact>
             <Fact label={t('server.online')}>{server.online === null ? t('server.unknown') : format.number(server.online)}</Fact>
             <Fact label={t('server.bots')}>{server.bots === null ? t('server.unknown') : format.number(server.bots)}</Fact>
@@ -227,7 +247,7 @@ export function AdminServerPage({ server }: { server: AdminServerAnswer }) {
 }
 
 /** How many facts, channels and roles show while it loads. */
-const LOADING = { facts: 12, rows: 6 };
+const LOADING = { facts: 11, rows: 6 };
 
 export function AdminServerSkeleton() {
   const t = useTranslations('admin');
@@ -253,6 +273,20 @@ export function AdminServerSkeleton() {
         </div>
         <Block title={t('server.about')}>
           <dl className='grid grid-cols-2 gap-4 sm:grid-cols-3'>
+            <div className='col-span-full'>
+              <Skeleton className='my-0.5 h-3 w-16' />
+              <div className='mt-1 flex items-center gap-3'>
+                <Skeleton className='size-10 shrink-0 rounded-full' />
+                <span className='grid'>
+                  <span className='flex h-5 items-center'>
+                    <Skeleton className='h-4 w-28' />
+                  </span>
+                  <span className='flex h-4 items-center'>
+                    <Skeleton className='h-3 w-48' />
+                  </span>
+                </span>
+              </div>
+            </div>
             {Array.from({ length: LOADING.facts }, (_, index) => (
               <div key={index}>
                 <Skeleton className='my-0.5 h-3 w-16' />
