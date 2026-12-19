@@ -77,6 +77,7 @@ import {
   saveSuggestionSettings,
   saveSuggestionStatus,
 } from 'api/suggestions';
+import { getCommandPermissions } from 'api/commands';
 import { getCaseList, getCasePage, liftCaseHere, removeCase, saveCaseEnd, saveCaseReason } from 'api/cases';
 import { getStickies, saveStickies } from 'api/sticky';
 import { getTempVoice, saveTempVoice } from 'api/tempVoice';
@@ -309,6 +310,8 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
       return getSuggestionSettings(access);
     case 'PUT suggestions':
       return saveSuggestionSettings(access, await body());
+    case 'GET commands':
+      return getCommandPermissions(access);
     case 'GET cases':
       return getCaseList(access, searchParams.get('type'), searchParams.get('search'), searchParams.get('page'));
     case 'GET insights':

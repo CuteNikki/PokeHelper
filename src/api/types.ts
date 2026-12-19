@@ -1226,6 +1226,45 @@ export interface SuggestionListAnswer {
   people: ServerMember[];
 }
 
+/** Who or where a command permission is about: a role, a member or a channel, like in Discord's settings. */
+export type CommandTargetType = 'role' | 'user' | 'channel';
+
+/** A command's permission for a role, member or channel: allowed or not. */
+export interface CommandOverwrite {
+  id: string;
+  type: CommandTargetType;
+  allow: boolean;
+}
+
+/** One of the bot's commands, as Discord lists it in the server's settings. */
+export interface CommandInfo {
+  id: string;
+  name: string;
+  /** A slash command, or a menu on members or messages. */
+  kind: 'slash' | 'user' | 'message';
+  description: string;
+  /** The permissions it needs unless a role, member or channel says otherwise, null for everyone, empty for admins only. */
+  defaultPermissions: string[] | null;
+}
+
+/** GET /servers/:id/commands: the bot's commands and who may use them on the server, like Server Settings > Integrations in Discord. */
+export interface CommandsAnswer {
+  /** The ID that stands for all commands, whose permissions apply to every command without its own. */
+  applicationId: string;
+  /** The IDs that stand for everyone, which is the server's own, and for all channels. */
+  everyoneId: string;
+  allChannelsId: string;
+  commands: CommandInfo[];
+  /** The permissions of each command, by its ID or the application's, leaving out those without any. */
+  overwrites: Record<string, CommandOverwrite[]>;
+  /** The members the permissions are about, by name. */
+  people: ServerMember[];
+  /** Whether whoever asks can manage roles, which Discord needs to change command permissions. */
+  canManageRoles: boolean;
+  /** The most permissions a command can have. */
+  limit: number;
+}
+
 export type CaseType = 'warn' | 'timeout' | 'untimeout' | 'kick' | 'ban' | 'unban';
 
 /** Someone a case is about or who made it, with whether they're still on the server. */
