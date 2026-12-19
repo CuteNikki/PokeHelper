@@ -2,6 +2,30 @@
 
 What's new in Poke Helper, newest first. Small fixes aren't listed.
 
+## December 19, 2026
+
+**A more useful overview.** A server's overview in the dashboard starts with what needs you: suggestions waiting for an answer, tickets nobody claimed, giveaways that were never started, and features that are on but do nothing. Below that are the last 7 days at a glance, the latest cases and changes, and buttons to start a giveaway or write a message right away. The features below it take less room, one line each.
+
+**[Insights](/docs/dashboard) for your server.** See how many commands, buttons and menus were used, how many messages were written, and how many members joined and left, over the last 24 hours up to the last 12 months, each compared with the time before. Lists show the most used commands and features and the most active members and channels.
+
+**[Moderation cases](/docs/moderation) in the dashboard.** All of a server's warnings, timeouts, kicks and bans, filtered by type or searched by member. Each case has its own page, where you can change its reason, change when a timeout or ban ends, lift it early or delete the case. Only members who can moderate others see them.
+
+**[Who can use which command](/docs/dashboard), in the dashboard.** Pick the roles, members and channels for all commands at once, or give a command settings of its own. It's the same as Server Settings > Integrations in Discord, just easier to find. Log out and back in once, so the dashboard may change them for you.
+
+**[See who changed what](/docs/dashboard).** The new **History** page shows every change to your server's settings from the last 90 days, made in the dashboard or in Discord, with who made it and what each setting was before and after. Filter it by page or person.
+
+**Answer suggestions in the dashboard.** Go through all of your server's suggestions, give each a status and a reason, or delete ones you don't need anymore, also all with one status at once. In Discord, `/suggestion-config list` does the same.
+
+**[Giveaways on any message](/docs/giveaways).** A giveaway can run on a message that's already there, like an announcement, and members enter by reacting with the emoji you pick.
+
+**Set when a giveaway ends.** Besides how long it runs, a giveaway can end at a date and time you pick. Durations in the dashboard are typed in days, hours and minutes, and a draft keeps its planned end until it's started.
+
+**How much Poke Helper is used, on the [home page](/) and [status page](/status).** The number of servers and their members, and how many commands and uses there were, today and in total. Big public servers using the bot are shown on the home page too.
+
+**The guide for every page.** The **Docs** button at the top of each dashboard page opens the guide for it in a new tab.
+
+**One menu on phones.** On the website, your picture on the right opens everything in one place: your account, the guides, the language and the theme.
+
 ## December 17, 2026
 
 **Leaderboards are on the website for every server.** Leveling and counting leaderboards now start out public, so your server shows up on the [leaderboards](/leaderboard) and ranks with the others. Turn them off with **Public leaderboard** and **Public counting page** in the dashboard. Members can still hide themselves with `/privacy`.
@@ -23,6 +47,8 @@ What's new in Poke Helper, newest first. Small fixes aren't listed.
 **[Your own settings](/docs/dashboard) on the website.** Everything that's yours rather than a server's has its own place in the dashboard: set and change reminders, enter your birthday and pick where it's announced, save friend codes, and go away or come back. Open it with **Your settings** in the server list or the menu behind your picture.
 
 **Your data on the website.** Under **Privacy & data** you can hide yourself on the leaderboards, download everything the bot saved about you, or delete it all, without `/privacy`.
+
+**Previews for shared links.** A link to the website shows a picture of what's on the page when it's shared, like a server's leaderboard with its top members, the bot's status or a guide.
 
 ## December 16, 2026
 

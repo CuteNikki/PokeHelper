@@ -2,6 +2,30 @@
 
 Was es Neues bei Poke Helper gibt, das Neueste zuerst. Kleine Fehlerbehebungen stehen nicht dabei.
 
+## 19. Dezember 2026
+
+**Eine hilfreichere Übersicht.** Die Übersicht eines Servers im Dashboard beginnt mit dem, was dich braucht: Vorschläge, die auf eine Antwort warten, Tickets, die niemand übernommen hat, Gewinnspiele, die nie gestartet wurden, und Funktionen, die an sind, aber nichts tun. Darunter siehst du die letzten 7 Tage auf einen Blick, die neuesten Fälle und Änderungen, und Buttons, mit denen du direkt ein Gewinnspiel startest oder eine Nachricht schreibst. Die Funktionen darunter brauchen weniger Platz, eine Zeile pro Funktion.
+
+**[Insights](/docs/dashboard) für deinen Server.** Sieh, wie viele Befehle, Buttons und Menüs genutzt wurden, wie viele Nachrichten geschrieben wurden und wie viele Mitglieder beigetreten und gegangen sind, von den letzten 24 Stunden bis zu den letzten 12 Monaten, jeweils verglichen mit der Zeit davor. Listen zeigen die meistgenutzten Befehle und Funktionen und die aktivsten Mitglieder und Kanäle.
+
+**[Moderationsfälle](/docs/moderation) im Dashboard.** Alle Verwarnungen, Timeouts, Kicks und Banns eines Servers, nach Art gefiltert oder nach Mitglied gesucht. Jeder Fall hat seine eigene Seite, auf der du den Grund ändern, das Ende eines Timeouts oder Banns verschieben, ihn vorzeitig aufheben oder den Fall löschen kannst. Nur Mitglieder, die andere moderieren dürfen, sehen sie.
+
+**[Wer welchen Befehl nutzen darf](/docs/dashboard), im Dashboard.** Wähl die Rollen, Mitglieder und Kanäle für alle Befehle auf einmal, oder gib einem Befehl eigene Einstellungen. Das ist dasselbe wie Servereinstellungen > Integrationen in Discord, nur leichter zu finden. Melde dich einmal ab und wieder an, damit das Dashboard sie für dich ändern darf.
+
+**[Sehen, wer was geändert hat](/docs/dashboard).** Die neue Seite **Verlauf** zeigt jede Änderung an den Einstellungen deines Servers aus den letzten 90 Tagen, ob im Dashboard oder in Discord, mit wer sie gemacht hat und wie jede Einstellung vorher und nachher war. Filtern kannst du nach Seite oder Person.
+
+**Vorschläge im Dashboard beantworten.** Geh alle Vorschläge deines Servers durch, gib jedem einen Status und einen Grund, oder lösch die, die du nicht mehr brauchst, auch alle mit einem Status auf einmal. In Discord macht `/suggestion-config list` dasselbe.
+
+**[Gewinnspiele auf jeder Nachricht](/docs/giveaways).** Ein Gewinnspiel kann auf einer Nachricht laufen, die schon da ist, etwa einer Ankündigung, und Mitglieder machen mit, indem sie mit dem Emoji reagieren, das du aussuchst.
+
+**Festlegen, wann ein Gewinnspiel endet.** Statt wie lange es läuft, kann ein Gewinnspiel auch zu einem Datum und einer Uhrzeit enden, die du aussuchst. Dauern gibst du im Dashboard in Tagen, Stunden und Minuten ein, und ein Entwurf behält sein geplantes Ende, bis er gestartet wird.
+
+**Wie viel Poke Helper genutzt wird, auf der [Startseite](/) und der [Statusseite](/status).** Wie viele Server es sind und wie viele Mitglieder sie haben, und wie viele Befehle und Nutzungen es gab, heute und insgesamt. Große öffentliche Server, die den Bot nutzen, stehen auch auf der Startseite.
+
+**Die Anleitung zu jeder Seite.** Der Button **Doku** oben auf jeder Dashboard-Seite öffnet ihre Anleitung in einem neuen Tab.
+
+**Ein Menü auf dem Handy.** Auf der Website öffnet dein Bild rechts alles an einem Ort: dein Konto, die Anleitungen, die Sprache und das Design.
+
 ## 17. Dezember 2026
 
 **Bestenlisten stehen für jeden Server auf der Website.** Bestenlisten für Leveling und Zählen sind jetzt von Anfang an öffentlich, damit dein Server in den [Bestenlisten](/leaderboard) steht und mit den anderen verglichen wird. Ausschalten kannst du sie mit **Öffentliche Bestenliste** und **Öffentliche Zählseite** im Dashboard. Mitglieder können sich weiterhin mit `/privacy` verstecken.
@@ -23,6 +47,8 @@ Was es Neues bei Poke Helper gibt, das Neueste zuerst. Kleine Fehlerbehebungen s
 **[Deine eigenen Einstellungen](/docs/dashboard) auf der Website.** Alles, was dir gehört und nicht einem Server, hat seinen eigenen Platz im Dashboard: Erinnerungen setzen und ändern, deinen Geburtstag eintragen und aussuchen, wo gratuliert wird, Freundescodes speichern und weggehen oder zurückkommen. Du öffnest es mit **Deine Einstellungen** in der Serverliste oder im Menü hinter deinem Bild.
 
 **Deine Daten auf der Website.** Unter **Datenschutz & Daten** kannst du dich in den Bestenlisten verstecken, alles herunterladen, was der Bot über dich gespeichert hat, oder alles löschen, ohne `/privacy`.
+
+**Vorschauen für geteilte Links.** Ein Link zur Website zeigt beim Teilen ein Bild davon, was auf der Seite ist, etwa die Bestenliste eines Servers mit den besten Mitgliedern, den Status des Bots oder eine Anleitung.
 
 ## 16. Dezember 2026
 
