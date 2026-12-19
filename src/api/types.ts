@@ -1185,6 +1185,66 @@ export interface SuggestionsAnswer {
   noThreadChannels: string[];
 }
 
+export type SuggestionStatus = 'pending' | 'approved' | 'planned' | 'implemented' | 'denied';
+
+/** A suggestion in the list. Times are in milliseconds. */
+export interface SuggestionSummary {
+  id: string;
+  /** Counted per server, like #12. */
+  number: number;
+  text: string;
+  status: SuggestionStatus;
+  authorId: string;
+  /** Posted without the author's name, which only staff see, like here. */
+  anonymous: boolean;
+  createdAt: number;
+  votes: { up: number; down: number };
+}
+
+/** GET /servers/:id/suggestion-list?status=&page=: a page of the server's suggestions, newest first. */
+export interface SuggestionListAnswer {
+  suggestions: SuggestionSummary[];
+  /** The status listed, or null for all of them. */
+  status: SuggestionStatus | null;
+  /** How many have each status, for the filter. */
+  counts: Record<SuggestionStatus, number>;
+  /** How many the filter finds, and the page shown of all pages, counted from 1. */
+  total: number;
+  page: number;
+  pages: number;
+  /** The statuses in the order they're shown in. */
+  statuses: SuggestionStatus[];
+  /** The authors, by name. */
+  people: ServerMember[];
+}
+
+/** DELETE /servers/:id/suggestion-list?status=&post=keep: how many were deleted. */
+export interface SuggestionsDeletedAnswer {
+  deleted: number;
+}
+
+/** GET and PUT /servers/:id/suggestions/:suggestion. */
+export interface SuggestionAnswer extends SuggestionSummary {
+  reason: string | null;
+  /** Who gave it its status and when, or null while it's pending. */
+  statusById: string | null;
+  statusAt: number | null;
+  channelId: string;
+  /** A link to its post, or null when it's gone. */
+  url: string | null;
+  threadId: string | null;
+  statuses: SuggestionStatus[];
+  limits: { reason: number };
+  /** The author and who gave it its status, by name. */
+  people: ServerMember[];
+}
+
+/** PUT /servers/:id/suggestions/:suggestion. */
+export interface SuggestionStatusInput {
+  status: SuggestionStatus;
+  reason: string | null;
+}
+
 export interface SuggestionsSaveInput {
   settings: SuggestionSettings;
   version: string;

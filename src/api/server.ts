@@ -67,7 +67,15 @@ import {
 } from 'api/roleMenus';
 import { describeBot, describeServer, describeStatus, listServers } from 'api/servers';
 import { getStarboardSettings, saveStarboardSettings } from 'api/starboard';
-import { getSuggestionSettings, saveSuggestionSettings } from 'api/suggestions';
+import {
+  getSuggestionList,
+  getSuggestionPage,
+  getSuggestionSettings,
+  removeSuggestionHere,
+  removeSuggestionsHere,
+  saveSuggestionSettings,
+  saveSuggestionStatus,
+} from 'api/suggestions';
 import { getStickies, saveStickies } from 'api/sticky';
 import { getTempVoice, saveTempVoice } from 'api/tempVoice';
 import {
@@ -196,6 +204,19 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
     }
   }
 
+  if (page === 'suggestions' && action && !step) {
+    switch (request.method) {
+      case 'GET':
+        return getSuggestionPage(access, action);
+      case 'PUT':
+        return saveSuggestionStatus(access, action, await body());
+      case 'DELETE':
+        return removeSuggestionHere(access, action, searchParams.get('post'));
+      default:
+        throw new ApiError('notFound');
+    }
+  }
+
   if (page === 'tickets' && action) {
     switch ([request.method, step].filter(Boolean).join(' ')) {
       case 'GET':
@@ -266,6 +287,10 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
       return getSuggestionSettings(access);
     case 'PUT suggestions':
       return saveSuggestionSettings(access, await body());
+    case 'GET suggestion-list':
+      return getSuggestionList(access, searchParams.get('status'), searchParams.get('page'));
+    case 'DELETE suggestion-list':
+      return removeSuggestionsHere(access, searchParams.get('status'), searchParams.get('post'));
     case 'GET birthdays':
       return getBirthdays(access);
     case 'PUT birthdays':

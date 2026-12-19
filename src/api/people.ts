@@ -1,6 +1,6 @@
 import type { Client, Guild } from 'discord.js';
 
-import type { PublicPerson } from 'api/types';
+import type { PublicPerson, ServerMember } from 'api/types';
 
 import { RecentCache } from 'utility/cache';
 import { fetchMember } from 'utility/discord';
@@ -45,4 +45,18 @@ export async function describePersonAcross(client: Client, guildIds: string[], u
     if (person) return person.global;
   }
   return 'left';
+}
+
+/** The names of people, from the server, or else from Discord, leaving out anyone it doesn't know anymore. */
+export async function peopleOf(guild: Guild, userIds: string[]): Promise<ServerMember[]> {
+  const unique = [...new Set(userIds)];
+  const found = await Promise.all(
+    unique.map(async (id) => {
+      const member = guild.members.cache.get(id) ?? (await guild.members.fetch(id).catch(() => null));
+      if (member) return { id, name: member.displayName };
+      const user = await guild.client.users.fetch(id).catch(() => null);
+      return user ? { id, name: user.displayName } : null;
+    }),
+  );
+  return found.filter((person) => person !== null);
 }

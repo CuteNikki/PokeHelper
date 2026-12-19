@@ -6,16 +6,8 @@ import type { Access } from 'api/access';
 import { blockedChannels, checkChannelFor, checkKnownRoles, checkRoles } from 'api/checks';
 import { asBoolean, asFields, asListOf, asSnowflake, asText, asUniqueList, orNull } from 'api/content';
 import { ApiError } from 'api/error';
-import type {
-  GiveawayAnswer,
-  GiveawayCreateAnswer,
-  GiveawayProblem,
-  GiveawaysAnswer,
-  GiveawaySettings,
-  GiveawaySummary,
-  GiveawayWinnerInfo,
-  ServerMember,
-} from 'api/types';
+import type { GiveawayAnswer, GiveawayCreateAnswer, GiveawayProblem, GiveawaysAnswer, GiveawaySettings, GiveawaySummary, GiveawayWinnerInfo } from 'api/types';
+import { peopleOf } from 'api/people';
 import { settle } from 'api/wait';
 
 import { getFeatureSwitches, setFeatureSwitch } from 'database/features';
@@ -279,20 +271,6 @@ function problemOf(guild: Guild, giveaway: Giveaway): GiveawayProblem | null {
   if (!isChangeable(giveaway)) return null;
   if (!guild.channels.cache.has(giveaway.channelId)) return 'channelGone';
   return missingBotPermissions(guild, giveaway.channelId, GIVEAWAY_CHANNEL_PERMISSIONS).length > 0 ? 'permissions' : null;
-}
-
-/** The names of people, from the server, or else from Discord, leaving out anyone it doesn't know anymore. */
-async function peopleOf(guild: Guild, userIds: string[]): Promise<ServerMember[]> {
-  const unique = [...new Set(userIds)];
-  const found = await Promise.all(
-    unique.map(async (id) => {
-      const member = guild.members.cache.get(id) ?? (await guild.members.fetch(id).catch(() => null));
-      if (member) return { id, name: member.displayName };
-      const user = await guild.client.users.fetch(id).catch(() => null);
-      return user ? { id, name: user.displayName } : null;
-    }),
-  );
-  return found.filter((person) => person !== null);
 }
 
 export async function getGiveawayPage({ guild }: Access, giveawayId: string): Promise<GiveawayAnswer> {
