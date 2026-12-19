@@ -5,6 +5,7 @@ import type { BotAnswer, ServerAnswer, ServerChannel, ServerMember, ServersAnswe
 
 import { getBotProfile } from 'database/botProfile';
 
+import { isDeveloper } from 'utility/developers';
 import { botEmojis } from 'utility/emojis';
 import { wantedTheme } from 'utility/profileTheme';
 import { WELCOME_CHANNEL_PERMISSIONS } from 'utility/welcome/message';
@@ -20,7 +21,7 @@ const ICON_SIZE = 128;
 const ROLE_ICON_SIZE = 32;
 
 /** Everything the bot's features use, as in the README. */
-const INVITE_PERMISSIONS: PermissionsString[] = [
+export const INVITE_PERMISSIONS: PermissionsString[] = [
   'ViewChannel',
   'SendMessages',
   'AttachFiles',
@@ -61,9 +62,10 @@ export const describeStatus = async (client: Client<true>): Promise<StatusAnswer
 });
 
 /** The bot, and the servers it's on out of the ones asked about, which the dashboard knows from Discord. */
-export function listServers(client: Client<true>, guildIds: string[]): ServersAnswer {
+export async function listServers(client: Client<true>, userId: string, guildIds: string[]): Promise<ServersAnswer> {
   return {
     bot: describeBot(client),
+    isDeveloper: await isDeveloper(client, userId),
     servers: guildIds.flatMap((id) => {
       const guild = client.guilds.cache.get(id);
       return guild ? [summaryOf(guild)] : [];
@@ -72,7 +74,7 @@ export function listServers(client: Client<true>, guildIds: string[]): ServersAn
 }
 
 /** What the dashboard calls the kinds of channels. Media channels are forums of pictures. */
-const CHANNEL_KINDS: Partial<Record<ChannelType, ServerChannel['kind']>> = {
+export const CHANNEL_KINDS: Partial<Record<ChannelType, ServerChannel['kind']>> = {
   [ChannelType.GuildText]: 'text',
   [ChannelType.GuildAnnouncement]: 'announcement',
   [ChannelType.GuildVoice]: 'voice',

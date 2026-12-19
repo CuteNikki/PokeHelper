@@ -4,6 +4,7 @@ import type { Client } from 'discord.js';
 import { t } from 'i18next';
 
 import { requireAccess, requireRecentAccess } from 'api/access';
+import { describeAnyServer, listAllServers } from 'api/admin';
 import { asSnowflake } from 'api/content';
 import { drawCard } from 'api/drawCard';
 import { getBirthdays, saveBirthdays } from 'api/birthdays';
@@ -137,12 +138,16 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
   }
 
   const userId = asSnowflake(request.headers.get('X-User-Id'));
+  if (root === 'admin') {
+    if (request.method !== 'GET' || guildId !== 'servers' || action !== undefined) throw new ApiError('notFound');
+    return page === undefined ? listAllServers(client, userId) : describeAnyServer(client, userId, asSnowflake(page));
+  }
   if (root === 'me') return answerMe(request, client, userId, pathname.slice(1).split('/').slice(1), searchParams);
   if (root !== 'servers' || rest.length > 0) throw new ApiError('notFound');
 
   if (guildId === undefined) {
     if (request.method !== 'GET') throw new ApiError('notFound');
-    return listServers(client, (searchParams.get('ids')?.split(',') ?? []).filter(Boolean).slice(0, MAX_SERVERS));
+    return listServers(client, userId, (searchParams.get('ids')?.split(',') ?? []).filter(Boolean).slice(0, MAX_SERVERS));
   }
 
   // Drawing a card is asked for many times while it's designed, and only shows them themselves

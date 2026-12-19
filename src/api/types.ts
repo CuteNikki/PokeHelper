@@ -81,6 +81,8 @@ export interface StatusHistoryAnswer {
 export interface ServersAnswer {
   bot: BotAnswer;
   servers: ServerSummary[];
+  /** Whether whoever asks is one of the bot's developers, who see every server. */
+  isDeveloper: boolean;
 }
 
 export interface ServerSummary {
@@ -148,6 +150,79 @@ export interface ServerAnswer extends ServerSummary {
   member: ServerMember;
   /** The owner, who a placeholder mentions, or null while the bot doesn't know them. */
   owner: ServerMember | null;
+}
+
+/** A server the bot is on, as its developers see it. */
+export interface AdminServerSummary extends ServerSummary {
+  ownerId: string;
+  /** The owner's name, or null while the bot doesn't know them. */
+  ownerName: string | null;
+  /** When the bot was added, and when the server was made. */
+  joinedAt: number;
+  createdAt: number;
+}
+
+/** GET /admin/servers: every server the bot is on, for its developers. */
+export interface AdminServersAnswer {
+  servers: AdminServerSummary[];
+}
+
+export interface AdminChannel {
+  id: string;
+  name: string;
+  kind: ServerChannel['kind'] | 'category';
+  /** Whether the bot can see it. */
+  canView: boolean;
+  /** The ID of the category it's in, or null for one that's in none, and for categories. */
+  categoryId: string | null;
+}
+
+export interface AdminRole {
+  id: string;
+  name: string;
+  color: number;
+  /** How many have it, or null when the bot doesn't know all the members. */
+  members: number | null;
+  /** Whether it belongs to a bot or an integration, which Discord hands out by itself. */
+  isManaged: boolean;
+  isAdmin: boolean;
+}
+
+export interface AdminInvite {
+  code: string;
+  url: string;
+  channel: string | null;
+  inviter: string | null;
+  uses: number;
+  /** Null for no limit. */
+  maxUses: number | null;
+  /** Null for never. */
+  expiresAt: number | null;
+}
+
+/** GET /admin/servers/:id: everything about a server the bot can tell its developers. */
+export interface AdminServerAnswer extends AdminServerSummary {
+  owner: { id: string; name: string; avatar: string } | null;
+  /** About how many are online, or null when Discord didn't say. */
+  online: number | null;
+  /** Null when the bot doesn't know all the members. */
+  bots: number | null;
+  boostLevel: number;
+  boosts: number;
+  locale: string;
+  description: string | null;
+  vanityUrl: string | null;
+  features: FeaturesAnswer;
+  /** What the bot's features use that it wasn't given. */
+  missingPermissions: string[];
+  /** Null when the bot may not see them, which takes Manage Server. */
+  invites: AdminInvite[] | null;
+  /** Categories and channels, in the order Discord shows them. */
+  channels: AdminChannel[];
+  /** From the highest down, without @everyone. */
+  roles: AdminRole[];
+  emojis: number;
+  stickers: number;
 }
 
 /** The features a server can set up, named like their category in /help. */
