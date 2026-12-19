@@ -1,6 +1,6 @@
 # Datenschutzerklärung
 
-_Zuletzt geändert: 17. Dezember 2026_
+_Zuletzt geändert: 19. Dezember 2026_
 
 Hier steht, welche Daten der Discord-Bot **Poke Helper** ("der Bot") und seine Website mit dem Dashboard verarbeiten, warum, auf welcher Rechtsgrundlage und wie lange sie gespeichert werden, wie es die Datenschutz-Grundverordnung (DSGVO) verlangt.
 
@@ -95,6 +95,8 @@ Die Daten bleiben in der Europäischen Union.
 ## Mit wem die Daten geteilt werden
 
 Die Daten werden nicht verkauft und für nichts anderes als den Bot und sein Dashboard geteilt oder benutzt.
+
+Wer den Bot entwickelt, kann alle Server sehen, auf denen der Bot ist, auf einer Seite des Dashboards, die sonst niemand öffnen kann: Name, Icon, Besitzer, Mitgliederzahlen, Kanäle, Rollen, die genutzten Funktionen und die Einladungslinks des Servers, wenn der Bot dort die Berechtigung "Server verwalten" hat. Das dient dazu, den Bot zu betreuen und Servern bei Problemen zu helfen. Es wird beim Öffnen der Seite von Discord gelesen und nicht gespeichert.
 
 - **Discord:** Der Bot funktioniert über Discord, also geht alles, was er zeigt, durch Discord. Auch im Dashboard meldest du dich damit an. Discord verarbeitet diese Daten nach seiner eigenen [Datenschutzerklärung](https://discord.com/privacy).
 - **nekos.best:** Die GIFs von `/react` und `/interact` kommen von [nekos.best](https://nekos.best/). Der Bot fragt dort nur nach GIFs einer Aktion, wie Umarmen, und schickt keine Daten über dich.
