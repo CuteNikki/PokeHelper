@@ -3,18 +3,40 @@
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
-import { NumberInput } from '@/components/settings/target-list';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 
-/** The units a duration is typed in, by how many minutes each is. */
-const UNITS = { minutes: 1, hours: 60, days: 24 * 60 } as const;
+/** The parts a duration is typed in, by how many minutes each is, the biggest first. */
+const UNITS = { days: 24 * 60, hours: 60, minutes: 1 } as const;
 type Unit = keyof typeof UNITS;
+const UNIT_KEYS = Object.keys(UNITS) as Unit[];
+type Parts = Record<Unit, string>;
 
-/** The biggest unit a duration is a whole number of, so 2 days shows as that rather than 2880 minutes. */
-const unitOf = (minutes: number | null): Unit => {
-  if (minutes === null || Number.isNaN(minutes)) return 'days';
-  if (minutes % UNITS.days === 0) return 'days';
-  return minutes % UNITS.hours === 0 ? 'hours' : 'minutes';
+const EMPTY: Parts = { days: '', hours: '', minutes: '' };
+
+/** A part as typed: empty is none of it, anything but a whole number isn't one. */
+const amountOf = (text: string) => {
+  const trimmed = text.trim();
+  if (!trimmed) return 0;
+  return /^\d+$/.test(trimmed) ? Number(trimmed) : Number.NaN;
+};
+
+/** The minutes the parts add up to, null when they're all empty, and NaN when one isn't a number. */
+const minutesOf = (parts: Parts): number | null => {
+  if (UNIT_KEYS.every((unit) => !parts[unit].trim())) return null;
+  return UNIT_KEYS.reduce((total, unit) => total + amountOf(parts[unit]) * UNITS[unit], 0);
+};
+
+/** A duration split into days, hours and minutes, with the parts that are none left empty. */
+const partsOf = (minutes: number | null): Parts => {
+  if (minutes === null || !Number.isFinite(minutes)) return EMPTY;
+  let rest = Math.max(0, Math.round(minutes));
+  const parts = { ...EMPTY };
+  for (const unit of UNIT_KEYS) {
+    const amount = Math.floor(rest / UNITS[unit]);
+    rest -= amount * UNITS[unit];
+    parts[unit] = amount ? String(amount) : '';
+  }
+  return parts;
 };
 
 interface DurationInputProps {
@@ -28,38 +50,36 @@ interface DurationInputProps {
   onChange: (minutes: number | null) => void;
 }
 
-/** A duration: a number and its unit, in minutes. */
+/** A duration in days, hours and minutes, any of which can be left empty. */
 export function DurationInput({ id, label, value, isValid, isOptional = false, onChange }: DurationInputProps) {
   const t = useTranslations('pickers.units');
-  const [unit, setUnit] = useState<Unit>(() => unitOf(value));
-  const amount = value === null ? Number.NaN : value / UNITS[unit];
-  const minutesOf = (number: number, of: Unit) => {
-    if (Number.isNaN(number)) return isOptional ? null : Number.NaN;
-    return number * UNITS[of];
-  };
+  const [parts, setParts] = useState<Parts>(() => partsOf(value));
+  const valueOf = (typed: Parts) => minutesOf(typed) ?? (isOptional ? null : Number.NaN);
+  // What was typed, like 90 minutes, until the duration is changed from elsewhere, like by discarding the changes
+  const shown = Object.is(valueOf(parts), value) ? parts : partsOf(value);
 
   return (
     <div className='flex shrink-0 gap-2'>
-      <NumberInput id={id} label={label} value={amount} isValid={isValid} onChange={(number) => onChange(minutesOf(number, unit))} />
-      <Select
-        value={unit}
-        onValueChange={(picked) => {
-          setUnit(picked as Unit);
-          // The number stays, in the other unit, like 2 hours to 2 days
-          if (!Number.isNaN(amount)) onChange(minutesOf(amount, picked as Unit));
-        }}
-      >
-        <SelectTrigger className='w-28' aria-label={t('label')}>
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {(Object.keys(UNITS) as Unit[]).map((entry) => (
-            <SelectItem key={entry} value={entry}>
-              {t(entry)}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      {UNIT_KEYS.map((unit, index) => (
+        <InputGroup key={unit} className='w-18 shrink-0'>
+          <InputGroupInput
+            id={index === 0 ? id : undefined}
+            inputMode='numeric'
+            placeholder='0'
+            aria-label={`${label}: ${t(unit)}`}
+            aria-invalid={!isValid || Number.isNaN(amountOf(shown[unit]))}
+            value={shown[unit]}
+            // Right beside its unit, so they read as one, like 2 d
+            className='pr-px! text-right'
+            onChange={(event) => {
+              const typed = { ...shown, [unit]: event.target.value };
+              setParts(typed);
+              onChange(valueOf(typed));
+            }}
+          />
+          <InputGroupAddon align='inline-end'>{t(`short.${unit}`)}</InputGroupAddon>
+        </InputGroup>
+      ))}
     </div>
   );
 }

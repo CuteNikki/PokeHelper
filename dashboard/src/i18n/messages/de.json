@@ -512,10 +512,14 @@
     "pickCategory": "Kategorie auswählen",
     "searchCategory": "Kategorien suchen",
     "units": {
-      "label": "Einheit",
-      "minutes": "Minuten",
+      "days": "Tage",
       "hours": "Stunden",
-      "days": "Tage"
+      "minutes": "Minuten",
+      "short": {
+        "days": "T",
+        "hours": "Std",
+        "minutes": "Min"
+      }
     },
     "messageLink": {
       "label": "Link zur Nachricht",
