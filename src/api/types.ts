@@ -1394,8 +1394,7 @@ export interface GiveawaysSettings {
   enabled: boolean;
 }
 
-/** POST /servers/:id/giveaways: a new draft, with what it can't be without. */
-/** A new draft: posted in a channel, or on a message that's already there, which people react to with the emoji to enter. */
+/** POST /servers/:id/giveaways: a new draft, with what it can't be without. It's posted in a channel, or on a message that's already there, which people react to with the emoji to enter. */
 export type GiveawayCreateInput = {
   prize: string;
   winnerCount: number;
@@ -1463,7 +1462,8 @@ export interface GiveawayWinnerInfo {
 }
 
 /** Why a giveaway can't be posted where it's set to. */
-export type GiveawayProblem = 'channelGone' | 'permissions';
+/** messageGone: the message a reaction giveaway is on was deleted, or its channel was. */
+export type GiveawayProblem = 'channelGone' | 'messageGone' | 'permissions';
 
 /** GET and PUT /servers/:id/giveaways/:giveaway, and what its actions answer with. */
 export interface GiveawayAnswer {

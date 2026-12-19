@@ -306,6 +306,8 @@ function previewOf(guild: Guild, giveaway: Giveaway, participants: number, winne
 /** Why a giveaway that can still be posted or changed can't be posted where it's set to. */
 function problemOf(guild: Guild, giveaway: Giveaway): GiveawayProblem | null {
   if (!isChangeable(giveaway)) return null;
+  // A reaction giveaway's message is forgotten once it's found to be gone, and can't be moved to another one
+  if (isReactionGiveaway(giveaway) && (!giveaway.messageId || !guild.channels.cache.has(giveaway.channelId))) return 'messageGone';
   if (!guild.channels.cache.has(giveaway.channelId)) return 'channelGone';
   const needed = isReactionGiveaway(giveaway) ? REACTION_GIVEAWAY_PERMISSIONS : GIVEAWAY_CHANNEL_PERMISSIONS;
   return missingBotPermissions(guild, giveaway.channelId, needed).length > 0 ? 'permissions' : null;
