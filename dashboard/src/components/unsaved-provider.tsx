@@ -66,7 +66,9 @@ export function UnsavedProvider({ children }: { children: React.ReactNode }) {
     const link = (event.target as Element).closest('a');
     if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return false;
     event.preventDefault();
-    if (link.pathname !== window.location.pathname) navigate(link.pathname);
+    // With its search, like a filter the page opens with
+    const address = link.pathname + link.search;
+    if (address !== window.location.pathname + window.location.search) navigate(address);
     return true;
   }
 
