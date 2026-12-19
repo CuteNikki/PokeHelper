@@ -660,6 +660,14 @@
       "pingUnknown": "Wird gemessen",
       "since": "Verbunden",
       "servers": "Server",
+      "usage": {
+        "title": "Nutzung",
+        "text": "Wie oft Poke Helper genutzt wurde, gezählt seit dem {date}. Nutzungen sind Befehle, Buttons, Menüs und Popups zusammen. Heute ist der Tag in UTC.",
+        "commandsToday": "Befehle heute",
+        "usesToday": "Nutzungen heute",
+        "commandsTotal": "Befehle insgesamt",
+        "usesTotal": "Nutzungen insgesamt"
+      },
       "history": {
         "uptime": "Verfügbarkeit",
         "uptimeText": "Wie viel von jedem Tag Poke Helper online war, mit Tagen in UTC. Zeig auf einen Tag oder tippe ihn an, um ihn zu sehen.",

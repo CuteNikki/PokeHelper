@@ -6,7 +6,7 @@ import { cache } from 'react';
 import { Refresh } from '@/components/site/refresh';
 import { PingHistory } from '@/components/status/ping-history';
 import { UptimeHistory } from '@/components/status/uptime-history';
-import { fetchStatus, fetchStatusHistory } from '@/lib/bot';
+import { fetchPublicUsage, fetchStatus, fetchStatusHistory } from '@/lib/bot';
 import { pageMetadata } from '@/lib/metadata';
 import { statusFormat } from '@/lib/status-format';
 import { uptimeOf } from '@/lib/status-history';
@@ -15,7 +15,7 @@ import { cn } from 'cn';
 const REFRESH_SECONDS = 30;
 
 /** Asked once for the page and what its link shows. Offline, restarting or not connected to Discord yet all look the same from here. */
-const getStatus = cache(() => Promise.all([fetchStatus().catch(() => null), fetchStatusHistory()]));
+const getStatus = cache(() => Promise.all([fetchStatus().catch(() => null), fetchStatusHistory(), fetchPublicUsage()]));
 
 export async function generateMetadata(): Promise<Metadata> {
   await connection();
@@ -34,7 +34,7 @@ export default async function Page() {
   await connection();
   const t = await getTranslations('pages.status');
   const format = await getFormatter();
-  const [status, history] = await getStatus();
+  const [status, history, usage] = await getStatus();
   const facts = status && [
     { label: t('ping'), value: status.ping === null ? t('pingUnknown') : t('pingValue', { ms: status.ping }) },
     { label: t('since'), value: format.relativeTime(new Date(status.since)) },
@@ -63,6 +63,27 @@ export default async function Page() {
           <p className='mt-3 text-pretty text-muted-foreground'>{t('offlineText')}</p>
         )}
       </section>
+      {usage && usage.since !== null && (
+        <section className='mt-6 max-w-3xl rounded-2xl border bg-muted/40 p-5 sm:p-6'>
+          <h2 className='font-heading text-2xl font-extrabold'>{t('usage.title')}</h2>
+          <p className='mt-1 text-pretty text-muted-foreground'>
+            {t('usage.text', { date: format.dateTime(usage.since, { dateStyle: 'long', timeZone: 'UTC' }) })}
+          </p>
+          <dl className='mt-5 grid grid-cols-2 gap-4'>
+            {[
+              { label: t('usage.commandsToday'), value: usage.today.commands },
+              { label: t('usage.usesToday'), value: usage.today.interactions },
+              { label: t('usage.commandsTotal'), value: usage.total.commands },
+              { label: t('usage.usesTotal'), value: usage.total.interactions },
+            ].map(({ label, value }) => (
+              <div key={label}>
+                <dt className='text-sm text-muted-foreground'>{label}</dt>
+                <dd className='mt-1 font-heading text-2xl font-extrabold tabular-nums'>{format.number(value)}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
       {history && (
         <>
           <section className='mt-6 max-w-3xl rounded-2xl border bg-muted/40 p-5 sm:p-6'>
