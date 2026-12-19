@@ -65,6 +65,8 @@ export const mePath = (path?: string) => `${ME_PATH}${path ? `/${path}` : ''}`;
 /** Every server the bot is on, which only its developers see. */
 export const ADMIN_PATH = '/dashboard/admin';
 export const adminPath = (serverId?: string) => `${ADMIN_PATH}${serverId ? `/${serverId}` : ''}`;
+/** How much the bot was used on every server together. */
+export const ADMIN_USAGE_PATH = `${ADMIN_PATH}/usage`;
 
 /** The pages of their own settings, after the overview. */
 export const ME_PAGES = [

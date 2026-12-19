@@ -477,6 +477,9 @@
       "hint": "{owner} · added {joined}",
       "none": "No server found."
     },
+    "usage": {
+      "title": "Usage"
+    },
     "server": {
       "about": "About",
       "owner": "Owner",
@@ -538,7 +541,8 @@
       "viewAllRoles": "View all roles",
       "rolesOf": "Roles of {name}",
       "someRoles": "{count} roles",
-      "clearRoles": "Clear roles"
+      "clearRoles": "Clear roles",
+      "insights": "Insights"
     }
   },
   "errors": {

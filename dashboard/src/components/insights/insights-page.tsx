@@ -36,7 +36,7 @@ export function InsightsLists({ answer, channelName }: InsightsListsProps) {
   const featureName = useFeatureName();
   const nameOf = (rank: UsageRank) => answer.people.find((person) => person.id === rank.name)?.name ?? t('unknownMember');
   return (
-    <div className='grid gap-6 md:grid-cols-2'>
+    <div className='grid grid-cols-1 gap-6 md:grid-cols-2'>
       <Section title={t('lists.commands')}>
         <RankList ranks={answer.commands} labelOf={(rank) => commandLabel(rank.name)} empty={t('lists.none')} />
       </Section>
@@ -78,7 +78,7 @@ export function InsightsPage({ server, insights }: InsightsPageProps) {
 }
 
 /** The range, the tiles and the chart while they load, laid out like the page. */
-export function UsageViewSkeleton({ lists }: { lists: { title: string; hint?: string }[] }) {
+export function UsageViewSkeleton({ lists }: { lists: { title: string; hint?: string; wide?: boolean }[] }) {
   const t = useTranslations('insights');
   const list = (
     <div className='grid gap-3'>
@@ -94,7 +94,7 @@ export function UsageViewSkeleton({ lists }: { lists: { title: string; hint?: st
     </div>
   );
   return (
-    <div aria-busy className='grid gap-6'>
+    <div aria-busy className='grid grid-cols-1 gap-6'>
       <div className='flex flex-wrap items-center justify-between gap-x-4 gap-y-2'>
         <RangePicker disabled />
         <p className='min-h-[2lh] text-sm sm:min-h-[1lh]' />
@@ -117,14 +117,29 @@ export function UsageViewSkeleton({ lists }: { lists: { title: string; hint?: st
           <div className='mt-2 min-h-[1lh] text-xs' />
         </div>
       </Section>
-      <div className='grid gap-6 md:grid-cols-2'>
-        {lists.map(({ title, hint }) => (
-          <Section key={title} title={title} hint={hint}>
+      <div className='grid grid-cols-1 gap-6 md:grid-cols-2'>
+        {lists.map(({ title, hint, wide }) => (
+          <Section key={title} title={title} hint={hint} className={wide ? 'md:col-span-2' : undefined}>
             {list}
           </Section>
         ))}
       </div>
     </div>
+  );
+}
+
+/** The server's insights while they load. */
+export function InsightsSkeletonBody() {
+  const t = useTranslations('insights');
+  return (
+    <UsageViewSkeleton
+      lists={[
+        { title: t('lists.commands') },
+        { title: t('lists.features'), hint: t('lists.featuresHint') },
+        { title: t('lists.members'), hint: t('lists.membersHint') },
+        { title: t('lists.channels'), hint: t('lists.channelsHint') },
+      ]}
+    />
   );
 }
 
@@ -134,14 +149,7 @@ export function InsightsSkeleton() {
     <>
       <PageHeader title={t('title')} />
       <div className={INSIGHTS_PAGE}>
-        <UsageViewSkeleton
-          lists={[
-            { title: t('lists.commands') },
-            { title: t('lists.features'), hint: t('lists.featuresHint') },
-            { title: t('lists.members'), hint: t('lists.membersHint') },
-            { title: t('lists.channels'), hint: t('lists.channelsHint') },
-          ]}
-        />
+        <InsightsSkeletonBody />
       </div>
     </>
   );

@@ -2,6 +2,9 @@ import type { InsightsAnswer, UsageTotals } from 'bot/api';
 
 const HOUR = 60 * 60 * 1000;
 
+/** What the bot counts direct messages as, in place of a server's ID. */
+export const DIRECT_MESSAGES = '@me';
+
 /** How long each stretch of a range is. */
 export const STRETCH_LENGTHS: Record<InsightsAnswer['stretch'], number> = { hour: HOUR, day: 24 * HOUR };
 

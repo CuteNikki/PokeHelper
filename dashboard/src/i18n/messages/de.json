@@ -477,6 +477,9 @@
       "hint": "{owner} · hinzugefügt am {joined}",
       "none": "Kein Server gefunden."
     },
+    "usage": {
+      "title": "Nutzung"
+    },
     "server": {
       "about": "Übersicht",
       "owner": "Besitzer",
@@ -538,7 +541,8 @@
       "viewAllRoles": "Alle Rollen ansehen",
       "rolesOf": "Rollen von {name}",
       "someRoles": "{count} Rollen",
-      "clearRoles": "Rollen zurücksetzen"
+      "clearRoles": "Rollen zurücksetzen",
+      "insights": "Insights"
     }
   },
   "errors": {

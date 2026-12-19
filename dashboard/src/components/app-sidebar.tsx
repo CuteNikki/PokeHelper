@@ -26,7 +26,7 @@ import { useLeaving } from '@/components/unsaved-provider';
 import { UserMenu } from '@/components/user-menu';
 import type { DiscordUser } from '@/lib/discord';
 import { guideFor } from '@/lib/docs';
-import { ADMIN_PATH, FEATURE_GROUPS, ME_PAGES, ME_PATH, mePath, serverPath } from '@/lib/pages';
+import { ADMIN_PATH, ADMIN_USAGE_PATH, FEATURE_GROUPS, ME_PAGES, ME_PATH, mePath, serverPath } from '@/lib/pages';
 import type { ServerList } from '@/lib/servers';
 
 interface AppSidebarProps {
@@ -159,7 +159,13 @@ function AdminPages() {
       <SidebarGroup>
         <SidebarGroupContent>
           <SidebarMenu>
-            <PageItem name={t('servers.title')} icon={Server} href={ADMIN_PATH} isActive={pathname === ADMIN_PATH || pathname.startsWith(`${ADMIN_PATH}/`)} />
+            <PageItem
+              name={t('servers.title')}
+              icon={Server}
+              href={ADMIN_PATH}
+              isActive={pathname === ADMIN_PATH || (pathname.startsWith(`${ADMIN_PATH}/`) && pathname !== ADMIN_USAGE_PATH)}
+            />
+            <PageItem name={t('usage.title')} icon={ChartLine} href={ADMIN_USAGE_PATH} isActive={pathname === ADMIN_USAGE_PATH} />
           </SidebarMenu>
         </SidebarGroupContent>
       </SidebarGroup>
