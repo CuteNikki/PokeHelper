@@ -22,7 +22,7 @@ If you leave with changes you haven't saved, you're asked what to do with them. 
 
 The overview starts with what needs attention: suggestions waiting for an answer, tickets nobody claimed, giveaways that were never started, and features that are on but do nothing. Under it are the last 7 days of activity, the latest cases and the latest changes, and buttons to start a giveaway or write a message right away.
 
-Below that is every feature. The switch on its card turns it off and on again without losing how it's set up. One that isn't set up yet has no switch.
+Below that is every feature. The switch on its card turns it off and on again without losing how it's set up. One that isn't set up yet has no switch. **Docs** at the top of every page opens the guide for it in a new tab.
 
 ## Who can use commands
 
