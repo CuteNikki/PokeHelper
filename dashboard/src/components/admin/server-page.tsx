@@ -1,8 +1,8 @@
 'use client';
 
-import type { AdminChannel, AdminInvite, AdminRole, AdminServerAnswer } from 'bot/api';
+import type { AdminChannel, AdminEmoji, AdminInvite, AdminRole, AdminServerAnswer, AdminSticker } from 'bot/api';
 import { cn } from 'cn';
-import { ChevronDown, EyeOff, ExternalLink, Hash, type LucideIcon, Megaphone, MessagesSquare, Radio, Volume2 } from 'lucide-react';
+import { ChevronDown, EyeOff, ExternalLink, Hash, type LucideIcon, Megaphone, MessagesSquare, Radio, Sticker, Volume2 } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 
 import { useTimeZone } from '@/components/local-time';
@@ -10,6 +10,7 @@ import { PageHeader } from '@/components/page-header';
 import { ServerIcon } from '@/components/server-icon';
 import { SETTINGS_PAGE } from '@/components/settings/list-setting';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { guideFor } from '@/lib/docs';
 import { ADMIN_PATH, cardOf, FEATURE_GROUPS } from '@/lib/pages';
 
@@ -23,6 +24,7 @@ const CHANNEL_ICONS: Record<AdminChannel['kind'], LucideIcon> = {
 };
 
 const LIST = 'grid grid-cols-1 divide-y overflow-hidden rounded-xl border';
+const STICKERS = 'grid grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] gap-3';
 const NONE = 'rounded-xl border border-dashed p-4 text-center text-sm text-muted-foreground';
 
 function Block({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
@@ -125,6 +127,46 @@ function Invite({ invite }: { invite: AdminInvite }) {
   );
 }
 
+function Emoji({ emoji }: { emoji: AdminEmoji }) {
+  const t = useTranslations('admin.server');
+  const name = `:${emoji.name}:`;
+  return (
+    <li>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          {/* eslint-disable-next-line @next/next/no-img-element -- Discord already has it in this size */}
+          <img
+            src={emoji.url}
+            alt={name}
+            tabIndex={0}
+            className={cn(
+              'size-8 rounded-sm object-contain outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+              emoji.isLocked && 'opacity-40 grayscale',
+            )}
+          />
+        </TooltipTrigger>
+        <TooltipContent>{emoji.isLocked ? t('locked', { name }) : name}</TooltipContent>
+      </Tooltip>
+    </li>
+  );
+}
+
+function StickerItem({ sticker }: { sticker: AdminSticker }) {
+  return (
+    <li className='grid min-w-0 justify-items-center gap-1'>
+      {sticker.url ? (
+        // eslint-disable-next-line @next/next/no-img-element -- Discord's own picture
+        <img src={sticker.url} alt='' className='size-20 object-contain' />
+      ) : (
+        <span className='grid size-20 place-items-center rounded-xl bg-muted'>
+          <Sticker aria-hidden className='size-8 text-muted-foreground' />
+        </span>
+      )}
+      <span className='w-full truncate text-center text-xs text-muted-foreground'>{sticker.name}</span>
+    </li>
+  );
+}
+
 /** A permission the way Discord's code names it, like ManageMessages, with spaces between the words. */
 const readable = (permission: string) => permission.replace(/(?<=[a-z])(?=[A-Z])/g, ' ');
 
@@ -170,8 +212,8 @@ export function AdminServerPage({ server }: { server: AdminServerAnswer }) {
             <Fact label={t('server.locale')}>{server.locale}</Fact>
             <Fact label={t('server.channels')}>{format.number(channels)}</Fact>
             <Fact label={t('server.roles')}>{format.number(server.roles.length)}</Fact>
-            <Fact label={t('server.emojis')}>{format.number(server.emojis)}</Fact>
-            <Fact label={t('server.stickers')}>{format.number(server.stickers)}</Fact>
+            <Fact label={t('server.emojis')}>{format.number(server.emojis.length)}</Fact>
+            <Fact label={t('server.stickers')}>{format.number(server.stickers.length)}</Fact>
           </dl>
         </Block>
 
@@ -240,13 +282,37 @@ export function AdminServerPage({ server }: { server: AdminServerAnswer }) {
             </ul>
           </Block>
         </div>
+
+        <Block title={t('server.emojis')}>
+          {server.emojis.length > 0 ? (
+            <ul className='flex flex-wrap gap-2'>
+              {server.emojis.map((emoji) => (
+                <Emoji key={emoji.id} emoji={emoji} />
+              ))}
+            </ul>
+          ) : (
+            <p className={NONE}>{t('server.noEmojis')}</p>
+          )}
+        </Block>
+
+        <Block title={t('server.stickers')}>
+          {server.stickers.length > 0 ? (
+            <ul className={STICKERS}>
+              {server.stickers.map((sticker) => (
+                <StickerItem key={sticker.id} sticker={sticker} />
+              ))}
+            </ul>
+          ) : (
+            <p className={NONE}>{t('server.noStickers')}</p>
+          )}
+        </Block>
       </div>
     </>
   );
 }
 
 /** How many facts, channels and roles show while it loads. */
-const LOADING = { facts: 11, rows: 6 };
+const LOADING = { facts: 11, rows: 6, emojis: 12, stickers: 3 };
 
 export function AdminServerSkeleton() {
   const t = useTranslations('admin');
@@ -310,6 +376,25 @@ export function AdminServerSkeleton() {
           <Block title={t('server.channels')}>{rows}</Block>
           <Block title={t('server.roles')}>{rows}</Block>
         </div>
+        <Block title={t('server.emojis')}>
+          <div className='flex flex-wrap gap-2'>
+            {Array.from({ length: LOADING.emojis }, (_, index) => (
+              <Skeleton key={index} className='size-8 rounded-sm' />
+            ))}
+          </div>
+        </Block>
+        <Block title={t('server.stickers')}>
+          <div className={STICKERS}>
+            {Array.from({ length: LOADING.stickers }, (_, index) => (
+              <div key={index} className='grid justify-items-center gap-1'>
+                <Skeleton className='size-20 rounded-xl' />
+                <span className='flex h-4 items-center'>
+                  <Skeleton className='h-3 w-14' />
+                </span>
+              </div>
+            ))}
+          </div>
+        </Block>
       </div>
     </>
   );

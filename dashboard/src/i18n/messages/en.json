@@ -427,7 +427,10 @@
       "roles": "Roles",
       "admin": "Admin",
       "managed": "Integration",
-      "rolesUncounted": "Member counts show once the bot knows every member of the server."
+      "rolesUncounted": "Member counts show once the bot knows every member of the server.",
+      "noEmojis": "No emojis.",
+      "noStickers": "No stickers.",
+      "locked": "{name} (locked, the server lost its boosts)"
     }
   },
   "errors": {

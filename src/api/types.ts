@@ -222,8 +222,24 @@ export interface AdminServerAnswer extends AdminServerSummary {
   channels: AdminChannel[];
   /** From the highest down, without @everyone. */
   roles: AdminRole[];
-  emojis: number;
-  stickers: number;
+  /** By name, like Discord's list. */
+  emojis: AdminEmoji[];
+  stickers: AdminSticker[];
+}
+
+export interface AdminEmoji {
+  id: string;
+  name: string;
+  url: string;
+  /** Locked since the server lost the boosts it had for it. */
+  isLocked: boolean;
+}
+
+export interface AdminSticker {
+  id: string;
+  name: string;
+  /** Null for an animated one in Discord's Lottie format, which isn't a picture. */
+  url: string | null;
 }
 
 /** The features a server can set up, named like their category in /help. */

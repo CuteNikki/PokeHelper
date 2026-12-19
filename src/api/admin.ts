@@ -1,4 +1,4 @@
-import { ChannelType, type Client, type Guild, type GuildBasedChannel } from 'discord.js';
+import { ChannelType, type Client, type Guild, type GuildBasedChannel, StickerFormatType } from 'discord.js';
 
 import type { AdminChannel, AdminInvite, AdminRole, AdminServerAnswer, AdminServersAnswer, AdminServerSummary } from 'api/types';
 import { ApiError } from 'api/error';
@@ -7,6 +7,9 @@ import { CHANNEL_KINDS, INVITE_PERMISSIONS, summaryOf } from 'api/servers';
 import { getFeatureStates } from 'database/features';
 
 import { isDeveloper } from 'utility/developers';
+
+/** How big emojis are asked for, twice the size they're shown in, for sharp screens. */
+const EMOJI_SIZE = 64;
 
 /** How big the owner's picture is asked for, which is sharp at the size the page shows it in. */
 const AVATAR_SIZE = 64;
@@ -123,7 +126,11 @@ export async function describeAnyServer(client: Client<true>, userId: string, gu
     invites,
     channels: channelsOf(guild),
     roles: rolesOf(guild),
-    emojis: guild.emojis.cache.size,
-    stickers: guild.stickers.cache.size,
+    emojis: guild.emojis.cache
+      .sorted((a, b) => (a.name ?? '').localeCompare(b.name ?? '', 'en'))
+      .map((emoji) => ({ id: emoji.id, name: emoji.name ?? '', url: emoji.imageURL({ size: EMOJI_SIZE }), isLocked: emoji.available === false })),
+    stickers: guild.stickers.cache
+      .sorted((a, b) => a.name.localeCompare(b.name, 'en'))
+      .map((sticker) => ({ id: sticker.id, name: sticker.name, url: sticker.format === StickerFormatType.Lottie ? null : sticker.url })),
   };
 }
