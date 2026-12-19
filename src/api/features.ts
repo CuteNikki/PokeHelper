@@ -46,6 +46,15 @@ const SWITCHES: Record<Exclude<FeatureCardName, 'messages'>, (guild: Guild, enab
   tickets: setTicketsEnabled,
 };
 
+/** The dashboard's page of a feature whose name isn't its page's, for the server's history. */
+const PAGES: Partial<Record<FeatureCardName, string>> = {
+  birthday: 'birthdays',
+  'role-menu': 'role-menus',
+  'temp-voice': 'temporary-voice',
+  sticky: 'sticky-messages',
+  giveaway: 'giveaways',
+};
+
 const isSwitchable = (name: string): name is keyof typeof SWITCHES => Object.hasOwn(SWITCHES, name);
 
 /** Turn a feature on or off from the overview. One that isn't set up has nothing to turn on. */
@@ -57,6 +66,11 @@ export async function switchFeature({ guild }: Access, name: string, body: unkno
   // Turning on what's on already isn't nothing: it would start the week of leveling over
   if (states[name].enabled === enabled) return states;
   await settle(SWITCHES[name](guild, enabled));
-  recordChange({ guildId: guild.id, area: name, action: 'changed', fields: diffSettings(guild, { enabled: states[name].enabled }, { enabled }) });
+  recordChange({
+    guildId: guild.id,
+    area: PAGES[name] ?? name,
+    action: 'changed',
+    fields: diffSettings(guild, { enabled: states[name].enabled }, { enabled }),
+  });
   return getFeatureStates(guild.id);
 }
