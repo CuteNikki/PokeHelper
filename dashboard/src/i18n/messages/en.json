@@ -454,7 +454,9 @@
       "ofMembers": "of {count, plural, one {# member} other {# members}}",
       "pages": "Pages",
       "previous": "Previous page",
-      "next": "Next page"
+      "next": "Next page",
+      "viewAllRoles": "View all roles",
+      "rolesOf": "Roles of {name}"
     }
   },
   "errors": {

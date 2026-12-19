@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 /** The columns: who, since when on the server, since when on Discord, roles, and a button. Where the block is narrow, a row stacks instead. */
@@ -29,6 +30,9 @@ const PAGES_AROUND = 1;
 const ALL_ROLES = '';
 /** How many rows and column titles show while the page loads. */
 const LOADING = { rows: 6, columns: 4 };
+
+/** A role's color dot, with a faint ring, so white and black ones still show. */
+const DOT = 'size-2.5 shrink-0 rounded-full bg-muted-foreground/40 ring-1 ring-foreground/15 ring-inset';
 
 export const roleColor = (color: number) => (color ? `#${color.toString(16).padStart(6, '0')}` : undefined);
 
@@ -82,6 +86,7 @@ function Member({ member, roles }: { member: AdminMember; roles: Map<string, Adm
   const t = useTranslations('admin.server');
   const theirs = member.roleIds.flatMap((id) => roles.get(id) ?? []);
   const rest = theirs.slice(SHOWN_ROLES);
+  const name = member.nickname ?? member.globalName ?? member.username;
 
   async function copyId() {
     await navigator.clipboard.writeText(member.id);
@@ -95,7 +100,7 @@ function Member({ member, roles }: { member: AdminMember; roles: Map<string, Adm
         <img src={member.avatar} alt='' className='size-8 shrink-0 rounded-full' />
         <span className='grid min-w-0'>
           <span className='flex min-w-0 items-center gap-1.5'>
-            <span className='truncate text-sm font-medium'>{member.nickname ?? member.globalName ?? member.username}</span>
+            <span className='truncate text-sm font-medium'>{name}</span>
             {member.isBot && (
               <span className='shrink-0 rounded-sm bg-primary px-1 text-[0.625rem] leading-4 font-semibold text-primary-foreground'>{t('bot')}</span>
             )}
@@ -113,17 +118,32 @@ function Member({ member, roles }: { member: AdminMember; roles: Map<string, Adm
           <RoleChip key={role.id} role={role} />
         ))}
         {rest.length > 0 && (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                type='button'
-                className='rounded-sm px-1 text-xs leading-5 text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50'
-              >
-                {t('moreRoles', { count: rest.length })}
-              </button>
-            </TooltipTrigger>
-            <TooltipContent>{rest.map((role) => role.name).join(', ')}</TooltipContent>
-          </Tooltip>
+          <Popover>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <PopoverTrigger asChild>
+                  <button
+                    type='button'
+                    aria-label={t('viewAllRoles')}
+                    className='rounded-sm px-1 text-xs leading-5 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50'
+                  >
+                    {t('moreRoles', { count: rest.length })}
+                  </button>
+                </PopoverTrigger>
+              </TooltipTrigger>
+              <TooltipContent>{t('viewAllRoles')}</TooltipContent>
+            </Tooltip>
+            <PopoverContent align='start' className='max-h-80 w-56 gap-0 overflow-y-auto p-1'>
+              <ul aria-label={t('rolesOf', { name })}>
+                {theirs.map((role) => (
+                  <li key={role.id} className='flex items-center gap-2 rounded-md px-2 py-1.5 text-sm'>
+                    <span aria-hidden className={DOT} style={{ backgroundColor: roleColor(role.color) }} />
+                    <span className='truncate'>{role.name}</span>
+                  </li>
+                ))}
+              </ul>
+            </PopoverContent>
+          </Popover>
         )}
       </span>
       <Tooltip>
