@@ -2,7 +2,7 @@
 
 import type { AdminMember, AdminMembersAnswer, AdminMemberSort, AdminRole } from 'bot/api';
 import { cn } from 'cn';
-import { ChevronDown, ChevronLeft, ChevronRight, Copy, Search, X } from 'lucide-react';
+import { ChevronDown, Copy, Search, X } from 'lucide-react';
 import { useFormatter, useNow, useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState, useTransition } from 'react';
 import { toast } from 'sonner';
@@ -11,6 +11,7 @@ import { findMembers } from '@/app/dashboard/admin/[serverId]/actions';
 import { useTimeZone } from '@/components/local-time';
 import { searchByName } from '@/components/search-select';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
+import { PageNumbers } from '@/components/page-numbers';
 import { Button } from '@/components/ui/button';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { Select, SELECT_TRIGGER, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -25,8 +26,6 @@ const ROW = cn('flex flex-col gap-2 p-3', COLUMNS);
 const SEARCH_DELAY = 300;
 /** How many roles a row shows, before the rest are counted, like Discord's list. */
 const SHOWN_ROLES = 2;
-/** How many page numbers are around the current one, besides the first and last. */
-const PAGES_AROUND = 1;
 /** How many rows and column titles show while the page loads. */
 const LOADING = { rows: 6, columns: 4 };
 
@@ -41,14 +40,6 @@ interface Filters {
   roles: string[];
   sort: AdminMemberSort;
   size: number;
-}
-
-/** The page numbers to show: the first, the last, and the ones around the current one, with null for a gap. */
-function pageNumbers(page: number, pages: number): (number | null)[] {
-  const shown = [...new Set([1, ...Array.from({ length: PAGES_AROUND * 2 + 1 }, (_, index) => page - PAGES_AROUND + index), pages])]
-    .filter((number) => number >= 1 && number <= pages)
-    .sort((a, b) => a - b);
-  return shown.flatMap((number, index) => (index > 0 && number - shown[index - 1]! > 1 ? [null, number] : [number]));
 }
 
 function When({ time, label }: { time: number | null; label: string }) {
@@ -315,42 +306,9 @@ export function Members({ serverId, first, roles }: { serverId: string; first: A
           </Select>
           <span className='tabular-nums'>{t('admin.server.ofMembers', { count: answer.total })}</span>
         </div>
-        <Pages page={answer.page} pages={answer.pages} disabled={isLoading} onPick={(page) => load(filters, page)} />
+        <PageNumbers page={answer.page} pages={answer.pages} disabled={isLoading} onPick={(page) => load(filters, page)} />
       </div>
     </div>
-  );
-}
-
-function Pages({ page, pages, disabled, onPick }: { page: number; pages: number; disabled: boolean; onPick: (page: number) => void }) {
-  const t = useTranslations('admin.server');
-  return (
-    <nav aria-label={t('pages')} className='flex items-center gap-1'>
-      <Button variant='ghost' size='icon-sm' aria-label={t('previous')} disabled={disabled || page <= 1} onClick={() => onPick(page - 1)}>
-        <ChevronLeft />
-      </Button>
-      {pageNumbers(page, pages).map((number, index) =>
-        number === null ? (
-          <span key={`gap-${index}`} aria-hidden className='w-6 text-center text-sm text-muted-foreground'>
-            …
-          </span>
-        ) : (
-          <Button
-            key={number}
-            variant={number === page ? 'secondary' : 'ghost'}
-            size='icon-sm'
-            aria-current={number === page ? 'page' : undefined}
-            disabled={disabled}
-            onClick={() => onPick(number)}
-            className='tabular-nums'
-          >
-            {number}
-          </Button>
-        ),
-      )}
-      <Button variant='ghost' size='icon-sm' aria-label={t('next')} disabled={disabled || page >= pages} onClick={() => onPick(page + 1)}>
-        <ChevronRight />
-      </Button>
-    </nav>
   );
 }
 

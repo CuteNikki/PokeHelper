@@ -13,7 +13,12 @@
     "dashboard": "Dashboard",
     "documentation": "Dokumentation",
     "save": "Speichern",
-    "discard": "Verwerfen"
+    "discard": "Verwerfen",
+    "pagination": {
+      "pages": "Seiten",
+      "previous": "Vorherige Seite",
+      "next": "Nächste Seite"
+    }
   },
   "site": {
     "features": "Funktionen",
@@ -452,9 +457,6 @@
       },
       "perPage": "Mitglieder pro Seite",
       "ofMembers": "von {count, plural, one {# Mitglied} other {# Mitgliedern}}",
-      "pages": "Seiten",
-      "previous": "Vorherige Seite",
-      "next": "Nächste Seite",
       "viewAllRoles": "Alle Rollen ansehen",
       "rolesOf": "Rollen von {name}",
       "someRoles": "{count} Rollen",
