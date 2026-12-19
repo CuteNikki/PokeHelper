@@ -1,11 +1,14 @@
-import type { ClientEvents } from 'discord.js';
+import { BaseInteraction, type ClientEvents } from 'discord.js';
 import { t } from 'i18next';
 
 import type { ExtendedClient } from 'classes/base/client';
 import type { Event } from 'classes/base/event';
 
 import { getFilesFrom } from 'utility/files';
+import { asActor } from 'utility/history';
 import { logger } from 'utility/logger';
+
+const isInteraction = (value: unknown): value is BaseInteraction => value instanceof BaseInteraction;
 
 /** Register the event handlers in src/handlers/events. */
 export async function loadEvents(client: ExtendedClient) {
@@ -26,8 +29,10 @@ export async function loadEvents(client: ExtendedClient) {
       if (isValidEvent(event)) {
         // Errors thrown by the handler are logged with the event and file, instead of becoming unhandled rejections
         const listener = (...args: ClientEvents[typeof event.options.name]) => {
+          const run = () => event.options.execute(client, ...args);
           Promise.resolve()
-            .then(() => event.options.execute(client, ...args))
+            // What's changed while handling an interaction is noted as the user's in the server's history
+            .then(() => (isInteraction(args[0]) ? asActor({ userId: args[0].user.id, source: 'discord' }, run) : run()))
             .catch((error: unknown) => logger.error(error, t('system.event.error', { event: event.options.name, file: filePath })));
         };
         client[event.options.once ? 'once' : 'on'](event.options.name, listener);

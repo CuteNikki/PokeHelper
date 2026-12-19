@@ -14,6 +14,7 @@ import { runReminderJob } from 'utility/reminders/job';
 import { runProfileThemeJob } from 'utility/profileTheme';
 import { runStatusSampleJob } from 'utility/statusHistory';
 import { forgetOldUnposted } from 'utility/starboard';
+import { runHistoryCleanup } from 'utility/history';
 import { flushUsage, runUsageCleanup } from 'utility/usage';
 import { scheduleJob } from 'utility/scheduler';
 import { DAY, MINUTE, SECOND } from 'utility/duration';
@@ -62,5 +63,6 @@ export default new Event({
     scheduleJob('status history', STATUS_SAMPLE_INTERVAL, () => runStatusSampleJob(client));
     scheduleJob('usage', USAGE_INTERVAL, flushUsage);
     scheduleJob('usage cleanup', DAY, () => runUsageCleanup());
+    scheduleJob('history cleanup', DAY, () => runHistoryCleanup());
   },
 });

@@ -1805,3 +1805,51 @@ export interface PublicUsageAnswer {
   /** When counting began, in milliseconds, or null before then. */
   since: number | null;
 }
+
+/**
+ * A value in a server's history, with names of channels, roles and people as they were then: nothing, a switch, a number, a text, a
+ * channel, role or person, a list of them, how many there were of things too big to show, like rewards, or something else, like a message.
+ */
+export type ChangeValue =
+  | { kind: 'none' }
+  | { kind: 'bool'; value: boolean }
+  | { kind: 'number'; value: number }
+  | { kind: 'text'; value: string }
+  | { kind: 'channel' | 'role' | 'user'; id: string; name: string | null }
+  | { kind: 'list'; items: ChangeValue[] }
+  | { kind: 'count'; value: number }
+  | { kind: 'other' };
+
+/** A setting that was changed, by its place in the settings, like channels.joins, with its name where the bot knows it. */
+export interface ChangeField {
+  key: string;
+  label: { en: string; de: string } | null;
+  before: ChangeValue;
+  after: ChangeValue;
+}
+
+export type ChangeAction = 'changed' | 'created' | 'deleted' | 'started' | 'ended' | 'cancelled' | 'rerolled' | 'posted';
+
+export interface ChangeEntryInfo {
+  id: string;
+  userId: string;
+  source: 'dashboard' | 'discord';
+  /** The page or feature, like logs or role-menus. */
+  area: string;
+  action: ChangeAction;
+  item: string | null;
+  fields: ChangeField[];
+  createdAt: number;
+}
+
+/** GET /servers/:id/history?area=&user=&page=: who changed what, newest first, for the last 90 days. */
+export interface HistoryAnswer {
+  entries: ChangeEntryInfo[];
+  page: number;
+  pages: number;
+  area: string | null;
+  userId: string | null;
+  /** What the filters offer: the pages with changes, and the people who made them. */
+  areas: string[];
+  people: CasePerson[];
+}

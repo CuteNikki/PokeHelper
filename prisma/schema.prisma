@@ -1311,3 +1311,25 @@ model UsageMember {
   @@index([userId])
   @@index([day])
 }
+
+// A change someone made to a server's settings or things, like a role menu, for the server's history. Kept 90 days
+model ChangeEntry {
+  id        String   @id @default(cuid())
+  guildId   String
+  userId    String
+  // Where it was changed: the dashboard or Discord
+  source    String
+  // The page or feature, like logs or role-menus
+  area      String
+  // changed, created, deleted, started, ended, cancelled, rerolled or posted
+  action    String
+  // The name of what was changed, for things a server has several of, like a role menu
+  item      String?
+  // Each field with what it was before and after, for changes
+  fields    Json     @default("[]")
+  createdAt DateTime @default(now())
+
+  @@index([guildId, createdAt])
+  @@index([userId])
+  @@index([createdAt])
+}
