@@ -96,7 +96,7 @@ The data stays in the European Union.
 
 The data isn't sold, and isn't shared or used for anything other than the bot and its dashboard.
 
-The bot's developer can see every server the bot is on, on a page of the dashboard only they can open: its name, icon, owner, member counts, channels, roles, the features it uses, and its invite links if the bot has the Manage Server permission there. This is used to look after the bot and to help servers with problems. It's read from Discord when the page is opened and isn't stored.
+The bot's developer can see every server the bot is on, on a page of the dashboard only they can open: its name, icon, owner, member counts, channels, roles, emojis, stickers, the features it uses, its invite links if the bot has the Manage Server permission there, and its members, with their names, pictures, IDs, roles and when they joined. This is used to look after the bot and to help servers with problems. It's read from Discord when the page is opened and isn't stored.
 
 - **Discord:** the bot works through Discord, so everything it shows passes through Discord. You also log in to the dashboard with it. Discord processes this data under its own [privacy policy](https://discord.com/privacy).
 - **nekos.best:** the GIFs of `/react` and `/interact` come from [nekos.best](https://nekos.best/). The bot only asks it for GIFs of an action, like hugging, and no data about you is sent.

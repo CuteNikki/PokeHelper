@@ -96,7 +96,7 @@ Die Daten bleiben in der Europäischen Union.
 
 Die Daten werden nicht verkauft und für nichts anderes als den Bot und sein Dashboard geteilt oder benutzt.
 
-Wer den Bot entwickelt, kann alle Server sehen, auf denen der Bot ist, auf einer Seite des Dashboards, die sonst niemand öffnen kann: Name, Icon, Besitzer, Mitgliederzahlen, Kanäle, Rollen, die genutzten Funktionen und die Einladungslinks des Servers, wenn der Bot dort die Berechtigung "Server verwalten" hat. Das dient dazu, den Bot zu betreuen und Servern bei Problemen zu helfen. Es wird beim Öffnen der Seite von Discord gelesen und nicht gespeichert.
+Wer den Bot entwickelt, kann alle Server sehen, auf denen der Bot ist, auf einer Seite des Dashboards, die sonst niemand öffnen kann: Name, Icon, Besitzer, Mitgliederzahlen, Kanäle, Rollen, Emojis, Sticker, die genutzten Funktionen, die Einladungslinks des Servers, wenn der Bot dort die Berechtigung "Server verwalten" hat, und seine Mitglieder mit Namen, Bildern, IDs, Rollen und wann sie beigetreten sind. Das dient dazu, den Bot zu betreuen und Servern bei Problemen zu helfen. Es wird beim Öffnen der Seite von Discord gelesen und nicht gespeichert.
 
 - **Discord:** Der Bot funktioniert über Discord, also geht alles, was er zeigt, durch Discord. Auch im Dashboard meldest du dich damit an. Discord verarbeitet diese Daten nach seiner eigenen [Datenschutzerklärung](https://discord.com/privacy).
 - **nekos.best:** Die GIFs von `/react` und `/interact` kommen von [nekos.best](https://nekos.best/). Der Bot fragt dort nur nach GIFs einer Aktion, wie Umarmen, und schickt keine Daten über dich.
