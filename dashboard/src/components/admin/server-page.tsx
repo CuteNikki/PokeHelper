@@ -9,7 +9,6 @@ import { Members, MembersSkeleton, roleColor } from '@/components/admin/members'
 import { useTimeZone } from '@/components/local-time';
 import { PageHeader } from '@/components/page-header';
 import { ServerIcon } from '@/components/server-icon';
-import { SETTINGS_PAGE } from '@/components/settings/list-setting';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { guideFor } from '@/lib/docs';
@@ -24,6 +23,8 @@ const CHANNEL_ICONS: Record<AdminChannel['kind'], LucideIcon> = {
   forum: MessagesSquare,
 };
 
+/** Wider than a settings page, for the members' table. */
+const PAGE = 'mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 p-4 md:py-8';
 const LIST = 'grid grid-cols-1 divide-y overflow-hidden rounded-xl border';
 const STICKERS = 'grid grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] gap-3';
 const NONE = 'rounded-xl border border-dashed p-4 text-center text-sm text-muted-foreground';
@@ -93,7 +94,11 @@ function Role({ role }: { role: AdminRole }) {
   const tags = [role.isAdmin && t('admin'), role.isManaged && t('managed')].filter(Boolean);
   return (
     <li className='flex items-center gap-2 px-3 py-2 text-sm'>
-      <span aria-hidden className='size-3 shrink-0 rounded-full bg-muted-foreground/40' style={{ backgroundColor: roleColor(role.color) }} />
+      <span
+        aria-hidden
+        className='size-3 shrink-0 rounded-full bg-muted-foreground/40 ring-1 ring-foreground/15 ring-inset'
+        style={{ backgroundColor: roleColor(role.color) }}
+      />
       <span className='min-w-0 flex-1 truncate'>{role.name}</span>
       {tags.length > 0 && <span className='shrink-0 text-xs text-muted-foreground'>{tags.join(', ')}</span>}
       {role.members !== null && <span className='w-12 shrink-0 text-right text-xs text-muted-foreground tabular-nums'>{format.number(role.members)}</span>}
@@ -187,7 +192,7 @@ export function AdminServerPage({ server, members }: { server: AdminServerAnswer
   return (
     <>
       <PageHeader title={server.name} back={{ href: ADMIN_PATH, label: t('servers.title') }} />
-      <div className={SETTINGS_PAGE}>
+      <div className={PAGE}>
         <div className='flex items-center gap-4'>
           <ServerIcon name={server.name} icon={server.icon} className='size-16 rounded-2xl text-lg' />
           <div className='grid min-w-0'>
@@ -329,7 +334,7 @@ export function AdminServerSkeleton() {
   return (
     <>
       <PageHeader title='' back={{ label: t('servers.title') }} />
-      <div className={SETTINGS_PAGE}>
+      <div className={PAGE}>
         <div className='flex items-center gap-4'>
           <Skeleton className='size-16 shrink-0 rounded-2xl' />
           <div className='grid gap-2'>

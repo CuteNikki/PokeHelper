@@ -2,6 +2,7 @@ import 'server-only';
 
 import type {
   AdminMembersAnswer,
+  AdminMemberSort,
   AdminServerAnswer,
   AdminServersAnswer,
   ApiErrorAnswer,
@@ -141,10 +142,27 @@ export function fetchGlobalLeveling({ board, period, page }: { board: string | n
 /** Every server the bot is on, which only its developers get. */
 export const fetchAdminServers = (userId: string) => ask<AdminServersAnswer>(userId, '/admin/servers');
 export const fetchAdminServer = (userId: string, serverId: string) => ask<AdminServerAnswer>(userId, `/admin/servers/${encodeURIComponent(serverId)}`);
-/** A page of a server's members, or the ones a search finds. */
-export function fetchAdminMembers(userId: string, serverId: string, { query, after }: { query?: string; after?: string }) {
-  const search = new URLSearchParams({ ...(query && { query }), ...(after && { after }) });
-  return ask<AdminMembersAnswer>(userId, `/admin/servers/${encodeURIComponent(serverId)}/members?${search}`);
+/** The first time, the bot loads all of a server's members, which takes a while on big servers. */
+const MEMBERS_TIMEOUT = 60_000;
+
+export interface AdminMembersQuery {
+  query?: string;
+  role?: string;
+  sort?: AdminMemberSort;
+  page?: number;
+  size?: number;
+}
+
+/** A page of a server's members, found by name or ID and by role. */
+export async function fetchAdminMembers(userId: string, serverId: string, { query, role, sort, page, size }: AdminMembersQuery): Promise<AdminMembersAnswer> {
+  const search = new URLSearchParams({
+    ...(query && { query }),
+    ...(role && { role }),
+    ...(sort && { sort }),
+    ...(page && { page: String(page) }),
+    ...(size && { size: String(size) }),
+  });
+  return (await request(userId, `/admin/servers/${encodeURIComponent(serverId)}/members?${search}`, 'GET', undefined, MEMBERS_TIMEOUT)).json();
 }
 export const fetchBotServers = (userId: string, ids: string[]) => ask<ServersAnswer>(userId, `/servers?ids=${ids.join(',')}`);
 export const fetchServer = (userId: string, serverId: string) => ask<ServerAnswer>(userId, serverPath(serverId));

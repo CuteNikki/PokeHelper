@@ -433,10 +433,28 @@
       "locked": "{name} (gesperrt, der Server hat seine Boosts verloren)",
       "searchMembers": "Nach Name oder ID suchen",
       "noMembers": "Keine Mitglieder gefunden.",
-      "loadMore": "Mehr laden",
-      "memberJoined": "Beigetreten am {date}",
       "bot": "Bot",
-      "moreRoles": "+{count}"
+      "moreRoles": "+{count}",
+      "copiedId": "ID kopiert.",
+      "copyIdOf": "ID {id} kopieren",
+      "name": "Name",
+      "memberSince": "Mitglied seit",
+      "accountCreated": "Konto erstellt",
+      "allRoles": "Alle Rollen",
+      "findRole": "Rolle suchen",
+      "sort": "Sortieren nach",
+      "sorts": {
+        "newest": "Neueste Mitglieder",
+        "oldest": "Älteste Mitglieder",
+        "newAccounts": "Neueste Konten",
+        "oldAccounts": "Älteste Konten",
+        "name": "Name"
+      },
+      "perPage": "Mitglieder pro Seite",
+      "ofMembers": "von {count, plural, one {# Mitglied} other {# Mitgliedern}}",
+      "pages": "Seiten",
+      "previous": "Vorherige Seite",
+      "next": "Nächste Seite"
     }
   },
   "errors": {
