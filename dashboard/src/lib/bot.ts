@@ -147,17 +147,18 @@ const MEMBERS_TIMEOUT = 60_000;
 
 export interface AdminMembersQuery {
   query?: string;
-  role?: string;
+  /** Roles they all have. */
+  roles?: string[];
   sort?: AdminMemberSort;
   page?: number;
   size?: number;
 }
 
 /** A page of a server's members, found by name or ID and by role. */
-export async function fetchAdminMembers(userId: string, serverId: string, { query, role, sort, page, size }: AdminMembersQuery): Promise<AdminMembersAnswer> {
+export async function fetchAdminMembers(userId: string, serverId: string, { query, roles, sort, page, size }: AdminMembersQuery): Promise<AdminMembersAnswer> {
   const search = new URLSearchParams({
     ...(query && { query }),
-    ...(role && { role }),
+    ...(roles?.length && { roles: roles.join(',') }),
     ...(sort && { sort }),
     ...(page && { page: String(page) }),
     ...(size && { size: String(size) }),

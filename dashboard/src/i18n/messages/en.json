@@ -456,7 +456,9 @@
       "previous": "Previous page",
       "next": "Next page",
       "viewAllRoles": "View all roles",
-      "rolesOf": "Roles of {name}"
+      "rolesOf": "Roles of {name}",
+      "someRoles": "{count} roles",
+      "clearRoles": "Clear roles"
     }
   },
   "errors": {

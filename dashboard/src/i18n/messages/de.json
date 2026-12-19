@@ -456,7 +456,9 @@
       "previous": "Vorherige Seite",
       "next": "Nächste Seite",
       "viewAllRoles": "Alle Rollen ansehen",
-      "rolesOf": "Rollen von {name}"
+      "rolesOf": "Rollen von {name}",
+      "someRoles": "{count} Rollen",
+      "clearRoles": "Rollen zurücksetzen"
     }
   },
   "errors": {

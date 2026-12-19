@@ -2,17 +2,18 @@
 
 import type { AdminMember, AdminMembersAnswer, AdminMemberSort, AdminRole } from 'bot/api';
 import { cn } from 'cn';
-import { ChevronLeft, ChevronRight, Copy, Search } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, Copy, Search, X } from 'lucide-react';
 import { useFormatter, useNow, useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { findMembers } from '@/app/dashboard/admin/[serverId]/actions';
 import { useTimeZone } from '@/components/local-time';
-import { SearchSelect } from '@/components/search-select';
+import { searchByName } from '@/components/search-select';
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Button } from '@/components/ui/button';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Select, SELECT_TRIGGER, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -26,8 +27,6 @@ const SEARCH_DELAY = 300;
 const SHOWN_ROLES = 2;
 /** How many page numbers are around the current one, besides the first and last. */
 const PAGES_AROUND = 1;
-/** What the role filter's "all" option is, which no role's ID can be. */
-const ALL_ROLES = '';
 /** How many rows and column titles show while the page loads. */
 const LOADING = { rows: 6, columns: 4 };
 
@@ -38,7 +37,8 @@ export const roleColor = (color: number) => (color ? `#${color.toString(16).padS
 
 interface Filters {
   query: string;
-  role: string;
+  /** Roles they all have. */
+  roles: string[];
   sort: AdminMemberSort;
   size: number;
 }
@@ -158,11 +158,66 @@ function Member({ member, roles }: { member: AdminMember; roles: Map<string, Adm
   );
 }
 
-/** A server's members as a table, a page at a time, found by name or ID and by role, like Discord's own list. */
+/** Picks roles members all need, clicking one again to take it out, and stays open for more. */
+function RoleFilter({ id, roles, picked, onChange }: { id: string; roles: AdminRole[]; picked: string[]; onChange: (picked: string[]) => void }) {
+  const t = useTranslations();
+  const listId = useId();
+  const [isOpen, setIsOpen] = useState(false);
+  const chosen = roles.filter((role) => picked.includes(role.id));
+  const toggle = (roleId: string) => onChange(picked.includes(roleId) ? picked.filter((entry) => entry !== roleId) : [...picked, roleId]);
+  return (
+    <Popover open={isOpen} onOpenChange={setIsOpen}>
+      <PopoverTrigger asChild>
+        <button id={id} type='button' role='combobox' aria-expanded={isOpen} aria-controls={listId} className={cn(SELECT_TRIGGER, 'h-8 w-full sm:w-48')}>
+          <span className={cn('flex min-w-0 items-center gap-1.5', chosen.length === 0 && 'text-muted-foreground')}>
+            {chosen.length === 1 && <span aria-hidden className={DOT} style={{ backgroundColor: roleColor(chosen[0]!.color) }} />}
+            <span className='truncate'>
+              {chosen.length === 0 ? t('admin.server.allRoles') : chosen.length === 1 ? chosen[0]!.name : t('admin.server.someRoles', { count: chosen.length })}
+            </span>
+          </span>
+          <ChevronDown className='text-muted-foreground' />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent id={listId} align='end' className='w-72 max-w-(--radix-popover-content-available-width) gap-0 p-0'>
+        <Command filter={searchByName}>
+          <CommandInput placeholder={t('admin.server.findRole')} aria-label={t('admin.server.findRole')} />
+          <CommandList aria-multiselectable>
+            <CommandEmpty>{t('pickers.none')}</CommandEmpty>
+            {chosen.length > 0 && (
+              <CommandGroup>
+                <CommandItem value='clear' keywords={[t('admin.server.clearRoles')]} onSelect={() => onChange([])}>
+                  <X className='text-muted-foreground' />
+                  {t('admin.server.clearRoles')}
+                </CommandItem>
+              </CommandGroup>
+            )}
+            <CommandGroup>
+              {roles.map((role) => (
+                <CommandItem
+                  key={role.id}
+                  value={role.id}
+                  keywords={[role.name]}
+                  data-checked={picked.includes(role.id)}
+                  aria-selected={picked.includes(role.id)}
+                  onSelect={() => toggle(role.id)}
+                >
+                  <span aria-hidden className={DOT} style={{ backgroundColor: roleColor(role.color) }} />
+                  <span className='truncate'>{role.name}</span>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+/** A server's members as a table, a page at a time, found by name or ID and by roles, like Discord's own list. */
 export function Members({ serverId, first, roles }: { serverId: string; first: AdminMembersAnswer; roles: AdminRole[] }) {
   const t = useTranslations();
   const id = useId();
-  const [filters, setFilters] = useState<Filters>({ query: '', role: ALL_ROLES, sort: first.sorts[0]!, size: first.sizes[0]! });
+  const [filters, setFilters] = useState<Filters>({ query: '', roles: [], sort: first.sorts[0]!, size: first.sizes[0]! });
   const [answer, setAnswer] = useState(first);
   const [isLoading, startLoading] = useTransition();
   // Only the latest answer is shown, as an earlier one can come back after a later one
@@ -172,7 +227,7 @@ export function Members({ serverId, first, roles }: { serverId: string; first: A
   function load(next: Filters, page: number) {
     const ask = ++latest.current;
     startLoading(async () => {
-      const result = await findMembers(serverId, { query: next.query.trim(), role: next.role || undefined, sort: next.sort, size: next.size, page });
+      const result = await findMembers(serverId, { query: next.query.trim(), roles: next.roles, sort: next.sort, size: next.size, page });
       if (ask !== latest.current) return;
       if ('error' in result) toast.error(t(`errors.${result.error}`));
       else setAnswer(result.answer);
@@ -197,29 +252,6 @@ export function Members({ serverId, first, roles }: { serverId: string; first: A
     // eslint-disable-next-line react-hooks/exhaustive-deps -- Only typing searches again, the other filters load right away
   }, [typed]);
 
-  const roleGroups = [
-    {
-      id: 'roles',
-      options: [
-        { value: ALL_ROLES, name: t('admin.server.allRoles') },
-        ...roles.map((role) => ({
-          value: role.id,
-          name: role.name,
-          label: (
-            <>
-              <span
-                aria-hidden
-                className='size-2.5 shrink-0 rounded-full bg-muted-foreground/40 ring-1 ring-foreground/15 ring-inset'
-                style={{ backgroundColor: roleColor(role.color) }}
-              />
-              <span className='truncate'>{role.name}</span>
-            </>
-          ),
-        })),
-      ],
-    },
-  ];
-
   return (
     <div className='@container grid grid-cols-1 gap-3'>
       <div className='flex flex-wrap gap-2'>
@@ -234,15 +266,7 @@ export function Members({ serverId, first, roles }: { serverId: string; first: A
             aria-label={t('admin.server.searchMembers')}
           />
         </InputGroup>
-        <SearchSelect
-          id={`${id}-role`}
-          value={filters.role}
-          groups={roleGroups}
-          placeholder={t('admin.server.allRoles')}
-          searchLabel={t('admin.server.findRole')}
-          onChange={(role) => change({ role })}
-          className='w-full sm:w-48'
-        />
+        <RoleFilter id={`${id}-roles`} roles={roles} picked={filters.roles} onChange={(picked) => change({ roles: picked })} />
         <Select value={filters.sort} onValueChange={(sort) => change({ sort: sort as AdminMemberSort })}>
           <SelectTrigger aria-label={t('admin.server.sort')} className='w-full sm:w-44'>
             <SelectValue />
