@@ -2,17 +2,19 @@
 
 import type { AdminChannel, AdminEmoji, AdminInvite, AdminMembersAnswer, AdminRole, AdminServerAnswer, AdminSticker } from 'bot/api';
 import { cn } from 'cn';
-import { ChevronDown, EyeOff, ExternalLink, Hash, type LucideIcon, Megaphone, MessagesSquare, Radio, Sticker, Volume2 } from 'lucide-react';
+import { ChartLine, ChevronDown, EyeOff, ExternalLink, Hash, type LucideIcon, Megaphone, MessagesSquare, Radio, Sticker, Volume2 } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 
 import { Members, MembersSkeleton, roleColor } from '@/components/admin/members';
 import { useTimeZone } from '@/components/local-time';
 import { PageHeader } from '@/components/page-header';
 import { ServerIcon } from '@/components/server-icon';
+import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { useLeaving } from '@/components/unsaved-provider';
 import { guideFor } from '@/lib/docs';
-import { ADMIN_PATH, cardOf, FEATURE_GROUPS } from '@/lib/pages';
+import { ADMIN_PATH, adminPath, cardOf, FEATURE_GROUPS } from '@/lib/pages';
 
 const CHANNEL_ICONS: Record<AdminChannel['kind'], LucideIcon> = {
   category: ChevronDown,
@@ -27,6 +29,9 @@ const CHANNEL_ICONS: Record<AdminChannel['kind'], LucideIcon> = {
 const PAGE = 'mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 p-4 md:py-8';
 const LIST = 'grid grid-cols-1 divide-y overflow-hidden rounded-xl border';
 const STICKERS = 'grid grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] gap-3';
+/** The server's icon and name, with the link to its insights beside them, or under them on a phone. */
+const TOP = 'flex flex-wrap items-center gap-4';
+const NAME = 'flex min-w-0 flex-1 basis-56 items-center gap-4';
 const NONE = 'rounded-xl border border-dashed p-4 text-center text-sm text-muted-foreground';
 
 function Block({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
@@ -169,6 +174,29 @@ function StickerItem({ sticker }: { sticker: AdminSticker }) {
   );
 }
 
+/** A link to the server's insights. While the page loads it's there without one. */
+function InsightsLink({ serverId }: { serverId?: string }) {
+  const t = useTranslations('admin.server');
+  const { leaveLink } = useLeaving();
+  const content = (
+    <>
+      <ChartLine />
+      {t('insights')}
+    </>
+  );
+  return serverId ? (
+    <Button variant='outline' asChild>
+      <a href={`${adminPath(serverId)}/insights`} onClick={leaveLink}>
+        {content}
+      </a>
+    </Button>
+  ) : (
+    <Button variant='outline' disabled>
+      {content}
+    </Button>
+  );
+}
+
 /** A permission the way Discord's code names it, like ManageMessages, with spaces between the words. */
 const readable = (permission: string) => permission.replace(/(?<=[a-z])(?=[A-Z])/g, ' ');
 
@@ -193,12 +221,15 @@ export function AdminServerPage({ server, members }: { server: AdminServerAnswer
     <>
       <PageHeader title={server.name} back={{ href: ADMIN_PATH, label: t('servers.title') }} />
       <div className={PAGE}>
-        <div className='flex items-center gap-4'>
-          <ServerIcon name={server.name} icon={server.icon} className='size-16 rounded-2xl text-lg' />
-          <div className='grid min-w-0'>
-            <p className='truncate font-heading text-2xl font-extrabold'>{server.name}</p>
-            <p className='truncate text-sm text-muted-foreground tabular-nums'>{server.id}</p>
+        <div className={TOP}>
+          <div className={NAME}>
+            <ServerIcon name={server.name} icon={server.icon} className='size-16 rounded-2xl text-lg' />
+            <div className='grid min-w-0'>
+              <p className='truncate font-heading text-2xl font-extrabold'>{server.name}</p>
+              <p className='truncate text-sm text-muted-foreground tabular-nums'>{server.id}</p>
+            </div>
           </div>
+          <InsightsLink serverId={server.id} />
         </div>
         {server.description && <p className='text-sm text-muted-foreground'>{server.description}</p>}
 
@@ -335,12 +366,15 @@ export function AdminServerSkeleton() {
     <>
       <PageHeader title='' back={{ label: t('servers.title') }} />
       <div className={PAGE}>
-        <div className='flex items-center gap-4'>
-          <Skeleton className='size-16 shrink-0 rounded-2xl' />
-          <div className='grid gap-2'>
-            <Skeleton className='h-7 w-48' />
-            <Skeleton className='h-4 w-36' />
+        <div className={TOP}>
+          <div className={NAME}>
+            <Skeleton className='size-16 shrink-0 rounded-2xl' />
+            <div className='grid gap-2'>
+              <Skeleton className='h-7 w-48' />
+              <Skeleton className='h-4 w-36' />
+            </div>
           </div>
+          <InsightsLink />
         </div>
         <Block title={t('server.about')}>
           <dl className='grid grid-cols-2 gap-4 sm:grid-cols-3'>
