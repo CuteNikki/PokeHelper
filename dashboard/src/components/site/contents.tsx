@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { cn } from 'cn';
 import { ArrowUp } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
@@ -22,6 +23,22 @@ function startsOf(titles: string[], end: number) {
   return starts.map((start, index) => (index < reached.length ? start : from + ((end - from) * (index - reached.length + 1)) / (left + 1)));
 }
 
+/** Which ends of a list that scrolls fade out: those with more past them, like the home page's chat fades into its top. */
+type Fade = 'none' | 'top' | 'bottom' | 'both';
+const FADES: Record<Fade, string> = {
+  none: '',
+  top: 'mask-[linear-gradient(transparent,black_1.5rem)]',
+  bottom: 'mask-[linear-gradient(black_calc(100%-1.5rem),transparent)]',
+  both: 'mask-[linear-gradient(transparent,black_1.5rem,black_calc(100%-1.5rem),transparent)]',
+};
+
+/** The ends of a list with more of it past them. */
+function fadeOf(list: HTMLElement): Fade {
+  const above = list.scrollTop > SLACK;
+  const below = list.scrollTop + list.clientHeight < list.scrollHeight - SLACK;
+  return above && below ? 'both' : above ? 'top' : below ? 'bottom' : 'none';
+}
+
 /** Where following a link to a part scrolls the page: to its title, or as far as the page goes. */
 function scrollTargetOf(title: string) {
   const heading = document.getElementById(idOf(title));
@@ -35,10 +52,10 @@ function scrollTargetOf(title: string) {
 export function Contents({ titles, className }: { titles: string[]; className?: string }) {
   const t = useTranslations('docs');
   const list = useRef<HTMLUListElement>(null);
-  const box = useRef<HTMLDivElement>(null);
   /** The part a link was followed to, and where that scrolls to. It stays the current one until a scroll ends somewhere else. */
   const followed = useRef<{ index: number; to: number }>(null);
   const [current, setCurrent] = useState(-1);
+  const [fade, setFade] = useState<Fade>('none');
 
   useEffect(() => {
     const update = () => {
@@ -69,10 +86,17 @@ export function Contents({ titles, className }: { titles: string[]; className?: 
     };
   }, [titles]);
 
-  // A long list scrolls on its own, and keeps the current part in sight while the page is read
+  // A long list scrolls on its own, fades where there's more of it, and keeps the current part in sight while the page is read
   useEffect(() => {
-    const scroller = box.current;
-    const item = list.current?.children[current] as HTMLElement | undefined;
+    const scroller = list.current;
+    if (!scroller) return;
+    const observer = new ResizeObserver(() => setFade(fadeOf(scroller)));
+    observer.observe(scroller);
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    const scroller = list.current;
+    const item = scroller?.children[current] as HTMLElement | undefined;
     if (!scroller || !item) return;
     if (item.offsetTop < scroller.scrollTop) scroller.scrollTop = item.offsetTop;
     else if (item.offsetTop + item.offsetHeight > scroller.scrollTop + scroller.clientHeight)
@@ -82,8 +106,12 @@ export function Contents({ titles, className }: { titles: string[]; className?: 
   return (
     <nav aria-label={t('onThisPage')} className={className}>
       {/* Below the header and its gap, and as far from the window's bottom as from the header */}
-      <div ref={box} className='sticky top-26 max-h-[calc(100svh-(--spacing(38)))] overflow-y-auto overscroll-contain text-sm text-muted-foreground'>
-        <ul ref={list}>
+      <div className='sticky top-26 flex max-h-[calc(100svh-(--spacing(38)))] flex-col text-sm text-muted-foreground'>
+        <ul
+          ref={list}
+          onScroll={(event) => setFade(fadeOf(event.currentTarget))}
+          className={cn('relative min-h-0 overflow-y-auto overscroll-contain', FADES[fade])}
+        >
           {titles.map((title, index) => (
             <li
               key={title}
@@ -103,7 +131,7 @@ export function Contents({ titles, className }: { titles: string[]; className?: 
             </li>
           ))}
         </ul>
-        <a href='#top' className='mt-5 inline-flex items-center gap-1.5 py-1.5 transition-colors hover:text-foreground'>
+        <a href='#top' className='mt-5 inline-flex shrink-0 items-center gap-1.5 self-start py-1.5 transition-colors hover:text-foreground'>
           <ArrowUp className='size-3.5' />
           {t('top')}
         </a>
