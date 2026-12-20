@@ -323,6 +323,10 @@
       "title": "Temporary voice",
       "about": "A voice channel for whoever wants one"
     },
+    "stats-channels": {
+      "title": "Stats channels",
+      "about": "Channel names that show the server's numbers"
+    },
     "reminders": {
       "title": "Reminders",
       "about": "Once or repeating, in your timezone"
@@ -486,6 +490,7 @@
       "role-menus": "Role menus",
       "settings": "Settings panels",
       "starboard": "Starboard",
+      "stats-channels": "Stats channels",
       "sticky-messages": "Sticky messages",
       "suggestions": "Suggestions",
       "tags": "Tags",
@@ -3621,5 +3626,47 @@
       "hint": "The text on its profile."
     },
     "app": "App"
+  },
+  "statsChannelsPage": {
+    "general": "General",
+    "enabled": {
+      "label": "Stats channels",
+      "hint": "Whether their names are kept up to date. Turned off, they keep the name they have."
+    },
+    "none": "There are no stats channels yet.",
+    "add": "Add stats channel",
+    "noCount": "Every name needs '{count}', which is where the number goes.",
+    "noRole": "Pick the role of every stats channel that counts a role.",
+    "kinds": {
+      "members": "Members",
+      "humans": "Humans",
+      "bots": "Bots",
+      "boosts": "Boosts",
+      "role": "Members with a role"
+    },
+    "channel": {
+      "new": "New stats channel",
+      "remove": "Remove",
+      "kind": {
+        "label": "Counts",
+        "hint": "The number its name shows."
+      },
+      "role": {
+        "label": "Role",
+        "hint": "The role whose members it counts."
+      },
+      "category": {
+        "label": "Category",
+        "hint": "Where it's made when you save.",
+        "none": "Top of the server"
+      },
+      "name": {
+        "label": "Name",
+        "hint": "'{count}' is the number, and '{role}' the role's name."
+      },
+      "preview": "Right now",
+      "blocked": "Poke Helper isn't allowed to make channels in {category}.",
+      "blockedServer": "Poke Helper isn't allowed to make channels outside of the categories."
+    }
   }
 }

@@ -35,6 +35,7 @@ const PAGES_BY_SLUG: Record<string, FeaturePage[]> = {
   tickets: [{ feature: 'tickets', path: 'tickets', command: '/ticket-config' }],
   logs: [{ feature: 'logs', path: 'logs', command: '/logs-config' }],
   'temporary-voice': [{ feature: 'temporary-voice', path: 'temporary-voice', command: '/voice-config' }],
+  'stats-channels': [{ feature: 'stats-channels', path: 'stats-channels', command: '/stats-config' }],
 };
 
 /** Every feature with settings, in the catalog's groups and order, like everywhere else. Groups without one aren't listed. */

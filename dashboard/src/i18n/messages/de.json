@@ -323,6 +323,10 @@
       "title": "Temporäre Sprachkanäle",
       "about": "Ein eigener Sprachkanal für alle, die einen wollen"
     },
+    "stats-channels": {
+      "title": "Statistik-Kanäle",
+      "about": "Kanalnamen, die Zahlen des Servers zeigen"
+    },
     "reminders": {
       "title": "Erinnerungen",
       "about": "Einmal oder wiederholt, in deiner Zeitzone"
@@ -486,6 +490,7 @@
       "role-menus": "Rollenmenüs",
       "settings": "Einstellungsfenster",
       "starboard": "Starboard",
+      "stats-channels": "Statistik-Kanäle",
       "sticky-messages": "Sticky-Nachrichten",
       "suggestions": "Vorschläge",
       "tags": "Tags",
@@ -3621,5 +3626,47 @@
       "hint": "Der Text in seinem Profil."
     },
     "app": "App"
+  },
+  "statsChannelsPage": {
+    "general": "Allgemein",
+    "enabled": {
+      "label": "Statistik-Kanäle",
+      "hint": "Ob ihre Namen aktuell gehalten werden. Ausgeschaltet behalten sie den Namen, den sie haben."
+    },
+    "none": "Es gibt noch keine Statistik-Kanäle.",
+    "add": "Statistik-Kanal hinzufügen",
+    "noCount": "Jeder Name braucht '{count}', dort steht die Zahl.",
+    "noRole": "Wähl die Rolle jedes Statistik-Kanals, der eine Rolle zählt.",
+    "kinds": {
+      "members": "Mitglieder",
+      "humans": "Menschen",
+      "bots": "Bots",
+      "boosts": "Boosts",
+      "role": "Mitglieder mit einer Rolle"
+    },
+    "channel": {
+      "new": "Neuer Statistik-Kanal",
+      "remove": "Entfernen",
+      "kind": {
+        "label": "Zählt",
+        "hint": "Die Zahl, die sein Name zeigt."
+      },
+      "role": {
+        "label": "Rolle",
+        "hint": "Die Rolle, deren Mitglieder er zählt."
+      },
+      "category": {
+        "label": "Kategorie",
+        "hint": "Wo er beim Speichern erstellt wird.",
+        "none": "Ganz oben im Server"
+      },
+      "name": {
+        "label": "Name",
+        "hint": "'{count}' ist die Zahl und '{role}' der Name der Rolle."
+      },
+      "preview": "Gerade",
+      "blocked": "Poke Helper darf in {category} keine Kanäle erstellen.",
+      "blockedServer": "Poke Helper darf außerhalb der Kategorien keine Kanäle erstellen."
+    }
   }
 }

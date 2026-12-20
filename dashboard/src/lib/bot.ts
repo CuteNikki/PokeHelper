@@ -71,6 +71,8 @@ import type {
   TicketCreateAnswer,
   StickyAnswer,
   StickySaveInput,
+  StatsAnswer,
+  StatsSaveInput,
   TempVoiceAnswer,
   TempVoiceSaveInput,
   TicketPanelAnswer,
@@ -280,6 +282,9 @@ export const putBirthdays = (userId: string, serverId: string, input: BirthdaysS
 export const fetchStickies = (userId: string, serverId: string) => ask<StickyAnswer>(userId, `${serverPath(serverId)}/sticky-messages`);
 export const putStickies = (userId: string, serverId: string, input: StickySaveInput) =>
   ask<StickyAnswer>(userId, `${serverPath(serverId)}/sticky-messages`, 'PUT', input);
+export const fetchStats = (userId: string, serverId: string) => ask<StatsAnswer>(userId, `${serverPath(serverId)}/stats-channels`);
+export const putStats = (userId: string, serverId: string, input: StatsSaveInput) =>
+  ask<StatsAnswer>(userId, `${serverPath(serverId)}/stats-channels`, 'PUT', input);
 export const fetchTempVoice = (userId: string, serverId: string) => ask<TempVoiceAnswer>(userId, `${serverPath(serverId)}/temporary-voice`);
 export const putTempVoice = (userId: string, serverId: string, input: TempVoiceSaveInput) =>
   ask<TempVoiceAnswer>(userId, `${serverPath(serverId)}/temporary-voice`, 'PUT', input);
