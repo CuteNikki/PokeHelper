@@ -71,8 +71,11 @@ import type {
   TicketCreateAnswer,
   StickyAnswer,
   StickySaveInput,
+  SocialAlertAnswer,
+  SocialAlertCreateAnswer,
+  SocialAlertCreateInput,
+  SocialAlertSaveInput,
   SocialAlertsAnswer,
-  SocialAlertsSaveInput,
   StatsAnswer,
   StatsSaveInput,
   TempVoiceAnswer,
@@ -287,9 +290,15 @@ export const putStickies = (userId: string, serverId: string, input: StickySaveI
 export const fetchStats = (userId: string, serverId: string) => ask<StatsAnswer>(userId, `${serverPath(serverId)}/stats-channels`);
 export const putStats = (userId: string, serverId: string, input: StatsSaveInput) =>
   ask<StatsAnswer>(userId, `${serverPath(serverId)}/stats-channels`, 'PUT', input);
-export const fetchSocialAlerts = (userId: string, serverId: string) => ask<SocialAlertsAnswer>(userId, `${serverPath(serverId)}/social-alerts`);
-export const putSocialAlerts = (userId: string, serverId: string, input: SocialAlertsSaveInput) =>
-  ask<SocialAlertsAnswer>(userId, `${serverPath(serverId)}/social-alerts`, 'PUT', input);
+const alertsPath = (serverId: string) => `${serverPath(serverId)}/social-alerts`;
+const alertPath = (serverId: string, alertId: string) => `${alertsPath(serverId)}/${encodeURIComponent(alertId)}`;
+export const fetchSocialAlerts = (userId: string, serverId: string) => ask<SocialAlertsAnswer>(userId, alertsPath(serverId));
+export const createSocialAlert = (userId: string, serverId: string, input: SocialAlertCreateInput) =>
+  ask<SocialAlertCreateAnswer>(userId, alertsPath(serverId), 'POST', input);
+export const fetchSocialAlert = (userId: string, serverId: string, alertId: string) => ask<SocialAlertAnswer>(userId, alertPath(serverId, alertId));
+export const putSocialAlert = (userId: string, serverId: string, alertId: string, input: SocialAlertSaveInput) =>
+  ask<SocialAlertAnswer>(userId, alertPath(serverId, alertId), 'PUT', input);
+export const deleteSocialAlert = (userId: string, serverId: string, alertId: string) => ask<null>(userId, alertPath(serverId, alertId), 'DELETE');
 export const fetchTempVoice = (userId: string, serverId: string) => ask<TempVoiceAnswer>(userId, `${serverPath(serverId)}/temporary-voice`);
 export const putTempVoice = (userId: string, serverId: string, input: TempVoiceSaveInput) =>
   ask<TempVoiceAnswer>(userId, `${serverPath(serverId)}/temporary-voice`, 'PUT', input);

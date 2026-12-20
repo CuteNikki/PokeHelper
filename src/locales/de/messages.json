@@ -300,7 +300,7 @@
       "tags": "Gespeicherte Antworten, die Mitglieder mit /tag posten",
       "role-menus": "Mitglieder wählen ihre Rollen selbst",
       "sticky-messages": "Bleiben ganz unten im Kanal",
-      "social-alerts": "Neue Videos, Beiträge und Feed-Einträge in einem Kanal",
+      "social-alerts": "Neue Videos, Streams und Beiträge in einem Kanal",
       "tickets": "Private Gespräche mit deinem Team",
       "moderation": "Verwarnungen, Timeouts und Banns mit Verlauf",
       "logs": "Was auf dem Server passiert ist",
@@ -3943,19 +3943,30 @@
     "gone": "Diese Social-Benachrichtigung wurde gelöscht.",
     "platforms": {
       "youtube": "YouTube",
+      "twitch": "Twitch",
       "bluesky": "Bluesky",
       "rss": "Feed"
     },
     "defaults": {
-      "youtube": "{author} hat ein neues Video hochgeladen: **{title}**\n{url}",
-      "bluesky": "{author} hat auf Bluesky gepostet\n{url}",
-      "rss": "**{title}**\n{url}"
+      "message": {
+        "youtube": "### {alert.title}\n{alert.author} hat ein neues Video hochgeladen",
+        "twitch": "### {alert.title}\n{alert.author} hat ein neues Video auf Twitch gepostet",
+        "bluesky": "**{alert.author}** hat auf Bluesky gepostet\n{alert.title}",
+        "rss": "### {alert.title}\n{alert.author}"
+      },
+      "live": {
+        "youtube": "### {alert.author} ist jetzt live\n{alert.title}",
+        "twitch": "### {alert.author} ist jetzt live\n{alert.title}",
+        "bluesky": "**{alert.author}** hat auf Bluesky gepostet\n{alert.title}",
+        "rss": "### {alert.title}\n{alert.author}"
+      }
     },
     "config": {
       "notFound": {
         "youtube": "Ich konnte diesen YouTube-Kanal nicht finden. Nimm sein @Handle oder den Link zu ihm.",
         "bluesky": "Ich konnte dieses Bluesky-Konto nicht finden. Nimm sein Handle, wie `name.bsky.social`.",
-        "rss": "Ich konnte dort keinen Feed lesen. Nimm die Adresse des RSS- oder Atom-Feeds selbst."
+        "rss": "Ich konnte dort keinen Feed lesen. Nimm die Adresse des RSS- oder Atom-Feeds selbst.",
+        "twitch": "Ich konnte diesen Twitch-Kanal nicht finden. Nimm seinen Namen, wie `pokemon`, oder den Link zu ihm."
       },
       "taken": "Dieser Server hat dafür schon eine Benachrichtigung.",
       "maximum": "Ein Server kann {{max}} Social-Benachrichtigungen haben. Lösch eine, um Platz zu machen.",
@@ -3963,7 +3974,7 @@
     },
     "list": {
       "title": "### {{icon.rss}} Social-Benachrichtigungen",
-      "description": "Postet in einem Kanal, wenn ein YouTube-Kanal etwas hochlädt, ein Bluesky-Konto postet oder ein Feed etwas Neues hat.",
+      "description": "Postet in einem Kanal, wenn ein YouTube- oder Twitch-Kanal etwas hochlädt oder live geht, ein Bluesky-Konto postet oder ein Feed etwas Neues hat.",
       "count": "Social-Benachrichtigungen: **{{count}}/{{max}}**",
       "enabled": {
         "label": "Social-Benachrichtigungen",
@@ -3976,7 +3987,7 @@
     },
     "settings": {
       "title": "### {{icon.rss}} Einstellungen der Social-Benachrichtigung",
-      "header": "Neues von {{source}} wird innerhalb von etwa 10 Minuten gepostet.",
+      "header": "Neue Videos, Streams und Beiträge von {{source}} werden innerhalb weniger Minuten gepostet.",
       "back": "Alle Social-Benachrichtigungen",
       "delete": "Benachrichtigung löschen",
       "deleteQuestion": "Die Benachrichtigung für {{source}} löschen?",
@@ -3993,16 +4004,31 @@
       },
       "role": {
         "label": "Ping",
-        "description": "Die Rolle, die bei jedem Beitrag gepingt wird."
-      },
-      "message": {
-        "label": "Nachricht",
-        "description": "Was gepostet wird. {title} ist der Titel, {url} der Link und {author}, wer es gepostet hat."
+        "description": "Die Rolle, die ihre Nachrichten pingen, wo sie {alert.role} haben."
       },
       "tips": [
         "Was schon draußen war, als die Benachrichtigung erstellt wurde, wird nie gepostet, nur was danach kommt.",
-        "Höchstens 3 neue Beiträge werden auf einmal geteilt, damit ein voller Feed den Kanal nicht flutet."
-      ]
+        "Twitch wird alle 2 Minuten geprüft, YouTube alle 5, Bluesky und Feeds alle 10."
+      ],
+      "messages": "Was sie postet, änderst du im [Dashboard]({{url}}).",
+      "posts": {
+        "label": "Beiträge",
+        "description": "Ob sie neue Videos, Streams, wenn sie starten, oder beides postet.",
+        "all": "Videos und Streams",
+        "videos": "Nur Videos",
+        "streams": "Nur Streams"
+      }
+    },
+    "button": {
+      "youtube": "Ansehen",
+      "twitch": "Ansehen",
+      "bluesky": "Beitrag öffnen",
+      "rss": "Lesen",
+      "live": "Stream ansehen"
+    },
+    "example": {
+      "title": "Das neueste Video",
+      "game": "Pokémon-Legenden: Z-A"
     }
   }
 }

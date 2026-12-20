@@ -1,63 +1,121 @@
-import { expect, test } from 'bun:test';
+import { beforeAll, expect, test } from 'bun:test';
 
-import { alertPost, newItems, seenAfter } from 'utility/socialAlerts';
+import { getTranslate, initI18Next } from 'utility/i18next';
+import { newItems, seenAfter, wantsItem } from 'utility/socialAlerts';
 import { isPublicAddress } from 'utility/socialAlerts/fetch';
+import { alertValues, buildAlertContent, defaultAlertContent, messageKindOf } from 'utility/socialAlerts/message';
 import { parseFeed, type FeedItem } from 'utility/socialAlerts/sources';
+import type { PlaceholderValues } from 'utility/welcome/placeholders';
+
+beforeAll(() => initI18Next());
 
 const RSS = `<?xml version="1.0"?>
 <rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/">
   <channel>
     <title>Pokémon News</title>
-    <item><title>New &amp; shiny</title><link>https://example.com/2</link><guid>post-2</guid><dc:creator>Oak</dc:creator></item>
+    <item><title>New &amp; shiny</title><link>https://example.com/2</link><guid>post-2</guid><dc:creator>Oak</dc:creator><enclosure url="https://example.com/2.png" type="image/png"/></item>
     <item><title>Older</title><link>https://example.com/1</link></item>
   </channel>
 </rss>`;
 
 const ATOM = `<?xml version="1.0"?>
-<feed xmlns="http://www.w3.org/2005/Atom" xmlns:yt="http://www.youtube.com/xml/schemas/2015">
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/">
   <title>Some Channel</title>
   <author><name>Some Channel</name></author>
   <entry>
     <id>yt:video:abc</id><yt:videoId>abc</yt:videoId><title>A video</title>
     <link rel="alternate" href="https://www.youtube.com/watch?v=abc"/>
+    <media:group><media:thumbnail url="https://i.ytimg.com/vi/abc/hqdefault.jpg" width="480" height="360"/></media:group>
   </entry>
 </feed>`;
 
-const item = (id: string): FeedItem => ({ id, title: id, url: `https://example.com/${id}`, author: 'Oak' });
+const item = (id: string, kind: FeedItem['kind'] = 'post'): FeedItem => ({
+  id,
+  kind,
+  title: id,
+  url: `https://example.com/${id}`,
+  author: 'Oak',
+  thumbnail: null,
+  game: null,
+});
 
 test('RSS feeds are read with their title, and items without a guid use their link', () => {
   const { title, items } = parseFeed(RSS);
   expect(title).toBe('Pokémon News');
   expect(items).toEqual([
-    { id: 'post-2', title: 'New & shiny', url: 'https://example.com/2', author: 'Oak' },
-    { id: 'https://example.com/1', title: 'Older', url: 'https://example.com/1', author: 'Pokémon News' },
+    { id: 'post-2', kind: 'post', title: 'New & shiny', url: 'https://example.com/2', author: 'Oak', thumbnail: 'https://example.com/2.png', game: null },
+    { id: 'https://example.com/1', kind: 'post', title: 'Older', url: 'https://example.com/1', author: 'Pokémon News', thumbnail: null, game: null },
   ]);
 });
 
 test('YouTube feeds use the video ID and the alternate link', () => {
   const { title, items } = parseFeed(ATOM);
   expect(title).toBe('Some Channel');
-  expect(items).toEqual([{ id: 'abc', title: 'A video', url: 'https://www.youtube.com/watch?v=abc', author: 'Some Channel' }]);
+  expect(items).toEqual([
+    {
+      id: 'abc',
+      kind: 'video',
+      title: 'A video',
+      url: 'https://www.youtube.com/watch?v=abc',
+      author: 'Some Channel',
+      thumbnail: 'https://i.ytimg.com/vi/abc/hqdefault.jpg',
+      game: null,
+    },
+  ]);
 });
 
 test("what isn't a feed is refused", () => {
   expect(() => parseFeed('<html><body>Hi</body></html>')).toThrow();
 });
 
-test('a post fills in the placeholders, escapes markdown and pings the role first', () => {
-  const post = alertPost({ message: '{author} posted **{title}**\n{url}', roleId: '123' }, { ...item('a'), title: 'Cool_video*', author: 'Oak' });
-  expect(post).toBe('<@&123> Oak posted **Cool\\_video\\***\nhttps://example.com/a');
-  expect(alertPost({ message: '{url}', roleId: null }, item('a'))).toBe('https://example.com/a');
+const VALUES = { user: {}, server: {}, now: 0 } as unknown as PlaceholderValues;
+const textsOf = (payload: unknown) => JSON.stringify(payload);
+
+test('the default message fills in the placeholders, escapes markdown and pings the role', () => {
+  const t = getTranslate('en');
+  const alert = { id: 'a1', platform: 'youtube' as const, roleId: '123' };
+  const video = { ...item('abc', 'video'), title: 'Cool_video*', thumbnail: 'https://i.ytimg.com/vi/abc/hqdefault.jpg' };
+  const payload = buildAlertContent(alert, defaultAlertContent('youtube', 'message', t), 'message', { ...VALUES, alert: alertValues(alert, video, t) }, t);
+  const text = textsOf(payload);
+  expect(text).toContain('<@&123>');
+  expect(text).toContain('Cool\\\\_video\\\\*');
+  expect(text).toContain('https://i.ytimg.com/vi/abc/hqdefault.jpg');
+  expect(text).toContain('https://example.com/abc');
+  expect(text).not.toContain('{alert.');
+});
+
+test('without a role or a picture, their parts are left out', () => {
+  const t = getTranslate('en');
+  const alert = { id: 'a1', platform: 'rss' as const, roleId: null };
+  const text = textsOf(
+    buildAlertContent(alert, defaultAlertContent('rss', 'message', t), 'message', { ...VALUES, alert: alertValues(alert, item('a'), t) }, t),
+  );
+  expect(text).not.toContain('<@&');
+  expect(text).not.toContain('{alert.');
+});
+
+test('streams use the live message, and alerts post what they are set to', () => {
+  expect(messageKindOf(item('s', 'stream'))).toBe('live');
+  expect(messageKindOf(item('v', 'video'))).toBe('message');
+  expect(wantsItem({ posts: 'videos' }, item('s', 'stream'))).toBe(false);
+  expect(wantsItem({ posts: 'streams' }, item('v', 'video'))).toBe(false);
+  expect(wantsItem({ posts: 'streams' }, item('p'))).toBe(true);
+  expect(newItems({ seen: [], posts: 'streams' }, [item('s', 'stream'), item('v', 'video')]).map(({ id }) => id)).toEqual(['s']);
 });
 
 test('only unseen items are posted, at most 3, oldest first', () => {
-  const items = ['e', 'd', 'c', 'b', 'a'].map(item);
-  expect(newItems({ seen: ['a'] }, items).map(({ id }) => id)).toEqual(['c', 'd', 'e']);
-  expect(newItems({ seen: ['e', 'd', 'c', 'b', 'a'] }, items)).toEqual([]);
+  const items = ['e', 'd', 'c', 'b', 'a'].map((id) => item(id));
+  expect(newItems({ seen: ['a'], posts: 'all' }, items).map(({ id }) => id)).toEqual(['c', 'd', 'e']);
+  expect(newItems({ seen: ['e', 'd', 'c', 'b', 'a'], posts: 'all' }, items)).toEqual([]);
 });
 
 test('what was seen keeps the newest first, without repeats, and stays short', () => {
-  expect(seenAfter({ seen: ['b', 'a'] }, ['c', 'b'].map(item))).toEqual(['c', 'b', 'a']);
+  expect(
+    seenAfter(
+      { seen: ['b', 'a'] },
+      ['c', 'b'].map((id) => item(id)),
+    ),
+  ).toEqual(['c', 'b', 'a']);
   const many = Array.from({ length: 80 }, (_, index) => item(String(index)));
   expect(seenAfter({ seen: [] }, many)).toHaveLength(50);
 });

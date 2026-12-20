@@ -13,7 +13,7 @@ import { getRoleMenuList, getRoleMenuPage } from 'api/roleMenus';
 import { getStarboardSettings } from 'api/starboard';
 import { getStickies } from 'api/sticky';
 import { getSuggestionSettings } from 'api/suggestions';
-import { getSocialAlertsPage } from 'api/socialAlerts';
+import { getSocialAlertPage } from 'api/socialAlerts';
 import { getStats } from 'api/statsChannels';
 import { getTempVoice } from 'api/tempVoice';
 import { getTicketPanelList, getTicketPanelPage, getTicketTypePage } from 'api/tickets';
@@ -51,7 +51,6 @@ const PAGES: Record<string, Snapshot> = {
   'sticky-messages': getStickies,
   'temporary-voice': getTempVoice,
   'stats-channels': getStats,
-  'social-alerts': getSocialAlertsPage,
   counting: getCountingSettings,
   leveling: getLeveling,
   'leveling-messages': getLevelingMessages,
@@ -69,6 +68,7 @@ const ITEMS: Record<string, Snapshot> = {
   'ticket-types': getTicketTypePage,
   messages: getCustomMessagePage,
   tags: getTagPage,
+  'social-alerts': getSocialAlertPage,
 };
 
 /** The name of one of several things, as it's listed. */

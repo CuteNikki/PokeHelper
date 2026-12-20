@@ -3,14 +3,23 @@ import { XMLParser } from 'fast-xml-parser';
 import type { AlertPlatform } from 'generated/prisma/client';
 
 import { FetchError, fetchText, MAX_PAGE_SIZE } from 'utility/socialAlerts/fetch';
+import { twitchLogin, twitchStream, twitchUser, twitchVideos } from 'utility/socialAlerts/twitch';
+
+/** What something new is: a post or entry, a video, or a stream that just started. */
+export type ItemKind = 'post' | 'video' | 'stream';
 
 /** Something new from a source, like a video. */
 export interface FeedItem {
   /** Stays the same, so it's posted once. */
   id: string;
+  kind: ItemKind;
   title: string;
   url: string;
   author: string;
+  /** A picture of it, like a video's thumbnail. */
+  thumbnail: string | null;
+  /** What's played on a Twitch stream. */
+  game: string | null;
 }
 
 /** What an alert follows, as it's saved: the platform's ID for it, and its name. */
@@ -34,6 +43,8 @@ function textOf(value: unknown): string {
   if (value && typeof value === 'object' && '#text' in value) return textOf(value['#text']);
   return '';
 }
+/** A link to a picture, which Discord only shows over https. */
+const imageLink = (value: unknown) => (typeof value === 'string' && value.startsWith('https://') ? value : null);
 const shorten = (text: string) => (text.length > MAX_TITLE_LENGTH ? `${text.slice(0, MAX_TITLE_LENGTH - 1).trimEnd()}…` : text);
 
 type Node = Record<string, unknown>;
@@ -45,11 +56,16 @@ export function parseFeed(text: string): { title: string; items: FeedItem[] } {
   if (rss) {
     const items = listOf(rss.item as Node | Node[]).map((item) => {
       const url = textOf(item.link);
+      const enclosure = listOf(item.enclosure as Node | Node[]).find((each) => textOf(each['@_type']).startsWith('image/'));
+      const media = listOf(item['media:content'] as Node | Node[]).find((each) => textOf(each['@_medium']) === 'image');
       return {
         id: textOf(item.guid) || url || textOf(item.title),
+        kind: 'post' as const,
         title: shorten(textOf(item.title)),
         url,
         author: textOf(item['dc:creator']) || textOf(item.author) || textOf(rss.title),
+        thumbnail: imageLink((item['media:thumbnail'] as Node | undefined)?.['@_url']) ?? imageLink(media?.['@_url']) ?? imageLink(enclosure?.['@_url']),
+        game: null,
       };
     });
     return { title: textOf(rss.title), items };
@@ -60,11 +76,17 @@ export function parseFeed(text: string): { title: string; items: FeedItem[] } {
     const items = listOf(atom.entry as Node | Node[]).map((entry) => {
       const links = listOf(entry.link as Node | Node[]);
       const link = links.find((candidate) => !candidate['@_rel'] || candidate['@_rel'] === 'alternate') ?? links[0];
+      const videoId = textOf(entry['yt:videoId']);
+      const group = entry['media:group'] as Node | undefined;
       return {
-        id: textOf(entry['yt:videoId']) || textOf(entry.id) || textOf(link?.['@_href']),
+        id: videoId || textOf(entry.id) || textOf(link?.['@_href']),
+        kind: videoId ? ('video' as const) : ('post' as const),
         title: shorten(textOf(entry.title)),
         url: textOf(link?.['@_href']),
         author: textOf((entry.author as Node | undefined)?.name) || feedAuthor,
+        thumbnail:
+          imageLink((group?.['media:thumbnail'] as Node | undefined)?.['@_url']) ?? imageLink((entry['media:thumbnail'] as Node | undefined)?.['@_url']),
+        game: null,
       };
     });
     return { title: textOf(atom.title), items };
@@ -88,10 +110,35 @@ async function youtubeChannelId(input: string): Promise<string | null> {
   return own?.[1] ?? null;
 }
 
+/** What a YouTube video is, from its page: a stream that's on now, one that's only planned, or a video, also one of a stream that ended. */
+async function youtubeState(videoId: string): Promise<'live' | 'upcoming' | 'video'> {
+  const page = await fetchText(`https://www.youtube.com/watch?v=${videoId}`, { Cookie: 'SOCS=CAI' }, MAX_PAGE_SIZE);
+  if (/"isUpcoming":true/.test(page)) return 'upcoming';
+  return /"isLiveNow":true/.test(page) ? 'live' : 'video';
+}
+
+/**
+ * YouTube's feed has streams like videos, already once they're planned. Each new one is looked up: a stream that's on is posted as one,
+ * and a planned one is left out, so it comes up as new again until it starts. One that can't be looked up now is left out too.
+ */
+async function withStreams(items: FeedItem[], isNew: (id: string) => boolean): Promise<FeedItem[]> {
+  const checked: FeedItem[] = [];
+  for (const item of items) {
+    if (item.kind !== 'video' || !isNew(item.id)) {
+      checked.push(item);
+      continue;
+    }
+    const state = await youtubeState(item.id).catch(() => 'upcoming' as const);
+    if (state !== 'upcoming') checked.push(state === 'live' ? { ...item, kind: 'stream' } : item);
+  }
+  return checked;
+}
+
 /** A Bluesky handle from what was typed: the handle, with or without @, or a link to the profile. */
 const blueskyHandle = (input: string) => /(?:bsky\.app\/profile\/)?@?([\w.:-]+)\/?$/.exec(input)?.[1]?.toLowerCase() ?? null;
 
 interface BlueskyProfile {
+  avatar?: string;
   did: string;
   handle: string;
   displayName?: string;
@@ -112,6 +159,13 @@ export async function resolveSource(platform: AlertPlatform, input: string): Pro
         const { title } = parseFeed(await fetchText(youtubeFeed(channelId)));
         return { source: channelId, label: title || channelId };
       }
+      case 'twitch': {
+        const login = twitchLogin(typed);
+        const user = login ? await twitchUser(login) : null;
+        if (!user) return null;
+        // The link to it is made from the label, which is its login unless the display name only writes it differently
+        return { source: user.id, label: user.display_name.toLowerCase() === user.login ? user.display_name : user.login };
+      }
       case 'bluesky': {
         const handle = blueskyHandle(typed);
         if (!handle) return null;
@@ -129,15 +183,59 @@ export async function resolveSource(platform: AlertPlatform, input: string): Pro
   }
 }
 
-interface BlueskyFeed {
-  feed: { post: { uri: string; author: BlueskyProfile; record: { text?: string } }; reason?: unknown }[];
+interface BlueskyEmbed {
+  images?: { thumb?: string }[];
+  external?: { thumb?: string };
+  media?: BlueskyEmbed;
 }
 
-/** What's newest from a source, newest first. Throws when it can't be read right now. */
-export async function fetchItems(platform: AlertPlatform, source: string): Promise<FeedItem[]> {
+interface BlueskyFeed {
+  feed: { post: { uri: string; author: BlueskyProfile; record: { text?: string }; embed?: BlueskyEmbed }; reason?: unknown }[];
+}
+
+const blueskyPicture = (embed: BlueskyEmbed | undefined): string | null =>
+  imageLink(embed?.images?.[0]?.thumb) ?? imageLink(embed?.external?.thumb) ?? (embed?.media ? blueskyPicture(embed.media) : null);
+
+/** Twitch's preview pictures have their size in their links. Streams get a new link each time, as Twitch's stays the same for a while. */
+const twitchPicture = (template: string, isLive: boolean) =>
+  imageLink(`${template.replace(/%?\{width\}/, '1280').replace(/%?\{height\}/, '720')}${isLive ? `?t=${Date.now()}` : ''}`);
+
+/**
+ * What's newest from a source, newest first. Throws when it can't be read right now.
+ * @param isNew Whether an item wasn't posted yet, which only YouTube's have to be looked up for, to tell streams apart.
+ */
+export async function fetchItems(platform: AlertPlatform, source: string, isNew: (id: string) => boolean = () => true): Promise<FeedItem[]> {
   switch (platform) {
     case 'youtube':
-      return parseFeed(await fetchText(youtubeFeed(source))).items.slice(0, MAX_ITEMS);
+      return withStreams(parseFeed(await fetchText(youtubeFeed(source))).items.slice(0, MAX_ITEMS), isNew);
+    case 'twitch': {
+      const [stream, videos] = await Promise.all([twitchStream(source), twitchVideos(source, MAX_ITEMS)]);
+      const live: FeedItem[] = stream
+        ? [
+            {
+              id: `stream:${stream.id}`,
+              kind: 'stream',
+              title: shorten(stream.title),
+              url: `https://www.twitch.tv/${stream.user_login}`,
+              author: stream.user_name,
+              thumbnail: twitchPicture(stream.thumbnail_url, true),
+              game: stream.game_name || null,
+            },
+          ]
+        : [];
+      return [
+        ...live,
+        ...videos.map((video): FeedItem => ({
+          id: `video:${video.id}`,
+          kind: 'video',
+          title: shorten(video.title),
+          url: video.url,
+          author: video.user_name,
+          thumbnail: twitchPicture(video.thumbnail_url, false),
+          game: null,
+        })),
+      ];
+    }
     case 'rss':
       return parseFeed(await fetchText(source)).items.slice(0, MAX_ITEMS);
     case 'bluesky': {
@@ -147,19 +245,24 @@ export async function fetchItems(platform: AlertPlatform, source: string): Promi
         .filter((entry) => !entry.reason)
         .map(({ post }) => ({
           id: post.uri,
+          kind: 'post' as const,
           title: shorten(post.record.text ?? ''),
           url: `https://bsky.app/profile/${post.author.handle}/post/${post.uri.split('/').at(-1)}`,
           author: post.author.displayName || `@${post.author.handle}`,
+          thumbnail: blueskyPicture(post.embed) ?? imageLink(post.author.avatar),
+          game: null,
         }));
     }
   }
 }
 
 /** Where people find what an alert follows. */
-export function sourceUrl(platform: AlertPlatform, source: string): string {
+export function sourceUrl({ platform, source, label }: { platform: AlertPlatform; source: string; label: string }): string {
   switch (platform) {
     case 'youtube':
       return `https://www.youtube.com/channel/${source}`;
+    case 'twitch':
+      return `https://www.twitch.tv/${label.toLowerCase()}`;
     case 'bluesky':
       return `https://bsky.app/profile/${source}`;
     case 'rss':

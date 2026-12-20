@@ -48,6 +48,8 @@ export interface PlaceholderValues {
   levelUp?: LevelUpValues;
   /** The week or month it announces the winner of, who is the user. */
   winner?: WinnerValues;
+  /** The video, stream or post a social alert is about. */
+  alert?: AlertValues;
   /** The roles that came with a level, in the line about them. */
   rewards?: { roleIds: string[] };
   /** The place in a ranking its line is about, which the user has. */
@@ -90,6 +92,21 @@ export interface WinnerValues {
   /** How each line of the ranking looks, or null for the default, and how many it has. */
   line: string | null;
   places: number;
+}
+
+export interface AlertValues {
+  title: string;
+  url: string;
+  /** Who posted it, like the channel's name. */
+  author: string;
+  /** A picture of it, like a video's thumbnail, or null when it has none. */
+  thumbnail: string | null;
+  /** Where it's from, like YouTube, in the server's language. */
+  platform: string;
+  /** What's played on a Twitch stream, or null. */
+  game: string | null;
+  /** The role the alert pings, or null. */
+  roleId: string | null;
 }
 
 /** How a date is written: as one of Discord's timestamps, shown in each reader's own timezone and language, or how long ago it was. */
@@ -230,6 +247,26 @@ export const LEVEL_UP_PLACEHOLDERS = {
   'level.channel': text(({ levelUp }) => (levelUp ? channelMention(levelUp.channelId) : null)),
 } as const satisfies Record<string, Placeholder>;
 
+/** The ones about what a social alert posts, which only its messages have. */
+export const ALERT_PLACEHOLDERS = {
+  'alert.title': text(
+    ({ alert }) => (alert ? escapeMarkdown(alert.title) : null),
+    ({ alert }) => alert?.title ?? null,
+  ),
+  'alert.url': text(({ alert }) => alert?.url ?? null),
+  'alert.author': text(
+    ({ alert }) => (alert ? escapeMarkdown(alert.author) : null),
+    ({ alert }) => alert?.author ?? null,
+  ),
+  'alert.thumbnail': text(({ alert }) => alert?.thumbnail ?? null),
+  'alert.platform': text(({ alert }) => alert?.platform ?? null),
+  'alert.game': text(
+    ({ alert }) => (alert?.game ? escapeMarkdown(alert.game) : null),
+    ({ alert }) => alert?.game ?? null,
+  ),
+  'alert.role': text(({ alert }) => (alert?.roleId ? roleMention(alert.roleId) : null)),
+} as const satisfies Record<string, Placeholder>;
+
 /** Everything about the user under another name, like {winner.joinedAt}. */
 const userPlaceholdersAs = (name: string) =>
   Object.fromEntries(
@@ -308,6 +345,7 @@ const OWN_PLACEHOLDERS = (
     ['place', PLACE_PLACEHOLDERS],
     ['levelUp', LEVEL_UP_PLACEHOLDERS],
     ['winner', WINNER_PLACEHOLDERS],
+    ['alert', ALERT_PLACEHOLDERS],
   ] as const
 ).map(([key, placeholders]) => ({ key, names: Object.keys(placeholders), byLowerName: byLowerNameOf(placeholders) }));
 
@@ -320,7 +358,7 @@ const dateStyles = new Map<string, DateStyle>(Object.keys(DATE_STYLES).map((styl
 const ORDINAL = 'ordinal';
 
 /** The placeholders that are a picture's link, which the image setting takes in place of a link. */
-export const IMAGE_PLACEHOLDERS = ['{server.banner}', '{server.icon}', '{user.avatar}'] as const;
+export const IMAGE_PLACEHOLDERS = ['{server.banner}', '{server.icon}', '{user.avatar}', '{alert.thumbnail}'] as const;
 
 /** A placeholder like `{user.joinedAt:duration}`, with an optional style after a colon, or `\{` for a brace that isn't one. */
 const PATTERN = /\\\{|\{([\w.]+)(?::(\w+))?\}/g;

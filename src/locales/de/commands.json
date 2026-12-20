@@ -1317,24 +1317,25 @@
   },
   "alert-config": {
     "name": "social-einstellungen",
-    "description": "Poste in einem Kanal, wenn es auf YouTube, Bluesky oder in einem Feed etwas Neues gibt",
+    "description": "Poste in einem Kanal, wenn es auf YouTube, Twitch, Bluesky oder in einem Feed etwas Neues gibt",
     "options": {
       "create": {
         "name": "erstellen",
-        "description": "Folge einem YouTube-Kanal, einem Bluesky-Konto oder einem Feed",
+        "description": "Folge einem YouTube- oder Twitch-Kanal, einem Bluesky-Konto oder einem Feed",
         "options": {
           "platform": {
             "name": "plattform",
             "description": "Woher es kommt",
             "choices": {
               "youtube": "YouTube",
+              "twitch": "Twitch",
               "bluesky": "Bluesky",
               "rss": "RSS-Feed"
             }
           },
           "source": {
             "name": "quelle",
-            "description": "Das @Handle oder der Link des YouTube-Kanals, das Bluesky-Handle oder die Adresse des Feeds"
+            "description": "@Handle oder Link des YouTube-Kanals, Twitch-Name, Bluesky-Handle oder Adresse des Feeds"
           },
           "channel": {
             "name": "kanal",

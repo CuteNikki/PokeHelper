@@ -1263,7 +1263,7 @@
       "tags": "Saved answers members post with /tag",
       "role-menus": "Members pick their own roles",
       "sticky-messages": "Stay at the bottom of a channel",
-      "social-alerts": "New videos, posts and feed entries in a channel",
+      "social-alerts": "New videos, streams and posts in a channel",
       "tickets": "Private talks with your team",
       "moderation": "Warns, timeouts and bans, with a history",
       "logs": "What happened on the server",
@@ -4029,19 +4029,30 @@
     "gone": "That social alert was deleted.",
     "platforms": {
       "youtube": "YouTube",
+      "twitch": "Twitch",
       "bluesky": "Bluesky",
       "rss": "Feed"
     },
     "defaults": {
-      "youtube": "{author} posted a new video: **{title}**\n{url}",
-      "bluesky": "{author} posted on Bluesky\n{url}",
-      "rss": "**{title}**\n{url}"
+      "message": {
+        "youtube": "### {alert.title}\n{alert.author} uploaded a new video",
+        "twitch": "### {alert.title}\n{alert.author} posted a new video on Twitch",
+        "bluesky": "**{alert.author}** posted on Bluesky\n{alert.title}",
+        "rss": "### {alert.title}\n{alert.author}"
+      },
+      "live": {
+        "youtube": "### {alert.author} is live now\n{alert.title}",
+        "twitch": "### {alert.author} is live now\n{alert.title}",
+        "bluesky": "**{alert.author}** posted on Bluesky\n{alert.title}",
+        "rss": "### {alert.title}\n{alert.author}"
+      }
     },
     "config": {
       "notFound": {
         "youtube": "I couldn't find that YouTube channel. Use its @handle or the link to it.",
         "bluesky": "I couldn't find that Bluesky account. Use its handle, like `name.bsky.social`.",
-        "rss": "I couldn't read a feed there. Use the address of the RSS or Atom feed itself."
+        "rss": "I couldn't read a feed there. Use the address of the RSS or Atom feed itself.",
+        "twitch": "I couldn't find that Twitch channel. Use its name, like `pokemon`, or the link to it."
       },
       "taken": "This server already has an alert for that.",
       "maximum": "A server can have {{max}} social alerts. Delete one to make room.",
@@ -4049,7 +4060,7 @@
     },
     "list": {
       "title": "### {{icon.rss}} Social Alerts",
-      "description": "Posts in a channel when a YouTube channel uploads, a Bluesky account posts or a feed has something new.",
+      "description": "Posts in a channel when a YouTube or Twitch channel uploads or goes live, a Bluesky account posts or a feed has something new.",
       "count": "Social alerts: **{{count}}/{{max}}**",
       "enabled": {
         "label": "Social alerts",
@@ -4062,7 +4073,7 @@
     },
     "settings": {
       "title": "### {{icon.rss}} Social Alert Settings",
-      "header": "Something new from {{source}} is posted within about 10 minutes.",
+      "header": "New videos, streams and posts from {{source}} are posted within a few minutes.",
       "back": "All social alerts",
       "delete": "Delete alert",
       "deleteQuestion": "Delete the alert for {{source}}?",
@@ -4079,16 +4090,31 @@
       },
       "role": {
         "label": "Ping",
-        "description": "The role pinged with each post."
-      },
-      "message": {
-        "label": "Message",
-        "description": "What is posted. {title} is the title, {url} the link and {author} who posted it."
+        "description": "The role its messages ping where they have {alert.role}."
       },
       "tips": [
         "What was already out when the alert was made is never posted, only what comes after.",
-        "At most 3 new posts are shared at a time, so a busy feed doesn't flood the channel."
-      ]
+        "Twitch is checked every 2 minutes, YouTube every 5, Bluesky and feeds every 10."
+      ],
+      "messages": "What it posts is changed in the [dashboard]({{url}}).",
+      "posts": {
+        "label": "Posts",
+        "description": "Whether it posts new videos, streams when they start, or both.",
+        "all": "Videos and streams",
+        "videos": "Only videos",
+        "streams": "Only streams"
+      }
+    },
+    "button": {
+      "youtube": "Watch",
+      "twitch": "Watch",
+      "bluesky": "Open post",
+      "rss": "Read",
+      "live": "Watch the stream"
+    },
+    "example": {
+      "title": "The newest video",
+      "game": "Pokémon Legends: Z-A"
     }
   }
 }

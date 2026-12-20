@@ -309,7 +309,7 @@
     },
     "social-alerts": {
       "title": "Social-Benachrichtigungen",
-      "about": "Neue Videos, Beiträge und Feed-Einträge in einem Kanal"
+      "about": "Neue Videos, Streams und Beiträge in einem Kanal"
     },
     "tickets": {
       "title": "Tickets",
@@ -1349,6 +1349,7 @@
       "remove": "Bild entfernen",
       "link": "Ein Link",
       "linkLabel": "{picture}: Link",
+      "thumbnail": "Vorschaubild",
       "avatar": "Der Avatar",
       "icon": "Server-Icon",
       "banner": "Server-Banner",
@@ -3680,56 +3681,100 @@
     "general": "Allgemein",
     "enabled": {
       "label": "Social-Benachrichtigungen",
-      "hint": "Ob neue Beiträge geteilt werden. Ausgeschaltet wird nichts gepostet."
+      "hint": "Ob neue Videos, Streams und Beiträge geteilt werden. Ausgeschaltet wird nichts gepostet."
     },
-    "none": "Es gibt noch keine Social-Benachrichtigungen.",
-    "add": "Benachrichtigung hinzufügen",
-    "noSource": "Gib ein, wem jede neue Benachrichtigung folgt.",
-    "noChannel": "Wähl den Kanal jeder Benachrichtigung.",
-    "noMessage": "Jede Benachrichtigung braucht eine Nachricht.",
+    "list": {
+      "title": "Benachrichtigungen",
+      "hint": "Twitch wird alle 2 Minuten geprüft, YouTube alle 5, Bluesky und Feeds alle 10. Was beim Hinzufügen schon draußen ist, wird nie gepostet.",
+      "none": "Es gibt noch keine Social-Benachrichtigungen.",
+      "off": "Aus",
+      "channel": "In #{channel}",
+      "channelGone": "Ihr Kanal ist weg"
+    },
     "platforms": {
       "youtube": "YouTube",
+      "twitch": "Twitch",
       "bluesky": "Bluesky",
       "rss": "RSS-Feed"
     },
-    "alert": {
-      "new": "Neue Benachrichtigung",
-      "remove": "Entfernen",
-      "open": "Öffnen",
-      "enabled": {
-        "label": "Benachrichtigung",
-        "hint": "Ob ihre neuen Beiträge geteilt werden."
-      },
-      "platform": {
-        "label": "Plattform",
-        "hint": "Woher sie kommt."
-      },
+    "new": {
+      "button": "Hinzufügen",
+      "title": "Social-Benachrichtigung hinzufügen",
+      "text": "Wähl, wem sie folgt und wo sie postet. Ihre Nachrichten kannst du danach ändern.",
+      "create": "Hinzufügen",
+      "cancel": "Abbrechen",
+      "platform": "Plattform",
       "source": {
         "label": "Folgt",
         "hint": {
           "youtube": "Das @Handle oder der Link des Kanals.",
+          "twitch": "Der Name oder Link des Kanals.",
           "bluesky": "Das Handle, wie name.bsky.social.",
           "rss": "Die Adresse des RSS- oder Atom-Feeds."
         },
         "placeholder": {
           "youtube": "@kanal",
+          "twitch": "kanal",
           "bluesky": "name.bsky.social",
           "rss": "https://example.com/feed.xml"
         }
       },
+      "channel": "Kanal"
+    },
+    "back": "Social-Benachrichtigungen",
+    "tabs": {
+      "youtube": "Neues Video",
+      "twitch": "Neues Video",
+      "bluesky": "Neuer Beitrag",
+      "rss": "Neuer Eintrag",
+      "live": "Live gehen"
+    },
+    "previewHint": {
+      "message": "Gezeigt mit dem Neuesten von dem, dem sie folgt.",
+      "live": "Gezeigt mit ihrem Stream, oder ihrem neuesten Video, wenn sie nicht live ist."
+    },
+    "settings": {
+      "title": "Einstellungen",
+      "enabled": {
+        "label": "Benachrichtigung",
+        "hint": "Ob ihre neuen Videos, Streams und Beiträge geteilt werden."
+      },
       "channel": {
         "label": "Kanal",
-        "hint": "Wo neue Beiträge geteilt werden."
+        "hint": "Wo sie gepostet werden."
       },
       "role": {
         "label": "Ping",
-        "hint": "Die Rolle, die bei jedem Beitrag gepingt wird."
+        "hint": "Die Rolle, die ihre Nachrichten pingen, wo sie '{alert.role}' haben."
       },
-      "message": {
-        "label": "Nachricht",
-        "hint": "'{title}' ist der Titel, '{url}' der Link und '{author}', wer es gepostet hat."
-      }
+      "posts": {
+        "label": "Beiträge",
+        "hint": "Neue Videos, Streams, wenn sie starten, oder beides.",
+        "all": "Videos und Streams",
+        "videos": "Nur Videos",
+        "streams": "Nur Streams"
+      },
+      "open": "{platform} öffnen"
     },
-    "checked": "Wird alle 10 Minuten geprüft. Was beim Speichern einer neuen schon draußen ist, wird nie gepostet."
+    "delete": {
+      "section": "Löschen",
+      "label": "Benachrichtigung löschen",
+      "hint": "Es wird nichts mehr gepostet. Beiträge, die schon draußen sind, bleiben.",
+      "button": "Löschen",
+      "title": "Die Benachrichtigung für {name} löschen?",
+      "final": "Das kann nicht rückgängig gemacht werden.",
+      "confirm": "Löschen",
+      "done": "Die Benachrichtigung wurde gelöscht."
+    },
+    "placeholders": {
+      "alert-title": "Ihr Titel, oder der Text eines Beitrags",
+      "alert-url": "Der Link dazu",
+      "alert-author": "Wer es gepostet hat",
+      "alert-thumbnail": "Ihr Bild, wie das Vorschaubild eines Videos",
+      "alert-platform": "Woher es kommt, wie YouTube",
+      "alert-game": "Was auf einem Twitch-Stream gespielt wird",
+      "alert-role": "Pingt die oben gewählte Rolle"
+    },
+    "problem": "{tab}: {problem}"
   }
 }

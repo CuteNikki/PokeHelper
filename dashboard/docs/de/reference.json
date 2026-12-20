@@ -1495,7 +1495,7 @@
       "name": "social-einstellungen",
       "category": "social-alerts",
       "kind": "slash",
-      "description": "Poste in einem Kanal, wenn es auf YouTube, Bluesky oder in einem Feed etwas Neues gibt",
+      "description": "Poste in einem Kanal, wenn es auf YouTube, Twitch, Bluesky oder in einem Feed etwas Neues gibt",
       "permissions": "Server verwalten",
       "everywhere": false,
       "options": [],
@@ -1503,7 +1503,7 @@
         {
           "id": "create",
           "name": "erstellen",
-          "description": "Folge einem YouTube-Kanal, einem Bluesky-Konto oder einem Feed",
+          "description": "Folge einem YouTube- oder Twitch-Kanal, einem Bluesky-Konto oder einem Feed",
           "options": [
             {
               "name": "plattform",
@@ -1512,7 +1512,7 @@
             },
             {
               "name": "quelle",
-              "description": "Das @Handle oder der Link des YouTube-Kanals, das Bluesky-Handle oder die Adresse des Feeds",
+              "description": "@Handle oder Link des YouTube-Kanals, Twitch-Name, Bluesky-Handle oder Adresse des Feeds",
               "required": true
             },
             {
@@ -2436,11 +2436,11 @@
       },
       {
         "label": "Ping",
-        "description": "Die Rolle, die bei jedem Beitrag gepingt wird."
+        "description": "Die Rolle, die ihre Nachrichten pingen, wo sie {alert.role} haben."
       },
       {
-        "label": "Nachricht",
-        "description": "Was gepostet wird. {title} ist der Titel, {url} der Link und {author}, wer es gepostet hat."
+        "label": "Beiträge",
+        "description": "Ob sie neue Videos, Streams, wenn sie starten, oder beides postet."
       }
     ],
     "suggestions.settings": [

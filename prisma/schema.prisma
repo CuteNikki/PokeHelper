@@ -1406,8 +1406,10 @@ model StatsChannel {
 
 // Where a social alert gets what's new from
 enum AlertPlatform {
-  // A channel's new videos
+  // A channel's new videos and streams
   youtube
+  // A channel's streams, uploads and highlights
+  twitch
   // Someone's posts, without replies and reposts
   bluesky
   // Any RSS or Atom feed
@@ -1415,25 +1417,36 @@ enum AlertPlatform {
 }
 
 // A post in a channel whenever something new comes out somewhere, like a video on a YouTube channel
+// What an alert posts of a platform that has both videos and streams
+enum AlertPosts {
+  all
+  videos
+  streams
+}
+
 model SocialAlert {
-  id        String        @id @default(cuid())
-  platform  AlertPlatform
-  // What it follows, as the platform knows it: a YouTube channel's ID, a Bluesky account's DID or a feed's address
-  source    String
+  id          String        @id @default(cuid())
+  platform    AlertPlatform
+  // What it follows, as the platform knows it: a YouTube channel's ID, a Twitch account's ID, a Bluesky account's DID or a feed's address
+  source      String
   // What it follows, as people know it, like the channel's name
-  label     String
+  label       String
   // Where it posts
-  channelId String
-  // Who it pings, if anyone
-  roleId    String?
-  // What it posts, with {title}, {url} and {author}
-  message   String
-  enabled   Boolean       @default(true)
+  channelId   String
+  // Who {alert.role} pings, if anyone
+  roleId      String?
+  // What it posts, as SlotContent with placeholders like {alert.title}. Null is the default message of its platform
+  message     Json?
+  // What it posts when a stream starts, for YouTube and Twitch, like message
+  liveMessage Json?
+  // Whether it posts videos, streams or both, for YouTube and Twitch
+  posts       AlertPosts    @default(all)
+  enabled     Boolean       @default(true)
   // The newest things it has seen, so nothing is posted twice. Filled when it's made, so what's already out isn't posted
-  seen      String[]      @default([])
-  checkedAt DateTime?
-  createdAt DateTime      @default(now())
-  updatedAt DateTime      @updatedAt
+  seen        String[]      @default([])
+  checkedAt   DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
 
   guildId String
   guild   Guild  @relation(fields: [guildId], references: [guildId], onDelete: Cascade)

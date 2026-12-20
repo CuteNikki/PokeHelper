@@ -84,7 +84,7 @@ import { createTagHere, getTagList, getTagPage, removeTag, saveTagPage } from 'a
 import { getOverview } from 'api/overview';
 import { getCaseList, getCasePage, liftCaseHere, removeCase, saveCaseEnd, saveCaseReason } from 'api/cases';
 import { getStickies, saveStickies } from 'api/sticky';
-import { getSocialAlertsPage, saveSocialAlertsPage } from 'api/socialAlerts';
+import { createSocialAlertHere, getSocialAlertList, getSocialAlertPage, removeSocialAlert, saveSocialAlertPage } from 'api/socialAlerts';
 import { getStats, saveStats } from 'api/statsChannels';
 import { getTempVoice, saveTempVoice } from 'api/tempVoice';
 import {
@@ -297,6 +297,18 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
             throw new ApiError('notFound');
         }
       }
+      if (page === 'social-alerts' && action && !step) {
+        switch (request.method) {
+          case 'GET':
+            return getSocialAlertPage(access, action);
+          case 'PUT':
+            return saveSocialAlertPage(access, action, await body());
+          case 'DELETE':
+            return removeSocialAlert(access, action);
+          default:
+            throw new ApiError('notFound');
+        }
+      }
       if (page === 'tags' && action && !step) {
         switch (request.method) {
           case 'GET':
@@ -368,9 +380,9 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
         case 'PUT stats-channels':
           return saveStats(access, await body());
         case 'GET social-alerts':
-          return getSocialAlertsPage(access);
-        case 'PUT social-alerts':
-          return saveSocialAlertsPage(access, await body());
+          return getSocialAlertList(access);
+        case 'POST social-alerts':
+          return createSocialAlertHere(access, await body());
         case 'GET temporary-voice':
           return getTempVoice(access);
         case 'PUT temporary-voice':

@@ -1120,48 +1120,79 @@ export interface StatsSaveInput {
 }
 
 /** Where a social alert's posts come from. */
-export type AlertPlatform = 'youtube' | 'bluesky' | 'rss';
+export type AlertPlatform = 'youtube' | 'twitch' | 'bluesky' | 'rss';
+/** What an alert posts of a platform with videos and streams. */
+export type AlertPosts = 'all' | 'videos' | 'streams';
 
-export interface SocialAlertSettings {
-  /** Made up by the page for a new one, until it's saved. */
+export interface SocialAlertSummary {
   id: string;
-  /** Whether it's not saved yet. Only new ones can say what they follow. */
-  isNew: boolean;
   platform: AlertPlatform;
-  /** What it follows: for a new one what was typed, a YouTube channel's handle or link, a Bluesky handle or a feed's address. */
-  source: string;
-  /** What it follows, as it's shown, like the channel's or feed's name. Empty for a new one. */
+  /** What it follows, as it's shown, like the channel's name. */
   label: string;
   channelId: string;
-  /** The role pinged with each post. */
-  roleId: string | null;
-  /** What's posted, with {title}, {url} and {author}. */
-  message: string;
   enabled: boolean;
+  /** Where its posts can be seen. */
+  link: string;
 }
 
-export interface SocialAlertsPageSettings {
+/** GET /servers/:id/social-alerts. */
+export interface SocialAlertsAnswer {
   /** Whether anything is posted, which the feature's switch decides. */
   enabled: boolean;
   /** In the order they were made. */
-  alerts: SocialAlertSettings[];
-}
-
-/** GET and PUT /servers/:id/social-alerts. */
-export interface SocialAlertsAnswer {
-  settings: SocialAlertsPageSettings;
-  version: string;
-  limits: { alerts: number; message: number; source: number };
-  /** The message a new one of each platform starts with, in the server's language. */
-  defaults: Record<AlertPlatform, string>;
-  /** Where each saved one's posts can be seen, by its ID. */
-  links: Record<string, string>;
+  alerts: SocialAlertSummary[];
+  /** The platforms new ones can follow, as Twitch needs the bot's own keys. */
+  platforms: AlertPlatform[];
+  limits: { alerts: number; source: number };
   /** Channels where the bot can't post them. */
   blockedChannels: string[];
 }
 
-export interface SocialAlertsSaveInput {
-  settings: SocialAlertsPageSettings;
+/** POST /servers/:id/social-alerts: what's typed is looked up, and its messages start as the defaults. */
+export interface SocialAlertCreateInput {
+  platform: AlertPlatform;
+  /** A YouTube channel's handle or link, a Twitch name, a Bluesky handle or a feed's address. */
+  source: string;
+  channelId: string;
+}
+
+export interface SocialAlertCreateAnswer {
+  id: string;
+}
+
+export interface SocialAlertSettings {
+  enabled: boolean;
+  channelId: string;
+  /** The role {alert.role} pings. */
+  roleId: string | null;
+  /** Only for YouTube and Twitch, else always all. */
+  posts: AlertPosts;
+  /** What it posts. Mentions in its texts are written by name, like #rules. */
+  message: SlotContent;
+  /** What it posts when a stream starts, for YouTube and Twitch, else null. */
+  liveMessage: SlotContent | null;
+}
+
+/** GET and PUT /servers/:id/social-alerts/:alert. DELETE deletes it. */
+export interface SocialAlertAnswer {
+  id: string;
+  /** Like the list names it, "YouTube: Pallet Town". */
+  shownName: string;
+  platform: AlertPlatform;
+  label: string;
+  link: string;
+  settings: SocialAlertSettings;
+  version: string;
+  /** What each placeholder of each message is filled with, for the newest video, post or stream of what it follows. */
+  placeholders: { message: Record<string, PlaceholderAnswer>; live: Record<string, PlaceholderAnswer> | null };
+  customMessages: CustomMessageInfo[];
+  now: number;
+  defaults: { message: SlotMessageDefaults; live: SlotMessageDefaults | null };
+  blockedChannels: string[];
+}
+
+export interface SocialAlertSaveInput {
+  settings: SocialAlertSettings;
   version: string;
 }
 

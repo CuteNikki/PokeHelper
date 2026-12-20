@@ -88,10 +88,14 @@ export function placeholderNames({ placeholders }: MessageData) {
 
 /** The placeholders that are pictures, for the picture picker, with their names in editor.pictures. */
 export const PICTURE_SOURCES = [
+  { value: '{alert.thumbnail}', label: 'thumbnail' },
   { value: '{user.avatar}', label: 'avatar' },
   { value: '{server.icon}', label: 'icon' },
   { value: '{server.banner}', label: 'banner' },
 ] as const;
+
+/** The pictures the picker offers: those of the placeholders the message has, like a member's avatar only where it's about one. */
+export const pictureSourcesOf = ({ placeholders }: MessageData) => PICTURE_SOURCES.filter(({ value }) => value.slice(1, -1) in placeholders);
 export const pictureSource = (source: string) => PICTURE_SOURCES.find((entry) => entry.value.toLowerCase() === source.trim().toLowerCase());
 
 export const isHttpsLink = (text: string) => !/\s/.test(text) && URL.canParse(text) && new URL(text).protocol === 'https:';

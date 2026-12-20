@@ -1,10 +1,12 @@
 import { prisma } from 'database/index';
 
-import type { AlertPlatform, SocialAlert } from 'generated/prisma/client';
+import type { SlotContent } from 'api/types';
+
+import { type AlertPlatform, type AlertPosts, Prisma, type SocialAlert } from 'generated/prisma/client';
 
 import { recordChange } from 'utility/history';
 
-export type { AlertPlatform, SocialAlert };
+export type { AlertPlatform, AlertPosts, SocialAlert };
 
 export const getSocialAlert = async (id: string) => prisma.socialAlert.findUnique({ where: { id } });
 
@@ -20,15 +22,23 @@ export const getActiveSocialAlerts = async () =>
 /** Make an alert, with what's out already seen. Throws a unique violation when the server follows that source already. */
 export async function createSocialAlert(
   guildId: string,
-  data: Pick<SocialAlert, 'platform' | 'source' | 'label' | 'channelId' | 'roleId' | 'message' | 'seen'>,
+  data: Pick<SocialAlert, 'platform' | 'source' | 'label' | 'channelId' | 'roleId' | 'seen'> & Partial<Pick<SocialAlert, 'posts'>>,
 ) {
   const alert = await prisma.socialAlert.create({ data: { ...data, guildId, checkedAt: new Date() } });
   recordChange({ guildId, area: 'social-alerts', action: 'created', item: data.label });
   return alert;
 }
 
-export const updateSocialAlert = async (id: string, data: Partial<Pick<SocialAlert, 'channelId' | 'roleId' | 'message' | 'enabled'>>) =>
-  prisma.socialAlert.update({ where: { id }, data });
+/** What an alert's settings can change. A message that's null is the default one. */
+export type SocialAlertChanges = Partial<
+  Pick<SocialAlert, 'channelId' | 'roleId' | 'enabled' | 'posts'> & Record<'message' | 'liveMessage', SlotContent | null>
+>;
+
+const asJson = (content: SlotContent | null | undefined) =>
+  content === undefined ? undefined : content === null ? Prisma.DbNull : (content as unknown as Prisma.InputJsonObject);
+
+export const updateSocialAlert = async (id: string, { message, liveMessage, ...data }: SocialAlertChanges) =>
+  prisma.socialAlert.update({ where: { id }, data: { ...data, message: asJson(message), liveMessage: asJson(liveMessage) } });
 
 /** Note what an alert has seen now, after it posted what was new. */
 export const markSeen = async (id: string, seen: string[]) => prisma.socialAlert.update({ where: { id }, data: { seen, checkedAt: new Date() } });

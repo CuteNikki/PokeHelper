@@ -309,7 +309,7 @@
     },
     "social-alerts": {
       "title": "Social alerts",
-      "about": "New videos, posts and feed entries in a channel"
+      "about": "New videos, streams and posts in a channel"
     },
     "tickets": {
       "title": "Tickets",
@@ -1349,6 +1349,7 @@
       "remove": "Remove the picture",
       "link": "A link",
       "linkLabel": "{picture}: link",
+      "thumbnail": "Thumbnail",
       "avatar": "Their avatar",
       "icon": "Server icon",
       "banner": "Server banner",
@@ -3680,56 +3681,100 @@
     "general": "General",
     "enabled": {
       "label": "Social alerts",
-      "hint": "Whether new posts are shared. Turned off, nothing is posted."
+      "hint": "Whether new videos, streams and posts are shared. Turned off, nothing is posted."
     },
-    "none": "There are no social alerts yet.",
-    "add": "Add alert",
-    "noSource": "Type what every new alert follows.",
-    "noChannel": "Pick the channel of every alert.",
-    "noMessage": "Every alert needs a message.",
+    "list": {
+      "title": "Alerts",
+      "hint": "Twitch is checked every 2 minutes, YouTube every 5, Bluesky and feeds every 10. What's out already when you add one is never posted.",
+      "none": "There are no social alerts yet.",
+      "off": "Off",
+      "channel": "In #{channel}",
+      "channelGone": "Its channel is gone"
+    },
     "platforms": {
       "youtube": "YouTube",
+      "twitch": "Twitch",
       "bluesky": "Bluesky",
       "rss": "RSS feed"
     },
-    "alert": {
-      "new": "New alert",
-      "remove": "Remove",
-      "open": "Open",
-      "enabled": {
-        "label": "Alert",
-        "hint": "Whether its new posts are shared."
-      },
-      "platform": {
-        "label": "Platform",
-        "hint": "Where it comes from."
-      },
+    "new": {
+      "button": "Add alert",
+      "title": "Add a social alert",
+      "text": "Pick what to follow and where it posts. Its messages can be changed next.",
+      "create": "Add",
+      "cancel": "Cancel",
+      "platform": "Platform",
       "source": {
         "label": "Follows",
         "hint": {
           "youtube": "The channel's @handle or link.",
+          "twitch": "The channel's name or link.",
           "bluesky": "The handle, like name.bsky.social.",
           "rss": "The address of the RSS or Atom feed."
         },
         "placeholder": {
           "youtube": "@channel",
+          "twitch": "channel",
           "bluesky": "name.bsky.social",
           "rss": "https://example.com/feed.xml"
         }
       },
+      "channel": "Channel"
+    },
+    "back": "Social alerts",
+    "tabs": {
+      "youtube": "New video",
+      "twitch": "New video",
+      "bluesky": "New post",
+      "rss": "New entry",
+      "live": "Going live"
+    },
+    "previewHint": {
+      "message": "Shown with the newest of what it follows.",
+      "live": "Shown with its stream, or its newest video when it isn't live."
+    },
+    "settings": {
+      "title": "Settings",
+      "enabled": {
+        "label": "Alert",
+        "hint": "Whether its new videos, streams and posts are shared."
+      },
       "channel": {
         "label": "Channel",
-        "hint": "Where new posts are shared."
+        "hint": "Where they are posted."
       },
       "role": {
         "label": "Ping",
-        "hint": "The role pinged with each post."
+        "hint": "The role its messages ping where they have '{alert.role}'."
       },
-      "message": {
-        "label": "Message",
-        "hint": "'{title}' is the title, '{url}' the link and '{author}' who posted it."
-      }
+      "posts": {
+        "label": "Posts",
+        "hint": "New videos, streams when they start, or both.",
+        "all": "Videos and streams",
+        "videos": "Only videos",
+        "streams": "Only streams"
+      },
+      "open": "Open {platform}"
     },
-    "checked": "Checked every 10 minutes. What's out already when you save a new one is never posted."
+    "delete": {
+      "section": "Delete",
+      "label": "Delete alert",
+      "hint": "Nothing more is posted. Posts that are out stay.",
+      "button": "Delete",
+      "title": "Delete the alert for {name}?",
+      "final": "This can't be undone.",
+      "confirm": "Delete",
+      "done": "The alert was deleted."
+    },
+    "placeholders": {
+      "alert-title": "Its title, or the text of a post",
+      "alert-url": "The link to it",
+      "alert-author": "Who posted it",
+      "alert-thumbnail": "Its picture, like a video's thumbnail",
+      "alert-platform": "Where it's from, like YouTube",
+      "alert-game": "What's played on a Twitch stream",
+      "alert-role": "Pings the role picked above"
+    },
+    "problem": "{tab}: {problem}"
   }
 }

@@ -25,8 +25,10 @@ import { buttonIcon } from 'utility/emojis';
 import type { Translate } from 'utility/i18next';
 import { quietMessageOf, type ResponsePayload } from 'utility/response';
 import { buildSwitchSection, createSettingsPanel, type SettingsPanel } from 'utility/settings';
-import { ALERT_PERMISSIONS, MAX_ALERT_MESSAGE_LENGTH, MAX_SOCIAL_ALERTS } from 'utility/socialAlerts';
+import { ALERT_PERMISSIONS, ALERT_POSTS, MAX_SOCIAL_ALERTS } from 'utility/socialAlerts';
+import { hasStreams } from 'utility/socialAlerts/message';
 import { sourceUrl } from 'utility/socialAlerts/sources';
+import { alertPageUrl } from 'utility/site';
 import { ThemeColors } from 'utility/theme';
 
 /** Each alert has its own panel, with its ID after this. */
@@ -46,7 +48,7 @@ export const ALERT_CONFIG_ID = {
 /** What an alert follows, as the list and the suggestions name it, like "YouTube: Pallet Town". */
 export const alertName = (alert: Pick<SocialAlert, 'platform' | 'label'>, t: Translate) => `${t(`socialAlerts.platforms.${alert.platform}`)}: ${alert.label}`;
 
-/** The settings of an alert: where it posts, who it pings and what it says. What it follows stays, as another source is another alert. */
+/** The settings of an alert: where it posts, who it pings and what of it. Its messages are changed in the dashboard. What it follows stays, as another source is another alert. */
 export function getAlertSettings(alertId: string): SettingsPanel {
   return createSettingsPanel<SocialAlert>({
     id: `${ALERT_PANEL_PREFIX}${alertId}`,
@@ -60,9 +62,10 @@ export function getAlertSettings(alertId: string): SettingsPanel {
     },
     notConfigured: (t) => t('socialAlerts.gone'),
     header: (alert, _context, t) =>
-      t('socialAlerts.settings.header', {
-        source: hyperlink(alertName(alert, t), hideLinkEmbed(sourceUrl(alert.platform, alert.source))),
-      }),
+      [
+        t('socialAlerts.settings.header', { source: hyperlink(alertName(alert, t), hideLinkEmbed(sourceUrl(alert))) }),
+        subtext(t('socialAlerts.settings.messages', { url: alertPageUrl(alert.guildId, alert.id) })),
+      ].join('\n'),
     footer: (alert, t) => [
       new ButtonBuilder()
         .setCustomId(`${ALERT_CONFIG_ID.delete}${alert.id}`)
@@ -108,17 +111,16 @@ export function getAlertSettings(alertId: string): SettingsPanel {
         set: (_guildId, roleId) => updateSocialAlert(alertId, { roleId }),
       },
       {
-        type: 'text',
-        key: 'message',
-        maxLength: MAX_ALERT_MESSAGE_LENGTH,
-        paragraph: true,
-        required: true,
-        label: (t) => t('socialAlerts.settings.message.label'),
-        description: (t) => t('socialAlerts.settings.message.description'),
-        get: (alert) => alert.message,
-        set: async (_guildId, message) => {
-          if (message) await updateSocialAlert(alertId, { message });
-        },
+        type: 'choice',
+        key: 'posts',
+        defaultValue: 'all',
+        options: ALERT_POSTS.map((posts) => ({ value: posts, label: (t: Translate) => t(`socialAlerts.settings.posts.${posts}`) })),
+        label: (t) => t('socialAlerts.settings.posts.label'),
+        description: (t) => t('socialAlerts.settings.posts.description'),
+        // Only platforms with videos and streams have the choice
+        hidden: (alert) => !hasStreams(alert.platform),
+        get: (alert) => alert.posts,
+        set: (_guildId, posts) => updateSocialAlert(alertId, { posts: posts as SocialAlert['posts'] }),
       },
     ],
   });

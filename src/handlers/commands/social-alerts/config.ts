@@ -19,11 +19,11 @@ import { alertName, getAlertSettings, renderAlertList } from 'settings/socialAle
 import { formatPermissions } from 'utility/discord';
 import { DiscordLimits } from 'utility/discordLimits';
 import { formatNumber } from 'utility/duration';
-import { getTranslate, guildTranslate } from 'utility/i18next';
+import { getTranslate } from 'utility/i18next';
 import { createResponse, sendResponse } from 'utility/response';
 import { missingBotPermissions, settingsContext } from 'utility/settings';
-import { ALERT_PERMISSIONS, ALERT_PLATFORMS, defaultAlertMessage, MAX_SOCIAL_ALERTS, MAX_SOURCE_LENGTH } from 'utility/socialAlerts';
-import { fetchItems, resolveSource, type FeedItem } from 'utility/socialAlerts/sources';
+import { ALERT_PERMISSIONS, ALL_ALERT_PLATFORMS, itemsOutNow, MAX_SOCIAL_ALERTS, MAX_SOURCE_LENGTH } from 'utility/socialAlerts';
+import { resolveSource } from 'utility/socialAlerts/sources';
 
 export default new Command({
   data: new SlashCommandBuilder()
@@ -31,22 +31,27 @@ export default new Command({
     .setIntegrationTypes(ApplicationIntegrationType.GuildInstall)
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .setName('alert-config')
-    .setDescription('Post in a channel when something new comes out on YouTube, Bluesky or a feed')
+    .setDescription('Post in a channel when something new comes out on YouTube, Twitch, Bluesky or a feed')
     .addSubcommand((cmd) =>
       cmd
         .setName('create')
-        .setDescription('Follow a YouTube channel, a Bluesky account or a feed')
+        .setDescription('Follow a YouTube or Twitch channel, a Bluesky account or a feed')
         .addStringOption((option) =>
           option
             .setName('platform')
             .setDescription('Where it comes from')
             .setRequired(true)
-            .addChoices({ name: 'YouTube', value: 'youtube' }, { name: 'Bluesky', value: 'bluesky' }, { name: 'RSS feed', value: 'rss' }),
+            .addChoices(
+              { name: 'YouTube', value: 'youtube' },
+              { name: 'Twitch', value: 'twitch' },
+              { name: 'Bluesky', value: 'bluesky' },
+              { name: 'RSS feed', value: 'rss' },
+            ),
         )
         .addStringOption((option) =>
           option
             .setName('source')
-            .setDescription("The YouTube channel's @handle or link, the Bluesky handle, or the feed's address")
+            .setDescription("The YouTube channel's @handle or link, the Twitch name, the Bluesky handle, or the feed's address")
             .setRequired(true)
             .setMaxLength(MAX_SOURCE_LENGTH),
         )
@@ -94,14 +99,14 @@ async function handleCreate(interaction: ChatInputCommandInteraction<'cached'>):
   const role = interaction.options.getRole('role');
   const error = (text: string) => sendResponse(interaction, createResponse(text, 'error'), { ephemeral: true });
 
-  if (!ALERT_PLATFORMS.includes(platform)) return error(t('system.outdated'));
+  if (!(ALL_ALERT_PLATFORMS as readonly string[]).includes(platform)) return error(t('system.outdated'));
   if ((await countSocialAlerts(guild.id)) >= MAX_SOCIAL_ALERTS) return error(t('socialAlerts.config.maximum', { max: formatNumber(MAX_SOCIAL_ALERTS, t) }));
   const missing = missingBotPermissions(guild, channel.id, ALERT_PERMISSIONS);
   if (missing.length > 0) return error(t('socialAlerts.config.permissions', { channel: channel.toString(), permissions: formatPermissions(missing, t) }));
 
   const resolved = await resolveSource(platform, input);
   if (!resolved) return error(t(`socialAlerts.config.notFound.${platform}`));
-  const items = await fetchItems(platform, resolved.source).catch((): FeedItem[] => []);
+  const items = await itemsOutNow(platform, resolved.source);
 
   await ensureGuild(guild.id);
   try {
@@ -110,7 +115,6 @@ async function handleCreate(interaction: ChatInputCommandInteraction<'cached'>):
       platform,
       channelId: channel.id,
       roleId: role?.id ?? null,
-      message: defaultAlertMessage(platform, guildTranslate(guild)),
       seen: items.map(({ id }) => id),
     });
     return sendResponse(interaction, await getAlertSettings(alert.id).render(settingsContext(interaction), t), { ephemeral: true });

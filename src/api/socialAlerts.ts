@@ -1,141 +1,204 @@
-import { ChannelType } from 'discord.js';
+import { createHash } from 'node:crypto';
+
+import type { Guild } from 'discord.js';
 
 import type { Access } from 'api/access';
-import { blockedChannels, checkChannelFor, checkKnownRoles } from 'api/checks';
-import { asBoolean, asFields, asOneOf, asSnowflake, asText, asUniqueList, orNull } from 'api/content';
+import { blockedPostChannels, checkKnownRoles, checkOpenChannel } from 'api/checks';
+import { asBoolean, asFields, asOneOf, asSlotContentInput, asSnowflake, asText, mapTexts, orNull } from 'api/content';
 import { ApiError } from 'api/error';
-import { createSettingsPage } from 'api/page';
-import type { SocialAlertSettings, SocialAlertsAnswer, SocialAlertsPageSettings } from 'api/types';
+import { checkedSlotContent } from 'api/slots';
+import type { SlotContent, SocialAlertAnswer, SocialAlertCreateAnswer, SocialAlertSettings, SocialAlertsAnswer } from 'api/types';
+import { customMessagesOf } from 'api/welcome';
 
 import { isUniqueViolation } from 'database/errors';
-import { getFeatureSwitches, setFeatureSwitch } from 'database/features';
+import { getFeatureSwitches } from 'database/features';
 import { ensureGuild } from 'database/guild';
-import { createSocialAlert, deleteSocialAlert, getSocialAlerts, updateSocialAlert, type SocialAlert } from 'database/socialAlerts';
+import {
+  countSocialAlerts,
+  createSocialAlert,
+  deleteSocialAlert,
+  getSocialAlert,
+  getSocialAlerts,
+  updateSocialAlert,
+  type SocialAlert,
+} from 'database/socialAlerts';
 
-import { guildTranslate } from 'utility/i18next';
-import { ALERT_PERMISSIONS, ALERT_PLATFORMS, defaultAlertMessage, MAX_ALERT_MESSAGE_LENGTH, MAX_SOCIAL_ALERTS, MAX_SOURCE_LENGTH } from 'utility/socialAlerts';
-import { fetchItems, resolveSource, sourceUrl, type FeedItem } from 'utility/socialAlerts/sources';
+import { alertName } from 'settings/socialAlerts';
 
-/** The longest ID of an alert, which is made up by the page for new ones. */
-const MAX_ID_LENGTH = 40;
-const ALERT_CHANNEL_TYPES = [ChannelType.GuildText, ChannelType.GuildAnnouncement];
+import { DiscordLimits } from 'utility/discordLimits';
+import { guildTranslate, type Translate } from 'utility/i18next';
+import { ALERT_PERMISSIONS, ALERT_POSTS, alertPlatforms, itemsOutNow, MAX_SOCIAL_ALERTS, MAX_SOURCE_LENGTH } from 'utility/socialAlerts';
+import {
+  ALERT_COLORS,
+  ALERT_TEXT_ID,
+  alertContentOf,
+  alertDefaultTexts,
+  type AlertMessageKind,
+  alertValues,
+  defaultAlertContent,
+  hasStreams,
+} from 'utility/socialAlerts/message';
+import { fetchItems, type FeedItem, resolveSource, sourceUrl } from 'utility/socialAlerts/sources';
+import { mentionsToNames } from 'utility/welcome/mentions';
+import { placeholderValues } from 'utility/welcome/message';
+import { filledPlaceholders, isServerPlaceholder, type PlaceholderValues } from 'utility/welcome/placeholders';
 
-const asAlerts = asUniqueList(
-  (value): SocialAlertSettings => {
-    const sent = asFields(value);
-    const message = asText(MAX_ALERT_MESSAGE_LENGTH)(sent.message).trim();
-    const source = asText(MAX_SOURCE_LENGTH)(sent.source).trim();
-    if (!message || !source) throw new ApiError('invalid');
-    return {
-      id: asText(MAX_ID_LENGTH)(sent.id),
-      isNew: asBoolean(sent.isNew),
-      platform: asOneOf(ALERT_PLATFORMS)(sent.platform),
-      source,
-      label: asText(MAX_SOURCE_LENGTH)(sent.label),
-      channelId: asSnowflake(sent.channelId),
-      roleId: orNull(asSnowflake)(sent.roleId),
-      message,
-      enabled: asBoolean(sent.enabled),
-    };
-  },
-  MAX_SOCIAL_ALERTS,
-  ({ id }) => id,
-);
+const asContent = asSlotContentInput({ slots: [], defaultTexts: Object.values(ALERT_TEXT_ID), hasMember: true });
 
-const asAlertSettings = (value: unknown): SocialAlertsPageSettings => {
-  const sent = asFields(value);
-  return { enabled: asBoolean(sent.enabled), alerts: asAlerts(sent.alerts) };
-};
+/** Only by what can be changed on the page. */
+const versionOf = ({ enabled, channelId, roleId, posts, message, liveMessage }: SocialAlert) =>
+  createHash('sha256')
+    .update(JSON.stringify([enabled, channelId, roleId, posts, message, liveMessage]))
+    .digest('hex');
 
-interface Saved {
-  enabled: boolean;
-  rows: SocialAlert[];
-}
-
-const sameSource = (a: Pick<SocialAlertSettings, 'platform' | 'source'>, b: Pick<SocialAlertSettings, 'platform' | 'source'>) =>
-  a.platform === b.platform && a.source === b.source;
-
-const page = createSettingsPage<Saved, SocialAlertsPageSettings>({
-  async load(guildId) {
-    const [{ socialAlertsEnabled }, rows] = await Promise.all([getFeatureSwitches(guildId), getSocialAlerts(guildId)]);
-    return { enabled: socialAlertsEnabled, rows };
-  },
-  settingsOf: ({ enabled, rows }) => ({
-    enabled,
-    alerts: rows.map(({ id, platform, source, label, channelId, roleId, message, enabled }) => ({
-      id,
-      isNew: false,
-      platform,
-      source,
-      label,
-      channelId,
-      roleId,
-      message,
-      enabled,
-    })),
-  }),
-  asSettings: asAlertSettings,
-  check({ guild }, { alerts }, current) {
-    for (const alert of alerts) {
-      const before = current.alerts.find((entry) => entry.id === alert.id);
-      // What a saved one follows stays as it is, as what it saw is about that
-      if (alert.isNew === Boolean(before) || (before && !sameSource(alert, before))) throw new ApiError('invalid');
-      checkChannelFor(guild, alert.channelId, before?.channelId ?? null, ALERT_CHANNEL_TYPES, ALERT_PERMISSIONS);
-      checkKnownRoles(guild, alert.roleId ? [alert.roleId] : [], before?.roleId ? [before.roleId] : []);
-    }
-  },
-  // New ones are looked up, which turns what was typed into what's followed
-  async resolve(_access, settings) {
-    const alerts: SocialAlertSettings[] = [];
-    for (const alert of settings.alerts) {
-      if (!alert.isNew) {
-        alerts.push(alert);
-        continue;
-      }
-      const resolved = await resolveSource(alert.platform, alert.source);
-      if (!resolved) throw new ApiError('alertSource');
-      const followed = { ...alert, ...resolved };
-      if (alerts.some((other) => sameSource(other, followed))) throw new ApiError('alertTaken');
-      alerts.push(followed);
-    }
-    return { ...settings, alerts };
-  },
-  async save(guildId, { enabled, alerts }, saved) {
-    await ensureGuild(guildId);
-    for (const row of saved.rows.filter((row) => !alerts.some((entry) => entry.id === row.id))) await deleteSocialAlert(row.id);
-
-    for (const { id, isNew, platform, source, label, channelId, roleId, message, enabled: isOn } of alerts) {
-      if (isNew) {
-        // What's out already is seen, so only what comes after is posted
-        const items = await fetchItems(platform, source).catch((): FeedItem[] => []);
-        try {
-          await createSocialAlert(guildId, { platform, source, label, channelId, roleId, message, seen: items.map((item) => item.id) });
-        } catch (error) {
-          if (isUniqueViolation(error)) throw new ApiError('alertTaken');
-          throw error;
-        }
-        continue;
-      }
-      const before = saved.rows.find((row) => row.id === id);
-      if (before && (before.channelId !== channelId || before.roleId !== roleId || before.message !== message || before.enabled !== isOn))
-        await updateSocialAlert(id, { channelId, roleId, message, enabled: isOn });
-    }
-
-    if (enabled !== saved.enabled) await setFeatureSwitch(guildId, 'socialAlertsEnabled', enabled);
-    return true;
-  },
-});
-
-function withServer({ guild }: Access, saved: Awaited<ReturnType<typeof page.get>>): SocialAlertsAnswer {
-  const t = guildTranslate(guild);
+export async function getSocialAlertList({ guild }: Access): Promise<SocialAlertsAnswer> {
+  const [alerts, { socialAlertsEnabled }] = await Promise.all([getSocialAlerts(guild.id), getFeatureSwitches(guild.id)]);
   return {
-    ...saved,
-    limits: { alerts: MAX_SOCIAL_ALERTS, message: MAX_ALERT_MESSAGE_LENGTH, source: MAX_SOURCE_LENGTH },
-    defaults: Object.fromEntries(ALERT_PLATFORMS.map((platform) => [platform, defaultAlertMessage(platform, t)])) as SocialAlertsAnswer['defaults'],
-    links: Object.fromEntries(saved.settings.alerts.map(({ id, platform, source }) => [id, sourceUrl(platform, source)])),
-    blockedChannels: blockedChannels(guild, ALERT_CHANNEL_TYPES, ALERT_PERMISSIONS),
+    enabled: socialAlertsEnabled,
+    alerts: alerts.map((alert) => ({
+      id: alert.id,
+      platform: alert.platform,
+      label: alert.label,
+      channelId: alert.channelId,
+      enabled: alert.enabled,
+      link: sourceUrl(alert),
+    })),
+    platforms: alertPlatforms(),
+    limits: { alerts: MAX_SOCIAL_ALERTS, source: MAX_SOURCE_LENGTH },
+    blockedChannels: blockedPostChannels(guild, ALERT_PERMISSIONS),
   };
 }
 
-export const getSocialAlertsPage = async (access: Access) => withServer(access, await page.get(access));
-export const saveSocialAlertsPage = async (access: Access, body: unknown) => withServer(access, await page.put(access, body));
+/** Follow something new: what was typed is looked up, and what's out already counts as seen. Its messages start as the defaults. */
+export async function createSocialAlertHere({ guild }: Access, body: unknown): Promise<SocialAlertCreateAnswer> {
+  const input = asFields(body);
+  const platform = asOneOf(alertPlatforms())(input.platform);
+  const typed = asText(MAX_SOURCE_LENGTH)(input.source).trim();
+  const channelId = asSnowflake(input.channelId);
+  if (!typed) throw new ApiError('invalid');
+  checkOpenChannel(guild, channelId, null, ALERT_PERMISSIONS);
+  await ensureGuild(guild.id);
+  if ((await countSocialAlerts(guild.id)) >= MAX_SOCIAL_ALERTS) throw new ApiError('limit');
+
+  const resolved = await resolveSource(platform, typed);
+  if (!resolved) throw new ApiError('alertSource');
+  const items = await itemsOutNow(platform, resolved.source);
+  try {
+    const { id } = await createSocialAlert(guild.id, { ...resolved, platform, channelId, roleId: null, seen: items.map((item) => item.id) });
+    return { id };
+  } catch (error) {
+    throw isUniqueViolation(error) ? new ApiError('alertTaken') : error;
+  }
+}
+
+/** The server's alert with that ID. */
+async function load(guild: Guild, alertId: string): Promise<SocialAlert> {
+  const alert = await getSocialAlert(alertId);
+  if (alert?.guildId !== guild.id) throw new ApiError('gone');
+  return alert;
+}
+
+/** Something to show the messages with: the newest of each kind the source has, or made up when it can't be read now. */
+async function examples(alert: SocialAlert, t: Translate): Promise<Record<AlertMessageKind, FeedItem>> {
+  const items = await fetchItems(alert.platform, alert.source, () => false).catch((): FeedItem[] => []);
+  const madeUp: FeedItem = {
+    id: 'example',
+    kind: 'video',
+    title: t('socialAlerts.example.title'),
+    url: sourceUrl(alert),
+    author: alert.label,
+    thumbnail: null,
+    game: alert.platform === 'twitch' ? t('socialAlerts.example.game') : null,
+  };
+  const newest = items.find((item) => item.kind !== 'stream') ?? items[0] ?? madeUp;
+  const stream = items.find((item) => item.kind === 'stream') ?? { ...newest, kind: 'stream' as const, game: newest.game ?? madeUp.game };
+  return { message: newest, live: stream };
+}
+
+/** Only the placeholders about the server and about what's posted, as a post isn't for anyone in particular. */
+const alertPlaceholders = (values: PlaceholderValues, t: Translate) =>
+  Object.fromEntries(Object.entries(filledPlaceholders(values, t)).filter(([name]) => name.startsWith('alert.') || isServerPlaceholder(name)));
+
+const defaultsOf = (alert: SocialAlert, kind: AlertMessageKind, t: Translate) => ({
+  content: defaultAlertContent(alert.platform, kind, t),
+  texts: alertDefaultTexts(alert.platform, kind, t),
+  color: ALERT_COLORS[alert.platform],
+});
+
+export async function getSocialAlertPage({ guild, member }: Access, alertId: string): Promise<SocialAlertAnswer> {
+  const t = guildTranslate(guild);
+  const alert = await load(guild, alertId);
+  const [customMessages, values, shown] = await Promise.all([customMessagesOf(guild), placeholderValues(member, []), examples(alert, t)]);
+  const withStreams = hasStreams(alert.platform);
+  const placeholdersFor = (kind: AlertMessageKind) => alertPlaceholders({ ...values, alert: alertValues(alert, shown[kind], t) }, t);
+  const contentOf = (kind: AlertMessageKind) => mapTexts(alertContentOf(alert, kind, t), mentionsToNames, guild);
+  return {
+    id: alert.id,
+    shownName: alertName(alert, t),
+    platform: alert.platform,
+    label: alert.label,
+    link: sourceUrl(alert),
+    settings: {
+      enabled: alert.enabled,
+      channelId: alert.channelId,
+      roleId: alert.roleId,
+      posts: alert.posts,
+      message: contentOf('message'),
+      liveMessage: withStreams ? contentOf('live') : null,
+    },
+    version: versionOf(alert),
+    placeholders: { message: placeholdersFor('message'), live: withStreams ? placeholdersFor('live') : null },
+    customMessages,
+    now: values.now,
+    defaults: { message: defaultsOf(alert, 'message', t), live: withStreams ? defaultsOf(alert, 'live', t) : null },
+    blockedChannels: blockedPostChannels(guild, ALERT_PERMISSIONS),
+  };
+}
+
+function asAlertSettings(value: unknown, withStreams: boolean): SocialAlertSettings {
+  const sent = asFields(value);
+  return {
+    enabled: asBoolean(sent.enabled),
+    channelId: asSnowflake(sent.channelId),
+    roleId: orNull(asSnowflake)(sent.roleId),
+    posts: withStreams ? asOneOf(ALERT_POSTS)(sent.posts) : 'all',
+    message: asContent(sent.message),
+    liveMessage: withStreams ? asContent(sent.liveMessage) : null,
+  };
+}
+
+/** A message as it's saved: null while it's still the default one, so it keeps following the server's language. */
+const storedContent = (content: SlotContent, defaults: SlotContent) => (JSON.stringify(content) === JSON.stringify(defaults) ? null : content);
+
+export async function saveSocialAlertPage(access: Access, alertId: string, body: unknown): Promise<SocialAlertAnswer> {
+  const { guild } = access;
+  const t = guildTranslate(guild);
+  const input = asFields(body);
+  const version = asText(64)(input.version);
+  const alert = await load(guild, alertId);
+  if (versionOf(alert) !== version) throw new ApiError('outdated');
+  const withStreams = hasStreams(alert.platform);
+  const settings = asAlertSettings(input.settings, withStreams);
+
+  checkOpenChannel(guild, settings.channelId, alert.channelId, ALERT_PERMISSIONS);
+  checkKnownRoles(guild, settings.roleId ? [settings.roleId] : [], alert.roleId ? [alert.roleId] : []);
+  const checked = (kind: AlertMessageKind, content: SlotContent) =>
+    checkedSlotContent(access, content, alertContentOf(alert, kind, t), DiscordLimits.messageTextLength);
+  const message = await checked('message', settings.message);
+  const liveMessage = settings.liveMessage && (await checked('live', settings.liveMessage));
+
+  await updateSocialAlert(alert.id, {
+    enabled: settings.enabled,
+    channelId: settings.channelId,
+    roleId: settings.roleId,
+    posts: settings.posts,
+    message: storedContent(message, defaultAlertContent(alert.platform, 'message', t)),
+    liveMessage: liveMessage && storedContent(liveMessage, defaultAlertContent(alert.platform, 'live', t)),
+  });
+  return getSocialAlertPage(access, alert.id);
+}
+
+export async function removeSocialAlert({ guild }: Access, alertId: string): Promise<null> {
+  await deleteSocialAlert((await load(guild, alertId)).id);
+  return null;
+}

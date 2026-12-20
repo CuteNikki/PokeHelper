@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Toggle } from '@/components/ui/toggle';
 import { useDrawnCard } from '@/lib/cards';
 import { MAX_LINK, MAX_PICTURE_DESCRIPTION, type Picture, urlOf } from '@/lib/message';
-import { hasPlaceholders, type MessageData, PICTURE_SOURCES, pictureSource, type Uploads } from '@/lib/placeholders';
+import { type MessageData, pictureSource, pictureSourcesOf, type Uploads } from '@/lib/placeholders';
 
 /** The choices for a picture from a file or a link, which aren't one of the placeholders. */
 const UPLOAD = 'upload';
@@ -40,7 +40,7 @@ export function PictureField({ picture, data, label, onChange, children }: Pictu
   const card = 'card' in source ? source.card : null;
   const [isDesigning, setIsDesigning] = useState(false);
   const drawn = useDrawnCard(card, data.cards);
-  const placeholders = hasPlaceholders(data) ? PICTURE_SOURCES : [];
+  const placeholders = pictureSourcesOf(data);
   const chosen = 'url' in source && placeholders.length > 0 ? pictureSource(source.url) : undefined;
   const url = card ? (drawn.answer?.picture ?? null) : urlOf(picture, data);
   const value = isUpload ? UPLOAD : card ? CARD : (chosen?.value ?? LINK);
