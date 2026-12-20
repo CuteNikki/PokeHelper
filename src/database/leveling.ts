@@ -3,6 +3,7 @@ import { prisma } from 'database/index';
 import type { LevelingMessage, LevelingMessageKind, LevelingMessages, LevelingSettings } from 'api/types';
 
 import { type GuildLeveling, type MultiplierTarget, Prisma } from 'generated/prisma/client';
+import { endedPeriods } from 'utility/leveling/rules';
 
 /** Where each message is stored, which {@link saveLevelingMessages} writes. */
 export const LEVELING_MESSAGE_COLUMNS = { levelUp: 'levelUpMessage', weekly: 'weeklyMessage', monthly: 'monthlyMessage' } as const satisfies Record<
@@ -93,19 +94,28 @@ export const getUserRank = async (guildId: string, userId: string, period: Level
   (await getLeaderboardPosition(guildId, userId, period, 'desc')) ?? (await getTotalUsersWithXP(guildId, period)) + 1;
 
 /**
- * Turn leveling on and start the week and month now, so the first resets are when the next ones start, not right away.
- * What was earned this week and month before it was turned off is cleared, so it doesn't count toward the new ones.
+ * Start the weeks and months that ended while leveling was off over from zero, now, without a winner, as the resets skip servers where it's
+ * off. The week or month it was turned off in goes on, so turning it off and on again doesn't lose what was earned in it.
+ * @param before The settings while leveling was off, or none for a server setting it up, which starts both now.
+ * @returns The new start of each period that started over, to save with the settings.
  */
+async function restartEndedPeriods(tx: Prisma.TransactionClient, guildId: string, before: GuildLeveling | null, now: Date) {
+  const periods: readonly ResetPeriod[] = before ? endedPeriods(before, now) : ['weekly', 'monthly'];
+  if (periods.includes('weekly')) await tx.weeklyLevel.deleteMany({ where: { guildId } });
+  if (periods.includes('monthly')) await tx.monthlyLevel.deleteMany({ where: { guildId } });
+  return { ...(periods.includes('weekly') && { weeklyLastResetAt: now }), ...(periods.includes('monthly') && { monthlyLastResetAt: now }) };
+}
+
+/** Turn leveling on. Weeks and months that ended while it was off start over now, see {@link restartEndedPeriods}. */
 export const enableGuildLeveling = (guildId: string) =>
-  prisma.$transaction([
-    prisma.guildLeveling.upsert({
-      where: { guildId },
-      update: { enabled: true, weeklyLastResetAt: new Date(), monthlyLastResetAt: new Date() },
-      create: { guildId, enabled: true, weeklyLastResetAt: new Date(), monthlyLastResetAt: new Date() },
-    }),
-    levelTable('weekly').deleteMany({ where: { guildId } }),
-    levelTable('monthly').deleteMany({ where: { guildId } }),
-  ]);
+  prisma.$transaction(async (tx) => {
+    // One at a time, so the periods aren't started over twice
+    await tx.$queryRaw`SELECT 1 FROM "GuildLeveling" WHERE "guildId" = ${guildId} FOR UPDATE`;
+    const before = await tx.guildLeveling.findUnique({ where: { guildId } });
+    if (before?.enabled) return;
+    const started = await restartEndedPeriods(tx, guildId, before, new Date());
+    await tx.guildLeveling.upsert({ where: { guildId }, update: { enabled: true, ...started }, create: { guildId, enabled: true, ...started } });
+  });
 
 /** Record a weekly or monthly reset and start the new period from zero. */
 export const processResetTransaction = (guildId: string, period: ResetPeriod, newWinnerId: string | null, winnerRole: string | null) =>
@@ -148,7 +158,7 @@ type LevelingConfiguration = Prisma.GuildLevelingGetPayload<{ include: typeof WI
 
 /**
  * Save all settings at once, unless they were changed since they were loaded. Only what's different in the lists is touched, so the rest
- * keeps its order. Turning leveling on starts the week and month now, like {@link enableGuildLeveling}.
+ * keeps its order. Turning leveling on starts the weeks and months that ended while it was off over, like {@link enableGuildLeveling}.
  * @param isCurrent Whether the saved settings are still the ones that were loaded.
  * @returns Whether they were saved.
  */
@@ -160,13 +170,8 @@ export const saveLevelingSettings = async (guildId: string, settings: LevelingSe
     if (!before || !isCurrent(before)) return false;
 
     const { rewards, channelMultipliers, roleMultipliers, ...columns } = settings;
-    const isStarting = settings.enabled && !before.enabled;
-    const now = new Date();
-    await tx.guildLeveling.update({ where: { guildId }, data: { ...columns, ...(isStarting && { weeklyLastResetAt: now, monthlyLastResetAt: now }) } });
-    if (isStarting) {
-      await tx.weeklyLevel.deleteMany({ where: { guildId } });
-      await tx.monthlyLevel.deleteMany({ where: { guildId } });
-    }
+    const started = settings.enabled && !before.enabled ? await restartEndedPeriods(tx, guildId, before, new Date()) : {};
+    await tx.guildLeveling.update({ where: { guildId }, data: { ...columns, ...started } });
 
     const isKept = (saved: { roleId: string; level: number }) => rewards.some(({ roleId, level }) => roleId === saved.roleId && level === saved.level);
     await tx.guildLevelingReward.deleteMany({ where: { id: { in: before.rewards.filter((reward) => !isKept(reward)).map(({ id }) => id) } } });

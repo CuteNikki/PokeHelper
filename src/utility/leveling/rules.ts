@@ -75,6 +75,15 @@ export function nextReset(period: ResetPeriod, now: Date): Date {
 export const isResetDue = (period: ResetPeriod, lastResetAt: Date | null, createdAt: Date, now: Date) =>
   (lastResetAt ?? createdAt) < (period === 'weekly' ? startOfWeek(now) : startOfMonth(now));
 
+/**
+ * The periods that ended while leveling was off, which start over when it's turned back on. The week or month it was turned off in
+ * goes on, with what was earned in it so far.
+ */
+export const endedPeriods = (config: Pick<GuildLeveling, 'weeklyLastResetAt' | 'monthlyLastResetAt' | 'createdAt'>, now: Date) =>
+  (['weekly', 'monthly'] as const).filter((period) =>
+    isResetDue(period, period === 'weekly' ? config.weeklyLastResetAt : config.monthlyLastResetAt, config.createdAt, now),
+  );
+
 /** Someone in a voice channel, for whether they earn XP there. */
 export interface VoiceListener {
   id: string;

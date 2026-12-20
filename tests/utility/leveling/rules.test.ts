@@ -3,6 +3,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   applyMultiplier,
   earnsXp,
+  endedPeriods,
   getEarnedRewardRoles,
   getMultiplier,
   getVoiceEarners,
@@ -154,5 +155,25 @@ describe('nextReset', () => {
   test('is the next 1st, also over a new year', () => {
     expect(nextReset('monthly', new Date('2026-12-16T10:00:00Z'))).toEqual(new Date('2027-01-01T00:00:00Z'));
     expect(nextReset('monthly', new Date('2027-01-31T23:00:00Z'))).toEqual(new Date('2027-02-01T00:00:00Z'));
+  });
+});
+
+describe('endedPeriods', () => {
+  const createdAt = new Date('2026-01-01');
+  const wednesday = new Date('2026-12-16T15:00:00Z');
+
+  test('turned off and on in the same week, nothing starts over', () => {
+    const lastReset = new Date('2026-12-14T00:00:05Z');
+    expect(endedPeriods({ weeklyLastResetAt: lastReset, monthlyLastResetAt: new Date('2026-12-01T00:00:05Z'), createdAt }, wednesday)).toEqual([]);
+  });
+
+  test('a week that ended while off starts over, the month goes on', () => {
+    const config = { weeklyLastResetAt: new Date('2026-12-07T00:00:05Z'), monthlyLastResetAt: new Date('2026-12-01T00:00:05Z'), createdAt };
+    expect(endedPeriods(config, wednesday)).toEqual(['weekly']);
+  });
+
+  test('off since last month, both start over', () => {
+    const lastReset = new Date('2026-11-23T00:00:05Z');
+    expect(endedPeriods({ weeklyLastResetAt: lastReset, monthlyLastResetAt: lastReset, createdAt }, wednesday)).toEqual(['weekly', 'monthly']);
   });
 });
