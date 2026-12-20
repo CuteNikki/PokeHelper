@@ -52,7 +52,8 @@ interface ItemRowProps {
   iconLabel?: string;
   name: string;
   hint: string;
-  state: { tone: Tone; label: string };
+  /** How it is, for things that can be fine or not, or none. */
+  state?: { tone: Tone; label: string };
   /** Whether it goes somewhere else, like Discord, which opens in a new tab. */
   external?: boolean;
 }
@@ -84,10 +85,12 @@ export function ItemLink({ href, icon: Icon, picture, iconLabel, name, hint, sta
           <span className='truncate text-sm font-medium'>{name}</span>
           <span className='truncate text-xs text-muted-foreground'>{hint}</span>
         </span>
-        <span className='flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground'>
-          <span className={cn('size-2 rounded-full', TONES[state.tone])} />
-          {state.label}
-        </span>
+        {state && (
+          <span className='flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground'>
+            <span className={cn('size-2 rounded-full', TONES[state.tone])} />
+            {state.label}
+          </span>
+        )}
       </span>
       <ChevronRight className='size-4 shrink-0 text-muted-foreground' />
     </a>
@@ -97,8 +100,11 @@ export function ItemLink({ href, icon: Icon, picture, iconLabel, name, hint, sta
 /** How many items the list shows while it loads. */
 const LOADING_ITEMS = 2;
 
-/** @param footer What's under the list instead of how many there are. */
-export function ItemListSkeleton({ footer }: { footer?: React.ReactNode }) {
+/**
+ * @param footer What's under the list instead of how many there are.
+ * @param hasState Whether the rows say how each one is, which they do unless they have no state.
+ */
+export function ItemListSkeleton({ footer, hasState = true }: { footer?: React.ReactNode; hasState?: boolean }) {
   return (
     <div className='grid grid-cols-1 gap-2'>
       <ul className={LIST}>
@@ -114,9 +120,11 @@ export function ItemListSkeleton({ footer }: { footer?: React.ReactNode }) {
                   <Skeleton className='h-3 w-36' />
                 </span>
               </span>
-              <span className='flex h-4 items-center'>
-                <Skeleton className='h-3 w-10' />
-              </span>
+              {hasState && (
+                <span className='flex h-4 items-center'>
+                  <Skeleton className='h-3 w-10' />
+                </span>
+              )}
             </span>
           </li>
         ))}
