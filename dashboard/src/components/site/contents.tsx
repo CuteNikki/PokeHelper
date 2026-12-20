@@ -175,7 +175,7 @@ export function Contents({ titles, groups: given, className }: ContentsProps) {
         <ul
           ref={list}
           onScroll={(event) => setFade(fadeOf(event.currentTarget))}
-          className={cn('relative min-h-0 overflow-y-auto overscroll-contain', FADES[fade])}
+          className={cn('relative min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain', FADES[fade])}
         >
           {groups.map((group, groupIndex) => {
             const first = firstOf[groupIndex] ?? 0;
