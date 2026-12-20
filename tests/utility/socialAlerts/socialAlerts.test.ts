@@ -2,6 +2,7 @@ import { beforeAll, expect, test } from 'bun:test';
 
 import { getTranslate, initI18Next } from 'utility/i18next';
 import { newItems, seenAfter, wantsItem } from 'utility/socialAlerts';
+import { appleId, releaseCover, releaseLink } from 'utility/socialAlerts/apple';
 import { isPublicAddress } from 'utility/socialAlerts/fetch';
 import { alertValues, buildAlertContent, defaultAlertContent, messageKindOf } from 'utility/socialAlerts/message';
 import { closeFeed, parseFeed, type FeedItem } from 'utility/socialAlerts/sources';
@@ -169,4 +170,14 @@ test('private and local addresses are refused', () => {
   ])
     expect(isPublicAddress(address)).toBe(false);
   for (const address of ['1.1.1.1', '8.8.8.8', '2606:4700::1111']) expect(isPublicAddress(address)).toBe(true);
+});
+
+test('artists and podcasts are found by their Apple links, and covers are made bigger', () => {
+  expect(appleId('https://music.apple.com/us/artist/taylor-swift/159260351', 'music\\.apple\\.com', 'artist')).toBe('159260351');
+  expect(appleId('music.apple.com/artist/159260351', 'music\\.apple\\.com', 'artist')).toBe('159260351');
+  expect(appleId('https://podcasts.apple.com/de/podcast/some-show/id1434243584?i=1', 'podcasts\\.apple\\.com', 'podcast')).toBe('1434243584');
+  expect(appleId('Taylor Swift', 'music\\.apple\\.com', 'artist')).toBeUndefined();
+  const release = { collectionId: 1, artworkUrl100: 'https://is1-ssl.mzstatic.com/image/thumb/a/b.jpg/100x100bb.jpg' };
+  expect(releaseCover(release)).toBe('https://is1-ssl.mzstatic.com/image/thumb/a/b.jpg/1000x1000bb.jpg');
+  expect(releaseLink(release)).toBe('https://album.link/i/1');
 });

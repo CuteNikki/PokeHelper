@@ -3945,20 +3945,26 @@
       "youtube": "YouTube",
       "twitch": "Twitch",
       "bluesky": "Bluesky",
-      "rss": "Feed"
+      "rss": "Feed",
+      "music": "Musik",
+      "podcast": "Podcast"
     },
     "defaults": {
       "message": {
         "youtube": "### {alert.title}\n{alert.author} hat ein neues Video hochgeladen",
         "twitch": "### {alert.title}\n{alert.author} hat ein neues Video auf Twitch gepostet",
         "bluesky": "**{alert.author}** hat auf Bluesky gepostet\n{alert.title}",
-        "rss": "### {alert.title}\n{alert.author}"
+        "rss": "### {alert.title}\n{alert.author}",
+        "music": "### {alert.title}\nNeue Musik von {alert.author}",
+        "podcast": "### {alert.title}\nNeue Folge von {alert.author}"
       },
       "live": {
         "youtube": "### {alert.author} ist jetzt live\n{alert.title}",
         "twitch": "### {alert.author} ist jetzt live\n{alert.title}",
         "bluesky": "**{alert.author}** hat auf Bluesky gepostet\n{alert.title}",
-        "rss": "### {alert.title}\n{alert.author}"
+        "rss": "### {alert.title}\n{alert.author}",
+        "music": "### {alert.title}\nNeue Musik von {alert.author}",
+        "podcast": "### {alert.title}\nNeue Folge von {alert.author}"
       }
     },
     "config": {
@@ -3966,7 +3972,9 @@
         "youtube": "Ich konnte diesen YouTube-Kanal nicht finden. Nimm sein @Handle oder den Link zu ihm.",
         "bluesky": "Ich konnte dieses Bluesky-Konto nicht finden. Nimm sein Handle, wie `name.bsky.social`.",
         "rss": "Ich konnte dort keinen Feed lesen. Nimm die Adresse des RSS- oder Atom-Feeds selbst.",
-        "twitch": "Ich konnte diesen Twitch-Kanal nicht finden. Nimm seinen Namen, wie `pokemon`, oder den Link zu ihm."
+        "twitch": "Ich konnte diesen Twitch-Kanal nicht finden. Nimm seinen Namen, wie `pokemon`, oder den Link zu ihm.",
+        "music": "Ich konnte diese Künstlerin oder diesen Künstler nicht finden. Nimm den Namen oder den Link zu Apple Music.",
+        "podcast": "Ich konnte diesen Podcast nicht finden. Nimm seinen Namen, den Link zu Apple Podcasts oder die Adresse seines Feeds."
       },
       "taken": "Dieser Server hat dafür schon eine Benachrichtigung.",
       "maximum": "Ein Server kann {{max}} Social-Benachrichtigungen haben. Lösch eine, um Platz zu machen.",
@@ -3974,7 +3982,7 @@
     },
     "list": {
       "title": "### {{icon.rss}} Social-Benachrichtigungen",
-      "description": "Postet in einem Kanal, wenn ein YouTube- oder Twitch-Kanal etwas hochlädt oder live geht, ein Bluesky-Konto postet oder ein Feed etwas Neues hat.",
+      "description": "Postet in einem Kanal, wenn ein YouTube- oder Twitch-Kanal etwas hochlädt oder live geht, ein Bluesky-Konto postet, es neue Musik oder eine neue Podcast-Folge gibt oder ein Feed etwas Neues hat.",
       "count": "Social-Benachrichtigungen: **{{count}}/{{max}}**",
       "enabled": {
         "label": "Social-Benachrichtigungen",
@@ -4008,7 +4016,7 @@
       },
       "tips": [
         "Was schon draußen war, als die Benachrichtigung erstellt wurde, wird nie gepostet, nur was danach kommt.",
-        "Twitch wird alle 2 Minuten geprüft, YouTube alle 5, Bluesky und Feeds alle 10."
+        "Twitch wird alle 2 Minuten geprüft, YouTube alle 5, Bluesky, Podcasts und Feeds alle 10, Musik alle 15."
       ],
       "messages": "Was sie postet, änderst du im [Dashboard]({{url}}).",
       "posts": {
@@ -4024,6 +4032,8 @@
       "twitch": "Ansehen",
       "bluesky": "Beitrag öffnen",
       "rss": "Lesen",
+      "music": "Anhören",
+      "podcast": "Anhören",
       "live": "Stream ansehen"
     },
     "example": {

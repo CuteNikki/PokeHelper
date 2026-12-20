@@ -108,6 +108,8 @@ export function SocialAlertPage({ server, bot, alert, descriptions }: SocialAler
   });
   const set = (changes: Partial<SocialAlertSettings>) => change((before) => ({ ...before, ...changes }));
   const listPath = serverPath(server.id, 'social-alerts');
+  /** Where its link goes: an artist's page on Apple Music, a podcast's feed, or the platform. */
+  const linkName = alert.platform === 'music' ? 'Apple Music' : t(`platforms.${alert.platform === 'podcast' ? 'rss' : alert.platform}`);
 
   /** What each placeholder is: the alert's own ones from this page, the server's like everywhere. */
   const describe = (names: string[]) =>
@@ -136,7 +138,7 @@ export function SocialAlertPage({ server, bot, alert, descriptions }: SocialAler
         <Button variant='outline' size='sm' asChild>
           <a href={answer.link} target='_blank' rel='noreferrer'>
             <ExternalLink />
-            {t('settings.open', { platform: t(`platforms.${alert.platform}`) })}
+            {t('settings.open', { platform: linkName })}
           </a>
         </Button>
       }

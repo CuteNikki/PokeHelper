@@ -11,7 +11,8 @@ import { fetchItems, type FeedItem } from 'utility/socialAlerts/sources';
 import { hasTwitchKeys } from 'utility/socialAlerts/twitch';
 
 /**
- * Social alerts: a post in a channel whenever something new comes out somewhere, like a video on a YouTube channel or a stream on Twitch.
+ * Social alerts: a post in a channel whenever something new comes out somewhere, like a video on a YouTube channel, a stream on Twitch or an
+ * artist's new single.
  * Each source is read once per run, however many servers follow it, and what's out when an alert is made counts as seen, so only what's
  * new is posted.
  */
@@ -22,7 +23,15 @@ export const MAX_SOURCE_LENGTH = 300;
 /** How often the job runs. Each platform's sources are read less often, see {@link CHECK_EVERY}. */
 export const ALERT_INTERVAL = 2 * MINUTE;
 /** How often each platform's sources are read: streams soon after they start, and feeds, which change slowly, less often. */
-export const CHECK_EVERY: Record<AlertPlatform, number> = { twitch: 2 * MINUTE, youtube: 5 * MINUTE, bluesky: 10 * MINUTE, rss: 10 * MINUTE };
+export const CHECK_EVERY: Record<AlertPlatform, number> = {
+  twitch: 2 * MINUTE,
+  youtube: 5 * MINUTE,
+  bluesky: 10 * MINUTE,
+  rss: 10 * MINUTE,
+  podcast: 10 * MINUTE,
+  // Releases come out rarely, and Apple asks for few requests
+  music: 15 * MINUTE,
+};
 /** A run that comes a little early still reads a source that's due. */
 const CHECK_SLACK = 30_000;
 /** The most posted per alert per run, so a source that posts a lot at once can't flood a channel. */
@@ -30,9 +39,9 @@ const MAX_POSTS_PER_RUN = 3;
 /** How many of the newest things an alert remembers, more than a source shows at once. */
 const MAX_SEEN = 50;
 
+export const ALL_ALERT_PLATFORMS = ['youtube', 'twitch', 'bluesky', 'music', 'podcast', 'rss'] as const satisfies readonly AlertPlatform[];
 /** Twitch needs the bot's own app keys, so it's only offered where it has them. */
-export const alertPlatforms = (): AlertPlatform[] => (hasTwitchKeys() ? ['youtube', 'twitch', 'bluesky', 'rss'] : ['youtube', 'bluesky', 'rss']);
-export const ALL_ALERT_PLATFORMS = ['youtube', 'twitch', 'bluesky', 'rss'] as const satisfies readonly AlertPlatform[];
+export const alertPlatforms = (): AlertPlatform[] => ALL_ALERT_PLATFORMS.filter((platform) => platform !== 'twitch' || hasTwitchKeys());
 export const ALERT_POSTS = ['all', 'videos', 'streams'] as const;
 
 /** What the bot needs in the channel it posts in. */

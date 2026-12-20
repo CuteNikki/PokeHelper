@@ -3685,7 +3685,7 @@
     },
     "list": {
       "title": "Alerts",
-      "hint": "Twitch is checked every 2 minutes, YouTube every 5, Bluesky and feeds every 10. What's out already when you add one is never posted.",
+      "hint": "Twitch is checked every 2 minutes, YouTube every 5, Bluesky, podcasts and feeds every 10, music every 15. What's out already when you add one is never posted.",
       "none": "There are no social alerts yet.",
       "off": "Off",
       "channel": "In #{channel}",
@@ -3695,7 +3695,9 @@
       "youtube": "YouTube",
       "twitch": "Twitch",
       "bluesky": "Bluesky",
-      "rss": "RSS feed"
+      "rss": "RSS feed",
+      "music": "Music",
+      "podcast": "Podcast"
     },
     "new": {
       "button": "Add alert",
@@ -3710,13 +3712,17 @@
           "youtube": "The channel's @handle or link.",
           "twitch": "The channel's name or link.",
           "bluesky": "The handle, like name.bsky.social.",
-          "rss": "The address of the RSS or Atom feed."
+          "rss": "The address of the RSS or Atom feed.",
+          "music": "The artist's name or Apple Music link. Posts link to a page with every music app, Spotify too.",
+          "podcast": "The podcast's name, Apple Podcasts link or feed address."
         },
         "placeholder": {
           "youtube": "@channel",
           "twitch": "channel",
           "bluesky": "name.bsky.social",
-          "rss": "https://example.com/feed.xml"
+          "rss": "https://example.com/feed.xml",
+          "music": "Artist",
+          "podcast": "Podcast"
         }
       },
       "channel": "Channel"
@@ -3727,6 +3733,8 @@
       "twitch": "New video",
       "bluesky": "New post",
       "rss": "New entry",
+      "music": "New release",
+      "podcast": "New episode",
       "live": "Going live"
     },
     "previewHint": {

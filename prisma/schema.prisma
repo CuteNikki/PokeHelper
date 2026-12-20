@@ -1414,6 +1414,10 @@ enum AlertPlatform {
   bluesky
   // Any RSS or Atom feed
   rss
+  // An artist's new albums, EPs and singles, from Apple's catalog
+  music
+  // A podcast's new episodes, from its feed
+  podcast
 }
 
 // A post in a channel whenever something new comes out somewhere, like a video on a YouTube channel
@@ -1427,7 +1431,7 @@ enum AlertPosts {
 model SocialAlert {
   id          String        @id @default(cuid())
   platform    AlertPlatform
-  // What it follows, as the platform knows it: a YouTube channel's ID, a Twitch account's ID, a Bluesky account's DID or a feed's address
+  // What it follows, as the platform knows it: a YouTube channel's ID, a Twitch account's ID, a Bluesky account's DID, an artist's Apple ID or a feed's address, also a podcast's
   source      String
   // What it follows, as people know it, like the channel's name
   label       String

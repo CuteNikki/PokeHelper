@@ -3685,7 +3685,7 @@
     },
     "list": {
       "title": "Benachrichtigungen",
-      "hint": "Twitch wird alle 2 Minuten geprüft, YouTube alle 5, Bluesky und Feeds alle 10. Was beim Hinzufügen schon draußen ist, wird nie gepostet.",
+      "hint": "Twitch wird alle 2 Minuten geprüft, YouTube alle 5, Bluesky, Podcasts und Feeds alle 10, Musik alle 15. Was beim Hinzufügen schon draußen ist, wird nie gepostet.",
       "none": "Es gibt noch keine Social-Benachrichtigungen.",
       "off": "Aus",
       "channel": "In #{channel}",
@@ -3695,7 +3695,9 @@
       "youtube": "YouTube",
       "twitch": "Twitch",
       "bluesky": "Bluesky",
-      "rss": "RSS-Feed"
+      "rss": "RSS-Feed",
+      "music": "Musik",
+      "podcast": "Podcast"
     },
     "new": {
       "button": "Hinzufügen",
@@ -3710,13 +3712,17 @@
           "youtube": "Das @Handle oder der Link des Kanals.",
           "twitch": "Der Name oder Link des Kanals.",
           "bluesky": "Das Handle, wie name.bsky.social.",
-          "rss": "Die Adresse des RSS- oder Atom-Feeds."
+          "rss": "Die Adresse des RSS- oder Atom-Feeds.",
+          "music": "Name oder Apple-Music-Link der Künstlerin oder des Künstlers. Posts verlinken eine Seite mit jeder Musik-App, auch Spotify.",
+          "podcast": "Name, Apple-Podcasts-Link oder Feed-Adresse des Podcasts."
         },
         "placeholder": {
           "youtube": "@kanal",
           "twitch": "kanal",
           "bluesky": "name.bsky.social",
-          "rss": "https://example.com/feed.xml"
+          "rss": "https://example.com/feed.xml",
+          "music": "Künstler",
+          "podcast": "Podcast"
         }
       },
       "channel": "Kanal"
@@ -3727,6 +3733,8 @@
       "twitch": "Neues Video",
       "bluesky": "Neuer Beitrag",
       "rss": "Neuer Eintrag",
+      "music": "Neue Musik",
+      "podcast": "Neue Folge",
       "live": "Live gehen"
     },
     "previewHint": {

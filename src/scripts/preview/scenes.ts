@@ -78,6 +78,8 @@ const ALERT_EXAMPLES = [
   { id: 'alert-twitch', platform: 'twitch', source: '45044816', label: 'MontanaBlack88', roleId: null },
   { id: 'alert-bluesky', platform: 'bluesky', source: 'did:plc:z72i7hdynmk6r22z27h6tvur', label: '@bsky.app', roleId: null },
   { id: 'alert-rss', platform: 'rss', source: 'https://blog.rust-lang.org/feed.xml', label: 'Rust Blog', roleId: null },
+  { id: 'alert-music', platform: 'music', source: '159260351', label: 'Taylor Swift', roleId: null },
+  { id: 'alert-podcast', platform: 'podcast', source: 'https://feeds.simplecast.com/54nAGcIl', label: 'The Daily', roleId: null },
 ] as const;
 
 async function seedSocialAlerts() {
@@ -113,7 +115,7 @@ async function postAlert(client: ExtendedClient, alertId: string, item: FeedItem
   if (channel?.isSendable()) await channel.send(await buildAlertMessage(guild, alert, item, guildTranslate(guild)));
 }
 
-const newestOf = async (platform: 'youtube' | 'twitch' | 'bluesky' | 'rss', source: string, kind: FeedItem['kind']) =>
+const newestOf = async (platform: (typeof ALERT_EXAMPLES)[number]['platform'], source: string, kind: FeedItem['kind']) =>
   (await fetchItems(platform, source, () => false)).find((item) => item.kind === kind);
 
 /** Suggestions with every status and some votes, more than fit on one page. */
@@ -527,6 +529,11 @@ export const SCENES: Scene[] = [
       {
         label: 'A blog entry from a feed',
         run: async (client) => postAlert(client, 'alert-rss', await newestOf('rss', 'https://blog.rust-lang.org/feed.xml', 'post')),
+      },
+      { label: 'A new single', run: async (client) => postAlert(client, 'alert-music', await newestOf('music', '159260351', 'post')) },
+      {
+        label: 'A new podcast episode',
+        run: async (client) => postAlert(client, 'alert-podcast', await newestOf('podcast', 'https://feeds.simplecast.com/54nAGcIl', 'post')),
       },
     ],
   },

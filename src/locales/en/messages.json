@@ -4031,20 +4031,26 @@
       "youtube": "YouTube",
       "twitch": "Twitch",
       "bluesky": "Bluesky",
-      "rss": "Feed"
+      "rss": "Feed",
+      "music": "Music",
+      "podcast": "Podcast"
     },
     "defaults": {
       "message": {
         "youtube": "### {alert.title}\n{alert.author} uploaded a new video",
         "twitch": "### {alert.title}\n{alert.author} posted a new video on Twitch",
         "bluesky": "**{alert.author}** posted on Bluesky\n{alert.title}",
-        "rss": "### {alert.title}\n{alert.author}"
+        "rss": "### {alert.title}\n{alert.author}",
+        "music": "### {alert.title}\nNew music from {alert.author}",
+        "podcast": "### {alert.title}\nNew episode from {alert.author}"
       },
       "live": {
         "youtube": "### {alert.author} is live now\n{alert.title}",
         "twitch": "### {alert.author} is live now\n{alert.title}",
         "bluesky": "**{alert.author}** posted on Bluesky\n{alert.title}",
-        "rss": "### {alert.title}\n{alert.author}"
+        "rss": "### {alert.title}\n{alert.author}",
+        "music": "### {alert.title}\nNew music from {alert.author}",
+        "podcast": "### {alert.title}\nNew episode from {alert.author}"
       }
     },
     "config": {
@@ -4052,7 +4058,9 @@
         "youtube": "I couldn't find that YouTube channel. Use its @handle or the link to it.",
         "bluesky": "I couldn't find that Bluesky account. Use its handle, like `name.bsky.social`.",
         "rss": "I couldn't read a feed there. Use the address of the RSS or Atom feed itself.",
-        "twitch": "I couldn't find that Twitch channel. Use its name, like `pokemon`, or the link to it."
+        "twitch": "I couldn't find that Twitch channel. Use its name, like `pokemon`, or the link to it.",
+        "music": "I couldn't find that artist. Use their name or the link to them on Apple Music.",
+        "podcast": "I couldn't find that podcast. Use its name, the link to it on Apple Podcasts or the address of its feed."
       },
       "taken": "This server already has an alert for that.",
       "maximum": "A server can have {{max}} social alerts. Delete one to make room.",
@@ -4060,7 +4068,7 @@
     },
     "list": {
       "title": "### {{icon.rss}} Social Alerts",
-      "description": "Posts in a channel when a YouTube or Twitch channel uploads or goes live, a Bluesky account posts or a feed has something new.",
+      "description": "Posts in a channel when a YouTube or Twitch channel uploads or goes live, a Bluesky account posts, an artist releases music, a podcast has a new episode or a feed has something new.",
       "count": "Social alerts: **{{count}}/{{max}}**",
       "enabled": {
         "label": "Social alerts",
@@ -4094,7 +4102,7 @@
       },
       "tips": [
         "What was already out when the alert was made is never posted, only what comes after.",
-        "Twitch is checked every 2 minutes, YouTube every 5, Bluesky and feeds every 10."
+        "Twitch is checked every 2 minutes, YouTube every 5, Bluesky, podcasts and feeds every 10, music every 15."
       ],
       "messages": "What it posts is changed in the [dashboard]({{url}}).",
       "posts": {
@@ -4110,6 +4118,8 @@
       "twitch": "Watch",
       "bluesky": "Open post",
       "rss": "Read",
+      "music": "Listen",
+      "podcast": "Listen",
       "live": "Watch the stream"
     },
     "example": {

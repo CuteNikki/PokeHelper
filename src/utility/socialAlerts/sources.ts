@@ -2,6 +2,7 @@ import { XMLParser } from 'fast-xml-parser';
 
 import type { AlertPlatform } from 'generated/prisma/client';
 
+import { artistReleases, musicArtist, podcastFeed, releaseCover, releaseLink } from 'utility/socialAlerts/apple';
 import { FetchError, fetchText, MAX_PAGE_SIZE } from 'utility/socialAlerts/fetch';
 import { twitchLogin, twitchStream, twitchUser, twitchVideos } from 'utility/socialAlerts/twitch';
 
@@ -71,7 +72,8 @@ export function parseFeed(text: string): { title: string; items: FeedItem[] } {
         kind: 'post' as const,
         title: shorten(textOf(item.title)),
         url: url || textOf(audio?.['@_url']) || textOf(rss.link),
-        author: textOf(item['dc:creator']) || textOf(item.author) || textOf(item['itunes:author']) || textOf(rss.title),
+        // RSS's own author is an email address, so names come first
+        author: textOf(item['dc:creator']) || textOf(item['itunes:author']) || textOf(item.author) || textOf(rss.title),
         thumbnail:
           imageLink((item['media:thumbnail'] as Node | undefined)?.['@_url']) ??
           imageLink(media?.['@_url']) ??
@@ -205,6 +207,19 @@ export async function resolveSource(platform: AlertPlatform, input: string): Pro
         const { title } = await readFeed(url.href);
         return { source: url.href, label: title || url.hostname };
       }
+      case 'music': {
+        const artist = await musicArtist(typed);
+        return artist && { source: String(artist.artistId), label: artist.artistName };
+      }
+      case 'podcast': {
+        // A feed's own address works too, for podcasts Apple doesn't list
+        const isFeed = /^https?:\/\//.test(typed) && !/^https?:\/\/podcasts\.apple\.com\//.test(typed);
+        const found = isFeed ? null : await podcastFeed(typed);
+        const feedUrl = found?.feedUrl ?? (isFeed ? new URL(typed).href : null);
+        if (!feedUrl) return null;
+        const { title } = await readFeed(feedUrl);
+        return { source: feedUrl, label: found?.name ?? (title || new URL(feedUrl).hostname) };
+      }
     }
   } catch {
     return null;
@@ -265,7 +280,18 @@ export async function fetchItems(platform: AlertPlatform, source: string, isNew:
       ];
     }
     case 'rss':
+    case 'podcast':
       return (await readFeed(source)).items.slice(0, MAX_ITEMS);
+    case 'music':
+      return (await artistReleases(source, MAX_ITEMS)).map((release) => ({
+        id: `release:${release.collectionId}`,
+        kind: 'post' as const,
+        title: shorten(release.collectionName),
+        url: releaseLink(release),
+        author: release.artistName,
+        thumbnail: imageLink(releaseCover(release)),
+        game: null,
+      }));
     case 'bluesky': {
       const { feed } = await blueskyJson<BlueskyFeed>('app.bsky.feed.getAuthorFeed', { actor: source, filter: 'posts_no_replies', limit: String(MAX_ITEMS) });
       // Reposts have a reason, and are someone else's
@@ -294,6 +320,9 @@ export function sourceUrl({ platform, source, label }: { platform: AlertPlatform
     case 'bluesky':
       return `https://bsky.app/profile/${source}`;
     case 'rss':
+    case 'podcast':
       return source;
+    case 'music':
+      return `https://music.apple.com/artist/${source}`;
   }
 }

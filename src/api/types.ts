@@ -1120,7 +1120,7 @@ export interface StatsSaveInput {
 }
 
 /** Where a social alert's posts come from. */
-export type AlertPlatform = 'youtube' | 'twitch' | 'bluesky' | 'rss';
+export type AlertPlatform = 'youtube' | 'twitch' | 'bluesky' | 'rss' | 'music' | 'podcast';
 /** What an alert posts of a platform with videos and streams. */
 export type AlertPosts = 'all' | 'videos' | 'streams';
 
@@ -1151,7 +1151,7 @@ export interface SocialAlertsAnswer {
 /** POST /servers/:id/social-alerts: what's typed is looked up, and its messages start as the defaults. */
 export interface SocialAlertCreateInput {
   platform: AlertPlatform;
-  /** A YouTube channel's handle or link, a Twitch name, a Bluesky handle or a feed's address. */
+  /** A YouTube channel's handle or link, a Twitch name, a Bluesky handle, an artist's or a podcast's name or Apple link, or a feed's address. */
   source: string;
   channelId: string;
 }

@@ -24,7 +24,14 @@ export const hasStreams = (platform: AlertPlatform) => STREAM_PLATFORMS.includes
 export const ALERT_MESSAGE_ID: Record<AlertMessageKind, string> = { message: 'alert-', live: 'alertlive-' };
 
 /** The color of boxes while none is set: each platform's own. */
-export const ALERT_COLORS: Record<AlertPlatform, number> = { youtube: 0xff0033, twitch: 0x9146ff, bluesky: 0x1185fe, rss: 0xf26522 };
+export const ALERT_COLORS: Record<AlertPlatform, number> = {
+  youtube: 0xff0033,
+  twitch: 0x9146ff,
+  bluesky: 0x1185fe,
+  rss: 0xf26522,
+  music: 0xfa2d48,
+  podcast: 0x9933cc,
+};
 
 /** The texts of the default message, which are in the server's language while they're null: the ping, and what's new. */
 export const ALERT_TEXT_ID = { ping: 'ping', text: 'text' } as const;

@@ -1495,7 +1495,7 @@
       "name": "alert-config",
       "category": "social-alerts",
       "kind": "slash",
-      "description": "Post in a channel when something new comes out on YouTube, Twitch, Bluesky or a feed",
+      "description": "Post in a channel when something new is out on YouTube, Twitch, Bluesky, in music, podcasts or feeds",
       "permissions": "Manage Server",
       "everywhere": false,
       "options": [],
@@ -1503,7 +1503,7 @@
         {
           "id": "create",
           "name": "create",
-          "description": "Follow a YouTube or Twitch channel, a Bluesky account or a feed",
+          "description": "Follow a YouTube or Twitch channel, a Bluesky account, an artist, a podcast or a feed",
           "options": [
             {
               "name": "platform",
@@ -1512,7 +1512,7 @@
             },
             {
               "name": "source",
-              "description": "The YouTube channel's @handle or link, the Twitch name, the Bluesky handle, or the feed's address",
+              "description": "The YouTube @handle or link, Twitch name, Bluesky handle, artist, podcast, or feed's address",
               "required": true
             },
             {
