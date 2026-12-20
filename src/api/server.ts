@@ -67,6 +67,7 @@ import {
   saveRoleMenusSwitch,
 } from 'api/roleMenus';
 import { describeBot, describeHome, describeServer, describeStatus, listServers } from 'api/servers';
+import { getBotLookPage, saveBotLookPage } from 'api/botLook';
 import { getStarboardSettings, saveStarboardSettings } from 'api/starboard';
 import {
   getSuggestionList,
@@ -313,6 +314,10 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
           return getLogSettings(access);
         case 'PUT logs':
           return saveLogSettings(access, await body());
+        case 'GET bot-look':
+          return getBotLookPage(access);
+        case 'PUT bot-look':
+          return saveBotLookPage(access, await body());
         case 'GET starboard':
           return getStarboardSettings(access);
         case 'PUT starboard':

@@ -91,6 +91,9 @@ export async function getMessageFileInfo(guildId: string) {
 export const getMessageFile = async (guildId: string, id: string) =>
   prisma.messageFile.findFirst({ where: { guildId, id }, select: { contentType: true, data: true } });
 
+/** Delete one uploaded picture right away, like one for the bot's look once Discord has it. */
+export const deleteMessageFile = async (guildId: string, id: string) => prisma.messageFile.deleteMany({ where: { guildId, id } });
+
 /** The uploaded pictures of a server that neither the draft nor the posted version of any of its messages uses. */
 async function unusedFiles(guildId: string) {
   const messages = await getCustomMessages(guildId);

@@ -1080,6 +1080,12 @@ export type ApiErrorCode =
   | 'endPassed'
   /** The feature is turned off, which it has to be on for. */
   | 'featureOff'
+  /** Discord says the bot's avatar or banner was changed too recently. */
+  | 'lookTooSoon'
+  /** Discord didn't take a picture or text of the bot's look. */
+  | 'lookRefused'
+  /** The bot is missing the Change Nickname permission, which changing its own nickname needs. */
+  | 'nicknamePermission'
   | 'failed';
 
 export interface ApiErrorAnswer {
@@ -1169,6 +1175,36 @@ export interface StarboardAnswer {
 
 export interface StarboardSaveInput {
   settings: StarboardSettings;
+  version: string;
+}
+
+/** The bot's own look on a server. Each part left empty, or on `global`, wears the bot's global one. */
+export interface BotLookSettings {
+  nickname: string | null;
+  bio: string | null;
+  /** `own` keeps the server's own picture, an upload replaces it, and `global` takes it off. */
+  avatar: BotLookPictureChoice;
+  banner: BotLookPictureChoice;
+}
+
+export type BotLookPictureChoice = 'global' | 'own' | { upload: string };
+
+/** GET and PUT /servers/:id/bot-look. */
+export interface BotLookAnswer {
+  /** Pictures are `own` or `global` here, as the page gets them. */
+  settings: BotLookSettings;
+  version: string;
+  /** The server's own pictures, where it has them. */
+  pictures: { avatar: string | null; banner: string | null };
+  /** What's worn where the server has nothing of its own: the bot's name, pictures and About Me everywhere else. */
+  global: { name: string; avatar: string; banner: string | null; bio: string | null };
+  limits: { nickname: number; bio: number; picture: number };
+  /** Whether the bot may change its own nickname, which needs a permission. */
+  canChangeNickname: boolean;
+}
+
+export interface BotLookSaveInput {
+  settings: BotLookSettings;
   version: string;
 }
 
