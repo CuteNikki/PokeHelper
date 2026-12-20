@@ -2,6 +2,16 @@
 
 What's new in Poke Helper, newest first. Small fixes aren't listed.
 
+## December 20, 2026
+
+**[Stats channels](/docs/stats-channels).** Show numbers of your server in your channel list, like `Members: 269`. Pick members, humans, bots, boosts or the members of a role, and write the name yourself with `{count}` where the number goes. The bot makes a voice channel nobody can join and keeps its name up to date every few minutes. Set them up with `/stats-config` or on the dashboard.
+
+**[Tags](/docs/tags).** Save answers you give often, like the rules or how to join, and let members post them with `/tag` and a name. Add someone with `for` to ping them. Make them with `/tag-config` or on the dashboard, where a tag can have pictures, buttons and boxes like a custom message.
+
+**[The bot's own look on your server](/docs/bot-look).** Give Poke Helper its own avatar, banner, nickname and About Me on your server, with `/bot-look-config` or on the dashboard, which shows a preview of its profile.
+
+**Everything in the same order.** `/help`, the guides, the Features menu and the dashboard now list what the bot can do in the same five groups, with the same names: Pokémon and fun, Community, Messages, Server and Personal.
+
 ## December 19, 2026
 
 **A more useful overview.** A server's overview in the dashboard starts with what needs you: suggestions waiting for an answer, tickets nobody claimed, giveaways that were never started, and features that are on but do nothing. Below that are the last 7 days at a glance, the latest cases and changes, and buttons to start a giveaway or write a message right away. The features below it take less room, one line each.

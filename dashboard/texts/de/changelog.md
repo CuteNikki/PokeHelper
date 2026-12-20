@@ -2,6 +2,16 @@
 
 Was es Neues bei Poke Helper gibt, das Neueste zuerst. Kleine Fehlerbehebungen stehen nicht dabei.
 
+## 20. Dezember 2026
+
+**[Statistik-Kanäle](/docs/stats-channels).** Zeig Zahlen deines Servers in deiner Kanalliste, wie `Mitglieder: 269`. Wähl Mitglieder, Menschen, Bots, Boosts oder die Mitglieder einer Rolle, und schreib den Namen selbst, mit `{count}` dort, wo die Zahl steht. Der Bot erstellt einen Sprachkanal, dem niemand beitreten kann, und hält seinen Namen alle paar Minuten aktuell. Richte sie mit `/statistik-einstellungen` oder im Dashboard ein.
+
+**[Tags](/docs/tags).** Speicher Antworten, die du oft gibst, wie die Regeln oder wie man beitritt, und lass Mitglieder sie mit `/tag` und einem Namen posten. Gib mit `für` jemanden an, um ihn zu pingen. Erstell sie mit `/tag-einstellungen` oder im Dashboard, wo ein Tag Bilder, Buttons und Boxen haben kann wie eine eigene Nachricht.
+
+**[Das eigene Aussehen des Bots auf deinem Server](/docs/bot-look).** Gib Poke Helper auf deinem Server ein eigenes Profilbild, Banner, einen Nickname und ein Über mich, mit `/bot-aussehen-einstellungen` oder im Dashboard, das eine Vorschau seines Profils zeigt.
+
+**Alles in derselben Reihenfolge.** `/hilfe`, die Anleitungen, das Menü Funktionen und das Dashboard zeigen jetzt alles, was der Bot kann, in denselben fünf Gruppen mit denselben Namen: Pokémon und Spaß, Community, Nachrichten, Server und Persönlich.
+
 ## 19. Dezember 2026
 
 **Eine hilfreichere Übersicht.** Die Übersicht eines Servers im Dashboard beginnt mit dem, was dich braucht: Vorschläge, die auf eine Antwort warten, Tickets, die niemand übernommen hat, Gewinnspiele, die nie gestartet wurden, und Funktionen, die an sind, aber nichts tun. Darunter siehst du die letzten 7 Tage auf einen Blick, die neuesten Fälle und Änderungen, und Buttons, mit denen du direkt ein Gewinnspiel startest oder eine Nachricht schreibst. Die Funktionen darunter brauchen weniger Platz, eine Zeile pro Funktion.
