@@ -137,6 +137,9 @@ export const snowflake = () => SnowflakeUtil.generate().toString();
 /** discord.js keeps its constructors to itself, as only it builds these from Discord's data, which is what this does too. */
 const construct = <T>(type: unknown, ...args: unknown[]): T => Reflect.construct(type as new (...args: unknown[]) => T, args);
 
+/** The bot's made-up owner, who isn't on the server. */
+const DEVELOPER_ID = '1240000000000009999';
+
 /** Names a made-up member's picture in its address on Discord, which `pictureOf` turns back into the picture. */
 export const AVATAR_HASH = 'preview';
 const AVATAR_URL = /^https:\/\/cdn\.discordapp\.com\/avatars\/(\d+)\/preview\./;
@@ -188,11 +191,17 @@ export function createClient(server?: ServerOptions): { client: ExtendedClient; 
     // The registered commands are known here, as made up by the preview, like the help menu asks for them
     const method = options.method ?? RequestMethod.Get;
     if (method === RequestMethod.Get && options.fullRoute === `/applications/${IDS.bot}/commands`) return Promise.resolve(registeredCommands);
+    // The bot's application, like for who its developers are: someone who isn't on the server, so nobody here sees the admin pages
+    if (method === RequestMethod.Get && options.fullRoute === '/applications/@me') {
+      return Promise.resolve({ id: IDS.bot, name: BOT_NAME, flags: 0, icon: null, description: '', owner: rawUser({ id: DEVELOPER_ID, name: 'Developer' }) });
+    }
     // The made-up members, like when a command checks that someone is on the server
     const member = /^\/guilds\/\d+\/members\/(\d+)$/.exec(options.fullRoute)?.[1];
     const user = /^\/users\/(\d+)$/.exec(options.fullRoute)?.[1];
     const fixture = USERS.find((candidate) => candidate.id === (member ?? user));
     if (method === RequestMethod.Get && fixture) return Promise.resolve(member ? rawMember(fixture, rolesOf(member)) : rawUser(fixture));
+    // The bot's own profile, like for its global banner, which it has none of here
+    if (method === RequestMethod.Get && user === IDS.bot) return Promise.resolve({ ...rawUser({ id: IDS.bot, name: BOT_NAME }, true), banner: null });
     // Roles given to a member, which Discord answers with the member as they are now
     if (method === RequestMethod.Patch && member && fixture) {
       const { roles } = (options.body ?? {}) as { roles?: string[] };
