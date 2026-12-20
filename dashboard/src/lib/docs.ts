@@ -22,6 +22,7 @@ import {
   Rocket,
   ScrollText,
   Smile,
+  Sparkles,
   Star,
   Terminal,
   Ticket,
@@ -96,6 +97,7 @@ export const FEATURES: GuideGroup[] = [
       { slug: 'temporary-voice', icon: Volume2, feature: 'temp-voice' },
       { slug: 'reminders', icon: AlarmClock },
       { slug: 'away', icon: Moon },
+      { slug: 'bot-look', icon: Sparkles },
     ],
   },
 ];
@@ -127,6 +129,7 @@ const PAGE_GUIDES: Record<string, GuideSlug> = {
   birthday: 'birthdays',
   'friend-codes': 'friend-codes',
   away: 'away',
+  'bot-look': 'bot-look',
 };
 
 /** The guide for a page of the dashboard, like a feature's for its settings, or none for the admin pages. */

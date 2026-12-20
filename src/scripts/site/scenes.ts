@@ -445,6 +445,16 @@ export const SCENES: SiteScene[] = [
     views: { 1: [{ name: 'away' }] },
   },
   {
+    name: 'bot-look',
+    description: "The bot look settings, with a nickname of the server's own",
+    steps: [
+      { command: '/bot-look-config settings' },
+      { click: 'settings:bot-look:_:nickname:-:-' },
+      { submit: { value: text('Lab Assistant', 'Laborassistent') } },
+    ],
+    views: { 2: [{ name: 'bot-look' }] },
+  },
+  {
     name: 'help',
     description: 'The help menu',
     steps: [{ command: '/help' }],

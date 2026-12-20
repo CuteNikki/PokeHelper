@@ -1856,6 +1856,24 @@
         "description": "Mitglieder bekommen diese Rolle an ihrem Geburtstag, und am Tag danach ist sie wieder weg."
       }
     ],
+    "botLook.settings": [
+      {
+        "label": "Avatar",
+        "description": "Das Bild, das ich auf diesem Server habe."
+      },
+      {
+        "label": "Banner",
+        "description": "Das Bild oben in meinem Profil auf diesem Server."
+      },
+      {
+        "label": "Nickname",
+        "description": "Der Name, den ich auf diesem Server trage. Lass ihn leer für meinen eigenen Namen."
+      },
+      {
+        "label": "Über mich",
+        "description": "Der Text in meinem Profil auf diesem Server. Lass ihn leer für meinen eigenen."
+      }
+    ],
     "counting.settings": [
       {
         "label": "Aktiviert",

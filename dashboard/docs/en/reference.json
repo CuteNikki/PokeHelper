@@ -1856,6 +1856,24 @@
         "description": "Members get this role for their birthday, and it goes away the day after."
       }
     ],
+    "botLook.settings": [
+      {
+        "label": "Avatar",
+        "description": "The picture I have on this server."
+      },
+      {
+        "label": "Banner",
+        "description": "The picture at the top of my profile on this server."
+      },
+      {
+        "label": "Nickname",
+        "description": "The name I go by on this server. Leave it empty to use my own name."
+      },
+      {
+        "label": "About Me",
+        "description": "The text on my profile on this server. Leave it empty to use my own."
+      }
+    ],
     "counting.settings": [
       {
         "label": "Enabled",

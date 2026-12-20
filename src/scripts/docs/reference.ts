@@ -72,6 +72,7 @@ const HIDDEN_CATEGORY = 'dev';
 
 const SETTINGS = [
   'birthday.settings',
+  'botLook.settings',
   'counting.settings',
   'customMessages.settings',
   'giveaway.settings',

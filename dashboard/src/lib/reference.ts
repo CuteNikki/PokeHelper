@@ -64,6 +64,7 @@ export const CATEGORIES = {
   'temp-voice': 'guides.temporary-voice.title',
   reminders: 'docs.categories.reminders',
   afk: 'docs.categories.afk',
+  'bot-look': 'guides.bot-look.title',
   general: 'docs.categories.general',
 } as const;
 

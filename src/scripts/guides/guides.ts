@@ -293,6 +293,21 @@ export const GUIDES: Guide[] = [
     },
   },
   {
+    name: 'bot-look',
+    path: '/bot-look',
+    play: async (d) => {
+      await d.say({ en: 'Give the bot its own look here', de: 'Gib dem Bot hier ein eigenes Aussehen' });
+      await d.look(d.region('botLookPage.texts'), 1.6);
+      await d.click(d.textbox('botLookPage.nickname.label'));
+      await d.type(d.in({ en: 'Lab Assistant', de: 'Laborassistent' }));
+      await d.click(d.textbox('botLookPage.bio.label'));
+      await d.type(d.in({ en: 'Helping out in the lab since day one.', de: 'Hilft seit dem ersten Tag im Labor.' }));
+      await d.look(d.region('editor.preview.title'), 1.4);
+      await d.say({ en: 'Members see it on its profile', de: 'Mitglieder sehen es in seinem Profil' });
+      await d.save();
+    },
+  },
+  {
     name: 'away',
     path: '/me/away',
     play: async (d) => {
