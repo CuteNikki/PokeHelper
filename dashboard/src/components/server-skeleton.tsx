@@ -3,6 +3,7 @@ import { AdminServersSkeleton } from '@/components/admin/servers-page';
 import { AppSidebarSkeleton } from '@/components/app-sidebar';
 import { OverviewSkeleton } from '@/components/dashboard-skeletons';
 import { BirthdaysSkeleton } from '@/components/birthdays-page';
+import { BotLookSkeleton } from '@/components/bot-look-page';
 import { CountingSkeleton } from '@/components/counting-page';
 import { CustomMessagesSkeleton } from '@/components/custom-messages/list-page';
 import { CustomMessageSkeleton } from '@/components/custom-messages/message-page';
@@ -82,6 +83,7 @@ function ServerPageSkeleton() {
             leveling: <LevelingSkeleton />,
             'leveling/*': <LevelingMessagesSkeleton />,
             birthdays: <BirthdaysSkeleton />,
+            'bot-look': <BotLookSkeleton />,
             counting: <CountingSkeleton />,
             'custom-messages': <CustomMessagesSkeleton />,
             'custom-messages/*': <CustomMessageSkeleton />,
