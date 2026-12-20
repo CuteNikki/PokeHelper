@@ -1037,9 +1037,14 @@
   "tags": {
     "notFound": "There's no tag called {{tag}} here. Pick one of the suggestions.",
     "gone": "That tag was deleted.",
+    "off": "Tags are turned off on this server.",
     "list": {
       "title": "### {{icon.tag}} Tags",
       "count": "Tags: **{{count}}/{{max}}**",
+      "enabled": {
+        "label": "Tags",
+        "description": "Whether members can post tags with {{command.tag}}. Turned off, they're kept but can't be posted"
+      },
       "none": "There are no tags yet. Create one with the button below.",
       "open": "Open one with {{command.tag-config edit}}.",
       "create": "New tag"

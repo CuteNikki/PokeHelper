@@ -2079,9 +2079,14 @@
   "tags": {
     "notFound": "Hier gibt es keinen Tag namens {{tag}}. Wähl einen der Vorschläge.",
     "gone": "Dieser Tag wurde gelöscht.",
+    "off": "Tags sind auf diesem Server ausgeschaltet.",
     "list": {
       "title": "### {{icon.tag}} Tags",
       "count": "Tags: **{{count}}/{{max}}**",
+      "enabled": {
+        "label": "Tags",
+        "description": "Ob Mitglieder Tags mit {{command.tag}} posten können. Ausgeschaltet bleiben sie gespeichert, lassen sich aber nicht posten"
+      },
       "none": "Es gibt noch keine Tags. Erstell einen mit dem Button unten.",
       "open": "Öffne einen mit {{command.tag-config edit}}.",
       "create": "Neuer Tag"

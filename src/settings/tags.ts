@@ -12,13 +12,14 @@ import {
 } from 'discord.js';
 
 import { isUniqueViolation } from 'database/errors';
+import { getFeatureSwitches } from 'database/features';
 import { getTag, getTags, updateTag, type Tag } from 'database/tags';
 
 import { formatNumber } from 'utility/duration';
 import { buttonIcon } from 'utility/emojis';
 import type { Translate } from 'utility/i18next';
 import { quietMessageOf, type ResponsePayload } from 'utility/response';
-import { createSettingsPanel, SettingsRefusal, type SettingsPanel } from 'utility/settings';
+import { buildSwitchSection, createSettingsPanel, SettingsRefusal, type SettingsPanel } from 'utility/settings';
 import { tagPageUrl } from 'utility/site';
 import { asTagName, MAX_TAG_LENGTH, MAX_TAG_TEXT_LENGTH, MAX_TAGS, tagTextOf, withTagText } from 'utility/tags';
 import { ThemeColors } from 'utility/theme';
@@ -29,6 +30,8 @@ export const TAG_PANEL_PREFIX = 'tag-';
 /** Custom IDs of the buttons and the popup around the tag settings, followed by the tag's ID where they act on one. */
 export const TAG_CONFIG_ID = {
   list: 'tagcfg:list',
+  /** Turns all tags on or off at once. */
+  toggle: 'tagcfg:toggle',
   /** Opens the popup for a new tag, which is sent with the other. */
   create: 'tagcfg:create',
   new: 'tagcfg:new',
@@ -114,9 +117,9 @@ export function getTagSettings(tagId: string): SettingsPanel {
   });
 }
 
-/** The list of a server's tags, and a button to make another. Each is opened with /tag-config edit, as there can be more than a select holds. */
+/** The switch for all tags, the list of them, and a button to make another. Each is opened with /tag-config edit, as there can be more than a select holds. */
 export async function renderTagList(guild: Guild, t: Translate): Promise<ResponsePayload> {
-  const tags = await getTags(guild.id);
+  const [tags, { tagsEnabled }] = await Promise.all([getTags(guild.id), getFeatureSwitches(guild.id)]);
   const container = new ContainerBuilder()
     .setAccentColor(ThemeColors.info)
     .addTextDisplayComponents(
@@ -124,6 +127,8 @@ export async function renderTagList(guild: Guild, t: Translate): Promise<Respons
         [t('tags.list.title'), t('tags.list.count', { count: formatNumber(tags.length, t), max: formatNumber(MAX_TAGS, t) })].join('\n'),
       ),
     )
+    .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Large))
+    .addSectionComponents(buildSwitchSection(t('tags.list.enabled.label'), t('tags.list.enabled.description'), tagsEnabled, TAG_CONFIG_ID.toggle, t))
     .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Large))
     .addTextDisplayComponents(
       new TextDisplayBuilder().setContent(

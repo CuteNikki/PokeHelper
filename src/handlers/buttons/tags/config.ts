@@ -1,11 +1,13 @@
 import { Button } from 'classes/base/button';
 
 import { deleteUnusedFiles } from 'database/customMessages';
+import { getFeatureSwitches, setFeatureSwitch } from 'database/features';
 import { deleteTag, getTag } from 'database/tags';
 
 import { getTagSettings, renderTagList, TAG_CONFIG_ID } from 'settings/tags';
 
 import { buildQuestion } from 'utility/confirm';
+import { diffSettings, recordChange } from 'utility/history';
 import { getTranslate } from 'utility/i18next';
 import { createResponse, sendError, withNotice } from 'utility/response';
 import { settingsContext } from 'utility/settings';
@@ -30,6 +32,12 @@ export default new Button({
     // Answered first, as Discord gives up after 3 seconds
     await interaction.deferUpdate();
     if (customId === TAG_CONFIG_ID.list) return interaction.editReply(await renderTagList(guild, t));
+    if (customId === TAG_CONFIG_ID.toggle) {
+      const { tagsEnabled } = await getFeatureSwitches(guild.id);
+      await setFeatureSwitch(guild.id, 'tagsEnabled', !tagsEnabled);
+      recordChange({ guildId: guild.id, area: 'tags', action: 'changed', fields: diffSettings(guild, { enabled: tagsEnabled }, { enabled: !tagsEnabled }) });
+      return interaction.editReply(await renderTagList(guild, t));
+    }
 
     const action = TAG_ACTIONS.find((prefix) => customId.startsWith(prefix));
     if (!action) return sendError(interaction, t('system.outdated'));

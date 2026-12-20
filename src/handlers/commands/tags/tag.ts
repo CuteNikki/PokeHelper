@@ -2,6 +2,7 @@ import { ApplicationIntegrationType, inlineCode, InteractionContextType, SlashCo
 
 import { Command } from 'classes/base/command';
 
+import { getFeatureSwitches } from 'database/features';
 import { getTagByName, getTagNames } from 'database/tags';
 
 import { DiscordLimits } from 'utility/discordLimits';
@@ -20,6 +21,7 @@ export default new Command({
 
   async autocomplete(interaction) {
     if (!interaction.inCachedGuild()) return;
+    if (!(await getFeatureSwitches(interaction.guildId)).tagsEnabled) return interaction.respond([]);
     const names = matchingTags(await getTagNames(interaction.guildId), interaction.options.getFocused());
     await interaction.respond(names.slice(0, DiscordLimits.autocompleteChoices).map((name) => ({ name, value: name })));
   },
@@ -27,6 +29,8 @@ export default new Command({
   async execute(interaction) {
     if (!interaction.inCachedGuild()) return;
     const t = getTranslate(interaction.locale);
+    if (!(await getFeatureSwitches(interaction.guildId)).tagsEnabled)
+      return sendResponse(interaction, createResponse(t('tags.off'), 'error'), { ephemeral: true });
     const typed = interaction.options.getString('name', true);
     // What's typed doesn't have to be one of the suggestions
     const name = asTagName(typed);
