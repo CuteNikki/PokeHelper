@@ -44,6 +44,7 @@ const SWITCHES: Record<Exclude<FeatureCardName, 'messages'>, (guild: Guild, enab
   sticky: (guild, enabled) => setStickiesEnabled(guild.client, guild.id, enabled),
   giveaway: ({ id }, enabled) => setFeatureSwitch(id, 'giveawaysEnabled', enabled),
   tickets: setTicketsEnabled,
+  tags: ({ id }, enabled) => setFeatureSwitch(id, 'tagsEnabled', enabled),
 };
 
 /** The dashboard's page of a feature whose name isn't its page's, for the server's history. */

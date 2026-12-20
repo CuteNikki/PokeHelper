@@ -167,6 +167,8 @@ model Guild {
   giveawaysEnabled Boolean @default(true)
   // Switch for tickets. While off, none can be opened, and open ones stay as they are
   ticketsEnabled   Boolean @default(true)
+  // Switch for tags. While off, /tag posts none of them
+  tagsEnabled      Boolean @default(true)
 
   // How many moderation cases the server has had, which numbers the next one. Never goes down, so deleted numbers aren't used again
   caseCount       Int @default(0)

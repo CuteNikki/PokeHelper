@@ -2,13 +2,14 @@ import type { FeaturesAnswer, FeatureState } from 'api/types';
 
 import { prisma } from 'database/index';
 
-/** The switches for all role menus, voice channels, sticky messages, giveaways and tickets of a server, and for everything about new members. */
+/** The switches for all role menus, voice channels, sticky messages, giveaways, tickets and tags of a server, and for everything about new members. */
 export interface FeatureSwitches {
   roleMenusEnabled: boolean;
   tempVoiceEnabled: boolean;
   stickiesEnabled: boolean;
   giveawaysEnabled: boolean;
   ticketsEnabled: boolean;
+  tagsEnabled: boolean;
 }
 
 /** Everything is on until a server turns it off, also for servers the bot doesn't know yet. */
@@ -18,6 +19,7 @@ const ALL_ON = {
   stickiesEnabled: true,
   giveawaysEnabled: true,
   ticketsEnabled: true,
+  tagsEnabled: true,
 } as const satisfies FeatureSwitches;
 
 /** Selects all of them. */
@@ -64,6 +66,7 @@ const getFeatureOverview = (guildId: string) =>
           stickyMessages: true,
           giveaways: { where: { status: 'active' } },
           customMessages: true,
+          tags: true,
         },
       },
     },
@@ -120,6 +123,8 @@ export async function getFeatureStates(guildId: string): Promise<FeaturesAnswer>
     tickets: several(switches.ticketsEnabled, overview?.ticketPanels),
     // Each is posted by itself, so there's nothing to turn off
     messages: { on: messages > 0, count: messages, enabled: null },
+    // Can be used as soon as one is made, so it's on without any, like giveaways
+    tags: { on: switches.tagsEnabled, count: counts?.tags ?? 0, enabled: switches.tagsEnabled },
     // Can be started any time, so it's on without a running one
     giveaway: { on: switches.giveawaysEnabled, count: counts?.giveaways ?? 0, enabled: switches.giveawaysEnabled },
   };

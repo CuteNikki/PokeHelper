@@ -286,7 +286,8 @@ export type FeatureName =
   | 'sticky'
   | 'giveaway'
   | 'tickets'
-  | 'messages';
+  | 'messages'
+  | 'tags';
 
 export interface FeatureState {
   /** Whether it does something there: it's turned on and has what it needs, like a channel. */
