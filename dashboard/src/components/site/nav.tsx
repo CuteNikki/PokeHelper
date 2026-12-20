@@ -45,7 +45,7 @@ export function SiteNav() {
         <NavigationMenuItem>
           <NavigationMenuTrigger className='bg-transparent'>{t('site.features')}</NavigationMenuTrigger>
           <NavigationMenuContent>
-            <div className='grid w-[min(60rem,calc(100vw-6rem))] grid-cols-2 gap-x-2 gap-y-4 p-3 lg:grid-cols-4'>
+            <div className='grid w-[min(60rem,calc(100vw-16rem))] grid-cols-2 gap-x-2 gap-y-4 p-3 lg:grid-cols-3'>
               {FEATURES.map(({ label, guides }) => (
                 <div key={label}>
                   <p className='px-2.5 pb-1 font-heading font-extrabold'>{t(`docs.groups.${label}`)}</p>

@@ -181,10 +181,11 @@
     "intro": "Wie du jede Funktion einrichtest und benutzt. Neu hier? Fang mit den <start>ersten Schritten</start> an.",
     "groups": {
       "basics": "Grundlagen",
-      "games": "Spiele und Spaß",
+      "fun": "Pokémon und Spaß",
       "community": "Community",
       "messages": "Nachrichten",
-      "server": "Server und Werkzeuge"
+      "server": "Server",
+      "personal": "Persönlich"
     },
     "onThisPage": "Auf dieser Seite",
     "top": "Nach oben",
@@ -212,10 +213,7 @@
     },
     "categories": {
       "pokemon": "Pokémon",
-      "fun": "Aktionen",
-      "general": "Allgemein",
-      "reminders": "Erinnerungen",
-      "afk": "Abwesend"
+      "general": "Allgemein"
     },
     "video": {
       "play": "Video abspielen",
@@ -341,11 +339,6 @@
   "dashboard": {
     "overview": "Übersicht",
     "toggleSidebar": "Menü öffnen oder schließen",
-    "groups": {
-      "messages": "Nachrichten",
-      "community": "Community",
-      "server": "Server"
-    },
     "servers": {
       "pick": "Such dir aus, welchen du einrichten willst.",
       "none": "{bot} ist noch auf keinem Server, den du verwaltest.",
@@ -478,25 +471,25 @@
     "directMessages": "Direktnachrichten",
     "unknownServer": "Ein Server, den der Bot verlassen hat",
     "features": {
-      "birthday": "Geburtstage",
+      "actions": "Aktionen",
+      "birthdays": "Geburtstage",
       "confirm": "Bestätigungen",
       "counting": "Zählen",
-      "fun": "Aktionen",
+      "custom-messages": "Eigene Nachrichten",
       "general": "Allgemein",
-      "giveaway": "Giveaways",
+      "giveaways": "Giveaways",
       "leveling": "Leveling",
       "logs": "Logs",
-      "messages": "Eigene Nachrichten",
       "moderation": "Moderation",
       "pokemon": "Pokémon",
       "reminders": "Erinnerungen",
-      "role-menu": "Rollenmenüs",
+      "role-menus": "Rollenmenüs",
       "settings": "Einstellungsfenster",
       "starboard": "Starboard",
-      "sticky": "Sticky-Nachrichten",
+      "sticky-messages": "Sticky-Nachrichten",
       "suggestions": "Vorschläge",
       "tags": "Tags",
-      "temp-voice": "Temporäre Sprachkanäle",
+      "temporary-voice": "Temporäre Sprachkanäle",
       "tickets": "Tickets",
       "welcome": "Willkommen und Abschied"
     }

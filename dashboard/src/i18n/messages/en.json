@@ -181,10 +181,11 @@
     "intro": "How to set up and use every feature. New here? Start with <start>getting started</start>.",
     "groups": {
       "basics": "Basics",
-      "games": "Games and fun",
+      "fun": "Pokémon and fun",
       "community": "Community",
       "messages": "Messages",
-      "server": "Server and tools"
+      "server": "Server",
+      "personal": "Personal"
     },
     "onThisPage": "On this page",
     "top": "Back to top",
@@ -212,10 +213,7 @@
     },
     "categories": {
       "pokemon": "Pokémon",
-      "fun": "Actions",
-      "general": "General",
-      "reminders": "Reminders",
-      "afk": "Away"
+      "general": "General"
     },
     "video": {
       "play": "Play the video",
@@ -341,11 +339,6 @@
   "dashboard": {
     "overview": "Overview",
     "toggleSidebar": "Open or close the menu",
-    "groups": {
-      "messages": "Messages",
-      "community": "Community",
-      "server": "Server"
-    },
     "servers": {
       "pick": "Pick the one you want to set up.",
       "none": "None of the servers you manage has {bot} yet.",
@@ -478,25 +471,25 @@
     "directMessages": "Direct messages",
     "unknownServer": "A server the bot left",
     "features": {
-      "birthday": "Birthdays",
+      "actions": "Actions",
+      "birthdays": "Birthdays",
       "confirm": "Confirmations",
       "counting": "Counting",
-      "fun": "Actions",
+      "custom-messages": "Custom messages",
       "general": "General",
-      "giveaway": "Giveaways",
+      "giveaways": "Giveaways",
       "leveling": "Leveling",
       "logs": "Logs",
-      "messages": "Custom messages",
       "moderation": "Moderation",
       "pokemon": "Pokémon",
       "reminders": "Reminders",
-      "role-menu": "Role menus",
+      "role-menus": "Role menus",
       "settings": "Settings panels",
       "starboard": "Starboard",
-      "sticky": "Sticky messages",
+      "sticky-messages": "Sticky messages",
       "suggestions": "Suggestions",
       "tags": "Tags",
-      "temp-voice": "Temporary voice",
+      "temporary-voice": "Temporary voice",
       "tickets": "Tickets",
       "welcome": "Welcome and leave"
     }

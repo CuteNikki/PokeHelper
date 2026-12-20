@@ -1,6 +1,7 @@
 import type { Messages } from 'next-intl';
 import type { FeatureName } from 'bot/api';
 
+import { CATALOG_ENTRIES, CATALOG_GROUPS } from '@/lib/catalog';
 import { featureAt } from '@/lib/pages';
 import {
   AlarmClock,
@@ -59,50 +60,41 @@ export const BASICS: GuideGroup = {
   ],
 };
 
-export const FEATURES: GuideGroup[] = [
-  {
-    label: 'games',
-    guides: [
-      { slug: 'counting', icon: Hash, feature: 'counting' },
-      { slug: 'guess', icon: CircleHelp },
-      { slug: 'pokedex', icon: BookOpen },
-      { slug: 'friend-codes', icon: Handshake },
-      { slug: 'actions', icon: Smile },
-    ],
-  },
-  {
-    label: 'community',
-    guides: [
-      { slug: 'leveling', icon: TrendingUp, feature: 'leveling' },
-      { slug: 'birthdays', icon: Cake, feature: 'birthday' },
-      { slug: 'giveaways', icon: Gift, feature: 'giveaway' },
-      { slug: 'starboard', icon: Star, feature: 'starboard' },
-      { slug: 'suggestions', icon: Lightbulb, feature: 'suggestions' },
-    ],
-  },
-  {
-    label: 'messages',
-    guides: [
-      { slug: 'welcome', icon: UserPlus, feature: 'welcome' },
-      { slug: 'custom-messages', icon: MessageSquareText, feature: 'messages' },
-      { slug: 'tags', icon: Tag, feature: 'tags' },
-      { slug: 'role-menus', icon: ListChecks, feature: 'role-menu' },
-      { slug: 'sticky-messages', icon: Pin, feature: 'sticky' },
-    ],
-  },
-  {
-    label: 'server',
-    guides: [
-      { slug: 'tickets', icon: Ticket, feature: 'tickets' },
-      { slug: 'moderation', icon: Gavel },
-      { slug: 'logs', icon: ScrollText, feature: 'logs' },
-      { slug: 'temporary-voice', icon: Volume2, feature: 'temp-voice' },
-      { slug: 'reminders', icon: AlarmClock },
-      { slug: 'away', icon: Moon },
-      { slug: 'bot-look', icon: Sparkles },
-    ],
-  },
-];
+/** The icon of each feature's guide, and the feature it's about, for links from the dashboard. Their order and groups are the catalog's. */
+const FEATURE_GUIDES: Record<string, Omit<Guide, 'slug'>> = {
+  pokedex: { icon: BookOpen },
+  guess: { icon: CircleHelp },
+  'friend-codes': { icon: Handshake },
+  actions: { icon: Smile },
+  counting: { icon: Hash, feature: 'counting' },
+  leveling: { icon: TrendingUp, feature: 'leveling' },
+  birthdays: { icon: Cake, feature: 'birthdays' },
+  giveaways: { icon: Gift, feature: 'giveaways' },
+  starboard: { icon: Star, feature: 'starboard' },
+  suggestions: { icon: Lightbulb, feature: 'suggestions' },
+  welcome: { icon: UserPlus, feature: 'welcome' },
+  'custom-messages': { icon: MessageSquareText, feature: 'custom-messages' },
+  tags: { icon: Tag, feature: 'tags' },
+  'role-menus': { icon: ListChecks, feature: 'role-menus' },
+  'sticky-messages': { icon: Pin, feature: 'sticky-messages' },
+  tickets: { icon: Ticket, feature: 'tickets' },
+  moderation: { icon: Gavel },
+  logs: { icon: ScrollText, feature: 'logs' },
+  'temporary-voice': { icon: Volume2, feature: 'temporary-voice' },
+  'bot-look': { icon: Sparkles },
+  reminders: { icon: AlarmClock },
+  away: { icon: Moon },
+};
+
+/** The guides about what the bot can do, in the catalog's groups and order, like everywhere else. */
+export const FEATURES: GuideGroup[] = CATALOG_GROUPS.map((label) => ({
+  label,
+  guides: CATALOG_ENTRIES.filter((entry) => entry.group === label && entry.guide !== false).map(({ slug }) => {
+    const details = FEATURE_GUIDES[slug];
+    if (!details) throw new Error(`The guide ${slug} of the catalog has no icon`);
+    return { slug: slug as GuideSlug, ...details };
+  }),
+}));
 
 export const GROUPS = [BASICS, ...FEATURES];
 

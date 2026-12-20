@@ -91,7 +91,7 @@ export default async function Page({ params }: PageProps<'/dashboard/[serverId]'
         </div>
         {FEATURE_GROUPS.map((group, index) => (
           <section key={group.label} className='mt-10 reveal-load' style={order(index + 2)}>
-            <h3 className='font-heading text-2xl font-extrabold'>{t(`dashboard.groups.${group.label}`)}</h3>
+            <h3 className='font-heading text-2xl font-extrabold'>{t(`docs.groups.${group.label}`)}</h3>
             <ul className='mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 xl:grid-cols-3'>
               {group.pages.map((page) => (
                 <li key={cardOf(page)}>

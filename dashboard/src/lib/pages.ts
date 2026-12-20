@@ -1,7 +1,9 @@
 import type { FeatureCardName, FeatureName } from 'bot/api';
 import type { LucideIcon } from 'lucide-react';
 import { AlarmClock, Cake, Gift, Handshake, MessageSquarePlus, Moon, ShieldCheck, UserMinus, UserPlus } from 'lucide-react';
-import type { Messages } from 'next-intl';
+
+import { CATALOG_ENTRIES, CATALOG_GROUPS, type CatalogGroup } from '@/lib/catalog';
+import type { GuideSlug } from '@/lib/docs';
 
 /** A feature's settings. Its name and icon are the ones of its guide, unless it's a part of a feature with a card of its own. */
 export interface FeaturePage {
@@ -14,39 +16,50 @@ export interface FeaturePage {
   command: string;
 }
 
-/** Every feature with settings, in the order they're listed in. One gets a path once it has a page. */
-export const FEATURE_GROUPS: { label: keyof Messages['dashboard']['groups']; pages: FeaturePage[] }[] = [
-  {
-    label: 'messages',
-    pages: [
-      { feature: 'welcome', card: { name: 'welcome', icon: UserPlus }, path: 'welcome', command: '/welcome-config' },
-      { feature: 'welcome', card: { name: 'farewell', icon: UserMinus }, path: 'farewell', command: '/welcome-config' },
-      { feature: 'messages', path: 'custom-messages', command: '/message-config' },
-      { feature: 'tags', path: 'tags', command: '/tag-config' },
-      { feature: 'role-menu', path: 'role-menus', command: '/role-menu-config' },
-      { feature: 'sticky', path: 'sticky-messages', command: '/sticky' },
-    ],
-  },
-  {
-    label: 'community',
-    pages: [
-      { feature: 'leveling', path: 'leveling', command: '/leveling-config' },
-      { feature: 'birthday', path: 'birthdays', command: '/birthday-config' },
-      { feature: 'giveaway', path: 'giveaways', command: '/giveaway' },
-      { feature: 'starboard', path: 'starboard', command: '/starboard-config' },
-      { feature: 'suggestions', path: 'suggestions', command: '/suggestion-config' },
-      { feature: 'counting', path: 'counting', command: '/counting-config' },
-    ],
-  },
-  {
-    label: 'server',
-    pages: [
-      { feature: 'tickets', path: 'tickets', command: '/ticket-config' },
-      { feature: 'temp-voice', path: 'temporary-voice', command: '/voice-config' },
-      { feature: 'logs', path: 'logs', command: '/logs-config' },
-    ],
-  },
-];
+/** The pages of each feature with settings, by its slug in the catalog. One gets a path once it has a page. */
+const PAGES_BY_SLUG: Record<string, FeaturePage[]> = {
+  counting: [{ feature: 'counting', path: 'counting', command: '/counting-config' }],
+  leveling: [{ feature: 'leveling', path: 'leveling', command: '/leveling-config' }],
+  birthdays: [{ feature: 'birthdays', path: 'birthdays', command: '/birthday-config' }],
+  giveaways: [{ feature: 'giveaways', path: 'giveaways', command: '/giveaway' }],
+  starboard: [{ feature: 'starboard', path: 'starboard', command: '/starboard-config' }],
+  suggestions: [{ feature: 'suggestions', path: 'suggestions', command: '/suggestion-config' }],
+  welcome: [
+    { feature: 'welcome', card: { name: 'welcome', icon: UserPlus }, path: 'welcome', command: '/welcome-config' },
+    { feature: 'welcome', card: { name: 'farewell', icon: UserMinus }, path: 'farewell', command: '/welcome-config' },
+  ],
+  'custom-messages': [{ feature: 'custom-messages', path: 'custom-messages', command: '/message-config' }],
+  tags: [{ feature: 'tags', path: 'tags', command: '/tag-config' }],
+  'role-menus': [{ feature: 'role-menus', path: 'role-menus', command: '/role-menu-config' }],
+  'sticky-messages': [{ feature: 'sticky-messages', path: 'sticky-messages', command: '/sticky' }],
+  tickets: [{ feature: 'tickets', path: 'tickets', command: '/ticket-config' }],
+  logs: [{ feature: 'logs', path: 'logs', command: '/logs-config' }],
+  'temporary-voice': [{ feature: 'temporary-voice', path: 'temporary-voice', command: '/voice-config' }],
+};
+
+/** Every feature with settings, in the catalog's groups and order, like everywhere else. Groups without one aren't listed. */
+export const FEATURE_GROUPS: { label: CatalogGroup; pages: FeaturePage[] }[] = CATALOG_GROUPS.map((label) => ({
+  label,
+  pages: CATALOG_ENTRIES.filter((entry) => entry.group === label).flatMap(({ slug }) => PAGES_BY_SLUG[slug] ?? []),
+})).filter(({ pages }) => pages.length > 0);
+
+/** A server's pages that aren't a feature's settings but are in the catalog, which the sidebar lists in its place: their guide and path. */
+export const OTHER_PAGES: Partial<Record<string, { slug: GuideSlug; path: string }>> = {
+  moderation: { slug: 'moderation', path: 'cases' },
+  'bot-look': { slug: 'bot-look', path: 'bot-look' },
+};
+
+/** A link of the sidebar: a feature's settings, or another page of the catalog. */
+export type SidebarPage = { page: FeaturePage } | { other: { slug: GuideSlug; path: string } };
+
+/** The sidebar's groups: the features' pages and the other ones, in the catalog's order. */
+export const SIDEBAR_GROUPS: { label: CatalogGroup; pages: SidebarPage[] }[] = CATALOG_GROUPS.map((label) => ({
+  label,
+  pages: CATALOG_ENTRIES.filter((entry) => entry.group === label).flatMap(({ slug }): SidebarPage[] => {
+    const other = OTHER_PAGES[slug];
+    return other ? [{ other }] : (PAGES_BY_SLUG[slug] ?? []).map((page) => ({ page }));
+  }),
+})).filter(({ pages }) => pages.length > 0);
 
 /** What's set up most often, a click away on the overview, by the page it's set up on, whose dialog for a new one opens. */
 export const QUICK_ACTIONS = [

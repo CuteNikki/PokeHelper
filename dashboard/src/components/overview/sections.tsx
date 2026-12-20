@@ -68,7 +68,7 @@ export function Attention({ server, waiting, features }: { server: ServerAnswer;
       label: tAttention('ticketsCount', { count: waiting.unclaimedTickets }),
     });
   }
-  const giveaways = pageOf('giveaway');
+  const giveaways = pageOf('giveaways');
   if (giveaways && waiting.giveawayDrafts > 0) {
     rows.push({
       page: giveaways,

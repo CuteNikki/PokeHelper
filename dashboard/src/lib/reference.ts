@@ -5,6 +5,8 @@ import type { Messages } from 'next-intl';
 import german from '../../docs/de/reference.json';
 import english from '../../docs/en/reference.json';
 import type { Locale } from '@/i18n/locales';
+import { CATALOG_ENTRIES } from '@/lib/catalog';
+import type { GuideSlug } from '@/lib/docs';
 
 /** What the bot says about its commands and settings, written by `bun run docs` in the bot's folder. */
 
@@ -44,30 +46,17 @@ interface Reference {
 const REFERENCES: Record<Locale, Reference> = { en: english as Reference, de: german as Reference };
 export const referenceIn = (locale: Locale) => REFERENCES[locale];
 
-/** The categories in the order they're listed in, with where their names are in the messages. */
-export const CATEGORIES = {
-  pokemon: 'docs.categories.pokemon',
-  fun: 'docs.categories.fun',
-  counting: 'guides.counting.title',
-  leveling: 'guides.leveling.title',
-  birthday: 'guides.birthdays.title',
-  giveaway: 'guides.giveaways.title',
-  starboard: 'guides.starboard.title',
-  suggestions: 'guides.suggestions.title',
-  welcome: 'guides.welcome.title',
-  messages: 'guides.custom-messages.title',
-  tags: 'guides.tags.title',
-  'role-menu': 'guides.role-menus.title',
-  sticky: 'guides.sticky-messages.title',
-  tickets: 'guides.tickets.title',
-  moderation: 'guides.moderation.title',
-  logs: 'guides.logs.title',
-  'temp-voice': 'guides.temporary-voice.title',
-  reminders: 'docs.categories.reminders',
-  afk: 'docs.categories.afk',
-  'bot-look': 'guides.bot-look.title',
-  general: 'docs.categories.general',
-} as const;
+type CategoryName = `guides.${GuideSlug}.title` | `docs.categories.${keyof Messages['docs']['categories']}`;
+
+/** The names of the categories that aren't one guide's, in the messages. */
+const CATEGORY_NAMES: Partial<Record<string, CategoryName>> = { pokemon: 'docs.categories.pokemon', general: 'docs.categories.general' };
+
+/** The categories, the folders of the bot's commands, in the catalog's order like in /help, with where their names are in the messages. */
+export const CATEGORIES: Record<string, CategoryName> = Object.fromEntries(
+  CATALOG_ENTRIES.map((entry) => entry.folder ?? entry.slug)
+    .filter((folder, index, folders) => folders.indexOf(folder) === index)
+    .map((folder) => [folder, CATEGORY_NAMES[folder] ?? (`guides.${folder}.title` as CategoryName)]),
+);
 
 /** What the commands in Discord's menus do is in the messages, as they can't have a description there. */
 export type MenuCommand = keyof Messages['docs']['menus'];

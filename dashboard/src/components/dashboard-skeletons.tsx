@@ -55,6 +55,7 @@ export function ServerListSkeleton({ cards }: { cards: number }) {
 export function OverviewSkeleton() {
   const t = useTranslations('dashboard');
   const tOverview = useTranslations('overview');
+  const tGroups = useTranslations('docs.groups');
   return (
     <>
       <PageHeader title={t('overview')} />
@@ -85,7 +86,7 @@ export function OverviewSkeleton() {
         </div>
         {FEATURE_GROUPS.map((group) => (
           <section key={group.label} className='mt-10'>
-            <h3 className='font-heading text-2xl font-extrabold'>{t(`groups.${group.label}`)}</h3>
+            <h3 className='font-heading text-2xl font-extrabold'>{tGroups(group.label)}</h3>
             <ul className='mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 xl:grid-cols-3'>
               {group.pages.map((page) => (
                 <li key={cardOf(page)}>

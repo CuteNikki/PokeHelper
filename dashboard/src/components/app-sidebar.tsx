@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import type { ServerSummary } from 'bot/api';
-import { ChartLine, Gavel, History, LayoutDashboard, type LucideIcon, Server, Sparkles, SquareSlash } from 'lucide-react';
+import { ChartLine, History, LayoutDashboard, type LucideIcon, Server, SquareSlash } from 'lucide-react';
 import { cn } from 'cn';
 import { usePathname } from 'next/navigation';
 
@@ -25,8 +25,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useLeaving } from '@/components/unsaved-provider';
 import { UserMenu } from '@/components/user-menu';
 import type { DiscordUser } from '@/lib/discord';
-import { guideFor } from '@/lib/docs';
-import { ADMIN_PATH, ADMIN_USAGE_PATH, FEATURE_GROUPS, ME_PAGES, ME_PATH, mePath, serverPath } from '@/lib/pages';
+import { guideFor, guideOf } from '@/lib/docs';
+import { ADMIN_PATH, ADMIN_USAGE_PATH, ME_PAGES, ME_PATH, mePath, serverPath, SIDEBAR_GROUPS } from '@/lib/pages';
 import type { ServerList } from '@/lib/servers';
 
 interface AppSidebarProps {
@@ -83,12 +83,6 @@ function Pages({ serverId }: { serverId?: string }) {
           <SidebarMenu>
             <PageItem name={t('dashboard.overview')} icon={LayoutDashboard} href={overview} isActive={pathname === overview} />
             <PageItem name={t('insights.title')} icon={ChartLine} href={pathTo('insights')} isActive={pathname === pathTo('insights')} />
-            <PageItem
-              name={t('casesPage.title')}
-              icon={Gavel}
-              href={pathTo('cases')}
-              isActive={pathname === pathTo('cases') || (serverId !== undefined && pathname.startsWith(`${pathTo('cases')}/`))}
-            />
             <PageItem name={t('historyPage.title')} icon={History} href={pathTo('history')} isActive={pathname === pathTo('history')} />
             <PageItem
               name={t('commandsPage.title')}
@@ -96,25 +90,25 @@ function Pages({ serverId }: { serverId?: string }) {
               href={pathTo('commands')}
               isActive={pathname === pathTo('commands') || (serverId !== undefined && pathname.startsWith(`${pathTo('commands')}/`))}
             />
-            <PageItem name={t('guides.bot-look.title')} icon={Sparkles} href={pathTo('bot-look')} isActive={pathname === pathTo('bot-look')} />
           </SidebarMenu>
         </SidebarGroupContent>
       </SidebarGroup>
-      {FEATURE_GROUPS.map((group) => (
+      {SIDEBAR_GROUPS.map((group) => (
         <SidebarGroup key={group.label}>
-          <SidebarGroupLabel>{t(`dashboard.groups.${group.label}`)}</SidebarGroupLabel>
+          <SidebarGroupLabel>{t(`docs.groups.${group.label}`)}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {group.pages.map((page) => {
-                const { slug, icon } = guideFor(page.feature);
-                const name = page.card ? t(`dashboard.cards.${page.card.name}.title`) : t(`guides.${slug}.title`);
-                const href = page.path ? pathTo(page.path) : null;
+              {group.pages.map((entry) => {
+                const { page, slug, path } =
+                  'page' in entry ? { page: entry.page, slug: guideFor(entry.page.feature).slug, path: entry.page.path } : { ...entry.other, page: undefined };
+                const name = page?.card ? t(`dashboard.cards.${page.card.name}.title`) : t(`guides.${slug}.title`);
+                const href = path ? pathTo(path) : null;
                 // Also for what's on it, like one of the role menus
                 return (
                   <PageItem
                     key={name}
                     name={name}
-                    icon={page.card?.icon ?? icon}
+                    icon={page?.card?.icon ?? guideOf(slug).icon}
                     href={href}
                     isActive={pathname === href || (href !== null && href !== undefined && pathname.startsWith(`${href}/`))}
                   />
