@@ -21,6 +21,7 @@ Type `/tag` and pick one of the suggestions. Add someone with the `for` option t
 - Names can have letters, numbers, - and _. Spaces become -.
 - Changes count right away: there's nothing to post.
 - A server can have 50 tags.
+- To turn all tags off, use the switch on the **Tags** page, on the overview, or at the top of `/tag-config edit`. They're kept until you turn them back on.
 
 ## Commands
 

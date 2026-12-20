@@ -21,6 +21,7 @@ Schreib `/tag` und wähl einen der Vorschläge. Mit der Option `für` pingst du 
 - Namen können Buchstaben, Zahlen, - und _ haben. Leerzeichen werden zu -.
 - Änderungen gelten sofort: Es gibt nichts zu posten.
 - Ein Server kann 50 Tags haben.
+- Alle Tags schaltest du mit dem Schalter auf der Seite **Tags**, in der Übersicht oder oben in `/tag-config edit` aus. Sie bleiben gespeichert, bis du sie wieder einschaltest.
 
 ## Befehle
 
