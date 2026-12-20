@@ -47,6 +47,11 @@ export const FEATURE_GROUPS: { label: keyof Messages['dashboard']['groups']; pag
   },
 ];
 
+/** Pages that go with a feature's page without being one, listed right after it, like tags after custom messages. */
+export const PAGES_AFTER: Partial<Record<string, { path: string; guide: 'tags' }[]>> = {
+  'custom-messages': [{ path: 'tags', guide: 'tags' }],
+};
+
 /** What's set up most often, a click away on the overview, by the page it's set up on, whose dialog for a new one opens. */
 export const QUICK_ACTIONS = [
   { key: 'giveaway', icon: Gift, path: 'giveaways' },

@@ -56,6 +56,7 @@ export const CATEGORIES = {
   suggestions: 'guides.suggestions.title',
   welcome: 'guides.welcome.title',
   messages: 'guides.custom-messages.title',
+  tags: 'guides.tags.title',
   'role-menu': 'guides.role-menus.title',
   sticky: 'guides.sticky-messages.title',
   tickets: 'guides.tickets.title',

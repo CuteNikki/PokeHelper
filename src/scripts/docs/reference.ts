@@ -82,6 +82,7 @@ const SETTINGS = [
   'roleMenu.settings',
   'starboard.settings',
   'suggestions.settings',
+  'tags.settings',
   'tempVoice.config',
   'tickets.config',
   'tickets.config.type',

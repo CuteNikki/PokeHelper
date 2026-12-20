@@ -32,6 +32,8 @@ import { RemindersSkeleton } from '@/components/me/reminders-page';
 import { ByPage, ByPlace } from '@/components/by-page';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { WelcomeSkeleton } from '@/components/welcome-page';
+import { TagsSkeleton } from '@/components/tags/list-page';
+import { TagSkeleton } from '@/components/tags/tag-page';
 
 /** Their own settings before the sidebar is there, with the coming page's own skeleton. */
 function MeSkeleton() {
@@ -87,6 +89,8 @@ function ServerPageSkeleton() {
             counting: <CountingSkeleton />,
             'custom-messages': <CustomMessagesSkeleton />,
             'custom-messages/*': <CustomMessageSkeleton />,
+            tags: <TagsSkeleton />,
+            'tags/*': <TagSkeleton />,
             giveaways: <GiveawaysSkeleton />,
             'giveaways/*': <GiveawaySkeleton />,
             'role-menus': <RoleMenusSkeleton />,

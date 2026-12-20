@@ -11,7 +11,7 @@ const files = new Map(['a', 'b', 'c'].map((id, index) => [id, { id, name: `${id}
 const gallery = (...uploads: string[]): WelcomeContent => ({
   parts: [{ id: 'gallery', type: 'pictures', pictures: uploads.map((upload, index) => newPicture({ upload }, `picture-${index}`)) }],
 });
-const problem = (content: WelcomeContent, name = 'Rules') => customMessageProblem({ name, channelId: null, content }, files, limits);
+const problem = (content: WelcomeContent, name = 'Rules') => customMessageProblem({ name, content }, files, limits);
 
 describe('customMessageProblem', () => {
   test('lets an empty message be saved, but not one without a name', () => {

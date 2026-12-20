@@ -1,7 +1,7 @@
 'use client';
 
 import type { ChangeEntryInfo, ChangeField, ChangeValue, HistoryAnswer, ServerAnswer } from 'bot/api';
-import { ChevronRight, type LucideIcon, Settings, Sparkles, SquareSlash } from 'lucide-react';
+import { ChevronRight, type LucideIcon, Settings, Sparkles, SquareSlash, Tag } from 'lucide-react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useRef, useState, useTransition } from 'react';
 import { toast } from 'sonner';
@@ -41,6 +41,7 @@ function useArea() {
   return (area: string): { name: string; icon: LucideIcon } => {
     if (area === 'commands') return { name: t('commandsPage.title'), icon: SquareSlash };
     if (area === 'bot-look') return { name: t('guides.bot-look.title'), icon: Sparkles };
+    if (area === 'tags') return { name: t('guides.tags.title'), icon: Tag };
     const path = AREA_PAGES[area] ?? (area === 'leveling-messages' ? 'leveling' : area);
     const page = FEATURE_GROUPS.flatMap(({ pages }) => pages).find((entry) => entry.path === path);
     if (!page) return { name: area, icon: Settings };

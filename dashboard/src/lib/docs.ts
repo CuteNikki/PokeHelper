@@ -24,6 +24,7 @@ import {
   Smile,
   Sparkles,
   Star,
+  Tag,
   Terminal,
   Ticket,
   TrendingUp,
@@ -84,6 +85,7 @@ export const FEATURES: GuideGroup[] = [
     guides: [
       { slug: 'welcome', icon: UserPlus, feature: 'welcome' },
       { slug: 'custom-messages', icon: MessageSquareText, feature: 'messages' },
+      { slug: 'tags', icon: Tag },
       { slug: 'role-menus', icon: ListChecks, feature: 'role-menu' },
       { slug: 'sticky-messages', icon: Pin, feature: 'sticky' },
     ],
@@ -130,6 +132,7 @@ const PAGE_GUIDES: Record<string, GuideSlug> = {
   'friend-codes': 'friend-codes',
   away: 'away',
   'bot-look': 'bot-look',
+  tags: 'tags',
 };
 
 /** The guide for a page of the dashboard, like a feature's for its settings, or none for the admin pages. */

@@ -2348,6 +2348,16 @@
         "description": "How long each suggestion counts toward the limit."
       }
     ],
+    "tags.settings": [
+      {
+        "label": "Name",
+        "description": "What members write after `/tag`. Letters, numbers, - and _."
+      },
+      {
+        "label": "Text",
+        "description": "What the bot posts. Changes count right away."
+      }
+    ],
     "tempVoice.config": [
       {
         "label": "Enabled",

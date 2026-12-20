@@ -297,6 +297,10 @@
       "title": "Eigene Nachrichten",
       "about": "Posts mit Bildern und Buttons"
     },
+    "tags": {
+      "title": "Tags",
+      "about": "Gespeicherte Antworten, die Mitglieder mit /tag posten"
+    },
     "role-menus": {
       "title": "Rollenmenüs",
       "about": "Mitglieder wählen ihre Rollen selbst"
@@ -958,6 +962,7 @@
     "messageLink": "Das ist kein Link zu einer Nachricht auf diesem Server, oder die Nachricht wurde gelöscht.",
     "reactions": "Der Bot kann dort keine Reaktionen benutzen. Er braucht im Kanal die Rechte Kanal ansehen, Nachrichtenverlauf anzeigen, Reaktionen hinzufügen und Nachrichten verwalten.",
     "taken": "Die Nachricht hat schon ein Rollenmenü.",
+    "tagTaken": "Es gibt schon einen Tag mit diesem Namen.",
     "noRoom": "Die Nachricht hat zu viele verschiedene Reaktionen, für die vom Menü ist kein Platz. Nimm zuerst ein paar runter.",
     "upload": "Ein hochgeladenes Bild ist weg, weil es nicht rechtzeitig gespeichert wurde. Lade es nochmal hoch.",
     "notPicture": "Das ist kein Bild, das Discord zeigt. Es gehen PNG, JPEG, GIF und WebP.",
@@ -2390,6 +2395,43 @@
       "faqEnd": "-# Immer noch Fragen? Frag im Chat.",
       "staffTitle": "## :bot_shield: Unser Team",
       "staffList": "**Inhaber**\nSchreib hier, wer es ist\n\n**Moderatoren**\nWer den Chat freundlich hält\n\n**Helfer**\nWer Fragen beantwortet"
+    }
+  },
+  "tagsPage": {
+    "back": "Alle Tags",
+    "cancel": "Abbrechen",
+    "list": {
+      "title": "Tags",
+      "hint": "Antworten, die Mitglieder mit /tag und einem Namen posten, wie die Regeln oder wie man beitritt. Änderungen gelten sofort.",
+      "none": "Noch keine Tags.",
+      "text": "Text",
+      "built": "Bilder, Buttons oder Boxen"
+    },
+    "new": {
+      "button": "Neuer Tag",
+      "title": "Neuer Tag",
+      "text": "Bilder, Buttons und Boxen kannst du danach hinzufügen.",
+      "textLabel": "Text",
+      "textPlaceholder": "Was der Bot postet",
+      "create": "Erstellen"
+    },
+    "general": "Allgemein",
+    "name": {
+      "label": "Name",
+      "hint": "Was Mitglieder nach /tag schreiben. Buchstaben, Zahlen, - und _.",
+      "placeholder": "regeln"
+    },
+    "previewHint": "So zeigt Discord ihn an.",
+    "usage": "Mitglieder posten ihn mit /tag {name} und können jemanden zum Pingen dazunehmen.",
+    "delete": {
+      "section": "Löschen",
+      "label": "Tag löschen",
+      "hint": "Mitglieder können ihn dann nicht mehr posten.",
+      "button": "Löschen",
+      "title": "/tag {name} löschen?",
+      "final": "Das kann nicht rückgängig gemacht werden.",
+      "confirm": "Tag löschen",
+      "done": "Tag gelöscht"
     }
   },
   "leaderboard": {

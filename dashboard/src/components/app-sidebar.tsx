@@ -25,8 +25,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useLeaving } from '@/components/unsaved-provider';
 import { UserMenu } from '@/components/user-menu';
 import type { DiscordUser } from '@/lib/discord';
-import { guideFor } from '@/lib/docs';
-import { ADMIN_PATH, ADMIN_USAGE_PATH, FEATURE_GROUPS, ME_PAGES, ME_PATH, mePath, serverPath } from '@/lib/pages';
+import { guideFor, guideOf } from '@/lib/docs';
+import { ADMIN_PATH, ADMIN_USAGE_PATH, FEATURE_GROUPS, ME_PAGES, ME_PATH, mePath, PAGES_AFTER, serverPath } from '@/lib/pages';
 import type { ServerList } from '@/lib/servers';
 
 interface AppSidebarProps {
@@ -110,15 +110,23 @@ function Pages({ serverId }: { serverId?: string }) {
                 const name = page.card ? t(`dashboard.cards.${page.card.name}.title`) : t(`guides.${slug}.title`);
                 const href = page.path ? pathTo(page.path) : null;
                 // Also for what's on it, like one of the role menus
-                return (
-                  <PageItem
-                    key={name}
-                    name={name}
-                    icon={page.card?.icon ?? icon}
-                    href={href}
-                    isActive={pathname === href || (href !== null && href !== undefined && pathname.startsWith(`${href}/`))}
-                  />
-                );
+                const isAt = (address: string | null | undefined) =>
+                  pathname === address || (address !== null && address !== undefined && pathname.startsWith(`${address}/`));
+                return [
+                  <PageItem key={name} name={name} icon={page.card?.icon ?? icon} href={href} isActive={isAt(href)} />,
+                  ...(PAGES_AFTER[page.path ?? ''] ?? []).map((after) => {
+                    const guide = guideOf(after.guide);
+                    return (
+                      <PageItem
+                        key={after.path}
+                        name={t(`guides.${after.guide}.title`)}
+                        icon={guide.icon}
+                        href={pathTo(after.path)}
+                        isActive={isAt(pathTo(after.path))}
+                      />
+                    );
+                  }),
+                ];
               })}
             </SidebarMenu>
           </SidebarGroupContent>

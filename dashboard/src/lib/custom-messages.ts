@@ -23,9 +23,9 @@ export const MEGABYTE = 1024 * 1024;
 
 /** Why the settings can't be saved yet, or null if they can. An empty message can be, only not posted. The bot checks them again. */
 export function customMessageProblem(
-  { name, content }: CustomMessageSettings,
+  { name, content }: Pick<CustomMessageSettings, 'name' | 'content'>,
   files: ReadonlyMap<string, UploadedPicture>,
-  limits: CustomMessageAnswer['limits'],
+  limits: Pick<CustomMessageAnswer['limits'], 'uploads' | 'uploadSize'>,
 ): MessageProblem | null {
   if (!name.trim()) return { message: 'name' };
   const part = partsProblem(content, false);
@@ -39,7 +39,7 @@ export function customMessageProblem(
 }
 
 /** Messages to start from, in the page's language. */
-export function customMessageExamples({ cards }: CustomMessageAnswer, t: ReturnType<typeof useTranslations<'customMessagesPage'>>): Example[] {
+export function customMessageExamples({ cards }: Pick<CustomMessageAnswer, 'cards'>, t: ReturnType<typeof useTranslations<'customMessagesPage'>>): Example[] {
   const example = (name: keyof Messages['customMessagesPage']['examples'], parts: Example['content']['parts']): Example => ({
     name: t(`examples.${name}.name`),
     description: t(`examples.${name}.about`),

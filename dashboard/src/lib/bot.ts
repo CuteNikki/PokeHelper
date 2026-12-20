@@ -29,6 +29,11 @@ import type {
   CustomMessageCreateInput,
   CustomMessagesAnswer,
   CustomMessageSaveInput,
+  TagAnswer,
+  TagCreateAnswer,
+  TagCreateInput,
+  TagSaveInput,
+  TagsAnswer,
   FeatureInput,
   FeatureCardName,
   FeaturesAnswer,
@@ -302,6 +307,13 @@ export const postCustomMessage = (userId: string, serverId: string, messageId: s
   ask<CustomMessageAnswer>(userId, `${customMessagePath(serverId, messageId)}/post`, 'POST');
 export const discardCustomMessage = (userId: string, serverId: string, messageId: string) =>
   ask<CustomMessageAnswer>(userId, `${customMessagePath(serverId, messageId)}/discard`, 'POST');
+const tagsPath = (serverId: string) => `${serverPath(serverId)}/tags`;
+const tagPath = (serverId: string, tagId: string) => `${tagsPath(serverId)}/${encodeURIComponent(tagId)}`;
+export const fetchTags = (userId: string, serverId: string) => ask<TagsAnswer>(userId, tagsPath(serverId));
+export const createTag = (userId: string, serverId: string, input: TagCreateInput) => ask<TagCreateAnswer>(userId, tagsPath(serverId), 'POST', input);
+export const fetchTag = (userId: string, serverId: string, tagId: string) => ask<TagAnswer>(userId, tagPath(serverId, tagId));
+export const putTag = (userId: string, serverId: string, tagId: string, input: TagSaveInput) => ask<TagAnswer>(userId, tagPath(serverId, tagId), 'PUT', input);
+export const deleteTag = (userId: string, serverId: string, tagId: string) => ask<null>(userId, tagPath(serverId, tagId), 'DELETE');
 const picturesPath = (serverId: string) => `${serverPath(serverId)}/pictures`;
 /** An uploaded picture itself, with its type. */
 export const fetchPicture = (userId: string, serverId: string, pictureId: string) =>

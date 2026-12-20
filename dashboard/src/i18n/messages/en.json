@@ -297,6 +297,10 @@
       "title": "Custom messages",
       "about": "Posts with pictures and buttons"
     },
+    "tags": {
+      "title": "Tags",
+      "about": "Saved answers members post with /tag"
+    },
     "role-menus": {
       "title": "Role menus",
       "about": "Members pick their own roles"
@@ -958,6 +962,7 @@
     "messageLink": "That's not the link of a message on this server, or the message was deleted.",
     "reactions": "The bot can't use reactions there. It needs View Channel, Read Message History, Add Reactions and Manage Messages in that channel.",
     "taken": "That message already has a role menu.",
+    "tagTaken": "There's already a tag with that name.",
     "noRoom": "The message has too many different reactions, so there's no room for the menu's. Take some off it first.",
     "upload": "An uploaded picture is gone, as it wasn't saved in time. Upload it again.",
     "notPicture": "That's not a picture Discord shows. It takes PNG, JPEG, GIF and WebP.",
@@ -2390,6 +2395,43 @@
       "faqEnd": "-# Still stuck? Ask in the chat.",
       "staffTitle": "## :bot_shield: Our team",
       "staffList": "**Owner**\nWrite who it is here\n\n**Moderators**\nWho keeps the chat friendly\n\n**Helpers**\nWho answers questions"
+    }
+  },
+  "tagsPage": {
+    "back": "All tags",
+    "cancel": "Cancel",
+    "list": {
+      "title": "Tags",
+      "hint": "Answers members post with /tag and a name, like the rules or how to join. Changes count right away.",
+      "none": "No tags yet.",
+      "text": "Text",
+      "built": "Pictures, buttons or boxes"
+    },
+    "new": {
+      "button": "New tag",
+      "title": "New tag",
+      "text": "Pictures, buttons and boxes can be added next.",
+      "textLabel": "Text",
+      "textPlaceholder": "What the bot posts",
+      "create": "Create"
+    },
+    "general": "General",
+    "name": {
+      "label": "Name",
+      "hint": "What members write after /tag. Letters, numbers, - and _.",
+      "placeholder": "rules"
+    },
+    "previewHint": "How Discord shows it.",
+    "usage": "Members post it with /tag {name}, and can add someone to ping.",
+    "delete": {
+      "section": "Delete",
+      "label": "Delete tag",
+      "hint": "Members can't post it anymore.",
+      "button": "Delete",
+      "title": "Delete /tag {name}?",
+      "final": "This can't be undone.",
+      "confirm": "Delete tag",
+      "done": "Tag deleted"
     }
   },
   "leaderboard": {

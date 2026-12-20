@@ -2348,6 +2348,16 @@
         "description": "Wie lange jeder Vorschlag zur Grenze zählt."
       }
     ],
+    "tags.settings": [
+      {
+        "label": "Name",
+        "description": "Was Mitglieder nach `/tag` schreiben. Buchstaben, Zahlen, - und _."
+      },
+      {
+        "label": "Text",
+        "description": "Was der Bot postet. Änderungen gelten sofort."
+      }
+    ],
     "tempVoice.config": [
       {
         "label": "Aktiviert",
