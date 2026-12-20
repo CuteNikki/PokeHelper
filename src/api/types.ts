@@ -1029,6 +1029,8 @@ export interface TagSummary {
 
 /** GET /servers/:id/tags. */
 export interface TagsAnswer {
+  /** Whether members can post them, which the feature's switch decides. */
+  enabled: boolean;
   /** By name. */
   tags: TagSummary[];
   limits: { tags: number; name: number; text: number };

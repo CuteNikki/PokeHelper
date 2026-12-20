@@ -13,6 +13,7 @@ import { customMessagesOf } from 'api/welcome';
 
 import { deleteUnusedFiles, getMessageFileInfo } from 'database/customMessages';
 import { isUniqueViolation } from 'database/errors';
+import { getFeatureSwitches } from 'database/features';
 import { ensureGuild } from 'database/guild';
 import { countTags, createTag, deleteTag, getTag, getTags, updateTag, type Tag } from 'database/tags';
 
@@ -47,8 +48,10 @@ async function withName<T>(run: () => Promise<T>): Promise<T> {
 }
 
 export async function getTagList({ guild }: Access): Promise<TagsAnswer> {
+  const [tags, { tagsEnabled }] = await Promise.all([getTags(guild.id), getFeatureSwitches(guild.id)]);
   return {
-    tags: (await getTags(guild.id)).map((tag) => ({ id: tag.id, name: tag.name, isText: tagTextOf(tag.content) !== null })),
+    enabled: tagsEnabled,
+    tags: tags.map((tag) => ({ id: tag.id, name: tag.name, isText: tagTextOf(tag.content) !== null })),
     limits: { tags: MAX_TAGS, name: MAX_TAG_LENGTH, text: MAX_TAG_TEXT_LENGTH },
   };
 }
