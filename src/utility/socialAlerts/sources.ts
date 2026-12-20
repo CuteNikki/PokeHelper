@@ -64,13 +64,20 @@ export function parseFeed(text: string): { title: string; items: FeedItem[] } {
       const url = textOf(item.link);
       const enclosure = listOf(item.enclosure as Node | Node[]).find((each) => textOf(each['@_type']).startsWith('image/'));
       const media = listOf(item['media:content'] as Node | Node[]).find((each) => textOf(each['@_medium']) === 'image');
+      // A podcast's episodes have their audio as the enclosure, and their cover, or the podcast's, as itunes:image
+      const audio = listOf(item.enclosure as Node | Node[]).find((each) => textOf(each['@_type']).startsWith('audio/'));
       return {
         id: textOf(item.guid) || url || textOf(item.title),
         kind: 'post' as const,
         title: shorten(textOf(item.title)),
-        url,
-        author: textOf(item['dc:creator']) || textOf(item.author) || textOf(rss.title),
-        thumbnail: imageLink((item['media:thumbnail'] as Node | undefined)?.['@_url']) ?? imageLink(media?.['@_url']) ?? imageLink(enclosure?.['@_url']),
+        url: url || textOf(audio?.['@_url']) || textOf(rss.link),
+        author: textOf(item['dc:creator']) || textOf(item.author) || textOf(item['itunes:author']) || textOf(rss.title),
+        thumbnail:
+          imageLink((item['media:thumbnail'] as Node | undefined)?.['@_url']) ??
+          imageLink(media?.['@_url']) ??
+          imageLink(enclosure?.['@_url']) ??
+          imageLink((item['itunes:image'] as Node | undefined)?.['@_href']) ??
+          imageLink((rss['itunes:image'] as Node | undefined)?.['@_href']),
         game: null,
       };
     });
@@ -99,6 +106,21 @@ export function parseFeed(text: string): { title: string; items: FeedItem[] } {
   }
   throw new FetchError('Not a feed');
 }
+
+/**
+ * A feed that was cut off, as only the start of a big one is read, ended after its last whole item, so it can be read like the rest.
+ * Feeds have their newest items first, so it's the oldest that are left out.
+ */
+export function closeFeed(text: string): string {
+  if (/<\/(?:rss|feed)>\s*$/.test(text)) return text;
+  const item = text.lastIndexOf('</item>');
+  if (item !== -1) return `${text.slice(0, item + '</item>'.length)}</channel></rss>`;
+  const entry = text.lastIndexOf('</entry>');
+  return entry === -1 ? text : `${text.slice(0, entry + '</entry>'.length)}</feed>`;
+}
+
+/** A feed's title and items, of only its start when it's too big. */
+const readFeed = async (url: string) => parseFeed(closeFeed(await fetchText(url, {}, undefined, true)));
 
 const youtubeFeed = (channelId: string) => `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`;
 const BLUESKY_API = 'https://public.api.bsky.app/xrpc';
@@ -180,7 +202,7 @@ export async function resolveSource(platform: AlertPlatform, input: string): Pro
       }
       case 'rss': {
         const url = new URL(typed);
-        const { title } = parseFeed(await fetchText(url.href));
+        const { title } = await readFeed(url.href);
         return { source: url.href, label: title || url.hostname };
       }
     }
@@ -243,7 +265,7 @@ export async function fetchItems(platform: AlertPlatform, source: string, isNew:
       ];
     }
     case 'rss':
-      return parseFeed(await fetchText(source)).items.slice(0, MAX_ITEMS);
+      return (await readFeed(source)).items.slice(0, MAX_ITEMS);
     case 'bluesky': {
       const { feed } = await blueskyJson<BlueskyFeed>('app.bsky.feed.getAuthorFeed', { actor: source, filter: 'posts_no_replies', limit: String(MAX_ITEMS) });
       // Reposts have a reason, and are someone else's

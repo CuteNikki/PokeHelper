@@ -4,7 +4,7 @@ import { getTranslate, initI18Next } from 'utility/i18next';
 import { newItems, seenAfter, wantsItem } from 'utility/socialAlerts';
 import { isPublicAddress } from 'utility/socialAlerts/fetch';
 import { alertValues, buildAlertContent, defaultAlertContent, messageKindOf } from 'utility/socialAlerts/message';
-import { parseFeed, type FeedItem } from 'utility/socialAlerts/sources';
+import { closeFeed, parseFeed, type FeedItem } from 'utility/socialAlerts/sources';
 import type { PlaceholderValues } from 'utility/welcome/placeholders';
 
 beforeAll(() => initI18Next());
@@ -70,6 +70,31 @@ test('YouTube feeds use the video ID and the alternate link', () => {
       game: null,
     },
   ]);
+});
+
+const PODCAST = `<?xml version="1.0"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
+  <channel>
+    <title>Some Podcast</title><link>https://example.com</link>
+    <itunes:image href="https://example.com/cover.jpg"/>
+    <item><title>Episode 2</title><guid>ep-2</guid><itunes:author>Host</itunes:author><enclosure url="https://example.com/2.mp3" type="audio/mpeg"/></item>
+    <item><title>Episode 1</title><guid>ep-1</guid><itunes:image href="https://example.com/1.jpg"/></item>
+  </channel>
+</rss>`;
+
+test("podcast episodes link to their audio, and use their own cover or the podcast's", () => {
+  expect(parseFeed(PODCAST).items).toEqual([
+    { id: 'ep-2', kind: 'post', title: 'Episode 2', url: 'https://example.com/2.mp3', author: 'Host', thumbnail: 'https://example.com/cover.jpg', game: null },
+    { id: 'ep-1', kind: 'post', title: 'Episode 1', url: 'https://example.com', author: 'Some Podcast', thumbnail: 'https://example.com/1.jpg', game: null },
+  ]);
+});
+
+test('a feed that was cut off ends after its last whole item', () => {
+  const cut = RSS.slice(0, RSS.indexOf('<item><title>Older'));
+  expect(parseFeed(closeFeed(`${cut}<item><title>Old`)).items.map(({ id }) => id)).toEqual(['post-2']);
+  const atom = ATOM.slice(0, ATOM.indexOf('</feed>'));
+  expect(parseFeed(closeFeed(atom)).items.map(({ id }) => id)).toEqual(['abc']);
+  expect(closeFeed(RSS)).toBe(RSS);
 });
 
 test("what isn't a feed is refused", () => {

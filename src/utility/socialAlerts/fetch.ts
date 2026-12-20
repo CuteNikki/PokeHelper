@@ -49,8 +49,31 @@ async function checkUrl(url: URL) {
   if (addresses.length === 0 || !addresses.every(isPublicAddress)) throw new FetchError(`Not a public address: ${url.hostname}`);
 }
 
-/** Read a page of the internet as text, refusing private addresses also after redirects, and giving up when it's slow or too big. */
-export async function fetchText(address: string, headers: Record<string, string> = {}, maxSize = MAX_SIZE): Promise<string> {
+/** The body of an answer as text, up to a size: past it, what came so far when `partial`, else an error. */
+async function readUpTo(response: Response, host: string, maxSize: number, partial: boolean): Promise<string> {
+  const reader = response.body?.getReader();
+  if (!reader) return '';
+  const decoder = new TextDecoder();
+  let text = '';
+  let size = 0;
+  for (;;) {
+    const { done, value } = (await reader.read()) as { done: true; value?: undefined } | { done: false; value: Uint8Array };
+    if (done) return text + decoder.decode();
+    size += value.byteLength;
+    if (size > maxSize) {
+      await reader.cancel();
+      if (!partial) throw new FetchError(`${host} sent too much`);
+      return text + decoder.decode(value.subarray(0, value.byteLength - (size - maxSize)), { stream: true });
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+}
+
+/**
+ * Read a page of the internet as text, refusing private addresses also after redirects, and giving up when it's slow or too big.
+ * @param partial Whether only the start is read of what's too big, like of a feed with years of episodes, which has the newest first.
+ */
+export async function fetchText(address: string, headers: Record<string, string> = {}, maxSize = MAX_SIZE, partial = false): Promise<string> {
   let url = new URL(address);
   for (let redirects = 0; redirects <= MAX_REDIRECTS; redirects++) {
     await checkUrl(url);
@@ -65,10 +88,8 @@ export async function fetchText(address: string, headers: Record<string, string>
       continue;
     }
     if (!response.ok) throw new FetchError(`${url.hostname} answered ${response.status}`);
-    if (Number(response.headers.get('content-length') ?? 0) > maxSize) throw new FetchError(`${url.hostname} sent too much`);
-    const body = await response.arrayBuffer();
-    if (body.byteLength > maxSize) throw new FetchError(`${url.hostname} sent too much`);
-    return new TextDecoder().decode(body);
+    if (!partial && Number(response.headers.get('content-length') ?? 0) > maxSize) throw new FetchError(`${url.hostname} sent too much`);
+    return readUpTo(response, url.hostname, maxSize, partial);
   }
   throw new FetchError(`Too many redirects from ${address}`);
 }
