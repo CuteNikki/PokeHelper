@@ -199,6 +199,7 @@ model Guild {
   ticketPanels      TicketPanel[]
   tickets           Ticket[]
   customMessages    CustomMessage[]
+  tags              Tag[]
   messageFiles      MessageFile[]
   birthdayRoles     BirthdayRole[]
   birthdayTasks     BirthdayTask[]
@@ -1253,6 +1254,23 @@ model CustomMessage {
   updatedAt DateTime @updatedAt
 
   @@index([guildId])
+}
+
+// A saved answer members post with /tag and its name, built like a custom message but never posted on its own
+model Tag {
+  id      String @id @default(cuid())
+  guildId String
+  guild   Guild  @relation(fields: [guildId], references: [guildId], onDelete: Cascade)
+
+  // What's written after /tag, lowercase
+  name    String
+  // What it posts, like a custom message's blocks. Changes are what members get right away
+  content Json
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([guildId, name])
 }
 
 // A picture uploaded for a custom message, kept by the bot so it's attached whenever the message is posted and never expires.

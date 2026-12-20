@@ -1,4 +1,5 @@
 import { prisma } from 'database/index';
+import { getTagContents } from 'database/tags';
 
 import { Prisma, type CustomMessage as CustomMessageRow } from 'generated/prisma/client';
 
@@ -94,10 +95,13 @@ export const getMessageFile = async (guildId: string, id: string) =>
 /** Delete one uploaded picture right away, like one for the bot's look once Discord has it. */
 export const deleteMessageFile = async (guildId: string, id: string) => prisma.messageFile.deleteMany({ where: { guildId, id } });
 
-/** The uploaded pictures of a server that neither the draft nor the posted version of any of its messages uses. */
+/** The uploaded pictures of a server that neither the draft nor the posted version of any of its messages uses, nor any of its tags. */
 async function unusedFiles(guildId: string) {
-  const messages = await getCustomMessages(guildId);
-  const used = messages.flatMap((message) => [...uploadsOf(message.draft), ...(message.published ? uploadsOf(message.published) : [])]);
+  const [messages, tags] = await Promise.all([getCustomMessages(guildId), getTagContents(guildId)]);
+  const used = [
+    ...messages.flatMap((message) => [...uploadsOf(message.draft), ...(message.published ? uploadsOf(message.published) : [])]),
+    ...tags.flatMap(uploadsOf),
+  ];
   return { guildId, id: { notIn: [...new Set(used)] } };
 }
 
