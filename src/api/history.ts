@@ -13,6 +13,7 @@ import { getRoleMenuList, getRoleMenuPage } from 'api/roleMenus';
 import { getStarboardSettings } from 'api/starboard';
 import { getStickies } from 'api/sticky';
 import { getSuggestionSettings } from 'api/suggestions';
+import { getStats } from 'api/statsChannels';
 import { getTempVoice } from 'api/tempVoice';
 import { getTicketPanelList, getTicketPanelPage, getTicketTypePage } from 'api/tickets';
 import type { ChangeAction, ChangeEntryInfo, ChangeField, HistoryAnswer } from 'api/types';
@@ -48,6 +49,7 @@ const PAGES: Record<string, Snapshot> = {
   birthdays: getBirthdays,
   'sticky-messages': getStickies,
   'temporary-voice': getTempVoice,
+  'stats-channels': getStats,
   counting: getCountingSettings,
   leveling: getLeveling,
   'leveling-messages': getLevelingMessages,

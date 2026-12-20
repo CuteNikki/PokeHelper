@@ -87,6 +87,10 @@
       "group": "server"
     },
     {
+      "slug": "stats-channels",
+      "group": "server"
+    },
+    {
       "slug": "bot-look",
       "group": "server"
     },

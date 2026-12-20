@@ -12,6 +12,7 @@ import { getFeatureStates, setFeatureSwitch } from 'database/features';
 import { enableGuildLeveling, updateGuildLevelingConfiguration } from 'database/leveling';
 import { updateGuildLogs } from 'database/logs';
 import { updateGuildStarboard } from 'database/starboard';
+import { getStatsChannels } from 'database/statsChannels';
 import { updateGuildSuggestions } from 'database/suggestions';
 import { updateJoinRoles, updateWelcomeMessage } from 'database/welcome';
 
@@ -19,6 +20,7 @@ import { runCountingTask } from 'utility/counting/game';
 import { countingChanges } from 'utility/counting/settings';
 import { forgetLogConfig } from 'utility/logs/send';
 import { setRoleMenusEnabled } from 'utility/roleMenu';
+import { refreshStatsChannels } from 'utility/statsChannels';
 import { setStickiesEnabled } from 'utility/sticky';
 import { setTicketsEnabled } from 'utility/tickets/panel';
 import { diffSettings, recordChange } from 'utility/history';
@@ -45,6 +47,11 @@ const SWITCHES: Record<Exclude<FeatureCardName, 'custom-messages'>, (guild: Guil
   giveaways: ({ id }, enabled) => setFeatureSwitch(id, 'giveawaysEnabled', enabled),
   tickets: setTicketsEnabled,
   tags: ({ id }, enabled) => setFeatureSwitch(id, 'tagsEnabled', enabled),
+  // Turned back on, the numbers are brought up to date right away
+  'stats-channels': async (guild, enabled) => {
+    await setFeatureSwitch(guild.id, 'statsChannelsEnabled', enabled);
+    if (enabled) await refreshStatsChannels(guild, await getStatsChannels(guild.id));
+  },
 };
 
 const isSwitchable = (name: string): name is keyof typeof SWITCHES => Object.hasOwn(SWITCHES, name);

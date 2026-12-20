@@ -1515,6 +1515,52 @@
       ]
     },
     {
+      "id": "stats-config",
+      "name": "statistik-einstellungen",
+      "category": "stats-channels",
+      "kind": "slash",
+      "description": "Richte Kanäle ein, deren Namen Zahlen des Servers zeigen",
+      "permissions": "Kanäle verwalten",
+      "everywhere": false,
+      "options": [],
+      "subcommands": [
+        {
+          "id": "create",
+          "name": "erstellen",
+          "description": "Erstell einen Kanal, dessen Name eine Zahl des Servers zeigt",
+          "options": [
+            {
+              "name": "zahl",
+              "description": "Was sein Name zählt",
+              "required": true
+            },
+            {
+              "name": "rolle",
+              "description": "Die Rolle, deren Mitglieder er zählt, wenn er Mitglieder mit einer Rolle zählt",
+              "required": false
+            },
+            {
+              "name": "kategorie",
+              "description": "Die Kategorie, in die er kommt. Lass es weg für ganz oben im Server",
+              "required": false
+            }
+          ]
+        },
+        {
+          "id": "settings",
+          "name": "einstellungen",
+          "description": "Ändere einen Statistik-Kanal oder sieh dir alle an",
+          "options": [
+            {
+              "name": "kanal",
+              "description": "Der Statistik-Kanal, den du ändern willst. Lass es weg, um alle zu sehen",
+              "required": false
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "sticky",
       "name": "sticky",
       "category": "sticky-messages",
@@ -2312,6 +2358,20 @@
       {
         "label": "Ignorierte Kanäle",
         "description": "Reaktionen in diesen Kanälen oder in den Kanälen dieser Kategorien zählen nicht."
+      }
+    ],
+    "statsChannels.settings": [
+      {
+        "label": "Zählt",
+        "description": "Die Zahl, die sein Name zeigt."
+      },
+      {
+        "label": "Rolle",
+        "description": "Die Rolle, deren Mitglieder er zählt."
+      },
+      {
+        "label": "Name",
+        "description": "Der Name des Kanals. {count} ist die Zahl und {role} der Name der Rolle."
       }
     ],
     "suggestions.settings": [

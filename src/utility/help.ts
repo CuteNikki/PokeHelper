@@ -59,6 +59,7 @@ export const CATEGORY_ICONS: Record<string, IconName> = {
   moderation: 'gavel',
   logs: 'scroll-text',
   'temporary-voice': 'volume-2',
+  'stats-channels': 'chart-column',
   'bot-look': 'sparkles',
   reminders: 'alarm-clock',
   away: 'moon',

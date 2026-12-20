@@ -1218,7 +1218,9 @@
       "ticketPanels_one": "{{count, number}} panel",
       "ticketPanels_other": "{{count, number}} panels",
       "tags_one": "{{count, number}} tag",
-      "tags_other": "{{count, number}} tags"
+      "tags_other": "{{count, number}} tags",
+      "statsChannels_one": "{{count, number}} stats channel",
+      "statsChannels_other": "{{count, number}} stats channels"
     },
     "roles": {
       "button": "Roles",
@@ -1263,6 +1265,7 @@
       "moderation": "Warns, timeouts and bans, with a history",
       "logs": "What happened on the server",
       "temporary-voice": "A voice channel for whoever wants one",
+      "stats-channels": "Channel names that show the server's numbers",
       "bot-look": "The bot's own avatar, banner, nickname and About Me on your server",
       "reminders": "Once or repeating, in your timezone",
       "away": "Tell people you're gone for a while",
@@ -1293,6 +1296,7 @@
       "moderation": "Moderation",
       "logs": "Server logs",
       "temporary-voice": "Temporary voice",
+      "stats-channels": "Stats channels",
       "bot-look": "Bot look",
       "reminders": "Reminders",
       "away": "Away",
@@ -3953,6 +3957,68 @@
       "cancelled": "Nothing was reset.",
       "nothing": "There's nothing to reset, I already use my global look here.",
       "success": "I use my global look here again. Use {{command.bot-look-config settings}} to change it."
+    }
+  },
+  "statsChannels": {
+    "gone": "That stats channel was deleted.",
+    "defaults": {
+      "members": "Members: {count}",
+      "humans": "Humans: {count}",
+      "bots": "Bots: {count}",
+      "boosts": "Boosts: {count}",
+      "role": "{role}: {count}"
+    },
+    "kinds": {
+      "members": "Members",
+      "humans": "Humans",
+      "bots": "Bots",
+      "boosts": "Boosts",
+      "role": "Members with a role"
+    },
+    "config": {
+      "noRole": "Pick the role whose members it counts with the `role` option.",
+      "maximum": "A server can have {{max}} stats channels. Delete one to make room.",
+      "permissions": "I need these permissions there to make it: {{permissions}}",
+      "failed": "Discord didn't let me make the channel. Check my permissions and try again."
+    },
+    "list": {
+      "title": "### {{icon.chart-column}} Stats Channels",
+      "description": "Voice channels whose names show a number of the server, like `Members: 269`. Nobody can join them.",
+      "count": "Stats channels: **{{count}}/{{max}}**",
+      "enabled": {
+        "label": "Stats channels",
+        "description": "Whether their names are kept up to date. Turned off, they keep the name they have"
+      },
+      "none": "There are no stats channels yet. Make one with {{command.stats-config create}}.",
+      "item": "{{channel}} · {{kind}}",
+      "placeholder": "Pick one to change"
+    },
+    "settings": {
+      "title": "### {{icon.chart-column}} Stats Channel Settings",
+      "header": "{{channel}} is renamed every few minutes when its number changes.",
+      "back": "All stats channels",
+      "delete": "Delete stats channel",
+      "deleteQuestion": "Delete the stats channel {{channel}}? Its voice channel is deleted too.",
+      "deleteConfirm": "Delete",
+      "keep": "Keep it",
+      "deleted": "The stats channel {{channel}} was deleted.",
+      "kind": {
+        "label": "Counts",
+        "description": "The number its name shows."
+      },
+      "role": {
+        "label": "Role",
+        "description": "The role whose members it counts."
+      },
+      "name": {
+        "label": "Name",
+        "description": "The channel's name. {count} is the number, and {role} the role's name.",
+        "noCount": "The name needs {count}, which is where the number goes."
+      },
+      "tips": [
+        "Discord lets a channel be renamed only twice in 10 minutes, so a number can take a few minutes to show.",
+        "Deleting the voice channel in Discord deletes the stats channel too."
+      ]
     }
   }
 }

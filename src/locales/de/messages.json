@@ -304,6 +304,7 @@
       "moderation": "Verwarnungen, Timeouts und Banns mit Verlauf",
       "logs": "Was auf dem Server passiert ist",
       "temporary-voice": "Ein eigener Sprachkanal für alle, die einen wollen",
+      "stats-channels": "Kanalnamen, die Zahlen des Servers zeigen",
       "bot-look": "Eigener Avatar, Banner, Nickname und Über mich des Bots auf deinem Server",
       "reminders": "Einmal oder wiederholt, in deiner Zeitzone",
       "away": "Sag anderen, dass du kurz weg bist",
@@ -334,6 +335,7 @@
       "moderation": "Moderation",
       "logs": "Server-Logs",
       "temporary-voice": "Temporäre Sprachkanäle",
+      "stats-channels": "Statistik-Kanäle",
       "bot-look": "Bot-Aussehen",
       "reminders": "Erinnerungen",
       "away": "Abwesend",
@@ -2310,7 +2312,9 @@
       "ticketPanels_one": "{{count, number}} Panel",
       "ticketPanels_other": "{{count, number}} Panels",
       "tags_one": "{{count, number}} Tag",
-      "tags_other": "{{count, number}} Tags"
+      "tags_other": "{{count, number}} Tags",
+      "statsChannels_one": "{{count, number}} Statistik-Kanal",
+      "statsChannels_other": "{{count, number}} Statistik-Kanäle"
     },
     "roles": {
       "button": "Rollen",
@@ -3867,6 +3871,68 @@
       "cancelled": "Es wurde nichts zurückgesetzt.",
       "nothing": "Es gibt nichts zurückzusetzen, ich nutze hier schon mein globales Aussehen.",
       "success": "Ich nutze hier wieder mein globales Aussehen. Mit {{command.bot-look-config settings}} kannst du es ändern."
+    }
+  },
+  "statsChannels": {
+    "gone": "Dieser Statistik-Kanal wurde gelöscht.",
+    "defaults": {
+      "members": "Mitglieder: {count}",
+      "humans": "Menschen: {count}",
+      "bots": "Bots: {count}",
+      "boosts": "Boosts: {count}",
+      "role": "{role}: {count}"
+    },
+    "kinds": {
+      "members": "Mitglieder",
+      "humans": "Menschen",
+      "bots": "Bots",
+      "boosts": "Boosts",
+      "role": "Mitglieder mit einer Rolle"
+    },
+    "config": {
+      "noRole": "Wähl mit der Option `rolle` die Rolle, deren Mitglieder er zählt.",
+      "maximum": "Ein Server kann {{max}} Statistik-Kanäle haben. Lösch einen, um Platz zu machen.",
+      "permissions": "Ich brauche dort diese Berechtigungen, um ihn zu erstellen: {{permissions}}",
+      "failed": "Discord hat mich den Kanal nicht erstellen lassen. Prüf meine Berechtigungen und versuch es noch mal."
+    },
+    "list": {
+      "title": "### {{icon.chart-column}} Statistik-Kanäle",
+      "description": "Sprachkanäle, deren Namen eine Zahl des Servers zeigen, wie `Mitglieder: 269`. Niemand kann ihnen beitreten.",
+      "count": "Statistik-Kanäle: **{{count}}/{{max}}**",
+      "enabled": {
+        "label": "Statistik-Kanäle",
+        "description": "Ob ihre Namen aktuell gehalten werden. Ausgeschaltet behalten sie den Namen, den sie haben"
+      },
+      "none": "Es gibt noch keine Statistik-Kanäle. Erstell einen mit {{command.stats-config create}}.",
+      "item": "{{channel}} · {{kind}}",
+      "placeholder": "Wähl einen zum Ändern"
+    },
+    "settings": {
+      "title": "### {{icon.chart-column}} Statistik-Kanal-Einstellungen",
+      "header": "{{channel}} wird alle paar Minuten umbenannt, wenn sich seine Zahl ändert.",
+      "back": "Alle Statistik-Kanäle",
+      "delete": "Statistik-Kanal löschen",
+      "deleteQuestion": "Den Statistik-Kanal {{channel}} löschen? Sein Sprachkanal wird auch gelöscht.",
+      "deleteConfirm": "Löschen",
+      "keep": "Behalten",
+      "deleted": "Der Statistik-Kanal {{channel}} wurde gelöscht.",
+      "kind": {
+        "label": "Zählt",
+        "description": "Die Zahl, die sein Name zeigt."
+      },
+      "role": {
+        "label": "Rolle",
+        "description": "Die Rolle, deren Mitglieder er zählt."
+      },
+      "name": {
+        "label": "Name",
+        "description": "Der Name des Kanals. {count} ist die Zahl und {role} der Name der Rolle.",
+        "noCount": "Der Name braucht {count}, dort steht die Zahl."
+      },
+      "tips": [
+        "Discord lässt einen Kanal nur zweimal in 10 Minuten umbenennen, also kann eine Zahl ein paar Minuten brauchen.",
+        "Wenn du den Sprachkanal in Discord löschst, wird auch der Statistik-Kanal gelöscht."
+      ]
     }
   }
 }

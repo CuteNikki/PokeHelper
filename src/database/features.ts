@@ -2,7 +2,7 @@ import type { FeaturesAnswer, FeatureState } from 'api/types';
 
 import { prisma } from 'database/index';
 
-/** The switches for all role menus, voice channels, sticky messages, giveaways, tickets and tags of a server, and for everything about new members. */
+/** The switches for all role menus, voice channels, sticky messages, giveaways, tickets, tags and stats channels of a server, and for everything about new members. */
 export interface FeatureSwitches {
   roleMenusEnabled: boolean;
   tempVoiceEnabled: boolean;
@@ -10,6 +10,7 @@ export interface FeatureSwitches {
   giveawaysEnabled: boolean;
   ticketsEnabled: boolean;
   tagsEnabled: boolean;
+  statsChannelsEnabled: boolean;
 }
 
 /** Everything is on until a server turns it off, also for servers the bot doesn't know yet. */
@@ -20,6 +21,7 @@ const ALL_ON = {
   giveawaysEnabled: true,
   ticketsEnabled: true,
   tagsEnabled: true,
+  statsChannelsEnabled: true,
 } as const satisfies FeatureSwitches;
 
 /** Selects all of them. */
@@ -67,6 +69,7 @@ const getFeatureOverview = (guildId: string) =>
           giveaways: { where: { status: 'active' } },
           customMessages: true,
           tags: true,
+          statsChannels: true,
         },
       },
     },
@@ -125,6 +128,11 @@ export async function getFeatureStates(guildId: string): Promise<FeaturesAnswer>
     'custom-messages': { on: messages > 0, count: messages, enabled: null },
     // Can be used as soon as one is made, so it's on without any, like giveaways
     tags: { on: switches.tagsEnabled, count: counts?.tags ?? 0, enabled: switches.tagsEnabled },
+    'stats-channels': {
+      on: switches.statsChannelsEnabled && (counts?.statsChannels ?? 0) > 0,
+      count: counts?.statsChannels ?? 0,
+      enabled: (counts?.statsChannels ?? 0) > 0 ? switches.statsChannelsEnabled : null,
+    },
     // Can be started any time, so it's on without a running one
     giveaways: { on: switches.giveawaysEnabled, count: counts?.giveaways ?? 0, enabled: switches.giveawaysEnabled },
   };

@@ -160,15 +160,17 @@ model Guild {
   leftAt DateTime? // when the bot was removed from the guild, after which its data is deleted unless the bot is added back
 
   // Switches for all role menus, all voice channels and all sticky messages at once. Each menu and join channel also has its own
-  roleMenusEnabled Boolean @default(true)
-  tempVoiceEnabled Boolean @default(true)
-  stickiesEnabled  Boolean @default(true)
+  roleMenusEnabled     Boolean @default(true)
+  tempVoiceEnabled     Boolean @default(true)
+  stickiesEnabled      Boolean @default(true)
   // Switch for giveaways. While off, none can be started or entered, and running ones wait with their draw until it's back on
-  giveawaysEnabled Boolean @default(true)
+  giveawaysEnabled     Boolean @default(true)
   // Switch for tickets. While off, none can be opened, and open ones stay as they are
-  ticketsEnabled   Boolean @default(true)
+  ticketsEnabled       Boolean @default(true)
   // Switch for tags. While off, /tag posts none of them
-  tagsEnabled      Boolean @default(true)
+  tagsEnabled          Boolean @default(true)
+  // Whether stats channels keep their numbers up to date. Off, they keep the name they had
+  statsChannelsEnabled Boolean @default(true)
 
   // How many moderation cases the server has had, which numbers the next one. Never goes down, so deleted numbers aren't used again
   caseCount       Int @default(0)
@@ -202,6 +204,7 @@ model Guild {
   tickets           Ticket[]
   customMessages    CustomMessage[]
   tags              Tag[]
+  statsChannels     StatsChannel[]
   messageFiles      MessageFile[]
   birthdayRoles     BirthdayRole[]
   birthdayTasks     BirthdayTask[]
@@ -809,17 +812,17 @@ model Giveaway {
   status  GiveawayStatus @default(draft)
 
   // Where it's posted, who set it up, and who's hosting it
-  channelId String
+  channelId     String
   // The post. Null for drafts, and once the post is gone. For a reaction giveaway, the message it's on, someone else's, set from the draft on
-  messageId String? @unique
+  messageId     String? @unique
   // The emoji whose reactions on that message are the entries, as it's written in a message, like 🎉 or <:name:id>. Null for a giveaway
   // with its own post and a button to enter
   reactionEmoji String?
-  hostId    String
+  hostId        String
   // Who it's from as the post says it, which can be anyone or anything, like a team or a company. Null for whoever set it up
-  host      String?
+  host          String?
   // The server's language when it started, which the post and the messages to winners are in
-  locale    String
+  locale        String
 
   // What's given away
   prize           String
@@ -1365,4 +1368,35 @@ model ChangeEntry {
   @@index([guildId, createdAt])
   @@index([userId])
   @@index([createdAt])
+}
+
+// What a stats channel counts
+enum StatsKind {
+  // Everyone on the server, bots included
+  members
+  // Members who aren't bots
+  humans
+  bots
+  // The server's boosts
+  boosts
+  // Members with a role
+  role
+}
+
+// A voice channel the bot made, whose name shows a number of the server, like "Members: 269"
+model StatsChannel {
+  id        String    @id @default(cuid())
+  channelId String    @unique
+  kind      StatsKind
+  // The role whose members are counted, for the role kind
+  roleId    String?
+  // The channel's name, with {count} for the number and {role} for the role's name
+  name      String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  guildId String
+  guild   Guild  @relation(fields: [guildId], references: [guildId], onDelete: Cascade)
+
+  @@index([guildId])
 }

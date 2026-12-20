@@ -22,6 +22,7 @@ import { myBirthdaySettings } from 'settings/myBirthday';
 import { getRoleMenuSettings, ROLE_MENU_PANEL_PREFIX } from 'settings/roleMenu';
 import { starboardSettings } from 'settings/starboard';
 import { suggestionSettings } from 'settings/suggestions';
+import { getStatsSettings, STATS_PANEL_PREFIX } from 'settings/statsChannels';
 import { getTagSettings, TAG_PANEL_PREFIX } from 'settings/tags';
 import { getTempVoiceSettings, TEMP_VOICE_PANEL_PREFIX } from 'settings/tempVoice';
 import { getTicketPanelSettings, getTicketTypeSettings, TICKET_PANEL_PREFIX, TICKET_TYPE_PREFIX } from 'settings/tickets';
@@ -61,6 +62,7 @@ function getSettingsPanel(id: string) {
   if (id.startsWith(TICKET_TYPE_PREFIX)) return getTicketTypeSettings(id.slice(TICKET_TYPE_PREFIX.length));
   if (id.startsWith(CUSTOM_MESSAGE_PANEL_PREFIX)) return getCustomMessageSettings(id.slice(CUSTOM_MESSAGE_PANEL_PREFIX.length));
   if (id.startsWith(TAG_PANEL_PREFIX)) return getTagSettings(id.slice(TAG_PANEL_PREFIX.length));
+  if (id.startsWith(STATS_PANEL_PREFIX)) return getStatsSettings(id.slice(STATS_PANEL_PREFIX.length));
   return panels.find((panel) => panel.id === id);
 }
 
@@ -199,6 +201,7 @@ const PANELS_BY_PAGE: Record<string, () => SettingsPanel> = {
   tags: () => getTagSettings(''),
   messages: () => getCustomMessageSettings(''),
   'temporary-voice': () => getTempVoiceSettings(''),
+  'stats-channels': () => getStatsSettings(''),
   'bot-look': () => botLookSettings,
 };
 

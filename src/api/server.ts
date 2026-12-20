@@ -84,6 +84,7 @@ import { createTagHere, getTagList, getTagPage, removeTag, saveTagPage } from 'a
 import { getOverview } from 'api/overview';
 import { getCaseList, getCasePage, liftCaseHere, removeCase, saveCaseEnd, saveCaseReason } from 'api/cases';
 import { getStickies, saveStickies } from 'api/sticky';
+import { getStats, saveStats } from 'api/statsChannels';
 import { getTempVoice, saveTempVoice } from 'api/tempVoice';
 import {
   createTicketPanelHere,
@@ -361,6 +362,10 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
           return getStickies(access);
         case 'PUT sticky-messages':
           return saveStickies(access, await body());
+        case 'GET stats-channels':
+          return getStats(access);
+        case 'PUT stats-channels':
+          return saveStats(access, await body());
         case 'GET temporary-voice':
           return getTempVoice(access);
         case 'PUT temporary-voice':

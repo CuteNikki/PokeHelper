@@ -82,6 +82,7 @@ const SETTINGS = [
   'logs.settings.events',
   'roleMenu.settings',
   'starboard.settings',
+  'statsChannels.settings',
   'suggestions.settings',
   'tags.settings',
   'tempVoice.config',

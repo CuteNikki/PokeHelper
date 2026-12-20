@@ -1273,5 +1273,46 @@
         }
       }
     }
+  },
+  "stats-config": {
+    "name": "statistik-einstellungen",
+    "description": "Richte Kanäle ein, deren Namen Zahlen des Servers zeigen",
+    "options": {
+      "create": {
+        "name": "erstellen",
+        "description": "Erstell einen Kanal, dessen Name eine Zahl des Servers zeigt",
+        "options": {
+          "count": {
+            "name": "zahl",
+            "description": "Was sein Name zählt",
+            "choices": {
+              "members": "Mitglieder",
+              "humans": "Menschen",
+              "bots": "Bots",
+              "boosts": "Boosts",
+              "role": "Mitglieder mit einer Rolle"
+            }
+          },
+          "role": {
+            "name": "rolle",
+            "description": "Die Rolle, deren Mitglieder er zählt, wenn er Mitglieder mit einer Rolle zählt"
+          },
+          "category": {
+            "name": "kategorie",
+            "description": "Die Kategorie, in die er kommt. Lass es weg für ganz oben im Server"
+          }
+        }
+      },
+      "settings": {
+        "name": "einstellungen",
+        "description": "Ändere einen Statistik-Kanal oder sieh dir alle an",
+        "options": {
+          "channel": {
+            "name": "kanal",
+            "description": "Der Statistik-Kanal, den du ändern willst. Lass es weg, um alle zu sehen"
+          }
+        }
+      }
+    }
   }
 }

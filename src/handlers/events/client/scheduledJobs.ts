@@ -12,6 +12,7 @@ import { runVoiceXpJob } from 'utility/leveling/voice';
 import { runTempBanJob } from 'utility/moderation/tempBans';
 import { runReminderJob } from 'utility/reminders/job';
 import { runProfileThemeJob } from 'utility/profileTheme';
+import { runStatsJob, STATS_INTERVAL } from 'utility/statsChannels';
 import { runStatusSampleJob } from 'utility/statusHistory';
 import { forgetOldUnposted } from 'utility/starboard';
 import { runHistoryCleanup } from 'utility/history';
@@ -51,6 +52,7 @@ export default new Event({
     scheduleJob('profile theme', JOB_INTERVAL, () => runProfileThemeJob(client));
     // Often, as reminders are often only minutes away
     scheduleJob('reminders', REMINDER_INTERVAL, () => runReminderJob(client));
+    scheduleJob('stats channels', STATS_INTERVAL, () => runStatsJob(client));
     scheduleJob('temporary bans', TEMP_BAN_INTERVAL, () => runTempBanJob(client));
     scheduleJob('starboard cleanup', DAY, forgetOldUnposted);
     scheduleJob('giveaway posts', GIVEAWAY_POST_INTERVAL, () => flushPosts(client));

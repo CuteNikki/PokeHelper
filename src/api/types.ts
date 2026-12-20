@@ -287,7 +287,8 @@ export type FeatureName =
   | 'giveaways'
   | 'tickets'
   | 'custom-messages'
-  | 'tags';
+  | 'tags'
+  | 'stats-channels';
 
 export interface FeatureState {
   /** Whether it does something there: it's turned on and has what it needs, like a channel. */
@@ -1070,6 +1071,50 @@ export interface TagAnswer {
 
 export interface TagSaveInput {
   settings: TagSettings;
+  version: string;
+}
+
+/** What a stats channel counts. */
+export type StatsKind = 'members' | 'humans' | 'bots' | 'boosts' | 'role';
+
+export interface StatsChannelSettings {
+  /** Made up by the page for a new one, until it's saved. */
+  id: string;
+  /** Its voice channel, or null for a new one, which the bot makes when it's saved. */
+  channelId: string | null;
+  kind: StatsKind;
+  /** The role whose members it counts, for the role kind. */
+  roleId: string | null;
+  /** Its name, with {count} for the number and {role} for the role's name. */
+  name: string;
+  /** Where a new one is made, or null for the top of the server. Only for new ones. */
+  categoryId: string | null;
+}
+
+export interface StatsPageSettings {
+  /** Whether their names are kept up to date, which the feature's switch decides. */
+  enabled: boolean;
+  /** In the order they were made. */
+  channels: StatsChannelSettings[];
+}
+
+/** GET and PUT /servers/:id/stats-channels. */
+export interface StatsAnswer {
+  settings: StatsPageSettings;
+  version: string;
+  limits: { channels: number; name: number };
+  /** What each kind counts right now, for the names' previews, and each role's members. */
+  counts: Record<Exclude<StatsKind, 'role'>, number> & { roles: Record<string, number> };
+  /** The name a new one of each kind starts with, in the server's language. */
+  defaults: Record<StatsKind, string>;
+  /** Categories where the bot can't make them. */
+  blockedCategories: string[];
+  /** Whether it can make them outside of any category. */
+  canUseServer: boolean;
+}
+
+export interface StatsSaveInput {
+  settings: StatsPageSettings;
   version: string;
 }
 

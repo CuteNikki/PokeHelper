@@ -1515,6 +1515,52 @@
       ]
     },
     {
+      "id": "stats-config",
+      "name": "stats-config",
+      "category": "stats-channels",
+      "kind": "slash",
+      "description": "Set up channels whose names show numbers of the server",
+      "permissions": "Manage Channels",
+      "everywhere": false,
+      "options": [],
+      "subcommands": [
+        {
+          "id": "create",
+          "name": "create",
+          "description": "Make a channel whose name shows a number of the server",
+          "options": [
+            {
+              "name": "count",
+              "description": "What its name counts",
+              "required": true
+            },
+            {
+              "name": "role",
+              "description": "The role whose members it counts, when it counts members with a role",
+              "required": false
+            },
+            {
+              "name": "category",
+              "description": "The category it goes in. Leave it out for the top of the server",
+              "required": false
+            }
+          ]
+        },
+        {
+          "id": "settings",
+          "name": "settings",
+          "description": "Change a stats channel, or see them all",
+          "options": [
+            {
+              "name": "channel",
+              "description": "The stats channel to change. Leave it out to see them all",
+              "required": false
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "sticky",
       "name": "sticky",
       "category": "sticky-messages",
@@ -2312,6 +2358,20 @@
       {
         "label": "Ignored Channels",
         "description": "Reactions in these channels, or in the channels of these categories, don't count."
+      }
+    ],
+    "statsChannels.settings": [
+      {
+        "label": "Counts",
+        "description": "The number its name shows."
+      },
+      {
+        "label": "Role",
+        "description": "The role whose members it counts."
+      },
+      {
+        "label": "Name",
+        "description": "The channel's name. {count} is the number, and {role} the role's name."
       }
     ],
     "suggestions.settings": [

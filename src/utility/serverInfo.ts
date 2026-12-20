@@ -73,6 +73,7 @@ const FEATURES = {
   tickets: 'ticketPanels',
   logs: null,
   'temporary-voice': 'joinChannels',
+  'stats-channels': 'statsChannels',
 } as const satisfies Partial<Record<FeatureName, string | null>>;
 
 /** Each feature as a line with whether it's on, and how many there are of the ones a server can have several of. */
