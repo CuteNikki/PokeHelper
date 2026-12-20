@@ -1598,6 +1598,58 @@
       ]
     },
     {
+      "id": "tag",
+      "name": "tag",
+      "category": "tags",
+      "kind": "slash",
+      "description": "Poste eine der Antworten, die auf diesem Server gespeichert sind",
+      "permissions": null,
+      "everywhere": false,
+      "options": [
+        {
+          "name": "name",
+          "description": "Der Tag, der gepostet wird",
+          "required": true
+        },
+        {
+          "name": "für",
+          "description": "Für wen er ist, wer gepingt wird",
+          "required": false
+        }
+      ],
+      "subcommands": []
+    },
+    {
+      "id": "tag-config",
+      "name": "tag-einstellungen",
+      "category": "tags",
+      "kind": "slash",
+      "description": "Speichere Antworten, die Mitglieder mit /tag posten, wie Regeln oder wie man beitritt",
+      "permissions": "Server verwalten",
+      "everywhere": false,
+      "options": [],
+      "subcommands": [
+        {
+          "id": "create",
+          "name": "erstellen",
+          "description": "Erstell einen Tag mit Name und Text",
+          "options": []
+        },
+        {
+          "id": "edit",
+          "name": "bearbeiten",
+          "description": "Ändere oder lösch einen Tag oder sieh dir alle an",
+          "options": [
+            {
+              "name": "tag",
+              "description": "Der Tag, den du ändern willst. Lass es weg, um alle zu sehen",
+              "required": false
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "voice",
       "name": "sprachkanal",
       "category": "temp-voice",

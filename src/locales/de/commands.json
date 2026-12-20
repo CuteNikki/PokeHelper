@@ -1239,5 +1239,39 @@
         "description": "Setz den Bot auf diesem Server auf sein globales Aussehen zurück"
       }
     }
+  },
+  "tag": {
+    "name": "tag",
+    "description": "Poste eine der Antworten, die auf diesem Server gespeichert sind",
+    "options": {
+      "name": {
+        "name": "name",
+        "description": "Der Tag, der gepostet wird"
+      },
+      "for": {
+        "name": "für",
+        "description": "Für wen er ist, wer gepingt wird"
+      }
+    }
+  },
+  "tag-config": {
+    "name": "tag-einstellungen",
+    "description": "Speichere Antworten, die Mitglieder mit /tag posten, wie Regeln oder wie man beitritt",
+    "options": {
+      "create": {
+        "name": "erstellen",
+        "description": "Erstell einen Tag mit Name und Text"
+      },
+      "edit": {
+        "name": "bearbeiten",
+        "description": "Ändere oder lösch einen Tag oder sieh dir alle an",
+        "options": {
+          "tag": {
+            "name": "tag",
+            "description": "Der Tag, den du ändern willst. Lass es weg, um alle zu sehen"
+          }
+        }
+      }
+    }
   }
 }

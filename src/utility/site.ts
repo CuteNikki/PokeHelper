@@ -13,5 +13,8 @@ export const roleMenuPageUrl = (guildId: string, menuId: string) => `${SITE_URL}
 export const ticketPageUrl = (guildId: string, panelId: string, typeId?: string) =>
   `${SITE_URL}/dashboard/${guildId}/tickets/${panelId}${typeId ? `/${typeId}` : ''}`;
 
+/** The page of a server's dashboard where a tag is built. */
+export const tagPageUrl = (guildId: string, tagId: string) => `${SITE_URL}/dashboard/${guildId}/tags/${tagId}`;
+
 /** The page of a server's dashboard where the welcome and leave messages are set up. */
 export const welcomePageUrl = (guildId: string) => `${SITE_URL}/dashboard/${guildId}/welcome`;

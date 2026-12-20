@@ -5,6 +5,7 @@ import { Event } from 'classes/base/event';
 import { handleSettingsModal } from 'settings/index';
 import { ROLE_MENU_CUSTOM_ID } from 'settings/roleMenu';
 import { TICKET_CONFIG_ID } from 'settings/tickets';
+import { TAG_CONFIG_ID } from 'settings/tags';
 
 import { COUNTING_PAGE_MODAL_PREFIX, handleCountingPageModal } from 'utility/counting/pages';
 import { FRIEND_CODES_COPY_MODAL_ID } from 'utility/friendCodeView';
@@ -36,6 +37,7 @@ import { handleTempVoiceModal } from 'utility/tempVoice/controls';
 import { TEMP_VOICE_EDIT_MODAL_PREFIX } from 'utility/tempVoice/panel';
 import { handleCloseModal, TICKET_CLOSE_MODAL_ID } from 'utility/tickets/interactions';
 import { handleTicketForm, TICKET_FORM_PREFIX } from 'utility/tickets/open';
+import { handleNewTagModal } from 'utility/tagSetup';
 import { handleNewTicketTypeModal } from 'utility/tickets/setup';
 
 /** A popup's handler: what its custom ID starts with or is, and the name its usage is counted as, by feature and action like buttons. */
@@ -68,6 +70,7 @@ const ROUTES: PopupRoute[] = [
   { name: 'moderation/casesPage', matches: startsWith(CASES_PREFIX), handle: handleCasesModal },
   { name: 'general/serverInfoPage', matches: startsWith(SERVER_INFO_PAGE_MODAL_PREFIX), handle: handleServerInfoModal },
   { name: 'tickets/newType', matches: startsWith(TICKET_CONFIG_ID.newType), handle: handleNewTicketTypeModal },
+  { name: 'tags/new', matches: (customId) => customId === TAG_CONFIG_ID.new, handle: handleNewTagModal },
   { name: 'tickets/open', matches: startsWith(TICKET_FORM_PREFIX), handle: handleTicketForm },
   { name: 'tickets/close', matches: is(TICKET_CLOSE_MODAL_ID), handle: handleCloseModal },
   { name: 'suggestions/new', matches: is(SUGGESTION_FORM_ID), handle: handleSuggestionForm },

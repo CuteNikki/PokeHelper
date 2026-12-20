@@ -1034,6 +1034,48 @@
       "failed": "Couldn't get **{{name}}** from Discord. Try uploading it again."
     }
   },
+  "tags": {
+    "notFound": "There's no tag called {{tag}} here. Pick one of the suggestions.",
+    "gone": "That tag was deleted.",
+    "list": {
+      "title": "### {{icon.tag}} Tags",
+      "count": "Tags: **{{count}}/{{max}}**",
+      "none": "There are no tags yet. Create one with the button below.",
+      "open": "Open one with {{command.tag-config edit}}.",
+      "create": "New tag"
+    },
+    "create": {
+      "title": "New tag",
+      "namePlaceholder": "Like rules",
+      "textPlaceholder": "What the bot posts",
+      "noText": "A tag needs a text.",
+      "full": "A server can have {{max}} tags. Delete one to make room."
+    },
+    "settings": {
+      "title": "### {{icon.tag}} Tag Settings",
+      "usage": "Members post it with {{command.tag}} `{{tag}}`.",
+      "back": "All tags",
+      "delete": "Delete tag",
+      "deleteQuestion": "Delete the tag `{{tag}}`? Members can't post it anymore.",
+      "deleteConfirm": "Delete",
+      "keep": "Keep it",
+      "deleted": "The tag `{{tag}}` was deleted.",
+      "name": {
+        "label": "Name",
+        "description": "What members write after {{command.tag}}. Letters, numbers, - and _.",
+        "invalid": "A tag's name can only have letters, numbers, - and _, up to 32 of them.",
+        "taken": "There's already a tag with that name."
+      },
+      "text": {
+        "label": "Text",
+        "description": "What the bot posts. Changes count right away."
+      },
+      "tips": [
+        "Add someone with the `for` option of {{command.tag}} to ping them, handy for answering the same question again.",
+        "On the dashboard, a tag can have pictures, buttons and boxes like a custom message."
+      ]
+    }
+  },
   "dev": {
     "reload": {
       "title": "### {{icon.refresh-cw}} Reloaded",
@@ -1204,6 +1246,7 @@
       "counting": "The counting game",
       "role-menu": "Roles to pick for yourself",
       "messages": "Messages built from text, pictures and buttons",
+      "tags": "Saved answers members post with one command",
       "temp-voice": "Voice channels of your own",
       "starboard": "Messages with the most reactions, collected",
       "suggestions": "Ideas for the server, voted on by everyone",
@@ -1226,6 +1269,7 @@
       "counting": "Counting",
       "role-menu": "Role menus",
       "messages": "Messages",
+      "tags": "Tags",
       "temp-voice": "Voice channels",
       "starboard": "Starboard",
       "suggestions": "Suggestions",

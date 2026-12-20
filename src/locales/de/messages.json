@@ -294,6 +294,7 @@
       "counting": "Das Zählspiel",
       "role-menu": "Rollen, die du dir selbst aussuchst",
       "messages": "Nachrichten aus Text, Bildern und Buttons",
+      "tags": "Gespeicherte Antworten, die Mitglieder mit einem Befehl posten",
       "temp-voice": "Eigene Sprachkanäle",
       "starboard": "Nachrichten mit den meisten Reaktionen, gesammelt",
       "suggestions": "Ideen für den Server, über die alle abstimmen",
@@ -316,6 +317,7 @@
       "counting": "Zählen",
       "role-menu": "Rollenmenüs",
       "messages": "Nachrichten",
+      "tags": "Tags",
       "temp-voice": "Sprachkanäle",
       "starboard": "Starboard",
       "suggestions": "Vorschläge",
@@ -2072,6 +2074,48 @@
       "notPicture": "**{{name}}** ist kein Bild. Lad ein PNG, JPEG, GIF oder WebP hoch.",
       "tooBig": "**{{name}}** ist größer als 10 MB, und mehr nimmt eine Nachricht nicht.",
       "failed": "Ich konnte **{{name}}** nicht von Discord holen. Lad es nochmal hoch."
+    }
+  },
+  "tags": {
+    "notFound": "Hier gibt es keinen Tag namens {{tag}}. Wähl einen der Vorschläge.",
+    "gone": "Dieser Tag wurde gelöscht.",
+    "list": {
+      "title": "### {{icon.tag}} Tags",
+      "count": "Tags: **{{count}}/{{max}}**",
+      "none": "Es gibt noch keine Tags. Erstell einen mit dem Button unten.",
+      "open": "Öffne einen mit {{command.tag-config edit}}.",
+      "create": "Neuer Tag"
+    },
+    "create": {
+      "title": "Neuer Tag",
+      "namePlaceholder": "Zum Beispiel regeln",
+      "textPlaceholder": "Was der Bot postet",
+      "noText": "Ein Tag braucht einen Text.",
+      "full": "Ein Server kann {{max}} Tags haben. Lösch einen, um Platz zu machen."
+    },
+    "settings": {
+      "title": "### {{icon.tag}} Tag-Einstellungen",
+      "usage": "Mitglieder posten ihn mit {{command.tag}} `{{tag}}`.",
+      "back": "Alle Tags",
+      "delete": "Tag löschen",
+      "deleteQuestion": "Den Tag `{{tag}}` löschen? Mitglieder können ihn dann nicht mehr posten.",
+      "deleteConfirm": "Löschen",
+      "keep": "Behalten",
+      "deleted": "Der Tag `{{tag}}` wurde gelöscht.",
+      "name": {
+        "label": "Name",
+        "description": "Was Mitglieder nach {{command.tag}} schreiben. Buchstaben, Zahlen, - und _.",
+        "invalid": "Der Name eines Tags kann nur Buchstaben, Zahlen, - und _ haben, bis zu 32.",
+        "taken": "Es gibt schon einen Tag mit diesem Namen."
+      },
+      "text": {
+        "label": "Text",
+        "description": "Was der Bot postet. Änderungen gelten sofort."
+      },
+      "tips": [
+        "Mit der Option `für` von {{command.tag}} pingst du jemanden dazu, praktisch, wenn dieselbe Frage wieder kommt.",
+        "Im Dashboard kann ein Tag Bilder, Buttons und Boxen haben wie eine eigene Nachricht."
+      ]
     }
   },
   "birthday": {

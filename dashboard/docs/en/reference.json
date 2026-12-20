@@ -1598,6 +1598,58 @@
       ]
     },
     {
+      "id": "tag",
+      "name": "tag",
+      "category": "tags",
+      "kind": "slash",
+      "description": "Post one of the answers saved on this server",
+      "permissions": null,
+      "everywhere": false,
+      "options": [
+        {
+          "name": "name",
+          "description": "The tag to post",
+          "required": true
+        },
+        {
+          "name": "for",
+          "description": "Who it is for, who gets pinged",
+          "required": false
+        }
+      ],
+      "subcommands": []
+    },
+    {
+      "id": "tag-config",
+      "name": "tag-config",
+      "category": "tags",
+      "kind": "slash",
+      "description": "Save answers members post with /tag, like rules or how to join",
+      "permissions": "Manage Server",
+      "everywhere": false,
+      "options": [],
+      "subcommands": [
+        {
+          "id": "create",
+          "name": "create",
+          "description": "Create a tag with its name and text",
+          "options": []
+        },
+        {
+          "id": "edit",
+          "name": "edit",
+          "description": "Change or delete a tag, or see them all",
+          "options": [
+            {
+              "name": "tag",
+              "description": "The tag to change. Leave it out to see them all",
+              "required": false
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "voice",
       "name": "voice",
       "category": "temp-voice",
