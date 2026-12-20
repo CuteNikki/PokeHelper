@@ -111,7 +111,16 @@
       "usingDefault": "Uses the default text",
       "lockedEmoji": "This emoji is locked, as the server lost the boosts it needs. Until they're back, I post without it or with a standard emoji instead."
     },
-    "tips": "**{{icon.lightbulb}} Good to know**"
+    "tips": "**{{icon.lightbulb}} Good to know**",
+    "picture": {
+      "own": "Own picture",
+      "change": "Change",
+      "uploadLabel": "Picture",
+      "uploadDescription": "A PNG, JPEG, GIF or WebP. Send it without one to keep what there is.",
+      "notPicture": "That file isn't a picture. Upload a PNG, JPEG, GIF or WebP.",
+      "tooBig": "That picture is too big, it can be {{size}} MB at most.",
+      "failed": "I couldn't get that picture from Discord. Try uploading it again."
+    }
   },
   "state": {
     "yes": "Yes",

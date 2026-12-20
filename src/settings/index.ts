@@ -1,4 +1,13 @@
-import { MessageFlags, type AnySelectMenuInteraction, type ButtonInteraction, type ModalSubmitInteraction } from 'discord.js';
+import {
+  CheckboxBuilder,
+  FileUploadBuilder,
+  LabelBuilder,
+  MessageFlags,
+  ModalBuilder,
+  type AnySelectMenuInteraction,
+  type ButtonInteraction,
+  type ModalSubmitInteraction,
+} from 'discord.js';
 import { getTranslate, type Translate } from 'utility/i18next';
 import { buildTextModal } from 'utility/modal';
 
@@ -18,7 +27,8 @@ import { getTicketPanelSettings, getTicketTypeSettings, TICKET_PANEL_PREFIX, TIC
 import { welcomeSettings } from 'settings/welcome';
 
 import { createResponse, sendError } from 'utility/response';
-import { parseSettingsCustomId, settingsContext, type SettingsInput, type SettingsModal, type SettingsPanel } from 'utility/settings';
+import { DiscordLimits } from 'utility/discordLimits';
+import { parseSettingsCustomId, settingsContext, SettingsRefusal, type SettingsInput, type SettingsModal, type SettingsPanel } from 'utility/settings';
 
 /** Every settings panel, so their buttons and selects can find them by ID. Role menus, join channels, giveaways, ticket panels, ticket types and custom messages have one per item. */
 const panels: SettingsPanel[] = [
@@ -34,6 +44,9 @@ const panels: SettingsPanel[] = [
 ];
 
 const MODAL_INPUT_ID = 'value';
+/** The upload of a picture popup, and its box that takes the picture off. */
+const MODAL_UPLOAD_ID = 'upload';
+const MODAL_CLEAR_ID = 'clear';
 /** The most characters typed into a popup, unless it says otherwise. */
 const DEFAULT_INPUT_LENGTH = 20;
 
@@ -70,8 +83,14 @@ async function saveAndRender(interaction: PanelInteraction, panel: SettingsPanel
   if (!interaction.deferred) await interaction.deferUpdate();
   const context = settingsContext(interaction);
   if (save) {
-    await save();
-    await panel.onSaved?.(context);
+    try {
+      await save();
+      await panel.onSaved?.(context);
+    } catch (error) {
+      if (!(error instanceof SettingsRefusal)) throw error;
+      // Shown again all the same, as some of it may have been saved, and it can be tried again from there
+      await sendError(interaction, error.reason(t));
+    }
   }
   await interaction.editReply(await panel.render(context, t, page));
 }
@@ -118,12 +137,35 @@ export async function handleSettingsModal(interaction: ModalSubmitInteraction) {
 
   // Answered before the settings are loaded, which can take a moment
   await interaction.deferUpdate();
-  const result = await panel.submitModal(settingsContext(interaction), id, interaction.fields.getTextInputValue(MODAL_INPUT_ID), t);
+  const { fields } = interaction;
+  // Text popups have a text and picture popups an upload, but which one isn't in the custom ID
+  const input = {
+    text: fields.fields.has(MODAL_INPUT_ID) ? fields.getTextInputValue(MODAL_INPUT_ID) : '',
+    files: fields.fields.has(MODAL_UPLOAD_ID) ? [...(fields.getUploadedFiles(MODAL_UPLOAD_ID)?.values() ?? [])] : [],
+    clear: fields.fields.has(MODAL_CLEAR_ID) && fields.getCheckbox(MODAL_CLEAR_ID),
+  };
+  const result = await panel.submitModal(settingsContext(interaction), id, input, t);
   if (result.error) return sendError(interaction, result.error);
   await saveAndRender(interaction, panel, result.page, result.save, t);
 }
 
 function buildModal(modal: SettingsModal) {
+  if (modal.upload) {
+    return new ModalBuilder()
+      .setCustomId(modal.customId)
+      .setTitle(modal.title.slice(0, DiscordLimits.modalTitleLength))
+      .addLabelComponents(
+        new LabelBuilder()
+          .setLabel(modal.label.slice(0, DiscordLimits.modalLabelLength))
+          .setDescription(modal.upload.description)
+          .setFileUploadComponent(
+            new FileUploadBuilder().setCustomId(MODAL_UPLOAD_ID).setFileTypes('image').setMinValues(0).setMaxValues(1).setRequired(false),
+          ),
+        new LabelBuilder()
+          .setLabel(modal.upload.clearLabel.slice(0, DiscordLimits.modalLabelLength))
+          .setCheckboxComponent(new CheckboxBuilder().setCustomId(MODAL_CLEAR_ID).setDefault(false)),
+      );
+  }
   return buildTextModal({
     customId: modal.customId,
     title: modal.title,

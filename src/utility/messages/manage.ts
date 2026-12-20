@@ -152,7 +152,7 @@ export async function replaceDraft(
 }
 
 /** Get a file from Discord with its type, or null if that fails, takes too long, or it's bigger than a message takes. */
-async function download(url: string): Promise<{ data: Uint8Array<ArrayBuffer>; contentType: string } | null> {
+export async function download(url: string): Promise<{ data: Uint8Array<ArrayBuffer>; contentType: string } | null> {
   try {
     const response = await fetch(url, { signal: AbortSignal.timeout(UPLOAD_FETCH_TIMEOUT) });
     if (!response.ok || Number(response.headers.get('content-length')) > DiscordLimits.uploadSize) {
@@ -162,7 +162,7 @@ async function download(url: string): Promise<{ data: Uint8Array<ArrayBuffer>; c
     const data = new Uint8Array(await response.arrayBuffer());
     return { data, contentType: response.headers.get('content-type')?.split(';')[0] ?? '' };
   } catch (error) {
-    logger.warn(error, 'Failed to get an upload for a custom message');
+    logger.warn(error, 'Failed to get an upload from Discord');
     return null;
   }
 }

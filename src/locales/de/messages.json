@@ -111,7 +111,16 @@
       "usingDefault": "Nutzt den Standardtext",
       "lockedEmoji": "Dieses Emoji ist gesperrt, weil der Server die nötigen Boosts verloren hat. Bis sie zurück sind, poste ich ohne es oder mit einem Standard-Emoji."
     },
-    "tips": "**{{icon.lightbulb}} Gut zu wissen**"
+    "tips": "**{{icon.lightbulb}} Gut zu wissen**",
+    "picture": {
+      "own": "Eigenes Bild",
+      "change": "Ändern",
+      "uploadLabel": "Bild",
+      "uploadDescription": "Ein PNG, JPEG, GIF oder WebP. Schick es ohne eins ab, um das jetzige zu behalten.",
+      "notPicture": "Diese Datei ist kein Bild. Lad ein PNG, JPEG, GIF oder WebP hoch.",
+      "tooBig": "Das Bild ist zu groß, es darf höchstens {{size}} MB haben.",
+      "failed": "Ich konnte das Bild nicht von Discord holen. Lad es nochmal hoch."
+    }
   },
   "state": {
     "yes": "Ja",

@@ -1,10 +1,11 @@
-import { beforeAll, describe, expect, test } from 'bun:test';
+import { afterEach, beforeAll, describe, expect, spyOn, test } from 'bun:test';
 import {
   ChannelType,
   Collection,
   ComponentType,
   SelectMenuDefaultValueType,
   type APIContainerComponent,
+  type Attachment,
   type Client,
   type Guild,
   type GuildMember,
@@ -14,8 +15,10 @@ import { getTranslate, initI18Next } from 'utility/i18next';
 import {
   createSettingsPanel,
   parseSettingsCustomId,
+  SettingsRefusal,
   tipsFor,
   type Entry,
+  type ModalInput,
   type SettingsContext,
   type SettingsInput,
   type SettingsModal,
@@ -247,9 +250,12 @@ async function use(panel: ReturnType<typeof createTestPanel>['panel'], customId:
   return result;
 }
 
+/** What a text popup sends with what was typed. */
+const typed = (text: string): ModalInput => ({ text, files: [], clear: false });
+
 /** Submit a popup, saving the value if it's valid. Returns the error, or null when it was saved. */
 async function submit(modal: SettingsModal, input: string) {
-  const result = modal.submit(input);
+  const result = modal.submit(typed(input));
   if ('error' in result) return result.error;
   await result.save();
   return null;
@@ -463,12 +469,12 @@ describe('settings panel', () => {
 
       // A new panel, like after a restart, knows what the popup was for from its custom ID alone
       const { panel, getConfig } = createTestPanel(baseConfig);
-      const result = await panel.submitModal(inGuild(fakeGuild()), parseSettingsCustomId(modal!.customId)!, '12', t);
+      const result = await panel.submitModal(inGuild(fakeGuild()), parseSettingsCustomId(modal!.customId)!, typed('12'), t);
       await result.save?.();
       expect(getConfig().rewards).toEqual([{ targetId: '6', value: 12 }]);
 
       const text = await use(panel, 'settings:test:text:title');
-      await (await panel.submitModal(inGuild(fakeGuild()), parseSettingsCustomId(text.modal!.customId)!, 'Later', t)).save?.();
+      await (await panel.submitModal(inGuild(fakeGuild()), parseSettingsCustomId(text.modal!.customId)!, typed('Later'), t)).save?.();
       expect(getConfig().title).toBe('Later');
     });
 
@@ -476,7 +482,7 @@ describe('settings panel', () => {
       const { panel, getConfig } = createTestPanel(baseConfig);
       const { modal } = await use(panel, 'settings:test:lists:rewards:add', { type: 'select', values: ['6'] });
 
-      const result = await panel.submitModal(inGuild(fakeGuild()), parseSettingsCustomId(modal!.customId)!, 'abc', getTranslate('en'));
+      const result = await panel.submitModal(inGuild(fakeGuild()), parseSettingsCustomId(modal!.customId)!, typed('abc'), getTranslate('en'));
       expect(result.error).toBe('Not a level');
       expect(result.save).toBeUndefined();
       expect(getConfig().rewards).toEqual([]);
@@ -639,7 +645,7 @@ describe('roles the bot has to give', () => {
       const guild = fakeGuild({ roleIds: ['7'] });
       const id = parseSettingsCustomId('settings:test:lists:rewards:7:modal')!;
 
-      const result = await panel.submitModal(inGuild(guild, member(guild, 'someone', 1)), id, '5', getTranslate('en'));
+      const result = await panel.submitModal(inGuild(guild, member(guild, 'someone', 1)), id, typed('5'), getTranslate('en'));
       expect(result.error).toContain('below your own highest role');
       expect(getConfig().rewards).toEqual([]);
     });
@@ -732,8 +738,8 @@ describe('personal panels', () => {
 
     const { modal } = await panel.handle(inDms('ann'), parseSettingsCustomId('settings:profile:_:name')!, { type: 'button' }, t);
     expect(modal?.optional).toBe(false);
-    expect(modal!.submit('Ann 1')).toEqual({ error: 'Only letters' });
-    const result = await panel.submitModal(inDms('ann'), parseSettingsCustomId(modal!.customId)!, 'ann', t);
+    expect(modal!.submit(typed('Ann 1'))).toEqual({ error: 'Only letters' });
+    const result = await panel.submitModal(inDms('ann'), parseSettingsCustomId(modal!.customId)!, typed('ann'), t);
     await result.save?.();
 
     expect(profiles).toEqual({ ann: { name: 'ann', public: false, servers: [] } });
@@ -772,4 +778,87 @@ test('tips are the list, or the list of the page shown, and nothing when the tra
   // i18next answers with the key itself when there's no translation
   expect(tipsFor('starboard.tips', '_')).toEqual([]);
   expect(tipsFor(undefined, '_')).toEqual([]);
+});
+
+describe('picture settings', () => {
+  const PICTURE = 'https://cdn.example/avatar.png';
+  const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47]);
+
+  afterEach(() => spyOn(globalThis, 'fetch').mockRestore());
+
+  /** A panel with one picture, which notes every picture it's given. */
+  function createPicturePanel(initial: string | null) {
+    let url = initial;
+    const saved: (Uint8Array | null)[] = [];
+    const panel = createSettingsPanel<{ url: string | null }>({
+      id: 'look',
+      title: () => 'Look',
+      permissions: ['ManageGuild'],
+      load: () => Promise.resolve({ url }),
+      notConfigured: () => 'Not set up',
+      settings: [
+        {
+          type: 'picture',
+          key: 'avatar',
+          label: () => 'Avatar',
+          description: () => '',
+          none: () => 'Uses the global one',
+          clear: () => 'Use the global one',
+          maxSize: 100,
+          get: (config) => config.url,
+          set(_, picture) {
+            saved.push(picture);
+            url = picture ? PICTURE : null;
+            return Promise.resolve();
+          },
+        },
+      ],
+    });
+    return { panel, saved };
+  }
+
+  const file = (changes: Partial<Attachment> = {}) => ({ url: 'https://cdn.example/upload.png', contentType: 'image/png', size: 4, ...changes }) as Attachment;
+
+  async function submitPicture(panel: ReturnType<typeof createPicturePanel>['panel'], input: Partial<ModalInput>) {
+    const t = getTranslate('en');
+    const { modal } = await panel.handle(inGuild(fakeGuild()), parseSettingsCustomId('settings:look:_:avatar:-:-')!, { type: 'button' }, t);
+    expect(modal?.upload).toBeDefined();
+    return panel.submitModal(inGuild(fakeGuild()), parseSettingsCustomId(modal!.customId)!, { text: '', files: [], clear: false, ...input }, t);
+  }
+
+  test('show the picture there is, or what is worn without one', async () => {
+    const t = getTranslate('en');
+    expect(JSON.stringify(await createPicturePanel(PICTURE).panel.render(inGuild(fakeGuild()), t))).toContain(PICTURE);
+    expect(JSON.stringify(await createPicturePanel(null).panel.render(inGuild(fakeGuild()), t))).toContain('Uses the global one');
+  });
+
+  test('save an uploaded picture as it is', async () => {
+    spyOn(globalThis, 'fetch').mockResolvedValue(new Response(PNG));
+    const { panel, saved } = createPicturePanel(null);
+    await (await submitPicture(panel, { files: [file()] })).save?.();
+    expect(saved).toEqual([PNG]);
+  });
+
+  test('take the picture off with the box, and change nothing without a picture or the box', async () => {
+    const { panel, saved } = createPicturePanel(PICTURE);
+    await (await submitPicture(panel, {})).save?.();
+    expect(saved).toEqual([]);
+    await (await submitPicture(panel, { clear: true })).save?.();
+    expect(saved).toEqual([null]);
+  });
+
+  test('turn down files that are no pictures or too big', async () => {
+    const { panel, saved } = createPicturePanel(null);
+    expect((await submitPicture(panel, { files: [file({ contentType: 'application/pdf' })] })).error).toBeDefined();
+    expect((await submitPicture(panel, { files: [file({ size: 101 })] })).error).toBeDefined();
+    expect(saved).toEqual([]);
+  });
+
+  test("are refused when the picture can't be gotten from Discord", async () => {
+    spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 404 }));
+    const { panel, saved } = createPicturePanel(null);
+    const result = await submitPicture(panel, { files: [file()] });
+    expect(await result.save!().catch((error: unknown) => error)).toBeInstanceOf(SettingsRefusal);
+    expect(saved).toEqual([]);
+  });
 });

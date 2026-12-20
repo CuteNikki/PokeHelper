@@ -1,5 +1,6 @@
 import {
   ActionRowBuilder,
+  type Attachment,
   type BaseInteraction,
   bold,
   ButtonBuilder,
@@ -11,6 +12,9 @@ import {
   ContainerBuilder,
   type Guild,
   type GuildMember,
+  hyperlink,
+  MediaGalleryBuilder,
+  MediaGalleryItemBuilder,
   type PermissionsString,
   roleMention,
   RoleSelectMenuBuilder,
@@ -34,6 +38,7 @@ import { messageOf, type ResponsePayload } from 'utility/response';
 import { DiscordLimits } from 'utility/discordLimits';
 import { createResponse } from 'utility/response';
 import { getRoleProblem, isRoleAboveMember } from 'utility/roles';
+import { download } from 'utility/messages/manage';
 import { quote, shorten } from 'utility/text';
 import { ThemeColors } from 'utility/theme';
 
@@ -160,6 +165,33 @@ export type MultiChoiceSetting<C> = BaseSetting<C, string[]> & {
   noOptions: (t: Translate) => string;
 };
 
+/** A picture, uploaded in a popup with a button, which can also take it off to go back to what's worn without one. */
+export interface PictureSetting<C> {
+  type: 'picture';
+  key: string;
+  category?: string;
+  label: (t: Translate) => string;
+  description: (t: Translate) => string;
+  /** Shown while there's none, like that the bot wears its global avatar. */
+  none: (t: Translate) => string;
+  /** What the box that takes the picture off says, like going back to the global avatar. */
+  clear: (t: Translate) => string;
+  /** The most bytes a picture can have. */
+  maxSize: number;
+  /** Where the picture is, or null while there's none. */
+  get: (config: C) => string | null;
+  /** Save a new picture, or null to take it off. Throws a {@link SettingsRefusal} when it can't be saved. */
+  set: (scopeId: string, picture: Uint8Array | null, context: SettingsContext) => Promise<unknown>;
+  hidden?: (config: C) => boolean;
+}
+
+/** A change that can't be saved after all, like a picture Discord turned down, with why, in the user's language. The panel is shown again. */
+export class SettingsRefusal extends Error {
+  constructor(public reason: (t: Translate) => string) {
+    super('A setting could not be saved');
+  }
+}
+
 /** A channel or role with a value, like a multiplier, the level a reward role is given at, or the emoji of a role. */
 export interface Entry<V extends number | string = number> {
   targetId: string;
@@ -221,6 +253,7 @@ export type Setting<C> =
   | RolesSetting<C>
   | TextSetting<C>
   | MultiChoiceSetting<C>
+  | PictureSetting<C>
   | EntriesSetting<C, number>
   | EntriesSetting<C, string>;
 
@@ -285,8 +318,17 @@ export interface SettingsModal {
   paragraph?: boolean;
   /** Whether it can be submitted empty, like to go back to a default text. */
   optional?: boolean;
-  /** Check what was typed. Returns an error to show, or how to save it. */
-  submit: (input: string) => { error: string } | { save: () => Promise<unknown> };
+  /** Takes a picture instead of a text, with a box to take the one there is off. The label is the upload's. */
+  upload?: { description: string; clearLabel: string };
+  /** Check what was typed or uploaded. Returns an error to show, or how to save it. */
+  submit: (input: ModalInput) => { error: string } | { save: () => Promise<unknown> };
+}
+
+/** What was sent with a popup: the text typed, or for a picture popup the files uploaded and whether its box was ticked. */
+export interface ModalInput {
+  text: string;
+  files: Attachment[];
+  clear: boolean;
 }
 
 /**
@@ -326,7 +368,7 @@ export interface SettingsPanel {
   /** Work out what a button or select of the panel should do. */
   handle: (context: SettingsContext, id: ParsedSettingsCustomId, input: SettingsInput, t: Translate) => Promise<SettingsResult>;
   /** Work out what a submitted popup should do, with what was typed into it. */
-  submitModal: (context: SettingsContext, id: ParsedSettingsCustomId, input: string, t: Translate) => Promise<Omit<SettingsResult, 'modal' | 'outdated'>>;
+  submitModal: (context: SettingsContext, id: ParsedSettingsCustomId, input: ModalInput, t: Translate) => Promise<Omit<SettingsResult, 'modal' | 'outdated'>>;
   /** Runs after any setting was saved. */
   onSaved?: (context: SettingsContext) => Promise<unknown>;
   /** The name of a setting in both languages of the dashboard, for the server's history, or null if the panel has none by that key. */
@@ -364,6 +406,28 @@ function notedSetting<C>(definition: SettingsPanelDefinition<C>, setting: Settin
       note(guild, config, before ? [targetId, before.value] : null, value === null ? null : [targetId, value]);
     });
     return entries as Setting<C>;
+  }
+  if (setting.type === 'picture') {
+    const picture = setting;
+    return {
+      ...picture,
+      async set(scopeId: string, value: Uint8Array | null, context: SettingsContext) {
+        const config = await definition.load(scopeId, context);
+        const had = config ? picture.get(config) !== null : false;
+        const result = await picture.set(scopeId, value, context);
+        // Only that it's another picture, or none, as links to pictures say nothing and stop working once they're replaced
+        if (context.guild && (had || value !== null)) {
+          recordChange({
+            guildId: context.guild.id,
+            area,
+            action: 'changed',
+            item: config && definition.history?.item ? definition.history.item(config) : null,
+            fields: [{ key: picture.key, label, before: { kind: had ? 'other' : 'none' }, after: { kind: value ? 'other' : 'none' } }],
+          });
+        }
+        return result;
+      },
+    };
   }
   const plain = setting;
   return {
@@ -453,7 +517,11 @@ export function roleRefusal(guild: Guild, roleId: string, member: GuildMember | 
 }
 
 /** How a value is shown as a default, or in a choice button. */
-function formatValue<C>(setting: Exclude<Setting<C>, { type: 'entries' | 'textEntries' }>, value: boolean | string | string[] | null, t: Translate): string {
+function formatValue<C>(
+  setting: Exclude<Setting<C>, { type: 'entries' | 'textEntries' | 'picture' }>,
+  value: boolean | string | string[] | null,
+  t: Translate,
+): string {
   switch (setting.type) {
     case 'text':
       return typeof value === 'string' ? value : t('settings.none');
@@ -475,7 +543,7 @@ function formatValue<C>(setting: Exclude<Setting<C>, { type: 'entries' | 'textEn
 function describe<C>(setting: Setting<C> | AnyEntriesSetting<C>, t: Translate, extra: string[] = []): string {
   const lines = [bold(setting.label(t)), subtext(setting.description(t))];
   // A default text is shown in place of the value instead, as it can be long
-  if (!isEntries(setting) && setting.type !== 'text' && setting.defaultValue !== undefined) {
+  if (!isEntries(setting) && setting.type !== 'text' && setting.type !== 'picture' && setting.defaultValue !== undefined) {
     lines.push(subtext(t('settings.default', { value: formatValue(setting, setting.defaultValue, t) })));
   }
   return [...lines, ...extra].join('\n');
@@ -611,6 +679,21 @@ function addSetting<C>(container: ContainerBuilder, context: SettingsContext, pa
       );
       return;
     }
+    case 'picture': {
+      const url = setting.get(config);
+      const value = url ? hyperlink(t('settings.picture.own'), url) : subtext(setting.none(t));
+      container.addSectionComponents(
+        new SectionBuilder().addTextDisplayComponents(new TextDisplayBuilder().setContent(describe(setting, t, [value]))).setButtonAccessory(
+          new ButtonBuilder()
+            .setCustomId(customId(panelId, page, setting.key))
+            .setLabel(t('settings.picture.change'))
+            .setEmoji(buttonIcon('image'))
+            .setStyle(ButtonStyle.Primary),
+        ),
+      );
+      if (url) container.addMediaGalleryComponents(new MediaGalleryBuilder().addItems(new MediaGalleryItemBuilder().setURL(url)));
+      return;
+    }
     case 'multiChoice': {
       const options = setting.options(config, context, t).slice(0, DiscordLimits.selectOptions);
       if (options.length === 0) {
@@ -737,8 +820,8 @@ function entryModal<C>(
     placeholder: setting.input.placeholder?.(t),
     value: current === undefined ? undefined : String(current),
     maxLength: setting.input.maxLength,
-    submit(input) {
-      const value = setting.input.parse(input.trim(), guild);
+    submit({ text }) {
+      const value = setting.input.parse(text.trim(), guild);
       if (value === null) return { error: setting.input.invalid(t) };
       return { save: () => saveEntry(guild, setting, targetId, value) };
     },
@@ -759,11 +842,36 @@ function textModal<C>(context: SettingsContext, scopeId: string, setting: TextSe
     paragraph: setting.paragraph,
     optional: !setting.required,
     submit(input) {
-      const text = input.trim();
+      const text = input.text.trim();
       const invalid = text ? setting.validate?.(text, t, context) : null;
       if (invalid) return { error: invalid };
       // Left empty, or the same as the default, it keeps following the default, like when that's translated
       return { save: () => setting.set(scopeId, text && text !== setting.defaultText?.(t, config) ? text : null, context) };
+    },
+  };
+}
+
+function pictureModal<C>(context: SettingsContext, scopeId: string, setting: PictureSetting<C>, id: ParsedSettingsCustomId, t: Translate): SettingsModal {
+  return {
+    customId: customId(id.panelId, id.page, setting.key, undefined, MODAL_MARK),
+    title: setting.label(t).slice(0, DiscordLimits.modalTitleLength),
+    label: t('settings.picture.uploadLabel'),
+    upload: { description: t('settings.picture.uploadDescription'), clearLabel: setting.clear(t) },
+    submit({ files, clear }) {
+      const [file] = files;
+      if (file) {
+        if (!file.contentType?.startsWith('image/')) return { error: t('settings.picture.notPicture') };
+        if (file.size > setting.maxSize) return { error: t('settings.picture.tooBig', { size: formatNumber(setting.maxSize / 1024 / 1024, t) }) };
+        return {
+          async save() {
+            const downloaded = await download(file.url);
+            if (!downloaded) throw new SettingsRefusal((tr) => tr('settings.picture.failed'));
+            await setting.set(scopeId, downloaded.data, context);
+          },
+        };
+      }
+      // Sent without a picture or the box, it stays as it is
+      return { save: clear ? () => setting.set(scopeId, null, context) : async () => {} };
     },
   };
 }
@@ -864,7 +972,7 @@ export function createSettingsPanel<C>(definition: SettingsPanelDefinition<C>): 
     mayShowModal(id) {
       const setting = id.key === PAGE_KEY ? undefined : findSetting(id.key);
       if (!setting) return false;
-      if (setting.type === 'text') return true;
+      if (setting.type === 'text' || setting.type === 'picture') return true;
       // Adding one without presets asks for its value, and so does an entry's button after its last preset
       return (setting.type === 'entries' || setting.type === 'textEntries') && id.argument !== 'remove';
     },
@@ -948,6 +1056,8 @@ export function createSettingsPanel<C>(definition: SettingsPanelDefinition<C>): 
         }
         case 'text':
           return { page, modal: textModal(context, scopeId, setting, id, t, config) };
+        case 'picture':
+          return { page, modal: pictureModal(context, scopeId, setting, id, t) };
         case 'entries':
         case 'textEntries':
           return { page, ...handleEntries(requireGuild(context), setting, config, id, input, t, context.member) };
@@ -964,9 +1074,11 @@ export function createSettingsPanel<C>(definition: SettingsPanelDefinition<C>): 
       const modal =
         setting.type === 'text'
           ? textModal(context, scopeId, setting, id, t, config)
-          : (setting.type === 'entries' || setting.type === 'textEntries') && id.argument
-            ? entryModal(requireGuild(context), setting, id, id.argument, t)
-            : null;
+          : setting.type === 'picture'
+            ? pictureModal(context, scopeId, setting, id, t)
+            : (setting.type === 'entries' || setting.type === 'textEntries') && id.argument
+              ? entryModal(requireGuild(context), setting, id, id.argument, t)
+              : null;
       if (!modal) return { page };
 
       // Checked again, as the role or the list may have changed while the popup was open
