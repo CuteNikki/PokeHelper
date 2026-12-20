@@ -296,8 +296,8 @@ export async function fetchItems(platform: AlertPlatform, source: string, isNew:
           title: shorten(found.stream_title),
           url: `https://kick.com/${found.slug}`,
           author: found.slug,
-          // Each stream gets a new link, as the picture may stay the same for a while
-          thumbnail: found.stream.thumbnail ? imageLink(`${found.stream.thumbnail}?t=${Date.now()}`) : null,
+          // As it is, as Kick refuses links with anything added, like the time Twitch's get
+          thumbnail: imageLink(found.stream.thumbnail),
           game: found.category?.name ?? null,
         },
       ];
