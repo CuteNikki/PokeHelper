@@ -495,6 +495,7 @@
       "starboard": "Starboard",
       "sticky": "Sticky messages",
       "suggestions": "Suggestions",
+      "tags": "Tags",
       "temp-voice": "Temporary voice",
       "tickets": "Tickets",
       "welcome": "Welcome and leave"
@@ -2416,6 +2417,10 @@
       "create": "Create"
     },
     "general": "General",
+    "enabled": {
+      "label": "Tags",
+      "hint": "Whether members can post them with /tag. Turned off, they're kept."
+    },
     "name": {
       "label": "Name",
       "hint": "What members write after /tag. Letters, numbers, - and _.",

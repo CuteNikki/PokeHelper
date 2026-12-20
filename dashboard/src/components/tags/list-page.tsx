@@ -3,23 +3,38 @@
 import type { ServerAnswer, TagsAnswer, TagSummary } from 'bot/api';
 import { Tag } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useId } from 'react';
 
 import { PageHeader } from '@/components/page-header';
 import { ItemList, ItemListSkeleton, ItemRow } from '@/components/settings/item-list';
-import { Section } from '@/components/settings/section';
+import { Section, Setting } from '@/components/settings/section';
+import { SwitchSkeleton } from '@/components/settings/skeletons';
 import { NewTagDialog } from '@/components/tags/new-tag-dialog';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Switch } from '@/components/ui/switch';
+import { useFeatureSwitch } from '@/hooks/use-feature-switch';
 import { serverPath } from '@/lib/pages';
 
-function Layout({ action, children }: { action: React.ReactNode; children: React.ReactNode }) {
-  const t = useTranslations('tagsPage.list');
+function Layout({ id, toggle, action, children }: { id?: string; toggle: React.ReactNode; action: React.ReactNode; children: React.ReactNode }) {
+  const t = useTranslations('tagsPage');
   return (
     <div className='mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 p-4 md:py-8'>
-      <Section title={t('title')} hint={t('hint')} action={action}>
+      <Section title={t('general')}>
+        <Setting id={id} label={t('enabled.label')} hint={t('enabled.hint')}>
+          {toggle}
+        </Setting>
+      </Section>
+      <Section title={t('list.title')} hint={t('list.hint')} action={action}>
         {children}
       </Section>
     </div>
   );
+}
+
+/** Turns all tags on or off right away, like the switch on the overview. */
+function TagsSwitch({ id, serverId, enabled }: { id: string; serverId: string; enabled: boolean }) {
+  const { isEnabled, isSwitching, turn } = useFeatureSwitch(serverId, 'tags', enabled);
+  return <Switch id={id} aria-busy={isSwitching} checked={isEnabled} onCheckedChange={(next) => !isSwitching && turn(next)} />;
 }
 
 function TagRow({ server, tag }: { server: ServerAnswer; tag: TagSummary }) {
@@ -34,12 +49,17 @@ interface TagsPageProps {
   startNew?: boolean;
 }
 
-export function TagsPage({ server, tags: { tags, limits }, startNew }: TagsPageProps) {
+export function TagsPage({ server, tags: { enabled, tags, limits }, startNew }: TagsPageProps) {
   const t = useTranslations();
+  const id = useId();
   return (
     <>
       <PageHeader title={t('guides.tags.title')} />
-      <Layout action={<NewTagDialog server={server} limits={limits} isFull={tags.length >= limits.tags} startOpen={startNew} />}>
+      <Layout
+        id={id}
+        toggle={<TagsSwitch id={id} serverId={server.id} enabled={enabled} />}
+        action={<NewTagDialog server={server} limits={limits} isFull={tags.length >= limits.tags} startOpen={startNew} />}
+      >
         <ItemList count={tags.length} max={limits.tags} none={t('tagsPage.list.none')}>
           {tags.map((tag) => (
             <TagRow key={tag.id} server={server} tag={tag} />
@@ -55,7 +75,7 @@ export function TagsSkeleton() {
   return (
     <div aria-busy>
       <PageHeader title={t('guides.tags.title')} />
-      <Layout action={<Skeleton className='h-8 w-24 shrink-0 rounded-lg' />}>
+      <Layout toggle={<SwitchSkeleton />} action={<Skeleton className='h-8 w-24 shrink-0 rounded-lg' />}>
         <ItemListSkeleton hasState={false} />
       </Layout>
     </div>
