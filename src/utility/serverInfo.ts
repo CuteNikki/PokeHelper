@@ -60,12 +60,12 @@ const VERIFICATION_LEVELS = {
 
 /** The features listed, in the order of /help, which they're named like, with the text that says how many of them there are. */
 const FEATURES = {
-  counting: null,
   leveling: null,
   birthdays: null,
   giveaways: 'giveaways',
   starboard: null,
   suggestions: null,
+  counting: null,
   welcome: null,
   tags: 'tags',
   'role-menus': 'roleMenus',
