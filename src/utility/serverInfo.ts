@@ -58,20 +58,21 @@ const VERIFICATION_LEVELS = {
   [GuildVerificationLevel.VeryHigh]: 'veryHigh',
 } as const satisfies Record<GuildVerificationLevel, string>;
 
-/** The features listed, in order, which are named like their category in /help, with the text that says how many of them there are. */
+/** The features listed, in the order of /help, which they're named like, with the text that says how many of them there are. */
 const FEATURES = {
-  leveling: null,
   counting: null,
-  birthday: null,
+  leveling: null,
+  birthdays: null,
+  giveaways: 'giveaways',
   starboard: null,
   suggestions: null,
   welcome: null,
-  logs: null,
-  'role-menu': 'roleMenus',
-  'temp-voice': 'joinChannels',
-  sticky: 'stickies',
-  giveaway: 'giveaways',
+  tags: 'tags',
+  'role-menus': 'roleMenus',
+  'sticky-messages': 'stickies',
   tickets: 'ticketPanels',
+  logs: null,
+  'temporary-voice': 'joinChannels',
 } as const satisfies Partial<Record<FeatureName, string | null>>;
 
 /** Each feature as a line with whether it's on, and how many there are of the ones a server can have several of. */

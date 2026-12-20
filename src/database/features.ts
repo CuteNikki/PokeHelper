@@ -110,22 +110,22 @@ export async function getFeatureStates(guildId: string): Promise<FeaturesAnswer>
   return {
     leveling: { ...single(leveling?.enabled, true), hasLeaderboard: Boolean(leveling?.enabled && leveling.publicLeaderboard) },
     counting: { ...single(counting?.enabled, counting), hasLeaderboard: Boolean(counting?.enabled && counting.publicLeaderboard) },
-    birthday: single(birthday?.enabled, birthday?.channelId),
+    birthdays: single(birthday?.enabled, birthday?.channelId),
     starboard: single(starboard?.enabled, starboard?.channelId),
     suggestions: single(suggestions?.enabled, suggestions?.channelId),
     // The message and the join roles, as both are about who joins
     welcome: single(Boolean((welcome?.channelId && welcome.enabled) || (givesJoinRoles && joinRoles.enabled)), welcome?.channelId || givesJoinRoles),
     farewell: single(farewell?.enabled, farewell?.channelId),
     logs: single(logs?.enabled, hasLogChannel),
-    'role-menu': several(switches.roleMenusEnabled, overview?.reactionRoleMenus),
-    'temp-voice': several(switches.tempVoiceEnabled, overview?.tempVoiceCreators),
-    sticky: { on: switches.stickiesEnabled && stickies > 0, count: stickies, enabled: stickies > 0 ? switches.stickiesEnabled : null },
+    'role-menus': several(switches.roleMenusEnabled, overview?.reactionRoleMenus),
+    'temporary-voice': several(switches.tempVoiceEnabled, overview?.tempVoiceCreators),
+    'sticky-messages': { on: switches.stickiesEnabled && stickies > 0, count: stickies, enabled: stickies > 0 ? switches.stickiesEnabled : null },
     tickets: several(switches.ticketsEnabled, overview?.ticketPanels),
     // Each is posted by itself, so there's nothing to turn off
-    messages: { on: messages > 0, count: messages, enabled: null },
+    'custom-messages': { on: messages > 0, count: messages, enabled: null },
     // Can be used as soon as one is made, so it's on without any, like giveaways
     tags: { on: switches.tagsEnabled, count: counts?.tags ?? 0, enabled: switches.tagsEnabled },
     // Can be started any time, so it's on without a running one
-    giveaway: { on: switches.giveawaysEnabled, count: counts?.giveaways ?? 0, enabled: switches.giveawaysEnabled },
+    giveaways: { on: switches.giveawaysEnabled, count: counts?.giveaways ?? 0, enabled: switches.giveawaysEnabled },
   };
 }

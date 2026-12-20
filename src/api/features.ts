@@ -30,30 +30,21 @@ const setCountingEnabled = (guildId: string, enabled: boolean) =>
   });
 
 /** How each feature is turned on or off, the same way as by its settings in Discord. */
-const SWITCHES: Record<Exclude<FeatureCardName, 'messages'>, (guild: Guild, enabled: boolean) => Promise<unknown>> = {
+const SWITCHES: Record<Exclude<FeatureCardName, 'custom-messages'>, (guild: Guild, enabled: boolean) => Promise<unknown>> = {
   leveling: ({ id }, enabled) => (enabled ? enableGuildLeveling(id) : updateGuildLevelingConfiguration(id, { enabled })),
   counting: ({ id }, enabled) => setCountingEnabled(id, enabled),
-  birthday: ({ id }, enabled) => updateGuildBirthdayConfiguration(id, { enabled }),
+  birthdays: ({ id }, enabled) => updateGuildBirthdayConfiguration(id, { enabled }),
   starboard: ({ id }, enabled) => updateGuildStarboard(id, { enabled }),
   suggestions: ({ id }, enabled) => updateGuildSuggestions(id, { enabled }),
   welcome: ({ id }, enabled) => Promise.all([updateWelcomeMessage(id, 'welcome', { enabled }), updateJoinRoles(id, { enabled })]),
   farewell: ({ id }, enabled) => updateWelcomeMessage(id, 'leave', { enabled }),
   logs: ({ id }, enabled) => updateGuildLogs(id, { enabled }).then(() => forgetLogConfig(id)),
-  'role-menu': setRoleMenusEnabled,
-  'temp-voice': ({ id }, enabled) => setFeatureSwitch(id, 'tempVoiceEnabled', enabled),
-  sticky: (guild, enabled) => setStickiesEnabled(guild.client, guild.id, enabled),
-  giveaway: ({ id }, enabled) => setFeatureSwitch(id, 'giveawaysEnabled', enabled),
+  'role-menus': setRoleMenusEnabled,
+  'temporary-voice': ({ id }, enabled) => setFeatureSwitch(id, 'tempVoiceEnabled', enabled),
+  'sticky-messages': (guild, enabled) => setStickiesEnabled(guild.client, guild.id, enabled),
+  giveaways: ({ id }, enabled) => setFeatureSwitch(id, 'giveawaysEnabled', enabled),
   tickets: setTicketsEnabled,
   tags: ({ id }, enabled) => setFeatureSwitch(id, 'tagsEnabled', enabled),
-};
-
-/** The dashboard's page of a feature whose name isn't its page's, for the server's history. */
-const PAGES: Partial<Record<FeatureCardName, string>> = {
-  birthday: 'birthdays',
-  'role-menu': 'role-menus',
-  'temp-voice': 'temporary-voice',
-  sticky: 'sticky-messages',
-  giveaway: 'giveaways',
 };
 
 const isSwitchable = (name: string): name is keyof typeof SWITCHES => Object.hasOwn(SWITCHES, name);
@@ -69,7 +60,8 @@ export async function switchFeature({ guild }: Access, name: string, body: unkno
   await settle(SWITCHES[name](guild, enabled));
   recordChange({
     guildId: guild.id,
-    area: PAGES[name] ?? name,
+    // Named like its page, which is where the history shows it
+    area: name,
     action: 'changed',
     fields: diffSettings(guild, { enabled: states[name].enabled }, { enabled }),
   });

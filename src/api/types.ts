@@ -276,17 +276,17 @@ export interface AdminSticker {
 export type FeatureName =
   | 'leveling'
   | 'counting'
-  | 'birthday'
+  | 'birthdays'
   | 'starboard'
   | 'suggestions'
   | 'welcome'
   | 'logs'
-  | 'role-menu'
-  | 'temp-voice'
-  | 'sticky'
-  | 'giveaway'
+  | 'role-menus'
+  | 'temporary-voice'
+  | 'sticky-messages'
+  | 'giveaways'
   | 'tickets'
-  | 'messages'
+  | 'custom-messages'
   | 'tags';
 
 export interface FeatureState {
