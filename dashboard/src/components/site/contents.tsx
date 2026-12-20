@@ -35,6 +35,7 @@ function scrollTargetOf(title: string) {
 export function Contents({ titles, className }: { titles: string[]; className?: string }) {
   const t = useTranslations('docs');
   const list = useRef<HTMLUListElement>(null);
+  const box = useRef<HTMLDivElement>(null);
   /** The part a link was followed to, and where that scrolls to. It stays the current one until a scroll ends somewhere else. */
   const followed = useRef<{ index: number; to: number }>(null);
   const [current, setCurrent] = useState(-1);
@@ -68,9 +69,20 @@ export function Contents({ titles, className }: { titles: string[]; className?: 
     };
   }, [titles]);
 
+  // A long list scrolls on its own, and keeps the current part in sight while the page is read
+  useEffect(() => {
+    const scroller = box.current;
+    const item = list.current?.children[current] as HTMLElement | undefined;
+    if (!scroller || !item) return;
+    if (item.offsetTop < scroller.scrollTop) scroller.scrollTop = item.offsetTop;
+    else if (item.offsetTop + item.offsetHeight > scroller.scrollTop + scroller.clientHeight)
+      scroller.scrollTop = item.offsetTop + item.offsetHeight - scroller.clientHeight;
+  }, [current]);
+
   return (
     <nav aria-label={t('onThisPage')} className={className}>
-      <div className='sticky top-26 text-sm text-muted-foreground'>
+      {/* Below the header and its gap, and as far from the window's bottom as from the header */}
+      <div ref={box} className='sticky top-26 max-h-[calc(100svh-(--spacing(38)))] overflow-y-auto overscroll-contain text-sm text-muted-foreground'>
         <ul ref={list}>
           {titles.map((title, index) => (
             <li
