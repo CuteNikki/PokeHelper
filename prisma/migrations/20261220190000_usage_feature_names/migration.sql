@@ -1,0 +1,22 @@
+-- Buttons, selects and popups are counted by the folder of their handler, which were renamed like their pages: giveaway/join is now giveaways/join
+UPDATE "UsageHour" SET "name" = 'birthdays' || substr("name", 9) WHERE "kind" IN ('button', 'select', 'modal') AND "name" LIKE 'birthday/%';
+UPDATE "UsageHour" SET "name" = 'giveaways' || substr("name", 9) WHERE "kind" IN ('button', 'select', 'modal') AND "name" LIKE 'giveaway/%';
+UPDATE "UsageHour" SET "name" = 'role-menus' || substr("name", 10) WHERE "kind" IN ('button', 'select', 'modal') AND "name" LIKE 'role-menu/%';
+UPDATE "UsageHour" SET "name" = 'sticky-messages' || substr("name", 7) WHERE "kind" IN ('button', 'select', 'modal') AND "name" LIKE 'sticky/%';
+UPDATE "UsageHour" SET "name" = 'temporary-voice' || substr("name", 11) WHERE "kind" IN ('button', 'select', 'modal') AND "name" LIKE 'temp-voice/%';
+UPDATE "UsageHour" SET "name" = 'actions' || substr("name", 4) WHERE "kind" IN ('button', 'select', 'modal') AND "name" LIKE 'fun/%';
+UPDATE "UsageHour" SET "name" = 'custom-messages' || substr("name", 9) WHERE "kind" IN ('button', 'select', 'modal') AND "name" LIKE 'messages/%';
+UPDATE "UsageDay" SET "name" = 'birthdays' || substr("name", 9) WHERE "kind" IN ('button', 'select', 'modal') AND "name" LIKE 'birthday/%';
+UPDATE "UsageDay" SET "name" = 'giveaways' || substr("name", 9) WHERE "kind" IN ('button', 'select', 'modal') AND "name" LIKE 'giveaway/%';
+UPDATE "UsageDay" SET "name" = 'role-menus' || substr("name", 10) WHERE "kind" IN ('button', 'select', 'modal') AND "name" LIKE 'role-menu/%';
+UPDATE "UsageDay" SET "name" = 'sticky-messages' || substr("name", 7) WHERE "kind" IN ('button', 'select', 'modal') AND "name" LIKE 'sticky/%';
+UPDATE "UsageDay" SET "name" = 'temporary-voice' || substr("name", 11) WHERE "kind" IN ('button', 'select', 'modal') AND "name" LIKE 'temp-voice/%';
+UPDATE "UsageDay" SET "name" = 'actions' || substr("name", 4) WHERE "kind" IN ('button', 'select', 'modal') AND "name" LIKE 'fun/%';
+UPDATE "UsageDay" SET "name" = 'custom-messages' || substr("name", 9) WHERE "kind" IN ('button', 'select', 'modal') AND "name" LIKE 'messages/%';
+UPDATE "UsageMember" SET "name" = 'birthdays' || substr("name", 9) WHERE "kind" IN ('button', 'select', 'modal') AND "name" LIKE 'birthday/%';
+UPDATE "UsageMember" SET "name" = 'giveaways' || substr("name", 9) WHERE "kind" IN ('button', 'select', 'modal') AND "name" LIKE 'giveaway/%';
+UPDATE "UsageMember" SET "name" = 'role-menus' || substr("name", 10) WHERE "kind" IN ('button', 'select', 'modal') AND "name" LIKE 'role-menu/%';
+UPDATE "UsageMember" SET "name" = 'sticky-messages' || substr("name", 7) WHERE "kind" IN ('button', 'select', 'modal') AND "name" LIKE 'sticky/%';
+UPDATE "UsageMember" SET "name" = 'temporary-voice' || substr("name", 11) WHERE "kind" IN ('button', 'select', 'modal') AND "name" LIKE 'temp-voice/%';
+UPDATE "UsageMember" SET "name" = 'actions' || substr("name", 4) WHERE "kind" IN ('button', 'select', 'modal') AND "name" LIKE 'fun/%';
+UPDATE "UsageMember" SET "name" = 'custom-messages' || substr("name", 9) WHERE "kind" IN ('button', 'select', 'modal') AND "name" LIKE 'messages/%';

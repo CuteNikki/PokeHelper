@@ -15,5 +15,5 @@ GIFs dafür, wie es dir geht, und um etwas mit anderen zu machen. Sie gehen auf 
 ## Befehle
 
 ```commands
-fun
+actions
 ```

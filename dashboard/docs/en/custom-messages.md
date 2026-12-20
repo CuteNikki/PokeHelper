@@ -39,5 +39,5 @@ Right-click any message, like another bot's, and pick **Apps > Edit message** to
 ## Commands
 
 ```commands
-messages
+custom-messages
 ```

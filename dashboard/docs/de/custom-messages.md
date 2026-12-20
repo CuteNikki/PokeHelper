@@ -39,5 +39,5 @@ Rechtsklick irgendeine Nachricht, zum Beispiel von einem anderen Bot, und wähl 
 ## Befehle
 
 ```commands
-messages
+custom-messages
 ```

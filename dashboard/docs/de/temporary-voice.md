@@ -34,5 +34,5 @@ Ist der Besitzer länger als 30 Sekunden weg, geht der Kanal an jemanden, der no
 ## Befehle
 
 ```commands
-temp-voice
+temporary-voice
 ```

@@ -48,5 +48,5 @@ Sie werden gezogen, wenn die Zeit um ist, unter dem Post gepingt und können ein
 ## Befehle
 
 ```commands
-giveaway
+giveaways
 ```

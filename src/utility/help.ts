@@ -9,6 +9,8 @@ import {
   chatInputApplicationCommandMention,
   type Collection,
   ContainerBuilder,
+  heading,
+  HeadingLevel,
   type Interaction,
   type LocalizationMap,
   SeparatorBuilder,
@@ -26,6 +28,7 @@ import { getGuildSuggestions } from 'database/suggestions';
 
 import { setCommandIds } from 'utility/commandMentions';
 import { buttonIcon } from 'utility/emojis';
+import { HELP_CATEGORIES } from 'utility/catalog';
 import type { Translate } from 'utility/i18next';
 import type { IconName } from 'utility/icons';
 import { quietMessageOf, type ResponsePayload } from 'utility/response';
@@ -37,52 +40,28 @@ export const HELP_CATEGORY_SELECT_ID = 'help:category';
 /** The select's value that goes back to the list of categories. */
 export const HELP_OVERVIEW = 'overview';
 
-/** The order of the categories, by the folder their commands are in. Others come after them. */
-const CATEGORY_ORDER = [
-  'pokemon',
-  'fun',
-  'leveling',
-  'birthday',
-  'counting',
-  'role-menu',
-  'messages',
-  'tags',
-  'temp-voice',
-  'starboard',
-  'suggestions',
-  'welcome',
-  'sticky',
-  'giveaway',
-  'tickets',
-  'logs',
-  'moderation',
-  'reminders',
-  'afk',
-  'bot-look',
-  'general',
-];
 /** The icon of each category in the select, like the one the features' own messages have. */
-const CATEGORY_ICONS: Record<string, IconName> = {
+export const CATEGORY_ICONS: Record<string, IconName> = {
   pokemon: 'paw-print',
-  fun: 'smile',
-  leveling: 'trending-up',
-  birthday: 'cake',
+  actions: 'smile',
   counting: 'hash',
-  'role-menu': 'drama',
-  messages: 'megaphone',
-  tags: 'tag',
-  'temp-voice': 'volume-2',
+  leveling: 'trending-up',
+  birthdays: 'cake',
+  giveaways: 'gift',
   starboard: 'star',
   suggestions: 'lightbulb',
   welcome: 'user-plus',
-  sticky: 'pin',
-  giveaway: 'gift',
+  'custom-messages': 'message-square-text',
+  tags: 'tag',
+  'role-menus': 'list-checks',
+  'sticky-messages': 'pin',
   tickets: 'ticket',
-  logs: 'scroll-text',
   moderation: 'gavel',
-  reminders: 'alarm-clock',
-  afk: 'moon',
+  logs: 'scroll-text',
+  'temporary-voice': 'volume-2',
   'bot-look': 'sparkles',
+  reminders: 'alarm-clock',
+  away: 'moon',
   general: 'house',
 };
 
@@ -142,7 +121,7 @@ async function turnedOffCategories(guildId: string | null): Promise<Set<string>>
   const off = new Set<string>();
   if (!leveling?.enabled) off.add('leveling');
   if (counting && !counting.enabled) off.add('counting');
-  if (!switches.tempVoiceEnabled) off.add('temp-voice');
+  if (!switches.tempVoiceEnabled) off.add('temporary-voice');
   // /suggest only works once there's a channel
   if (!suggestions?.enabled || !suggestions.channelId) off.add('suggestions');
   return off;
@@ -166,9 +145,10 @@ async function getCategories(interaction: Interaction): Promise<[string, string[
     categories.set(loaded.category, [...(categories.get(loaded.category) ?? []), ...commandLines(command, interaction.locale)]);
   }
 
+  // In the order of everything else, like the docs. Others come after them
   const position = (category: string) => {
-    const index = CATEGORY_ORDER.indexOf(category);
-    return index === -1 ? CATEGORY_ORDER.length : index;
+    const index = HELP_CATEGORIES.findIndex(({ folder }) => folder === category);
+    return index === -1 ? HELP_CATEGORIES.length : index;
   };
   return [...categories].sort(([a], [b]) => position(a) - position(b));
 }
@@ -189,8 +169,16 @@ export async function buildHelp(interaction: Interaction, category: string, t: T
     // The category as the title, with its commands right under it
     container.addTextDisplayComponents(new TextDisplayBuilder().setContent([t('help.categoryTitle', { category: label(shown[0]) }), ...shown[1]].join('\n')));
   } else {
-    const list = categories.map(([key]) => `${bold(label(key))}${descriptions[key] ? ` · ${descriptions[key]}` : ''}`);
-    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(`${t('help.title')}\n${t('help.intro')}\n\n${list.join('\n')}`));
+    // Under the headings of their groups, like in the docs
+    const groups = t('help.groups', { returnObjects: true }) as Record<string, string>;
+    const groupOf = (key: string) => HELP_CATEGORIES.find(({ folder }) => folder === key)?.group ?? null;
+    const lines = categories.flatMap(([key], index) => {
+      const line = `${bold(label(key))}${descriptions[key] ? ` · ${descriptions[key]}` : ''}`;
+      const group = groupOf(key);
+      const isFirstOfGroup = index === 0 || groupOf(categories[index - 1]![0]) !== group;
+      return isFirstOfGroup && group ? [`${index === 0 ? '' : '\n'}${heading(groups[group] ?? group, HeadingLevel.Three)}`, line] : [line];
+    });
+    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(`${t('help.title')}\n${t('help.intro')}\n\n${lines.join('\n')}`));
   }
 
   const select = new StringSelectMenuBuilder()

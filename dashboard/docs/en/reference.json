@@ -1,163 +1,9 @@
 {
   "commands": [
     {
-      "id": "afk",
-      "name": "afk",
-      "category": "afk",
-      "kind": "slash",
-      "description": "Say you are away in every server, until you write again. Again without a reason to be back",
-      "permissions": null,
-      "everywhere": true,
-      "options": [
-        {
-          "name": "reason",
-          "description": "Why you are away, shown to whoever mentions you",
-          "required": false
-        }
-      ],
-      "subcommands": []
-    },
-    {
-      "id": "birthday",
-      "name": "birthday",
-      "category": "birthday",
-      "kind": "slash",
-      "description": "Set your birthday and where it gets announced",
-      "permissions": null,
-      "everywhere": true,
-      "options": [],
-      "subcommands": []
-    },
-    {
-      "id": "birthday-config",
-      "name": "birthday-config",
-      "category": "birthday",
-      "kind": "slash",
-      "description": "Set up birthday announcements and the birthday role",
-      "permissions": "Manage Server",
-      "everywhere": false,
-      "options": [],
-      "subcommands": [
-        {
-          "id": "settings",
-          "name": "settings",
-          "description": "Change the birthday announcement channel, role and more",
-          "options": []
-        },
-        {
-          "id": "reset",
-          "name": "reset",
-          "description": "Reset the birthday settings of this server",
-          "options": []
-        }
-      ]
-    },
-    {
-      "id": "bot-look-config",
-      "name": "bot-look-config",
-      "category": "bot-look",
-      "kind": "slash",
-      "description": "Give the bot its own avatar, banner, nickname and About Me on this server",
-      "permissions": "Manage Server",
-      "everywhere": false,
-      "options": [],
-      "subcommands": [
-        {
-          "id": "settings",
-          "name": "settings",
-          "description": "Change the bot's avatar, banner, nickname and About Me on this server",
-          "options": []
-        },
-        {
-          "id": "reset",
-          "name": "reset",
-          "description": "Put the bot back to its global look on this server",
-          "options": []
-        }
-      ]
-    },
-    {
-      "id": "counting",
-      "name": "counting",
-      "category": "counting",
-      "kind": "slash",
-      "description": "See how the counting game is going",
-      "permissions": null,
-      "everywhere": false,
-      "options": [],
-      "subcommands": [
-        {
-          "id": "info",
-          "name": "info",
-          "description": "The current run, its milestones and the records",
-          "options": []
-        },
-        {
-          "id": "leaderboard",
-          "name": "leaderboard",
-          "description": "The members who counted the most",
-          "options": []
-        },
-        {
-          "id": "user",
-          "name": "user",
-          "description": "A member's counting stats",
-          "options": [
-            {
-              "name": "user",
-              "description": "The member to show. Defaults to yourself",
-              "required": false
-            }
-          ]
-        },
-        {
-          "id": "runs",
-          "name": "runs",
-          "description": "The most recent runs and how they ended",
-          "options": []
-        }
-      ]
-    },
-    {
-      "id": "counting-config",
-      "name": "counting-config",
-      "category": "counting",
-      "kind": "slash",
-      "description": "Set up and configure the counting game",
-      "permissions": "Manage Channels",
-      "everywhere": false,
-      "options": [],
-      "subcommands": [
-        {
-          "id": "setup",
-          "name": "setup",
-          "description": "Set up the counting game",
-          "options": [
-            {
-              "name": "channel",
-              "description": "The channel that should be used for counting",
-              "required": true
-            }
-          ]
-        },
-        {
-          "id": "settings",
-          "name": "settings",
-          "description": "Change the counting game settings",
-          "options": []
-        },
-        {
-          "id": "reset",
-          "name": "reset",
-          "description": "Remove the counting game and all its stats",
-          "options": []
-        }
-      ]
-    },
-    {
       "id": "Interact",
       "name": "Interact",
-      "category": "fun",
+      "category": "actions",
       "kind": "user",
       "description": null,
       "permissions": null,
@@ -168,7 +14,7 @@
     {
       "id": "interact",
       "name": "interact",
-      "category": "fun",
+      "category": "actions",
       "kind": "slash",
       "description": "Do something with someone with a GIF, like hug or poke them",
       "permissions": null,
@@ -420,7 +266,7 @@
     {
       "id": "react",
       "name": "react",
-      "category": "fun",
+      "category": "actions",
       "kind": "slash",
       "description": "Show how you feel with a GIF",
       "permissions": null,
@@ -582,11 +428,222 @@
     {
       "id": "React",
       "name": "React",
-      "category": "fun",
+      "category": "actions",
       "kind": "message",
       "description": null,
       "permissions": null,
       "everywhere": true,
+      "options": [],
+      "subcommands": []
+    },
+    {
+      "id": "afk",
+      "name": "afk",
+      "category": "away",
+      "kind": "slash",
+      "description": "Say you are away in every server, until you write again. Again without a reason to be back",
+      "permissions": null,
+      "everywhere": true,
+      "options": [
+        {
+          "name": "reason",
+          "description": "Why you are away, shown to whoever mentions you",
+          "required": false
+        }
+      ],
+      "subcommands": []
+    },
+    {
+      "id": "birthday",
+      "name": "birthday",
+      "category": "birthdays",
+      "kind": "slash",
+      "description": "Set your birthday and where it gets announced",
+      "permissions": null,
+      "everywhere": true,
+      "options": [],
+      "subcommands": []
+    },
+    {
+      "id": "birthday-config",
+      "name": "birthday-config",
+      "category": "birthdays",
+      "kind": "slash",
+      "description": "Set up birthday announcements and the birthday role",
+      "permissions": "Manage Server",
+      "everywhere": false,
+      "options": [],
+      "subcommands": [
+        {
+          "id": "settings",
+          "name": "settings",
+          "description": "Change the birthday announcement channel, role and more",
+          "options": []
+        },
+        {
+          "id": "reset",
+          "name": "reset",
+          "description": "Reset the birthday settings of this server",
+          "options": []
+        }
+      ]
+    },
+    {
+      "id": "bot-look-config",
+      "name": "bot-look-config",
+      "category": "bot-look",
+      "kind": "slash",
+      "description": "Give the bot its own avatar, banner, nickname and About Me on this server",
+      "permissions": "Manage Server",
+      "everywhere": false,
+      "options": [],
+      "subcommands": [
+        {
+          "id": "settings",
+          "name": "settings",
+          "description": "Change the bot's avatar, banner, nickname and About Me on this server",
+          "options": []
+        },
+        {
+          "id": "reset",
+          "name": "reset",
+          "description": "Put the bot back to its global look on this server",
+          "options": []
+        }
+      ]
+    },
+    {
+      "id": "counting",
+      "name": "counting",
+      "category": "counting",
+      "kind": "slash",
+      "description": "See how the counting game is going",
+      "permissions": null,
+      "everywhere": false,
+      "options": [],
+      "subcommands": [
+        {
+          "id": "info",
+          "name": "info",
+          "description": "The current run, its milestones and the records",
+          "options": []
+        },
+        {
+          "id": "leaderboard",
+          "name": "leaderboard",
+          "description": "The members who counted the most",
+          "options": []
+        },
+        {
+          "id": "user",
+          "name": "user",
+          "description": "A member's counting stats",
+          "options": [
+            {
+              "name": "user",
+              "description": "The member to show. Defaults to yourself",
+              "required": false
+            }
+          ]
+        },
+        {
+          "id": "runs",
+          "name": "runs",
+          "description": "The most recent runs and how they ended",
+          "options": []
+        }
+      ]
+    },
+    {
+      "id": "counting-config",
+      "name": "counting-config",
+      "category": "counting",
+      "kind": "slash",
+      "description": "Set up and configure the counting game",
+      "permissions": "Manage Channels",
+      "everywhere": false,
+      "options": [],
+      "subcommands": [
+        {
+          "id": "setup",
+          "name": "setup",
+          "description": "Set up the counting game",
+          "options": [
+            {
+              "name": "channel",
+              "description": "The channel that should be used for counting",
+              "required": true
+            }
+          ]
+        },
+        {
+          "id": "settings",
+          "name": "settings",
+          "description": "Change the counting game settings",
+          "options": []
+        },
+        {
+          "id": "reset",
+          "name": "reset",
+          "description": "Remove the counting game and all its stats",
+          "options": []
+        }
+      ]
+    },
+    {
+      "id": "message-config",
+      "name": "message-config",
+      "category": "custom-messages",
+      "kind": "slash",
+      "description": "Build messages for the bot to post, like announcements or info channels, and edit them later",
+      "permissions": "Manage Server",
+      "everywhere": false,
+      "options": [],
+      "subcommands": [
+        {
+          "id": "create",
+          "name": "create",
+          "description": "Create a message, then add its texts, pictures and buttons",
+          "options": [
+            {
+              "name": "name",
+              "description": "What the message is called in your list of messages, only shown to admins",
+              "required": true
+            },
+            {
+              "name": "channel",
+              "description": "Where it gets posted. Leave it out for a message only shown by the buttons of others",
+              "required": false
+            },
+            {
+              "name": "copy",
+              "description": "A link to a message to start from, like another bot's embed",
+              "required": false
+            }
+          ]
+        },
+        {
+          "id": "edit",
+          "name": "edit",
+          "description": "Edit a message, or see them all",
+          "options": [
+            {
+              "name": "message",
+              "description": "The message to edit. Leave it out to see them all",
+              "required": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Edit message",
+      "name": "Edit message",
+      "category": "custom-messages",
+      "kind": "message",
+      "description": null,
+      "permissions": "Manage Server",
+      "everywhere": false,
       "options": [],
       "subcommands": []
     },
@@ -665,7 +722,7 @@
     {
       "id": "giveaway",
       "name": "giveaway",
-      "category": "giveaway",
+      "category": "giveaways",
       "kind": "slash",
       "description": "Give something away to your members",
       "permissions": "Manage Server",
@@ -715,7 +772,7 @@
     {
       "id": "Giveaway",
       "name": "Giveaway",
-      "category": "giveaway",
+      "category": "giveaways",
       "kind": "message",
       "description": null,
       "permissions": "Manage Server",
@@ -835,63 +892,6 @@
           "options": []
         }
       ]
-    },
-    {
-      "id": "message-config",
-      "name": "message-config",
-      "category": "messages",
-      "kind": "slash",
-      "description": "Build messages for the bot to post, like announcements or info channels, and edit them later",
-      "permissions": "Manage Server",
-      "everywhere": false,
-      "options": [],
-      "subcommands": [
-        {
-          "id": "create",
-          "name": "create",
-          "description": "Create a message, then add its texts, pictures and buttons",
-          "options": [
-            {
-              "name": "name",
-              "description": "What the message is called in your list of messages, only shown to admins",
-              "required": true
-            },
-            {
-              "name": "channel",
-              "description": "Where it gets posted. Leave it out for a message only shown by the buttons of others",
-              "required": false
-            },
-            {
-              "name": "copy",
-              "description": "A link to a message to start from, like another bot's embed",
-              "required": false
-            }
-          ]
-        },
-        {
-          "id": "edit",
-          "name": "edit",
-          "description": "Edit a message, or see them all",
-          "options": [
-            {
-              "name": "message",
-              "description": "The message to edit. Leave it out to see them all",
-              "required": false
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "Edit message",
-      "name": "Edit message",
-      "category": "messages",
-      "kind": "message",
-      "description": null,
-      "permissions": "Manage Server",
-      "everywhere": false,
-      "options": [],
-      "subcommands": []
     },
     {
       "id": "Moderation",
@@ -1431,7 +1431,7 @@
     {
       "id": "role-menu-config",
       "name": "role-menu-config",
-      "category": "role-menu",
+      "category": "role-menus",
       "kind": "slash",
       "description": "Set up the menus members pick their roles from",
       "permissions": "Manage Server",
@@ -1482,7 +1482,7 @@
     {
       "id": "Add role menu",
       "name": "Add role menu",
-      "category": "role-menu",
+      "category": "role-menus",
       "kind": "message",
       "description": null,
       "permissions": "Manage Server",
@@ -1517,7 +1517,7 @@
     {
       "id": "sticky",
       "name": "sticky",
-      "category": "sticky",
+      "category": "sticky-messages",
       "kind": "slash",
       "description": "Keep a message at the bottom of a channel",
       "permissions": "Manage Messages",
@@ -1652,7 +1652,7 @@
     {
       "id": "voice",
       "name": "voice",
-      "category": "temp-voice",
+      "category": "temporary-voice",
       "kind": "slash",
       "description": "Change the voice channel of your own you're in",
       "permissions": null,
@@ -1663,7 +1663,7 @@
     {
       "id": "voice-config",
       "name": "voice-config",
-      "category": "temp-voice",
+      "category": "temporary-voice",
       "kind": "slash",
       "description": "Set up the channels to join for a voice channel of your own",
       "permissions": "Manage Channels",

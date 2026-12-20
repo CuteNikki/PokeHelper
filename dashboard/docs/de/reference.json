@@ -1,163 +1,9 @@
 {
   "commands": [
     {
-      "id": "afk",
-      "name": "afk",
-      "category": "afk",
-      "kind": "slash",
-      "description": "Sag, dass du weg bist, auf allen Servern, bis du wieder schreibst. Nochmal ohne Grund: zurück",
-      "permissions": null,
-      "everywhere": true,
-      "options": [
-        {
-          "name": "grund",
-          "description": "Warum du weg bist, das sieht, wer dich erwähnt",
-          "required": false
-        }
-      ],
-      "subcommands": []
-    },
-    {
-      "id": "birthday",
-      "name": "geburtstag",
-      "category": "birthday",
-      "kind": "slash",
-      "description": "Trag deinen Geburtstag ein und wähl, wo er angekündigt wird",
-      "permissions": null,
-      "everywhere": true,
-      "options": [],
-      "subcommands": []
-    },
-    {
-      "id": "birthday-config",
-      "name": "geburtstag-einstellungen",
-      "category": "birthday",
-      "kind": "slash",
-      "description": "Richte Geburtstagsankündigungen und die Geburtstagsrolle ein",
-      "permissions": "Server verwalten",
-      "everywhere": false,
-      "options": [],
-      "subcommands": [
-        {
-          "id": "settings",
-          "name": "einstellungen",
-          "description": "Ändere den Ankündigungskanal, die Geburtstagsrolle und mehr",
-          "options": []
-        },
-        {
-          "id": "reset",
-          "name": "zurücksetzen",
-          "description": "Setz die Geburtstagseinstellungen dieses Servers zurück",
-          "options": []
-        }
-      ]
-    },
-    {
-      "id": "bot-look-config",
-      "name": "bot-aussehen-einstellungen",
-      "category": "bot-look",
-      "kind": "slash",
-      "description": "Gib dem Bot einen eigenen Avatar, Banner, Nickname und Über mich auf diesem Server",
-      "permissions": "Server verwalten",
-      "everywhere": false,
-      "options": [],
-      "subcommands": [
-        {
-          "id": "settings",
-          "name": "einstellungen",
-          "description": "Ändere Avatar, Banner, Nickname und Über mich des Bots auf diesem Server",
-          "options": []
-        },
-        {
-          "id": "reset",
-          "name": "zurücksetzen",
-          "description": "Setz den Bot auf diesem Server auf sein globales Aussehen zurück",
-          "options": []
-        }
-      ]
-    },
-    {
-      "id": "counting",
-      "name": "zählen",
-      "category": "counting",
-      "kind": "slash",
-      "description": "Schau, wie das Zählspiel läuft",
-      "permissions": null,
-      "everywhere": false,
-      "options": [],
-      "subcommands": [
-        {
-          "id": "info",
-          "name": "info",
-          "description": "Die aktuelle Runde, ihre Meilensteine und die Rekorde",
-          "options": []
-        },
-        {
-          "id": "leaderboard",
-          "name": "bestenliste",
-          "description": "Die Mitglieder, die am meisten gezählt haben",
-          "options": []
-        },
-        {
-          "id": "user",
-          "name": "mitglied",
-          "description": "Die Zählstatistiken eines Mitglieds",
-          "options": [
-            {
-              "name": "mitglied",
-              "description": "Wessen Statistiken du sehen willst. Ohne Angabe deine eigenen",
-              "required": false
-            }
-          ]
-        },
-        {
-          "id": "runs",
-          "name": "runden",
-          "description": "Die letzten Runden und wie sie geendet haben",
-          "options": []
-        }
-      ]
-    },
-    {
-      "id": "counting-config",
-      "name": "zählen-einstellungen",
-      "category": "counting",
-      "kind": "slash",
-      "description": "Richte das Zählspiel ein und pass es an",
-      "permissions": "Kanäle verwalten",
-      "everywhere": false,
-      "options": [],
-      "subcommands": [
-        {
-          "id": "setup",
-          "name": "einrichten",
-          "description": "Richte das Zählspiel ein",
-          "options": [
-            {
-              "name": "kanal",
-              "description": "Der Kanal, in dem gezählt wird",
-              "required": true
-            }
-          ]
-        },
-        {
-          "id": "settings",
-          "name": "einstellungen",
-          "description": "Ändere die Einstellungen des Zählspiels",
-          "options": []
-        },
-        {
-          "id": "reset",
-          "name": "zurücksetzen",
-          "description": "Entfern das Zählspiel samt allen Statistiken",
-          "options": []
-        }
-      ]
-    },
-    {
       "id": "Interact",
       "name": "Interagieren",
-      "category": "fun",
+      "category": "actions",
       "kind": "user",
       "description": null,
       "permissions": null,
@@ -168,7 +14,7 @@
     {
       "id": "interact",
       "name": "interagieren",
-      "category": "fun",
+      "category": "actions",
       "kind": "slash",
       "description": "Mach mit einem GIF etwas mit jemandem, wie umarmen oder anstupsen",
       "permissions": null,
@@ -420,7 +266,7 @@
     {
       "id": "react",
       "name": "reagieren",
-      "category": "fun",
+      "category": "actions",
       "kind": "slash",
       "description": "Zeig mit einem GIF, wie du dich fühlst",
       "permissions": null,
@@ -582,11 +428,222 @@
     {
       "id": "React",
       "name": "Reagieren",
-      "category": "fun",
+      "category": "actions",
       "kind": "message",
       "description": null,
       "permissions": null,
       "everywhere": true,
+      "options": [],
+      "subcommands": []
+    },
+    {
+      "id": "afk",
+      "name": "afk",
+      "category": "away",
+      "kind": "slash",
+      "description": "Sag, dass du weg bist, auf allen Servern, bis du wieder schreibst. Nochmal ohne Grund: zurück",
+      "permissions": null,
+      "everywhere": true,
+      "options": [
+        {
+          "name": "grund",
+          "description": "Warum du weg bist, das sieht, wer dich erwähnt",
+          "required": false
+        }
+      ],
+      "subcommands": []
+    },
+    {
+      "id": "birthday",
+      "name": "geburtstag",
+      "category": "birthdays",
+      "kind": "slash",
+      "description": "Trag deinen Geburtstag ein und wähl, wo er angekündigt wird",
+      "permissions": null,
+      "everywhere": true,
+      "options": [],
+      "subcommands": []
+    },
+    {
+      "id": "birthday-config",
+      "name": "geburtstag-einstellungen",
+      "category": "birthdays",
+      "kind": "slash",
+      "description": "Richte Geburtstagsankündigungen und die Geburtstagsrolle ein",
+      "permissions": "Server verwalten",
+      "everywhere": false,
+      "options": [],
+      "subcommands": [
+        {
+          "id": "settings",
+          "name": "einstellungen",
+          "description": "Ändere den Ankündigungskanal, die Geburtstagsrolle und mehr",
+          "options": []
+        },
+        {
+          "id": "reset",
+          "name": "zurücksetzen",
+          "description": "Setz die Geburtstagseinstellungen dieses Servers zurück",
+          "options": []
+        }
+      ]
+    },
+    {
+      "id": "bot-look-config",
+      "name": "bot-aussehen-einstellungen",
+      "category": "bot-look",
+      "kind": "slash",
+      "description": "Gib dem Bot einen eigenen Avatar, Banner, Nickname und Über mich auf diesem Server",
+      "permissions": "Server verwalten",
+      "everywhere": false,
+      "options": [],
+      "subcommands": [
+        {
+          "id": "settings",
+          "name": "einstellungen",
+          "description": "Ändere Avatar, Banner, Nickname und Über mich des Bots auf diesem Server",
+          "options": []
+        },
+        {
+          "id": "reset",
+          "name": "zurücksetzen",
+          "description": "Setz den Bot auf diesem Server auf sein globales Aussehen zurück",
+          "options": []
+        }
+      ]
+    },
+    {
+      "id": "counting",
+      "name": "zählen",
+      "category": "counting",
+      "kind": "slash",
+      "description": "Schau, wie das Zählspiel läuft",
+      "permissions": null,
+      "everywhere": false,
+      "options": [],
+      "subcommands": [
+        {
+          "id": "info",
+          "name": "info",
+          "description": "Die aktuelle Runde, ihre Meilensteine und die Rekorde",
+          "options": []
+        },
+        {
+          "id": "leaderboard",
+          "name": "bestenliste",
+          "description": "Die Mitglieder, die am meisten gezählt haben",
+          "options": []
+        },
+        {
+          "id": "user",
+          "name": "mitglied",
+          "description": "Die Zählstatistiken eines Mitglieds",
+          "options": [
+            {
+              "name": "mitglied",
+              "description": "Wessen Statistiken du sehen willst. Ohne Angabe deine eigenen",
+              "required": false
+            }
+          ]
+        },
+        {
+          "id": "runs",
+          "name": "runden",
+          "description": "Die letzten Runden und wie sie geendet haben",
+          "options": []
+        }
+      ]
+    },
+    {
+      "id": "counting-config",
+      "name": "zählen-einstellungen",
+      "category": "counting",
+      "kind": "slash",
+      "description": "Richte das Zählspiel ein und pass es an",
+      "permissions": "Kanäle verwalten",
+      "everywhere": false,
+      "options": [],
+      "subcommands": [
+        {
+          "id": "setup",
+          "name": "einrichten",
+          "description": "Richte das Zählspiel ein",
+          "options": [
+            {
+              "name": "kanal",
+              "description": "Der Kanal, in dem gezählt wird",
+              "required": true
+            }
+          ]
+        },
+        {
+          "id": "settings",
+          "name": "einstellungen",
+          "description": "Ändere die Einstellungen des Zählspiels",
+          "options": []
+        },
+        {
+          "id": "reset",
+          "name": "zurücksetzen",
+          "description": "Entfern das Zählspiel samt allen Statistiken",
+          "options": []
+        }
+      ]
+    },
+    {
+      "id": "message-config",
+      "name": "nachrichten-einstellungen",
+      "category": "custom-messages",
+      "kind": "slash",
+      "description": "Bau Nachrichten, die der Bot postet, wie Ankündigungen oder Info-Kanäle, und bearbeite sie später",
+      "permissions": "Server verwalten",
+      "everywhere": false,
+      "options": [],
+      "subcommands": [
+        {
+          "id": "create",
+          "name": "erstellen",
+          "description": "Erstell eine Nachricht und füg dann Texte, Bilder und Buttons hinzu",
+          "options": [
+            {
+              "name": "name",
+              "description": "Wie die Nachricht in deiner Liste der Nachrichten heißt, nur für Admins sichtbar",
+              "required": true
+            },
+            {
+              "name": "kanal",
+              "description": "Wo sie gepostet wird. Lass es weg für eine Nachricht, die nur Buttons anderer zeigen",
+              "required": false
+            },
+            {
+              "name": "kopieren",
+              "description": "Ein Link zu einer Nachricht als Vorlage, wie das Embed eines anderen Bots",
+              "required": false
+            }
+          ]
+        },
+        {
+          "id": "edit",
+          "name": "bearbeiten",
+          "description": "Bearbeite eine Nachricht oder sieh dir alle an",
+          "options": [
+            {
+              "name": "nachricht",
+              "description": "Die Nachricht, die du bearbeiten willst. Lass es weg, um alle zu sehen",
+              "required": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Edit message",
+      "name": "Nachricht bearbeiten",
+      "category": "custom-messages",
+      "kind": "message",
+      "description": null,
+      "permissions": "Server verwalten",
+      "everywhere": false,
       "options": [],
       "subcommands": []
     },
@@ -665,7 +722,7 @@
     {
       "id": "giveaway",
       "name": "giveaway",
-      "category": "giveaway",
+      "category": "giveaways",
       "kind": "slash",
       "description": "Verlos etwas an deine Mitglieder",
       "permissions": "Server verwalten",
@@ -715,7 +772,7 @@
     {
       "id": "Giveaway",
       "name": "Giveaway",
-      "category": "giveaway",
+      "category": "giveaways",
       "kind": "message",
       "description": null,
       "permissions": "Server verwalten",
@@ -835,63 +892,6 @@
           "options": []
         }
       ]
-    },
-    {
-      "id": "message-config",
-      "name": "nachrichten-einstellungen",
-      "category": "messages",
-      "kind": "slash",
-      "description": "Bau Nachrichten, die der Bot postet, wie Ankündigungen oder Info-Kanäle, und bearbeite sie später",
-      "permissions": "Server verwalten",
-      "everywhere": false,
-      "options": [],
-      "subcommands": [
-        {
-          "id": "create",
-          "name": "erstellen",
-          "description": "Erstell eine Nachricht und füg dann Texte, Bilder und Buttons hinzu",
-          "options": [
-            {
-              "name": "name",
-              "description": "Wie die Nachricht in deiner Liste der Nachrichten heißt, nur für Admins sichtbar",
-              "required": true
-            },
-            {
-              "name": "kanal",
-              "description": "Wo sie gepostet wird. Lass es weg für eine Nachricht, die nur Buttons anderer zeigen",
-              "required": false
-            },
-            {
-              "name": "kopieren",
-              "description": "Ein Link zu einer Nachricht als Vorlage, wie das Embed eines anderen Bots",
-              "required": false
-            }
-          ]
-        },
-        {
-          "id": "edit",
-          "name": "bearbeiten",
-          "description": "Bearbeite eine Nachricht oder sieh dir alle an",
-          "options": [
-            {
-              "name": "nachricht",
-              "description": "Die Nachricht, die du bearbeiten willst. Lass es weg, um alle zu sehen",
-              "required": false
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "Edit message",
-      "name": "Nachricht bearbeiten",
-      "category": "messages",
-      "kind": "message",
-      "description": null,
-      "permissions": "Server verwalten",
-      "everywhere": false,
-      "options": [],
-      "subcommands": []
     },
     {
       "id": "Moderation",
@@ -1431,7 +1431,7 @@
     {
       "id": "role-menu-config",
       "name": "rollenmenü-einstellungen",
-      "category": "role-menu",
+      "category": "role-menus",
       "kind": "slash",
       "description": "Richte die Menüs ein, aus denen man sich Rollen aussucht",
       "permissions": "Server verwalten",
@@ -1482,7 +1482,7 @@
     {
       "id": "Add role menu",
       "name": "Rollenmenü hinzufügen",
-      "category": "role-menu",
+      "category": "role-menus",
       "kind": "message",
       "description": null,
       "permissions": "Server verwalten",
@@ -1517,7 +1517,7 @@
     {
       "id": "sticky",
       "name": "sticky",
-      "category": "sticky",
+      "category": "sticky-messages",
       "kind": "slash",
       "description": "Halte eine Nachricht unten in einem Kanal",
       "permissions": "Nachrichten verwalten",
@@ -1652,7 +1652,7 @@
     {
       "id": "voice",
       "name": "sprachkanal",
-      "category": "temp-voice",
+      "category": "temporary-voice",
       "kind": "slash",
       "description": "Ändere deinen eigenen Sprachkanal, in dem du gerade bist",
       "permissions": null,
@@ -1663,7 +1663,7 @@
     {
       "id": "voice-config",
       "name": "sprachkanal-einstellungen",
-      "category": "temp-voice",
+      "category": "temporary-voice",
       "kind": "slash",
       "description": "Richte die Kanäle ein, über die man einen eigenen Sprachkanal bekommt",
       "permissions": "Kanäle verwalten",

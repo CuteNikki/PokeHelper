@@ -23,5 +23,5 @@ Jeder Kanal oder Thread kann eine haben. `/sticky list` zeigt alle, um sie zu ä
 ## Befehle
 
 ```commands
-sticky
+sticky-messages
 ```

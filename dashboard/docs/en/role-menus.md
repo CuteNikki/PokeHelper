@@ -34,5 +34,5 @@ roleMenu.settings
 ## Commands
 
 ```commands
-role-menu
+role-menus
 ```

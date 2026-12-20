@@ -17,5 +17,5 @@ GIFs for how you feel, and for doing something with someone. They work on every 
 ## Commands
 
 ```commands
-fun
+actions
 ```

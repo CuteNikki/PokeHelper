@@ -21,5 +21,5 @@ In [deinen Einstellungen](/dashboard/me/away) auf der Website kannst du auch weg
 ## Befehle
 
 ```commands
-afk
+away
 ```

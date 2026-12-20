@@ -21,5 +21,5 @@ In [your settings](/dashboard/me/away) on the website you can go away or come ba
 ## Commands
 
 ```commands
-afk
+away
 ```

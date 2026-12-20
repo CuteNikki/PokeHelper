@@ -48,5 +48,5 @@ They're drawn when the time is up, pinged under the post, and can get a DM and a
 ## Commands
 
 ```commands
-giveaway
+giveaways
 ```

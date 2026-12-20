@@ -33,5 +33,5 @@ birthday.settings
 ## Commands
 
 ```commands
-birthday
+birthdays
 ```

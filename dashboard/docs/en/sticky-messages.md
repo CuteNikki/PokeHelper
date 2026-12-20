@@ -23,5 +23,5 @@ Each channel or thread can have one. `/sticky list` shows them all, to change th
 ## Commands
 
 ```commands
-sticky
+sticky-messages
 ```

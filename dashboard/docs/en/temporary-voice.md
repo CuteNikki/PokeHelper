@@ -34,5 +34,5 @@ If the owner leaves for more than 30 seconds, the channel goes to someone who's 
 ## Commands
 
 ```commands
-temp-voice
+temporary-voice
 ```

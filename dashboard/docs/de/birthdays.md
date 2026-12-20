@@ -33,5 +33,5 @@ Mit `/birthday` trägt man Datum und Zeitzone ein, auch in DMs. Jeder entscheide
 ## Befehle
 
 ```commands
-birthday
+birthdays
 ```
