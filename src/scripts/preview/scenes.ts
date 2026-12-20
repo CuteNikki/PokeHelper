@@ -4,6 +4,7 @@ import { ButtonStyle, ComponentType } from 'discord.js';
 import type { ExtendedClient } from 'classes/base/client';
 import { getGiveaway } from 'database/giveaways';
 import { prisma } from 'database/index';
+import type { Prisma } from 'generated/prisma/client';
 
 import { endGiveaway } from 'utility/giveaways/end';
 
@@ -373,9 +374,10 @@ const OTHER_BOT_MESSAGE: MessageBody = {
 
 /** Two tags, one only a text and one with a button, as the dashboard makes them. */
 async function seedTags() {
-  const text = (id: string, value: string): MessageContent => ({
-    parts: [{ id, type: 'box', color: null, spoiler: false, blocks: [{ id: `${id}-text`, type: 'text', text: value, accessory: null }] }],
-  });
+  const text = (id: string, value: string) =>
+    ({
+      parts: [{ id, type: 'box', color: null, spoiler: false, blocks: [{ id: `${id}-text`, type: 'text', text: value, accessory: null }] }],
+    }) satisfies MessageContent as unknown as Prisma.InputJsonObject;
   await prisma.guild.upsert({ where: { guildId: IDS.guild }, update: {}, create: { guildId: IDS.guild } });
   await prisma.tag.createMany({
     data: [
