@@ -12,6 +12,7 @@ import { isValidCommand } from 'loading/commands';
 
 import { loadCommandTranslations, localizeCommand } from 'utility/commandLocalization';
 import { formatPermissions } from 'utility/discord';
+import { CATALOG, CATALOG_GROUPS } from 'utility/catalog';
 import { getFilesFrom } from 'utility/files';
 import { MAX_WINNERS } from 'database/giveaways';
 import { getTranslate } from 'utility/i18next';
@@ -204,5 +205,10 @@ export async function buildReference(language: string): Promise<Reference> {
 
 /** Next to the guides in that language. */
 export const referenceFile = (language: string) => `dashboard/docs/${language}/reference.json`;
+
+/** Where the dashboard finds the list of what the bot can do, in the order it's listed everywhere. */
+export const CATALOG_FILE = 'dashboard/src/lib/catalog.json';
+
+export const writeCatalog = () => `${JSON.stringify({ groups: CATALOG_GROUPS, entries: CATALOG }, null, 2)}\n`;
 
 export const writeReference = (reference: Reference) => `${JSON.stringify(reference, null, 2)}\n`;

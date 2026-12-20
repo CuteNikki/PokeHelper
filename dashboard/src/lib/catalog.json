@@ -1,0 +1,107 @@
+{
+  "groups": [
+    "fun",
+    "community",
+    "messages",
+    "server",
+    "personal"
+  ],
+  "entries": [
+    {
+      "slug": "pokedex",
+      "group": "fun",
+      "folder": "pokemon"
+    },
+    {
+      "slug": "guess",
+      "group": "fun",
+      "folder": "pokemon"
+    },
+    {
+      "slug": "friend-codes",
+      "group": "fun",
+      "folder": "pokemon"
+    },
+    {
+      "slug": "actions",
+      "group": "fun"
+    },
+    {
+      "slug": "counting",
+      "group": "fun"
+    },
+    {
+      "slug": "leveling",
+      "group": "community"
+    },
+    {
+      "slug": "birthdays",
+      "group": "community"
+    },
+    {
+      "slug": "giveaways",
+      "group": "community"
+    },
+    {
+      "slug": "starboard",
+      "group": "community"
+    },
+    {
+      "slug": "suggestions",
+      "group": "community"
+    },
+    {
+      "slug": "welcome",
+      "group": "messages"
+    },
+    {
+      "slug": "custom-messages",
+      "group": "messages"
+    },
+    {
+      "slug": "tags",
+      "group": "messages"
+    },
+    {
+      "slug": "role-menus",
+      "group": "messages"
+    },
+    {
+      "slug": "sticky-messages",
+      "group": "messages"
+    },
+    {
+      "slug": "tickets",
+      "group": "server"
+    },
+    {
+      "slug": "moderation",
+      "group": "server"
+    },
+    {
+      "slug": "logs",
+      "group": "server"
+    },
+    {
+      "slug": "temporary-voice",
+      "group": "server"
+    },
+    {
+      "slug": "bot-look",
+      "group": "server"
+    },
+    {
+      "slug": "reminders",
+      "group": "personal"
+    },
+    {
+      "slug": "away",
+      "group": "personal"
+    },
+    {
+      "slug": "general",
+      "group": "personal",
+      "guide": false
+    }
+  ]
+}
