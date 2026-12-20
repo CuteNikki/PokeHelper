@@ -24,6 +24,7 @@ import { starboardSettings } from 'settings/starboard';
 import { suggestionSettings } from 'settings/suggestions';
 import { getTempVoiceSettings, TEMP_VOICE_PANEL_PREFIX } from 'settings/tempVoice';
 import { getTicketPanelSettings, getTicketTypeSettings, TICKET_PANEL_PREFIX, TICKET_TYPE_PREFIX } from 'settings/tickets';
+import { botLookSettings } from 'settings/botLook';
 import { welcomeSettings } from 'settings/welcome';
 
 import { createResponse, sendError } from 'utility/response';
@@ -41,6 +42,7 @@ const panels: SettingsPanel[] = [
   starboardSettings,
   suggestionSettings,
   welcomeSettings,
+  botLookSettings,
 ];
 
 const MODAL_INPUT_ID = 'value';
@@ -194,6 +196,7 @@ const PANELS_BY_PAGE: Record<string, () => SettingsPanel> = {
   'ticket-types': () => getTicketTypeSettings(''),
   messages: () => getCustomMessageSettings(''),
   'temporary-voice': () => getTempVoiceSettings(''),
+  'bot-look': () => botLookSettings,
 };
 
 /**

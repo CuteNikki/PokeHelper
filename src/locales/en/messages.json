@@ -1215,6 +1215,7 @@
       "moderation": "Warnings, timeouts, kicks and bans, with a history of cases",
       "reminders": "Get reminded of something later",
       "afk": "Say you're away while you're gone",
+      "bot-look": "The bot's own avatar, banner, nickname and About Me on the server",
       "general": "About the bot"
     },
     "categories": {
@@ -1236,6 +1237,7 @@
       "moderation": "Moderation",
       "reminders": "Reminders",
       "afk": "Away",
+      "bot-look": "Bot look",
       "general": "General"
     },
     "unavailable": "The commands can't be listed right now. Try again in a bit."
@@ -3848,6 +3850,51 @@
       "listTitle_other": "### {{icon.moon}} Mentioned {{count, number}} times while you were away",
       "mention": "{{user}} {{when}} · {{url}}",
       "listLimit": "Only the latest {{max}} are kept."
+    }
+  },
+  "botLook": {
+    "settings": {
+      "title": "### {{icon.sparkles}} Bot Look",
+      "global": "Uses my global one",
+      "useGlobal": "Use my global one instead",
+      "nicknamePermission": "I'm missing the Change Nickname permission, so I can't change my nickname here.",
+      "avatar": {
+        "label": "Avatar",
+        "description": "The picture I have on this server."
+      },
+      "banner": {
+        "label": "Banner",
+        "description": "The picture at the top of my profile on this server."
+      },
+      "nickname": {
+        "label": "Nickname",
+        "description": "The name I go by on this server. Leave it empty to use my own name."
+      },
+      "bio": {
+        "label": "About Me",
+        "description": "The text on my profile on this server. Leave it empty to use my own."
+      }
+    },
+    "tips": [
+      "Anything left on my global look changes with the seasons, like my avatar does everywhere else.",
+      "GIFs stay animated.",
+      "Discord only lets an avatar or banner change a couple of times an hour.",
+      "Staff can also change my nickname in the server settings, like anyone's."
+    ],
+    "problems": {
+      "tooSoon": "Discord says this was changed too recently. Try again in a little while.",
+      "nicknamePermission": "I'm missing the Change Nickname permission, so I can't change my nickname here.",
+      "notPicture": "That file isn't a picture. Upload a PNG, JPEG, GIF or WebP.",
+      "tooBig": "That picture is too big, it can be 10 MB at most.",
+      "refused": "Discord didn't take that. Try another picture or text."
+    },
+    "resetConfiguration": {
+      "confirm": "### {{icon.triangle-alert}} Reset my look on this server?\nThis puts my avatar, banner, nickname and About Me back to my global ones.",
+      "confirmButton": "Reset",
+      "cancelButton": "Cancel",
+      "cancelled": "Nothing was reset.",
+      "nothing": "There's nothing to reset, I already use my global look here.",
+      "success": "I use my global look here again. Use {{command.bot-look-config settings}} to change it."
     }
   }
 }

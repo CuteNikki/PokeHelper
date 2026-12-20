@@ -1225,5 +1225,19 @@
         "description": "Warum du weg bist, das sieht, wer dich erwähnt"
       }
     }
+  },
+  "bot-look-config": {
+    "name": "bot-aussehen-einstellungen",
+    "description": "Gib dem Bot einen eigenen Avatar, Banner, Nickname und Über mich auf diesem Server",
+    "options": {
+      "settings": {
+        "name": "einstellungen",
+        "description": "Ändere Avatar, Banner, Nickname und Über mich des Bots auf diesem Server"
+      },
+      "reset": {
+        "name": "zurücksetzen",
+        "description": "Setz den Bot auf diesem Server auf sein globales Aussehen zurück"
+      }
+    }
   }
 }

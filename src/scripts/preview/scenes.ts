@@ -511,6 +511,17 @@ export const SCENES: Scene[] = [
     steps: [{ profile: IDS.bot }],
   },
   {
+    name: 'bot-look',
+    description: "The bot look panel, the popup for its avatar, and a nickname of the server's own",
+    steps: [
+      { command: '/bot-look-config settings' },
+      { click: 'settings:bot-look:_:avatar:-:-' },
+      { submit: {} },
+      { click: 'settings:bot-look:_:nickname:-:-' },
+      { submit: { value: 'Professor Poke' } },
+    ],
+  },
+  {
     name: 'member-profile',
     description: "A member's profile from the member list, as the owner sees it and as a member who may not moderate",
     sidebar: true,

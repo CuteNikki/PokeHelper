@@ -183,6 +183,7 @@ model Guild {
   leveling          GuildLeveling?      @relation("GuildLeveling")
   logs              GuildLogs?          @relation("GuildLogs")
   starboard         GuildStarboard?     @relation("GuildStarboard")
+  botLook           GuildBotLook?       @relation("GuildBotLook")
   suggestionConfig  GuildSuggestions?   @relation("GuildSuggestions")
   suggestions       Suggestion[]
   welcomeMessages   WelcomeMessage[]
@@ -697,6 +698,18 @@ model GuildStarboard {
   threshold         Int?
   // Reactions in these channels, or in the channels of these categories, don't count
   ignoredChannelIds String[] @default([])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// How the bot looks on the server, besides what Discord says itself: its avatar, banner and nickname there are read from its member
+model GuildBotLook {
+  guildId String @id
+  guild   Guild  @relation("GuildBotLook", fields: [guildId], references: [guildId], onDelete: Cascade)
+
+  // The About Me it has on the server, which Discord doesn't tell. Null is the bot's own
+  bio String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

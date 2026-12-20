@@ -53,6 +53,30 @@
       ]
     },
     {
+      "id": "bot-look-config",
+      "name": "bot-look-config",
+      "category": "bot-look",
+      "kind": "slash",
+      "description": "Give the bot its own avatar, banner, nickname and About Me on this server",
+      "permissions": "Manage Server",
+      "everywhere": false,
+      "options": [],
+      "subcommands": [
+        {
+          "id": "settings",
+          "name": "settings",
+          "description": "Change the bot's avatar, banner, nickname and About Me on this server",
+          "options": []
+        },
+        {
+          "id": "reset",
+          "name": "reset",
+          "description": "Put the bot back to its global look on this server",
+          "options": []
+        }
+      ]
+    },
+    {
       "id": "counting",
       "name": "counting",
       "category": "counting",

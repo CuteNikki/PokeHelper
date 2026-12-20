@@ -305,6 +305,7 @@
       "moderation": "Verwarnungen, Timeouts, Kicks und Banns, mit einem Verlauf der Fälle",
       "reminders": "Lass dich später an etwas erinnern",
       "afk": "Sag Bescheid, dass du weg bist",
+      "bot-look": "Eigener Avatar, Banner, Nickname und Über mich des Bots auf dem Server",
       "general": "Über den Bot"
     },
     "categories": {
@@ -326,6 +327,7 @@
       "moderation": "Moderation",
       "reminders": "Erinnerungen",
       "afk": "Abwesend",
+      "bot-look": "Bot-Aussehen",
       "general": "Allgemein"
     },
     "unavailable": "Die Befehle können gerade nicht angezeigt werden. Versuch es gleich nochmal."
@@ -3762,6 +3764,51 @@
       "listTitle_other": "### {{icon.moon}} {{count, number}}-mal erwähnt, während du weg warst",
       "mention": "{{user}} {{when}} · {{url}}",
       "listLimit": "Nur die letzten {{max}} werden behalten."
+    }
+  },
+  "botLook": {
+    "settings": {
+      "title": "### {{icon.sparkles}} Bot-Aussehen",
+      "global": "Nutzt mein globales",
+      "useGlobal": "Stattdessen mein globales nutzen",
+      "nicknamePermission": "Mir fehlt die Berechtigung \"Nickname ändern\", deshalb kann ich meinen Nickname hier nicht ändern.",
+      "avatar": {
+        "label": "Avatar",
+        "description": "Das Bild, das ich auf diesem Server habe."
+      },
+      "banner": {
+        "label": "Banner",
+        "description": "Das Bild oben in meinem Profil auf diesem Server."
+      },
+      "nickname": {
+        "label": "Nickname",
+        "description": "Der Name, den ich auf diesem Server trage. Lass ihn leer für meinen eigenen Namen."
+      },
+      "bio": {
+        "label": "Über mich",
+        "description": "Der Text in meinem Profil auf diesem Server. Lass ihn leer für meinen eigenen."
+      }
+    },
+    "tips": [
+      "Alles, was auf meinem globalen Aussehen bleibt, wechselt mit den Jahreszeiten, so wie mein Avatar überall sonst.",
+      "GIFs bleiben animiert.",
+      "Discord lässt Avatar und Banner nur ein paar Mal pro Stunde ändern.",
+      "Das Team kann meinen Nickname auch in den Servereinstellungen ändern, wie bei allen anderen."
+    ],
+    "problems": {
+      "tooSoon": "Laut Discord wurde das gerade erst geändert. Versuch es gleich nochmal.",
+      "nicknamePermission": "Mir fehlt die Berechtigung \"Nickname ändern\", deshalb kann ich meinen Nickname hier nicht ändern.",
+      "notPicture": "Diese Datei ist kein Bild. Lad ein PNG, JPEG, GIF oder WebP hoch.",
+      "tooBig": "Das Bild ist zu groß, es darf höchstens 10 MB haben.",
+      "refused": "Discord hat das nicht angenommen. Versuch ein anderes Bild oder einen anderen Text."
+    },
+    "resetConfiguration": {
+      "confirm": "### {{icon.triangle-alert}} Mein Aussehen auf diesem Server zurücksetzen?\nDamit bekommen Avatar, Banner, Nickname und Über mich wieder meine globalen.",
+      "confirmButton": "Zurücksetzen",
+      "cancelButton": "Abbrechen",
+      "cancelled": "Es wurde nichts zurückgesetzt.",
+      "nothing": "Es gibt nichts zurückzusetzen, ich nutze hier schon mein globales Aussehen.",
+      "success": "Ich nutze hier wieder mein globales Aussehen. Mit {{command.bot-look-config settings}} kannst du es ändern."
     }
   }
 }

@@ -586,8 +586,16 @@ export function resetChannels(guild: Guild) {
   madeChannels.clear();
 }
 
-/** The part of Discord's API that makes and changes channels, like a ticket's, which the server then has. */
+/** The nickname the bot gave itself while a scene plays, like with /bot-look-config. Its pictures aren't drawn. */
+let botNickname: string | null = null;
+
+/** The part of Discord's API that makes and changes channels, like a ticket's, which the server then has, and the bot's own look there. */
 function serverRoute(method: RequestMethod, route: string, body: unknown) {
+  if (method === RequestMethod.Patch && route === `/guilds/${IDS.guild}/members/%40me`) {
+    const { nick } = (body ?? {}) as { nick?: string | null };
+    if (nick !== undefined) botNickname = nick;
+    return Promise.resolve({ ...rawMember({ id: IDS.bot, name: BOT_NAME }, [IDS.botRole], true), nick: botNickname });
+  }
   const channel = (id: string, changes: object) => ({
     id,
     guild_id: IDS.guild,
@@ -812,6 +820,8 @@ export function memberLeaves(guild: Guild, userId: string): GuildMember {
 /** Everyone back on the server, as each scene starts the same. */
 export function resetMembers(guild: Guild) {
   givenRoles.clear();
+  botNickname = null;
+  (guild.members as unknown as { _add: (data: unknown) => GuildMember })._add(rawMember({ id: IDS.bot, name: BOT_NAME }, [IDS.botRole], true));
   for (const user of USERS) memberJoins(guild, user.id);
 }
 

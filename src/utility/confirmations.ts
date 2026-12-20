@@ -8,8 +8,10 @@ import { deleteGuildStarboard } from 'database/starboard';
 import { deleteGuildSuggestions } from 'database/suggestions';
 import { deleteWelcomeConfig } from 'database/welcome';
 
+import { GLOBAL_LOOK } from 'settings/botLook';
 import { myBirthdaySettings } from 'settings/myBirthday';
 
+import { BotLookError, changeBotLook } from 'utility/botLook';
 import { runCountingTask } from 'utility/counting/game';
 import type { Translate } from 'utility/i18next';
 import { takeWinnerRoles } from 'utility/leveling/reset';
@@ -38,7 +40,7 @@ function guildOf(context: SettingsContext): Guild {
 }
 
 const nothingReset =
-  (key: 'counting' | 'leveling' | 'birthday' | 'logs' | 'starboard' | 'suggestions' | 'welcome') => (_context: SettingsContext, t: Translate) =>
+  (key: 'counting' | 'leveling' | 'birthday' | 'logs' | 'starboard' | 'suggestions' | 'welcome' | 'botLook') => (_context: SettingsContext, t: Translate) =>
     Promise.resolve(createResponse(t(`${key}.resetConfiguration.cancelled`), 'info'));
 
 /** Every action a confirmation can ask about, by the name used in the custom IDs of its buttons. */
@@ -127,6 +129,20 @@ export const confirmations: Record<string, Confirmation> = {
     async run(context, t) {
       await deleteGuildBirthdayConfiguration(guildOf(context).id);
       return createResponse(t('birthday.resetConfiguration.success'), 'warning');
+    },
+  },
+  'botLook-reset': {
+    scope: 'guild',
+    permissions: ['ManageGuild'],
+    cancel: nothingReset('botLook'),
+    async run(context, t) {
+      try {
+        await changeBotLook(guildOf(context), GLOBAL_LOOK);
+      } catch (error) {
+        if (error instanceof BotLookError) return createResponse(t(`botLook.problems.${error.problem}`), 'error');
+        throw error;
+      }
+      return createResponse(t('botLook.resetConfiguration.success'), 'warning');
     },
   },
   // From /privacy, which is shown again when cancelled
