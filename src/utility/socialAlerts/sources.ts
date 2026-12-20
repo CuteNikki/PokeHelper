@@ -83,7 +83,9 @@ async function youtubeChannelId(input: string): Promise<string | null> {
   if (!handle) return null;
   // Without this, YouTube asks visitors from the EU to agree to cookies first
   const page = await fetchText(`https://www.youtube.com/@${handle}`, { Cookie: 'SOCS=CAI' }, MAX_PAGE_SIZE);
-  return /"(?:channelId|externalId)":"(UC[\w-]{22})"/.exec(page)?.[1] ?? null;
+  // The page's own channel, as other IDs on it can be of channels it shows, like featured ones
+  const own = /<link rel="canonical" href="https:\/\/www\.youtube\.com\/channel\/(UC[\w-]{22})"/.exec(page) ?? /"externalId":"(UC[\w-]{22})"/.exec(page);
+  return own?.[1] ?? null;
 }
 
 /** A Bluesky handle from what was typed: the handle, with or without @, or a link to the profile. */
