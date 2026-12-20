@@ -307,6 +307,10 @@
       "title": "Sticky-Nachrichten",
       "about": "Bleiben ganz unten im Kanal"
     },
+    "social-alerts": {
+      "title": "Social-Benachrichtigungen",
+      "about": "Neue Videos, Beiträge und Feed-Einträge in einem Kanal"
+    },
     "tickets": {
       "title": "Tickets",
       "about": "Private Gespräche mit deinem Team"
@@ -489,6 +493,7 @@
       "reminders": "Erinnerungen",
       "role-menus": "Rollenmenüs",
       "settings": "Einstellungsfenster",
+      "social-alerts": "Social-Benachrichtigungen",
       "starboard": "Starboard",
       "stats-channels": "Statistik-Kanäle",
       "sticky-messages": "Sticky-Nachrichten",
@@ -973,7 +978,9 @@
     "discordRefused": "Discord hat das nicht erlaubt. Du brauchst die Berechtigung Rollen verwalten und musst den Befehl selbst nutzen können.",
     "lookTooSoon": "Discord lässt Avatar und Banner nur ein paar Mal pro Stunde ändern. Versuch es gleich nochmal.",
     "lookRefused": "Discord hat das nicht angenommen. Versuch ein anderes Bild oder einen anderen Text.",
-    "nicknamePermission": "Dem Bot fehlt die Berechtigung \"Nickname ändern\", die er braucht, um seinen Nickname zu ändern."
+    "nicknamePermission": "Dem Bot fehlt die Berechtigung \"Nickname ändern\", die er braucht, um seinen Nickname zu ändern.",
+    "alertSource": "Die Quelle einer Social-Benachrichtigung wurde nicht gefunden. Prüf das Handle, den Link oder die Feed-Adresse.",
+    "alertTaken": "Der Server hat dafür schon eine Benachrichtigung."
   },
   "pickers": {
     "pickChannel": "Kanal auswählen",
@@ -3668,5 +3675,61 @@
       "blocked": "Poke Helper darf in {category} keine Kanäle erstellen.",
       "blockedServer": "Poke Helper darf außerhalb der Kategorien keine Kanäle erstellen."
     }
+  },
+  "socialAlertsPage": {
+    "general": "Allgemein",
+    "enabled": {
+      "label": "Social-Benachrichtigungen",
+      "hint": "Ob neue Beiträge geteilt werden. Ausgeschaltet wird nichts gepostet."
+    },
+    "none": "Es gibt noch keine Social-Benachrichtigungen.",
+    "add": "Benachrichtigung hinzufügen",
+    "noSource": "Gib ein, wem jede neue Benachrichtigung folgt.",
+    "noChannel": "Wähl den Kanal jeder Benachrichtigung.",
+    "noMessage": "Jede Benachrichtigung braucht eine Nachricht.",
+    "platforms": {
+      "youtube": "YouTube",
+      "bluesky": "Bluesky",
+      "rss": "RSS-Feed"
+    },
+    "alert": {
+      "new": "Neue Benachrichtigung",
+      "remove": "Entfernen",
+      "open": "Öffnen",
+      "enabled": {
+        "label": "Benachrichtigung",
+        "hint": "Ob ihre neuen Beiträge geteilt werden."
+      },
+      "platform": {
+        "label": "Plattform",
+        "hint": "Woher sie kommt."
+      },
+      "source": {
+        "label": "Folgt",
+        "hint": {
+          "youtube": "Das @Handle oder der Link des Kanals.",
+          "bluesky": "Das Handle, wie name.bsky.social.",
+          "rss": "Die Adresse des RSS- oder Atom-Feeds."
+        },
+        "placeholder": {
+          "youtube": "@kanal",
+          "bluesky": "name.bsky.social",
+          "rss": "https://example.com/feed.xml"
+        }
+      },
+      "channel": {
+        "label": "Kanal",
+        "hint": "Wo neue Beiträge geteilt werden."
+      },
+      "role": {
+        "label": "Ping",
+        "hint": "Die Rolle, die bei jedem Beitrag gepingt wird."
+      },
+      "message": {
+        "label": "Nachricht",
+        "hint": "'{title}' ist der Titel, '{url}' der Link und '{author}', wer es gepostet hat."
+      }
+    },
+    "checked": "Wird alle 10 Minuten geprüft. Was beim Speichern einer neuen schon draußen ist, wird nie gepostet."
   }
 }

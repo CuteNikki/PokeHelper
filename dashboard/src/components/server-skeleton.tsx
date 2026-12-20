@@ -18,6 +18,7 @@ import { StarboardSkeleton } from '@/components/starboard-page';
 import { SuggestionsSkeleton } from '@/components/suggestions-page';
 import { SuggestionSkeleton } from '@/components/suggestions/suggestion-page';
 import { StickySkeleton } from '@/components/sticky-page';
+import { SocialAlertsSkeleton } from '@/components/social-alerts-page';
 import { StatsChannelsSkeleton } from '@/components/stats-channels-page';
 import { TempVoiceSkeleton } from '@/components/temporary-voice-page';
 import { TicketPanelsSkeleton } from '@/components/tickets/list-page';
@@ -99,6 +100,7 @@ function ServerPageSkeleton() {
             logs: <LogsSkeleton />,
             starboard: <StarboardSkeleton />,
             'sticky-messages': <StickySkeleton />,
+            'social-alerts': <SocialAlertsSkeleton />,
             suggestions: <SuggestionsSkeleton />,
             'suggestions/*': <SuggestionSkeleton />,
             'temporary-voice': <TempVoiceSkeleton />,

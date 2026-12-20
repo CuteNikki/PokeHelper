@@ -32,6 +32,7 @@ const PAGES_BY_SLUG: Record<string, FeaturePage[]> = {
   tags: [{ feature: 'tags', path: 'tags', command: '/tag-config' }],
   'role-menus': [{ feature: 'role-menus', path: 'role-menus', command: '/role-menu-config' }],
   'sticky-messages': [{ feature: 'sticky-messages', path: 'sticky-messages', command: '/sticky' }],
+  'social-alerts': [{ feature: 'social-alerts', path: 'social-alerts', command: '/alert-config' }],
   tickets: [{ feature: 'tickets', path: 'tickets', command: '/ticket-config' }],
   logs: [{ feature: 'logs', path: 'logs', command: '/logs-config' }],
   'temporary-voice': [{ feature: 'temporary-voice', path: 'temporary-voice', command: '/voice-config' }],

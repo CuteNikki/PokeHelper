@@ -71,6 +71,10 @@
       "group": "messages"
     },
     {
+      "slug": "social-alerts",
+      "group": "messages"
+    },
+    {
       "slug": "tickets",
       "group": "server"
     },

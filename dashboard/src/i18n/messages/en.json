@@ -307,6 +307,10 @@
       "title": "Sticky messages",
       "about": "Stay at the bottom of a channel"
     },
+    "social-alerts": {
+      "title": "Social alerts",
+      "about": "New videos, posts and feed entries in a channel"
+    },
     "tickets": {
       "title": "Tickets",
       "about": "Private talks with your team"
@@ -489,6 +493,7 @@
       "reminders": "Reminders",
       "role-menus": "Role menus",
       "settings": "Settings panels",
+      "social-alerts": "Social alerts",
       "starboard": "Starboard",
       "stats-channels": "Stats channels",
       "sticky-messages": "Sticky messages",
@@ -973,7 +978,9 @@
     "discordRefused": "Discord didn't allow that. You need the Manage Roles permission and to be able to use the command yourself.",
     "lookTooSoon": "Discord only lets the avatar or banner change a couple of times an hour. Try again in a little while.",
     "lookRefused": "Discord didn't take that. Try another picture or text.",
-    "nicknamePermission": "The bot is missing the Change Nickname permission, which it needs to change its nickname."
+    "nicknamePermission": "The bot is missing the Change Nickname permission, which it needs to change its nickname.",
+    "alertSource": "A social alert's source couldn't be found. Check the handle, link or feed address.",
+    "alertTaken": "The server already has an alert for that."
   },
   "pickers": {
     "pickChannel": "Pick a channel",
@@ -3668,5 +3675,61 @@
       "blocked": "Poke Helper isn't allowed to make channels in {category}.",
       "blockedServer": "Poke Helper isn't allowed to make channels outside of the categories."
     }
+  },
+  "socialAlertsPage": {
+    "general": "General",
+    "enabled": {
+      "label": "Social alerts",
+      "hint": "Whether new posts are shared. Turned off, nothing is posted."
+    },
+    "none": "There are no social alerts yet.",
+    "add": "Add alert",
+    "noSource": "Type what every new alert follows.",
+    "noChannel": "Pick the channel of every alert.",
+    "noMessage": "Every alert needs a message.",
+    "platforms": {
+      "youtube": "YouTube",
+      "bluesky": "Bluesky",
+      "rss": "RSS feed"
+    },
+    "alert": {
+      "new": "New alert",
+      "remove": "Remove",
+      "open": "Open",
+      "enabled": {
+        "label": "Alert",
+        "hint": "Whether its new posts are shared."
+      },
+      "platform": {
+        "label": "Platform",
+        "hint": "Where it comes from."
+      },
+      "source": {
+        "label": "Follows",
+        "hint": {
+          "youtube": "The channel's @handle or link.",
+          "bluesky": "The handle, like name.bsky.social.",
+          "rss": "The address of the RSS or Atom feed."
+        },
+        "placeholder": {
+          "youtube": "@channel",
+          "bluesky": "name.bsky.social",
+          "rss": "https://example.com/feed.xml"
+        }
+      },
+      "channel": {
+        "label": "Channel",
+        "hint": "Where new posts are shared."
+      },
+      "role": {
+        "label": "Ping",
+        "hint": "The role pinged with each post."
+      },
+      "message": {
+        "label": "Message",
+        "hint": "'{title}' is the title, '{url}' the link and '{author}' who posted it."
+      }
+    },
+    "checked": "Checked every 10 minutes. What's out already when you save a new one is never posted."
   }
 }
