@@ -76,7 +76,12 @@ async function loadFiles(guildId: string, content: MessageContent): Promise<Map<
 }
 
 /** Build a version of a message with its uploads and its cards drawn, like the posted one for a button that shows it, or the draft for a preview. */
-export async function buildVersion(guild: Guild, message: CustomMessage, content: MessageContent, draft: boolean): Promise<ResponsePayload> {
+export async function buildVersion(
+  guild: Guild,
+  message: Pick<CustomMessage, 'id' | 'guildId'>,
+  content: MessageContent,
+  draft: boolean,
+): Promise<ResponsePayload> {
   const files = await loadFiles(message.guildId, content);
   if (!hasCards(content)) return buildCustomMessage(message.id, content, files, draft);
   // Its cards are about the server, in the server's language, as it's the same message for everyone
@@ -273,7 +278,7 @@ const mentionedRoles = (content: MessageContent) => [
  * Who a newly posted message pings: like when the person posting it wrote it themselves, members always, and @everyone, @here and any
  * role only with Mention @everyone, @here and All Roles, otherwise only roles anyone may mention.
  */
-function pingsFor(member: GuildMember, channelId: string, content: MessageContent): MessageMentionOptions {
+export function pingsFor(member: GuildMember, channelId: string, content: MessageContent): MessageMentionOptions {
   if (member.permissionsIn(channelId).has('MentionEveryone')) return { parse: ['everyone', 'roles', 'users'] };
   const roles = mentionedRoles(content).filter((roleId) => member.guild.roles.cache.get(roleId)?.mentionable);
   return { parse: ['users'], roles };

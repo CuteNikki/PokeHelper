@@ -8,6 +8,7 @@ import { getGuildBirthdayConfiguration } from 'database/birthday';
 import { getCustomMessage } from 'database/customMessages';
 import { getGuildLevelingConfiguration } from 'database/leveling';
 import { getRoleMenu } from 'database/roleMenu';
+import { getTag } from 'database/tags';
 import { getTicketPanel, getTicketType } from 'database/tickets';
 import { getWelcomeMessage } from 'database/welcome';
 
@@ -23,10 +24,11 @@ import { createResponse } from 'utility/response';
 import { rolePicks } from 'utility/roleMenu';
 import { ROLE_MENU_MESSAGE_ID, roleMenuContentOf } from 'utility/roleMenuContent';
 import { canGiveRole } from 'utility/roles';
+import { TAG_MESSAGE_ID } from 'utility/tags';
 import { panelContentOf, TICKET_MESSAGE_ID, ticketContentOf } from 'utility/tickets/content';
 import { isWelcomeKind } from 'utility/welcome/message';
 
-/** What a welcome message, an announcement of leveling or a birthday, a message around tickets or a role menu has now, or null if it's gone. Undefined if the ID is a custom message's. */
+/** What a welcome message, an announcement of leveling or a birthday, a message around tickets, a role menu or a tag has now, or null if it's gone. Undefined if the ID is a custom message's. */
 async function findContent(guildId: string, messageId: string): Promise<SlotContent | null | undefined> {
   if (isWelcomeKind(messageId)) return (await getWelcomeMessage(guildId, messageId))?.content ?? null;
   if (messageId === BIRTHDAY_MESSAGE_ID) {
@@ -45,6 +47,10 @@ async function findContent(guildId: string, messageId: string): Promise<SlotCont
   if (messageId.startsWith(TICKET_MESSAGE_ID.type)) {
     const type = await getTicketType(messageId.slice(TICKET_MESSAGE_ID.type.length));
     return type?.guildId === guildId ? ticketContentOf(type) : null;
+  }
+  if (messageId.startsWith(TAG_MESSAGE_ID)) {
+    const tag = await getTag(messageId.slice(TAG_MESSAGE_ID.length));
+    return tag?.guildId === guildId ? tag.content : null;
   }
   if (messageId.startsWith(ROLE_MENU_MESSAGE_ID)) {
     const menu = await getRoleMenu(messageId.slice(ROLE_MENU_MESSAGE_ID.length));
