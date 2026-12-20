@@ -76,6 +76,7 @@ export const ICONS = {
   'rectangle-horizontal': '🔘',
   'refresh-cw': '🔁',
   'rotate-ccw': '🔁',
+  rss: '📡',
   'scroll-text': '📜',
   search: '🔍',
   send: '📨',

@@ -1314,5 +1314,48 @@
         }
       }
     }
+  },
+  "alert-config": {
+    "name": "social-einstellungen",
+    "description": "Poste in einem Kanal, wenn es auf YouTube, Bluesky oder in einem Feed etwas Neues gibt",
+    "options": {
+      "create": {
+        "name": "erstellen",
+        "description": "Folge einem YouTube-Kanal, einem Bluesky-Konto oder einem Feed",
+        "options": {
+          "platform": {
+            "name": "plattform",
+            "description": "Woher es kommt",
+            "choices": {
+              "youtube": "YouTube",
+              "bluesky": "Bluesky",
+              "rss": "RSS-Feed"
+            }
+          },
+          "source": {
+            "name": "quelle",
+            "description": "Das @Handle oder der Link des YouTube-Kanals, das Bluesky-Handle oder die Adresse des Feeds"
+          },
+          "channel": {
+            "name": "kanal",
+            "description": "Wo es postet"
+          },
+          "role": {
+            "name": "rolle",
+            "description": "Wen es pingt"
+          }
+        }
+      },
+      "settings": {
+        "name": "einstellungen",
+        "description": "Ändere eine Benachrichtigung oder sieh dir alle an",
+        "options": {
+          "alert": {
+            "name": "benachrichtigung",
+            "description": "Die Benachrichtigung, die du ändern willst. Lass es weg, um alle zu sehen"
+          }
+        }
+      }
+    }
   }
 }

@@ -84,6 +84,7 @@ import { createTagHere, getTagList, getTagPage, removeTag, saveTagPage } from 'a
 import { getOverview } from 'api/overview';
 import { getCaseList, getCasePage, liftCaseHere, removeCase, saveCaseEnd, saveCaseReason } from 'api/cases';
 import { getStickies, saveStickies } from 'api/sticky';
+import { getSocialAlertsPage, saveSocialAlertsPage } from 'api/socialAlerts';
 import { getStats, saveStats } from 'api/statsChannels';
 import { getTempVoice, saveTempVoice } from 'api/tempVoice';
 import {
@@ -366,6 +367,10 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
           return getStats(access);
         case 'PUT stats-channels':
           return saveStats(access, await body());
+        case 'GET social-alerts':
+          return getSocialAlertsPage(access);
+        case 'PUT social-alerts':
+          return saveSocialAlertsPage(access, await body());
         case 'GET temporary-voice':
           return getTempVoice(access);
         case 'PUT temporary-voice':

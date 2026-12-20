@@ -83,6 +83,7 @@ const SETTINGS = [
   'roleMenu.settings',
   'starboard.settings',
   'statsChannels.settings',
+  'socialAlerts.settings',
   'suggestions.settings',
   'tags.settings',
   'tempVoice.config',

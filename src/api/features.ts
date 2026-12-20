@@ -52,6 +52,7 @@ const SWITCHES: Record<Exclude<FeatureCardName, 'custom-messages'>, (guild: Guil
     await setFeatureSwitch(guild.id, 'statsChannelsEnabled', enabled);
     if (enabled) await refreshStatsChannels(guild, await getStatsChannels(guild.id));
   },
+  'social-alerts': ({ id }, enabled) => setFeatureSwitch(id, 'socialAlertsEnabled', enabled),
 };
 
 const isSwitchable = (name: string): name is keyof typeof SWITCHES => Object.hasOwn(SWITCHES, name);

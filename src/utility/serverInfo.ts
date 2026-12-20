@@ -70,6 +70,7 @@ const FEATURES = {
   tags: 'tags',
   'role-menus': 'roleMenus',
   'sticky-messages': 'stickies',
+  'social-alerts': 'socialAlerts',
   tickets: 'ticketPanels',
   logs: null,
   'temporary-voice': 'joinChannels',

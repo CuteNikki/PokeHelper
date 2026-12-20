@@ -2,7 +2,7 @@ import type { FeaturesAnswer, FeatureState } from 'api/types';
 
 import { prisma } from 'database/index';
 
-/** The switches for all role menus, voice channels, sticky messages, giveaways, tickets, tags and stats channels of a server, and for everything about new members. */
+/** The switches for all role menus, voice channels, sticky messages, giveaways, tickets, tags, stats channels and social alerts of a server, and for everything about new members. */
 export interface FeatureSwitches {
   roleMenusEnabled: boolean;
   tempVoiceEnabled: boolean;
@@ -11,6 +11,7 @@ export interface FeatureSwitches {
   ticketsEnabled: boolean;
   tagsEnabled: boolean;
   statsChannelsEnabled: boolean;
+  socialAlertsEnabled: boolean;
 }
 
 /** Everything is on until a server turns it off, also for servers the bot doesn't know yet. */
@@ -22,6 +23,7 @@ const ALL_ON = {
   ticketsEnabled: true,
   tagsEnabled: true,
   statsChannelsEnabled: true,
+  socialAlertsEnabled: true,
 } as const satisfies FeatureSwitches;
 
 /** Selects all of them. */
@@ -44,6 +46,7 @@ const getFeatureOverview = (guildId: string) =>
       reactionRoleMenus: { select: { enabled: true } },
       tempVoiceCreators: { select: { enabled: true } },
       ticketPanels: { select: { enabled: true } },
+      socialAlerts: { select: { enabled: true } },
       leveling: { select: { enabled: true, publicLeaderboard: true } },
       counting: { select: { enabled: true, publicLeaderboard: true } },
       birthday: { select: { enabled: true, channelId: true } },
@@ -133,6 +136,7 @@ export async function getFeatureStates(guildId: string): Promise<FeaturesAnswer>
       count: counts?.statsChannels ?? 0,
       enabled: (counts?.statsChannels ?? 0) > 0 ? switches.statsChannelsEnabled : null,
     },
+    'social-alerts': several(switches.socialAlertsEnabled, overview?.socialAlerts),
     // Can be started any time, so it's on without a running one
     giveaways: { on: switches.giveawaysEnabled, count: counts?.giveaways ?? 0, enabled: switches.giveawaysEnabled },
   };

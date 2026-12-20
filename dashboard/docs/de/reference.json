@@ -1491,6 +1491,57 @@
       "subcommands": []
     },
     {
+      "id": "alert-config",
+      "name": "social-einstellungen",
+      "category": "social-alerts",
+      "kind": "slash",
+      "description": "Poste in einem Kanal, wenn es auf YouTube, Bluesky oder in einem Feed etwas Neues gibt",
+      "permissions": "Server verwalten",
+      "everywhere": false,
+      "options": [],
+      "subcommands": [
+        {
+          "id": "create",
+          "name": "erstellen",
+          "description": "Folge einem YouTube-Kanal, einem Bluesky-Konto oder einem Feed",
+          "options": [
+            {
+              "name": "plattform",
+              "description": "Woher es kommt",
+              "required": true
+            },
+            {
+              "name": "quelle",
+              "description": "Das @Handle oder der Link des YouTube-Kanals, das Bluesky-Handle oder die Adresse des Feeds",
+              "required": true
+            },
+            {
+              "name": "kanal",
+              "description": "Wo es postet",
+              "required": true
+            },
+            {
+              "name": "rolle",
+              "description": "Wen es pingt",
+              "required": false
+            }
+          ]
+        },
+        {
+          "id": "settings",
+          "name": "einstellungen",
+          "description": "Ändere eine Benachrichtigung oder sieh dir alle an",
+          "options": [
+            {
+              "name": "benachrichtigung",
+              "description": "Die Benachrichtigung, die du ändern willst. Lass es weg, um alle zu sehen",
+              "required": false
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "starboard-config",
       "name": "starboard-einstellungen",
       "category": "starboard",
@@ -2372,6 +2423,24 @@
       {
         "label": "Name",
         "description": "Der Name des Kanals. {count} ist die Zahl und {role} der Name der Rolle."
+      }
+    ],
+    "socialAlerts.settings": [
+      {
+        "label": "Benachrichtigung",
+        "description": "Ob neue Beiträge geteilt werden."
+      },
+      {
+        "label": "Kanal",
+        "description": "Wo neue Beiträge geteilt werden."
+      },
+      {
+        "label": "Ping",
+        "description": "Die Rolle, die bei jedem Beitrag gepingt wird."
+      },
+      {
+        "label": "Nachricht",
+        "description": "Was gepostet wird. {title} ist der Titel, {url} der Link und {author}, wer es gepostet hat."
       }
     ],
     "suggestions.settings": [

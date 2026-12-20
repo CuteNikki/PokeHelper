@@ -58,6 +58,7 @@
     "@prisma/client": "^7.10.1",
     "discord.js": "^14.28.1",
     "dotenv": "^18.0.10",
+    "fast-xml-parser": "^5.12.1",
     "gifenc": "^1.0.3",
     "globby": "^17",
     "i18next": "^27.2.12",

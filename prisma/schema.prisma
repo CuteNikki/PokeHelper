@@ -171,6 +171,8 @@ model Guild {
   tagsEnabled          Boolean @default(true)
   // Whether stats channels keep their numbers up to date. Off, they keep the name they had
   statsChannelsEnabled Boolean @default(true)
+  // Whether social alerts post anything. Off, they're kept and skip what's new meanwhile
+  socialAlertsEnabled  Boolean @default(true)
 
   // How many moderation cases the server has had, which numbers the next one. Never goes down, so deleted numbers aren't used again
   caseCount       Int @default(0)
@@ -205,6 +207,7 @@ model Guild {
   customMessages    CustomMessage[]
   tags              Tag[]
   statsChannels     StatsChannel[]
+  socialAlerts      SocialAlert[]
   messageFiles      MessageFile[]
   birthdayRoles     BirthdayRole[]
   birthdayTasks     BirthdayTask[]
@@ -1398,5 +1401,43 @@ model StatsChannel {
   guildId String
   guild   Guild  @relation(fields: [guildId], references: [guildId], onDelete: Cascade)
 
+  @@index([guildId])
+}
+
+// Where a social alert gets what's new from
+enum AlertPlatform {
+  // A channel's new videos
+  youtube
+  // Someone's posts, without replies and reposts
+  bluesky
+  // Any RSS or Atom feed
+  rss
+}
+
+// A post in a channel whenever something new comes out somewhere, like a video on a YouTube channel
+model SocialAlert {
+  id        String        @id @default(cuid())
+  platform  AlertPlatform
+  // What it follows, as the platform knows it: a YouTube channel's ID, a Bluesky account's DID or a feed's address
+  source    String
+  // What it follows, as people know it, like the channel's name
+  label     String
+  // Where it posts
+  channelId String
+  // Who it pings, if anyone
+  roleId    String?
+  // What it posts, with {title}, {url} and {author}
+  message   String
+  enabled   Boolean       @default(true)
+  // The newest things it has seen, so nothing is posted twice. Filled when it's made, so what's already out isn't posted
+  seen      String[]      @default([])
+  checkedAt DateTime?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  guildId String
+  guild   Guild  @relation(fields: [guildId], references: [guildId], onDelete: Cascade)
+
+  @@unique([guildId, platform, source])
   @@index([guildId])
 }

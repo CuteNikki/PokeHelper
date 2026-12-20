@@ -300,6 +300,7 @@
       "tags": "Gespeicherte Antworten, die Mitglieder mit /tag posten",
       "role-menus": "Mitglieder wählen ihre Rollen selbst",
       "sticky-messages": "Bleiben ganz unten im Kanal",
+      "social-alerts": "Neue Videos, Beiträge und Feed-Einträge in einem Kanal",
       "tickets": "Private Gespräche mit deinem Team",
       "moderation": "Verwarnungen, Timeouts und Banns mit Verlauf",
       "logs": "Was auf dem Server passiert ist",
@@ -331,6 +332,7 @@
       "tags": "Tags",
       "role-menus": "Rollenmenüs",
       "sticky-messages": "Sticky-Nachrichten",
+      "social-alerts": "Social-Benachrichtigungen",
       "tickets": "Tickets",
       "moderation": "Moderation",
       "logs": "Server-Logs",
@@ -2314,7 +2316,9 @@
       "tags_one": "{{count, number}} Tag",
       "tags_other": "{{count, number}} Tags",
       "statsChannels_one": "{{count, number}} Statistik-Kanal",
-      "statsChannels_other": "{{count, number}} Statistik-Kanäle"
+      "statsChannels_other": "{{count, number}} Statistik-Kanäle",
+      "socialAlerts_one": "{{count, number}} Benachrichtigung",
+      "socialAlerts_other": "{{count, number}} Benachrichtigungen"
     },
     "roles": {
       "button": "Rollen",
@@ -3932,6 +3936,72 @@
       "tips": [
         "Discord lässt einen Kanal nur zweimal in 10 Minuten umbenennen, also kann eine Zahl ein paar Minuten brauchen.",
         "Wenn du den Sprachkanal in Discord löschst, wird auch der Statistik-Kanal gelöscht."
+      ]
+    }
+  },
+  "socialAlerts": {
+    "gone": "Diese Social-Benachrichtigung wurde gelöscht.",
+    "platforms": {
+      "youtube": "YouTube",
+      "bluesky": "Bluesky",
+      "rss": "Feed"
+    },
+    "defaults": {
+      "youtube": "{author} hat ein neues Video hochgeladen: **{title}**\n{url}",
+      "bluesky": "{author} hat auf Bluesky gepostet\n{url}",
+      "rss": "**{title}**\n{url}"
+    },
+    "config": {
+      "notFound": {
+        "youtube": "Ich konnte diesen YouTube-Kanal nicht finden. Nimm sein @Handle oder den Link zu ihm.",
+        "bluesky": "Ich konnte dieses Bluesky-Konto nicht finden. Nimm sein Handle, wie `name.bsky.social`.",
+        "rss": "Ich konnte dort keinen Feed lesen. Nimm die Adresse des RSS- oder Atom-Feeds selbst."
+      },
+      "taken": "Dieser Server hat dafür schon eine Benachrichtigung.",
+      "maximum": "Ein Server kann {{max}} Social-Benachrichtigungen haben. Lösch eine, um Platz zu machen.",
+      "permissions": "Ich brauche diese Berechtigungen in {{channel}}, um dort zu posten: {{permissions}}"
+    },
+    "list": {
+      "title": "### {{icon.rss}} Social-Benachrichtigungen",
+      "description": "Postet in einem Kanal, wenn ein YouTube-Kanal etwas hochlädt, ein Bluesky-Konto postet oder ein Feed etwas Neues hat.",
+      "count": "Social-Benachrichtigungen: **{{count}}/{{max}}**",
+      "enabled": {
+        "label": "Social-Benachrichtigungen",
+        "description": "Ob neue Beiträge geteilt werden. Ausgeschaltet wird nichts gepostet"
+      },
+      "none": "Es gibt noch keine Social-Benachrichtigungen. Erstell eine mit {{command.alert-config create}}.",
+      "item": "{{source}} · {{channel}}",
+      "off": "aus",
+      "placeholder": "Wähl eine zum Ändern"
+    },
+    "settings": {
+      "title": "### {{icon.rss}} Einstellungen der Social-Benachrichtigung",
+      "header": "Neues von {{source}} wird innerhalb von etwa 10 Minuten gepostet.",
+      "back": "Alle Social-Benachrichtigungen",
+      "delete": "Benachrichtigung löschen",
+      "deleteQuestion": "Die Benachrichtigung für {{source}} löschen?",
+      "deleteConfirm": "Löschen",
+      "keep": "Behalten",
+      "deleted": "Die Benachrichtigung für {{source}} wurde gelöscht.",
+      "enabled": {
+        "label": "Benachrichtigung",
+        "description": "Ob neue Beiträge geteilt werden."
+      },
+      "channel": {
+        "label": "Kanal",
+        "description": "Wo neue Beiträge geteilt werden."
+      },
+      "role": {
+        "label": "Ping",
+        "description": "Die Rolle, die bei jedem Beitrag gepingt wird."
+      },
+      "message": {
+        "label": "Nachricht",
+        "description": "Was gepostet wird. {title} ist der Titel, {url} der Link und {author}, wer es gepostet hat."
+      },
+      "tips": [
+        "Was schon draußen war, als die Benachrichtigung erstellt wurde, wird nie gepostet, nur was danach kommt.",
+        "Höchstens 3 neue Beiträge werden auf einmal geteilt, damit ein voller Feed den Kanal nicht flutet."
       ]
     }
   }

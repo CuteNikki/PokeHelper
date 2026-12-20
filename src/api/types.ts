@@ -288,7 +288,8 @@ export type FeatureName =
   | 'tickets'
   | 'custom-messages'
   | 'tags'
-  | 'stats-channels';
+  | 'stats-channels'
+  | 'social-alerts';
 
 export interface FeatureState {
   /** Whether it does something there: it's turned on and has what it needs, like a channel. */
@@ -1118,6 +1119,52 @@ export interface StatsSaveInput {
   version: string;
 }
 
+/** Where a social alert's posts come from. */
+export type AlertPlatform = 'youtube' | 'bluesky' | 'rss';
+
+export interface SocialAlertSettings {
+  /** Made up by the page for a new one, until it's saved. */
+  id: string;
+  /** Whether it's not saved yet. Only new ones can say what they follow. */
+  isNew: boolean;
+  platform: AlertPlatform;
+  /** What it follows: for a new one what was typed, a YouTube channel's handle or link, a Bluesky handle or a feed's address. */
+  source: string;
+  /** What it follows, as it's shown, like the channel's or feed's name. Empty for a new one. */
+  label: string;
+  channelId: string;
+  /** The role pinged with each post. */
+  roleId: string | null;
+  /** What's posted, with {title}, {url} and {author}. */
+  message: string;
+  enabled: boolean;
+}
+
+export interface SocialAlertsPageSettings {
+  /** Whether anything is posted, which the feature's switch decides. */
+  enabled: boolean;
+  /** In the order they were made. */
+  alerts: SocialAlertSettings[];
+}
+
+/** GET and PUT /servers/:id/social-alerts. */
+export interface SocialAlertsAnswer {
+  settings: SocialAlertsPageSettings;
+  version: string;
+  limits: { alerts: number; message: number; source: number };
+  /** The message a new one of each platform starts with, in the server's language. */
+  defaults: Record<AlertPlatform, string>;
+  /** Where each saved one's posts can be seen, by its ID. */
+  links: Record<string, string>;
+  /** Channels where the bot can't post them. */
+  blockedChannels: string[];
+}
+
+export interface SocialAlertsSaveInput {
+  settings: SocialAlertsPageSettings;
+  version: string;
+}
+
 /** Why something wasn't done. */
 export type ApiErrorCode =
   | 'unauthorized'
@@ -1154,6 +1201,10 @@ export type ApiErrorCode =
   | 'taken'
   /** Another tag of the server has that name. */
   | 'tagTaken'
+  /** What a new social alert should follow couldn't be found. */
+  | 'alertSource'
+  /** The server has an alert for that already. */
+  | 'alertTaken'
   /** A message has no room for a menu's reactions. */
   | 'noRoom'
   | 'noChannel'

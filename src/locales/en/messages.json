@@ -1220,7 +1220,9 @@
       "tags_one": "{{count, number}} tag",
       "tags_other": "{{count, number}} tags",
       "statsChannels_one": "{{count, number}} stats channel",
-      "statsChannels_other": "{{count, number}} stats channels"
+      "statsChannels_other": "{{count, number}} stats channels",
+      "socialAlerts_one": "{{count, number}} alert",
+      "socialAlerts_other": "{{count, number}} alerts"
     },
     "roles": {
       "button": "Roles",
@@ -1261,6 +1263,7 @@
       "tags": "Saved answers members post with /tag",
       "role-menus": "Members pick their own roles",
       "sticky-messages": "Stay at the bottom of a channel",
+      "social-alerts": "New videos, posts and feed entries in a channel",
       "tickets": "Private talks with your team",
       "moderation": "Warns, timeouts and bans, with a history",
       "logs": "What happened on the server",
@@ -1292,6 +1295,7 @@
       "tags": "Tags",
       "role-menus": "Role menus",
       "sticky-messages": "Sticky messages",
+      "social-alerts": "Social alerts",
       "tickets": "Tickets",
       "moderation": "Moderation",
       "logs": "Server logs",
@@ -4018,6 +4022,72 @@
       "tips": [
         "Discord lets a channel be renamed only twice in 10 minutes, so a number can take a few minutes to show.",
         "Deleting the voice channel in Discord deletes the stats channel too."
+      ]
+    }
+  },
+  "socialAlerts": {
+    "gone": "That social alert was deleted.",
+    "platforms": {
+      "youtube": "YouTube",
+      "bluesky": "Bluesky",
+      "rss": "Feed"
+    },
+    "defaults": {
+      "youtube": "{author} posted a new video: **{title}**\n{url}",
+      "bluesky": "{author} posted on Bluesky\n{url}",
+      "rss": "**{title}**\n{url}"
+    },
+    "config": {
+      "notFound": {
+        "youtube": "I couldn't find that YouTube channel. Use its @handle or the link to it.",
+        "bluesky": "I couldn't find that Bluesky account. Use its handle, like `name.bsky.social`.",
+        "rss": "I couldn't read a feed there. Use the address of the RSS or Atom feed itself."
+      },
+      "taken": "This server already has an alert for that.",
+      "maximum": "A server can have {{max}} social alerts. Delete one to make room.",
+      "permissions": "I need these permissions in {{channel}} to post there: {{permissions}}"
+    },
+    "list": {
+      "title": "### {{icon.rss}} Social Alerts",
+      "description": "Posts in a channel when a YouTube channel uploads, a Bluesky account posts or a feed has something new.",
+      "count": "Social alerts: **{{count}}/{{max}}**",
+      "enabled": {
+        "label": "Social alerts",
+        "description": "Whether new posts are shared. Turned off, nothing is posted"
+      },
+      "none": "There are no social alerts yet. Make one with {{command.alert-config create}}.",
+      "item": "{{source}} · {{channel}}",
+      "off": "off",
+      "placeholder": "Pick one to change"
+    },
+    "settings": {
+      "title": "### {{icon.rss}} Social Alert Settings",
+      "header": "Something new from {{source}} is posted within about 10 minutes.",
+      "back": "All social alerts",
+      "delete": "Delete alert",
+      "deleteQuestion": "Delete the alert for {{source}}?",
+      "deleteConfirm": "Delete",
+      "keep": "Keep it",
+      "deleted": "The alert for {{source}} was deleted.",
+      "enabled": {
+        "label": "Alert",
+        "description": "Whether new posts are shared."
+      },
+      "channel": {
+        "label": "Channel",
+        "description": "Where new posts are shared."
+      },
+      "role": {
+        "label": "Ping",
+        "description": "The role pinged with each post."
+      },
+      "message": {
+        "label": "Message",
+        "description": "What is posted. {title} is the title, {url} the link and {author} who posted it."
+      },
+      "tips": [
+        "What was already out when the alert was made is never posted, only what comes after.",
+        "At most 3 new posts are shared at a time, so a busy feed doesn't flood the channel."
       ]
     }
   }

@@ -1491,6 +1491,57 @@
       "subcommands": []
     },
     {
+      "id": "alert-config",
+      "name": "alert-config",
+      "category": "social-alerts",
+      "kind": "slash",
+      "description": "Post in a channel when something new comes out on YouTube, Bluesky or a feed",
+      "permissions": "Manage Server",
+      "everywhere": false,
+      "options": [],
+      "subcommands": [
+        {
+          "id": "create",
+          "name": "create",
+          "description": "Follow a YouTube channel, a Bluesky account or a feed",
+          "options": [
+            {
+              "name": "platform",
+              "description": "Where it comes from",
+              "required": true
+            },
+            {
+              "name": "source",
+              "description": "The YouTube channel's @handle or link, the Bluesky handle, or the feed's address",
+              "required": true
+            },
+            {
+              "name": "channel",
+              "description": "Where it posts",
+              "required": true
+            },
+            {
+              "name": "role",
+              "description": "Who it pings",
+              "required": false
+            }
+          ]
+        },
+        {
+          "id": "settings",
+          "name": "settings",
+          "description": "Change an alert, or see them all",
+          "options": [
+            {
+              "name": "alert",
+              "description": "The alert to change. Leave it out to see them all",
+              "required": false
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "starboard-config",
       "name": "starboard-config",
       "category": "starboard",
@@ -2372,6 +2423,24 @@
       {
         "label": "Name",
         "description": "The channel's name. {count} is the number, and {role} the role's name."
+      }
+    ],
+    "socialAlerts.settings": [
+      {
+        "label": "Alert",
+        "description": "Whether new posts are shared."
+      },
+      {
+        "label": "Channel",
+        "description": "Where new posts are shared."
+      },
+      {
+        "label": "Ping",
+        "description": "The role pinged with each post."
+      },
+      {
+        "label": "Message",
+        "description": "What is posted. {title} is the title, {url} the link and {author} who posted it."
       }
     ],
     "suggestions.settings": [
