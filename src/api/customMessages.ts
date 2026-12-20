@@ -136,7 +136,7 @@ export async function getCustomMessagePage({ guild }: Access, messageId: string)
   };
 }
 
-const CONTENT_ERRORS: Record<ContentProblem, ApiErrorCode> = {
+export const CONTENT_ERRORS: Record<ContentProblem, ApiErrorCode> = {
   empty: 'empty',
   components: 'tooMany',
   text: 'tooLong',
@@ -145,7 +145,7 @@ const CONTENT_ERRORS: Record<ContentProblem, ApiErrorCode> = {
   fileSize: 'uploads',
 };
 
-const sizesOf = (files: Map<string, UploadedPicture>) => new Map([...files].map(([id, { size }]) => [id, size]));
+export const sizesOf = (files: Map<string, UploadedPicture>) => new Map([...files].map(([id, { size }]) => [id, size]));
 
 export async function saveCustomMessagePage(access: Access, messageId: string, body: unknown): Promise<CustomMessageAnswer> {
   const { guild } = access;

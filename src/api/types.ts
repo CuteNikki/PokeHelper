@@ -1018,6 +1018,58 @@ export interface CustomMessageSaveInput {
   version: string;
 }
 
+export interface TagSummary {
+  id: string;
+  /** What members write after /tag. */
+  name: string;
+  /** Whether it's only a text, which can be changed in Discord too. */
+  isText: boolean;
+}
+
+/** GET /servers/:id/tags. */
+export interface TagsAnswer {
+  /** By name. */
+  tags: TagSummary[];
+  limits: { tags: number; name: number; text: number };
+}
+
+/** POST /servers/:id/tags: a new tag starts as a text. */
+export interface TagCreateInput {
+  name: string;
+  text: string;
+}
+
+export interface TagCreateAnswer {
+  id: string;
+}
+
+export interface TagSettings {
+  name: string;
+  /** What it posts. Mentions in its texts are written by name, like #rules, and no text is null, as there's no default one. */
+  content: WelcomeContent;
+}
+
+/** GET and PUT /servers/:id/tags/:tag. DELETE deletes it. */
+export interface TagAnswer {
+  id: string;
+  settings: TagSettings;
+  /** Which version of the settings this is, like a custom message's. */
+  version: string;
+  /** The uploaded pictures it uses. */
+  uploads: UploadedPicture[];
+  /** For buttons that show one, in the order they were created. */
+  customMessages: CustomMessageInfo[];
+  cards: CardsAnswer<'custom'>;
+  limits: { name: number; uploads: number; uploadSize: number };
+  /** When it was asked, in milliseconds, which dates are shown relative to. */
+  now: number;
+}
+
+export interface TagSaveInput {
+  settings: TagSettings;
+  version: string;
+}
+
 /** Why something wasn't done. */
 export type ApiErrorCode =
   | 'unauthorized'
@@ -1052,6 +1104,8 @@ export type ApiErrorCode =
   | 'reactions'
   /** A message already has a role menu. */
   | 'taken'
+  /** Another tag of the server has that name. */
+  | 'tagTaken'
   /** A message has no room for a menu's reactions. */
   | 'noRoom'
   | 'noChannel'

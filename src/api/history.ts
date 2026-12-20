@@ -3,6 +3,7 @@ import { getBirthdays } from 'api/birthdays';
 import { asSnowflake, asText } from 'api/content';
 import { getCountingSettings } from 'api/counting';
 import { getCustomMessagePage } from 'api/customMessages';
+import { getTagPage } from 'api/tags';
 import { getGiveawayList, getGiveawayPage } from 'api/giveaways';
 import { getLeveling } from 'api/leveling';
 import { getLevelingMessages } from 'api/levelingMessages';
@@ -63,6 +64,7 @@ const ITEMS: Record<string, Snapshot> = {
   tickets: getTicketPanelPage,
   'ticket-types': getTicketTypePage,
   messages: getCustomMessagePage,
+  tags: getTagPage,
 };
 
 /** The name of one of several things, as it's listed. */

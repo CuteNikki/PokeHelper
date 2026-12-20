@@ -80,6 +80,7 @@ import {
 } from 'api/suggestions';
 import { getCommandPermissions, noteCommandPermissions, searchMembers } from 'api/commands';
 import { getHistory, withHistory } from 'api/history';
+import { createTagHere, getTagList, getTagPage, removeTag, saveTagPage } from 'api/tags';
 import { getOverview } from 'api/overview';
 import { getCaseList, getCasePage, liftCaseHere, removeCase, saveCaseEnd, saveCaseReason } from 'api/cases';
 import { getStickies, saveStickies } from 'api/sticky';
@@ -294,6 +295,18 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
             throw new ApiError('notFound');
         }
       }
+      if (page === 'tags' && action && !step) {
+        switch (request.method) {
+          case 'GET':
+            return getTagPage(access, action);
+          case 'PUT':
+            return saveTagPage(access, action, await body());
+          case 'DELETE':
+            return removeTag(access, action);
+          default:
+            throw new ApiError('notFound');
+        }
+      }
       if (page === 'pictures' && action && !step && request.method === 'GET') return showPicture(access, action);
 
       if (page === 'commands' && action && !step && request.method === 'POST') return noteCommandPermissions(access, action, await body());
@@ -364,6 +377,10 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
           return getLevelingMessages(access);
         case 'PUT leveling-messages':
           return saveLevelingMessagesHere(access, await body());
+        case 'GET tags':
+          return getTagList(access);
+        case 'POST tags':
+          return createTagHere(access, await body());
         case 'GET messages':
           return getCustomMessageList(access);
         case 'POST messages':
