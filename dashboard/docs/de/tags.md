@@ -1,0 +1,29 @@
+Speichere Antworten, die du oft gibst, wie die Regeln oder wie man beitritt, und lass Mitglieder sie mit `/tag` und einem Namen posten.
+
+## Im Dashboard
+
+Öffne deinen Server im [Dashboard](/dashboard), wähl **Tags** und dann **Neuer Tag**. Gib ihm einen Namen und einen Text, dann funktioniert er sofort. Auf seiner Seite kannst du Bilder, Buttons und Boxen hinzufügen wie bei einer [eigenen Nachricht](/docs/custom-messages), und die Vorschau zeigt, wie er aussieht.
+
+## In Discord
+
+Schreib `/tag-config create` und füll Name und Text aus. `/tag-config edit` zeigt deine Tags oder öffnet einen, wenn du ihn nennst, um ihn umzubenennen, seinen Text zu ändern oder ihn zu löschen.
+
+```settings
+tags.settings
+```
+
+Ein Tag, der im Dashboard mit Bildern, Buttons oder Boxen gebaut wurde, wird dort geändert, damit nichts davon verloren geht.
+
+## Einen Tag nutzen
+
+Schreib `/tag` und wähl einen der Vorschläge. Mit der Option `für` pingst du jemanden dazu, praktisch, wenn dieselbe Frage wieder kommt. Alle können `/tag` nutzen, außer du änderst das unter [Berechtigungen](/docs/dashboard#wer-befehle-nutzen-kann).
+
+- Namen können Buchstaben, Zahlen, - und _ haben. Leerzeichen werden zu -.
+- Änderungen gelten sofort: Es gibt nichts zu posten.
+- Ein Server kann 50 Tags haben.
+
+## Befehle
+
+```commands
+tags
+```
