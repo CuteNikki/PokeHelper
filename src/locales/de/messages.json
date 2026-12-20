@@ -3944,6 +3944,7 @@
     "platforms": {
       "youtube": "YouTube",
       "twitch": "Twitch",
+      "kick": "Kick",
       "bluesky": "Bluesky",
       "rss": "Feed",
       "music": "Musik",
@@ -3953,6 +3954,7 @@
       "message": {
         "youtube": "### {alert.title}\n{alert.author} hat ein neues Video hochgeladen",
         "twitch": "### {alert.title}\n{alert.author} hat ein neues Video auf Twitch gepostet",
+        "kick": "### {alert.author} ist jetzt live\n{alert.title}",
         "bluesky": "**{alert.author}** hat auf Bluesky gepostet\n{alert.title}",
         "rss": "### {alert.title}\n{alert.author}",
         "music": "### {alert.title}\nNeue Musik von {alert.author}",
@@ -3961,6 +3963,7 @@
       "live": {
         "youtube": "### {alert.author} ist jetzt live\n{alert.title}",
         "twitch": "### {alert.author} ist jetzt live\n{alert.title}",
+        "kick": "### {alert.author} ist jetzt live\n{alert.title}",
         "bluesky": "**{alert.author}** hat auf Bluesky gepostet\n{alert.title}",
         "rss": "### {alert.title}\n{alert.author}",
         "music": "### {alert.title}\nNeue Musik von {alert.author}",
@@ -3974,7 +3977,8 @@
         "rss": "Ich konnte dort keinen Feed lesen. Nimm die Adresse des RSS- oder Atom-Feeds selbst.",
         "twitch": "Ich konnte diesen Twitch-Kanal nicht finden. Nimm seinen Namen, wie `pokemon`, oder den Link zu ihm.",
         "music": "Ich konnte diese Künstlerin oder diesen Künstler nicht finden. Nimm den Namen oder den Link zu Apple Music.",
-        "podcast": "Ich konnte diesen Podcast nicht finden. Nimm seinen Namen, den Link zu Apple Podcasts oder die Adresse seines Feeds."
+        "podcast": "Ich konnte diesen Podcast nicht finden. Nimm seinen Namen, den Link zu Apple Podcasts oder die Adresse seines Feeds.",
+        "kick": "Ich konnte diesen Kick-Kanal nicht finden. Nimm seinen Namen, wie `xqc`, oder den Link zu ihm."
       },
       "taken": "Dieser Server hat dafür schon eine Benachrichtigung.",
       "maximum": "Ein Server kann {{max}} Social-Benachrichtigungen haben. Lösch eine, um Platz zu machen.",
@@ -3982,7 +3986,7 @@
     },
     "list": {
       "title": "### {{icon.rss}} Social-Benachrichtigungen",
-      "description": "Postet in einem Kanal, wenn ein YouTube- oder Twitch-Kanal etwas hochlädt oder live geht, ein Bluesky-Konto postet, es neue Musik oder eine neue Podcast-Folge gibt oder ein Feed etwas Neues hat.",
+      "description": "Postet in einem Kanal, wenn ein YouTube-, Twitch- oder Kick-Kanal etwas hochlädt oder live geht, ein Bluesky-Konto postet, es neue Musik oder eine neue Podcast-Folge gibt oder ein Feed etwas Neues hat.",
       "count": "Social-Benachrichtigungen: **{{count}}/{{max}}**",
       "enabled": {
         "label": "Social-Benachrichtigungen",
@@ -4016,7 +4020,7 @@
       },
       "tips": [
         "Was schon draußen war, als die Benachrichtigung erstellt wurde, wird nie gepostet, nur was danach kommt.",
-        "Twitch wird alle 2 Minuten geprüft, YouTube alle 5, Bluesky, Podcasts und Feeds alle 10, Musik alle 15."
+        "Twitch und Kick werden alle 2 Minuten geprüft, YouTube alle 5, Bluesky, Podcasts und Feeds alle 10, Musik alle 15."
       ],
       "messages": "Was sie postet, änderst du im [Dashboard]({{url}}).",
       "posts": {
@@ -4030,6 +4034,7 @@
     "button": {
       "youtube": "Ansehen",
       "twitch": "Ansehen",
+      "kick": "Stream ansehen",
       "bluesky": "Beitrag öffnen",
       "rss": "Lesen",
       "music": "Anhören",
@@ -4038,7 +4043,8 @@
     },
     "example": {
       "title": "Das neueste Video",
-      "game": "Pokémon-Legenden: Z-A"
+      "game": "Pokémon-Legenden: Z-A",
+      "stream": "Der heutige Stream"
     }
   }
 }

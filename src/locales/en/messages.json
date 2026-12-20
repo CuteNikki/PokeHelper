@@ -4030,6 +4030,7 @@
     "platforms": {
       "youtube": "YouTube",
       "twitch": "Twitch",
+      "kick": "Kick",
       "bluesky": "Bluesky",
       "rss": "Feed",
       "music": "Music",
@@ -4039,6 +4040,7 @@
       "message": {
         "youtube": "### {alert.title}\n{alert.author} uploaded a new video",
         "twitch": "### {alert.title}\n{alert.author} posted a new video on Twitch",
+        "kick": "### {alert.author} is live now\n{alert.title}",
         "bluesky": "**{alert.author}** posted on Bluesky\n{alert.title}",
         "rss": "### {alert.title}\n{alert.author}",
         "music": "### {alert.title}\nNew music from {alert.author}",
@@ -4047,6 +4049,7 @@
       "live": {
         "youtube": "### {alert.author} is live now\n{alert.title}",
         "twitch": "### {alert.author} is live now\n{alert.title}",
+        "kick": "### {alert.author} is live now\n{alert.title}",
         "bluesky": "**{alert.author}** posted on Bluesky\n{alert.title}",
         "rss": "### {alert.title}\n{alert.author}",
         "music": "### {alert.title}\nNew music from {alert.author}",
@@ -4060,7 +4063,8 @@
         "rss": "I couldn't read a feed there. Use the address of the RSS or Atom feed itself.",
         "twitch": "I couldn't find that Twitch channel. Use its name, like `pokemon`, or the link to it.",
         "music": "I couldn't find that artist. Use their name or the link to them on Apple Music.",
-        "podcast": "I couldn't find that podcast. Use its name, the link to it on Apple Podcasts or the address of its feed."
+        "podcast": "I couldn't find that podcast. Use its name, the link to it on Apple Podcasts or the address of its feed.",
+        "kick": "I couldn't find that Kick channel. Use its name, like `xqc`, or the link to it."
       },
       "taken": "This server already has an alert for that.",
       "maximum": "A server can have {{max}} social alerts. Delete one to make room.",
@@ -4068,7 +4072,7 @@
     },
     "list": {
       "title": "### {{icon.rss}} Social Alerts",
-      "description": "Posts in a channel when a YouTube or Twitch channel uploads or goes live, a Bluesky account posts, an artist releases music, a podcast has a new episode or a feed has something new.",
+      "description": "Posts in a channel when a YouTube, Twitch or Kick channel uploads or goes live, a Bluesky account posts, an artist releases music, a podcast has a new episode or a feed has something new.",
       "count": "Social alerts: **{{count}}/{{max}}**",
       "enabled": {
         "label": "Social alerts",
@@ -4102,7 +4106,7 @@
       },
       "tips": [
         "What was already out when the alert was made is never posted, only what comes after.",
-        "Twitch is checked every 2 minutes, YouTube every 5, Bluesky, podcasts and feeds every 10, music every 15."
+        "Twitch and Kick are checked every 2 minutes, YouTube every 5, Bluesky, podcasts and feeds every 10, music every 15."
       ],
       "messages": "What it posts is changed in the [dashboard]({{url}}).",
       "posts": {
@@ -4116,6 +4120,7 @@
     "button": {
       "youtube": "Watch",
       "twitch": "Watch",
+      "kick": "Watch the stream",
       "bluesky": "Open post",
       "rss": "Read",
       "music": "Listen",
@@ -4124,7 +4129,8 @@
     },
     "example": {
       "title": "The newest video",
-      "game": "Pokémon Legends: Z-A"
+      "game": "Pokémon Legends: Z-A",
+      "stream": "Today's stream"
     }
   }
 }

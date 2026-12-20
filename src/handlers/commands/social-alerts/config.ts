@@ -31,11 +31,11 @@ export default new Command({
     .setIntegrationTypes(ApplicationIntegrationType.GuildInstall)
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .setName('alert-config')
-    .setDescription('Post in a channel when something new is out on YouTube, Twitch, Bluesky, in music, podcasts or feeds')
+    .setDescription('Post in a channel when something new comes out on YouTube, Twitch, Kick, Bluesky and more')
     .addSubcommand((cmd) =>
       cmd
         .setName('create')
-        .setDescription('Follow a YouTube or Twitch channel, a Bluesky account, an artist, a podcast or a feed')
+        .setDescription('Follow a YouTube, Twitch or Kick channel, a Bluesky account, an artist, a podcast or a feed')
         .addStringOption((option) =>
           option
             .setName('platform')
@@ -44,6 +44,7 @@ export default new Command({
             .addChoices(
               { name: 'YouTube', value: 'youtube' },
               { name: 'Twitch', value: 'twitch' },
+              { name: 'Kick', value: 'kick' },
               { name: 'Bluesky', value: 'bluesky' },
               { name: 'RSS feed', value: 'rss' },
               { name: 'Music', value: 'music' },
@@ -53,7 +54,7 @@ export default new Command({
         .addStringOption((option) =>
           option
             .setName('source')
-            .setDescription("The YouTube @handle or link, Twitch name, Bluesky handle, artist, podcast, or feed's address")
+            .setDescription("The YouTube @handle or link, Twitch or Kick name, Bluesky handle, artist, podcast, or feed's address")
             .setRequired(true)
             .setMaxLength(MAX_SOURCE_LENGTH),
         )

@@ -3685,7 +3685,7 @@
     },
     "list": {
       "title": "Benachrichtigungen",
-      "hint": "Twitch wird alle 2 Minuten geprüft, YouTube alle 5, Bluesky, Podcasts und Feeds alle 10, Musik alle 15. Was beim Hinzufügen schon draußen ist, wird nie gepostet.",
+      "hint": "Twitch und Kick werden alle 2 Minuten geprüft, YouTube alle 5, Bluesky, Podcasts und Feeds alle 10, Musik alle 15. Was beim Hinzufügen schon draußen ist, wird nie gepostet.",
       "none": "Es gibt noch keine Social-Benachrichtigungen.",
       "off": "Aus",
       "channel": "In #{channel}",
@@ -3694,6 +3694,7 @@
     "platforms": {
       "youtube": "YouTube",
       "twitch": "Twitch",
+      "kick": "Kick",
       "bluesky": "Bluesky",
       "rss": "RSS-Feed",
       "music": "Musik",
@@ -3711,6 +3712,7 @@
         "hint": {
           "youtube": "Das @Handle oder der Link des Kanals.",
           "twitch": "Der Name oder Link des Kanals.",
+          "kick": "Der Name oder Link des Kanals.",
           "bluesky": "Das Handle, wie name.bsky.social.",
           "rss": "Die Adresse des RSS- oder Atom-Feeds.",
           "music": "Name oder Apple-Music-Link der Künstlerin oder des Künstlers. Posts verlinken eine Seite mit jeder Musik-App, auch Spotify.",
@@ -3719,6 +3721,7 @@
         "placeholder": {
           "youtube": "@kanal",
           "twitch": "kanal",
+          "kick": "kanal",
           "bluesky": "name.bsky.social",
           "rss": "https://example.com/feed.xml",
           "music": "Künstler",
@@ -3731,6 +3734,7 @@
     "tabs": {
       "youtube": "Neues Video",
       "twitch": "Neues Video",
+      "kick": "Live gehen",
       "bluesky": "Neuer Beitrag",
       "rss": "Neuer Eintrag",
       "music": "Neue Musik",
@@ -3780,7 +3784,7 @@
       "alert-author": "Wer es gepostet hat",
       "alert-thumbnail": "Ihr Bild, wie das Vorschaubild eines Videos",
       "alert-platform": "Woher es kommt, wie YouTube",
-      "alert-game": "Was auf einem Twitch-Stream gespielt wird",
+      "alert-game": "Was auf einem Twitch- oder Kick-Stream gespielt wird",
       "alert-role": "Pingt die oben gewählte Rolle"
     },
     "problem": "{tab}: {problem}"

@@ -8,6 +8,7 @@ import { logger } from 'utility/logger';
 import { ownsGuild } from 'utility/shards';
 import { buildAlertMessage } from 'utility/socialAlerts/message';
 import { fetchItems, type FeedItem } from 'utility/socialAlerts/sources';
+import { hasKickKeys } from 'utility/socialAlerts/kick';
 import { hasTwitchKeys } from 'utility/socialAlerts/twitch';
 
 /**
@@ -25,6 +26,7 @@ export const ALERT_INTERVAL = 2 * MINUTE;
 /** How often each platform's sources are read: streams soon after they start, and feeds, which change slowly, less often. */
 export const CHECK_EVERY: Record<AlertPlatform, number> = {
   twitch: 2 * MINUTE,
+  kick: 2 * MINUTE,
   youtube: 5 * MINUTE,
   bluesky: 10 * MINUTE,
   rss: 10 * MINUTE,
@@ -39,9 +41,10 @@ const MAX_POSTS_PER_RUN = 3;
 /** How many of the newest things an alert remembers, more than a source shows at once. */
 const MAX_SEEN = 50;
 
-export const ALL_ALERT_PLATFORMS = ['youtube', 'twitch', 'bluesky', 'music', 'podcast', 'rss'] as const satisfies readonly AlertPlatform[];
-/** Twitch needs the bot's own app keys, so it's only offered where it has them. */
-export const alertPlatforms = (): AlertPlatform[] => ALL_ALERT_PLATFORMS.filter((platform) => platform !== 'twitch' || hasTwitchKeys());
+export const ALL_ALERT_PLATFORMS = ['youtube', 'twitch', 'kick', 'bluesky', 'music', 'podcast', 'rss'] as const satisfies readonly AlertPlatform[];
+/** Twitch and Kick need the bot's own app keys, so they're only offered where it has them. */
+export const alertPlatforms = (): AlertPlatform[] =>
+  ALL_ALERT_PLATFORMS.filter((platform) => (platform === 'twitch' ? hasTwitchKeys() : platform === 'kick' ? hasKickKeys() : true));
 export const ALERT_POSTS = ['all', 'videos', 'streams'] as const;
 
 /** What the bot needs in the channel it posts in. */

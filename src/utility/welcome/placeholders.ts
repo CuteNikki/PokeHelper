@@ -103,7 +103,7 @@ export interface AlertValues {
   thumbnail: string | null;
   /** Where it's from, like YouTube, in the server's language. */
   platform: string;
-  /** What's played on a Twitch stream, or null. */
+  /** What's played on a Twitch or Kick stream, or null. */
   game: string | null;
   /** The role the alert pings, or null. */
   roleId: string | null;

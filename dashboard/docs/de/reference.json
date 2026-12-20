@@ -1495,7 +1495,7 @@
       "name": "social-einstellungen",
       "category": "social-alerts",
       "kind": "slash",
-      "description": "Poste in einem Kanal, wenn es Neues auf YouTube, Twitch, Bluesky, in Musik, Podcasts oder Feeds gibt",
+      "description": "Poste in einem Kanal, wenn es auf YouTube, Twitch, Kick, Bluesky und mehr etwas Neues gibt",
       "permissions": "Server verwalten",
       "everywhere": false,
       "options": [],
@@ -1503,7 +1503,7 @@
         {
           "id": "create",
           "name": "erstellen",
-          "description": "Folge einem YouTube- oder Twitch-Kanal, Bluesky-Konto, Künstler, Podcast oder Feed",
+          "description": "Folge einem YouTube-, Twitch- oder Kick-Kanal, Bluesky-Konto, Künstler, Podcast oder Feed",
           "options": [
             {
               "name": "plattform",
@@ -1512,7 +1512,7 @@
             },
             {
               "name": "quelle",
-              "description": "YouTube-@Handle oder -Link, Twitch-Name, Bluesky-Handle, Künstler, Podcast oder Feed-Adresse",
+              "description": "YouTube-@Handle oder -Link, Twitch- oder Kick-Name, Bluesky-Handle, Künstler, Podcast, Feed-Adresse",
               "required": true
             },
             {

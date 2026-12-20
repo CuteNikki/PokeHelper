@@ -4,6 +4,7 @@ import { getTranslate, initI18Next } from 'utility/i18next';
 import { newItems, seenAfter, wantsItem } from 'utility/socialAlerts';
 import { appleId, releaseCover, releaseLink } from 'utility/socialAlerts/apple';
 import { isPublicAddress } from 'utility/socialAlerts/fetch';
+import { kickSlug } from 'utility/socialAlerts/kick';
 import { alertValues, buildAlertContent, defaultAlertContent, messageKindOf } from 'utility/socialAlerts/message';
 import { closeFeed, parseFeed, type FeedItem } from 'utility/socialAlerts/sources';
 import type { PlaceholderValues } from 'utility/welcome/placeholders';
@@ -129,8 +130,10 @@ test('without a role or a picture, their parts are left out', () => {
 });
 
 test('streams use the live message, and alerts post what they are set to', () => {
-  expect(messageKindOf(item('s', 'stream'))).toBe('live');
-  expect(messageKindOf(item('v', 'video'))).toBe('message');
+  expect(messageKindOf('twitch', item('s', 'stream'))).toBe('live');
+  expect(messageKindOf('youtube', item('v', 'video'))).toBe('message');
+  // Kick only has streams, so its one message is for them
+  expect(messageKindOf('kick', item('s', 'stream'))).toBe('message');
   expect(wantsItem({ posts: 'videos' }, item('s', 'stream'))).toBe(false);
   expect(wantsItem({ posts: 'streams' }, item('v', 'video'))).toBe(false);
   expect(wantsItem({ posts: 'streams' }, item('p'))).toBe(true);
@@ -180,4 +183,12 @@ test('artists and podcasts are found by their Apple links, and covers are made b
   const release = { collectionId: 1, artworkUrl100: 'https://is1-ssl.mzstatic.com/image/thumb/a/b.jpg/100x100bb.jpg' };
   expect(releaseCover(release)).toBe('https://is1-ssl.mzstatic.com/image/thumb/a/b.jpg/1000x1000bb.jpg');
   expect(releaseLink(release)).toBe('https://album.link/i/1');
+});
+
+test('Kick channels are found by their name or link', () => {
+  expect(kickSlug('xQc')).toBe('xqc');
+  expect(kickSlug('@some-streamer')).toBe('some-streamer');
+  expect(kickSlug('https://kick.com/Some_Streamer/')).toBe('some_streamer');
+  expect(kickSlug('https://kick.com/a/b')).toBeNull();
+  expect(kickSlug('https://twitch.tv/xqc')).toBeNull();
 });

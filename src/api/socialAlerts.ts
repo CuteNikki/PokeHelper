@@ -103,12 +103,12 @@ async function examples(alert: SocialAlert, t: Translate): Promise<Record<AlertM
   const items = await fetchItems(alert.platform, alert.source, () => false).catch((): FeedItem[] => []);
   const madeUp: FeedItem = {
     id: 'example',
-    kind: 'video',
-    title: t('socialAlerts.example.title'),
+    kind: alert.platform === 'kick' ? 'stream' : 'video',
+    title: t(alert.platform === 'kick' ? 'socialAlerts.example.stream' : 'socialAlerts.example.title'),
     url: sourceUrl(alert),
     author: alert.label,
     thumbnail: null,
-    game: alert.platform === 'twitch' ? t('socialAlerts.example.game') : null,
+    game: alert.platform === 'twitch' || alert.platform === 'kick' ? t('socialAlerts.example.game') : null,
   };
   const newest = items.find((item) => item.kind !== 'stream') ?? items[0] ?? madeUp;
   const stream = items.find((item) => item.kind === 'stream') ?? { ...newest, kind: 'stream' as const, game: newest.game ?? madeUp.game };

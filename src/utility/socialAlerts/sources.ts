@@ -4,6 +4,7 @@ import type { AlertPlatform } from 'generated/prisma/client';
 
 import { artistReleases, musicArtist, podcastFeed, releaseCover, releaseLink } from 'utility/socialAlerts/apple';
 import { FetchError, fetchText, MAX_PAGE_SIZE } from 'utility/socialAlerts/fetch';
+import { kickChannel, kickChannelBySlug, kickSlug } from 'utility/socialAlerts/kick';
 import { twitchLogin, twitchStream, twitchUser, twitchVideos } from 'utility/socialAlerts/twitch';
 
 /** What something new is: a post or entry, a video, or a stream that just started. */
@@ -19,7 +20,7 @@ export interface FeedItem {
   author: string;
   /** A picture of it, like a video's thumbnail. */
   thumbnail: string | null;
-  /** What's played on a Twitch stream. */
+  /** What's played on a Twitch or Kick stream. */
   game: string | null;
 }
 
@@ -196,6 +197,11 @@ export async function resolveSource(platform: AlertPlatform, input: string): Pro
         // The link to it is made from the label, which is its login unless the display name only writes it differently
         return { source: user.id, label: user.display_name.toLowerCase() === user.login ? user.display_name : user.login };
       }
+      case 'kick': {
+        const slug = kickSlug(typed);
+        const found = slug ? await kickChannelBySlug(slug) : null;
+        return found && { source: String(found.broadcaster_user_id), label: found.slug };
+      }
       case 'bluesky': {
         const handle = blueskyHandle(typed);
         if (!handle) return null;
@@ -279,6 +285,23 @@ export async function fetchItems(platform: AlertPlatform, source: string, isNew:
         })),
       ];
     }
+    case 'kick': {
+      const found = await kickChannel(source);
+      if (!found?.stream?.is_live) return [];
+      return [
+        {
+          // A stream has no ID of its own, so it's told apart by when it started
+          id: `stream:${found.stream.start_time}`,
+          kind: 'stream',
+          title: shorten(found.stream_title),
+          url: `https://kick.com/${found.slug}`,
+          author: found.slug,
+          // Each stream gets a new link, as the picture may stay the same for a while
+          thumbnail: found.stream.thumbnail ? imageLink(`${found.stream.thumbnail}?t=${Date.now()}`) : null,
+          game: found.category?.name ?? null,
+        },
+      ];
+    }
     case 'rss':
     case 'podcast':
       return (await readFeed(source)).items.slice(0, MAX_ITEMS);
@@ -317,6 +340,8 @@ export function sourceUrl({ platform, source, label }: { platform: AlertPlatform
       return `https://www.youtube.com/channel/${source}`;
     case 'twitch':
       return `https://www.twitch.tv/${label.toLowerCase()}`;
+    case 'kick':
+      return `https://kick.com/${label}`;
     case 'bluesky':
       return `https://bsky.app/profile/${source}`;
     case 'rss':

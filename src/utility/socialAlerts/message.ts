@@ -16,7 +16,7 @@ import type { PlaceholderValues } from 'utility/welcome/placeholders';
 /** An alert has a message for what's new, and one for streams that start, on platforms that have them. */
 export type AlertMessageKind = 'message' | 'live';
 
-/** The platforms with streams, which have a message for them too. */
+/** The platforms with videos and streams, which have a message for streams too. Kick only has streams, so its one message is for them. */
 export const STREAM_PLATFORMS: AlertPlatform[] = ['youtube', 'twitch'];
 export const hasStreams = (platform: AlertPlatform) => STREAM_PLATFORMS.includes(platform);
 
@@ -27,6 +27,7 @@ export const ALERT_MESSAGE_ID: Record<AlertMessageKind, string> = { message: 'al
 export const ALERT_COLORS: Record<AlertPlatform, number> = {
   youtube: 0xff0033,
   twitch: 0x9146ff,
+  kick: 0x53fc18,
   bluesky: 0x1185fe,
   rss: 0xf26522,
   music: 0xfa2d48,
@@ -77,7 +78,8 @@ export const alertContentOf = (alert: Pick<SocialAlert, 'platform' | 'message' |
   asSlotContent(kind === 'live' ? alert.liveMessage : alert.message, [], () => defaultAlertContent(alert.platform, kind, t));
 
 /** Which of its messages an alert posts about something new. */
-export const messageKindOf = (item: Pick<FeedItem, 'kind'>): AlertMessageKind => (item.kind === 'stream' ? 'live' : 'message');
+export const messageKindOf = (platform: AlertPlatform, item: Pick<FeedItem, 'kind'>): AlertMessageKind =>
+  item.kind === 'stream' && hasStreams(platform) ? 'live' : 'message';
 
 /** What the alert's placeholders say about something new. */
 export const alertValues = (alert: Pick<SocialAlert, 'roleId' | 'platform'>, item: FeedItem, t: Translate): NonNullable<PlaceholderValues['alert']> => ({
@@ -112,7 +114,7 @@ export function buildAlertContent(
 
 /** The post about something new, which only pings the alert's role. */
 export async function buildAlertMessage(guild: Guild, alert: SocialAlert, item: FeedItem, t: Translate): Promise<ResponsePayload> {
-  const kind = messageKindOf(item);
+  const kind = messageKindOf(alert.platform, item);
   const content = postableIn(guild, alert.channelId, alertContentOf(alert, kind, t));
   const texts = alertDefaultTexts(alert.platform, kind, t);
   // The server's placeholders are filled as for the bot, as nobody else is who a post is for

@@ -1317,11 +1317,11 @@
   },
   "alert-config": {
     "name": "social-einstellungen",
-    "description": "Poste in einem Kanal, wenn es Neues auf YouTube, Twitch, Bluesky, in Musik, Podcasts oder Feeds gibt",
+    "description": "Poste in einem Kanal, wenn es auf YouTube, Twitch, Kick, Bluesky und mehr etwas Neues gibt",
     "options": {
       "create": {
         "name": "erstellen",
-        "description": "Folge einem YouTube- oder Twitch-Kanal, Bluesky-Konto, Künstler, Podcast oder Feed",
+        "description": "Folge einem YouTube-, Twitch- oder Kick-Kanal, Bluesky-Konto, Künstler, Podcast oder Feed",
         "options": {
           "platform": {
             "name": "plattform",
@@ -1329,6 +1329,7 @@
             "choices": {
               "youtube": "YouTube",
               "twitch": "Twitch",
+              "kick": "Kick",
               "bluesky": "Bluesky",
               "rss": "RSS-Feed",
               "music": "Musik",
@@ -1337,7 +1338,7 @@
           },
           "source": {
             "name": "quelle",
-            "description": "YouTube-@Handle oder -Link, Twitch-Name, Bluesky-Handle, Künstler, Podcast oder Feed-Adresse"
+            "description": "YouTube-@Handle oder -Link, Twitch- oder Kick-Name, Bluesky-Handle, Künstler, Podcast, Feed-Adresse"
           },
           "channel": {
             "name": "kanal",
