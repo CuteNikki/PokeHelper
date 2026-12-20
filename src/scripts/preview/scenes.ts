@@ -371,6 +371,30 @@ const OTHER_BOT_MESSAGE: MessageBody = {
   ],
 };
 
+/** Two tags, one only a text and one with a button, as the dashboard makes them. */
+async function seedTags() {
+  const text = (id: string, value: string): MessageContent => ({
+    parts: [{ id, type: 'box', color: null, spoiler: false, blocks: [{ id: `${id}-text`, type: 'text', text: value, accessory: null }] }],
+  });
+  await prisma.guild.upsert({ where: { guildId: IDS.guild }, update: {}, create: { guildId: IDS.guild } });
+  await prisma.tag.createMany({
+    data: [
+      { guildId: IDS.guild, name: 'rules', content: text('rules', '## Server rules\nBe kind, and keep it on topic.') },
+      {
+        guildId: IDS.guild,
+        name: 'friend-codes',
+        content: text('codes', 'Share yours with `/friendcode set`, and find others with `/friendcode list`.'),
+      },
+    ],
+  });
+}
+
+/** A stats channel counting members, on the voice channel. */
+async function seedStatsChannels() {
+  await prisma.guild.upsert({ where: { guildId: IDS.guild }, update: {}, create: { guildId: IDS.guild } });
+  await prisma.statsChannel.create({ data: { id: 'stats-members', guildId: IDS.guild, channelId: IDS.voice, kind: 'members', name: 'Members: {count}' } });
+}
+
 export const SCENES: Scene[] = [
   {
     name: 'giveaway-list',
@@ -422,6 +446,18 @@ export const SCENES: Scene[] = [
     description: "The counting game and a member's stats",
     seed: seedCounting,
     steps: [{ command: '/counting info' }, { command: '/counting user' }],
+  },
+  {
+    name: 'tags',
+    description: 'Suggestions for /tag, a tag posted for someone, and the list of tags',
+    seed: seedTags,
+    steps: [{ type: '/tag', option: 'name' }, { command: '/tag', options: { name: 'rules', for: USERS[1]!.id } }, { command: '/tag-config edit' }],
+  },
+  {
+    name: 'stats-channels',
+    description: 'The list of stats channels and the settings of one',
+    seed: seedStatsChannels,
+    steps: [{ command: '/stats-config settings' }, { select: 'Pick one to change', values: ['stats-members'] }],
   },
   {
     name: 'help',
