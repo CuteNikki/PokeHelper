@@ -2,6 +2,8 @@ Save answers you give often, like the rules or how to join, and let members post
 
 ## In the dashboard
 
+![Making a tag in the dashboard](guide/tags)
+
 Open your server in the [dashboard](/dashboard), pick **Tags**, then **New tag**. Give it a name and a text, and it works right away. On its page you can add pictures, buttons and boxes like in a [custom message](/docs/custom-messages), and the preview shows how it looks.
 
 ## In Discord

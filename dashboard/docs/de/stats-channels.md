@@ -2,6 +2,8 @@ Zeig Zahlen deines Servers in deiner Kanalliste, wie `Mitglieder: 269`. Der Bot 
 
 ## Im Dashboard
 
+![Einen Statistik-Kanal im Dashboard hinzufügen](guide/stats-channels)
+
 Öffne deinen Server im [Dashboard](/dashboard) und wähl **Statistik-Kanäle**. Füg einen hinzu, wähl, was er zählt und in welche Kategorie er kommt, ändere seinen Namen, wenn du willst, und speichere. Der Bot erstellt den Kanal sofort.
 
 ## In Discord

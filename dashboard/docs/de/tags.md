@@ -2,6 +2,8 @@ Speichere Antworten, die du oft gibst, wie die Regeln oder wie man beitritt, und
 
 ## Im Dashboard
 
+![Einen Tag im Dashboard erstellen](guide/tags)
+
 Öffne deinen Server im [Dashboard](/dashboard), wähl **Tags** und dann **Neuer Tag**. Gib ihm einen Namen und einen Text, dann funktioniert er sofort. Auf seiner Seite kannst du Bilder, Buttons und Boxen hinzufügen wie bei einer [eigenen Nachricht](/docs/custom-messages), und die Vorschau zeigt, wie er aussieht.
 
 ## In Discord

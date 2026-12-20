@@ -2,6 +2,8 @@ Show numbers of your server in your channel list, like `Members: 269`. The bot m
 
 ## In the dashboard
 
+![Adding a stats channel in the dashboard](guide/stats-channels)
+
 Open your server in the [dashboard](/dashboard) and pick **Stats channels**. Add one, choose what it counts and the category it goes in, change its name if you like, and save. The bot makes the channel right away.
 
 ## In Discord

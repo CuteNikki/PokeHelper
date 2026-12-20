@@ -119,6 +119,20 @@ export const GUIDES: Guide[] = [
     },
   },
   {
+    name: 'stats-channels',
+    path: '/stats-channels',
+    play: async (d) => {
+      await d.say({ en: "Show your server's numbers in its channel list", de: 'Zeig die Zahlen deines Servers in der Kanalliste' });
+      await d.click(d.button('statsChannelsPage.add'));
+      await d.look(d.frame.getByRole('region').nth(1), 1.4);
+      await d.say({ en: 'Pick what it counts', de: 'Wähl, was er zählt' });
+      await d.pick(d.combobox('statsChannelsPage.channel.kind.label'), d.t('statsChannelsPage.kinds.humans'));
+      await d.say({ en: '{count} in its name is the number', de: '{count} im Namen ist die Zahl' });
+      await d.save();
+      await d.say({ en: 'The bot makes it and keeps it up to date', de: 'Der Bot erstellt ihn und hält ihn aktuell' });
+    },
+  },
+  {
     name: 'tickets',
     path: '/tickets',
     play: async (d) => {
@@ -278,6 +292,25 @@ export const GUIDES: Guide[] = [
       await d.click(d.button('me.reminders.new.create'));
       await d.look(d.region('me.reminders.sections.reminders'), 1.4);
       await d.say({ en: 'It comes right on time', de: 'Sie kommt pünktlich' });
+    },
+  },
+  {
+    name: 'tags',
+    path: '/tags',
+    play: async (d) => {
+      await d.say({ en: 'Save answers you give often', de: 'Speicher Antworten, die du oft gibst' });
+      await d.click(d.button('tagsPage.new.button'));
+      const dialog = d.dialog();
+      await d.look(dialog, 1.6);
+      await d.click(d.textbox('tagsPage.name.label', dialog));
+      await d.type(d.in({ en: 'rules', de: 'regeln' }));
+      await d.click(d.textbox('tagsPage.new.textLabel', dialog));
+      await d.type(d.in({ en: 'Be kind, and keep it on topic.', de: 'Sei nett und bleib beim Thema.' }));
+      await d.click(d.button('tagsPage.new.create'));
+      await d.look(d.region('editor.message'), 1.4);
+      await d.say({ en: 'Add pictures and buttons like a message', de: 'Füg Bilder und Buttons hinzu wie bei einer Nachricht' });
+      await d.look(d.region('editor.preview.title'), 1.4);
+      await d.say({ en: 'Members post it with /tag', de: 'Mitglieder posten ihn mit /tag' });
     },
   },
   {
