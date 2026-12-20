@@ -75,7 +75,8 @@ async function answerOf({ guild }: Access, look: BotLook): Promise<BotLookAnswer
     version: versionOf(look),
     pictures: { avatar: look.avatar, banner: look.banner },
     global: {
-      name: profile.username,
+      name: profile.displayName,
+      username: profile.tag,
       avatar: profile.displayAvatarURL({ size: 512 }),
       banner: profile.bannerURL({ size: 1024 }) ?? null,
       bio: (await readDescription()) || null,

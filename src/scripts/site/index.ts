@@ -138,6 +138,8 @@ async function scopedStyles(): Promise<string> {
   ${SCOPE} ${MESSAGE}:where(table) { border-collapse: revert; border-color: revert; text-indent: revert; }
   ${SCOPE} ${MESSAGE}:where(hr) { height: revert; color: revert; border-top-width: revert; }
 }
+/* A profile on its own, like the bot's on the dashboard, in the page instead of beside a member list */
+${SCOPE} .profile.standalone { position: static; }
 /* Even room above the first message and below the last one */
 ${SCOPE} .chat { padding: ${DISCORD_ROOT_PX}px 0; }
 ${SCOPE} .chat > :first-child, ${SCOPE} .chat > :first-child .message { margin-top: 0; }

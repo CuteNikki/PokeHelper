@@ -78,6 +78,8 @@ import type {
   TicketTypeSaveInput,
   ServerAnswer,
   ServersAnswer,
+  BotLookAnswer,
+  BotLookSaveInput,
   StarboardAnswer,
   StarboardSaveInput,
   StatusAnswer,
@@ -207,6 +209,9 @@ export const putFeature = (userId: string, serverId: string, feature: FeatureCar
   ask<FeaturesAnswer>(userId, `${serverPath(serverId)}/features/${feature}`, 'PUT', input);
 export const fetchLogs = (userId: string, serverId: string) => ask<LogsAnswer>(userId, `${serverPath(serverId)}/logs`);
 export const putLogs = (userId: string, serverId: string, input: LogsSaveInput) => ask<LogsAnswer>(userId, `${serverPath(serverId)}/logs`, 'PUT', input);
+export const fetchBotLook = (userId: string, serverId: string) => ask<BotLookAnswer>(userId, `${serverPath(serverId)}/bot-look`);
+export const putBotLook = (userId: string, serverId: string, input: BotLookSaveInput) =>
+  ask<BotLookAnswer>(userId, `${serverPath(serverId)}/bot-look`, 'PUT', input);
 export const fetchStarboard = (userId: string, serverId: string) => ask<StarboardAnswer>(userId, `${serverPath(serverId)}/starboard`);
 export const putStarboard = (userId: string, serverId: string, input: StarboardSaveInput) =>
   ask<StarboardAnswer>(userId, `${serverPath(serverId)}/starboard`, 'PUT', input);

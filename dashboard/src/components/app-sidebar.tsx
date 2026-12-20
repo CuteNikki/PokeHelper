@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import type { ServerSummary } from 'bot/api';
-import { ChartLine, Gavel, History, LayoutDashboard, type LucideIcon, Server, SquareSlash } from 'lucide-react';
+import { ChartLine, Gavel, History, LayoutDashboard, type LucideIcon, Server, Sparkles, SquareSlash } from 'lucide-react';
 import { cn } from 'cn';
 import { usePathname } from 'next/navigation';
 
@@ -96,6 +96,7 @@ function Pages({ serverId }: { serverId?: string }) {
               href={pathTo('commands')}
               isActive={pathname === pathTo('commands') || (serverId !== undefined && pathname.startsWith(`${pathTo('commands')}/`))}
             />
+            <PageItem name={t('guides.bot-look.title')} icon={Sparkles} href={pathTo('bot-look')} isActive={pathname === pathTo('bot-look')} />
           </SidebarMenu>
         </SidebarGroupContent>
       </SidebarGroup>

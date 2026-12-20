@@ -328,6 +328,10 @@
     "away": {
       "title": "Abwesend",
       "about": "Sag anderen, dass du kurz weg bist"
+    },
+    "bot-look": {
+      "title": "Bot-Aussehen",
+      "about": "Eigener Avatar, Banner, Nickname und Über mich des Bots auf deinem Server"
     }
   },
   "dashboard": {
@@ -962,7 +966,10 @@
     "caseIssue": "Du kannst diesen Fall nicht mehr ändern. Die Seite sagt jetzt, warum.",
     "notRunning": "Er läuft nicht mehr, darum lässt sich sein Ende nicht ändern.",
     "loginAgain": "Discord braucht dafür eine neue Anmeldung. Melde dich ab und wieder an, dann versuch es noch einmal.",
-    "discordRefused": "Discord hat das nicht erlaubt. Du brauchst die Berechtigung Rollen verwalten und musst den Befehl selbst nutzen können."
+    "discordRefused": "Discord hat das nicht erlaubt. Du brauchst die Berechtigung Rollen verwalten und musst den Befehl selbst nutzen können.",
+    "lookTooSoon": "Discord lässt Avatar und Banner nur ein paar Mal pro Stunde ändern. Versuch es gleich nochmal.",
+    "lookRefused": "Discord hat das nicht angenommen. Versuch ein anderes Bild oder einen anderen Text.",
+    "nicknamePermission": "Dem Bot fehlt die Berechtigung \"Nickname ändern\", die er braucht, um seinen Nickname zu ändern."
   },
   "pickers": {
     "pickChannel": "Kanal auswählen",
@@ -3546,5 +3553,33 @@
       "radius": "Rundung",
       "opacity": "Deckkraft"
     }
+  },
+  "botLookPage": {
+    "pictures": "Bilder",
+    "picturesHint": "Ohne eigenes trägt der Bot sein globales Bild, das mit den Jahreszeiten wechselt.",
+    "texts": "Name und Über mich",
+    "textsHint": "Lass eins leer, um das globale zu nutzen.",
+    "previewHint": "Sein Profil auf diesem Server, so wie Mitglieder es sehen.",
+    "upload": "Hochladen",
+    "uploading": "Wird hochgeladen...",
+    "useGlobal": "Globales nutzen",
+    "avatar": {
+      "label": "Avatar",
+      "hint": "PNG, JPEG, GIF oder WebP, bis 10 MB. GIFs bleiben animiert."
+    },
+    "banner": {
+      "label": "Banner",
+      "hint": "Das Bild oben in seinem Profil."
+    },
+    "nickname": {
+      "label": "Nickname",
+      "hint": "Der Name, den er auf diesem Server trägt.",
+      "permission": "Dem Bot fehlt die Berechtigung \"Nickname ändern\", deshalb lässt sich sein Nickname hier nicht ändern."
+    },
+    "bio": {
+      "label": "Über mich",
+      "hint": "Der Text in seinem Profil."
+    },
+    "app": "App"
   }
 }

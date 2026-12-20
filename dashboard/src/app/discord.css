@@ -3277,6 +3277,8 @@
   .discord-view :where(:not([data-site-ui], [data-site-ui] *)):where(table) { border-collapse: revert; border-color: revert; text-indent: revert; }
   .discord-view :where(:not([data-site-ui], [data-site-ui] *)):where(hr) { height: revert; color: revert; border-top-width: revert; }
 }
+/* A profile on its own, like the bot's on the dashboard, in the page instead of beside a member list */
+.discord-view .profile.standalone { position: static; }
 /* Even room above the first message and below the last one */
 .discord-view .chat { padding: 16px 0; }
 .discord-view .chat > :first-child, .discord-view .chat > :first-child .message { margin-top: 0; }

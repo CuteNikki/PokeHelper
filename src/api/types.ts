@@ -1196,8 +1196,8 @@ export interface BotLookAnswer {
   version: string;
   /** The server's own pictures, where it has them. */
   pictures: { avatar: string | null; banner: string | null };
-  /** What's worn where the server has nothing of its own: the bot's name, pictures and About Me everywhere else. */
-  global: { name: string; avatar: string; banner: string | null; bio: string | null };
+  /** What's worn where the server has nothing of its own: the bot's display name, pictures and About Me everywhere else, and its username. */
+  global: { name: string; username: string; avatar: string; banner: string | null; bio: string | null };
   limits: { nickname: number; bio: number; picture: number };
   /** Whether the bot may change its own nickname, which needs a permission. */
   canChangeNickname: boolean;

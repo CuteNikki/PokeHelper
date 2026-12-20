@@ -328,6 +328,10 @@
     "away": {
       "title": "Away",
       "about": "Tell people you're gone for a while"
+    },
+    "bot-look": {
+      "title": "Bot look",
+      "about": "The bot's own avatar, banner, nickname and About Me on your server"
     }
   },
   "dashboard": {
@@ -962,7 +966,10 @@
     "caseIssue": "You can't change this case anymore. The page now says why.",
     "notRunning": "It isn't on anymore, so its end can't be changed.",
     "loginAgain": "Discord needs you to log in again for this. Log out and back in, then try again.",
-    "discordRefused": "Discord didn't allow that. You need the Manage Roles permission and to be able to use the command yourself."
+    "discordRefused": "Discord didn't allow that. You need the Manage Roles permission and to be able to use the command yourself.",
+    "lookTooSoon": "Discord only lets the avatar or banner change a couple of times an hour. Try again in a little while.",
+    "lookRefused": "Discord didn't take that. Try another picture or text.",
+    "nicknamePermission": "The bot is missing the Change Nickname permission, which it needs to change its nickname."
   },
   "pickers": {
     "pickChannel": "Pick a channel",
@@ -3546,5 +3553,33 @@
       "radius": "Roundness",
       "opacity": "Opacity"
     }
+  },
+  "botLookPage": {
+    "pictures": "Pictures",
+    "picturesHint": "Without one of its own, the bot wears its global picture, which changes with the seasons.",
+    "texts": "Name and About Me",
+    "textsHint": "Leave one empty to use the global one.",
+    "previewHint": "Its profile on this server, as members see it.",
+    "upload": "Upload",
+    "uploading": "Uploading...",
+    "useGlobal": "Use global",
+    "avatar": {
+      "label": "Avatar",
+      "hint": "PNG, JPEG, GIF or WebP, up to 10 MB. GIFs stay animated."
+    },
+    "banner": {
+      "label": "Banner",
+      "hint": "The picture at the top of its profile."
+    },
+    "nickname": {
+      "label": "Nickname",
+      "hint": "The name it goes by on this server.",
+      "permission": "The bot is missing the Change Nickname permission, so its nickname can't be changed here."
+    },
+    "bio": {
+      "label": "About Me",
+      "hint": "The text on its profile."
+    },
+    "app": "App"
   }
 }
