@@ -27,10 +27,6 @@
       "group": "fun"
     },
     {
-      "slug": "counting",
-      "group": "fun"
-    },
-    {
       "slug": "leveling",
       "group": "community"
     },
@@ -48,6 +44,10 @@
     },
     {
       "slug": "suggestions",
+      "group": "community"
+    },
+    {
+      "slug": "counting",
       "group": "community"
     },
     {

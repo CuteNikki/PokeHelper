@@ -22,13 +22,13 @@ export const CATALOG: readonly CatalogEntry[] = [
   { slug: 'guess', group: 'fun', folder: 'pokemon' },
   { slug: 'friend-codes', group: 'fun', folder: 'pokemon' },
   { slug: 'actions', group: 'fun' },
-  { slug: 'counting', group: 'fun' },
 
   { slug: 'leveling', group: 'community' },
   { slug: 'birthdays', group: 'community' },
   { slug: 'giveaways', group: 'community' },
   { slug: 'starboard', group: 'community' },
   { slug: 'suggestions', group: 'community' },
+  { slug: 'counting', group: 'community' },
 
   { slug: 'welcome', group: 'messages' },
   { slug: 'custom-messages', group: 'messages' },
