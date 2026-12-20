@@ -12,8 +12,8 @@ import { pictureType } from 'utility/messages/pictureType';
 export const BotLookLimits = {
   /** Characters in a nickname. */
   nickname: 32,
-  /** Characters in an About Me. */
-  bio: 190,
+  /** Characters in an About Me on a server, which Discord allows more of than in a user's own. */
+  bio: 300,
   /** Bytes of an avatar or banner. */
   picture: 10 * 1024 * 1024,
 } as const;
