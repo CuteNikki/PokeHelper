@@ -4,6 +4,8 @@ What's new in Poke Helper, newest first. Small fixes aren't listed.
 
 ## December 20, 2026
 
+**[Social alerts](/docs/social-alerts).** Post in a channel when a YouTube channel uploads a video, a Bluesky account posts, or any RSS or Atom feed has something new, like a blog or a news site. Pick the channel, a role to ping and the message, with `{title}`, `{url}` and `{author}`. The bot checks every 10 minutes and only posts what comes after you set it up. Set them up with `/alert-config` or on the dashboard. Twitch, Kick and Reddit come later.
+
 **[Stats channels](/docs/stats-channels).** Show numbers of your server in your channel list, like `Members: 269`. Pick members, humans, bots, boosts or the members of a role, and write the name yourself with `{count}` where the number goes. The bot makes a voice channel nobody can join and keeps its name up to date every few minutes. Set them up with `/stats-config` or on the dashboard.
 
 **[Tags](/docs/tags).** Save answers you give often, like the rules or how to join, and let members post them with `/tag` and a name. Add someone with `for` to ping them. Make them with `/tag-config` or on the dashboard, where a tag can have pictures, buttons and boxes like a custom message.

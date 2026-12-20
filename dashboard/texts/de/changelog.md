@@ -4,6 +4,8 @@ Was es Neues bei Poke Helper gibt, das Neueste zuerst. Kleine Fehlerbehebungen s
 
 ## 20. Dezember 2026
 
+**[Social-Benachrichtigungen](/docs/social-alerts).** Poste in einem Kanal, wenn ein YouTube-Kanal ein Video hochlädt, ein Bluesky-Konto postet oder ein RSS- oder Atom-Feed etwas Neues hat, wie ein Blog oder eine Nachrichtenseite. Wähl den Kanal, eine Rolle zum Pingen und die Nachricht, mit `{title}`, `{url}` und `{author}`. Der Bot schaut alle 10 Minuten nach und postet nur, was nach dem Einrichten kommt. Richte sie mit `/social-einstellungen` oder im Dashboard ein. Twitch, Kick und Reddit kommen später.
+
 **[Statistik-Kanäle](/docs/stats-channels).** Zeig Zahlen deines Servers in deiner Kanalliste, wie `Mitglieder: 269`. Wähl Mitglieder, Menschen, Bots, Boosts oder die Mitglieder einer Rolle, und schreib den Namen selbst, mit `{count}` dort, wo die Zahl steht. Der Bot erstellt einen Sprachkanal, dem niemand beitreten kann, und hält seinen Namen alle paar Minuten aktuell. Richte sie mit `/statistik-einstellungen` oder im Dashboard ein.
 
 **[Tags](/docs/tags).** Speicher Antworten, die du oft gibst, wie die Regeln oder wie man beitritt, und lass Mitglieder sie mit `/tag` und einem Namen posten. Gib mit `für` jemanden an, um ihn zu pingen. Erstell sie mit `/tag-einstellungen` oder im Dashboard, wo ein Tag Bilder, Buttons und Boxen haben kann wie eine eigene Nachricht.
