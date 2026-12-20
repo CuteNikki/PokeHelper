@@ -7,6 +7,9 @@ import { prisma } from 'database/index';
 import type { Prisma } from 'generated/prisma/client';
 
 import { endGiveaway } from 'utility/giveaways/end';
+import { guildTranslate } from 'utility/i18next';
+import { buildAlertMessage } from 'utility/socialAlerts/message';
+import { type FeedItem, fetchItems } from 'utility/socialAlerts/sources';
 
 import type { Block, Box, MessageContent } from 'utility/messages/content';
 
@@ -68,6 +71,50 @@ const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 const ago = (ms: number) => new Date(Date.now() - ms);
 const from = (ms: number) => new Date(Date.now() + ms);
+
+/** What social alerts follow in the examples, each with the newest of what it shows, read from the real platforms. */
+const ALERT_EXAMPLES = [
+  { id: 'alert-youtube', platform: 'youtube', source: 'UCSJ4gkVC6NrvII8umztf0Ow', label: 'Lofi Girl', roleId: IDS.trainerRole },
+  { id: 'alert-twitch', platform: 'twitch', source: '45044816', label: 'MontanaBlack88', roleId: null },
+  { id: 'alert-bluesky', platform: 'bluesky', source: 'did:plc:z72i7hdynmk6r22z27h6tvur', label: '@bsky.app', roleId: null },
+  { id: 'alert-rss', platform: 'rss', source: 'https://blog.rust-lang.org/feed.xml', label: 'Rust Blog', roleId: null },
+] as const;
+
+async function seedSocialAlerts() {
+  await prisma.socialAlert.createMany({ data: ALERT_EXAMPLES.map((alert) => ({ ...alert, guildId: IDS.guild, channelId: IDS.general })) });
+}
+
+/** A YouTube stream that's on, with what YouTube says about it, as the feed only has the newest videos. */
+async function youtubeStream(): Promise<FeedItem> {
+  const page = await (await fetch('https://www.youtube.com/@LofiGirl/live', { headers: { Cookie: 'SOCS=CAI' } })).text();
+  const videoId = /"videoId":"([\w-]{11})"/.exec(page)![1]!;
+  const url = `https://www.youtube.com/watch?v=${videoId}`;
+  const about = (await (await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(url)}`)).json()) as {
+    title: string;
+    author_name: string;
+  };
+  return {
+    id: videoId,
+    kind: 'stream',
+    title: about.title,
+    url,
+    author: about.author_name,
+    thumbnail: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
+    game: null,
+  };
+}
+
+/** Post an alert's message about something new, like the job does. */
+async function postAlert(client: ExtendedClient, alertId: string, item: FeedItem | undefined) {
+  const guild = client.guilds.cache.get(IDS.guild)!;
+  const alert = await prisma.socialAlert.findUniqueOrThrow({ where: { id: alertId } });
+  if (!item) throw new Error(`Nothing to show for ${alertId}`);
+  const channel = guild.channels.cache.get(IDS.general);
+  if (channel?.isSendable()) await channel.send(await buildAlertMessage(guild, alert, item, guildTranslate(guild)));
+}
+
+const newestOf = async (platform: 'youtube' | 'twitch' | 'bluesky' | 'rss', source: string, kind: FeedItem['kind']) =>
+  (await fetchItems(platform, source, () => false)).find((item) => item.kind === kind);
 
 /** Suggestions with every status and some votes, more than fit on one page. */
 async function seedSuggestions() {
@@ -460,6 +507,28 @@ export const SCENES: Scene[] = [
     description: 'The list of stats channels and the settings of one',
     seed: seedStatsChannels,
     steps: [{ command: '/stats-config settings' }, { select: 'Pick one to change', values: ['stats-members'] }],
+  },
+  {
+    name: 'social-alerts',
+    description: 'Alerts of each platform with their default messages, about the newest real videos, streams and posts',
+    seed: seedSocialAlerts,
+    steps: [
+      {
+        label: 'A new YouTube video, pinging a role',
+        run: async (client) => postAlert(client, 'alert-youtube', await newestOf('youtube', 'UCSJ4gkVC6NrvII8umztf0Ow', 'video')),
+      },
+      { label: 'A YouTube stream that starts', run: async (client) => postAlert(client, 'alert-youtube', await youtubeStream()) },
+      { label: 'A Twitch stream that starts', run: async (client) => postAlert(client, 'alert-twitch', await newestOf('twitch', '45044816', 'stream')) },
+      { label: 'A new Twitch highlight', run: async (client) => postAlert(client, 'alert-twitch', await newestOf('twitch', '45044816', 'video')) },
+      {
+        label: 'A Bluesky post',
+        run: async (client) => postAlert(client, 'alert-bluesky', await newestOf('bluesky', 'did:plc:z72i7hdynmk6r22z27h6tvur', 'post')),
+      },
+      {
+        label: 'A blog entry from a feed',
+        run: async (client) => postAlert(client, 'alert-rss', await newestOf('rss', 'https://blog.rust-lang.org/feed.xml', 'post')),
+      },
+    ],
   },
   {
     name: 'help',
