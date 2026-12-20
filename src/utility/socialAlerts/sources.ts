@@ -37,9 +37,15 @@ const xml = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@_', 
 
 /** One or several of something in parsed XML, as a list. */
 const listOf = <T>(value: T | T[] | undefined): T[] => (value === undefined ? [] : Array.isArray(value) ? value : [value]);
+/** Numeric character references like `&#038;`, which the parser leaves as they are. A broken one stays too. */
+const decodeNumeric = (text: string) =>
+  text.replace(/&#(?:x([\da-f]+)|(\d+));/gi, (reference, hex: string | undefined, decimal: string | undefined) => {
+    const code = hex ? Number.parseInt(hex, 16) : Number(decimal);
+    return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : reference;
+  });
 /** The text of an XML node, which can be an object with attributes. */
 function textOf(value: unknown): string {
-  if (typeof value === 'string' || typeof value === 'number') return String(value).trim();
+  if (typeof value === 'string' || typeof value === 'number') return decodeNumeric(String(value).trim());
   if (value && typeof value === 'object' && '#text' in value) return textOf(value['#text']);
   return '';
 }

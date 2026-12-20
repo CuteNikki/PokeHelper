@@ -14,7 +14,7 @@ const RSS = `<?xml version="1.0"?>
   <channel>
     <title>Pokémon News</title>
     <item><title>New &amp; shiny</title><link>https://example.com/2</link><guid>post-2</guid><dc:creator>Oak</dc:creator><enclosure url="https://example.com/2.png" type="image/png"/></item>
-    <item><title>Older</title><link>https://example.com/1</link></item>
+    <item><title>Older &#8211; &#x27;one&#39;</title><link>https://example.com/1?a=1&#038;b=2</link></item>
   </channel>
 </rss>`;
 
@@ -39,12 +39,20 @@ const item = (id: string, kind: FeedItem['kind'] = 'post'): FeedItem => ({
   game: null,
 });
 
-test('RSS feeds are read with their title, and items without a guid use their link', () => {
+test('RSS feeds are read with their title, items without a guid use their link, and numeric references are decoded', () => {
   const { title, items } = parseFeed(RSS);
   expect(title).toBe('Pokémon News');
   expect(items).toEqual([
     { id: 'post-2', kind: 'post', title: 'New & shiny', url: 'https://example.com/2', author: 'Oak', thumbnail: 'https://example.com/2.png', game: null },
-    { id: 'https://example.com/1', kind: 'post', title: 'Older', url: 'https://example.com/1', author: 'Pokémon News', thumbnail: null, game: null },
+    {
+      id: 'https://example.com/1?a=1&b=2',
+      kind: 'post',
+      title: "Older \u2013 'one'",
+      url: 'https://example.com/1?a=1&b=2',
+      author: 'Pokémon News',
+      thumbnail: null,
+      game: null,
+    },
   ]);
 });
 
