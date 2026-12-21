@@ -64,7 +64,7 @@ export function countFor(guild: Guild, kind: StatsKind, roleId: string | null): 
 export function statsNameOf(template: string, count: number, roleName: string | null, t: Translate) {
   return template
     .replaceAll(COUNT_PLACEHOLDER, formatNumber(count, t))
-    .replaceAll(ROLE_PLACEHOLDER, roleName ?? '')
+    .replaceAll(ROLE_PLACEHOLDER, () => roleName ?? '')
     .trim()
     .slice(0, MAX_STATS_NAME_LENGTH);
 }

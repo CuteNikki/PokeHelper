@@ -16,6 +16,10 @@ describe('statsNameOf', () => {
     expect(statsNameOf('{role}: {count}', 5, 'Mods', getTranslate('en'))).toBe('Mods: 5');
   });
 
+  test('takes a role name as it is, also one that looks like a replacement pattern', () => {
+    expect(statsNameOf('{role}: {count}', 2, '$&', getTranslate('en'))).toBe('$&: 2');
+  });
+
   test("is never longer than a channel's name can be", () => {
     expect(statsNameOf(`${'a'.repeat(MAX_STATS_NAME_LENGTH)} {count}`, 1, null, getTranslate('en'))).toHaveLength(MAX_STATS_NAME_LENGTH);
   });

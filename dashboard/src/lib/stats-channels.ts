@@ -14,6 +14,6 @@ const MAX_NAME_LENGTH = 100;
 export const statsNameOf = (template: string, count: number, roleName: string | null, locale: string) =>
   template
     .replaceAll(COUNT_PLACEHOLDER, count.toLocaleString(locale))
-    .replaceAll(ROLE_PLACEHOLDER, roleName ?? '')
+    .replaceAll(ROLE_PLACEHOLDER, () => roleName ?? '')
     .trim()
     .slice(0, MAX_NAME_LENGTH);
