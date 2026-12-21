@@ -70,18 +70,28 @@ export function MessagePreview({ content, data, names, defaultText, defaultColor
           // Discord leaves out an empty box, but here it's where blocks go
           const box = <BoxView box={part} color={part.color ?? defaultColor} {...view} />;
           if (!part.spoiler || revealed.has(part.id)) return <div key={part.id}>{box}</div>;
+          const reveal = () => setRevealed((current) => new Set(current).add(part.id));
+          // Not a button, as the box can have buttons in it, like a picture's own spoiler. Until it's shown, nothing in it can be used
           return (
-            <button
+            <div
               key={part.id}
               data-site-ui
-              type='button'
+              role='button'
+              tabIndex={0}
               aria-label={t('showSpoiler')}
               className='spoiler-box block cursor-pointer text-left'
-              onClick={() => setRevealed((current) => new Set(current).add(part.id))}
+              onClick={reveal}
+              onKeyDown={(event) => {
+                if (event.key !== 'Enter' && event.key !== ' ') return;
+                event.preventDefault();
+                reveal();
+              }}
             >
               <span className='spoiler-warning'>{t('spoiler')}</span>
-              <span className='spoiler-inner block'>{box}</span>
-            </button>
+              <div className='spoiler-inner' inert>
+                {box}
+              </div>
+            </div>
           );
         })}
         {content.parts.length === 0 && <p className='markup text-(--text-muted)'>{t('nothing')}</p>}
