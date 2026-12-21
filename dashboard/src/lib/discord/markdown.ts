@@ -102,6 +102,8 @@ function relative(seconds: number): string {
 /** A timestamp like Discord shows it: relative like "in 2 days" (in English), or the date and time in the reader's language. */
 export function formatTimestamp(seconds: number, style: string, names: Pick<Names, 'locale' | 'timeZone'>, now = Date.now()): string {
   const date = new Date(seconds * 1000);
+  // Too far from now for a date, which Discord shows like this too
+  if (Number.isNaN(date.getTime())) return 'Invalid Date';
   if (style === 'R') {
     const diff = (date.getTime() - now) / 1000;
     const words = relative(Math.abs(diff));
