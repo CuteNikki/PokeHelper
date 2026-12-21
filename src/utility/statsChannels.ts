@@ -174,7 +174,8 @@ export async function runStatsJob(client: Guild['client']) {
   const byGuild = Map.groupBy(await getActiveStatsChannels(), (row) => row.guildId);
   for (const [guildId, rows] of byGuild) {
     const guild = client.guilds.cache.get(guildId);
-    if (!guild || !ownsGuild(client, guildId)) continue;
+    // One that's unavailable, like in an outage, has no channels to go by, which would look like they're all gone
+    if (!guild?.available || !ownsGuild(client, guildId)) continue;
     // Deleted while the bot was offline. A server's channels are always all cached, so one that isn't is gone
     const gone = rows.filter((row) => !guild.channels.cache.has(row.channelId));
     for (const row of gone) await forgetStatsChannel(row.channelId);
