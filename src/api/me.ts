@@ -168,7 +168,8 @@ export async function createMyReminder(userId: string, body: unknown, locale: st
     repeat: reminder.repeat,
     timezone,
     delivery: 'dm',
-    locale: LOCALES[locale ?? ''] ?? LOCALES.en!,
+    // Only its own languages, not what every object has, like ?locale=constructor
+    locale: locale && Object.hasOwn(LOCALES, locale) ? LOCALES[locale]! : LOCALES.en!,
   });
   if (!created) throw new ApiError('limit');
   if (given) await setReminderTimezone(userId, given);
