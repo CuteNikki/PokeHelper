@@ -319,6 +319,10 @@
       "title": "Moderation",
       "about": "Warns, timeouts and bans, with a history"
     },
+    "role-tools": {
+      "title": "Role tools",
+      "about": "Give a role to many at once, or pick someone"
+    },
     "logs": {
       "title": "Server logs",
       "about": "What happened on the server"

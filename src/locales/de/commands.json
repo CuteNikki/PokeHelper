@@ -1361,5 +1361,78 @@
         }
       }
     }
+  },
+  "role": {
+    "name": "rolle",
+    "description": "Lose Mitglieder mit einer Rolle aus oder ändere eine Rolle für viele auf einmal",
+    "options": {
+      "random": {
+        "name": "auslosen",
+        "description": "Lose zufällige Mitglieder mit einer Rolle aus",
+        "options": {
+          "role": {
+            "name": "rolle",
+            "description": "Aus wem ausgelost wird. @everyone lost aus dem ganzen Server aus"
+          },
+          "count": {
+            "name": "anzahl",
+            "description": "Wie viele ausgelost werden, höchstens 25. Ohne Angabe eins"
+          },
+          "give": {
+            "name": "vergeben",
+            "description": "Eine Rolle für die, die ausgelost werden"
+          }
+        }
+      },
+      "give": {
+        "name": "vergeben",
+        "description": "Gib vielen Mitgliedern auf einmal eine Rolle",
+        "options": {
+          "role": {
+            "name": "rolle",
+            "description": "Die Rolle, die vergeben wird"
+          },
+          "members": {
+            "name": "mitglieder",
+            "description": "Wer sie bekommt",
+            "choices": {
+              "everyone": "Alle",
+              "humans": "Menschen",
+              "bots": "Bots",
+              "role": "Mitglieder mit einer Rolle",
+              "none": "Mitglieder ohne Rollen"
+            }
+          },
+          "with": {
+            "name": "mit",
+            "description": "Nur Mitglieder, die diese Rolle haben"
+          }
+        }
+      },
+      "take": {
+        "name": "wegnehmen",
+        "description": "Nimm vielen Mitgliedern auf einmal eine Rolle weg",
+        "options": {
+          "role": {
+            "name": "rolle",
+            "description": "Die Rolle, die weggenommen wird"
+          },
+          "members": {
+            "name": "mitglieder",
+            "description": "Wer sie verliert",
+            "choices": {
+              "everyone": "Alle",
+              "humans": "Menschen",
+              "bots": "Bots",
+              "role": "Mitglieder mit einer Rolle"
+            }
+          },
+          "with": {
+            "name": "mit",
+            "description": "Nur Mitglieder, die diese Rolle haben"
+          }
+        }
+      }
+    }
   }
 }

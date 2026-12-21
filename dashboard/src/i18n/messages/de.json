@@ -319,6 +319,10 @@
       "title": "Moderation",
       "about": "Verwarnungen, Timeouts und Banns mit Verlauf"
     },
+    "role-tools": {
+      "title": "Rollen-Werkzeuge",
+      "about": "Rollen an viele auf einmal, oder jemanden auslosen"
+    },
     "logs": {
       "title": "Server-Logs",
       "about": "Was auf dem Server passiert ist"

@@ -1266,6 +1266,7 @@
       "social-alerts": "New videos, streams and posts in a channel",
       "tickets": "Private talks with your team",
       "moderation": "Warns, timeouts and bans, with a history",
+      "role-tools": "Give a role to many at once, or pick someone",
       "logs": "What happened on the server",
       "temporary-voice": "A voice channel for whoever wants one",
       "stats-channels": "Channel names that show the server's numbers",
@@ -1298,6 +1299,7 @@
       "social-alerts": "Social alerts",
       "tickets": "Tickets",
       "moderation": "Moderation",
+      "role-tools": "Role tools",
       "logs": "Server logs",
       "temporary-voice": "Temporary voice",
       "stats-channels": "Stats channels",
@@ -4131,6 +4133,75 @@
       "title": "The newest video",
       "game": "Pokémon Legends: Z-A",
       "stream": "Today's stream"
+    }
+  },
+  "roleTools": {
+    "targets": {
+      "everyone": "Everyone",
+      "humans": "Humans",
+      "bots": "Bots",
+      "role": "Members",
+      "none": "Members without roles",
+      "with": "{{who}} with {{role}}"
+    },
+    "who": "Who: **{{who}}**",
+    "progress": "Progress: **{{handled, number}}** of **{{total, number}}**",
+    "failed": "Didn't work for: **{{failed, number}}**",
+    "tryAgain": "Use the command again to try those once more.",
+    "kept": "What was done until then stays.",
+    "background": "-# This runs in the background and can take a while in big servers. You can close this, I'll DM you when it's done.",
+    "paused": "-# Press Refresh to follow it here. I'll DM whoever started it when it's done.",
+    "refresh": "Refresh",
+    "cancel": "Cancel",
+    "backedOut": "No roles were changed.",
+    "gone": "That isn't running anymore. If it didn't get to everyone, use the command again: it only changes those who are left.",
+    "noWith": "Pick the role they have with the `with` option.",
+    "everyone": "Everyone always has @everyone, so it can't be given or taken away. Pick another role.",
+    "needManageRoles": "You need the Manage Roles permission to change roles of members.",
+    "notLoaded": "Discord didn't send me the server's members. Try again in a minute.",
+    "deletedRole": "a deleted role",
+    "server": "Server: **{{server}}**",
+    "auditReason": "/role by {{user}}",
+    "stopped": {
+      "missing": "That role doesn't exist anymore.",
+      "refused": "It kept failing, so I stopped. Check my permissions and try again.",
+      "problem": "I can't change this role anymore: {{reason}}."
+    },
+    "give": {
+      "question_one": "### {{icon.triangle-alert}} Give {{role}} to **{{count, number}}** member?",
+      "question_other": "### {{icon.triangle-alert}} Give {{role}} to **{{count, number}}** members?",
+      "leftOut": "-# Members who already have it, or still have to accept the rules, are left out.",
+      "confirm": "Give Role",
+      "nobody": "There's nobody to give it to. They all have it already, or nobody matches.",
+      "running": "### {{icon.users}} Giving {{role}}",
+      "done": "### {{icon.check}} Gave {{role}}",
+      "cancelled": "### {{icon.x}} Stopped giving {{role}}",
+      "stopped": "### {{icon.triangle-alert}} Couldn't finish giving {{role}}",
+      "changed": "Given to: **{{changed, number}}** of **{{total, number}}**"
+    },
+    "take": {
+      "question_one": "### {{icon.triangle-alert}} Take {{role}} from **{{count, number}}** member?",
+      "question_other": "### {{icon.triangle-alert}} Take {{role}} from **{{count, number}}** members?",
+      "leftOut": "-# I can't undo this, as I don't remember who had it.",
+      "confirm": "Take Role",
+      "nobody": "There's nobody to take it from. None of them have it.",
+      "refused": "I can't take {{role}} away: {{reason}}. Pick another role, or move my role above it in the server settings.",
+      "running": "### {{icon.users}} Taking {{role}} away",
+      "done": "### {{icon.check}} Took {{role}} away",
+      "cancelled": "### {{icon.x}} Stopped taking {{role}} away",
+      "stopped": "### {{icon.triangle-alert}} Couldn't finish taking {{role}} away",
+      "changed": "Taken from: **{{changed, number}}** of **{{total, number}}**"
+    },
+    "random": {
+      "title_one": "### {{icon.users}} Random member",
+      "title_other": "### {{icon.users}} {{count, number}} random members",
+      "from_one": "Picked from: **{{count, number}}** member with {{role}}",
+      "from_other": "Picked from: **{{count, number}}** members with {{role}}",
+      "fromEveryone_one": "Picked from: **{{count, number}}** member",
+      "fromEveryone_other": "Picked from: **{{count, number}}** members",
+      "given": "Role given: {{role}}",
+      "failed": "I couldn't give the role to {{members}}.",
+      "nobody": "Nobody has {{role}}, bots aside, so there's nobody to pick from."
     }
   }
 }

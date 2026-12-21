@@ -1491,6 +1491,84 @@
       "subcommands": []
     },
     {
+      "id": "role",
+      "name": "role",
+      "category": "role-tools",
+      "kind": "slash",
+      "description": "Pick random members with a role, or change a role for many members at once",
+      "permissions": "Manage Roles",
+      "everywhere": false,
+      "options": [],
+      "subcommands": [
+        {
+          "id": "random",
+          "name": "random",
+          "description": "Pick random members with a role",
+          "options": [
+            {
+              "name": "role",
+              "description": "Who to pick from. @everyone picks from the whole server",
+              "required": true
+            },
+            {
+              "name": "count",
+              "description": "How many to pick, at most 25. One if left out",
+              "required": false
+            },
+            {
+              "name": "give",
+              "description": "A role to give to those who are picked",
+              "required": false
+            }
+          ]
+        },
+        {
+          "id": "give",
+          "name": "give",
+          "description": "Give a role to many members at once",
+          "options": [
+            {
+              "name": "role",
+              "description": "The role to give",
+              "required": true
+            },
+            {
+              "name": "members",
+              "description": "Who gets it",
+              "required": true
+            },
+            {
+              "name": "with",
+              "description": "Only members who have this role",
+              "required": false
+            }
+          ]
+        },
+        {
+          "id": "take",
+          "name": "take",
+          "description": "Take a role from many members at once",
+          "options": [
+            {
+              "name": "role",
+              "description": "The role to take away",
+              "required": true
+            },
+            {
+              "name": "members",
+              "description": "Who loses it",
+              "required": true
+            },
+            {
+              "name": "with",
+              "description": "Only members who have this role",
+              "required": false
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "alert-config",
       "name": "alert-config",
       "category": "social-alerts",

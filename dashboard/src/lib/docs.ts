@@ -32,6 +32,7 @@ import {
   Ticket,
   TrendingUp,
   UserPlus,
+  Users,
   Volume2,
 } from 'lucide-react';
 
@@ -82,6 +83,7 @@ const FEATURE_GUIDES: Record<string, Omit<Guide, 'slug'>> = {
   'social-alerts': { icon: Rss, feature: 'social-alerts' },
   tickets: { icon: Ticket, feature: 'tickets' },
   moderation: { icon: Gavel },
+  'role-tools': { icon: Users },
   logs: { icon: ScrollText, feature: 'logs' },
   'temporary-voice': { icon: Volume2, feature: 'temporary-voice' },
   'stats-channels': { icon: ChartColumn, feature: 'stats-channels' },

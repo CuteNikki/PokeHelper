@@ -1491,6 +1491,84 @@
       "subcommands": []
     },
     {
+      "id": "role",
+      "name": "rolle",
+      "category": "role-tools",
+      "kind": "slash",
+      "description": "Lose Mitglieder mit einer Rolle aus oder ändere eine Rolle für viele auf einmal",
+      "permissions": "Rollen verwalten",
+      "everywhere": false,
+      "options": [],
+      "subcommands": [
+        {
+          "id": "random",
+          "name": "auslosen",
+          "description": "Lose zufällige Mitglieder mit einer Rolle aus",
+          "options": [
+            {
+              "name": "rolle",
+              "description": "Aus wem ausgelost wird. @everyone lost aus dem ganzen Server aus",
+              "required": true
+            },
+            {
+              "name": "anzahl",
+              "description": "Wie viele ausgelost werden, höchstens 25. Ohne Angabe eins",
+              "required": false
+            },
+            {
+              "name": "vergeben",
+              "description": "Eine Rolle für die, die ausgelost werden",
+              "required": false
+            }
+          ]
+        },
+        {
+          "id": "give",
+          "name": "vergeben",
+          "description": "Gib vielen Mitgliedern auf einmal eine Rolle",
+          "options": [
+            {
+              "name": "rolle",
+              "description": "Die Rolle, die vergeben wird",
+              "required": true
+            },
+            {
+              "name": "mitglieder",
+              "description": "Wer sie bekommt",
+              "required": true
+            },
+            {
+              "name": "mit",
+              "description": "Nur Mitglieder, die diese Rolle haben",
+              "required": false
+            }
+          ]
+        },
+        {
+          "id": "take",
+          "name": "wegnehmen",
+          "description": "Nimm vielen Mitgliedern auf einmal eine Rolle weg",
+          "options": [
+            {
+              "name": "rolle",
+              "description": "Die Rolle, die weggenommen wird",
+              "required": true
+            },
+            {
+              "name": "mitglieder",
+              "description": "Wer sie verliert",
+              "required": true
+            },
+            {
+              "name": "mit",
+              "description": "Nur Mitglieder, die diese Rolle haben",
+              "required": false
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "alert-config",
       "name": "social-einstellungen",
       "category": "social-alerts",

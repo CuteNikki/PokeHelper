@@ -83,6 +83,10 @@
       "group": "server"
     },
     {
+      "slug": "role-tools",
+      "group": "server"
+    },
+    {
       "slug": "logs",
       "group": "server"
     },

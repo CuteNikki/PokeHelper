@@ -303,6 +303,7 @@
       "social-alerts": "Neue Videos, Streams und Beiträge in einem Kanal",
       "tickets": "Private Gespräche mit deinem Team",
       "moderation": "Verwarnungen, Timeouts und Banns mit Verlauf",
+      "role-tools": "Rollen an viele auf einmal, oder jemanden auslosen",
       "logs": "Was auf dem Server passiert ist",
       "temporary-voice": "Ein eigener Sprachkanal für alle, die einen wollen",
       "stats-channels": "Kanalnamen, die Zahlen des Servers zeigen",
@@ -335,6 +336,7 @@
       "social-alerts": "Social-Benachrichtigungen",
       "tickets": "Tickets",
       "moderation": "Moderation",
+      "role-tools": "Rollen-Werkzeuge",
       "logs": "Server-Logs",
       "temporary-voice": "Temporäre Sprachkanäle",
       "stats-channels": "Statistik-Kanäle",
@@ -4045,6 +4047,75 @@
       "title": "Das neueste Video",
       "game": "Pokémon-Legenden: Z-A",
       "stream": "Der heutige Stream"
+    }
+  },
+  "roleTools": {
+    "targets": {
+      "everyone": "Alle",
+      "humans": "Menschen",
+      "bots": "Bots",
+      "role": "Mitglieder",
+      "none": "Mitglieder ohne Rollen",
+      "with": "{{who}} mit {{role}}"
+    },
+    "who": "Wer: **{{who}}**",
+    "progress": "Fortschritt: **{{handled, number}}** von **{{total, number}}**",
+    "failed": "Hat nicht geklappt bei: **{{failed, number}}**",
+    "tryAgain": "Nutz den Befehl nochmal, um es bei denen erneut zu versuchen.",
+    "kept": "Was bis dahin geändert wurde, bleibt so.",
+    "background": "-# Das läuft im Hintergrund und kann auf großen Servern eine Weile dauern. Du kannst das hier schließen, ich schreib dir eine DM, wenn es fertig ist.",
+    "paused": "-# Drück Aktualisieren, um es hier zu verfolgen. Wer es gestartet hat, bekommt eine DM, wenn es fertig ist.",
+    "refresh": "Aktualisieren",
+    "cancel": "Abbrechen",
+    "backedOut": "Es wurden keine Rollen geändert.",
+    "gone": "Das läuft nicht mehr. Falls noch nicht alle dran waren, nutz den Befehl nochmal: Er ändert nur die, die noch fehlen.",
+    "noWith": "Wähl mit der Option `mit` die Rolle, die sie haben.",
+    "everyone": "@everyone haben immer alle, also kann man es weder vergeben noch wegnehmen. Wähl eine andere Rolle.",
+    "needManageRoles": "Du brauchst die Berechtigung \"Rollen verwalten\", um Rollen von Mitgliedern zu ändern.",
+    "notLoaded": "Discord hat mir die Mitglieder des Servers nicht geschickt. Versuch es in einer Minute nochmal.",
+    "deletedRole": "eine gelöschte Rolle",
+    "server": "Server: **{{server}}**",
+    "auditReason": "/role von {{user}}",
+    "stopped": {
+      "missing": "Die Rolle gibt's nicht mehr.",
+      "refused": "Es hat immer wieder nicht geklappt, also habe ich aufgehört. Prüf meine Berechtigungen und versuch es nochmal.",
+      "problem": "Ich kann diese Rolle nicht mehr ändern: {{reason}}."
+    },
+    "give": {
+      "question_one": "### {{icon.triangle-alert}} {{role}} an **{{count, number}}** Mitglied vergeben?",
+      "question_other": "### {{icon.triangle-alert}} {{role}} an **{{count, number}}** Mitglieder vergeben?",
+      "leftOut": "-# Wer sie schon hat oder die Regeln noch akzeptieren muss, wird ausgelassen.",
+      "confirm": "Rolle vergeben",
+      "nobody": "Es gibt niemanden, der sie bekommen könnte. Alle haben sie schon, oder niemand passt.",
+      "running": "### {{icon.users}} {{role}} wird vergeben",
+      "done": "### {{icon.check}} {{role}} vergeben",
+      "cancelled": "### {{icon.x}} Vergeben von {{role}} abgebrochen",
+      "stopped": "### {{icon.triangle-alert}} {{role}} konnte nicht fertig vergeben werden",
+      "changed": "Vergeben an: **{{changed, number}}** von **{{total, number}}**"
+    },
+    "take": {
+      "question_one": "### {{icon.triangle-alert}} {{role}} **{{count, number}}** Mitglied wegnehmen?",
+      "question_other": "### {{icon.triangle-alert}} {{role}} **{{count, number}}** Mitgliedern wegnehmen?",
+      "leftOut": "-# Das kann ich nicht rückgängig machen, weil ich mir nicht merke, wer sie hatte.",
+      "confirm": "Rolle wegnehmen",
+      "nobody": "Es gibt niemanden, dem ich sie wegnehmen könnte. Niemand davon hat sie.",
+      "refused": "Ich kann {{role}} nicht wegnehmen: {{reason}}. Nimm eine andere Rolle oder schieb meine Rolle in den Servereinstellungen darüber.",
+      "running": "### {{icon.users}} {{role}} wird weggenommen",
+      "done": "### {{icon.check}} {{role}} weggenommen",
+      "cancelled": "### {{icon.x}} Wegnehmen von {{role}} abgebrochen",
+      "stopped": "### {{icon.triangle-alert}} {{role}} konnte nicht allen weggenommen werden",
+      "changed": "Weggenommen: **{{changed, number}}** von **{{total, number}}**"
+    },
+    "random": {
+      "title_one": "### {{icon.users}} Zufälliges Mitglied",
+      "title_other": "### {{icon.users}} {{count, number}} zufällige Mitglieder",
+      "from_one": "Ausgewählt aus: **{{count, number}}** Mitglied mit {{role}}",
+      "from_other": "Ausgewählt aus: **{{count, number}}** Mitgliedern mit {{role}}",
+      "fromEveryone_one": "Ausgewählt aus: **{{count, number}}** Mitglied",
+      "fromEveryone_other": "Ausgewählt aus: **{{count, number}}** Mitgliedern",
+      "given": "Vergebene Rolle: {{role}}",
+      "failed": "Ich konnte die Rolle nicht vergeben an: {{members}}.",
+      "nobody": "Außer Bots hat niemand {{role}}, also gibt es niemanden zum Auswählen."
     }
   }
 }

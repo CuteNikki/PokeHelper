@@ -57,6 +57,7 @@ export const CATEGORY_ICONS: Record<string, IconName> = {
   'sticky-messages': 'pin',
   tickets: 'ticket',
   moderation: 'gavel',
+  'role-tools': 'users',
   logs: 'scroll-text',
   'temporary-voice': 'volume-2',
   'stats-channels': 'chart-column',
