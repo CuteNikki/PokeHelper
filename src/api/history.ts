@@ -118,7 +118,8 @@ const named =
 
 const asPage = (value: string | null) => {
   const page = Number(value ?? 1);
-  return Number.isInteger(page) && page >= 1 ? page : 1;
+  // Not past what the database can skip, like 1e308
+  return Number.isSafeInteger(page) && page >= 1 ? page : 1;
 };
 
 /** A page of the server's history, newest first, for one page of settings or person, or all of them. Pages count from 1. */
@@ -126,8 +127,11 @@ export async function getHistory(access: Access, area: string | null, user: stri
   const { guild } = access;
   const filter = { area: area ? asText(MAX_AREA)(area) : null, userId: user ? asSnowflake(user) : null };
   const facets = await changeEntryFacets(guild.id);
-  const page = asPage(requestedPage);
-  const { entries, total } = await listChangeEntries(guild.id, filter, (page - 1) * PAGE_SIZE, PAGE_SIZE);
+  const list = async (page: number) => ({ page, ...(await listChangeEntries(guild.id, filter, (page - 1) * PAGE_SIZE, PAGE_SIZE)) });
+  // A page past the end shows the last one, like the other lists
+  const first = await list(asPage(requestedPage));
+  const last = Math.max(1, Math.ceil(first.total / PAGE_SIZE));
+  const { entries, total, page } = first.page > last ? await list(last) : first;
   return {
     entries: entries.map((entry): ChangeEntryInfo => ({
       id: entry.id,
