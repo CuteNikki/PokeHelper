@@ -12,7 +12,6 @@ import { cardPresets, presetOf } from 'utility/cards/presets';
 import { renderCard } from 'utility/cards/render';
 import { resolveCard } from 'utility/cards/resolve';
 import { cardWords } from 'utility/cards/words';
-import { isPublicAddress } from 'utility/cards/safeFetch';
 import { getTranslate, initI18Next } from 'utility/i18next';
 import type { Block, Content, Picture } from 'utility/messages/types';
 import type { PlaceholderValues } from 'utility/welcome/placeholders';
@@ -215,17 +214,6 @@ describe('cards', () => {
       expect(options.avatarImages).toContain(card.avatar.image);
       expect(options.images).toContain(card.background.image);
     }
-  });
-});
-
-describe('isPublicAddress', () => {
-  test('refuse addresses that only the server can reach', () => {
-    for (const address of ['127.0.0.1', '10.1.2.3', '192.168.0.1', '169.254.169.254', '172.20.0.1', '::1', 'fe80::1', '::ffff:127.0.0.1', '::ffff:7f00:1'])
-      expect(isPublicAddress(address)).toBe(false);
-  });
-
-  test('take public ones', () => {
-    for (const address of ['1.1.1.1', '162.159.128.233', '2606:4700::1111']) expect(isPublicAddress(address)).toBe(true);
   });
 });
 

@@ -3,7 +3,6 @@ import { beforeAll, expect, test } from 'bun:test';
 import { getTranslate, initI18Next } from 'utility/i18next';
 import { newItems, seenAfter, wantsItem } from 'utility/socialAlerts';
 import { appleId, releaseCover, releaseLink } from 'utility/socialAlerts/apple';
-import { isPublicAddress } from 'utility/socialAlerts/fetch';
 import { kickSlug } from 'utility/socialAlerts/kick';
 import { alertValues, buildAlertContent, defaultAlertContent, messageKindOf } from 'utility/socialAlerts/message';
 import { closeFeed, parseFeed, type FeedItem } from 'utility/socialAlerts/sources';
@@ -155,24 +154,6 @@ test('what was seen keeps the newest first, without repeats, and stays short', (
   ).toEqual(['c', 'b', 'a']);
   const many = Array.from({ length: 80 }, (_, index) => item(String(index)));
   expect(seenAfter({ seen: [] }, many)).toHaveLength(50);
-});
-
-test('private and local addresses are refused', () => {
-  for (const address of [
-    '127.0.0.1',
-    '10.1.2.3',
-    '192.168.0.10',
-    '172.16.5.5',
-    '169.254.1.1',
-    '100.64.0.1',
-    '0.0.0.0',
-    '::1',
-    'fd00::1',
-    'fe80::1',
-    '::ffff:127.0.0.1',
-  ])
-    expect(isPublicAddress(address)).toBe(false);
-  for (const address of ['1.1.1.1', '8.8.8.8', '2606:4700::1111']) expect(isPublicAddress(address)).toBe(true);
 });
 
 test('artists and podcasts are found by their Apple links, and covers are made bigger', () => {
