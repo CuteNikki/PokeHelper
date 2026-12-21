@@ -129,6 +129,7 @@ const PAGE_GUIDES: Record<string, GuideSlug> = {
   birthday: 'birthdays',
   'friend-codes': 'friend-codes',
   away: 'away',
+  'role-tools': 'role-tools',
   'bot-look': 'bot-look',
 };
 

@@ -12,6 +12,7 @@ describe('guideAt', () => {
 
   test('other pages open their own guide, or the one about the dashboard', () => {
     expect(guideAt('/dashboard/123/cases/4')).toBe('moderation');
+    expect(guideAt('/dashboard/123/role-tools')).toBe('role-tools');
     expect(guideAt('/dashboard/me/birthday')).toBe('birthdays');
     expect(guideAt('/dashboard/123')).toBe('dashboard');
     expect(guideAt('/dashboard/123/history')).toBe('dashboard');

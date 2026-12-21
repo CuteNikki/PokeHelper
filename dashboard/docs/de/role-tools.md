@@ -23,6 +23,10 @@ Bevor etwas passiert, sagt der Bot, um wie viele Mitglieder es geht, und fragt n
 
 Mit der Option `vergeben` bekommen die Ausgelosten auch eine Rolle.
 
+## Im Dashboard
+
+Unter **Rollen-Werkzeuge** im [Dashboard](/dashboard) geht das genauso, und du siehst, wie weit eine Änderung ist, auch wenn sie in Discord gestartet wurde. Wer ausgelost wurde, siehst dort nur du, es wird nicht in einem Kanal gepostet.
+
 ## Was es braucht
 
 Du brauchst die Berechtigung **Rollen verwalten**, und die Rolle muss unter deiner höchsten Rolle und der des Bots sein. Rollen mit Moderations- oder Admin-Berechtigungen vergibt der Bot nicht, wegnehmen kann er sie aber.

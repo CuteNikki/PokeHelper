@@ -984,7 +984,11 @@
     "lookRefused": "Discord didn't take that. Try another picture or text.",
     "nicknamePermission": "The bot is missing the Change Nickname permission, which it needs to change its nickname.",
     "alertSource": "A social alert's source couldn't be found. Check the handle, link or feed address.",
-    "alertTaken": "The server already has an alert for that."
+    "alertTaken": "The server already has an alert for that.",
+    "notRoleManager": "Only members with the Manage Roles permission can do that.",
+    "roleJobRunning": "A role is already being changed for many members here. Wait until it's done, or cancel it.",
+    "membersNotLoaded": "Discord didn't send the server's members. Try again in a minute.",
+    "nobody": "There's nobody that fits."
   },
   "pickers": {
     "pickChannel": "Pick a channel",
@@ -3792,5 +3796,110 @@
       "alert-role": "Pings the role picked above"
     },
     "problem": "{tab}: {problem}"
+  },
+  "roleToolsPage": {
+    "many": {
+      "title": "Many members at once",
+      "hint": "Give a role to many members, or take it from them. You see how many it's about before anything happens."
+    },
+    "action": {
+      "label": "What to do"
+    },
+    "role": {
+      "label": "Role",
+      "hint": "Only roles below your own highest role and the bot's."
+    },
+    "members": {
+      "label": "Who"
+    },
+    "with": {
+      "label": "Only with the role",
+      "hint": "Narrows it down to members who have this role too.",
+      "any": "Any roles"
+    },
+    "targets": {
+      "everyone": "Everyone",
+      "humans": "Humans",
+      "bots": "Bots",
+      "role": "Members with a role",
+      "none": "Members without roles"
+    },
+    "who": {
+      "with": {
+        "everyone": "Members with {role}",
+        "humans": "Humans with {role}",
+        "bots": "Bots with {role}",
+        "role": "Members with {role}",
+        "none": "Members without roles"
+      }
+    },
+    "give": {
+      "action": "Give a role",
+      "button": "Give role",
+      "question": "Give {role} to {count, plural, one {# member} other {# members}}?",
+      "hint": "Members who already have it, or still have to accept the rules, are left out. It runs in the background, also when you close this page. You get a DM when it's done.",
+      "nobody": "There's nobody to give it to. They all have it already, or nobody matches."
+    },
+    "take": {
+      "action": "Take a role away",
+      "button": "Take role",
+      "question": "Take {role} from {count, plural, one {# member} other {# members}}?",
+      "hint": "This can't be undone, as the bot doesn't remember who had it. It runs in the background, also when you close this page. You get a DM when it's done.",
+      "nobody": "There's nobody to take it from. None of them have it."
+    },
+    "keep": "Cancel",
+    "progress": {
+      "title": "Progress",
+      "none": "Nothing is running",
+      "noneHint": "Changes show up here, also ones started with /role in Discord.",
+      "cancel": "Cancel",
+      "count": "{done, number} of {total, number}",
+      "failed": "{count, plural, other {didn't work for #}}",
+      "by": "started by {name}",
+      "give": {
+        "running": "Giving {role}",
+        "done": "Gave {role}",
+        "cancelled": "Stopped giving {role}",
+        "stopped": "Couldn't finish giving {role}"
+      },
+      "take": {
+        "running": "Taking {role} away",
+        "done": "Took {role} away",
+        "cancelled": "Stopped taking {role} away",
+        "stopped": "Couldn't finish taking {role} away"
+      }
+    },
+    "stopped": {
+      "missing": "The role doesn't exist anymore.",
+      "refused": "It kept failing. Check the bot's permissions and try again.",
+      "everyone": "Everyone always has this role.",
+      "managed": "The role is managed by an integration, like a bot or booster role.",
+      "dangerous": "The role has moderator or admin permissions now, which the bot doesn't hand out.",
+      "noManageRoles": "The bot is missing the Manage Roles permission.",
+      "tooHigh": "The role isn't below the bot's highest role anymore."
+    },
+    "random": {
+      "title": "Pick at random",
+      "hint": "Everyone has the same chance, and bots are left out. Only you see the result here, while /role random shows it to everyone in Discord.",
+      "from": {
+        "label": "Pick from",
+        "hint": "The members with this role.",
+        "everyone": "Everyone"
+      },
+      "count": {
+        "label": "How many"
+      },
+      "give": {
+        "label": "Give them a role",
+        "hint": "Added to those who are picked."
+      },
+      "button": "Pick",
+      "candidates": "Picked from {count, plural, one {# member} other {# members}}",
+      "failed": "Couldn't get the role"
+    },
+    "notRoleManager": {
+      "title": "Only for role managers",
+      "text": "Changing the roles of members needs the Manage Roles permission, like /role in Discord."
+    }
   }
 }

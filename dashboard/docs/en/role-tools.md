@@ -23,6 +23,10 @@ Before anything happens, the bot says how many members it's about and asks. Then
 
 With the `give` option, those who are picked also get a role.
 
+## On the dashboard
+
+Under **Role tools** on the [dashboard](/dashboard) you can do the same, and see how far a change is, also one started in Discord. Who's picked at random is only shown to you there, not posted in a channel.
+
 ## What it needs
 
 You need the **Manage Roles** permission, and the role has to be below your own highest role and the bot's. The bot doesn't give out roles with moderator or admin permissions, but it can take them away.

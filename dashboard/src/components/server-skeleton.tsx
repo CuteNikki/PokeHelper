@@ -14,6 +14,7 @@ import { GiveawaySkeleton } from '@/components/giveaways/giveaway-page';
 import { GiveawaysSkeleton } from '@/components/giveaways/list-page';
 import { RoleMenuSkeleton } from '@/components/role-menus/menu-page';
 import { RoleMenusSkeleton } from '@/components/role-menus/list-page';
+import { RoleToolsSkeleton } from '@/components/role-tools-page';
 import { StarboardSkeleton } from '@/components/starboard-page';
 import { SuggestionsSkeleton } from '@/components/suggestions-page';
 import { SuggestionSkeleton } from '@/components/suggestions/suggestion-page';
@@ -98,6 +99,7 @@ function ServerPageSkeleton() {
             'giveaways/*': <GiveawaySkeleton />,
             'role-menus': <RoleMenusSkeleton />,
             'role-menus/*': <RoleMenuSkeleton />,
+            'role-tools': <RoleToolsSkeleton />,
             logs: <LogsSkeleton />,
             starboard: <StarboardSkeleton />,
             'sticky-messages': <StickySkeleton />,

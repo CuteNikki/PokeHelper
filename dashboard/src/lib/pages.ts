@@ -48,6 +48,7 @@ export const FEATURE_GROUPS: { label: CatalogGroup; pages: FeaturePage[] }[] = C
 /** A server's pages that aren't a feature's settings but are in the catalog, which the sidebar lists in its place: their guide and path. */
 export const OTHER_PAGES: Partial<Record<string, { slug: GuideSlug; path: string }>> = {
   moderation: { slug: 'moderation', path: 'cases' },
+  'role-tools': { slug: 'role-tools', path: 'role-tools' },
   'bot-look': { slug: 'bot-look', path: 'bot-look' },
 };
 

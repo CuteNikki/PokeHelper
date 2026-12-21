@@ -984,7 +984,11 @@
     "lookRefused": "Discord hat das nicht angenommen. Versuch ein anderes Bild oder einen anderen Text.",
     "nicknamePermission": "Dem Bot fehlt die Berechtigung \"Nickname ändern\", die er braucht, um seinen Nickname zu ändern.",
     "alertSource": "Die Quelle einer Social-Benachrichtigung wurde nicht gefunden. Prüf das Handle, den Link oder die Feed-Adresse.",
-    "alertTaken": "Der Server hat dafür schon eine Benachrichtigung."
+    "alertTaken": "Der Server hat dafür schon eine Benachrichtigung.",
+    "notRoleManager": "Das können nur Mitglieder mit der Berechtigung \"Rollen verwalten\".",
+    "roleJobRunning": "Hier wird schon eine Rolle für viele Mitglieder geändert. Warte, bis das fertig ist, oder brich es ab.",
+    "membersNotLoaded": "Discord hat die Mitglieder des Servers nicht geschickt. Versuch es in einer Minute nochmal.",
+    "nobody": "Es gibt niemanden, der passt."
   },
   "pickers": {
     "pickChannel": "Kanal auswählen",
@@ -3792,5 +3796,110 @@
       "alert-role": "Pingt die oben gewählte Rolle"
     },
     "problem": "{tab}: {problem}"
+  },
+  "roleToolsPage": {
+    "many": {
+      "title": "Viele Mitglieder auf einmal",
+      "hint": "Gib vielen Mitgliedern eine Rolle oder nimm sie ihnen weg. Du siehst vorher, um wie viele es geht."
+    },
+    "action": {
+      "label": "Was passieren soll"
+    },
+    "role": {
+      "label": "Rolle",
+      "hint": "Nur Rollen unter deiner höchsten Rolle und der des Bots."
+    },
+    "members": {
+      "label": "Wer"
+    },
+    "with": {
+      "label": "Nur mit der Rolle",
+      "hint": "Grenzt es auf Mitglieder ein, die auch diese Rolle haben.",
+      "any": "Beliebige Rollen"
+    },
+    "targets": {
+      "everyone": "Alle",
+      "humans": "Menschen",
+      "bots": "Bots",
+      "role": "Mitglieder mit einer Rolle",
+      "none": "Mitglieder ohne Rollen"
+    },
+    "who": {
+      "with": {
+        "everyone": "Mitglieder mit {role}",
+        "humans": "Menschen mit {role}",
+        "bots": "Bots mit {role}",
+        "role": "Mitglieder mit {role}",
+        "none": "Mitglieder ohne Rollen"
+      }
+    },
+    "give": {
+      "action": "Rolle vergeben",
+      "button": "Rolle vergeben",
+      "question": "{role} an {count, plural, one {# Mitglied} other {# Mitglieder}} vergeben?",
+      "hint": "Wer sie schon hat oder die Regeln noch akzeptieren muss, wird ausgelassen. Es läuft im Hintergrund, auch wenn du die Seite schließt. Du bekommst eine DM, wenn es fertig ist.",
+      "nobody": "Es gibt niemanden, der sie bekommen könnte. Alle haben sie schon, oder niemand passt."
+    },
+    "take": {
+      "action": "Rolle wegnehmen",
+      "button": "Rolle wegnehmen",
+      "question": "{role} {count, plural, one {# Mitglied} other {# Mitgliedern}} wegnehmen?",
+      "hint": "Das lässt sich nicht rückgängig machen, weil der Bot sich nicht merkt, wer sie hatte. Es läuft im Hintergrund, auch wenn du die Seite schließt. Du bekommst eine DM, wenn es fertig ist.",
+      "nobody": "Es gibt niemanden, dem man sie wegnehmen könnte. Niemand davon hat sie."
+    },
+    "keep": "Abbrechen",
+    "progress": {
+      "title": "Fortschritt",
+      "none": "Gerade läuft nichts",
+      "noneHint": "Änderungen erscheinen hier, auch mit /rolle in Discord gestartete.",
+      "cancel": "Abbrechen",
+      "count": "{done, number} von {total, number}",
+      "failed": "{count, plural, other {bei # nicht geklappt}}",
+      "by": "gestartet von {name}",
+      "give": {
+        "running": "{role} wird vergeben",
+        "done": "{role} vergeben",
+        "cancelled": "Vergeben von {role} abgebrochen",
+        "stopped": "{role} konnte nicht fertig vergeben werden"
+      },
+      "take": {
+        "running": "{role} wird weggenommen",
+        "done": "{role} weggenommen",
+        "cancelled": "Wegnehmen von {role} abgebrochen",
+        "stopped": "{role} konnte nicht allen weggenommen werden"
+      }
+    },
+    "stopped": {
+      "missing": "Die Rolle gibt's nicht mehr.",
+      "refused": "Es hat immer wieder nicht geklappt. Prüf die Berechtigungen des Bots und versuch es nochmal.",
+      "everyone": "Diese Rolle haben immer alle.",
+      "managed": "Die Rolle wird von einer Integration verwaltet, wie eine Bot- oder Booster-Rolle.",
+      "dangerous": "Die Rolle hat jetzt Moderations- oder Admin-Berechtigungen, und solche vergibt der Bot nicht.",
+      "noManageRoles": "Dem Bot fehlt die Berechtigung \"Rollen verwalten\".",
+      "tooHigh": "Die Rolle ist nicht mehr unter der höchsten Rolle des Bots."
+    },
+    "random": {
+      "title": "Auslosen",
+      "hint": "Alle haben die gleiche Chance, und Bots werden ausgelassen. Das Ergebnis siehst hier nur du, /rolle auslosen zeigt es allen in Discord.",
+      "from": {
+        "label": "Auslosen aus",
+        "hint": "Die Mitglieder mit dieser Rolle.",
+        "everyone": "Alle"
+      },
+      "count": {
+        "label": "Wie viele"
+      },
+      "give": {
+        "label": "Rolle vergeben",
+        "hint": "Bekommen die, die ausgelost werden."
+      },
+      "button": "Auslosen",
+      "candidates": "Ausgelost aus {count, plural, one {# Mitglied} other {# Mitgliedern}}",
+      "failed": "Hat die Rolle nicht bekommen"
+    },
+    "notRoleManager": {
+      "title": "Nur für die Rollenverwaltung",
+      "text": "Um Rollen von Mitgliedern zu ändern, brauchst du die Berechtigung \"Rollen verwalten\", wie bei /rolle in Discord."
+    }
   }
 }

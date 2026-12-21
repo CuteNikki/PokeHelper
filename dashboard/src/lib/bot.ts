@@ -61,6 +61,13 @@ import type {
   GiveawaySaveInput,
   GiveawaysAnswer,
   GiveawaysSettings,
+  RoleCancelInput,
+  RoleChangeInput,
+  RoleCountAnswer,
+  RoleJobAnswer,
+  RolePickAnswer,
+  RolePickInput,
+  RoleToolsAnswer,
   RoleMenuAnswer,
   RoleMenuCreateAnswer,
   RoleMenuCreateInput,
@@ -415,3 +422,18 @@ export const putMyWebsite = (userId: string, servers: string[], hidden: boolean)
 /** Everything stored about them, as it's downloaded. */
 export const fetchMyData = (userId: string) => request(userId, '/me/data', 'GET');
 export const deleteMyData = (userId: string) => ask<null>(userId, '/me', 'DELETE');
+
+const roleToolsPath = (serverId: string) => `${serverPath(serverId)}/role-tools`;
+/** Ask for something that needs all of a server's members, or gives roles one by one, which can take a while. */
+const askSlowly = async <T>(userId: string, path: string, body: unknown): Promise<T> =>
+  (await request(userId, path, 'POST', JSON.stringify(body), MEMBERS_TIMEOUT)).json();
+
+export const fetchRoleTools = (userId: string, serverId: string) => ask<RoleToolsAnswer>(userId, roleToolsPath(serverId));
+export const fetchRoleJob = (userId: string, serverId: string) => ask<RoleJobAnswer>(userId, `${roleToolsPath(serverId)}/job`);
+export const postRoleCount = (userId: string, serverId: string, input: RoleChangeInput) =>
+  askSlowly<RoleCountAnswer>(userId, `${roleToolsPath(serverId)}/count`, input);
+export const postRoleChange = (userId: string, serverId: string, input: RoleChangeInput) => askSlowly<RoleJobAnswer>(userId, roleToolsPath(serverId), input);
+export const cancelRoleJob = (userId: string, serverId: string, input: RoleCancelInput) =>
+  ask<RoleJobAnswer>(userId, `${roleToolsPath(serverId)}/cancel`, 'POST', input);
+export const postRolePick = (userId: string, serverId: string, input: RolePickInput) =>
+  askSlowly<RolePickAnswer>(userId, `${roleToolsPath(serverId)}/random`, input);
