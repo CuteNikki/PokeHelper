@@ -33,7 +33,8 @@ const hasFormat = (prefix: string | undefined, format: LineFormat) =>
 
 /** Where the lines start and end that what's selected touches. A selection that ends at the start of a line leaves that line out. */
 function linesAround(text: string, from: number, to: number) {
-  const start = text.lastIndexOf('\n', from - 1) + 1;
+  // At the very start there's nothing before it, while a search from -1 would still look at the first character
+  const start = from === 0 ? 0 : text.lastIndexOf('\n', from - 1) + 1;
   const last = to > from && text[to - 1] === '\n' ? to - 1 : to;
   const newline = text.indexOf('\n', last);
   return { start, end: newline === -1 ? text.length : newline };

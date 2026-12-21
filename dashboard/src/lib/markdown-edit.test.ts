@@ -42,6 +42,8 @@ describe('link', () => {
 describe('toggleLines', () => {
   test('gives lines a format, replacing the one they had', () => {
     expect(run(toggleLines, 'Hel|lo', 'heading1')).toBe('# Hel|lo');
+    // At the very start, before an empty first line
+    expect(run(toggleLines, '|\nhello', 'heading1')).toBe('# |\nhello');
     expect(run(toggleLines, '## Hel|lo', 'heading1')).toBe('# Hel|lo');
     expect(run(toggleLines, '[one\ntwo]', 'numbered')).toBe('[1. one\n2. two]');
     expect(run(toggleLines, '[- one\n* two]', 'quote')).toBe('[> one\n> two]');
