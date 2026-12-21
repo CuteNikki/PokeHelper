@@ -18,6 +18,7 @@ import {
   Underline,
 } from 'lucide-react';
 import { type Messages, useTranslations } from 'next-intl';
+import { useRef } from 'react';
 
 import { IconButton } from '@/components/editor/icon-button';
 import type { TextChange } from '@/components/editor/text-field';
@@ -64,18 +65,31 @@ const GROUPS: Format[][] = [
 /** A menu with the rest of Discord's markdown, for the text's toolbar. Picking one again takes it away. */
 export function FormatMenu({ onFormat }: { onFormat: (change: TextChange) => void }) {
   const t = useTranslations('editor.format');
+  const isPicked = useRef(false);
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
         {/* The text keeps the cursor and what's selected while the menu opens */}
         <IconButton icon={Heading} label={t('menu')} onMouseDown={(event) => event.preventDefault()} />
       </DropdownMenuTrigger>
-      {/* The focus goes back into the text, which the change selects in */}
-      <DropdownMenuContent className='w-56' onCloseAutoFocus={(event) => event.preventDefault()}>
+      {/* After a pick the focus goes back into the text, which the change selects in. Closed without one, it goes back to the button */}
+      <DropdownMenuContent
+        className='w-56'
+        onCloseAutoFocus={(event) => {
+          if (isPicked.current) event.preventDefault();
+          isPicked.current = false;
+        }}
+      >
         {GROUPS.map((group, index) => [
           index > 0 && <DropdownMenuSeparator key={`separator-${index}`} />,
           ...group.map(({ name, icon: Icon, change, markdown }) => (
-            <DropdownMenuItem key={name} onSelect={() => onFormat(change)}>
+            <DropdownMenuItem
+              key={name}
+              onSelect={() => {
+                isPicked.current = true;
+                onFormat(change);
+              }}
+            >
               <Icon />
               {t(`names.${name}`)}
               <span className='ml-auto font-mono text-xs text-muted-foreground'>{markdown}</span>
