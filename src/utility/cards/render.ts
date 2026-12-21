@@ -320,7 +320,7 @@ function blurBehind(context: SKRSContext2D, card: ResolvedCard, addShape: () => 
   source.getContext('2d').putImageData(context.getImageData(0, 0, width, height), 0, 0);
   const padded = createCanvas(width + pad * 2, height + pad * 2);
   const paddedContext = padded.getContext('2d');
-  paddedContext.drawImage(source, 0, 0, width, height, -pad, -pad, width + pad * 2, height + pad * 2);
+  paddedContext.drawImage(source, 0, 0, width, height, 0, 0, width + pad * 2, height + pad * 2);
   paddedContext.drawImage(source, pad, pad);
 
   context.save();
