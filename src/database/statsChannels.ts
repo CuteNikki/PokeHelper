@@ -29,11 +29,11 @@ export async function createStatsChannel(guildId: string, data: { channelId: str
 export const updateStatsChannel = async (id: string, data: Partial<Pick<StatsChannel, 'kind' | 'roleId' | 'name'>>) =>
   prisma.statsChannel.update({ where: { id }, data });
 
-/** Forget a stats channel, noted in the history when someone deleted it. */
-export async function deleteStatsChannel(id: string, item?: string) {
-  const row = await prisma.statsChannel.delete({ where: { id } });
-  if (item) recordChange({ guildId: row.guildId, area: 'stats-channels', action: 'deleted', item });
-  return row;
+/** Forget a stats channel someone deleted, noted in the history. */
+export async function deleteStatsChannel(row: Pick<StatsChannel, 'id' | 'guildId'>, item: string) {
+  // It may be gone already, as deleting its channel forgets it too
+  await prisma.statsChannel.deleteMany({ where: { id: row.id } });
+  recordChange({ guildId: row.guildId, area: 'stats-channels', action: 'deleted', item });
 }
 
 /** Forget the stats channel of a channel that was deleted in Discord, if it was one. */

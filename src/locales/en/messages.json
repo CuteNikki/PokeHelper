@@ -4008,6 +4008,7 @@
       "deleteConfirm": "Delete",
       "keep": "Keep it",
       "deleted": "The stats channel {{channel}} was deleted.",
+      "deleteFailed": "Discord didn't let me delete the voice channel, so the stats channel is still there. Check my permissions and try again.",
       "kind": {
         "label": "Counts",
         "description": "The number its name shows."

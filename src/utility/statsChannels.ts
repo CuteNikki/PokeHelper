@@ -1,8 +1,19 @@
-import { ChannelType, type Guild, type OverwriteData, OverwriteType, PermissionFlagsBits, type PermissionsString, RateLimitError } from 'discord.js';
+import {
+  ChannelType,
+  type Guild,
+  type OverwriteData,
+  OverwriteType,
+  PermissionFlagsBits,
+  type PermissionsString,
+  RateLimitError,
+  RESTJSONErrorCodes,
+} from 'discord.js';
 
 import { getFeatureSwitches } from 'database/features';
-import { forgetStatsChannel, getActiveStatsChannels, type StatsChannel, type StatsKind } from 'database/statsChannels';
+import { ensureGuild } from 'database/guild';
+import { createStatsChannel, deleteStatsChannel, forgetStatsChannel, getActiveStatsChannels, type StatsChannel, type StatsKind } from 'database/statsChannels';
 
+import { isDiscordError } from 'utility/discord';
 import { formatNumber, MINUTE } from 'utility/duration';
 import { guildTranslate, type Translate } from 'utility/i18next';
 import { logger } from 'utility/logger';
@@ -98,6 +109,38 @@ export async function makeStatsChannel(guild: Guild, row: Pick<StatsChannel, 'ki
     permissionOverwrites: overwrites(guild),
     reason: 'Stats channel',
   });
+}
+
+/** Make a stats channel in Discord and note it. When noting it fails, the channel is deleted again, so none is left that nothing renames. */
+export async function addStatsChannel(guild: Guild, row: Pick<StatsChannel, 'kind' | 'roleId' | 'name'>, categoryId: string | null) {
+  await ensureGuild(guild.id);
+  const channel = await makeStatsChannel(guild, row, categoryId);
+  try {
+    return await createStatsChannel(guild.id, { ...row, channelId: channel.id }, channel.name);
+  } catch (error) {
+    await channel.delete('Stats channel could not be saved').catch(() => null);
+    throw error;
+  }
+}
+
+/**
+ * Delete a stats channel's voice channel, then forget it. When Discord refuses, it's kept, so deleting it can be tried again, rather than
+ * leaving a channel that's no longer renamed. Returns whether it's gone.
+ */
+export async function removeStatsChannel(guild: Guild, row: StatsChannel, item: string): Promise<boolean> {
+  const channel = guild.channels.cache.get(row.channelId);
+  const isGone =
+    !channel ||
+    (await channel.delete('Stats channel deleted').then(
+      () => true,
+      (error: unknown) => {
+        if (isDiscordError(error, RESTJSONErrorCodes.UnknownChannel)) return true;
+        logger.warn(error, `Failed to delete stats channel ${row.channelId} in guild ${guild.id}`);
+        return false;
+      },
+    ));
+  if (isGone) await deleteStatsChannel(row, item);
+  return isGone;
 }
 
 /** When each channel can be renamed again, after Discord said it was renamed too often. */

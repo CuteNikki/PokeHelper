@@ -1,17 +1,16 @@
 import { Button } from 'classes/base/button';
 
 import { getFeatureSwitches, setFeatureSwitch } from 'database/features';
-import { deleteStatsChannel, getStatsChannel, getStatsChannels } from 'database/statsChannels';
+import { getStatsChannel, getStatsChannels } from 'database/statsChannels';
 
 import { getStatsSettings, renderStatsList, STATS_CONFIG_ID, statsChannelName } from 'settings/statsChannels';
 
 import { buildQuestion } from 'utility/confirm';
 import { diffSettings, recordChange } from 'utility/history';
 import { getTranslate } from 'utility/i18next';
-import { logger } from 'utility/logger';
 import { createResponse, sendError, withNotice } from 'utility/response';
 import { settingsContext } from 'utility/settings';
-import { refreshStatsChannels } from 'utility/statsChannels';
+import { refreshStatsChannels, removeStatsChannel } from 'utility/statsChannels';
 
 /** The buttons that act on one stats channel, followed by its ID. */
 const ACTIONS = [STATS_CONFIG_ID.delete, STATS_CONFIG_ID.confirmDelete, STATS_CONFIG_ID.back];
@@ -62,12 +61,11 @@ export default new Button({
           ),
         );
       case STATS_CONFIG_ID.confirmDelete:
-        await deleteStatsChannel(row.id, name);
-        // Forgotten first, so the channel being deleted doesn't look like someone deleting it by hand
-        await guild.channels.cache
-          .get(row.channelId)
-          ?.delete('Stats channel deleted')
-          .catch((error: unknown) => logger.warn(error, `Failed to delete stats channel ${row.channelId} in guild ${guild.id}`));
+        if (!(await removeStatsChannel(guild, row, name))) {
+          return interaction.editReply(
+            withNotice(t('statsChannels.settings.deleteFailed'), 'error', await getStatsSettings(row.id).render(settingsContext(interaction), t)),
+          );
+        }
         return interaction.editReply(withNotice(t('statsChannels.settings.deleted', { channel: name }), 'success', await renderStatsList(guild, t)));
       case STATS_CONFIG_ID.back:
         return interaction.editReply(await getStatsSettings(row.id).render(settingsContext(interaction), t));

@@ -9,20 +9,21 @@ import type { StatsAnswer, StatsChannelSettings, StatsPageSettings } from 'api/t
 
 import { getFeatureSwitches, setFeatureSwitch } from 'database/features';
 import { ensureGuild } from 'database/guild';
-import { createStatsChannel, deleteStatsChannel, getStatsChannels, updateStatsChannel, type StatsChannel } from 'database/statsChannels';
+import { getStatsChannels, updateStatsChannel, type StatsChannel } from 'database/statsChannels';
 
 import { guildTranslate } from 'utility/i18next';
 import { logger } from 'utility/logger';
 import { cacheAllMembers } from 'utility/logs/members';
 import {
+  addStatsChannel,
   countFor,
   COUNT_PLACEHOLDER,
   defaultStatsName,
-  makeStatsChannel,
   MAX_STATS_CHANNELS,
   MAX_STATS_NAME_LENGTH,
   missingStatsPermissions,
   refreshStatsChannels,
+  removeStatsChannel,
   STATS_KINDS,
   STATS_PERMISSIONS,
 } from 'utility/statsChannels';
@@ -88,11 +89,8 @@ const page = createSettingsPage<Saved, StatsPageSettings>({
     const t = guildTranslate(guild);
     const removed = saved.rows.filter((row) => !channels.some((entry) => entry.id === row.id));
     for (const row of removed) {
-      await deleteStatsChannel(row.id, guild.channels.cache.get(row.channelId)?.name ?? t(`statsChannels.kinds.${row.kind}`));
-      await guild.channels.cache
-        .get(row.channelId)
-        ?.delete('Stats channel deleted')
-        .catch((error: unknown) => logger.warn(error, `Failed to delete stats channel ${row.channelId} in guild ${guildId}`));
+      const name = guild.channels.cache.get(row.channelId)?.name ?? t(`statsChannels.kinds.${row.kind}`);
+      if (!(await removeStatsChannel(guild, row, name))) throw new ApiError('failed');
     }
 
     const changed: StatsChannel[] = [];
@@ -103,11 +101,10 @@ const page = createSettingsPage<Saved, StatsPageSettings>({
           changed.push(await updateStatsChannel(id, { kind, roleId, name }));
         continue;
       }
-      const channel = await makeStatsChannel(guild, { kind, roleId, name }, categoryId).catch((error: unknown) => {
+      await addStatsChannel(guild, { kind, roleId, name }, categoryId).catch((error: unknown) => {
         logger.warn(error, `Failed to make a stats channel in guild ${guildId}`);
         throw new ApiError('failed');
       });
-      await createStatsChannel(guildId, { channelId: channel.id, kind, roleId, name }, channel.name);
     }
 
     if (enabled !== saved.enabled) await setFeatureSwitch(guildId, 'statsChannelsEnabled', enabled);

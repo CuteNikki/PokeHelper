@@ -3922,6 +3922,7 @@
       "deleteConfirm": "Löschen",
       "keep": "Behalten",
       "deleted": "Der Statistik-Kanal {{channel}} wurde gelöscht.",
+      "deleteFailed": "Discord hat mich den Sprachkanal nicht löschen lassen, deshalb ist der Statistik-Kanal noch da. Prüf meine Berechtigungen und versuch es noch mal.",
       "kind": {
         "label": "Zählt",
         "description": "Die Zahl, die sein Name zeigt."

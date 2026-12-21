@@ -10,8 +10,7 @@ import {
 
 import { Command } from 'classes/base/command';
 
-import { ensureGuild } from 'database/guild';
-import { countStatsChannels, createStatsChannel, getStatsChannel, getStatsChannels, type StatsKind } from 'database/statsChannels';
+import { countStatsChannels, getStatsChannel, getStatsChannels, type StatsKind } from 'database/statsChannels';
 
 import { getStatsSettings, renderStatsList, statsChannelName } from 'settings/statsChannels';
 
@@ -22,7 +21,7 @@ import { getTranslate, guildTranslate } from 'utility/i18next';
 import { logger } from 'utility/logger';
 import { createResponse, sendResponse } from 'utility/response';
 import { settingsContext } from 'utility/settings';
-import { defaultStatsName, makeStatsChannel, MAX_STATS_CHANNELS, missingStatsPermissions, STATS_KINDS } from 'utility/statsChannels';
+import { addStatsChannel, defaultStatsName, MAX_STATS_CHANNELS, missingStatsPermissions, STATS_KINDS } from 'utility/statsChannels';
 
 export default new Command({
   data: new SlashCommandBuilder()
@@ -107,14 +106,11 @@ async function handleCreate(interaction: ChatInputCommandInteraction<'cached'>):
   const roleId = kind === 'role' ? (role?.id ?? null) : null;
   const name = defaultStatsName(kind, guildTranslate(guild));
   const row = { kind, roleId, name };
-  const channel = await makeStatsChannel(guild, row, category?.id ?? null).catch((reason: unknown) => {
+  const saved = await addStatsChannel(guild, row, category?.id ?? null).catch((reason: unknown) => {
     logger.warn(reason, `Failed to make a stats channel in guild ${guild.id}`);
     return null;
   });
-  if (!channel) return error(t('statsChannels.config.failed'));
-
-  await ensureGuild(guild.id);
-  const saved = await createStatsChannel(guild.id, { ...row, channelId: channel.id }, channel.name);
+  if (!saved) return error(t('statsChannels.config.failed'));
   return sendResponse(interaction, await getStatsSettings(saved.id).render(settingsContext(interaction), t), { ephemeral: true });
 }
 
