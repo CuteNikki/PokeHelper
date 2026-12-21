@@ -14,11 +14,10 @@ import { Command } from 'classes/base/command';
 
 import { buildQuestion } from 'utility/confirm';
 import { getTranslate, guildTranslate } from 'utility/i18next';
-import { logger } from 'utility/logger';
 import { loadAllMembers } from 'utility/members';
 import { createResponse, replaceWithError, sendError } from 'utility/response';
 import { getRunningJob } from 'utility/roleTools/job';
-import { MAX_PICKED, pickMembers } from 'utility/roleTools/random';
+import { drawMembers, MAX_PICKED } from 'utility/roleTools/random';
 import { changeRefusal } from 'utility/roleTools/refusal';
 import { BACK_OUT_ID, describeTarget, findMembers, type RoleAction, type RoleChange, type RoleTarget, startId } from 'utility/roleTools/targets';
 import { renderJob } from 'utility/roleTools/view';
@@ -104,24 +103,11 @@ async function handleRandom(interaction: ChatInputCommandInteraction<'cached'>):
 
   await interaction.deferReply();
   if (!(await loadAllMembers(guild))) return replaceWithError(interaction, t('roleTools.notLoaded'));
-  const { picked, candidates } = pickMembers(guild, from.id, count);
+  const { picked, candidates, failed } = await drawMembers(guild, { fromRoleId: from.id, count, giveRoleId: give?.id ?? null }, interaction.user.username);
   if (picked.length === 0) return replaceWithError(interaction, t('roleTools.random.nobody', { role: roleMention(from.id) }));
 
   // Everyone sees it, so it's in the server's language
   const gt = guildTranslate(guild);
-  const failed: string[] = [];
-  if (give) {
-    const reason = gt('roleTools.auditReason', { user: interaction.user.username });
-    for (const userId of picked) {
-      const member = guild.members.cache.get(userId);
-      if (member?.roles.cache.has(give.id)) continue;
-      await member?.roles.add(give.id, reason).catch((error: unknown) => {
-        logger.warn(error, `Failed to give the role ${give.id} to ${userId} in guild ${guild.id}`);
-        failed.push(userId);
-      });
-    }
-  }
-
   const lines = [
     gt('roleTools.random.title', { count: picked.length }),
     from.id === guild.id
