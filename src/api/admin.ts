@@ -18,7 +18,7 @@ import { CHANNEL_KINDS, INVITE_PERMISSIONS, summaryOf } from 'api/servers';
 import { getFeatureStates } from 'database/features';
 
 import { isDeveloper } from 'utility/developers';
-import { logger } from 'utility/logger';
+import { knowsAllMembers, loadAllMembers } from 'utility/members';
 
 /** How big emojis are asked for, twice the size they're shown in, for sharp screens. */
 const EMOJI_SIZE = 64;
@@ -48,9 +48,6 @@ export async function listAllServers(client: Client<true>, userId: string): Prom
   await requireDeveloper(client, userId);
   return { servers: client.guilds.cache.filter((guild) => guild.available).map(summarize) };
 }
-
-/** Whether the bot knows every member, which counting who has a role needs. */
-const knowsAllMembers = (guild: Guild) => guild.members.cache.size >= guild.memberCount;
 
 /** Categories with their channels under them, then the next category, like Discord's list. Threads are left out. */
 function channelsOf(guild: Guild): AdminChannel[] {
@@ -111,26 +108,6 @@ const MAX_QUERY = 32;
 
 /** The most roles members are filtered by at once, which is as many as a server can have. */
 const MAX_ROLES = 250;
-
-/** Members being loaded per server, so asking twice at once loads them once. */
-const loading = new Map<string, Promise<unknown>>();
-
-/**
- * Loads all of a server's members into the cache, unless they're there already, which filtering by role and counting need. Discord sends
- * them over the gateway, a thousand at a time, so even a big server takes seconds, and only the first time.
- */
-async function loadAllMembers(guild: Guild) {
-  if (knowsAllMembers(guild)) return;
-  let load = loading.get(guild.id);
-  if (!load) {
-    load = guild.members
-      .fetch()
-      .catch((error: unknown) => logger.warn(error, `Failed to load the members of guild ${guild.id}`))
-      .finally(() => loading.delete(guild.id));
-    loading.set(guild.id, load);
-  }
-  await load;
-}
 
 const memberOf = (member: GuildMember): AdminMember => ({
   id: member.id,
