@@ -4177,7 +4177,8 @@
       "done": "### {{icon.check}} Gave {{role}}",
       "cancelled": "### {{icon.x}} Stopped giving {{role}}",
       "stopped": "### {{icon.triangle-alert}} Couldn't finish giving {{role}}",
-      "changed": "Given to: **{{changed, number}}** of **{{total, number}}**"
+      "changed": "Given to: **{{changed, number}}** of **{{total, number}}**",
+      "history": "Given to members"
     },
     "take": {
       "question_one": "### {{icon.triangle-alert}} Take {{role}} from **{{count, number}}** member?",
@@ -4190,7 +4191,8 @@
       "done": "### {{icon.check}} Took {{role}} away",
       "cancelled": "### {{icon.x}} Stopped taking {{role}} away",
       "stopped": "### {{icon.triangle-alert}} Couldn't finish taking {{role}} away",
-      "changed": "Taken from: **{{changed, number}}** of **{{total, number}}**"
+      "changed": "Taken from: **{{changed, number}}** of **{{total, number}}**",
+      "history": "Taken from members"
     },
     "random": {
       "title_one": "### {{icon.users}} Random member",

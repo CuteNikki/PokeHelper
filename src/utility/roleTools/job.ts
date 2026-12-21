@@ -40,6 +40,9 @@ export function getRunningJob(guildId: string): RoleJob | null {
   return job?.status === 'running' ? job : null;
 }
 
+/** The latest job of a server, running or over, if there was one since the bot started. */
+export const getLatestJob = (guildId: string): RoleJob | null => jobs.get(guildId) ?? null;
+
 /** A job by its ID, unless the server had another one since or the bot restarted. */
 export function getJob(guildId: string, jobId: string): RoleJob | null {
   const job = jobs.get(guildId);

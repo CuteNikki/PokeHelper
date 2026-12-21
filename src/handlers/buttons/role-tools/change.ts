@@ -3,10 +3,11 @@ import { Button } from 'classes/base/button';
 import { getTranslate } from 'utility/i18next';
 import { loadAllMembers } from 'utility/members';
 import { createResponse, sendError } from 'utility/response';
-import { cancelJob, getJob, getRunningJob, startJob } from 'utility/roleTools/job';
+import { cancelJob, getJob, getRunningJob } from 'utility/roleTools/job';
 import { changeRefusal } from 'utility/roleTools/refusal';
+import { startChange } from 'utility/roleTools/start';
 import { findMembers, parseRoleToolsId, ROLE_TOOLS_PREFIX } from 'utility/roleTools/targets';
-import { renderJob, reportJob, watchJob } from 'utility/roleTools/view';
+import { renderJob, watchJob } from 'utility/roleTools/view';
 
 /** The buttons of /role give and /role take: start it or not, and cancel or look at one that's running. */
 export default new Button({
@@ -34,9 +35,7 @@ export default new Button({
       const members = findMembers(guild, change);
       if (members.length === 0) return interaction.editReply(createResponse(t(`roleTools.${change.action}.nobody`), 'info'));
 
-      const job = startJob(guild, change, members, interaction.user);
-      void reportJob(job, guild, interaction.locale);
-      return watchJob(interaction, job, t);
+      return watchJob(interaction, startChange(guild, change, members, interaction.user, interaction.locale), t);
     }
 
     const job = getJob(guild.id, button.jobId);

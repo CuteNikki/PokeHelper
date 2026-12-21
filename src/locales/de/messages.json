@@ -4091,7 +4091,8 @@
       "done": "### {{icon.check}} {{role}} vergeben",
       "cancelled": "### {{icon.x}} Vergeben von {{role}} abgebrochen",
       "stopped": "### {{icon.triangle-alert}} {{role}} konnte nicht fertig vergeben werden",
-      "changed": "Vergeben an: **{{changed, number}}** von **{{total, number}}**"
+      "changed": "Vergeben an: **{{changed, number}}** von **{{total, number}}**",
+      "history": "An Mitglieder vergeben"
     },
     "take": {
       "question_one": "### {{icon.triangle-alert}} {{role}} **{{count, number}}** Mitglied wegnehmen?",
@@ -4104,7 +4105,8 @@
       "done": "### {{icon.check}} {{role}} weggenommen",
       "cancelled": "### {{icon.x}} Wegnehmen von {{role}} abgebrochen",
       "stopped": "### {{icon.triangle-alert}} {{role}} konnte nicht allen weggenommen werden",
-      "changed": "Weggenommen: **{{changed, number}}** von **{{total, number}}**"
+      "changed": "Weggenommen: **{{changed, number}}** von **{{total, number}}**",
+      "history": "Mitgliedern weggenommen"
     },
     "random": {
       "title_one": "### {{icon.users}} Zufälliges Mitglied",
