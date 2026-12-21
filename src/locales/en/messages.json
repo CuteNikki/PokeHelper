@@ -2179,7 +2179,8 @@
       "xp": "XP",
       "years": "YEARS",
       "members": "{memberCount} members",
-      "membersLabel": "MEMBERS"
+      "membersLabel": "MEMBERS",
+      "levelLabel": "LEVEL"
     },
     "defaults": {
       "welcome": "## A wild {user.name} appeared!\nWelcome to **{server}**, {user}!\nYou're trainer **#{memberCount}** here, have a look around and say hi.",

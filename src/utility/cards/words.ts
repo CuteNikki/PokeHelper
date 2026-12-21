@@ -42,7 +42,11 @@ export function cardStarts(kind: CardKind, t: Translate): CardStarts {
     case 'custom':
       return members;
     case 'levelUp':
-      return { progress: wayToNext(t('welcome.card.levelProgress')), bigNumber: { value: '{level}', label: 'LEVEL' }, chips: [level, '#{level.rank}'] };
+      return {
+        progress: wayToNext(t('welcome.card.levelProgress')),
+        bigNumber: { value: '{level}', label: t('welcome.card.levelLabel') },
+        chips: [level, '#{level.rank}'],
+      };
     case 'weekly':
     case 'monthly':
       return { progress: wayToNext(level), bigNumber: words.bigNumber!, chips: [level, '{winner.xp} XP'] };

@@ -1216,7 +1216,8 @@
       "xp": "XP",
       "years": "JAHRE",
       "members": "{memberCount} Mitglieder",
-      "membersLabel": "MITGLIEDER"
+      "membersLabel": "MITGLIEDER",
+      "levelLabel": "LEVEL"
     },
     "defaults": {
       "welcome": "## Ein wildes {user.name} erscheint!\nWillkommen auf **{server}**, {user}!\nDu bist **#{memberCount}** in unserem Team, schau dich um und sag Hallo.",
