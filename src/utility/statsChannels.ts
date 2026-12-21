@@ -118,7 +118,9 @@ export async function addStatsChannel(guild: Guild, row: Pick<StatsChannel, 'kin
   try {
     return await createStatsChannel(guild.id, { ...row, channelId: channel.id }, channel.name);
   } catch (error) {
-    await channel.delete('Stats channel could not be saved').catch(() => null);
+    await channel
+      .delete('Stats channel could not be saved')
+      .catch((deleteError: unknown) => logger.warn(deleteError, `Stats channel ${channel.id} in guild ${guild.id} couldn't be saved or deleted again`));
     throw error;
   }
 }
