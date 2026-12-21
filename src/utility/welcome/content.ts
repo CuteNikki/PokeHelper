@@ -104,7 +104,8 @@ export function withSimpleParts(content: WelcomeContent, parts: Partial<SimplePa
     const text = parts.text;
     changeText((block) => ({ ...block, text }));
   }
-  if (parts.thumbnail !== undefined) {
+  // Without a text there's no thumbnail to take off, and a text isn't made for nothing
+  if (parts.thumbnail !== undefined && (parts.thumbnail !== null || blocksOf(result).some(isText))) {
     const thumbnail = parts.thumbnail;
     changeText((block) => ({ ...block, accessory: thumbnail === null ? null : { type: 'picture', picture: pictureFrom('thumbnail', thumbnail) } }));
   }

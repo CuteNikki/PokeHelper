@@ -93,6 +93,13 @@ describe('simple parts', () => {
     expect(withSimpleParts(withImage, { image: null })).toEqual(defaultWelcomeContent());
   });
 
+  test('taking the thumbnail off a message without a text adds no text', () => {
+    const withImage = withSimpleParts(defaultWelcomeContent(), { image: '{server.banner}' });
+    const onlyPictures = mapBlocks(withImage, (block) => (block.type === 'text' ? [] : [block]));
+    expect(blocksOf(onlyPictures).map((block) => block.type)).toEqual(['pictures']);
+    expect(withSimpleParts(onlyPictures, { thumbnail: null })).toEqual(onlyPictures);
+  });
+
   test('adds a card after the image, keeps the image apart from it, and takes it out again', () => {
     const card = defaultCard('HI');
     const withCard = withSimpleParts(defaultWelcomeContent(), { card });
