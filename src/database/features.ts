@@ -49,7 +49,7 @@ const getFeatureOverview = (guildId: string) =>
       socialAlerts: { select: { enabled: true } },
       leveling: { select: { enabled: true, publicLeaderboard: true } },
       counting: { select: { enabled: true, publicLeaderboard: true } },
-      birthday: { select: { enabled: true, channelId: true } },
+      birthday: { select: { enabled: true, channelId: true, roleId: true } },
       starboard: { select: { enabled: true, channelId: true } },
       suggestionConfig: { select: { enabled: true, channelId: true } },
       welcomeMessages: { select: { kind: true, enabled: true, channelId: true } },
@@ -116,7 +116,8 @@ export async function getFeatureStates(guildId: string): Promise<FeaturesAnswer>
   return {
     leveling: { ...single(leveling?.enabled, true), hasLeaderboard: Boolean(leveling?.enabled && leveling.publicLeaderboard) },
     counting: { ...single(counting?.enabled, counting), hasLeaderboard: Boolean(counting?.enabled && counting.publicLeaderboard) },
-    birthdays: single(birthday?.enabled, birthday?.channelId),
+    // Set up with a channel to announce them in, or a role to give for the day, which works without one
+    birthdays: single(birthday?.enabled, birthday?.channelId ?? birthday?.roleId),
     starboard: single(starboard?.enabled, starboard?.channelId),
     suggestions: single(suggestions?.enabled, suggestions?.channelId),
     // The message and the join roles, as both are about who joins
