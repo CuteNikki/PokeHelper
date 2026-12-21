@@ -2,6 +2,10 @@
 
 What's new in Poke Helper, newest first. Small fixes aren't listed.
 
+## December 21, 2026
+
+**[Role tools](/docs/role-tools).** Change a role for many members at once: `/role give` and `/role take` work for everyone, humans, bots, members with another role or members without any. The bot says how many it's about and asks first, then does it in the background, with progress and a button to cancel. `/role random` picks random members with a role, and can give them another one, like for a small prize.
+
 ## December 20, 2026
 
 **[Social alerts](/docs/social-alerts).** Post in a channel when a YouTube or Twitch channel uploads a video or goes live, a Kick channel goes live, a Bluesky account posts, an artist releases new music, a podcast has a new episode, or any RSS or Atom feed has something new, like a blog or a news site. Music posts link to a page with the release on every music app, Spotify too. Each alert gets its own page in the dashboard, where its messages are made like any other message of the bot, with boxes, pictures, buttons and placeholders like `{alert.title}`, and a preview with the newest video or stream. YouTube and Twitch alerts have a message for new videos and one for going live, and you pick whether they share videos, streams or both. Twitch and Kick are checked every 2 minutes, YouTube every 5. Set them up with `/alert-config` or on the dashboard.

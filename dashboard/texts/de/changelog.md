@@ -2,6 +2,10 @@
 
 Was es Neues bei Poke Helper gibt, das Neueste zuerst. Kleine Fehlerbehebungen stehen nicht dabei.
 
+## 21. Dezember 2026
+
+**[Rollen-Werkzeuge](/docs/role-tools).** Ändere eine Rolle für viele Mitglieder auf einmal: `/rolle vergeben` und `/rolle wegnehmen` gehen für alle, Menschen, Bots, Mitglieder mit einer anderen Rolle oder Mitglieder ohne Rollen. Der Bot sagt, um wie viele es geht, und fragt erst nach. Dann läuft es im Hintergrund, mit Fortschritt und einem Button zum Abbrechen. `/rolle auslosen` lost Mitglieder mit einer Rolle aus und kann ihnen eine andere geben, zum Beispiel für einen kleinen Preis.
+
 ## 20. Dezember 2026
 
 **[Social-Benachrichtigungen](/docs/social-alerts).** Poste in einem Kanal, wenn ein YouTube- oder Twitch-Kanal ein Video hochlädt oder live geht, ein Kick-Kanal live geht, ein Bluesky-Konto postet, es neue Musik gibt, ein Podcast eine neue Folge hat oder ein RSS- oder Atom-Feed etwas Neues hat, wie ein Blog oder eine Nachrichtenseite. Musik-Posts verlinken eine Seite mit dem Release in jeder Musik-App, auch Spotify. Jede Benachrichtigung hat ihre eigene Seite im Dashboard, auf der ihre Nachrichten wie jede andere Nachricht des Bots gemacht werden, mit Boxen, Bildern, Buttons und Platzhaltern wie `{alert.title}`, und einer Vorschau mit dem neuesten Video oder Stream. YouTube- und Twitch-Benachrichtigungen haben eine Nachricht für neue Videos und eine fürs Live-Gehen, und du wählst, ob sie Videos, Streams oder beides teilen. Twitch und Kick werden alle 2 Minuten geprüft, YouTube alle 5. Richte sie mit `/social-einstellungen` oder im Dashboard ein.
