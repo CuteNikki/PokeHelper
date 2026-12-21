@@ -330,8 +330,6 @@ export function TextField({ ref, text, data, placeholder, autoFocus = false, onC
 
   /** Lists that go on and move in and out, and marks by their keys, for keys that aren't for the suggestions. */
   function onEditingKey(event: KeyboardEvent) {
-    // Keys that pick a character in an input method, like for Japanese, aren't meant for the text yet
-    if (event.nativeEvent.isComposing) return false;
     const key = event.key.toLowerCase();
     if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && key in MARK_KEYS) return edit((...at) => wrap(...at, MARK_KEYS[key]!));
     if (event.key === 'Enter' && !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey) return edit(continueList);
@@ -362,6 +360,8 @@ export function TextField({ ref, text, data, placeholder, autoFocus = false, onC
   }, []);
 
   function onKeyDown(event: KeyboardEvent) {
+    // Keys while typing with an input method, like Enter picking a Japanese word, are the input method's
+    if (event.nativeEvent.isComposing) return;
     if (onHistoryKey(event)) {
       event.preventDefault();
       event.stopPropagation();
