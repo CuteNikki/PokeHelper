@@ -4,7 +4,7 @@ Was es Neues bei Poke Helper gibt, das Neueste zuerst. Kleine Fehlerbehebungen s
 
 ## 21. Dezember 2026
 
-**[Rollen-Werkzeuge](/docs/role-tools).** Ändere eine Rolle für viele Mitglieder auf einmal: `/rolle vergeben` und `/rolle wegnehmen` gehen für alle, Menschen, Bots, Mitglieder mit einer anderen Rolle oder Mitglieder ohne Rollen. Der Bot sagt, um wie viele es geht, und fragt erst nach. Dann läuft es im Hintergrund, mit Fortschritt und einem Button zum Abbrechen. `/rolle auslosen` lost Mitglieder mit einer Rolle aus und kann ihnen eine andere geben, zum Beispiel für einen kleinen Preis.
+**[Rollen-Werkzeuge](/docs/role-tools).** Ändere eine Rolle für viele Mitglieder auf einmal: `/rolle vergeben` und `/rolle wegnehmen` gehen für alle, Menschen, Bots, Mitglieder mit einer anderen Rolle oder Mitglieder ohne Rollen. Der Bot sagt, um wie viele es geht, und fragt erst nach. Dann läuft es im Hintergrund, mit Fortschritt und einem Button zum Abbrechen. `/rolle auslosen` lost Mitglieder mit einer Rolle aus und kann ihnen eine andere geben, zum Beispiel für einen kleinen Preis. Das alles geht auch im Dashboard.
 
 ## 20. Dezember 2026
 

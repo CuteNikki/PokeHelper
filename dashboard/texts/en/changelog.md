@@ -4,7 +4,7 @@ What's new in Poke Helper, newest first. Small fixes aren't listed.
 
 ## December 21, 2026
 
-**[Role tools](/docs/role-tools).** Change a role for many members at once: `/role give` and `/role take` work for everyone, humans, bots, members with another role or members without any. The bot says how many it's about and asks first, then does it in the background, with progress and a button to cancel. `/role random` picks random members with a role, and can give them another one, like for a small prize.
+**[Role tools](/docs/role-tools).** Change a role for many members at once: `/role give` and `/role take` work for everyone, humans, bots, members with another role or members without any. The bot says how many it's about and asks first, then does it in the background, with progress and a button to cancel. `/role random` picks random members with a role, and can give them another one, like for a small prize. All of it is also on the dashboard.
 
 ## December 20, 2026
 
