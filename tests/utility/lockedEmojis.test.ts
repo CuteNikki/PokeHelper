@@ -1,5 +1,7 @@
+import { EventEmitter } from 'node:events';
+
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import type { APIActionRowComponent, APIButtonComponentWithCustomId, Client } from 'discord.js';
+import { type APIActionRowComponent, type APIButtonComponentWithCustomId, type Client, Events, GatewayDispatchEvents, type GuildEmoji } from 'discord.js';
 
 import type { RoleMenu } from 'database/roleMenu';
 
@@ -20,6 +22,7 @@ const clientWith = (locked: boolean) =>
         ['222222222222222222', { available: true }],
       ]),
     },
+    on: () => null,
   }) as unknown as Client;
 
 beforeAll(() => trackEmojiLocks(clientWith(true)));
@@ -66,4 +69,36 @@ describe('role menus', () => {
     const unchanged = menu(['🔴', OPEN]);
     expect(withShownEmojis(unchanged)).toBe(unchanged);
   });
+});
+
+/** A client with one server and its emoji, which gets packets like from Discord. */
+function fakeClient() {
+  const emoji = { id: '111111111111111111', available: true } as GuildEmoji;
+  const emojis = new Map([[emoji.id, emoji]]);
+  const client = Object.assign(new EventEmitter(), {
+    guilds: { cache: new Map([['1', { emojis: { cache: emojis } }]]) },
+    emojis: { cache: emojis },
+  });
+  trackEmojiLocks(client as unknown as Client);
+  const send = (available: boolean) =>
+    client.emit(Events.Raw, { t: GatewayDispatchEvents.GuildEmojisUpdate, d: { guild_id: '1', emojis: [{ id: emoji.id, name: 'valor', available }] } });
+  return { client, emoji, send };
+}
+
+test('an emoji being locked or unlocked is noted and told, which discord.js does neither of', () => {
+  const { client, emoji, send } = fakeClient();
+  const changes: [boolean | null, boolean | null][] = [];
+  client.on(Events.GuildEmojiUpdate, (before: GuildEmoji, after: GuildEmoji) => changes.push([before.available, after.available]));
+
+  send(false);
+  expect(isLockedEmoji(`<:valor:${emoji.id}>`)).toBe(true);
+  send(false);
+  send(true);
+  expect(isLockedEmoji(`<:valor:${emoji.id}>`)).toBe(false);
+  // Only changes, once each
+  expect(changes).toEqual([
+    [true, false],
+    [false, true],
+  ]);
+  trackEmojiLocks(clientWith(true));
 });

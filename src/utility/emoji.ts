@@ -1,4 +1,4 @@
-import { type Client, formatEmoji } from 'discord.js';
+import { type Client, Events, formatEmoji, GatewayDispatchEvents, type GatewayDispatchPayload, type GuildEmoji } from 'discord.js';
 
 /** Long enough for a server emoji typed in full, like `<a:name:id>`. */
 export const MAX_EMOJI_LENGTH = 64;
@@ -20,9 +20,27 @@ export const customEmojiId = (text: string) => CUSTOM_EMOJI.exec(text)?.[1] ?? n
 export const customEmojiName = (text: string) => (CUSTOM_EMOJI.test(text) ? text.split(':')[1]! : null);
 
 let isLockedId: (id: string) => boolean = () => false;
-/** Look up from now on whether server emojis are locked in the bot's cache, which Discord keeps up to date. */
+
+/**
+ * Note emojis being locked or unlocked in the cache, and tell the bot with {@link Events.GuildEmojiUpdate}. discord.js does neither: it
+ * only updates an emoji when its name or roles change. Read from the packet before discord.js handles it, while the cache is as it was.
+ */
+function onPacket(client: Client, packet: GatewayDispatchPayload) {
+  if (packet.t !== GatewayDispatchEvents.GuildEmojisUpdate) return;
+  const guild = client.guilds.cache.get(packet.d.guild_id);
+  for (const { id, available } of packet.d.emojis) {
+    const emoji = id ? guild?.emojis.cache.get(id) : undefined;
+    if (!emoji || available === undefined || emoji.available === available) continue;
+    const before = Object.assign(Object.create(Object.getPrototypeOf(emoji) as object) as GuildEmoji, emoji);
+    emoji.available = available;
+    client.emit(Events.GuildEmojiUpdate, before, emoji);
+  }
+}
+
+/** Look up from now on whether server emojis are locked in the bot's cache, and keep that up to date. */
 export const trackEmojiLocks = (client: Client) => {
   isLockedId = (id) => client.emojis.cache.get(id)?.available === false;
+  client.on(Events.Raw as never, (packet: GatewayDispatchPayload) => onPacket(client, packet));
 };
 /**
  * Whether an emoji is one of a server's that's locked, since the server lost the boosts it needs. Nobody can use it then, not even the
