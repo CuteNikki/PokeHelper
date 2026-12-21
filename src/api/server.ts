@@ -66,6 +66,7 @@ import {
   saveRoleMenuPage,
   saveRoleMenusSwitch,
 } from 'api/roleMenus';
+import { cancelRoleJob, countRoleChange, getRoleJob, getRoleTools, pickRandomMembers, startRoleChange } from 'api/roleTools';
 import { describeBot, describeHome, describeServer, describeStatus, listServers } from 'api/servers';
 import { getBotLookPage, saveBotLookPage } from 'api/botLook';
 import { getStarboardSettings, saveStarboardSettings } from 'api/starboard';
@@ -177,7 +178,9 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
 
   // Drawing a card is asked for many times while it's designed, and only shows them themselves
   const isCardDrawing = request.method === 'POST' && page === 'cards' && action === undefined;
-  const access = await (isCardDrawing ? requireRecentAccess : requireAccess)(client, asSnowflake(guildId), userId);
+  // How far a role change is gets asked every few seconds while it runs, and only shows numbers
+  const isRoleProgress = request.method === 'GET' && page === 'role-tools' && action === 'job';
+  const access = await (isCardDrawing || isRoleProgress ? requireRecentAccess : requireAccess)(client, asSnowflake(guildId), userId);
   const body = () => readBody(request);
   // What's changed is noted as theirs in the server's history
   return asActor({ userId, source: 'dashboard' }, () =>
@@ -421,6 +424,18 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
           return saveRoleMenusSwitch(access, await body());
         case 'POST role-menus':
           return createRoleMenuHere(access, await body());
+        case 'GET role-tools':
+          return getRoleTools(access);
+        case 'POST role-tools':
+          return startRoleChange(access, await body());
+        case 'GET role-tools job':
+          return getRoleJob(access);
+        case 'POST role-tools count':
+          return countRoleChange(access, await body());
+        case 'POST role-tools cancel':
+          return cancelRoleJob(access, await body());
+        case 'POST role-tools random':
+          return pickRandomMembers(access, await body());
         case 'GET tickets':
           return getTicketPanelList(access);
         case 'PUT tickets':

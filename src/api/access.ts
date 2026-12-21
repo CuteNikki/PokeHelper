@@ -31,8 +31,8 @@ const RECENT_ACCESS = { time: 30 * SECOND, count: 200 };
 const recent = new Map<string, { access: Access; at: number }>();
 
 /**
- * Like {@link requireAccess}, but taking a check from the last moments, as asking Discord takes a while. Only for what shows someone
- * nothing but their own things and saves nothing, so losing their permissions just then changes nothing.
+ * Like {@link requireAccess}, but taking a check from the last moments, as asking Discord takes a while. Only for what saves
+ * nothing and shows someone nothing but their own things or how far something is, so losing their permissions just then changes nothing.
  */
 export async function requireRecentAccess(client: Client, guildId: string, userId: string): Promise<Access> {
   const key = `${guildId}:${userId}`;

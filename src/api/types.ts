@@ -1201,6 +1201,14 @@ export type ApiErrorCode =
   | 'unauthorized'
   /** They can't moderate members, which a server's cases need. */
   | 'notModerator'
+  /** They can't manage roles, which changing the roles of members needs. */
+  | 'notRoleManager'
+  /** A role is already being given to or taken from many members of the server. */
+  | 'roleJobRunning'
+  /** Discord didn't send the server's members. */
+  | 'membersNotLoaded'
+  /** There's nobody a role could be given to or taken from, or picked. */
+  | 'nobody'
   /** A case can't be changed by them, or not anymore: its answer says why. */
   | 'caseIssue'
   /** A timeout or ban isn't on anymore, so its end can't be changed. */
@@ -2100,4 +2108,67 @@ export interface HomeAnswer {
   members: number;
   usage: PublicUsageAnswer;
   showcase: ShowcaseServer[];
+}
+
+/** A role to give to or take from many members at once: everyone, humans, bots, members with another role, or members without any. */
+export interface RoleChangeInput {
+  action: 'give' | 'take';
+  roleId: string;
+  target: 'everyone' | 'humans' | 'bots' | 'role' | 'none';
+  /** Only members who have this role too. Needed for members with a role. */
+  withRoleId: string | null;
+}
+
+/** A change as it's made in the background, or how it went. */
+export interface RoleJobInfo extends RoleChangeInput {
+  id: string;
+  /** Who started it, or null for someone who left. */
+  startedBy: string | null;
+  /** How many members it's about, how many it got to, and for how many of those it worked or didn't. */
+  total: number;
+  handled: number;
+  changed: number;
+  failed: number;
+  status: 'running' | 'done' | 'cancelled' | 'stopped';
+  /** Why it stopped by itself: the role is gone, it kept failing, or the bot can't change the role anymore. */
+  stopReason: 'missing' | 'refused' | 'everyone' | 'managed' | 'dangerous' | 'noManageRoles' | 'tooHigh' | null;
+}
+
+/** GET /servers/:id/role-tools/job, and the answer to starting and cancelling one: the server's latest, if there was one. */
+export interface RoleJobAnswer {
+  job: RoleJobInfo | null;
+}
+
+/** GET /servers/:id/role-tools */
+export interface RoleToolsAnswer extends RoleJobAnswer {
+  /** Whether they can manage roles. Otherwise the rest is empty. */
+  canUse: boolean;
+  /** The roles that can be taken away, also ones with moderator permissions, which can't be given. */
+  takeable: string[];
+  limits: { picked: number };
+}
+
+/** POST /servers/:id/role-tools/count: how many members a change is about. */
+export interface RoleCountAnswer {
+  count: number;
+}
+
+/** POST /servers/:id/role-tools/cancel */
+export interface RoleCancelInput {
+  jobId: string;
+}
+
+/** POST /servers/:id/role-tools/random: pick from the members with a role, or from everyone, and give them one. */
+export interface RolePickInput {
+  fromRoleId: string | null;
+  count: number;
+  giveRoleId: string | null;
+}
+
+export interface RolePickAnswer {
+  picked: CasePerson[];
+  /** How many they were picked from. */
+  candidates: number;
+  /** The IDs of those the role couldn't be given to. */
+  failed: string[];
 }
