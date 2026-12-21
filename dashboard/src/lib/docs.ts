@@ -139,5 +139,6 @@ export function guideAt(address: string): GuideSlug | null {
   if (feature) return guideFor(feature.feature).slug;
   const [, dashboard, server, path] = address.split('/');
   if (dashboard !== 'dashboard' || !server || server === 'admin') return null;
-  return (path && PAGE_GUIDES[path]) || 'dashboard';
+  // Only its own pages, not what every object has, like /dashboard/1/constructor
+  return path && Object.hasOwn(PAGE_GUIDES, path) ? PAGE_GUIDES[path]! : 'dashboard';
 }

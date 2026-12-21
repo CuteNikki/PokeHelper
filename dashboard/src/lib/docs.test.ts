@@ -17,6 +17,8 @@ describe('guideAt', () => {
     expect(guideAt('/dashboard/123')).toBe('dashboard');
     expect(guideAt('/dashboard/123/history')).toBe('dashboard');
     expect(guideAt('/dashboard/me/privacy')).toBe('dashboard');
+    // Not what every object has
+    expect(guideAt('/dashboard/123/constructor')).toBe('dashboard');
   });
 
   test('the admin pages have none', () => {
