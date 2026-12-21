@@ -8,6 +8,9 @@ import type { Prisma } from 'generated/prisma/client';
 
 import { endGiveaway } from 'utility/giveaways/end';
 import { guildTranslate } from 'utility/i18next';
+import type { RoleJob } from 'utility/roleTools/job';
+import { startId } from 'utility/roleTools/targets';
+import { renderJob } from 'utility/roleTools/view';
 import { buildAlertMessage } from 'utility/socialAlerts/message';
 import { type FeedItem, fetchItems } from 'utility/socialAlerts/sources';
 
@@ -157,6 +160,26 @@ async function seedSuggestions() {
       },
     });
   }
+}
+
+/** How a role job looks while it runs in a big server, as the made-up one is done right away. */
+async function postRunningRoleJob(client: ExtendedClient) {
+  const channel = client.channels.cache.get(IDS.general);
+  const job: RoleJob = {
+    id: 'preview',
+    guildId: IDS.guild,
+    change: { action: 'give', roleId: IDS.trainerRole, target: 'humans', withRoleId: IDS.botsRole },
+    userId: USERS[0]!.id,
+    total: 2_480,
+    handled: 1_024,
+    changed: 1_021,
+    failed: 2,
+    status: 'running',
+    stopReason: null,
+    watchers: 0,
+    finished: Promise.resolve(),
+  };
+  if (channel?.isSendable()) await channel.send(renderJob(job, guildTranslate(client.guilds.cache.get(IDS.guild)), true));
 }
 
 /** Running and ended giveaways with entries, more than fit on one page. */
@@ -497,6 +520,17 @@ export const SCENES: Scene[] = [
     description: "The counting game and a member's stats",
     seed: seedCounting,
     steps: [{ command: '/counting info' }, { command: '/counting user' }],
+  },
+  {
+    name: 'role-tools',
+    description: 'Random members picked and given a role, then a role given to everyone and taken away again',
+    steps: [
+      { command: '/role random', options: { role: IDS.everyone, count: 2, give: IDS.trainerRole } },
+      { command: '/role give', options: { role: IDS.botsRole, members: 'humans' } },
+      { click: startId({ action: 'give', roleId: IDS.botsRole, target: 'humans', withRoleId: null }) },
+      { run: postRunningRoleJob, label: 'A role being given to many members, once its message stopped following it' },
+      { command: '/role give', options: { role: IDS.trainerRole, members: 'role' } },
+    ],
   },
   {
     name: 'tags',
