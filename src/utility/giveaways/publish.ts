@@ -70,7 +70,8 @@ async function startOnMessage(guild: Guild, draft: Giveaway & { reactionEmoji: s
   if (!(await addOwnReaction(message, draft.reactionEmoji))) return { error: t('giveaway.draft.reactFailed') };
 
   // Refused, it stays a draft, so its reaction is taken back. Not when it's no draft anymore, as it may have been started meanwhile
-  const takeBack = () => removeOwnReaction(guild, draft);
+  // Only tidying up, which mustn't replace why it was refused
+  const takeBack = () => removeOwnReaction(guild, draft).catch((error: unknown) => logger.debug(error, `Failed to take back the reaction of ${draft.id}`));
   const started = await startGiveaway(guild.id, draft.id).catch(async (error: unknown) => {
     await takeBack();
     throw error;
