@@ -17,7 +17,14 @@ import { formatNumber } from 'utility/duration';
 import { GIVEAWAY_CHANNEL_PERMISSIONS } from 'utility/giveaways/ids';
 import { logGiveaway } from 'utility/giveaways/logs';
 import { buildGiveawayPost, type PostState } from 'utility/giveaways/post';
-import { addOwnReaction, fetchGiveawayMessage, isReactionGiveaway, REACTION_GIVEAWAY_PERMISSIONS, readReactionEntriesSoon } from 'utility/giveaways/reactions';
+import {
+  addOwnReaction,
+  fetchGiveawayMessage,
+  isReactionGiveaway,
+  REACTION_GIVEAWAY_PERMISSIONS,
+  readReactionEntriesSoon,
+  removeOwnReaction,
+} from 'utility/giveaways/reactions';
 import { rulesOf } from 'utility/giveaways/rules';
 import { getTranslate, type Translate } from 'utility/i18next';
 import { logger } from 'utility/logger';
@@ -62,10 +69,21 @@ async function startOnMessage(guild: Guild, draft: Giveaway & { reactionEmoji: s
   // A server emoji the bot can't use, like one of a server it isn't on or one that's locked, can't be put on it
   if (!(await addOwnReaction(message, draft.reactionEmoji))) return { error: t('giveaway.draft.reactFailed') };
 
-  const started = await startGiveaway(guild.id, draft.id);
+  // Refused, it stays a draft, so its reaction is taken back. Not when it's no draft anymore, as it may have been started meanwhile
+  const takeBack = () => removeOwnReaction(guild, draft);
+  const started = await startGiveaway(guild.id, draft.id).catch(async (error: unknown) => {
+    await takeBack();
+    throw error;
+  });
   if (started === 'notDraft') return { error: t('giveaway.draft.gone') };
-  if (started === 'full') return { error: t('giveaway.draft.full', { max: formatNumber(MAX_ACTIVE_GIVEAWAYS, t) }) };
-  if (started === 'endPassed') return { error: t('giveaway.draft.endPassed') };
+  if (started === 'full') {
+    await takeBack();
+    return { error: t('giveaway.draft.full', { max: formatNumber(MAX_ACTIVE_GIVEAWAYS, t) }) };
+  }
+  if (started === 'endPassed') {
+    await takeBack();
+    return { error: t('giveaway.draft.endPassed') };
+  }
   forgetReactionGiveaways(guild.id);
   // In the background, as a message with many reactions takes a while to read
   readReactionEntriesSoon(guild, started.id);
