@@ -29,18 +29,25 @@ const DANGEROUS_PERMISSIONS: PermissionsString[] = [
   'ViewAuditLog',
 ];
 
-/** Why the bot can't give a role to members, or null if it can (or it's not cached). */
-export function getRoleProblem(guild: Guild, roleId: string): RoleProblem | null {
+/** Why the bot can neither give a role nor take it away, or null if it can (or it's not cached). */
+export function getRoleLimit(guild: Guild, roleId: string): Exclude<RoleProblem, 'dangerous'> | null {
   const role = guild.roles.cache.get(roleId);
   const me = guild.members?.me;
   if (!role || !me) return null;
   if (role.id === guild.id) return 'everyone';
   if (role.managed) return 'managed';
-  // Checked whenever the role is given, so a role that gets such permissions later stops being handed out
-  if (role.permissions.any(DANGEROUS_PERMISSIONS)) return 'dangerous';
   if (!me.permissions.has('ManageRoles')) return 'noManageRoles';
   if (role.position >= me.roles.highest.position) return 'tooHigh';
   return null;
+}
+
+/** Why the bot can't give a role to members, or null if it can (or it's not cached). */
+export function getRoleProblem(guild: Guild, roleId: string): RoleProblem | null {
+  const limit = getRoleLimit(guild, roleId);
+  if (limit === 'everyone' || limit === 'managed') return limit;
+  // Checked whenever the role is given, so a role that gets such permissions later stops being handed out
+  if (guild.members?.me && guild.roles.cache.get(roleId)?.permissions.any(DANGEROUS_PERMISSIONS)) return 'dangerous';
+  return limit;
 }
 
 /** Whether the bot can give a role to members right now: it exists and has no problem. */
