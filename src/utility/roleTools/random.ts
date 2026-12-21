@@ -34,8 +34,13 @@ export async function drawMembers(guild: Guild, { fromRoleId, count, giveRoleId 
     const reason = guildTranslate(guild)('roleTools.auditReason', { user: username });
     for (const userId of picked) {
       const member = guild.members.cache.get(userId);
-      if (member?.roles.cache.has(giveRoleId)) continue;
-      await member?.roles.add(giveRoleId, reason).catch((error: unknown) => {
+      // Left since being picked, so it couldn't be given
+      if (!member) {
+        failed.push(userId);
+        continue;
+      }
+      if (member.roles.cache.has(giveRoleId)) continue;
+      await member.roles.add(giveRoleId, reason).catch((error: unknown) => {
         logger.warn(error, `Failed to give the role ${giveRoleId} to ${userId} in guild ${guild.id}`);
         failed.push(userId);
       });
