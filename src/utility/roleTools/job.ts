@@ -29,15 +29,20 @@ export interface RoleJob {
   watchers: number;
   /** Resolves once it's over. Never rejects. */
   finished: Promise<void>;
+  /** Whether it's over, also the change it was making when it was cancelled. */
+  isSettled: boolean;
 }
 
 /** The latest job of each server. Kept once it's over, so its message can still say how it went. */
 const jobs = new Map<string, RoleJob>();
 
-/** The job running in a server. There's one at a time, as they'd only slow each other down. */
+/**
+ * The job running in a server. There's one at a time, as they'd only slow each other down. A cancelled one counts until the change it was
+ * making is done, so another can't start on the same members before it.
+ */
 export function getRunningJob(guildId: string): RoleJob | null {
   const job = jobs.get(guildId);
-  return job?.status === 'running' ? job : null;
+  return job && (job.status === 'running' || !job.isSettled) ? job : null;
 }
 
 /** The latest job of a server, running or over, if there was one since the bot started. */
@@ -75,13 +80,18 @@ export function startJob(guild: Guild, change: RoleChange, memberIds: string[], 
     stopReason: null,
     watchers: 0,
     finished: Promise.resolve(),
+    isSettled: false,
   };
   jobs.set(guild.id, job);
-  job.finished = run(guild, job, memberIds, guildTranslate(guild)('roleTools.auditReason', { user: user.username })).catch((error: unknown) => {
-    logger.error(error, `Failed to change the role ${change.roleId} of members in guild ${guild.id}`);
-    job.status = 'stopped';
-    job.stopReason = 'refused';
-  });
+  job.finished = run(guild, job, memberIds, guildTranslate(guild)('roleTools.auditReason', { user: user.username }))
+    .catch((error: unknown) => {
+      logger.error(error, `Failed to change the role ${change.roleId} of members in guild ${guild.id}`);
+      job.status = 'stopped';
+      job.stopReason = 'refused';
+    })
+    .finally(() => {
+      job.isSettled = true;
+    });
   return job;
 }
 

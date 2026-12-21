@@ -146,6 +146,18 @@ describe('jobs', () => {
     expect(holders()).toEqual(['none', 'holder', 'both']);
   });
 
+  test('a cancelled job still counts as running until the change it was making is done', async () => {
+    const { promise: answered, resolve: answer } = Promise.withResolvers<void>();
+    const { guild } = server('settles', MEMBERS, () => answered);
+    const job = start(guild);
+    cancelJob(job);
+    // Discord hasn't answered yet, so another job could undo or redo the same member's role
+    expect(getRunningJob('settles')).toBe(job);
+    answer();
+    await job.finished;
+    expect(getRunningJob('settles')).toBeNull();
+  });
+
   test('go on after a member it fails for, and skip who left', async () => {
     const left = new DiscordAPIError({ code: 10_007, message: 'Unknown Member' }, 10_007, 404, 'PUT', '', {});
     const { guild } = server('fails', MEMBERS, (id) => {

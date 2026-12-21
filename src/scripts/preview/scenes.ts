@@ -177,6 +177,7 @@ async function postRunningRoleJob(client: ExtendedClient) {
     status: 'running',
     stopReason: null,
     watchers: 0,
+    isSettled: false,
     finished: Promise.resolve(),
   };
   if (channel?.isSendable()) await channel.send(renderJob(job, guildTranslate(client.guilds.cache.get(IDS.guild)), true));
