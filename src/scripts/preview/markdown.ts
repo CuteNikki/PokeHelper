@@ -24,7 +24,8 @@ const HASH_ICON =
 
 /** An emoji on its own, like a reaction's: a custom one, as `<:name:id>` or as `name:id` like in a reaction's URL, or a unicode one. */
 export function emojiImage(emoji: string, names: Names): string {
-  const custom = /^<?(a?):?(\w+):(\d+)>?$/.exec(emoji);
+  // Written in full, <a:name:id> or <:name:id>, or as reactions are, name:id
+  const custom = /^<?(?:(a)?:)?(\w+):(\d+)>?$/.exec(emoji);
   if (!custom) return twemoji(emoji);
   const url = names.emojis[custom[3]!] ?? `https://cdn.discordapp.com/emojis/${custom[3]}.${custom[1] ? 'gif' : 'png'}`;
   return `<img class="emoji" alt=":${escapeHtml(custom[2]!)}:" src="${escapeHtml(url)}">`;
@@ -100,6 +101,8 @@ function relative(seconds: number): string {
 /** A timestamp like Discord shows it: relative like "in 2 days" (in English), or the date and time in the reader's language. */
 export function formatTimestamp(seconds: number, style: string, names: Pick<Names, 'locale' | 'timeZone'>, now = Date.now()): string {
   const date = new Date(seconds * 1000);
+  // Too far from now for a date, which Discord shows like this too
+  if (Number.isNaN(date.getTime())) return 'Invalid Date';
   if (style === 'R') {
     const diff = (date.getTime() - now) / 1000;
     const words = relative(Math.abs(diff));
