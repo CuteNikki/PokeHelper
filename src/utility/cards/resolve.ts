@@ -1,6 +1,6 @@
 import { type Card, CARD_SIZES, completeCard } from 'utility/cards/card';
 import type { ResolvedCard } from 'utility/cards/render';
-import type { Translate } from 'utility/i18next';
+import { getTranslate, type Translate } from 'utility/i18next';
 import { levelProgress } from 'utility/leveling/xp';
 import { fillPlaceholders, type PlaceholderValues } from 'utility/welcome/placeholders';
 
@@ -12,14 +12,6 @@ const NOT_A_DIGIT = /[^\d.-]/g;
 
 /** Whether drawing the card needs the member's banner, which Discord only says when the bot asks for the whole user. */
 export const needsBanner = (card: Card) => card.background.type === 'image' && card.background.image === 'userBanner';
-
-/** A number as the language writes it, like 1.234,5 in German, written the plain way, like 1234.5. */
-function asPlainNumber(text: string, t: Translate) {
-  const parts = new Intl.NumberFormat(t('locale')).formatToParts(1234.5);
-  const group = parts.find((part) => part.type === 'group')?.value ?? ',';
-  const decimal = parts.find((part) => part.type === 'decimal')?.value ?? '.';
-  return text.replaceAll(group, '').replaceAll(decimal, '.');
-}
 
 /**
  * A card with what it shows for a member: its texts with their placeholders filled in as plain text, and the pictures it draws.
@@ -33,7 +25,8 @@ export function resolveCard(saved: Card, values: PlaceholderValues, t: Translate
     return HTTP_LINK.test(url) ? url : null;
   };
   const number = (template: string) => {
-    const value = Number.parseFloat(asPlainNumber(fill(template), t).replace(NOT_A_DIGIT, ''));
+    // Placeholders filled the English way, 1,234, which reads the same in every language, while numbers typed in stay as they are
+    const value = Number.parseFloat(fillPlaceholders(template, values, getTranslate('en'), 'plain').text.replace(NOT_A_DIGIT, ''));
     return Number.isFinite(value) ? value : null;
   };
 

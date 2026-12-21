@@ -68,6 +68,9 @@ describe('cards', () => {
     const counted: Card = { ...card, progress: { ...card.progress, enabled: true, source: 'numbers', value: '{memberCount}', max: '2000' } };
     const big = { ...values, server: { ...values.server, memberCount: 1234 } };
     for (const language of ['en', 'de']) expect(resolveCard(counted, big, getTranslate(language), null).progress.fraction).toBeCloseTo(0.617);
+    // A number typed in is read as written, also in German
+    const typed: Card = { ...counted, progress: { ...counted.progress, value: '0.5', max: '1' } };
+    expect(resolveCard(typed, big, getTranslate('de'), null).progress.fraction).toBeCloseTo(0.5);
   });
 
   test('fill in the lines as plain text and leave out empty ones', () => {
