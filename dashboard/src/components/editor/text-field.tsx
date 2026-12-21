@@ -292,7 +292,9 @@ export function TextField({ ref, text, data, placeholder, autoFocus = false, onC
   const standard = useStandardEmojis(locale, EMOJI_TYPING.test(before));
   const typing = typingAt(before, data, example, standard);
   const suggestions = typing && typing.start !== dismissed ? typing.suggestions : [];
-  const takesStyles = suggestions[active]?.takesStyles ?? false;
+  // Moving the cursor to another name can leave fewer suggestions than the one picked
+  const picked = Math.min(active, Math.max(0, suggestions.length - 1));
+  const takesStyles = suggestions[picked]?.takesStyles ?? false;
   const isOpen = suggestions.length > 0;
   const start = typing?.start ?? caret;
   const marks = marksOf(text, data);
@@ -374,8 +376,8 @@ export function TextField({ ref, text, data, placeholder, autoFocus = false, onC
       return;
     }
     const steps: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 };
-    if (event.key in steps) setActive((active + steps[event.key] + suggestions.length) % suggestions.length);
-    else if (event.key === 'Enter' || event.key === 'Tab') accept(suggestions[active].value);
+    if (event.key in steps) setActive((picked + steps[event.key] + suggestions.length) % suggestions.length);
+    else if (event.key === 'Enter' || event.key === 'Tab') accept(suggestions[picked].value);
     else if (event.key === 'Escape') setDismissed(start);
     else return;
     event.preventDefault();
@@ -412,9 +414,9 @@ export function TextField({ ref, text, data, placeholder, autoFocus = false, onC
                   type='button'
                   id={`${listId}-${index}`}
                   role='option'
-                  aria-selected={index === active}
+                  aria-selected={index === picked}
                   tabIndex={-1}
-                  ref={index === active ? (element) => element?.scrollIntoView({ block: 'nearest' }) : undefined}
+                  ref={index === picked ? (element) => element?.scrollIntoView({ block: 'nearest' }) : undefined}
                   className='rounded-md px-2 py-1.5 text-left hover:bg-muted aria-selected:bg-muted'
                   onPointerDown={(event) => event.preventDefault()}
                   onClick={() => accept(entry.value)}
@@ -449,7 +451,7 @@ export function TextField({ ref, text, data, placeholder, autoFocus = false, onC
         aria-label={t('field')}
         aria-autocomplete='list'
         aria-controls={isOpen ? listId : undefined}
-        aria-activedescendant={isOpen ? `${listId}-${active}` : undefined}
+        aria-activedescendant={isOpen ? `${listId}-${picked}` : undefined}
         className='resize-none overflow-hidden bg-transparent text-transparent caret-foreground outline-none placeholder:text-muted-foreground'
         onFocus={(event) => {
           if (event.target.selectionEnd === 0) event.target.setSelectionRange(text.length, text.length);
