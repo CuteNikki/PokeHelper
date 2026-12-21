@@ -128,14 +128,25 @@ const readFeed = async (url: string) => parseFeed(closeFeed(await fetchText(url,
 const youtubeFeed = (channelId: string) => `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`;
 const BLUESKY_API = 'https://public.api.bsky.app/xrpc';
 
+const YOUTUBE_HANDLE = /(?:^|youtube\.com\/)@([\p{L}\p{M}\p{N}_.·-]+)/u;
+/** A link with its percent-encoded letters written out, or as it is when it can't be. */
+const decodedLink = (input: string) => {
+  try {
+    return decodeURIComponent(input);
+  } catch {
+    return input;
+  }
+};
+
 /** A YouTube channel's ID from what was typed: the ID, a link to the channel, or its @handle, looked up on its page. */
 async function youtubeChannelId(input: string): Promise<string | null> {
   const id = /(?:^|\/channel\/)(UC[\w-]{22})(?:$|[/?])/.exec(input)?.[1];
   if (id) return id;
-  const handle = /(?:^|youtube\.com\/)@([\w.-]+)/.exec(input)?.[1];
+  // Handles can have letters of any language, which a link has percent-encoded
+  const handle = YOUTUBE_HANDLE.exec(decodedLink(input))?.[1];
   if (!handle) return null;
   // Without this, YouTube asks visitors from the EU to agree to cookies first
-  const page = await fetchText(`https://www.youtube.com/@${handle}`, { Cookie: 'SOCS=CAI' }, MAX_PAGE_SIZE);
+  const page = await fetchText(`https://www.youtube.com/@${encodeURIComponent(handle)}`, { Cookie: 'SOCS=CAI' }, MAX_PAGE_SIZE);
   // The page's own channel, as other IDs on it can be of channels it shows, like featured ones
   const own = /<link rel="canonical" href="https:\/\/www\.youtube\.com\/channel\/(UC[\w-]{22})"/.exec(page) ?? /"externalId":"(UC[\w-]{22})"/.exec(page);
   return own?.[1] ?? null;
