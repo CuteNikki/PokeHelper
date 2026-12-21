@@ -13,6 +13,14 @@ const NOT_A_DIGIT = /[^\d.-]/g;
 /** Whether drawing the card needs the member's banner, which Discord only says when the bot asks for the whole user. */
 export const needsBanner = (card: Card) => card.background.type === 'image' && card.background.image === 'userBanner';
 
+/** A number as the language writes it, like 1.234,5 in German, written the plain way, like 1234.5. */
+function asPlainNumber(text: string, t: Translate) {
+  const parts = new Intl.NumberFormat(t('locale')).formatToParts(1234.5);
+  const group = parts.find((part) => part.type === 'group')?.value ?? ',';
+  const decimal = parts.find((part) => part.type === 'decimal')?.value ?? '.';
+  return text.replaceAll(group, '').replaceAll(decimal, '.');
+}
+
 /**
  * A card with what it shows for a member: its texts with their placeholders filled in as plain text, and the pictures it draws.
  * @param banner The member's banner, for a card that has it as its background.
@@ -25,7 +33,7 @@ export function resolveCard(saved: Card, values: PlaceholderValues, t: Translate
     return HTTP_LINK.test(url) ? url : null;
   };
   const number = (template: string) => {
-    const value = Number.parseFloat(fill(template).replace(NOT_A_DIGIT, ''));
+    const value = Number.parseFloat(asPlainNumber(fill(template), t).replace(NOT_A_DIGIT, ''));
     return Number.isFinite(value) ? value : null;
   };
 

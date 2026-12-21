@@ -63,6 +63,13 @@ describe('cards', () => {
     expect(() => asCard({ ...card, background: { ...card.background, image: 'url', url: 'not a link' } })).toThrow(ApiError);
   });
 
+  test('a progress bar reads its numbers as the language writes them', () => {
+    const card = defaultCard('WELCOME');
+    const counted: Card = { ...card, progress: { ...card.progress, enabled: true, source: 'numbers', value: '{memberCount}', max: '2000' } };
+    const big = { ...values, server: { ...values.server, memberCount: 1234 } };
+    for (const language of ['en', 'de']) expect(resolveCard(counted, big, getTranslate(language), null).progress.fraction).toBeCloseTo(0.617);
+  });
+
   test('fill in the lines as plain text and leave out empty ones', () => {
     const card = { ...defaultCard('WELCOME'), lines: [...defaultCard('WELCOME').lines, { ...defaultCard('WELCOME').lines[1]!, text: '{server.description}' }] };
     const resolved = resolveCard(card, values, t(), null);
