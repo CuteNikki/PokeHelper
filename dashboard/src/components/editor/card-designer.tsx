@@ -229,7 +229,11 @@ function ColorField({ label, value, onChange }: { label: string; value: string; 
             aria-label={label}
             value={value}
             className='h-24 w-full cursor-pointer rounded-md'
-            onChange={(event) => onChange(event.target.value)}
+            onChange={(event) => {
+              // What was typed is replaced by the color picked here
+              setTyped(null);
+              onChange(event.target.value);
+            }}
           />
           <Input
             aria-label={t('hex', { color: label })}
