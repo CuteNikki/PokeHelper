@@ -13,7 +13,6 @@ type Style = keyof Messages['editor']['time']['styles'];
 
 /** Discord's timestamp styles, how far away first, then the time, the date, and both. */
 const STYLES: Style[] = ['R', 't', 'T', 'd', 'D', 'f', 'F', 's', 'S'];
-const HOUR = 60 * 60 * 1000;
 
 const pad = (number: number) => String(number).padStart(2, '0');
 /** A time as the date and time fields take it, in the browser's own time zone, which they're typed in. */
@@ -35,7 +34,9 @@ export function TimePicker({ children, onPick }: { children: ReactNode; onPick: 
   function onOpenChange(opened: boolean) {
     if (opened) {
       // The next full hour, which is a time people tend to mean
-      const next = new Date(Math.ceil(Date.now() / HOUR) * HOUR);
+      // In the time zone shown, as hours there don't start at the same time as in UTC everywhere, like in India
+      const next = new Date();
+      if (next.getMinutes() || next.getSeconds() || next.getMilliseconds()) next.setHours(next.getHours() + 1, 0, 0, 0);
       setDate(dateValue(next));
       setTime(timeValue(next));
     }
