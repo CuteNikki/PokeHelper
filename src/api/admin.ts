@@ -154,7 +154,8 @@ export async function listAnyMembers(client: Client<true>, userId: string, guild
   const size = Number(params.get('size') ?? PAGE_SIZES[0]);
   if (!PAGE_SIZES.includes(size)) throw new ApiError('invalid');
 
-  await loadAllMembers(guild);
+  // Only some members would look like all of them, with the wrong total
+  if (!(await loadAllMembers(guild))) throw new ApiError('membersNotLoaded');
   const found = [
     ...guild.members.cache
       .filter((member) => roles.every((id) => member.roles.cache.has(id)))
