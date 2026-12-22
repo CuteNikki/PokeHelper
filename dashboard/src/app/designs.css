@@ -200,3 +200,7 @@
 .text-tone {
   color: var(--tone-text);
 }
+/* The footer is the ground of the night above it, so there's no line between them. Pages that end in another way keep it */
+body:has(.sky-end) footer {
+  border-top: 0;
+}
