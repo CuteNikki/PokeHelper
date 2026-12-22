@@ -14,6 +14,8 @@ What's new in Poke Helper, newest first. Small fixes aren't listed.
 
 **A tidier website.** The home page ends with the sky changing, this changelog has cards, the [questions and answers](/faq) fold open, and the [guides](/docs) lead with getting started.
 
+**Controls for the videos in the [guides](/docs).** Drag the timeline, change the speed or watch in full screen. Their colors look like the dashboard now, not almost black in the dark theme.
+
 ## December 21, 2026
 
 **[Role tools](/docs/role-tools).** Change a role for many members at once: `/role give` and `/role take` work for everyone, humans, bots, members with another role or members without any. The bot says how many it's about and asks first, then does it in the background, with progress and a button to cancel. `/role random` picks random members with a role, and can give them another one, like for a small prize. All of it is also on the dashboard.

@@ -14,6 +14,8 @@ Was es Neues bei Poke Helper gibt, das Neueste zuerst. Kleine Fehlerbehebungen s
 
 **Eine aufgeräumtere Website.** Am Ende der Startseite wechselt der Himmel, dieser Changelog hat Karten, die [Fragen und Antworten](/faq) klappen auf, und die [Anleitungen](/docs) beginnen mit den ersten Schritten.
 
+**Steuerung für die Videos in den [Anleitungen](/docs).** Zieh an der Zeitleiste, ändere das Tempo oder schau im Vollbild. Die Farben sehen jetzt aus wie im Dashboard, im dunklen Design nicht mehr fast schwarz.
+
 ## 21. Dezember 2026
 
 **[Rollen-Werkzeuge](/docs/role-tools).** Ändere eine Rolle für viele Mitglieder auf einmal: `/rolle vergeben` und `/rolle wegnehmen` gehen für alle, Menschen, Bots, Mitglieder mit einer anderen Rolle oder Mitglieder ohne Rollen. Der Bot sagt, um wie viele es geht, und fragt erst nach. Dann läuft es im Hintergrund, mit Fortschritt und einem Button zum Abbrechen. `/rolle auslosen` lost Mitglieder mit einer Rolle aus und kann ihnen eine andere geben, zum Beispiel für einen kleinen Preis. Das alles geht auch im Dashboard.

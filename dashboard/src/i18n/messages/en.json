@@ -226,7 +226,12 @@
     },
     "video": {
       "play": "Play the video",
-      "pause": "Pause the video"
+      "pause": "Pause the video",
+      "timeline": "Timeline",
+      "position": "{time} of {duration}",
+      "speed": "Speed, now {speed, number}x",
+      "fullscreen": "Full screen",
+      "exitFullscreen": "Leave full screen"
     },
     "search": {
       "button": "Search the docs",

@@ -226,7 +226,12 @@
     },
     "video": {
       "play": "Video abspielen",
-      "pause": "Video anhalten"
+      "pause": "Video anhalten",
+      "timeline": "Zeitleiste",
+      "position": "{time} von {duration}",
+      "speed": "Tempo, jetzt {speed, number}x",
+      "fullscreen": "Vollbild",
+      "exitFullscreen": "Vollbild verlassen"
     },
     "search": {
       "button": "Doku durchsuchen",
