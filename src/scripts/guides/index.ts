@@ -96,6 +96,20 @@ async function resetDatabase(guide: Guide) {
   for (const query of guide.seed ?? []) await sql(query);
 }
 
+/**
+ * Blurs the page itself behind an open dialog, instead of what's seen through the dialog's backdrop: zoomed in, Chrome only draws part of
+ * that and mirrors it into the rest. The sidebar and the page each by themselves, as the sidebar would lose its fixed place in one that is.
+ */
+const BLUR_BEHIND_DIALOGS = `{
+  const style = new CSSStyleSheet();
+  style.replaceSync(\`
+    [data-slot$='-overlay'] { backdrop-filter: none !important; }
+    [data-slot='sidebar-container'], [data-slot='sidebar-inset'] { transition: filter 100ms; }
+    body:has([data-slot$='-overlay'][data-state='open']) :is([data-slot='sidebar-container'], [data-slot='sidebar-inset']) { filter: blur(4px); }
+  \`);
+  document.adoptedStyleSheets.push(style);
+}`;
+
 async function record(browser: Browser, guide: Guide, language: GuideLanguage, theme: Theme) {
   const context = await browser.newContext({
     viewport: { width: STAGE.width, height: STAGE.height + STAGE.caption },
@@ -108,6 +122,7 @@ async function record(browser: Browser, guide: Guide, language: GuideLanguage, t
   await context.addInitScript("document.addEventListener('DOMContentLoaded', () => (document.documentElement.spellcheck = false))");
   await context.addCookies([{ name: 'NEXT_LOCALE', value: language, url: DASHBOARD_URL }]);
   await context.addInitScript((theme) => localStorage.setItem('theme', theme), theme);
+  await context.addInitScript(BLUR_BEHIND_DIALOGS);
   // The dashboard doesn't let itself be shown in a frame, which the recording needs, its own page around it
   await context.route(`${DASHBOARD_URL}/**`, async (route) => {
     if (route.request().resourceType() !== 'document') return route.continue();
