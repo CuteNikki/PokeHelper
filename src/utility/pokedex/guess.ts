@@ -141,7 +141,7 @@ const BACKGROUND = '#e6e9f8';
 const SILHOUETTE = '#1f2342';
 
 /** The picture of a game: the Pokémon as a dark shape on a light card while it's guessed, and as itself once it's over. */
-export function renderGuessPicture(artwork: Image | null, hidden: boolean): Buffer {
+export function renderGuessPicture(artwork: Image | null, hidden: boolean): Promise<Buffer> {
   const canvas = createCanvas(SIZE, SIZE);
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = BACKGROUND;
@@ -161,7 +161,7 @@ export function renderGuessPicture(artwork: Image | null, hidden: boolean): Buff
     }
     ctx.drawImage(layer, 0, 0);
   }
-  return canvas.toBuffer('image/png');
+  return canvas.encode('png');
 }
 
 type Outcome = 'playing' | 'solved' | 'gaveUp';
@@ -198,7 +198,7 @@ export async function buildGuessGame(game: GuessGame, outcome: Outcome, language
   const over = outcome !== 'playing';
 
   const artwork = await getImage(artworkUrl(species.id, false));
-  const picture = new AttachmentBuilder(renderGuessPicture(artwork, !over), { name: 'pokemon.png' });
+  const picture = new AttachmentBuilder(await renderGuessPicture(artwork, !over), { name: 'pokemon.png' });
 
   const accent = outcome === 'solved' ? ThemeColors.success : ThemeColors.info;
   const container = new ContainerBuilder().setAccentColor(accent);

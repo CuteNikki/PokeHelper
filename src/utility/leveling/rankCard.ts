@@ -43,7 +43,7 @@ const COLORS = {
 };
 
 /** Draw a member's rank card for one period as a PNG: avatar, name, rank, a progress bar for the level, and the level's XP. */
-export function renderRankCard(data: RankCardData, t: Translate): Buffer {
+export function renderRankCard(data: RankCardData, t: Translate): Promise<Buffer> {
   const canvas = createCanvas(WIDTH, HEIGHT);
   const ctx = canvas.getContext('2d');
   // Big ranks and XP are shortened, like 12.3k. The text option and the alt text have the exact numbers
@@ -117,5 +117,5 @@ export function renderRankCard(data: RankCardData, t: Translate): Buffer {
   ctx.textAlign = 'right';
   ctx.fillText(xpText, rightX, statsY);
 
-  return canvas.toBuffer('image/png');
+  return canvas.encode('png');
 }

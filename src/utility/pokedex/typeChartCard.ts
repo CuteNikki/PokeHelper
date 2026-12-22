@@ -40,7 +40,7 @@ const COLORS = {
  * Draw the chart of all types as a PNG, a row each: its icon and name, the icons of the types it's strong against, and of those it's weak to.
  * The labels are passed in already translated.
  */
-export function renderTypeChartCard(data: TypeChartData): Buffer {
+export function renderTypeChartCard(data: TypeChartData): Promise<Buffer> {
   const height = HEADER_HEIGHT + data.rows.length * ROW_HEIGHT + PADDING / 2;
   const canvas = createCanvas(WIDTH, height);
   const ctx = canvas.getContext('2d');
@@ -80,5 +80,5 @@ export function renderTypeChartCard(data: TypeChartData): Buffer {
     icons(row.weak, weakX, iconY);
   });
 
-  return canvas.toBuffer('image/png');
+  return canvas.encode('png');
 }

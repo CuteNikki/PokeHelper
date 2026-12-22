@@ -345,7 +345,7 @@ export async function buildPokedexEntry(match: PokedexMatch, view: PokedexView, 
 
     const toHex = (color: number) => `#${color.toString(16).padStart(6, '0')}`;
     const icons = await Promise.all(types.map((type) => typeSymbol(type.slug)));
-    const card = renderPokedexCard({
+    const card = await renderPokedexCard({
       name: shownName,
       number,
       genus: kind || null,

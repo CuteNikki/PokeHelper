@@ -107,9 +107,9 @@ describe('renderGuessPicture', () => {
 
   test('hides the colors while guessing, and shows them once it is over', async () => {
     const image = await artwork();
-    const [red, , , alpha] = await centerOf(renderGuessPicture(image, true));
+    const [red, , , alpha] = await centerOf(await renderGuessPicture(image, true));
     expect(red).toBeLessThan(60);
     expect(alpha).toBe(255);
-    expect(await centerOf(renderGuessPicture(image, false))).toEqual([255, 0, 0, 255]);
+    expect(await centerOf(await renderGuessPicture(image, false))).toEqual([255, 0, 0, 255]);
   });
 });

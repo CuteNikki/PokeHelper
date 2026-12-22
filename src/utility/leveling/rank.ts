@@ -96,7 +96,7 @@ export async function buildRank(guild: Guild, user: User, view: RankView, t: Tra
     getPeriodProgress(guild.id, user.id, view.period),
     loadAvatar(user.displayAvatarURL({ extension: 'png', size: 256 })),
   ]);
-  const image = renderRankCard({ displayName, username: user.username, avatar, period: view.period, progress }, t);
+  const image = await renderRankCard({ displayName, username: user.username, avatar, period: view.period, progress }, t);
   const description = t('leveling.rank.altText', { user: displayName, progress: t(PLAIN_KEYS[view.period], progressValues(progress, t)) });
   const { gallery, file } = imageWithDescription('rank-card.png', image, description);
 

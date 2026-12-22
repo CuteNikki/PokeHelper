@@ -243,7 +243,7 @@ function drawDetailRow(ctx: SKRSContext2D, row: { label: string; value: string }
  * Draw a Pokédex card as a PNG: the artwork, name, number, kind and types, the base stats, the Pokédex text and details,
  * and the evolution chain with pictures. The labels are passed in already translated.
  */
-export function renderPokedexCard(data: PokedexCardData): Buffer {
+export function renderPokedexCard(data: PokedexCardData): Promise<Buffer> {
   const hasEvolution = data.evolution.length > 1;
   // The text is wrapped first, as the card's height depends on how many lines it takes
   const measure = createCanvas(1, 1).getContext('2d');
@@ -306,5 +306,5 @@ export function renderPokedexCard(data: PokedexCardData): Buffer {
     drawEvolution(ctx, data, color, evolutionY);
   }
 
-  return canvas.toBuffer('image/png');
+  return canvas.encode('png');
 }

@@ -190,7 +190,7 @@ async function buildCard(matchups: Matchups, slug: string, t: Translate): Promis
     Promise.all(matchups.resists.map(async (entry) => ({ type: await cardType(entry.type), multiplier: entry.label }))),
     Promise.all(matchups.immune.map(async (entry) => ({ type: await cardType(entry.type), multiplier: entry.label }))),
   ]);
-  const card = renderMatchupCard({
+  const card = await renderMatchupCard({
     name: matchups.name,
     artwork,
     types,

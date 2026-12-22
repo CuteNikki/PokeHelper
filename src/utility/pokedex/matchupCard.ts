@@ -166,7 +166,7 @@ const entriesHeight = (count: number) => Math.ceil(count / ENTRY_COLUMNS) * ENTR
  * Draw what a Pokémon is weak to as a PNG, with Pokémon and moves to use against it, and what it resists and can't be hurt by.
  * The labels are passed in already translated.
  */
-export function renderMatchupCard(data: MatchupCardData): Buffer {
+export function renderMatchupCard(data: MatchupCardData): Promise<Buffer> {
   const sections = [
     {
       label: data.labels.weak,
@@ -223,5 +223,5 @@ export function renderMatchupCard(data: MatchupCardData): Buffer {
   ctx.fillStyle = COLORS.textGray;
   ctx.fillText(truncateText(ctx, data.note, WIDTH - PADDING * 2), PADDING, y + FOOTER_HEIGHT / 2 - 4);
 
-  return canvas.toBuffer('image/png');
+  return canvas.encode('png');
 }

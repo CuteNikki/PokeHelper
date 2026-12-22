@@ -98,7 +98,7 @@ function drawRowCard(ctx: SKRSContext2D, entry: LeaderboardEntry, x: number, y: 
 }
 
 /** Draw a page of the leaderboard as a PNG: the top 3 on a podium and the rest in rows on the first page, rows only on the others. */
-function renderLeaderboardCanvas(entries: LeaderboardEntry[], isTopPodiumView: boolean, t: Translate): Buffer {
+function renderLeaderboardCanvas(entries: LeaderboardEntry[], isTopPodiumView: boolean, t: Translate): Promise<Buffer> {
   const width = 640;
   const margin = 30;
   const podiumHeight = 170;
@@ -209,7 +209,7 @@ function renderLeaderboardCanvas(entries: LeaderboardEntry[], isTopPodiumView: b
   // Ranks #4 and #5 below the podium, or the whole page
   rows.forEach((entry, index) => drawRowCard(ctx, entry, margin, rowsTop + index * (rowHeight + rowGap), width - margin * 2, rowHeight, colors, t));
 
-  return canvas.toBuffer('image/png');
+  return canvas.encode('png');
 }
 
 /** The button switching to the next of all-time, weekly and monthly, which starts over at the first page. */
@@ -333,7 +333,7 @@ export async function buildLeaderboard(requested: LeaderboardView, guild: Guild,
   );
 
   const isTopPodiumView = page === 1 && sortOrder === 'desc';
-  const imageBuffer = renderLeaderboardCanvas(entries, isTopPodiumView, t);
+  const imageBuffer = await renderLeaderboardCanvas(entries, isTopPodiumView, t);
 
   // Without the heading's #, which a screen reader would read out
   const { gallery, file } = imageWithDescription('leaderboard.png', imageBuffer, `${title.replace(/^#+\s*/, '')}: ${lines.join('; ')}`);

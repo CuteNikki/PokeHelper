@@ -128,7 +128,7 @@ export async function buildTypeChart(language: string, t: Translate, context: Pa
     container.addTextDisplayComponents(new TextDisplayBuilder().setContent([t('types.chart.title'), ...lines].join('\n')));
   } else {
     const icons = Object.fromEntries(await Promise.all(TYPES.map(async (type) => [type, await typeIcon(type)] as const)));
-    const card = renderTypeChartCard({
+    const card = await renderTypeChartCard({
       labels: { type: t('types.chart.type'), strong: t('types.chart.strong'), weak: t('types.chart.weak') },
       rows: rows.map((row) => ({
         name: row.name,
