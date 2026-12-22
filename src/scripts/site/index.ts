@@ -20,6 +20,7 @@ import { prepareDatabase, startDatabase } from '../preview/database';
 import { highlightCode } from '../preview/highlight';
 import { renderPage, type Frame } from '../preview/page';
 import { copySharedCode } from './code';
+import { toWebp } from './pictures';
 import type { SiteScene } from './scenes';
 
 const LANGUAGES = { en: 'en-US', de: 'de' } as const;
@@ -47,7 +48,7 @@ const EXTENSIONS: Record<string, string> = { 'image/png': 'png', 'image/webp': '
 const files = new Map<string, string>();
 
 /** Keep a picture on the website instead of inline or on another site, which the website then loads from itself. */
-async function keep(source: string): Promise<string> {
+async function keep(source: string, isAvatar: boolean): Promise<string> {
   const known = files.get(source);
   if (known) return known;
   let data: Buffer;
@@ -63,6 +64,10 @@ async function keep(source: string): Promise<string> {
     data = Buffer.from(await response.arrayBuffer());
     type = response.headers.get('content-type')?.split(';')[0] ?? '';
   }
+  if (type === 'image/png') {
+    data = await toWebp(data, { isAvatar });
+    type = 'image/webp';
+  }
   const extension = EXTENSIONS[type];
   if (!extension) throw new Error(`Unknown kind of picture ${type} from ${source.slice(0, 60)}`);
   const name = `${createHash('sha256').update(data).digest('hex').slice(0, 16)}.${extension}`;
@@ -76,7 +81,8 @@ async function keep(source: string): Promise<string> {
 async function withKeptFiles(html: string): Promise<string> {
   let result = html;
   for (const [attribute, value] of new Set([...html.matchAll(/src="([^"]+)"/g)].map((match) => [match[0], match[1]!] as const))) {
-    result = result.replaceAll(attribute, `src="${await keep(value.replaceAll('&amp;', '&'))}"`);
+    const isAvatar = new RegExp(`class="(reply-)?avatar" ${RegExp.escape(attribute)}`).test(html);
+    result = result.replaceAll(attribute, `src="${await keep(value.replaceAll('&amp;', '&'), isAvatar)}"`);
   }
   return result;
 }
