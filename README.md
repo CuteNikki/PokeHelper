@@ -22,6 +22,7 @@ _A Pokémon themed Discord bot_
 - Weekly and monthly leaderboards, switched between with a button, with a role for each winner and announcements in their own channel that can be turned off
 - Level-up rewards, given out retroactively to members who already reached the level
 - XP multipliers for roles and channels
+- An activity page in the dashboard: messages, time in voice and XP over any time, for everyone or one member, down to each message and why it did or didn't earn XP
 - Ignore or allow only specific channels and roles
 
 ### 🎂 Birthdays

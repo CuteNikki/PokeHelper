@@ -10,6 +10,7 @@ import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 /*
  * Each loads only once it's shown. This is there for every page of the dashboard, so importing them normally would make each page load all others.
  */
+const ActivitySkeleton = dynamic(() => import('@/components/activity/activity-page').then((page) => page.ActivitySkeleton));
 const AdminServerSkeleton = dynamic(() => import('@/components/admin/server-page').then((page) => page.AdminServerSkeleton));
 const AdminServersSkeleton = dynamic(() => import('@/components/admin/servers-page').then((page) => page.AdminServersSkeleton));
 const BirthdaysSkeleton = dynamic(() => import('@/components/birthdays-page').then((page) => page.BirthdaysSkeleton));
@@ -31,6 +32,7 @@ const LogsSkeleton = dynamic(() => import('@/components/logs-page').then((page) 
 const AwaySkeleton = dynamic(() => import('@/components/me/away-page').then((page) => page.AwaySkeleton));
 const BirthdaySkeleton = dynamic(() => import('@/components/me/birthday-page').then((page) => page.BirthdaySkeleton));
 const FriendCodesSkeleton = dynamic(() => import('@/components/me/friend-codes-page').then((page) => page.FriendCodesSkeleton));
+const MemberActivitySkeleton = dynamic(() => import('@/components/activity/member-page').then((page) => page.MemberActivitySkeleton));
 const MeOverviewSkeleton = dynamic(() => import('@/components/me/overview').then((page) => page.MeOverviewSkeleton));
 const PrivacySkeleton = dynamic(() => import('@/components/me/privacy-page').then((page) => page.PrivacySkeleton));
 const ReminderSkeleton = dynamic(() => import('@/components/me/reminder-page').then((page) => page.ReminderSkeleton));
@@ -112,7 +114,9 @@ function ServerPageSkeleton({ overview }: { overview: React.ReactNode }) {
             welcome: <WelcomeSkeleton kind='welcome' />,
             farewell: <WelcomeSkeleton kind='leave' />,
             leveling: <LevelingSkeleton />,
-            'leveling/*': <LevelingMessagesSkeleton />,
+            'leveling/messages': <LevelingMessagesSkeleton />,
+            'leveling/activity': <ActivitySkeleton />,
+            'leveling/activity/*': <MemberActivitySkeleton />,
             birthdays: <BirthdaysSkeleton />,
             'bot-look': <BotLookSkeleton />,
             counting: <CountingSkeleton />,

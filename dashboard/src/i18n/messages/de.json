@@ -1811,6 +1811,11 @@
         "winners": "Was bei den Ankündigungen der Sieger da steht."
       },
       "edit": "Bearbeiten"
+    },
+    "activity": {
+      "label": "Aktivität",
+      "hint": "Wer in einem Zeitraum wie viel geschrieben hat, und welche Nachrichten XP gebracht haben.",
+      "open": "Aktivität öffnen"
     }
   },
   "levelingMessagesPage": {
@@ -1892,6 +1897,110 @@
         "label": "Mit mehreren Rollen",
         "hint": "Wenn es mehr als eine bringt, wie \"Du hast @a und @b bekommen\"."
       }
+    }
+  },
+  "activityPage": {
+    "title": "Aktivität",
+    "back": "Zurück zu Leveling",
+    "range": "Zeitraum",
+    "ranges": {
+      "day": "24 Stunden",
+      "threeDays": "3 Tage",
+      "week": "7 Tage",
+      "month": "30 Tage"
+    },
+    "days": {
+      "from": "Erster Tag",
+      "to": "Letzter Tag"
+    },
+    "to": "bis",
+    "minutes": "{minutes, number} Min.",
+    "hours": "{hours, number} Std. {minutes, number} Min.",
+    "onlyHours": "{hours} Std.",
+    "together": {
+      "title": "Zusammen",
+      "hint": "Wähle eine Zahl, um ihren Verlauf zu sehen."
+    },
+    "metrics": {
+      "messages": {
+        "label": "Nachrichten",
+        "hint": "alle zusammen",
+        "count": "{count, plural, one {# Nachricht} other {# Nachrichten}}"
+      },
+      "counted": {
+        "label": "Gezählt",
+        "hint": "{share} der Nachrichten",
+        "count": "{count, plural, one {# Nachricht gezählt} other {# Nachrichten gezählt}}"
+      },
+      "voice": {
+        "label": "Zeit im Voice",
+        "hint": "die XP gebracht hat",
+        "count": "{time} im Voice"
+      },
+      "xp": {
+        "label": "XP",
+        "hint": "aus Chat und Voice",
+        "count": "{count, number} XP"
+      }
+    },
+    "chart": "{metric} im Verlauf",
+    "utc": "Tage zählen nach UTC.",
+    "nothingYet": "Noch nichts erfasst. Nachrichten und Zeit im Voice werden erfasst, solange Leveling an ist.",
+    "since": "Nachrichten und Zeit im Voice werden seit dem {date} erfasst.",
+    "earlierXp": "Von XP davor ist nur die Summe bekannt, deshalb stehen sie im Verlauf an einem einzigen Tag.",
+    "results": {
+      "title": "Was aus den Nachrichten wurde",
+      "hint": "Eine Nachricht bringt höchstens einmal pro Minute XP, und nicht in ignorierten Kanälen oder mit ignorierten Rollen.",
+      "counted": "Gezählt",
+      "cooldown": "Zu schnell",
+      "channel": "Ignorierter Kanal",
+      "role": "Ignorierte Rolle",
+      "ignored": "Ignoriert",
+      "alone": "Allein",
+      "deafened": "Ton aus",
+      "afk": "AFK-Kanal"
+    },
+    "members": {
+      "title": "Mitglieder",
+      "hint": "Öffne jemanden, um jede einzelne Nachricht zu sehen.",
+      "search": "Mitglieder suchen",
+      "sort": "Sortieren nach",
+      "sorts": {
+        "xp": "Meiste XP",
+        "messages": "Meiste Nachrichten",
+        "counted": "Meiste gezählte",
+        "voice": "Meiste Zeit im Voice"
+      },
+      "member": "Mitglied",
+      "voice": "Voice",
+      "ofMessages": "{counted, number} von {messages, number} gezählt",
+      "inVoice": "{time} im Voice",
+      "xp": "{xp, number} XP",
+      "none": "In diesem Zeitraum war niemand aktiv.",
+      "noneFound": "Niemand gefunden, der in diesem Zeitraum aktiv war.",
+      "total": "{count, plural, one {# Mitglied} other {# Mitglieder}}"
+    },
+    "unknownMember": "Nicht mehr da",
+    "member": {
+      "back": "Zurück zur Aktivität",
+      "title": "In diesem Zeitraum",
+      "place": "Platz {rank, number} von {count, number} nach XP.",
+      "nothing": "Nichts in diesem Zeitraum.",
+      "messages": "Nachrichten",
+      "messagesHint": "Neueste zuerst, {days, number} Tage aufbewahrt. Eine Nachricht öffnet sich in Discord. Was darin steht, wird nie gespeichert.",
+      "filter": "Filter",
+      "all": "Alle Nachrichten ({count, number})",
+      "withResult": "{result} ({count, number})",
+      "noMessages": "Keine Nachrichten in diesem Zeitraum.",
+      "total": "{count, plural, one {# Nachricht} other {# Nachrichten}}",
+      "open": "Nachricht in Discord öffnen",
+      "voice": "Voice",
+      "voiceHint": "Jeder Abschnitt in einem Kanal, und ob er XP gebracht hat.",
+      "noVoice": "Keine Zeit im Voice in diesem Zeitraum.",
+      "stretches": "{count, plural, one {# Abschnitt} other {# Abschnitte}}",
+      "stretch": "{from} bis {to}",
+      "earned": "+{xp, number} XP",
+      "deletedChannel": "Gelöschter Kanal"
     }
   },
   "countingPage": {

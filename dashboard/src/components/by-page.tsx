@@ -3,15 +3,23 @@
 import { usePathname } from 'next/navigation';
 
 interface ByPageProps {
-  /** By the part of the address after the server's, with /* for one of several things on it, like a role menu, and again for what's on that. */
+  /**
+   * By the part of the address after the server's, with /* for one of several things on it, like a role menu, and again for what's on that.
+   * The first that fits is taken, so a page with a name of its own goes before the ones with /*.
+   */
   pages: Record<string, React.ReactNode>;
   fallback: React.ReactNode;
 }
 
 /** One of a server's pages, by the address: a loading file doesn't know which page is coming otherwise. */
 export function ByPage({ pages, fallback }: ByPageProps) {
-  const [page = '', ...items] = usePathname().split('/').slice(3);
-  return pages[[page, ...items.map(() => '*')].join('/')] ?? fallback;
+  const parts = usePathname().split('/').slice(3);
+  const fits = (page: string) => {
+    const names = page.split('/');
+    return names.length === Math.max(1, parts.length) && names.every((name, index) => (name === '*' ? parts[index] : name === (parts[index] ?? '')));
+  };
+  const page = Object.keys(pages).find(fits);
+  return page === undefined ? fallback : pages[page];
 }
 
 /**

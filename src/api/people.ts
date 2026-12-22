@@ -1,11 +1,15 @@
 import type { Client, Guild } from 'discord.js';
 
+import { SNOWFLAKE } from 'api/content';
+import { ApiError } from 'api/error';
 import type { CasePerson, PublicPerson, ServerMember } from 'api/types';
 
 import { RecentCache } from 'utility/cache';
 import { fetchMember } from 'utility/discord';
 
 const AVATAR_SIZE = 128;
+/** How many members a search by name looks for. */
+const SEARCH_LIMIT = 25;
 
 type Person = Exclude<PublicPerson, string>;
 
@@ -76,4 +80,15 @@ export async function membersOf(guild: Guild, userIds: string[]): Promise<CasePe
     }),
   );
   return found.filter((person) => person !== null);
+}
+
+/** Who a search is about: someone's ID, or the members whose names have the text, and others the bot saw lately, like those who left. */
+export async function searchPeople(guild: Guild, search: string): Promise<string[] | null> {
+  if (!search) return null;
+  if (SNOWFLAKE.test(search)) return [search];
+  const text = search.toLowerCase();
+  const members = await guild.members.search({ query: search, limit: SEARCH_LIMIT }).catch(() => null);
+  if (!members) throw new ApiError('unavailable');
+  const seen = guild.client.users.cache.filter((user) => [user.username, user.globalName ?? ''].some((name) => name.toLowerCase().includes(text)));
+  return [...new Set([...members.keys(), ...seen.keys()])];
 }

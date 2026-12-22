@@ -56,6 +56,7 @@ import {
 import { guildIdOf, saveLeaderboardAddress } from 'api/leaderboardAddress';
 import { getGlobalLeveling } from 'api/levelingLeaderboard';
 import { getLeveling, saveLeveling } from 'api/leveling';
+import { getActivity, getMemberActivity } from 'api/levelingActivity';
 import { getLevelingMessages, saveLevelingMessagesHere } from 'api/levelingMessages';
 import { getLogSettings, saveLogSettings } from 'api/logs';
 import {
@@ -315,6 +316,7 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
             throw new ApiError('notFound');
         }
       }
+      if (page === 'leveling-activity' && action && !step && request.method === 'GET') return getMemberActivity(access, action, searchParams);
       if (page === 'tags' && action && !step) {
         switch (request.method) {
           case 'GET':
@@ -403,6 +405,8 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
           return saveLeveling(access, await body());
         case 'PUT leaderboard-address':
           return saveLeaderboardAddress(access, await body());
+        case 'GET leveling-activity':
+          return getActivity(access, searchParams);
         case 'GET leveling-messages':
           return getLevelingMessages(access);
         case 'PUT leveling-messages':

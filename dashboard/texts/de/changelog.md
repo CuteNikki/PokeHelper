@@ -4,6 +4,8 @@ Was es Neues bei Poke Helper gibt, das Neueste zuerst. Kleine Fehlerbehebungen s
 
 ## 22. Dezember 2026
 
+**Sieh, wer [aktiv](/docs/leveling) war, in jedem Zeitraum.** Die neue Seite **Aktivität** unter Leveling im Dashboard zeigt Nachrichten, Zeit im Voice und XP der letzten 24 Stunden bis 30 Tage, oder zwischen zwei beliebigen Tagen, mit den aktivsten Mitgliedern. Öffne jemanden, um jede Nachricht zu sehen, und ob sie XP gebracht hat, zu schnell kam oder in einem ignorierten Kanal war. Was in Nachrichten steht, wird nie gespeichert.
+
 **Tags mit eigenem Befehl.** Schalte bei einem [Tag](/docs/tags) **Eigener Befehl** ein, und Mitglieder können direkt `/regeln` statt `/tag regeln` tippen. Wer ihn nutzen darf, stellst du unter **Berechtigungen** ein, wie bei jedem anderen Befehl.
 
 **Eine kurze Adresse für deine Bestenliste.** Wähl einen Namen für den Link, wie `/leaderboard/alabastia`, statt einer langen Zahl. Du findest sie unter **Kurze Adresse** auf den Seiten Leveling und Zählen im Dashboard, und Links mit der Zahl gehen weiterhin.

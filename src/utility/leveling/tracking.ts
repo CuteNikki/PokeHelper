@@ -4,7 +4,7 @@ import { DAY } from 'utility/duration';
 import { logger } from 'utility/logger';
 
 /** How long single messages and time in voice are kept, as the privacy policy says. What they add up to per day stays. */
-const KEPT = 90 * DAY;
+export const TRACKING_KEPT = 90 * DAY;
 /** How many messages wait at most, past which more are dropped until they're saved, so a failing database can't fill the memory. */
 const MAX_WAITING = 50_000;
 /** How many are saved with one query. */
@@ -40,4 +40,4 @@ export function flushMessages(): Promise<void> {
 }
 
 /** Forget single messages and time in voice once they're older than they're kept. */
-export const runTrackingCleanup = (now = Date.now()) => forgetTrackedBefore(new Date(now - KEPT));
+export const runTrackingCleanup = (now = Date.now()) => forgetTrackedBefore(new Date(now - TRACKING_KEPT));

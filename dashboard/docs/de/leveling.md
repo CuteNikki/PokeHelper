@@ -36,6 +36,12 @@ leveling.settings
 
 90 Tage lang merkt sich der Bot, welche Nachrichten und welche Zeit in Sprachkanälen XP gegeben haben, und warum andere nicht. Was in einer Nachricht steht, speichert er nie. Deine kannst du mit `/privacy` herunterladen.
 
+## Wer was gemacht hat
+
+**Aktivität öffnen** auf der Seite Leveling im Dashboard zeigt, was Mitglieder in einem Zeitraum gemacht haben: in den letzten 24 Stunden, 3, 7 oder 30 Tagen, oder von einem Tag bis zu einem anderen. Dort stehen die Nachrichten, wie viele davon gezählt haben, die Zeit im Voice und die XP, jeweils im Verlauf, und eine Liste der Mitglieder, die sich danach sortieren lässt.
+
+Öffne ein Mitglied, um jede Nachricht und jeden Abschnitt im Voice zu sehen, mit den XP dafür oder warum es keine gab: zu schnell geschrieben, in einem ignorierten Kanal, mit einer ignorierten Rolle, oder allein, mit ausgeschaltetem Ton oder im AFK-Kanal. Eine Nachricht öffnet sich dort in Discord, denn der Bot weiß nicht, was darin steht. Sehen können das nur Mitglieder mit **Server verwalten**.
+
 ![Ein Level-Up, im Chat angekündigt](discord/level-up)
 
 ## Sieger der Woche und des Monats

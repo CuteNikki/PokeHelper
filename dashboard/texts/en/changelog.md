@@ -4,6 +4,8 @@ What's new in Poke Helper, newest first. Small fixes aren't listed.
 
 ## December 22, 2026
 
+**See who was [active](/docs/leveling), over any time.** The new **Activity** page under Leveling in the dashboard shows messages, time in voice and XP for the last 24 hours up to 30 days, or between any two days, with the most active members. Open someone to see each message and whether it earned XP, was on cooldown or was in an ignored channel. What messages say is never stored.
+
 **Tags with a command of their own.** Turn on **Own command** for a [tag](/docs/tags), and members can type `/rules` right away in place of `/tag rules`. Who can use it is set under **Permissions**, like for every other command.
 
 **A short address for your leaderboard.** Pick a name for its link, like `/leaderboard/pallet-town`, in place of a long number. It's under **Short address** on the Leveling and Counting pages of the dashboard, and links with the number keep working.

@@ -36,6 +36,12 @@ leveling.settings
 
 For 90 days, the bot remembers which messages and time in voice earned XP, and why others didn't. It never stores what a message says. `/privacy` has yours to download.
 
+## Who did what
+
+**Open activity** on the Leveling page of the dashboard shows what members did over any time: the last 24 hours, 3, 7 or 30 days, or from one day through another. There are the messages, how many of them counted, the time in voice and the XP, each over time, and a list of members sorted by any of them.
+
+Open a member to see each message and each stretch in voice, with the XP it earned or why it didn't: it was on cooldown, in an ignored channel, by an ignored role, or they were alone, deafened or in the AFK channel. A message there opens in Discord, as the bot doesn't know what it says. Only members with **Manage Server** can see it.
+
 ![A level up announced in the chat](discord/level-up)
 
 ## Weekly and monthly winners

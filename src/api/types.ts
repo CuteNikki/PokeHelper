@@ -2020,6 +2020,95 @@ export interface MeAnswer {
   };
 }
 
+/** How far back a server's activity goes: the last day or 3 days by the hour, or the last 7 or 30 days by the day. */
+export type ActivityRange = 'day' | 'threeDays' | 'week' | 'month';
+export type ActivitySort = 'xp' | 'messages' | 'counted' | 'voice';
+
+/** What was done: messages, how many of them earned XP, the minutes in voice that earned XP, and the XP from both. */
+export interface ActivityTotals {
+  messages: number;
+  counted: number;
+  voice: number;
+  xp: number;
+}
+
+/** Whether a message earned XP, or why not: on cooldown, or by a channel or role that's ignored. */
+export type MessageResult = 'counted' | 'cooldown' | 'channel' | 'role';
+/** What became of messages. From before single ones are kept, it isn't known what they were ignored by. */
+export type ActivityResults = Record<MessageResult | 'ignored', number>;
+
+/** What was done over a time. Hours and days are in UTC, days are written like `2026-12-22`. */
+export interface ActivityTime {
+  /** The range that was asked for, or null for days that were picked. */
+  range: ActivityRange | null;
+  ranges: ActivityRange[];
+  first: string;
+  last: string;
+  today: string;
+  /** Whether the last stretch is still going on. */
+  isUpToNow: boolean;
+  /** How long each stretch is. */
+  stretch: 'hour' | 'day';
+  /** Each stretch of the time, oldest first. */
+  stretches: (ActivityTotals & { start: number })[];
+  totals: ActivityTotals;
+  results: ActivityResults;
+  /** The first day that was noted, in milliseconds, or null before then. */
+  since: number | null;
+  /** Whether there's XP from before then, which is on the first day of its week or month. By the hour, there's none of it. */
+  hasEarlierXp: boolean;
+}
+
+/**
+ * GET /servers/:id/leveling-activity?range=&from=&to=&sort=&search=&page=: what members did over a time, a page of who did the most.
+ * With `from` and `to`, it's the time from one day through another in place of a range.
+ */
+export interface ActivityAnswer extends ActivityTime {
+  sort: ActivitySort;
+  search: string;
+  /** With their place among everyone, also in a search. */
+  members: (ActivityTotals & { userId: string; rank: number })[];
+  /** How many members did anything, or of those found. */
+  total: number;
+  page: number;
+  pages: number;
+  people: CasePerson[];
+}
+
+/** GET /servers/:id/leveling-activity/:userId?range=&from=&to=&result=&page=&voicePage=: what someone did over a time, message by message. */
+export interface MemberActivityAnswer extends ActivityTime {
+  userId: string;
+  /** Who it is, or null when Discord doesn't know them anymore. */
+  person: CasePerson | null;
+  /** Their place by XP among everyone who did anything, or null when they did nothing. */
+  rank: number | null;
+  ranked: number;
+  /** Newest first. What they say isn't known. */
+  messages: {
+    list: { messageId: string; channelId: string; sentAt: number; result: MessageResult; xp: number }[];
+    /** The result they were narrowed down to, or null for all. */
+    result: MessageResult | null;
+    counts: Record<MessageResult, number>;
+    total: number;
+    page: number;
+    pages: number;
+  };
+  /** Newest first, with why a stretch earned no XP. */
+  voice: {
+    list: { channelId: string; from: number; to: number; minutes: number; result: VoiceResult; xp: number }[];
+    total: number;
+    page: number;
+    pages: number;
+  };
+  /** The channels and threads of the lists that are still there. */
+  channels: { id: string; name: string }[];
+  /** For how many days single messages and time in voice are kept. */
+  keptDays: number;
+}
+
+/** Whether time in voice earned XP, or why not. */
+export type VoiceResult = 'counted' | 'channel' | 'role' | 'alone' | 'deafened' | 'afk';
+
 /** How far back insights go: the last day or week by the hour, or the last month, quarter or year by the day. */
 export type InsightsRange = 'day' | 'week' | 'month' | 'quarter' | 'year';
 

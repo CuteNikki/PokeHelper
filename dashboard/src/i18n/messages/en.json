@@ -1811,6 +1811,11 @@
         "winners": "What the announcements of the winners say."
       },
       "edit": "Edit message"
+    },
+    "activity": {
+      "label": "Activity",
+      "hint": "Who wrote how much over any time, and which messages earned XP.",
+      "open": "Open activity"
     }
   },
   "levelingMessagesPage": {
@@ -1892,6 +1897,110 @@
         "label": "With several roles",
         "hint": "When it comes with more than one, like \"You got @a and @b\"."
       }
+    }
+  },
+  "activityPage": {
+    "title": "Activity",
+    "back": "Back to Leveling",
+    "range": "Range",
+    "ranges": {
+      "day": "24 hours",
+      "threeDays": "3 days",
+      "week": "7 days",
+      "month": "30 days"
+    },
+    "days": {
+      "from": "First day",
+      "to": "Last day"
+    },
+    "to": "to",
+    "minutes": "{minutes, number} min",
+    "hours": "{hours, number} h {minutes, number} min",
+    "onlyHours": "{hours} h",
+    "together": {
+      "title": "Together",
+      "hint": "Pick a number to see it over time."
+    },
+    "metrics": {
+      "messages": {
+        "label": "Messages",
+        "hint": "all of them",
+        "count": "{count, plural, one {# message} other {# messages}}"
+      },
+      "counted": {
+        "label": "Counted",
+        "hint": "{share} of the messages",
+        "count": "{count, plural, one {# message counted} other {# messages counted}}"
+      },
+      "voice": {
+        "label": "Voice time",
+        "hint": "that earned XP",
+        "count": "{time} in voice"
+      },
+      "xp": {
+        "label": "XP",
+        "hint": "from chat and voice",
+        "count": "{count, number} XP"
+      }
+    },
+    "chart": "{metric} over time",
+    "utc": "Days are counted in UTC.",
+    "nothingYet": "Nothing noted yet. Messages and time in voice are noted while leveling is on.",
+    "since": "Messages and time in voice are noted since {date}.",
+    "earlierXp": "XP from before is only known as a total, so the chart has it on a single day.",
+    "results": {
+      "title": "What became of the messages",
+      "hint": "A message earns XP once a minute at most, and not in ignored channels or with ignored roles.",
+      "counted": "Counted",
+      "cooldown": "On cooldown",
+      "channel": "Ignored channel",
+      "role": "Ignored role",
+      "ignored": "Ignored",
+      "alone": "Alone",
+      "deafened": "Deafened",
+      "afk": "AFK channel"
+    },
+    "members": {
+      "title": "Members",
+      "hint": "Open someone to see each of their messages.",
+      "search": "Search members",
+      "sort": "Sort by",
+      "sorts": {
+        "xp": "Most XP",
+        "messages": "Most messages",
+        "counted": "Most counted",
+        "voice": "Most voice time"
+      },
+      "member": "Member",
+      "voice": "Voice",
+      "ofMessages": "{counted, number} of {messages, number} counted",
+      "inVoice": "{time} in voice",
+      "xp": "{xp, number} XP",
+      "none": "Nobody did anything in this time.",
+      "noneFound": "Nobody found who did anything in this time.",
+      "total": "{count, plural, one {# member} other {# members}}"
+    },
+    "unknownMember": "Someone who left",
+    "member": {
+      "back": "Back to Activity",
+      "title": "In this time",
+      "place": "Place {rank, number} of {count, number} by XP.",
+      "nothing": "Nothing in this time.",
+      "messages": "Messages",
+      "messagesHint": "Newest first, kept for {days, number} days. A message opens in Discord. What it says is never saved.",
+      "filter": "Filter",
+      "all": "All messages ({count, number})",
+      "withResult": "{result} ({count, number})",
+      "noMessages": "No messages in this time.",
+      "total": "{count, plural, one {# message} other {# messages}}",
+      "open": "Open the message in Discord",
+      "voice": "Voice",
+      "voiceHint": "Each stretch in a channel, and whether it earned XP.",
+      "noVoice": "No time in voice in this time.",
+      "stretches": "{count, plural, one {# stretch} other {# stretches}}",
+      "stretch": "{from} to {to}",
+      "earned": "+{xp, number} XP",
+      "deletedChannel": "Deleted channel"
     }
   },
   "countingPage": {

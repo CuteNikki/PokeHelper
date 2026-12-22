@@ -10,6 +10,7 @@ import type {
   CaseListAnswer,
   CaseReasonInput,
   CaseType,
+  ActivityAnswer,
   InsightsAnswer,
   InsightsRange,
   PublicInsightsAnswer,
@@ -45,6 +46,7 @@ import type {
   LeaderboardAddressAnswer,
   LeaderboardAddressInput,
   LevelingAnswer,
+  MemberActivityAnswer,
   LevelingMessagesAnswer,
   LevelingMessagesSaveInput,
   LevelingSaveInput,
@@ -322,6 +324,11 @@ export const putLeaderboardAddress = (userId: string, serverId: string, input: L
 export const fetchLeveling = (userId: string, serverId: string) => ask<LevelingAnswer>(userId, `${serverPath(serverId)}/leveling`);
 export const putLeveling = (userId: string, serverId: string, input: LevelingSaveInput) =>
   ask<LevelingAnswer>(userId, `${serverPath(serverId)}/leveling`, 'PUT', input);
+/** What members did over a time, or someone did, for the address's search of the page. */
+export const fetchActivity = (userId: string, serverId: string, query: string) =>
+  ask<ActivityAnswer>(userId, `${serverPath(serverId)}/leveling-activity?${new URLSearchParams(query)}`);
+export const fetchMemberActivity = (userId: string, serverId: string, memberId: string, query: string) =>
+  ask<MemberActivityAnswer>(userId, `${serverPath(serverId)}/leveling-activity/${encodeURIComponent(memberId)}?${new URLSearchParams(query)}`);
 export const fetchLevelingMessages = (userId: string, serverId: string) => ask<LevelingMessagesAnswer>(userId, `${serverPath(serverId)}/leveling-messages`);
 export const putLevelingMessages = (userId: string, serverId: string, input: LevelingMessagesSaveInput) =>
   ask<LevelingMessagesAnswer>(userId, `${serverPath(serverId)}/leveling-messages`, 'PUT', input);

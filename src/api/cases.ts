@@ -1,9 +1,7 @@
-import type { Guild } from 'discord.js';
-
 import type { Access } from 'api/access';
-import { asFields, asOneOf, asText, orNull, SNOWFLAKE } from 'api/content';
+import { asFields, asOneOf, asText, orNull } from 'api/content';
 import { ApiError } from 'api/error';
-import { membersOf } from 'api/people';
+import { membersOf, searchPeople } from 'api/people';
 import type { CaseAnswer, CaseIssue, CaseListAnswer, CaseLiftAnswer, CaseSummary } from 'api/types';
 
 import { CASE_TYPES, deleteCase, getCase, getRelatedCases, listServerCases, setCaseReason } from 'database/moderation';
@@ -18,8 +16,6 @@ import { DAY } from 'utility/duration';
 
 /** How many cases a page of the list shows. */
 const LIST_PAGE_SIZE = 20;
-/** How many members a search by name looks for. */
-const SEARCH_LIMIT = 25;
 
 const asType = asOneOf(CASE_TYPES);
 
@@ -45,17 +41,6 @@ const issueOf = (issue: ModerationIssue | null): CaseIssue | null => {
   if (!issue) return null;
   return 'permission' in issue ? { kind: issue.kind, permission: issue.permission } : { kind: issue.kind };
 };
-
-/** Who a search is about: someone's ID, or the members whose names have the text, and others the bot saw lately, like those who left. */
-async function searchPeople(guild: Guild, search: string): Promise<string[] | null> {
-  if (!search) return null;
-  if (SNOWFLAKE.test(search)) return [search];
-  const text = search.toLowerCase();
-  const members = await guild.members.search({ query: search, limit: SEARCH_LIMIT }).catch(() => null);
-  if (!members) throw new ApiError('unavailable');
-  const seen = guild.client.users.cache.filter((user) => [user.username, user.globalName ?? ''].some((name) => name.toLowerCase().includes(text)));
-  return [...new Set([...members.keys(), ...seen.keys()])];
-}
 
 /** A page of the server's cases, newest first, of one type or all, about someone or everyone. Pages count from 1 here, like on the page. */
 export async function getCaseList(access: Access, type: string | null, search: string | null, requestedPage: string | null): Promise<CaseListAnswer> {

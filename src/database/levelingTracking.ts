@@ -32,7 +32,7 @@ export type TrackedMessage = Outcome & MessageSource;
 export type TrackedVoiceMinute = Outcome & VoiceSource;
 
 /** How long after a stretch in voice another minute still belongs to it, so a check that comes late doesn't start a new one. */
-const STRETCH_GAP = 2.5 * MINUTE;
+export const STRETCH_GAP = 2.5 * MINUTE;
 
 const startOf = (time: Date, length: number) => new Date(Math.floor(time.getTime() / length) * length);
 
