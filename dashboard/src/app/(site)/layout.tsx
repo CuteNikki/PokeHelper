@@ -1,4 +1,5 @@
 import { HeaderSearch } from '@/components/designs/dex/header-search';
+import { Ground } from '@/components/designs/touched/ground';
 import { searchGroups } from '@/components/docs/search-groups';
 import { Account } from '@/components/site/account';
 import { SiteFooter } from '@/components/site/footer';
@@ -18,14 +19,7 @@ export default async function SiteLayout({ children }: LayoutProps<'/'>) {
       <main id={CONTENT_ID} tabIndex={-1} className='flex-1 scroll-mt-14 outline-none'>
         {children}
       </main>
-      {design === 'horizon' ? (
-        // The ground under the night at the end of the home page
-        <div className='dark bg-background text-foreground' data-season={await currentSeason()}>
-          {footer}
-        </div>
-      ) : (
-        footer
-      )}
+      {design === 'horizon' ? <Ground season={await currentSeason()}>{footer}</Ground> : footer}
     </div>
   );
 }
