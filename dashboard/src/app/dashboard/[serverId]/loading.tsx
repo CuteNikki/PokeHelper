@@ -1,4 +1,4 @@
-import { OverviewSkeleton } from '@/components/dashboard-skeletons';
+import { OverviewSkeleton } from '@/components/overview-skeleton';
 
 /** A server's overview, in its sidebar. */
 export default function Loading() {

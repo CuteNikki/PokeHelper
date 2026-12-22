@@ -1,4 +1,4 @@
-import { OverviewSkeleton } from '@/components/dashboard-skeletons';
+import { OverviewSkeleton } from '@/components/overview-skeleton';
 import { ServerSkeleton } from '@/components/server-skeleton';
 
 /** Opening a server, before its sidebar is there. */
