@@ -190,6 +190,10 @@ export function registerCommands(client: ExtendedClient, ids: Map<string, string
     .map((command) => ({ ...command.options.data.toJSON(), id: ids.get(command.options.data.name), application_id: IDS.bot, version: '1' }));
 }
 
+/** The other servers' channels, by ID, each with its server's. Any other channel is on the usual server. */
+const otherServers = new Map<string, string>();
+const serverOf = (channelId: string) => otherServers.get(channelId) ?? IDS.guild;
+
 const rawChannel = (channel: FixtureChannel, position: number) => ({
   id: channel.id,
   type: channel.type,
@@ -197,9 +201,9 @@ const rawChannel = (channel: FixtureChannel, position: number) => ({
   position,
   parent_id: channel.parent ?? null,
   permission_overwrites: channel.isPrivate
-    ? [{ id: IDS.everyone, type: OverwriteType.Role, allow: '0', deny: PermissionFlagsBits.ViewChannel.toString() }]
+    ? [{ id: serverOf(channel.id), type: OverwriteType.Role, allow: '0', deny: PermissionFlagsBits.ViewChannel.toString() }]
     : [],
-  guild_id: IDS.guild,
+  guild_id: serverOf(channel.id),
   nsfw: false,
 });
 
@@ -327,7 +331,7 @@ export function createClient(server?: ServerOptions): { client: ExtendedClient; 
         flags: 0,
       },
     ],
-    channels: channels.map(rawChannel),
+    channels: channels.map((channel, position) => rawChannel(channel, position)),
     members: [rawMember({ id: IDS.bot, name: BOT_NAME }, [IDS.botRole], true), ...USERS.map((user) => rawMember(user, []))],
   });
 
@@ -418,7 +422,7 @@ export function namesOf(guild: Guild, commands: Map<string, string>, emojis: Rec
   return {
     users,
     channels: {
-      ...Object.fromEntries(guild.channels.cache.map((channel) => [channel.id, channel.name])),
+      ...Object.fromEntries(guild.client.guilds.cache.flatMap((server) => server.channels.cache).map((channel) => [channel.id, channel.name])),
       ...Object.fromEntries([...dms].map(([id, userId]) => [id, `Direct messages with ${fixture(userId).name}`])),
     },
     roles: Object.fromEntries(guild.roles.cache.map((role) => [role.id, { name: role.name, color: role.colors.primaryColor ? role.hexColor : undefined }])),
@@ -513,8 +517,10 @@ export class Chat {
     for (const [id, message] of this.messages) if (message.modal) this.messages.delete(id);
   }
 
-  shown(): PreviewMessage[] {
-    return [...this.touched].map((id) => {
+  /** What the step's picture shows: what it changed, or all messages in a channel, as if it was open. */
+  shown(channelId?: string): PreviewMessage[] {
+    const ids = channelId ? [...this.messages].filter(([, message]) => message.channelId === channelId).map(([id]) => id) : [...this.touched];
+    return ids.map((id) => {
       const message = this.messages.get(id)!;
       if (this.hovered?.id !== id) return message;
       return { ...message, hovered: message.authorId === this.hovered.viewerId ? 'own' : 'other', openSelect: this.hovered.select };
@@ -586,7 +592,7 @@ function rawMessage(id: string, message: PreviewMessage) {
     id,
     channel_id: channelId,
     // Direct messages have neither, and discord.js takes a message with a server for one on it
-    ...(dms.has(channelId) ? {} : { guild_id: IDS.guild, member }),
+    ...(dms.has(channelId) ? {} : { guild_id: serverOf(channelId), member }),
     ...(message.webhookId ? { webhook_id: message.webhookId } : {}),
     author: authorOf(message.authorId),
     content: body.content ?? '',
@@ -655,6 +661,47 @@ export function addChannels(guild: Guild, channels: FixtureChannel[]) {
   }
 }
 
+/** Another server the bot and the members are on, for scenes with more than one. */
+export interface FixtureServer {
+  id: string;
+  name: string;
+  channels: FixtureChannel[];
+}
+
+export function addServers(client: ExtendedClient, servers: FixtureServer[]) {
+  const role = { position: 0, colors: { primary_color: 0, secondary_color: null, tertiary_color: null }, hoist: false, mentionable: false, flags: 0 };
+  for (const { id, name, channels } of servers) {
+    for (const channel of channels) otherServers.set(channel.id, id);
+    const botRole = String(BigInt(id) + 1n);
+    (client.guilds as unknown as { _add: (data: unknown) => Guild })._add({
+      id,
+      name,
+      icon: null,
+      owner_id: USERS[0]!.id,
+      preferred_locale: LOCALE,
+      features: [],
+      emojis: [],
+      stickers: [],
+      member_count: USERS.length + 1,
+      roles: [
+        { ...role, id, name: '@everyone', permissions: '1071698660929', managed: false },
+        { ...role, id: botRole, name: BOT_NAME, permissions: ALL, managed: true, position: 1 },
+      ],
+      channels: channels.map((channel, position) => rawChannel(channel, position)),
+      members: [rawMember({ id: IDS.bot, name: BOT_NAME }, [botRole], true), ...USERS.map((user) => rawMember(user, []))],
+    });
+  }
+}
+
+/** Take the servers of the scene before away again. */
+export function resetServers(client: ExtendedClient) {
+  for (const [channelId, guildId] of otherServers) {
+    client.channels.cache.delete(channelId);
+    client.guilds.cache.delete(guildId);
+  }
+  otherServers.clear();
+}
+
 /** The threads started while the scene plays, as Discord's API gives them. */
 const threads = new Map<string, ReturnType<typeof rawThread>>();
 
@@ -716,7 +763,7 @@ function serverRoute(method: RequestMethod, route: string, body: unknown) {
 const rawThread = (id: string, parentId: string, name: string) => ({
   id,
   type: ChannelType.PublicThread,
-  guild_id: IDS.guild,
+  guild_id: serverOf(parentId),
   parent_id: parentId,
   name,
   owner_id: IDS.bot,
@@ -739,7 +786,16 @@ function channelRoute(
   if (webhooks && method === RequestMethod.Get) return Promise.resolve([]);
   if (webhooks) {
     const bot = rawUser({ id: IDS.bot, name: BOT_NAME }, true);
-    return Promise.resolve({ ...body, id: snowflake(), type: 1, guild_id: IDS.guild, channel_id: webhooks[1], avatar: null, token: 'preview', user: bot });
+    return Promise.resolve({
+      ...body,
+      id: snowflake(),
+      type: 1,
+      guild_id: serverOf(webhooks[1]!),
+      channel_id: webhooks[1],
+      avatar: null,
+      token: 'preview',
+      user: bot,
+    });
   }
   // A webhook posts as whoever it says, which here are the made-up members, by their names
   const hook = /^\/webhooks\/(\d+)\/preview(?:\/messages\/(\d+))?$/.exec(route);
@@ -764,6 +820,7 @@ function channelRoute(
     if (message) chat.set(id, { ...message, thread: { name, count: 0 } });
     const thread = rawThread(id, parentId, name);
     threads.set(id, thread);
+    if (otherServers.has(parentId)) otherServers.set(id, serverOf(parentId));
     madeChannels.add(id);
     return Promise.resolve(thread);
   }

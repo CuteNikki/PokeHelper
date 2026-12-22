@@ -122,6 +122,8 @@ for (const scene of scenes) {
   discord.useChat(chat);
   discord.resetMembers(guild);
   discord.resetChannels(guild);
+  discord.resetServers(client);
+  discord.addServers(client, scene.servers ?? []);
   discord.addChannels(guild, scene.channels ?? []);
   for (const step of scene.steps) {
     // Read before the step begins, which closes it
@@ -218,7 +220,7 @@ for (const scene of scenes) {
       label = `${nameOf(step.leave)} leaves`;
       await dispatch(client, handlers, chat, Events.GuildMemberRemove, discord.memberLeaves(guild, step.leave));
     }
-    let messages = chat.shown();
+    let messages = chat.shown(scene.dmsOf && discord.dmWith(client, scene.dmsOf));
     let sidebar: Frame['sidebar'];
     if (scene.sidebar) {
       // Like Discord, one channel at a time: where the bot's newest message went, else where the member is

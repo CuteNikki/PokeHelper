@@ -20,7 +20,7 @@ import { type FeedItem, fetchItems } from 'utility/socialAlerts/sources';
 import type { Block, Box, MessageContent } from 'utility/messages/content';
 
 import type { MessageBody } from './components';
-import { type FixtureChannel, IDS, USERS, snowflake } from './discord';
+import { type FixtureChannel, type FixtureServer, IDS, USERS, snowflake } from './discord';
 
 /**
  * The previews: made-up data in the preview database, then the steps a member takes, like using a command and pressing a button
@@ -69,6 +69,10 @@ export interface Scene {
   seed?: () => Promise<void>;
   /** Draw the server's channel list beside the chat, as the member taking each step sees it. */
   sidebar?: boolean;
+  /** Show all of a member's direct messages with the bot after each step, by their ID, instead of what the step changed anywhere. */
+  dmsOf?: string;
+  /** Other servers everyone is on too. */
+  servers?: FixtureServer[];
   /** Channels only this scene has, like a private one for the staff. */
   channels?: FixtureChannel[];
   steps: Step[];
@@ -158,6 +162,22 @@ const seedModmail = async () => {
   await prisma.guildModmail.create({
     data: { guildId: IDS.guild, channelId: MODMAIL, logChannelId: MODMAIL_LOGS, pingRoleIds: [IDS.trainerRole], rating: true },
   });
+};
+
+/** Other servers whose staff can be written to. */
+const otherServer = (id: string, name: string): FixtureServer => ({
+  id,
+  name,
+  channels: [{ id: String(BigInt(id) + 100n), name: 'modmail', type: ChannelType.GuildText, isPrivate: true }],
+});
+const MODMAIL_SERVERS = [otherServer('1240000000000100000', 'Pallet Town'), otherServer('1240000000000200000', 'Shiny Hunters')];
+
+const seedModmailServers = async () => {
+  await seedModmail();
+  for (const { id, channels } of MODMAIL_SERVERS) {
+    await prisma.guild.create({ data: { guildId: id } });
+    await prisma.guildModmail.create({ data: { guildId: id, channelId: channels[0]!.id } });
+  }
 };
 
 /** Post an alert's message about something new, like the job does. */
@@ -651,6 +671,27 @@ export const SCENES: Scene[] = [
       { click: 'modmail:close' },
       { submit: { text: 'Jo was banned. Thanks for the report!' } },
       { click: '5', as: sam },
+    ],
+  },
+  {
+    name: 'modmail-servers',
+    description: "A member's side of modmail on several servers: picking one, then writing with two of them at once",
+    channels: MODMAIL_CHANNELS,
+    servers: MODMAIL_SERVERS,
+    dmsOf: robin,
+    seed: seedModmailServers,
+    steps: [
+      { say: 'Hi! My trade got stuck, can someone help?', as: robin, channel: 'dm' },
+      { open: 'modmail:pick', as: robin },
+      { select: 'modmail:pick', values: [MODMAIL_SERVERS[0]!.id], as: robin },
+      { say: 'Sure! Who was it with?', channel: 'made' },
+      { say: 'It was with Kim, about an hour ago', as: robin, channel: 'dm' },
+      { command: '/modmail', as: robin, channel: 'dm' },
+      { select: 'modmail:pick', values: [MODMAIL_SERVERS[1]!.id], as: robin },
+      { submit: { text: 'When is the next shiny hunt?' }, as: robin },
+      { say: 'Kim is online again!', as: robin, channel: 'dm' },
+      { select: 'modmail:pick', values: [MODMAIL_SERVERS[0]!.id], as: robin },
+      { say: 'And it worked, thank you!', as: robin, channel: 'dm', answers: 'Who was it with' },
     ],
   },
   {
