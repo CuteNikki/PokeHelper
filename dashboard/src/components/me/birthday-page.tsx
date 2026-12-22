@@ -2,11 +2,12 @@
 
 import type { MeAnswer, MyBirthday } from 'bot/api';
 import { useTranslations } from 'next-intl';
+import { cn } from 'cn';
 import { useId } from 'react';
 
 import { deleteBirthday, saveBirthday } from '@/app/dashboard/me/actions';
 import { useTimeZone } from '@/components/local-time';
-import { DateField } from '@/components/me/reminder-fields';
+import { DATE_WIDTH, DateField } from '@/components/me/reminder-fields';
 import { DEFAULT_TIMEZONE, TimezoneSelect } from '@/components/me/timezone-select';
 import { PageHeader } from '@/components/page-header';
 import { SaveBar } from '@/components/save-bar';
@@ -159,7 +160,7 @@ export function BirthdaySkeleton() {
       <PageHeader title={t('title')} />
       <Layout
         idOf={(key) => key}
-        date={<Skeleton className='h-8 w-40 rounded-lg' />}
+        date={<Skeleton className={cn('h-8 rounded-lg', DATE_WIDTH)} />}
         showAge={<SwitchSkeleton />}
         timezone={<SelectSkeleton />}
         everywhere={<SwitchSkeleton />}

@@ -49,8 +49,8 @@ function DateTimeInput({ id, label, value, isValid, onChange }: DateTimeInputPro
       aria-label={label}
       aria-invalid={!isValid}
       value={fieldTextOf(value, timeZone)}
-      // As wide as the duration's fields, so switching doesn't move anything
-      className='w-58'
+      // Texts in fields are bigger on phones
+      className='w-64 max-w-full md:w-58'
       onChange={(event) => onChange(timeOf(event.target.value))}
     />
   );

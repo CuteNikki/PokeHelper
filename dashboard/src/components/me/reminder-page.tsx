@@ -2,10 +2,11 @@
 
 import type { MeAnswer, MyReminder, MyReminderInput } from 'bot/api';
 import { useTranslations } from 'next-intl';
+import { cn } from 'cn';
 import { useId } from 'react';
 
 import { deleteReminder, saveReminder } from '@/app/dashboard/me/actions';
-import { DateField, RepeatSelect, TimeField } from '@/components/me/reminder-fields';
+import { DATE_WIDTH, DateField, RepeatSelect, TIME_WIDTH, TimeField } from '@/components/me/reminder-fields';
 import { PageHeader } from '@/components/page-header';
 import { SaveBar } from '@/components/save-bar';
 import { DeleteItem } from '@/components/settings/delete-item';
@@ -147,8 +148,8 @@ export function ReminderSkeleton() {
         idOf={(key) => key}
         controls={{
           text: <Skeleton className='h-16 rounded-lg' />,
-          date: <Skeleton className='h-8 w-40 rounded-lg' />,
-          time: <Skeleton className='h-8 w-28 rounded-lg' />,
+          date: <Skeleton className={cn('h-8 rounded-lg', DATE_WIDTH)} />,
+          time: <Skeleton className={cn('h-8 rounded-lg', TIME_WIDTH)} />,
           repeat: <SelectSkeleton />,
           delete: <Skeleton className='h-8 w-24 shrink-0 rounded-lg' />,
         }}

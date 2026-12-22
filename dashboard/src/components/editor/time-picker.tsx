@@ -56,7 +56,7 @@ export function TimePicker({ children, onPick }: { children: ReactNode; onPick: 
         className='@container w-80 max-w-(--radix-popover-content-available-width) gap-3'
         onCloseAutoFocus={onCloseAutoFocus}
       >
-        <div className='grid gap-2 @min-[18rem]:grid-cols-2'>
+        <div className='grid gap-2 @min-[18rem]:grid-cols-[5fr_4fr]'>
           <Field className='gap-1.5'>
             <FieldLabel htmlFor={`${id}-date`}>{t('date')}</FieldLabel>
             <Input id={`${id}-date`} type='date' value={date} onChange={(event) => setDate(event.target.value)} />

@@ -10,9 +10,9 @@ export const REPEATS: ReminderRepeatName[] = ['daily', 'weekly', 'monthly', 'yea
 /** The value of not repeating in the select, which has to be a text. */
 const ONCE = 'once' as const;
 
-/** How wide the date and time fields are, as wide as the browser shows them. */
-const DATE_WIDTH = 'w-40';
-const TIME_WIDTH = 'w-28';
+/** How wide the date and time fields are, with room for AM and PM. Texts in fields are bigger on phones. */
+export const DATE_WIDTH = 'w-44 md:w-40';
+export const TIME_WIDTH = 'w-34 md:w-32';
 
 export function DateField({ id, value, onChange }: { id: string; value: string; onChange: (date: string) => void }) {
   const t = useTranslations('me.reminder');
