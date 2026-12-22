@@ -1540,6 +1540,7 @@ body {
   gap: 4px;
   height: 32px;
   min-width: 60px;
+  max-width: 100%;
   padding: 3px 11px;
   border: 1px solid var(--control-border);
   border-radius: 8px;
@@ -1549,11 +1550,17 @@ body {
   white-space: nowrap;
   user-select: none;
 }
+.button .label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .button .emoji {
+  flex-shrink: 0;
   width: 19.25px;
   height: 19.25px;
 }
 .button .external {
+  flex-shrink: 0;
   width: 16px;
   height: 16px;
 }
