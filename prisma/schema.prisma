@@ -14,8 +14,6 @@ model User {
   birthday         UserBirthday?    @relation("UserBirthday")
   friendCodes      UserFriendCodes? @relation("UserFriendCodes")
   levels           Level[]
-  levelsWeekly     WeeklyLevel[]
-  levelsMonthly    MonthlyLevel[]
   reminders        Reminder[]
   actionCounts     ActionCount[]    @relation("ActionCounts")
   // The timezone dates and times of reminders are in. Separate from the birthday's, which is only set to announce it on time
@@ -221,8 +219,6 @@ model Guild {
   birthdayRoles     BirthdayRole[]
   birthdayTasks     BirthdayTask[]
   levels            Level[]
-  levelsWeekly      WeeklyLevel[]
-  levelsMonthly     MonthlyLevel[]
 
   // Timestamps
   createdAt DateTime @default(now())
@@ -540,52 +536,6 @@ model Level {
   @@index([guildId, xp])
   @@index([userId])
   @@map("UserLeveling")
-}
-
-model WeeklyLevel {
-  // State
-  xp     Int @default(0)
-  // The XP before multipliers, which servers are compared by
-  baseXp Int @default(0)
-
-  // Relation
-  userId  String
-  user    User   @relation(fields: [userId], references: [userId], onDelete: Cascade)
-  guildId String
-  guild   Guild  @relation(fields: [guildId], references: [guildId], onDelete: Cascade)
-
-  // Timestamps
-  updatedAt DateTime @updatedAt
-  createdAt DateTime @default(now())
-
-  @@id([guildId, userId])
-  // For the leaderboard and ranks, which go by XP
-  @@index([guildId, xp])
-  @@index([userId])
-  @@map("UserLevelingWeekly")
-}
-
-model MonthlyLevel {
-  // State
-  xp     Int @default(0)
-  // The XP before multipliers, which servers are compared by
-  baseXp Int @default(0)
-
-  // Relation
-  userId  String
-  user    User   @relation(fields: [userId], references: [userId], onDelete: Cascade)
-  guildId String
-  guild   Guild  @relation(fields: [guildId], references: [guildId], onDelete: Cascade)
-
-  // Timestamps
-  updatedAt DateTime @updatedAt
-  createdAt DateTime @default(now())
-
-  @@id([guildId, userId])
-  // For the leaderboard and ranks, which go by XP
-  @@index([guildId, xp])
-  @@index([userId])
-  @@map("UserLevelingMonthly")
 }
 
 // Multiplies the XP for messages in a channel or category, or from members with a role. Only the highest one that applies counts

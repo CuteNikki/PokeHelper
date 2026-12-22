@@ -1,6 +1,6 @@
 import type { Client, Guild } from 'discord.js';
 
-import { getActiveLevelingConfigs, getTopUsersByXP, getXpTotals, processResetTransaction, type ResetPeriod } from 'database/leveling';
+import { getActiveLevelingConfigs, getTopUsersByXP, getXpTotals, recordReset, type ResetPeriod } from 'database/leveling';
 
 import type { GuildLeveling } from 'generated/prisma/client';
 import { fetchMember, findMember } from 'utility/discord';
@@ -80,7 +80,6 @@ export async function runResetJob(client: Client, period: ResetPeriod) {
 
       const ended = endedSpan(period, state.lastResetAt, config.createdAt, now);
       const topUsers = await getTopUsersByXP(guildId, ended, MAX_PLACES);
-      // Before the reset below, which starts everyone over
       const totals = await getXpTotals(guildId, ended);
       const topUser = topUsers[0]?.xp ? topUsers[0] : undefined;
 
@@ -95,7 +94,7 @@ export async function runResetJob(client: Client, period: ResetPeriod) {
             },
           )
         : false;
-      await processResetTransaction(guildId, period, topUser?.userId ?? null, gaveRole ? roleId : null);
+      await recordReset(guildId, period, topUser?.userId ?? null, gaveRole ? roleId : null);
       // Without the announcement, the reset and the role still happen
       if (!topUser || !state.announce) continue;
 
