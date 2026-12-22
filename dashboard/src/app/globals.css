@@ -3,10 +3,6 @@
 @import 'shadcn/tailwind.css';
 
 @custom-variant dark (&:is(.dark *));
-/* For what's different in one of the designs besides its variables in designs.css */
-@custom-variant playground (&:is([data-design='playground'] *));
-@custom-variant planner (&:is([data-design='planner'] *));
-@custom-variant dex (&:is([data-design='dex'] *));
 
 @theme inline {
   /* Third place on a podium */
@@ -206,7 +202,7 @@
   }
 
   --font-sans: var(--font-geist-sans);
-  --font-heading: var(--font-title);
+  --font-heading: var(--font-nunito);
   --font-mono: var(--font-geist-mono);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -226,8 +222,6 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-canvas: var(--canvas);
-  --color-canvas-raised: var(--canvas-raised);
   --color-sun: var(--sun);
   --color-sun-foreground: var(--sun-foreground);
   --color-dawn: var(--dawn);
@@ -308,12 +302,8 @@
   --mascot-face: #2d1b3d;
   --mascot-blush: #ff9fb8;
 
-  /* Set here rather than in the theme, so a design can have another one */
-  --font-title: var(--font-nunito);
-
-  /* The area behind a page's title, which the designs in designs.css color */
-  --canvas: transparent;
-  --canvas-raised: var(--muted);
+  /* Where the sky at the end of the home page begins */
+  --dusk: #d8c6f3;
 
   /* The landscape, in tints of the bot's blue that end in the page's background */
   --dawn: #cfdfff;
@@ -339,6 +329,7 @@
 }
 
 .dark {
+  --dusk: #1c1a48;
   --background: oklch(0.16 0.025 272);
   --foreground: oklch(0.985 0.006 272);
   --card: oklch(0.2 0.025 272);
@@ -533,6 +524,24 @@
 
   @media (prefers-reduced-motion: reduce) {
     animation: none;
+  }
+}
+
+/* The end of the home page, where the sky changes: it gets dark in the light theme, and light in the dark one. First only in the room
+   under the section before it, slowly, so there's no edge where it begins */
+@utility sky-dusk {
+  background: linear-gradient(
+    in oklab,
+    var(--background) calc(100% - 14rem),
+    color-mix(in oklab, var(--background) 80%, var(--dusk)) calc(100% - 9rem),
+    var(--dusk)
+  );
+}
+@utility sky-end {
+  background: linear-gradient(in oklab, var(--dusk), #b7a3e3 5rem, #8a78cc 10rem, #55509f 16rem, #2f327c 22rem, #1b2259 30rem, #141a45);
+
+  @variant dark {
+    background: linear-gradient(in oklab, var(--dusk), #2b2560 40%, #59407f 62%, #a95f83 78%, #e59a7c);
   }
 }
 

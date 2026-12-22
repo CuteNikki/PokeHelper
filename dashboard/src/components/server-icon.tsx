@@ -18,7 +18,7 @@ export function ServerIcon({ name, icon, className }: { name: string; icon: stri
       className={cn('grid size-8 shrink-0 place-items-center overflow-hidden rounded-lg bg-primary text-xs font-medium text-primary-foreground', className)}
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- Discord already has it in this size */}
-      {icon ? <img src={icon} alt='' className='size-full bg-sidebar object-cover playground:bg-white' /> : initialsOf(name)}
+      {icon ? <img src={icon} alt='' className='size-full bg-sidebar object-cover' /> : initialsOf(name)}
     </span>
   );
 }

@@ -10,7 +10,6 @@ import { GuideText } from '@/components/docs/guide-text';
 import { Commands } from '@/components/docs/reference';
 import { Contents } from '@/components/site/contents';
 import { DiscordFonts } from '@/components/site/discord-fonts';
-import { numberOf } from '@/lib/dex';
 import { type Guide, GUIDES, guidePath } from '@/lib/docs';
 import { pageMetadata } from '@/lib/metadata';
 import { idOf, titlesOf } from '@/lib/headings';
@@ -61,10 +60,6 @@ export default async function Page({ params }: PageProps<'/docs/[slug]'>) {
   return (
     <div className='grid gap-12 xl:grid-cols-[minmax(0,1fr)_12rem]'>
       <article className='min-w-0'>
-        {/* Its number there, as on that design's home page */}
-        {numberOf(guide.slug) && (
-          <p className='mb-2 hidden font-mono text-sm text-muted-foreground dex:block'>{t('designs.dex.number', { number: numberOf(guide.slug) ?? '' })}</p>
-        )}
         <h1 className='font-heading text-4xl leading-tight font-black tracking-tight sm:text-5xl'>{t(`guides.${guide.slug}.title`)}</h1>
         <DiscordFonts />
         <GuideText text={text} />

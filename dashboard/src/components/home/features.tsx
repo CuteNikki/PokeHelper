@@ -3,7 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import { type Messages, useTranslations } from 'next-intl';
 import Link from 'next/link';
 
-import { Title } from '@/components/designs/touched/hero';
+import { Title } from '@/components/home/hero';
 import { CountingChat, RankChat, RoleChat, TicketChat } from '@/components/home/chats';
 import { GuessGame } from '@/components/home/guess-game';
 import { Pokedex } from '@/components/home/pokedex';
@@ -67,7 +67,7 @@ export function Features() {
           <GuessGame />
         </Feature>
         <Feature demo='counting' guide='counting' open className='lg:col-span-5'>
-          <CountingChat start={4} className='h-72' />
+          <CountingChat />
         </Feature>
         <Feature demo='leveling' guide='leveling' open className='lg:col-span-5'>
           <RankChat />
@@ -76,10 +76,10 @@ export function Features() {
           <Pokedex />
         </Feature>
         <Feature demo='tickets' guide='tickets' open className='lg:col-span-6'>
-          <TicketChat start={2} className='h-88' />
+          <TicketChat />
         </Feature>
         <Feature demo='roles' guide='role-menus' open className='lg:col-span-6'>
-          <RoleChat className='h-88' />
+          <RoleChat />
         </Feature>
       </div>
 

@@ -3,7 +3,7 @@
 import { cn } from 'cn';
 import { useTranslations } from 'next-intl';
 
-import { Box, BoxTitle, PersonMessage, RICH } from '@/components/home/discord';
+import { Box, BoxTitle, DiscordMessage, RICH } from '@/components/home/discord';
 import { useSteps } from '@/components/motion';
 import { guideOf } from '@/lib/docs';
 
@@ -125,7 +125,7 @@ export function Setup() {
               <span className='ml-px h-5 w-px animate-pulse bg-foreground' />
             </p>
             <div className='mt-6 rounded-xl border border-discord-border bg-discord p-4 text-discord-text'>
-              <PersonMessage from='bot'>
+              <DiscordMessage from='bot'>
                 {/* Like the bot's real welcome message, with the member's picture beside it */}
                 <Box bar='border-l-[#57f287]' className='flex gap-3'>
                   <div className='min-w-0 flex-1'>
@@ -141,7 +141,7 @@ export function Setup() {
                   {/* eslint-disable-next-line @next/next/no-img-element -- Small already */}
                   <img src='/pictures/mira.webp' alt='' className='size-16 shrink-0' />
                 </Box>
-              </PersonMessage>
+              </DiscordMessage>
             </div>
           </Scene>
         </div>

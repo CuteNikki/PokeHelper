@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { cn } from 'cn';
 import { ArrowRight, Rocket } from 'lucide-react';
 
-import { numberOf } from '@/lib/dex';
 import { GROUPS, guidePath } from '@/lib/docs';
 import { pageMetadata } from '@/lib/metadata';
 import { order } from '@/lib/order';
@@ -49,18 +48,17 @@ export default async function Page() {
       {groups.map(({ label, guides }, index) => (
         <section key={label} className='mt-12 reveal-load' style={order(index + 2)}>
           <h2 className='font-heading text-2xl font-extrabold'>{t(`docs.groups.${label}`)}</h2>
-          <ul className='mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-6 dex:gap-0 dex:border-t dex:sm:grid-cols-1 dex:xl:grid-cols-1'>
+          <ul className='mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-6'>
             {guides.map(({ slug, icon: Icon }, place) => (
-              <li key={slug} className={cn(widthOf(place, guides.length), 'dex:col-span-1!')}>
+              <li key={slug} className={widthOf(place, guides.length)}>
                 <Link
                   href={guidePath(slug)}
-                  className='flex h-full lift gap-4 rounded-2xl border bg-muted/40 p-5 outline-none focus-visible:ring-2 focus-visible:ring-ring dex:translate-none dex:items-baseline dex:rounded-none dex:border-0 dex:border-b dex:bg-transparent dex:px-3 dex:py-3 dex:hover:bg-sun dex:hover:text-sun-foreground'
+                  className='flex h-full lift gap-4 rounded-2xl border bg-muted/40 p-5 outline-none focus-visible:ring-2 focus-visible:ring-ring'
                 >
-                  <Icon className='mt-0.5 size-5 shrink-0 text-primary dark:text-ring dex:hidden' />
-                  <span className='hidden w-8 shrink-0 font-mono text-xs dex:block'>{numberOf(slug)}</span>
-                  <span className='dex:grid dex:flex-1 dex:gap-x-6 dex:sm:grid-cols-[2fr_3fr] dex:sm:items-baseline'>
+                  <Icon className='mt-0.5 size-5 shrink-0 text-primary dark:text-ring' />
+                  <span>
                     <span className='block font-heading text-lg leading-tight font-extrabold'>{t(`guides.${slug}.title`)}</span>
-                    <span className='mt-1 block text-sm text-pretty text-muted-foreground dex:text-inherit'>{t(`guides.${slug}.about`)}</span>
+                    <span className='mt-1 block text-sm text-pretty text-muted-foreground'>{t(`guides.${slug}.about`)}</span>
                   </span>
                 </Link>
               </li>

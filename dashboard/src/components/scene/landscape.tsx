@@ -59,11 +59,9 @@ export function Landscape({ banner = false, under = false }: { banner?: boolean;
       className={cn(
         'pointer-events-none absolute inset-0 -z-10 overflow-hidden bg-linear-to-b from-dawn to-background',
         banner ? 'rounded-[inherit] to-130%' : 'to-85%',
-        // The other designs have one color there, and the playground keeps the season's sky on it
-        'playground:bg-canvas playground:bg-none planner:bg-canvas planner:bg-none dex:bg-canvas dex:bg-none',
       )}
     >
-      <div className='absolute inset-0 hidden dark:block planner:hidden dex:hidden'>
+      <div className='absolute inset-0 hidden dark:block'>
         {STARS.map(([left, top], index) => (
           <span
             key={left}
@@ -72,8 +70,8 @@ export function Landscape({ banner = false, under = false }: { banner?: boolean;
           />
         ))}
       </div>
-      <SeasonFar className={cn('planner:hidden dex:hidden', !banner && 'parallax [--depth:14rem]')} />
-      <div className={cn('absolute inset-0 dark:opacity-15 playground:hidden planner:hidden dex:hidden', !banner && 'parallax [--depth:12rem]')}>
+      <SeasonFar className={cn(!banner && 'parallax [--depth:14rem]')} />
+      <div className={cn('absolute inset-0 dark:opacity-15', !banner && 'parallax [--depth:12rem]')}>
         {CLOUDS.map(({ top, size, at, opacity }) => (
           <svg
             key={at}
@@ -89,10 +87,8 @@ export function Landscape({ banner = false, under = false }: { banner?: boolean;
         ))}
       </div>
       {/* Behind the hills, so what falls disappears behind them rather than at the bottom edge */}
-      <div className='absolute inset-0 playground:opacity-25 planner:hidden dex:hidden'>
-        <SeasonMoving />
-      </div>
-      <div className={cn('absolute inset-x-0 bottom-0 playground:hidden planner:hidden dex:hidden', under ? 'h-96' : 'h-full')}>
+      <SeasonMoving />
+      <div className={cn('absolute inset-x-0 bottom-0', under ? 'h-96' : 'h-full')}>
         <svg
           viewBox='0 0 1440 300'
           preserveAspectRatio='none'

@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl';
 
-import { BIG } from '@/components/designs/touched/hero';
+import { BIG } from '@/components/home/hero';
 import { Reveal } from '@/components/motion';
 import { Landscape } from '@/components/scene/landscape';
 import { PeekingMascot } from '@/components/scene/peeking-mascot';
@@ -14,7 +14,7 @@ const TITLE = 'font-heading text-4xl leading-[1.1] font-black tracking-tight tex
 export function EndScene({ season }: { season: ThemeName }) {
   const t = useTranslations();
   return (
-    <section className='sky-end relative isolate overflow-clip'>
+    <section className='relative isolate overflow-clip sky-end'>
       {/* The night's hills and stars in both themes, with the sky behind them showing through */}
       <div className='dark contents' data-season={season}>
         <div className='contents [--background:transparent] [--dawn:transparent]'>

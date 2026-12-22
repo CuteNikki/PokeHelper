@@ -1,7 +1,6 @@
 import { useTranslations } from 'next-intl';
 
 import { FEATURE_GRID, FeatureCard } from '@/components/feature-card';
-import { PickedList } from '@/components/overview/picked-list';
 import { SectionsSkeleton } from '@/components/overview/sections';
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/page-header';
@@ -22,7 +21,7 @@ export function OverviewSkeleton() {
     <>
       <PageHeader title={t('overview')} />
       <div className='mx-auto w-full max-w-5xl p-4 md:py-8' aria-busy>
-        <div className='canvas relative isolate flex items-center gap-5 rounded-3xl border p-6 sm:min-h-44 sm:p-8 sm:pr-48'>
+        <div className='relative isolate flex items-center gap-5 rounded-3xl border p-6 sm:min-h-44 sm:p-8 sm:pr-48'>
           <Landscape banner />
           <Skeleton className='size-16 shrink-0 rounded-2xl sm:size-20' />
           <div className='grid flex-1'>
@@ -43,7 +42,6 @@ export function OverviewSkeleton() {
           ))}
         </div>
         <div className='mt-6 grid grid-cols-1 gap-6'>
-          <PickedList />
           <SectionsSkeleton />
         </div>
         {FEATURE_GROUPS.map((group) => (

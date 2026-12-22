@@ -7,7 +7,7 @@ import { usePathname } from 'next/navigation';
 export function Ground({ season, children }: { season: ThemeName; children: React.ReactNode }) {
   const isNight = usePathname() === '/';
   return (
-    <div className={isNight ? 'dark bg-background text-foreground' : undefined} data-season={isNight ? season : undefined}>
+    <div className={isNight ? 'dark bg-background text-foreground [&>footer]:border-t-0' : undefined} data-season={isNight ? season : undefined}>
       {children}
     </div>
   );

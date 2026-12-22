@@ -22,19 +22,11 @@ export function Hero({
   return (
     <>
       {/* Up to the top, under the header, which lets it through */}
-      <div className='canvas relative isolate -mt-14 pt-14'>
+      <div className='relative isolate -mt-14 pt-14'>
         <Landscape under />
-        <div className={cn('shell pt-14 pb-40 sm:pt-20 playground:pb-14 planner:pt-12 planner:pb-10 dex:pt-14 dex:pb-12', className)}>{heading}</div>
+        <div className={cn('shell pt-14 pb-40 sm:pt-20', className)}>{heading}</div>
       </div>
-      <div
-        className={cn(
-          'relative shell pb-14 sm:pb-20 playground:pt-10 planner:pt-10 dex:pt-10',
-          raised && '-mt-14 playground:mt-0 planner:mt-0 dex:mt-0',
-          className,
-        )}
-      >
-        {children}
-      </div>
+      <div className={cn('relative shell pb-14 sm:pb-20', raised && '-mt-14', className)}>{children}</div>
     </>
   );
 }

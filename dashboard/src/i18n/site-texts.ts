@@ -11,7 +11,6 @@ export const SITE_TEXTS = [
   'crash',
   'dashboard',
   'demos',
-  'designs',
   'docs',
   'guides',
   'home',

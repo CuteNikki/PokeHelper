@@ -9,7 +9,7 @@ import { Shortcut } from '@/components/shortcut';
 import { Button } from '@/components/ui/button';
 import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 
-export interface SearchEntry {
+interface Entry {
   title: string;
   about: string;
   /** Also searched, but not shown. */
@@ -19,7 +19,7 @@ export interface SearchEntry {
 
 export interface SearchGroup {
   label: string;
-  entries: SearchEntry[];
+  entries: Entry[];
 }
 
 /** Lowercase and without accents, so `pokedex` finds the Pokédex. */
@@ -28,7 +28,7 @@ const simple = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').to
 const wordsOf = (text: string) => simple(text).match(/[\p{L}\p{N}]+/gu) ?? [];
 
 /** How well an entry fits, from 0 to 1. Every word has to be in it, and titles count more than what's said about them. */
-export function fit({ title, about, topic = '' }: SearchEntry, search: string) {
+function fit({ title, about, topic = '' }: Entry, search: string) {
   const words = wordsOf(search);
   const inTitle = wordsOf(title);
   if (words.join(' ') === inTitle.join(' ')) return 1;

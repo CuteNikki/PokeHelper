@@ -21,7 +21,7 @@ const POKEMON = [
 type State = 'open' | 'solved' | 'gaveUp';
 
 /** The bot's guessing game, to play right here. */
-export function GuessGame({ onSolved, className }: { onSolved?: () => void; className?: string }) {
+export function GuessGame() {
   const t = useTranslations('demos.guess');
   const locale = useLocale();
   const [index, setIndex] = useState(0);
@@ -43,15 +43,13 @@ export function GuessGame({ onSolved, className }: { onSolved?: () => void; clas
     }
     const answer = guess.trim();
     if (!answer) return;
-    if (Object.values(names).some((accepted) => accepted.toLowerCase() === answer.toLowerCase())) {
-      setState('solved');
-      onSolved?.();
-    } else setWrong(answer);
+    if (Object.values(names).some((accepted) => accepted.toLowerCase() === answer.toLowerCase())) setState('solved');
+    else setWrong(answer);
     setGuess('');
   };
 
   return (
-    <form onSubmit={submit} className={cn('mx-auto grid w-full max-w-sm gap-4', className)}>
+    <form onSubmit={submit} className='mx-auto grid w-full max-w-sm gap-4'>
       <div className='relative aspect-square w-full overflow-hidden rounded-2xl shadow-xl shadow-primary/10'>
         <Image src={`/pictures/guess-${picture}-hidden.webp`} fill sizes='24rem' alt={t('silhouette')} />
         <Image

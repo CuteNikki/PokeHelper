@@ -9,7 +9,7 @@ import { order } from '@/lib/order';
 
 export const BIG = 'h-12 rounded-xl px-6 text-base';
 
-/** The current first screen, with a chat that's already going. */
+/** The first screen: what the bot is, and a chat it's in. */
 export function HomeHero() {
   const t = useTranslations();
   return (
@@ -34,7 +34,7 @@ export function HomeHero() {
         </div>
         <div className='relative reveal-load lg:mt-28' style={order(3)}>
           <PeekingMascot className='absolute right-8 bottom-full w-36 sm:right-14' />
-          <GeneralChat start={3} />
+          <GeneralChat />
         </div>
       </div>
     </section>

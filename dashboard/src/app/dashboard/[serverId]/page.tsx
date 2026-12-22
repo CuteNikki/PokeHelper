@@ -9,7 +9,6 @@ import { PageHeader } from '@/components/page-header';
 import { Landscape } from '@/components/scene/landscape';
 import { PeekingMascot } from '@/components/scene/peeking-mascot';
 import { ServerIcon } from '@/components/server-icon';
-import { PickedList } from '@/components/overview/picked-list';
 import { Attention, Glance, LatestCases, LatestChanges } from '@/components/overview/sections';
 import { fetchCaseList, fetchFeatures, fetchHistory, fetchInsights, fetchOverview } from '@/lib/bot';
 import { orNotModerator } from '@/lib/cases';
@@ -48,7 +47,7 @@ export default async function Page({ params }: PageProps<'/dashboard/[serverId]'
     <>
       <PageHeader title={t('dashboard.overview')} />
       <div className='mx-auto w-full max-w-5xl p-4 md:py-8'>
-        <div className='canvas relative isolate flex reveal-load items-center gap-5 rounded-3xl border p-6 sm:min-h-44 sm:p-8 sm:pr-48'>
+        <div className='relative isolate flex reveal-load items-center gap-5 rounded-3xl border p-6 sm:min-h-44 sm:p-8 sm:pr-48'>
           <Landscape banner />
           <ServerIcon name={server.name} icon={server.icon} className='size-16 rounded-2xl text-xl sm:size-20' />
           <div className='min-w-0'>
@@ -83,7 +82,6 @@ export default async function Page({ params }: PageProps<'/dashboard/[serverId]'
           ))}
         </div>
         <div className='mt-6 grid reveal-load grid-cols-1 gap-6' style={order(1)}>
-          <PickedList serverId={serverId} features={features} />
           <Attention server={server} waiting={waiting} features={features} />
           <Glance server={server} insights={insights} />
           <div className={cases ? 'grid grid-cols-1 gap-6 lg:grid-cols-2' : 'grid grid-cols-1'}>

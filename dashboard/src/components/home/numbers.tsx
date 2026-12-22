@@ -3,7 +3,7 @@ import { getFormatter, getTranslations } from 'next-intl/server';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
 
-import { Title } from '@/components/designs/touched/hero';
+import { Title } from '@/components/home/hero';
 import { Reveal } from '@/components/motion';
 import { ServerIcon } from '@/components/server-icon';
 import { Skeleton } from '@/components/ui/skeleton';

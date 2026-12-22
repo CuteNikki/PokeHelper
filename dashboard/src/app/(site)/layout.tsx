@@ -1,25 +1,21 @@
-import { HeaderSearch } from '@/components/designs/dex/header-search';
-import { Ground } from '@/components/designs/touched/ground';
-import { searchGroups } from '@/components/docs/search-groups';
 import { Account } from '@/components/site/account';
 import { SiteFooter } from '@/components/site/footer';
+import { Ground } from '@/components/site/ground';
 import { SiteHeader } from '@/components/site/header';
 import { CONTENT_ID } from '@/components/skip-link';
-import { currentDesign } from '@/lib/current-design';
 import { currentSeason } from '@/lib/season';
 
 /** The pages that aren't about one server. */
 export default async function SiteLayout({ children }: LayoutProps<'/'>) {
-  const design = await currentDesign();
-  const isDex = design === 'dex';
-  const footer = <SiteFooter />;
   return (
     <div className='flex min-h-svh flex-col'>
-      <SiteHeader account={<Account />} search={isDex && <HeaderSearch groups={await searchGroups()} />} />
+      <SiteHeader account={<Account />} />
       <main id={CONTENT_ID} tabIndex={-1} className='flex-1 scroll-mt-14 outline-none'>
         {children}
       </main>
-      {design === 'horizon' ? <Ground season={await currentSeason()}>{footer}</Ground> : footer}
+      <Ground season={await currentSeason()}>
+        <SiteFooter />
+      </Ground>
     </div>
   );
 }
