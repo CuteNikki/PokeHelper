@@ -25,7 +25,9 @@ import {
 
 import { alertName } from 'settings/socialAlerts';
 
+import { RecentCache } from 'utility/cache';
 import { DiscordLimits } from 'utility/discordLimits';
+import { MINUTE, SECOND } from 'utility/duration';
 import { guildTranslate, type Translate } from 'utility/i18next';
 import { ALERT_PERMISSIONS, ALERT_POSTS, alertPlatforms, itemsOutNow, MAX_SOCIAL_ALERTS, MAX_SOURCE_LENGTH } from 'utility/socialAlerts';
 import {
@@ -98,9 +100,19 @@ async function load(guild: Guild, alertId: string): Promise<SocialAlert> {
   return alert;
 }
 
+/** What sources had lately, as the page asks each time it's opened or saved and only shows it as an example. */
+const recentItems = new RecentCache<FeedItem[]>(200, 10 * MINUTE);
+/** The longest the page waits for a source, in milliseconds. What it answers later is there the next time. */
+const EXAMPLE_WAIT = 2 * SECOND;
+
+async function itemsForExample({ platform, source }: SocialAlert): Promise<FeedItem[]> {
+  const items = recentItems.get(`${platform}:${source}`, () => fetchItems(platform, source, () => false)).catch((): FeedItem[] => []);
+  return Promise.race([items, Bun.sleep(EXAMPLE_WAIT).then((): FeedItem[] => [])]);
+}
+
 /** Something to show the messages with: the newest of each kind the source has, or made up when it can't be read now. */
 async function examples(alert: SocialAlert, t: Translate): Promise<Record<AlertMessageKind, FeedItem>> {
-  const items = await fetchItems(alert.platform, alert.source, () => false).catch((): FeedItem[] => []);
+  const items = await itemsForExample(alert);
   const madeUp: FeedItem = {
     id: 'example',
     kind: alert.platform === 'kick' ? 'stream' : 'video',
