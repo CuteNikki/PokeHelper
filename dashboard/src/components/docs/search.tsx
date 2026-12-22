@@ -93,8 +93,11 @@ export function DocsSearch({ groups, className }: { groups: SearchGroup[]; class
                       router.push(href);
                     }}
                   >
-                    <span className='shrink-0'>{title}</span>
-                    <span className='truncate text-muted-foreground'>{about}</span>
+                    {/* Phones have no room for both beside each other */}
+                    <span className='flex min-w-0 flex-1 gap-x-2 max-sm:flex-col'>
+                      <span className='sm:shrink-0'>{title}</span>
+                      <span className='truncate text-muted-foreground'>{about}</span>
+                    </span>
                   </CommandItem>
                 ))}
               </CommandGroup>
