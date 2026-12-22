@@ -1,7 +1,7 @@
-import { describe, expect, test } from 'bun:test';
+import { afterEach, describe, expect, spyOn, test } from 'bun:test';
 
 import { DiscordLimits } from 'utility/discordLimits';
-import { componentsOf, isNote, postOf, sortFiles, uploadsOf } from 'utility/modmail/content';
+import { componentsOf, downloadFiles, isNote, postOf, sortFiles } from 'utility/modmail/content';
 import { webhookName } from 'utility/modmail/webhook';
 
 const file = (name: string, size = 100, contentType: string | null = 'image/png') => ({
@@ -70,10 +70,27 @@ describe('componentsOf', () => {
     expect(texts(DiscordLimits.messageTextLength)).toBe(1);
   });
 
-  test('shows every file it uploads', () => {
+  test('shows every file', () => {
     const { files } = sortFiles([file('a.png'), file('a.png'), file('b.pdf', 1, 'application/pdf')]);
     const shown = JSON.stringify(componentsOf({ text: '', files }, null).components.map((component) => component.toJSON()));
-    for (const { name } of uploadsOf(files)) expect(shown).toContain(`attachment://${name}`);
+    for (const { name } of files) expect(shown).toContain(`attachment://${name}`);
+  });
+});
+
+describe('downloadFiles', () => {
+  const answer = (response: Response) =>
+    spyOn(globalThis, 'fetch').mockImplementation(Object.assign(() => Promise.resolve(response), { preconnect: fetch.preconnect }));
+  afterEach(() => spyOn(globalThis, 'fetch').mockRestore());
+
+  test('has what is in the file, under the name it is shown by', async () => {
+    answer(new Response('picture'));
+    const [upload] = await downloadFiles(sortFiles([file('my file.png')]).files);
+    expect(upload).toEqual({ name: 'my_file.png', attachment: Buffer.from('picture') });
+  });
+
+  test("throws instead of taking an error's text for the file", () => {
+    answer(new Response('This content is no longer available.', { status: 404 }));
+    expect(downloadFiles(sortFiles([file('a.png')]).files)).rejects.toThrow('404');
   });
 });
 

@@ -1,6 +1,7 @@
 import { type Attachment, FileBuilder, MediaGalleryBuilder, type Message, MessageFlags, subtext, TextDisplayBuilder } from 'discord.js';
 
 import { DiscordLimits } from 'utility/discordLimits';
+import { SECOND } from 'utility/duration';
 import type { Translate } from 'utility/i18next';
 
 /**
@@ -77,8 +78,21 @@ export function readMessage(message: Message, t: Translate): PassedMessage | nul
   return text || files.length > 0 ? { text, files } : null;
 }
 
-/** The files to send with a message. */
-export const uploadsOf = (files: PassedFile[]) => files.map((file) => ({ attachment: file.url, name: file.name }));
+/** How long downloading a file may take. */
+const DOWNLOAD_TIME = 30 * SECOND;
+
+/**
+ * The files to send with a message, downloaded. Throws if one can't be, as discord.js would send whatever came back in its place, like
+ * an error page called screenshot.png.
+ */
+export const downloadFiles = (files: PassedFile[]) =>
+  Promise.all(
+    files.map(async ({ name, url }) => {
+      const response = await fetch(url, { signal: AbortSignal.timeout(DOWNLOAD_TIME) });
+      if (!response.ok) throw new Error(`Discord answered ${response.status} for the file ${name}`);
+      return { attachment: Buffer.from(await response.arrayBuffer()), name };
+    }),
+  );
 
 /** A message made of components: a small line above, the text and the files. The line goes when the text needs all the room there is. */
 export function componentsOf({ text, files }: PassedMessage, above: string | null) {

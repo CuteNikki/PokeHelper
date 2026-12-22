@@ -5,7 +5,7 @@ import { forgetTalkMessages, getMessageByDm, getMessageInThread, type GuildModma
 import { fetchChannel, isDiscordError } from 'utility/discord';
 import { guildTranslate } from 'utility/i18next';
 import { logger } from 'utility/logger';
-import { componentsOf, isNote, postOf, readMessage, uploadsOf } from 'utility/modmail/content';
+import { componentsOf, downloadFiles, isNote, postOf, readMessage } from 'utility/modmail/content';
 import { modmailNotice, senderLine } from 'utility/modmail/view';
 import { editPosted, postAs } from 'utility/modmail/webhook';
 
@@ -48,7 +48,10 @@ export async function passToStaff(guild: Guild, talk: ModmailTalk, message: Mess
   try {
     const thread = await findThread(guild.client, talk);
     if (!thread) throw new Error(`The modmail thread ${talk.threadId} is gone`);
-    const posted = await postAs(thread, message.author, { ...postOf(passed, await replyLine(guild, thread.id, message)), files: uploadsOf(passed.files) });
+    const posted = await postAs(thread, message.author, {
+      ...postOf(passed, await replyLine(guild, thread.id, message)),
+      files: await downloadFiles(passed.files),
+    });
     await recordTalkMessage({ talkId: talk.id, threadMessageId: posted.id, dmMessageId: message.id, fromMember: true }, message.createdAt);
     await mark(message, 'sent');
     return true;
@@ -76,7 +79,7 @@ export async function passToMember(guild: Guild, talk: ModmailTalk, config: Pick
     const answered = await dmOf(message);
     const sent = await user.send({
       ...componentsOf(passed, above),
-      files: uploadsOf(passed.files),
+      files: await downloadFiles(passed.files),
       allowedMentions: { parse: [] },
       ...(answered && { reply: { messageReference: answered, failIfNotExists: false } }),
     });
