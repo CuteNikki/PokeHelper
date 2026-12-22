@@ -3928,6 +3928,18 @@
         "name": "Current design",
         "about": "The website as it is today"
       },
+      "polished": {
+        "name": "Polished",
+        "about": "The website as it is, tidied up"
+      },
+      "horizon": {
+        "name": "Day to night",
+        "about": "The day passes while you scroll"
+      },
+      "colorful": {
+        "name": "Colorful",
+        "about": "Every feature in its own color"
+      },
       "playground": {
         "name": "Playground",
         "about": "Try the bot on the page before adding it"

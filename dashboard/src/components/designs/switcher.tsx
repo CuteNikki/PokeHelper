@@ -7,7 +7,7 @@ import { startTransition } from 'react';
 import { setDesign } from '@/components/designs/actions';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { type Design, DESIGNS } from '@/lib/designs';
+import { type Design, OFFERED } from '@/lib/designs';
 
 /** Switches between the website's designs on any page, to compare them. Only for choosing one, not for visitors. */
 export function DesignSwitcher({ design }: { design: Design }) {
@@ -27,7 +27,7 @@ export function DesignSwitcher({ design }: { design: Design }) {
       </DropdownMenuTrigger>
       <DropdownMenuContent side='left' align='center' className='w-72'>
         <DropdownMenuRadioGroup value={design} onValueChange={(value) => startTransition(() => setDesign(value as Design))}>
-          {DESIGNS.map((name) => (
+          {OFFERED.map((name) => (
             <DropdownMenuRadioItem key={name} value={name}>
               <span className='grid'>
                 <span className='font-medium'>{t(`${name}.name`)}</span>

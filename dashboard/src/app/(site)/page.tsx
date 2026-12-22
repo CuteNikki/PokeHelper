@@ -9,6 +9,7 @@ import { Suspense } from 'react';
 import { DexHome } from '@/components/designs/dex/home';
 import { PlannerHome } from '@/components/designs/planner/home';
 import { PlaygroundHome } from '@/components/designs/playground/home';
+import { ColorfulHome, HorizonHome, PolishedHome } from '@/components/designs/touched/homes';
 import { CountingChat, GeneralChat, RankChat, RoleChat, TicketChat } from '@/components/home/chats';
 import { GuessGame } from '@/components/home/guess-game';
 import { Landscape } from '@/components/scene/landscape';
@@ -205,7 +206,15 @@ function CurrentHome() {
 }
 
 /** The home page of each design. */
-const HOMES: Record<Design, React.ComponentType> = { current: CurrentHome, playground: PlaygroundHome, planner: PlannerHome, dex: DexHome };
+const HOMES: Record<Design, React.ComponentType | (() => Promise<React.ReactNode>)> = {
+  current: CurrentHome,
+  polished: PolishedHome,
+  horizon: HorizonHome,
+  colorful: ColorfulHome,
+  playground: PlaygroundHome,
+  planner: PlannerHome,
+  dex: DexHome,
+};
 
 export default async function Page() {
   const Home = HOMES[await currentDesign()];

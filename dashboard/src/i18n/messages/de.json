@@ -3928,6 +3928,18 @@
         "name": "Aktuelles Design",
         "about": "Die Website, wie sie heute ist"
       },
+      "polished": {
+        "name": "Poliert",
+        "about": "Die Website, wie sie ist, nur aufgeräumt"
+      },
+      "horizon": {
+        "name": "Tag zu Nacht",
+        "about": "Beim Scrollen vergeht der Tag"
+      },
+      "colorful": {
+        "name": "Bunt",
+        "about": "Jede Funktion in ihrer eigenen Farbe"
+      },
       "playground": {
         "name": "Playground",
         "about": "Den Bot auf der Seite ausprobieren, bevor man ihn hinzufügt"
