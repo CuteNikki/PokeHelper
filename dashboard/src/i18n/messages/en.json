@@ -3928,17 +3928,9 @@
         "name": "Current design",
         "about": "The website as it is today"
       },
-      "polished": {
-        "name": "Polished",
-        "about": "The website as it is, tidied up"
-      },
       "horizon": {
         "name": "Day to night",
         "about": "Tidied up, with a night sky at the end"
-      },
-      "colorful": {
-        "name": "Colorful",
-        "about": "Every feature in its own color"
       },
       "playground": {
         "name": "Playground",

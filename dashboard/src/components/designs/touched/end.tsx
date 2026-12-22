@@ -10,24 +10,6 @@ import type { ThemeName } from 'bot/api';
 const WHITE = 'bg-white text-[#2c3aa5] hover:bg-white/90';
 const TITLE = 'font-heading text-4xl leading-[1.1] font-black tracking-tight text-balance sm:text-5xl';
 
-/** The last card, in the bot's blue. */
-export function EndCard() {
-  const t = useTranslations();
-  return (
-    <Reveal className='shell py-20 sm:py-28'>
-      {/* Clipped, not hidden: a hidden overflow can be scrolled, and the mascot's lower part, cut off below its edge, would be scrolled into view */}
-      <div className='relative reveal-item overflow-clip rounded-3xl bg-linear-to-br from-[#2c3aa5] to-[#4f74e8] px-6 pt-12 pb-40 text-white sm:p-16 sm:pb-16'>
-        <h2 className={`max-w-xl ${TITLE}`}>{t('home.end.title')}</h2>
-        <p className='mt-4 mb-8 max-w-md text-lg text-white/85'>{t('home.end.text')}</p>
-        <Button asChild className={`${BIG} ${WHITE}`}>
-          <a href='/invite'>{t('common.addToDiscord')}</a>
-        </Button>
-        <PeekingMascot className='absolute right-1/2 bottom-0 translate-x-1/2 sm:right-16 sm:translate-x-0 lg:right-28' />
-      </div>
-    </Reveal>
-  );
-}
-
 /** The end of the day: the sky gets dark, or light again in the dark theme, over the same hills as on the first screen. The footer is their ground. */
 export function EndScene({ season }: { season: ThemeName }) {
   const t = useTranslations();

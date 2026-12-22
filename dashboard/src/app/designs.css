@@ -186,20 +186,6 @@
   background: linear-gradient(in oklab, var(--sky-dusk), #2b2560 40%, #59407f 62%, #a95f83 78%, #e59a7c);
 }
 
-/* A feature's own color, from its --hue: a pale or deep surface with text on it that's always as easy to read */
-.tone {
-  --muted-foreground: oklch(0.42 0.045 var(--hue));
-  --tone-text: oklch(0.45 0.15 var(--hue));
-  background: oklch(0.94 0.045 var(--hue));
-}
-.dark .tone {
-  --muted-foreground: oklch(0.83 0.035 var(--hue));
-  --tone-text: oklch(0.85 0.1 var(--hue));
-  background: oklch(0.28 0.045 var(--hue));
-}
-.text-tone {
-  color: var(--tone-text);
-}
 /* The footer is the ground of the night above it, so there's no line between them. Pages that end in another way keep it */
 body:has(.sky-end) footer {
   border-top: 0;
