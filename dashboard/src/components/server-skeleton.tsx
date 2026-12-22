@@ -1,44 +1,51 @@
-import { AdminServerSkeleton } from '@/components/admin/server-page';
-import { AdminServersSkeleton } from '@/components/admin/servers-page';
+'use client';
+
+import dynamic from 'next/dynamic';
+
 import { AppSidebarSkeleton } from '@/components/app-sidebar';
-import { OverviewSkeleton } from '@/components/dashboard-skeletons';
-import { BirthdaysSkeleton } from '@/components/birthdays-page';
-import { BotLookSkeleton } from '@/components/bot-look-page';
-import { CountingSkeleton } from '@/components/counting-page';
-import { CustomMessagesSkeleton } from '@/components/custom-messages/list-page';
-import { CustomMessageSkeleton } from '@/components/custom-messages/message-page';
-import { LevelingMessagesSkeleton } from '@/components/leveling-messages-page';
-import { LevelingSkeleton } from '@/components/leveling-page';
-import { LogsSkeleton } from '@/components/logs-page';
-import { GiveawaySkeleton } from '@/components/giveaways/giveaway-page';
-import { GiveawaysSkeleton } from '@/components/giveaways/list-page';
-import { RoleMenuSkeleton } from '@/components/role-menus/menu-page';
-import { RoleMenusSkeleton } from '@/components/role-menus/list-page';
-import { RoleToolsSkeleton } from '@/components/role-tools-page';
-import { StarboardSkeleton } from '@/components/starboard-page';
-import { SuggestionsSkeleton } from '@/components/suggestions-page';
-import { SuggestionSkeleton } from '@/components/suggestions/suggestion-page';
-import { StickySkeleton } from '@/components/sticky-page';
-import { SocialAlertSkeleton } from '@/components/social-alerts/alert-page';
-import { SocialAlertsSkeleton } from '@/components/social-alerts/list-page';
-import { StatsChannelsSkeleton } from '@/components/stats-channels-page';
-import { TempVoiceSkeleton } from '@/components/temporary-voice-page';
-import { TicketPanelsSkeleton } from '@/components/tickets/list-page';
-import { TicketPanelSkeleton } from '@/components/tickets/panel-page';
-import { TicketTypeSkeleton } from '@/components/tickets/type-page';
-import { AwaySkeleton } from '@/components/me/away-page';
-import { BirthdaySkeleton } from '@/components/me/birthday-page';
-import { FriendCodesSkeleton } from '@/components/me/friend-codes-page';
-import { MeOverviewSkeleton } from '@/components/me/overview';
-import { PrivacySkeleton } from '@/components/me/privacy-page';
-import { ReminderSkeleton } from '@/components/me/reminder-page';
-import { RemindersSkeleton } from '@/components/me/reminders-page';
 import { ByPage, ByPlace } from '@/components/by-page';
 import { CONTENT_ID } from '@/components/skip-link';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
-import { WelcomeSkeleton } from '@/components/welcome-page';
-import { TagsSkeleton } from '@/components/tags/list-page';
-import { TagSkeleton } from '@/components/tags/tag-page';
+
+/*
+ * Each loads only once it's shown. This is there for every page of the dashboard, so importing them normally would make each page load all others.
+ */
+const AdminServerSkeleton = dynamic(() => import('@/components/admin/server-page').then((page) => page.AdminServerSkeleton));
+const AdminServersSkeleton = dynamic(() => import('@/components/admin/servers-page').then((page) => page.AdminServersSkeleton));
+const BirthdaysSkeleton = dynamic(() => import('@/components/birthdays-page').then((page) => page.BirthdaysSkeleton));
+const BotLookSkeleton = dynamic(() => import('@/components/bot-look-page').then((page) => page.BotLookSkeleton));
+const CountingSkeleton = dynamic(() => import('@/components/counting-page').then((page) => page.CountingSkeleton));
+const CustomMessagesSkeleton = dynamic(() => import('@/components/custom-messages/list-page').then((page) => page.CustomMessagesSkeleton));
+const CustomMessageSkeleton = dynamic(() => import('@/components/custom-messages/message-page').then((page) => page.CustomMessageSkeleton));
+const GiveawaySkeleton = dynamic(() => import('@/components/giveaways/giveaway-page').then((page) => page.GiveawaySkeleton));
+const GiveawaysSkeleton = dynamic(() => import('@/components/giveaways/list-page').then((page) => page.GiveawaysSkeleton));
+const LevelingMessagesSkeleton = dynamic(() => import('@/components/leveling-messages-page').then((page) => page.LevelingMessagesSkeleton));
+const LevelingSkeleton = dynamic(() => import('@/components/leveling-page').then((page) => page.LevelingSkeleton));
+const LogsSkeleton = dynamic(() => import('@/components/logs-page').then((page) => page.LogsSkeleton));
+const AwaySkeleton = dynamic(() => import('@/components/me/away-page').then((page) => page.AwaySkeleton));
+const BirthdaySkeleton = dynamic(() => import('@/components/me/birthday-page').then((page) => page.BirthdaySkeleton));
+const FriendCodesSkeleton = dynamic(() => import('@/components/me/friend-codes-page').then((page) => page.FriendCodesSkeleton));
+const MeOverviewSkeleton = dynamic(() => import('@/components/me/overview').then((page) => page.MeOverviewSkeleton));
+const PrivacySkeleton = dynamic(() => import('@/components/me/privacy-page').then((page) => page.PrivacySkeleton));
+const ReminderSkeleton = dynamic(() => import('@/components/me/reminder-page').then((page) => page.ReminderSkeleton));
+const RemindersSkeleton = dynamic(() => import('@/components/me/reminders-page').then((page) => page.RemindersSkeleton));
+const RoleMenusSkeleton = dynamic(() => import('@/components/role-menus/list-page').then((page) => page.RoleMenusSkeleton));
+const RoleMenuSkeleton = dynamic(() => import('@/components/role-menus/menu-page').then((page) => page.RoleMenuSkeleton));
+const RoleToolsSkeleton = dynamic(() => import('@/components/role-tools-page').then((page) => page.RoleToolsSkeleton));
+const SocialAlertSkeleton = dynamic(() => import('@/components/social-alerts/alert-page').then((page) => page.SocialAlertSkeleton));
+const SocialAlertsSkeleton = dynamic(() => import('@/components/social-alerts/list-page').then((page) => page.SocialAlertsSkeleton));
+const StarboardSkeleton = dynamic(() => import('@/components/starboard-page').then((page) => page.StarboardSkeleton));
+const StatsChannelsSkeleton = dynamic(() => import('@/components/stats-channels-page').then((page) => page.StatsChannelsSkeleton));
+const StickySkeleton = dynamic(() => import('@/components/sticky-page').then((page) => page.StickySkeleton));
+const SuggestionsSkeleton = dynamic(() => import('@/components/suggestions-page').then((page) => page.SuggestionsSkeleton));
+const SuggestionSkeleton = dynamic(() => import('@/components/suggestions/suggestion-page').then((page) => page.SuggestionSkeleton));
+const TagsSkeleton = dynamic(() => import('@/components/tags/list-page').then((page) => page.TagsSkeleton));
+const TagSkeleton = dynamic(() => import('@/components/tags/tag-page').then((page) => page.TagSkeleton));
+const TempVoiceSkeleton = dynamic(() => import('@/components/temporary-voice-page').then((page) => page.TempVoiceSkeleton));
+const TicketPanelsSkeleton = dynamic(() => import('@/components/tickets/list-page').then((page) => page.TicketPanelsSkeleton));
+const TicketPanelSkeleton = dynamic(() => import('@/components/tickets/panel-page').then((page) => page.TicketPanelSkeleton));
+const TicketTypeSkeleton = dynamic(() => import('@/components/tickets/type-page').then((page) => page.TicketTypeSkeleton));
+const WelcomeSkeleton = dynamic(() => import('@/components/welcome-page').then((page) => page.WelcomeSkeleton));
 
 /** Their own settings before the sidebar is there, with the coming page's own skeleton. */
 function MeSkeleton() {
@@ -75,10 +82,15 @@ function AdminSkeleton() {
   );
 }
 
-/** A server's page before its sidebar is there, with the coming page's own skeleton. Or their own settings, which are in the same place. */
-export const ServerSkeleton = () => <ByPlace server={<ServerPageSkeleton />} me={<MeSkeleton />} admin={<AdminSkeleton />} />;
+/**
+ * A server's page before its sidebar is there, with the coming page's own skeleton. Or their own settings, which are in the same place.
+ * The overview's comes from the server, as it's the first one shown and nothing in it needs the browser.
+ */
+export const ServerSkeleton = ({ overview }: { overview: React.ReactNode }) => (
+  <ByPlace server={<ServerPageSkeleton overview={overview} />} me={<MeSkeleton />} admin={<AdminSkeleton />} />
+);
 
-function ServerPageSkeleton() {
+function ServerPageSkeleton({ overview }: { overview: React.ReactNode }) {
   return (
     <SidebarProvider>
       <AppSidebarSkeleton />
@@ -114,7 +126,7 @@ function ServerPageSkeleton() {
             'tickets/*': <TicketPanelSkeleton />,
             'tickets/*/*': <TicketTypeSkeleton />,
           }}
-          fallback={<OverviewSkeleton />}
+          fallback={overview}
         />
       </SidebarInset>
     </SidebarProvider>
