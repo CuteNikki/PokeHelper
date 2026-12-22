@@ -41,9 +41,13 @@ export function GuideVideo({ base, name, label, className }: { base: string; nam
     const element = video.current;
     if (!element) return;
     // Browsers may refuse to play, like to save data, and then it stays on its still
-    if (playing && inView) element.play().catch(() => setChosen(false));
-    else element.pause();
-  }, [playing, inView, theme]);
+    if (playing && inView) {
+      element.play().catch((error: unknown) => {
+        // Paused or replaced before it started, like after scrolling past it, isn't refused
+        if (!(error instanceof DOMException && error.name === 'AbortError')) setChosen(false);
+      });
+    } else element.pause();
+  }, [playing, inView, language, theme]);
 
   return (
     <div ref={frame} role='group' aria-label={label} className={cn('relative overflow-hidden', className)}>
@@ -62,7 +66,7 @@ export function GuideVideo({ base, name, label, className }: { base: string; nam
       ))}
       {theme && (
         <video
-          key={theme}
+          key={`${language}-${theme}`}
           ref={video}
           src={sourceOf(base, name, language, theme, 'mp4')}
           poster={sourceOf(base, name, language, theme, 'webp')}
