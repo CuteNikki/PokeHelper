@@ -30,7 +30,7 @@ const SHOWN_ROLES = 2;
 const LOADING = { rows: 6, columns: 4 };
 
 /** A role's color dot, with a faint ring, so white and black ones still show. */
-const DOT = 'size-2.5 shrink-0 rounded-full bg-muted-foreground/40 ring-1 ring-foreground/15 ring-inset';
+const DOT = 'size-2.5 shrink-0 rounded-full bg-muted-foreground/40 ring-1 ring-foreground/40 ring-inset';
 
 export const roleColor = (color: number) => (color ? `#${color.toString(16).padStart(6, '0')}` : undefined);
 
@@ -65,7 +65,7 @@ function RoleChip({ role }: { role: AdminRole }) {
     <span className='flex max-w-full min-w-0 items-center gap-1 rounded-full border px-2 text-xs leading-5'>
       <span
         aria-hidden
-        className='size-2 shrink-0 rounded-full bg-muted-foreground/40 ring-1 ring-foreground/15 ring-inset'
+        className='size-2 shrink-0 rounded-full bg-muted-foreground/40 ring-1 ring-foreground/40 ring-inset'
         style={{ backgroundColor: roleColor(role.color) }}
       />
       <span className='truncate'>{role.name}</span>
@@ -93,7 +93,7 @@ function Member({ member, roles }: { member: AdminMember; roles: Map<string, Adm
           <span className='flex min-w-0 items-center gap-1.5'>
             <span className='truncate text-sm font-medium'>{name}</span>
             {member.isBot && (
-              <span className='shrink-0 rounded-sm bg-primary px-1 text-[0.625rem] leading-4 font-semibold text-primary-foreground'>{t('bot')}</span>
+              <span className='shrink-0 rounded-sm bg-primary px-1 text-xs leading-4 font-semibold text-primary-foreground'>{t('bot')}</span>
             )}
           </span>
           <span className='truncate text-xs text-muted-foreground'>{member.username}</span>

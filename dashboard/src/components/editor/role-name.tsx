@@ -11,9 +11,9 @@ export function RoleName({ role }: { role: Role }) {
   const icon = role.icon ?? (role.emoji ? twemojiUrl(role.emoji) : null);
   return (
     <span className='flex min-w-0 items-center gap-2'>
-      {/* One without a color gets the muted one, like Discord's gray */}
+      {/* With an edge, as a role can be as dark as the page. One without a color gets the muted one, like Discord's gray */}
       <span
-        className={cn('size-2.5 shrink-0 rounded-full', !role.color && 'bg-muted-foreground')}
+        className={cn('size-2.5 shrink-0 rounded-full ring-1 ring-foreground/40 ring-inset', !role.color && 'bg-muted-foreground')}
         style={role.color ? { backgroundColor: toHex(role.color) } : undefined}
       />
       <span className='truncate'>{role.name}</span>
