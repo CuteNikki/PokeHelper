@@ -108,8 +108,8 @@ export function TargetPicker({ kind, server, picked, max, givable = false, speci
       <PopoverContent aria-label={t(kind === 'role' ? 'addRole' : 'addChannel')} align='start' className='w-72 gap-0 p-0'>
         <Command filter={searchByName}>
           <CommandInput placeholder={t(kind === 'role' ? 'searchRole' : everyChannel ? 'searchTextChannel' : 'searchChannel')} />
+          <CommandEmpty>{t('none')}</CommandEmpty>
           <CommandList>
-            <CommandEmpty>{t('none')}</CommandEmpty>
             {special.length > 0 && <CommandGroup>{special.map((entry) => item(entry.id, entry.name, undefined, entry.label))}</CommandGroup>}
             {kind === 'role' ? (
               <CommandGroup>{roles.map((role) => item(role.id, role.name))}</CommandGroup>

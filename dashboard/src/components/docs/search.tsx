@@ -79,8 +79,8 @@ export function DocsSearch({ groups, className }: { groups: SearchGroup[]; class
       <CommandDialog open={open} onOpenChange={setOpen} title={t('button')} description={t('about')} className='sm:max-w-xl'>
         <Command shouldFilter={false}>
           <CommandInput value={search} onValueChange={setSearch} placeholder={t('placeholder')} />
+          <CommandEmpty>{t('none')}</CommandEmpty>
           <CommandList>
-            <CommandEmpty>{t('none')}</CommandEmpty>
             {shown.map(({ label, entries }) => (
               <CommandGroup key={label} heading={label}>
                 {entries.map(({ title, about, href }) => (

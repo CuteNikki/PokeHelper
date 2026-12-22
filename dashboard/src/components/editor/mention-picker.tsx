@@ -38,8 +38,8 @@ export function MentionPicker({ children, server, onPick }: MentionPickerProps) 
         {/* Searched by name only, not by the IDs that tell the items apart */}
         <Command filter={(_value, search, keywords) => Number(keywords?.some((name) => name.toLowerCase().includes(search.toLowerCase())) ?? false)}>
           <CommandInput placeholder={t('search')} />
+          <CommandEmpty>{t('none')}</CommandEmpty>
           <CommandList>
-            <CommandEmpty>{t('none')}</CommandEmpty>
             {channels.length > 0 && (
               <CommandGroup heading={t('channels')}>
                 {channels.map((channel) => (

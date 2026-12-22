@@ -92,8 +92,8 @@ export function ServerSwitcher({ server, user, isAdmin, bot, servers, others, is
           <PopoverContent aria-label={t('dashboard.switcher.find')} align='start' className='w-(--radix-popover-trigger-width) min-w-64 p-0'>
             <Command defaultValue={server?.id ?? (isAdmin ? ADMIN_VALUE : ME_VALUE)}>
               <CommandInput placeholder={t('dashboard.switcher.find')} />
+              <CommandEmpty>{t('dashboard.switcher.none')}</CommandEmpty>
               <CommandList>
-                <CommandEmpty>{t('dashboard.switcher.none')}</CommandEmpty>
                 <CommandGroup heading={t('dashboard.switcher.you')}>
                   <CommandItem
                     value={ME_VALUE}

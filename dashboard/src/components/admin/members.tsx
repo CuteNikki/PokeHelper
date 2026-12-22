@@ -175,8 +175,8 @@ function RoleFilter({ id, roles, picked, onChange }: { id: string; roles: AdminR
       >
         <Command filter={searchByName}>
           <CommandInput placeholder={t('admin.server.findRole')} aria-label={t('admin.server.findRole')} />
+          <CommandEmpty>{t('pickers.none')}</CommandEmpty>
           <CommandList aria-multiselectable>
-            <CommandEmpty>{t('pickers.none')}</CommandEmpty>
             {chosen.length > 0 && (
               <CommandGroup>
                 <CommandItem value='clear' keywords={[t('admin.server.clearRoles')]} onSelect={() => onChange([])}>

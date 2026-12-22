@@ -4,7 +4,6 @@ import type { CasePerson, CommandInfo, CommandOverwrite, CommandsAnswer, Command
 import { Check, Hash, Plus, Trash2, Users, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, useTransition } from 'react';
-import { toast } from 'sonner';
 
 import { findMembers } from '@/app/dashboard/[serverId]/commands/actions';
 import { IconButton } from '@/components/editor/icon-button';
@@ -97,6 +96,7 @@ function MemberPicker({ serverId, picked, isFull, onToggle }: MemberPickerProps)
   const t = useTranslations();
   const [text, setText] = useState('');
   const [results, setResults] = useState<CasePerson[] | null>(null);
+  const [failure, setFailure] = useState<string | null>(null);
   const [isSearching, startSearching] = useTransition();
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const latest = useRef(0);
@@ -104,6 +104,7 @@ function MemberPicker({ serverId, picked, isFull, onToggle }: MemberPickerProps)
 
   function search(next: string) {
     setText(next);
+    setFailure(null);
     clearTimeout(timer.current);
     const asked = ++latest.current;
     if (!next.trim()) return setResults(null);
@@ -113,14 +114,21 @@ function MemberPicker({ serverId, picked, isFull, onToggle }: MemberPickerProps)
           const result = await findMembers(serverId, next);
           // An older search that answers late doesn't replace a newer one
           if (asked !== latest.current) return;
-          if ('error' in result) return void toast.error(t(`errors.${result.error}`));
+          if ('error' in result) {
+            setResults(null);
+            return setFailure(t(`errors.${result.error}`));
+          }
           setResults(result.answer.members);
         }),
       SEARCH_DELAY,
     );
   }
 
-  const empty = !text.trim() ? t('commandsPage.editor.typeName') : isSearching || results === null ? t('commandsPage.editor.searching') : t('pickers.none');
+  function emptyText() {
+    if (!text.trim()) return t('commandsPage.editor.typeName');
+    if (failure) return failure;
+    return isSearching || results === null ? t('commandsPage.editor.searching') : t('pickers.none');
+  }
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -132,8 +140,8 @@ function MemberPicker({ serverId, picked, isFull, onToggle }: MemberPickerProps)
       <PopoverContent aria-label={t('commandsPage.editor.addMember')} align='start' className='w-72 gap-0 p-0'>
         <Command shouldFilter={false}>
           <CommandInput placeholder={t('commandsPage.editor.searchMember')} value={text} onValueChange={search} />
+          <CommandEmpty>{emptyText()}</CommandEmpty>
           <CommandList>
-            <CommandEmpty>{empty}</CommandEmpty>
             {text.trim() && results && results.length > 0 && (
               <CommandGroup>
                 {results.map((person) => (

@@ -75,8 +75,8 @@ export function SearchSelect({ id, value, groups, placeholder, searchLabel, disa
         {/* Starts at what's picked, like a plain select */}
         <Command filter={searchByName} defaultValue={picked?.value}>
           <CommandInput placeholder={searchLabel} aria-label={searchLabel} />
+          <CommandEmpty>{t('none')}</CommandEmpty>
           <CommandList>
-            <CommandEmpty>{t('none')}</CommandEmpty>
             {groups.map((group) => (
               <CommandGroup key={group.id} heading={group.title} className='**:[[cmdk-group-heading]]:uppercase'>
                 {group.options.map((option) => (
