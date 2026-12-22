@@ -149,7 +149,8 @@ async function record(browser: Browser, guide: Guide, language: GuideLanguage, t
   await page.route(`${DASHBOARD_URL}/__guide`, (route) => route.fulfill({ contentType: 'text/html', body: stagePage(src, theme === 'dark', font) }));
   await page.goto(`${DASHBOARD_URL}/__guide`);
   const director = new Director(page, language);
-  await director.frame.locator('main').waitFor();
+  // There are two for a moment while the page takes its skeleton's place
+  await director.frame.locator('main').first().waitFor();
   await page.frames()[1]?.waitForLoadState('networkidle');
   await page.waitForTimeout(1000);
 
