@@ -362,7 +362,7 @@ function SwitchField({
   const id = useId();
   return (
     <div className='flex flex-col gap-4 sm:col-span-2'>
-      <div className='flex items-center justify-between gap-2'>
+      <div className='flex min-h-6 items-center justify-between gap-2'>
         <label htmlFor={id}>{label}</label>
         <Switch id={id} checked={checked} onCheckedChange={onChange} />
       </div>
