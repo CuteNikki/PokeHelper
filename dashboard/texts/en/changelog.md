@@ -16,7 +16,7 @@ What's new in Poke Helper, newest first. Small fixes aren't listed.
 
 **What's used most, on the [status page](/status).** Commands, buttons and menus on all servers together, over the last 24 hours up to the last 12 months, with the top commands and features. Uptime and ping come first now.
 
-**A tidier website.** The home page ends with the sky changing, this changelog has cards, the [questions and answers](/faq) fold open, and the [guides](/docs) lead with getting started.
+**A tidier website.** The home page has a button to play a round of "Who's that Pokémon?" and ends with the sky changing, this changelog has cards, the [questions and answers](/faq) fold open, and the [guides](/docs) lead with getting started.
 
 **Controls for the videos in the [guides](/docs).** Drag the timeline, change the speed or watch in full screen. Their colors look like the dashboard now, not almost black in the dark theme.
 

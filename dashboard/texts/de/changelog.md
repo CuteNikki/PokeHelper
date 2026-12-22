@@ -16,7 +16,7 @@ Was es Neues bei Poke Helper gibt, das Neueste zuerst. Kleine Fehlerbehebungen s
 
 **Was am meisten genutzt wird, auf der [Statusseite](/status).** Befehle, Buttons und Menüs auf allen Servern zusammen, von den letzten 24 Stunden bis zu den letzten 12 Monaten, mit den meistgenutzten Befehlen und Funktionen. Verfügbarkeit und Ping stehen jetzt zuerst.
 
-**Eine aufgeräumtere Website.** Am Ende der Startseite wechselt der Himmel, dieser Changelog hat Karten, die [Fragen und Antworten](/faq) klappen auf, und die [Anleitungen](/docs) beginnen mit den ersten Schritten.
+**Eine aufgeräumtere Website.** Auf der Startseite kannst du gleich eine Runde "Wer ist dieses Pokémon?" spielen, und an ihrem Ende wechselt der Himmel, dieser Changelog hat Karten, die [Fragen und Antworten](/faq) klappen auf, und die [Anleitungen](/docs) beginnen mit den ersten Schritten.
 
 **Steuerung für die Videos in den [Anleitungen](/docs).** Zieh an der Zeitleiste, ändere das Tempo oder schau im Vollbild. Die Farben sehen jetzt aus wie im Dashboard, im dunklen Design nicht mehr fast schwarz.
 
