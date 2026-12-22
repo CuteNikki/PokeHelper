@@ -6,11 +6,11 @@ import type { FrameLocator, Locator, Page } from 'playwright-core';
 import { nameIn, previewChannelIn, type GuideLanguage, type GuideName } from './world';
 
 /**
- * What a guide's steps are made of, played in the dashboard inside a frame: a caption under the page, a drawn pointer that moves to what's
+ * What a guide's steps are made of, played in the dashboard inside a frame: a caption above the page, a drawn pointer that moves to what's
  * clicked, and a camera that comes closer to the part of the page a step is about, so it stays readable when the video is shown small.
  */
 
-/** The size of the page in the video, in CSS pixels, and of the caption strip under it. */
+/** The size of the page in the video, in CSS pixels, and of the caption strip above it, as the player's controls are under it. */
 export const STAGE = { width: 1280, height: 720, caption: 88 };
 
 /** A caption in every language. */
@@ -143,9 +143,9 @@ export class Director {
     await this.wait(MOVE);
   }
 
-  /** Where a point of the page is in the video, with the camera. */
+  /** Where a point of the page is in the video, with the camera and under the caption. */
   private onScreen(x: number, y: number) {
-    return { x: (x - this.camera.x) * this.camera.zoom, y: (y - this.camera.y) * this.camera.zoom };
+    return { x: (x - this.camera.x) * this.camera.zoom, y: STAGE.caption + (y - this.camera.y) * this.camera.zoom };
   }
 
   /** Move the pointer to something, then click it, like someone would. */
@@ -226,7 +226,7 @@ export class Director {
   }
 }
 
-/** The page around the frame: the stage the camera moves in, the caption strip, and the pointer, in the theme's colors. */
+/** The page around the frame: the caption strip, the stage the camera moves in, and the pointer, in the theme's colors. */
 export function stagePage(src: string, dark: boolean, font: string) {
   const colors = dark ? { strip: '#14151f', text: '#f4f5fa', line: '#2a2c3d' } : { strip: '#ffffff', text: '#191b2e', line: '#e3e5ef' };
   return `<!DOCTYPE html><html><head><style>
@@ -236,15 +236,16 @@ body { margin: 0; overflow: clip; background: ${colors.strip}; }
 #stage { position: relative; width: ${STAGE.width}px; height: ${STAGE.height}px; overflow: clip; }
 #camera { transform-origin: 0 0; transition: transform ${MOVE}ms cubic-bezier(0.4, 0, 0.2, 1); }
 iframe { display: block; border: 0; width: ${STAGE.width}px; height: ${STAGE.height}px; }
-#caption { height: ${STAGE.caption}px; display: grid; place-items: center; padding: 0 48px; border-top: 1px solid ${colors.line};
+#caption { height: ${STAGE.caption}px; display: grid; place-items: center; padding: 0 48px; border-bottom: 1px solid ${colors.line};
   color: ${colors.text}; font: 26px/1.25 Caption, sans-serif; text-align: center; transition: opacity 180ms; }
 #pointer { position: fixed; left: 0; top: 0; width: 28px; pointer-events: none; z-index: 2; opacity: 0;
   transition: transform ${MOVE}ms cubic-bezier(0.4, 0, 0.2, 1), opacity 300ms; filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.35)); }
 #tap { position: fixed; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; pointer-events: none; z-index: 1;
   background: ${dark ? 'rgb(255 255 255 / 0.4)' : 'rgb(60 70 200 / 0.3)'}; opacity: 0; }
 </style></head><body>
+<div id="caption"></div>
 <div id="stage"><div id="camera"><iframe src="${src}"></iframe></div></div>
-<div id="caption"></div><div id="tap"></div>
+<div id="tap"></div>
 <svg id="pointer" viewBox="0 0 24 24"><path d="M5 2.5 19.5 13l-6.6 1.1-3.7 6.4z" fill="#fff" stroke="#16172a" stroke-width="1.5" stroke-linejoin="round"/></svg>
 <script>
 const strip = document.getElementById('caption');
