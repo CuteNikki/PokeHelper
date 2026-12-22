@@ -2,7 +2,6 @@
 
 import { type Locale, useLocale, useTranslations } from 'next-intl';
 import { cn } from 'cn';
-import { Search } from 'lucide-react';
 import Image from 'next/image';
 
 import { useSteps } from '@/components/motion';
@@ -14,17 +13,39 @@ const ENTRIES = [
   { picture: 'gardevoir', en: { name: 'Gardevoir', height: 791 }, de: { name: 'Guardevoir', height: 791 } },
 ];
 const CARD_WIDTH = 880;
+const EMPTY = 600;
 const TYPING = 90;
 const REST = 4500;
 
-/** Every entry is typed letter by letter, and its picture comes with the last one. */
+/** Every entry starts empty and is typed letter by letter, and its picture comes with the last one. */
 const framesIn = (locale: Locale) =>
   ENTRIES.flatMap(({ [locale]: { name } }, entry) =>
-    Array.from(name, (_, index) => ({ entry, typed: name.slice(0, index + 1), done: index === name.length - 1 })),
+    Array.from({ length: name.length + 1 }, (_, index) => ({ entry, typed: name.slice(0, index), done: index === name.length })),
   );
 const FRAMES = { en: framesIn('en'), de: framesIn('de') };
-const durationsOf = (frames: typeof FRAMES.en) => frames.map(({ done }) => (done ? REST : TYPING));
+const durationsOf = (frames: typeof FRAMES.en) => frames.map(({ typed, done }) => (done ? REST : typed ? TYPING : EMPTY));
 const DURATIONS = { en: durationsOf(FRAMES.en), de: durationsOf(FRAMES.de) };
+
+/** Discord's input while the command is typed, with its option as a pill and the text cursor in it. */
+function CommandInput({ value, typing }: { value: string; typing: boolean }) {
+  return (
+    <div aria-hidden className="@container font-['gg_sans',var(--font-noto-sans),sans-serif]">
+      <div className='flex h-12 items-center gap-2 rounded-xl border border-discord-border bg-discord-chat px-3 text-sm whitespace-nowrap text-discord-text'>
+        {/* eslint-disable-next-line @next/next/no-img-element -- Small already */}
+        <img src='/poke-helper.png' alt='' className='size-6 rounded-full' />
+        <span className='font-semibold'>/pokedex</span>
+        <span className='flex overflow-hidden rounded-sm border border-ring bg-discord-grey/50 leading-6'>
+          {/* The option's name, where there's room for it */}
+          <span className='hidden bg-discord-code px-1.5 @3xs:block'>pokemon</span>
+          <span className='flex items-center px-1.5'>
+            {value}
+            <span className={cn('h-4 w-px bg-discord-heading', !typing && 'animate-caret motion-reduce:animate-none')} />
+          </span>
+        </span>
+      </div>
+    </div>
+  );
+}
 
 /** Looks up one Pokémon after another, with the pictures the bot really sends. */
 export function Pokedex() {
@@ -38,12 +59,7 @@ export function Pokedex() {
 
   return (
     <div ref={ref}>
-      <div aria-hidden className='flex h-12 items-center gap-2 rounded-xl border bg-background px-4 text-sm shadow-sm'>
-        <Search className='size-4 text-muted-foreground' />
-        <span className='text-muted-foreground'>/pokedex</span>
-        <span className='font-medium'>{typed}</span>
-        <span className={cn('h-5 w-px bg-foreground', done && 'animate-pulse')} />
-      </div>
+      <CommandInput value={typed} typing={!done} />
       <div className='mt-4 grid'>
         {ENTRIES.map(({ picture, [locale]: card }, index) => (
           <Image
