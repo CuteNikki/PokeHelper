@@ -25,14 +25,24 @@ export function DiscordWindow({ channel, className, children }: { channel: strin
   );
 }
 
-export function DiscordMessage({ from, children }: { from: Person; children: React.ReactNode }) {
-  const { name, picture } = PEOPLE[from];
+interface PersonMessageProps {
+  /** Someone of the demos, or else a name with a picture. */
+  from?: Person;
+  name?: string;
+  picture?: React.ReactNode;
+  /** Of their role, for their name. */
+  color?: string;
+  children: React.ReactNode;
+}
+
+/** A message with who wrote it. */
+export function PersonMessage({ from, name = from && PEOPLE[from].name, picture, color, children }: PersonMessageProps) {
   return (
     <div className='flex gap-3'>
       {/* eslint-disable-next-line @next/next/no-img-element -- Small already */}
-      <img src={picture} alt='' className='size-10 shrink-0 rounded-full bg-discord-grey object-cover' />
+      {picture ?? (from && <img src={PEOPLE[from].picture} alt='' className='size-10 shrink-0 rounded-full bg-discord-grey object-cover' />)}
       <div className='min-w-0 flex-1 leading-snug'>
-        <p className='flex items-center gap-1.5 font-medium text-discord-heading'>
+        <p className='flex items-center gap-1.5 font-medium text-discord-heading' style={{ color }}>
           {name}
           {from === 'bot' && <span className='rounded-sm bg-discord-blurple px-1 text-xs text-white'>APP</span>}
         </p>

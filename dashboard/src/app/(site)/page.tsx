@@ -6,6 +6,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
 
+import { PlaygroundHome } from '@/components/designs/playground/home';
 import { CountingChat, GeneralChat, RankChat, RoleChat, TicketChat } from '@/components/home/chats';
 import { GuessGame } from '@/components/home/guess-game';
 import { Landscape } from '@/components/scene/landscape';
@@ -16,6 +17,8 @@ import { Showcase, ShowcaseSkeleton } from '@/components/home/showcase';
 import { Reveal } from '@/components/motion';
 import { DiscordFonts } from '@/components/site/discord-fonts';
 import { Button } from '@/components/ui/button';
+import { currentDesign } from '@/lib/current-design';
+import type { Design } from '@/lib/designs';
 import { guideOf, guidePath, type GuideSlug } from '@/lib/docs';
 import { order } from '@/lib/order';
 import { pageMetadata } from '@/lib/metadata';
@@ -93,7 +96,7 @@ function Feature({
   );
 }
 
-export default function Page() {
+function CurrentHome() {
   const t = useTranslations();
   const showcaseTitle = <Title highlight={t('home.showcase.highlight')}>{t('home.showcase.title')}</Title>;
   return (
@@ -197,4 +200,12 @@ export default function Page() {
       </Reveal>
     </>
   );
+}
+
+/** The home page of each design. */
+const HOMES: Partial<Record<Design, React.ComponentType>> = { current: CurrentHome, playground: PlaygroundHome };
+
+export default async function Page() {
+  const Home = HOMES[await currentDesign()] ?? CurrentHome;
+  return <Home />;
 }

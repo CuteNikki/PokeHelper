@@ -3930,6 +3930,94 @@
         "name": "Dex",
         "about": "Look every feature up, like in a Pokédex"
       }
+    },
+    "playground": {
+      "title": "Try the bot before you add it.",
+      "subtitle": "Games, levels and support for Pokémon communities on Discord. Look around in this small server. Nothing you type leaves the page.",
+      "you": "You",
+      "rooms": "Things to try",
+      "level": "Level {level}",
+      "done": "Tried",
+      "goal": "{done} of {count} tried. All of them get you to level 3.",
+      "how": "How it works",
+      "welcome": {
+        "name": "Say hello",
+        "about": "Everyone new gets a welcome in your own words.",
+        "log": "Welcome messages",
+        "label": "Your name",
+        "placeholder": "What's your name?",
+        "button": "Join",
+        "title": "A wild {name} appeared!",
+        "text": "Welcome to <b>Pallet Town</b>, <m>{name}</m>!<br></br>You're trainer <b>#{place}</b> here, have a look around and say hi.",
+        "hello": "Welcome, {name}! Glad to have you here."
+      },
+      "guess": {
+        "name": "Who's that Pokémon?",
+        "about": "Guess it from its silhouette, in any language."
+      },
+      "counting": {
+        "name": "Count together",
+        "about": "One number each, and math counts too. What comes next?",
+        "log": "The counting channel",
+        "label": "The next number",
+        "placeholder": "After {count} comes...",
+        "button": "Send",
+        "right": "Right",
+        "twice": "You can't count twice in a row! Let someone else go first.",
+        "lost": "Wrong number! That costs a life, but the count stays at <b>{count}</b>.",
+        "lives": "{hearts} {count, plural, one {Only <b>#</b> life left, careful!} other {<b>#</b> lives left.}}",
+        "over": "Wrong number, and that was the last life! The count made it to <b>{count}</b> and is back to 0.",
+        "next": "The next run starts with full lives: {hearts}"
+      },
+      "roles": {
+        "name": "Pick your roles",
+        "about": "Members choose for themselves. Your name takes the color.",
+        "log": "The role menu",
+        "title": "Pick your roles",
+        "text": "Click a button to get its role, and click it again to remove it.",
+        "got": "You got the <role></role> role!",
+        "lost": "You no longer have the <role></role> role.",
+        "look": "Look at my new color!",
+        "names": {
+          "scarlet": "Scarlet",
+          "violet": "Violet",
+          "shiny": "Shiny hunter",
+          "raids": "Raids",
+          "trading": "Trading"
+        }
+      },
+      "pokedex": {
+        "name": "Look up a Pokémon",
+        "about": "Types, stats and matchups, without leaving the chat.",
+        "log": "The Pokédex",
+        "ask": "Can someone look up a strong Pokémon for my team?"
+      },
+      "tickets": {
+        "name": "Ask for help",
+        "about": "A private talk with the team, for anything.",
+        "log": "A ticket",
+        "title": "Open a ticket",
+        "text": "Need help from the team? Write what it's about below, and a private ticket opens that only you and the team can see.",
+        "label": "What do you need help with?",
+        "open": "Open ticket",
+        "close": "Close ticket",
+        "thanks": "Thanks for reaching out, {name}!",
+        "soon": "Someone from the team will be with you soon.",
+        "claimed": "<m>Professor</m> is on it and will help you from here.",
+        "answer": "Hi {name}, thanks for the details! I'll take a look right away."
+      },
+      "more": {
+        "title": "That's six. There are plenty more.",
+        "text": "These are messages the bot really sends. Open one to see how it works."
+      },
+      "setup": "Setting it up is as easy.",
+      "showcase": "People already play with it.",
+      "end": {
+        "title": "Your members could play this too.",
+        "played": "You're level {level}. Your members are next.",
+        "text": "It's free, and nothing happens on your server until you turn it on.",
+        "all": "You tried every room. It's free, and nothing happens on your server until you turn it on."
+      }
     }
   }
 }

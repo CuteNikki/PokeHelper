@@ -8,12 +8,12 @@ import Image from 'next/image';
 import { useSteps } from '@/components/motion';
 
 /** The Pokémon that are looked up, with their cards as the bot draws them in each language, which aren't all equally tall. */
-const ENTRIES = [
+export const ENTRIES = [
   { picture: 'charizard', en: { name: 'Charizard', height: 802 }, de: { name: 'Glurak', height: 802 } },
   { picture: 'lucario', en: { name: 'Lucario', height: 791 }, de: { name: 'Lucario', height: 816 } },
   { picture: 'gardevoir', en: { name: 'Gardevoir', height: 791 }, de: { name: 'Guardevoir', height: 791 } },
 ];
-const CARD_WIDTH = 880;
+export const CARD_WIDTH = 880;
 const TYPING = 90;
 const REST = 4500;
 

@@ -3930,6 +3930,94 @@
         "name": "Dex",
         "about": "Jede Funktion nachschlagen, wie im Pokédex"
       }
+    },
+    "playground": {
+      "title": "Probier den Bot aus, bevor du ihn holst.",
+      "subtitle": "Spiele, Level und Hilfe für Pokémon-Communitys auf Discord. Schau dich auf diesem kleinen Server um. Was du schreibst, bleibt auf dieser Seite.",
+      "you": "Du",
+      "rooms": "Zum Ausprobieren",
+      "level": "Level {level}",
+      "done": "Ausprobiert",
+      "goal": "{done} von {count} ausprobiert. Mit allen kommst du auf Level 3.",
+      "how": "So geht's",
+      "welcome": {
+        "name": "Sag Hallo",
+        "about": "Wer neu ist, wird mit deinen Worten begrüßt.",
+        "log": "Begrüßungen",
+        "label": "Dein Name",
+        "placeholder": "Wie heißt du?",
+        "button": "Beitreten",
+        "title": "Ein wildes {name} erscheint!",
+        "text": "Willkommen auf <b>Alabastia</b>, <m>{name}</m>!<br></br>Du bist <b>#{place}</b> in unserem Team, schau dich um und sag Hallo.",
+        "hello": "Willkommen, {name}! Schön, dass du da bist."
+      },
+      "guess": {
+        "name": "Wer ist das Pokémon?",
+        "about": "Errate es an seinem Umriss, in jeder Sprache."
+      },
+      "counting": {
+        "name": "Zählt zusammen",
+        "about": "Jeder eine Zahl, und Mathe zählt auch. Was kommt als Nächstes?",
+        "log": "Der Zählkanal",
+        "label": "Die nächste Zahl",
+        "placeholder": "Nach {count} kommt...",
+        "button": "Senden",
+        "right": "Richtig",
+        "twice": "Du kannst nicht zweimal hintereinander zählen! Lass erst jemand anderen dran.",
+        "lost": "Falsche Zahl! Das kostet ein Leben, aber wir bleiben bei <b>{count}</b>.",
+        "lives": "{hearts} {count, plural, one {Nur noch <b>#</b> Leben, pass auf!} other {Noch <b>#</b> Leben.}}",
+        "over": "Falsche Zahl, und das war das letzte Leben! Ihr habt es bis <b>{count}</b> geschafft, jetzt geht's wieder bei 0 los.",
+        "next": "Die nächste Runde startet mit allen Leben: {hearts}"
+      },
+      "roles": {
+        "name": "Hol dir Rollen",
+        "about": "Mitglieder suchen sie selbst aus. Dein Name bekommt die Farbe.",
+        "log": "Das Rollenmenü",
+        "title": "Hol dir deine Rollen",
+        "text": "Klick auf einen Button, um seine Rolle zu bekommen, und nochmal, um sie wieder loszuwerden.",
+        "got": "Du hast die Rolle <role></role> bekommen!",
+        "lost": "Du hast die Rolle <role></role> nicht mehr.",
+        "look": "Schaut mal, meine neue Farbe!",
+        "names": {
+          "scarlet": "Karmesin",
+          "violet": "Purpur",
+          "shiny": "Shiny-Jäger",
+          "raids": "Raids",
+          "trading": "Tauschen"
+        }
+      },
+      "pokedex": {
+        "name": "Schlag nach",
+        "about": "Typen, Werte und Schwächen, ohne den Chat zu verlassen.",
+        "log": "Der Pokédex",
+        "ask": "Kann jemand ein starkes Pokémon für mein Team nachschlagen?"
+      },
+      "tickets": {
+        "name": "Frag nach Hilfe",
+        "about": "Ein privates Gespräch mit dem Team, egal worüber.",
+        "log": "Ein Ticket",
+        "title": "Ticket öffnen",
+        "text": "Brauchst du Hilfe vom Team? Schreib unten, worum es geht, und es öffnet sich ein privates Ticket, das nur du und das Team sehen.",
+        "label": "Wobei brauchst du Hilfe?",
+        "open": "Ticket öffnen",
+        "close": "Ticket schließen",
+        "thanks": "Danke, dass du dich meldest, {name}!",
+        "soon": "Jemand aus dem Team ist gleich für dich da.",
+        "claimed": "<m>Professor</m> kümmert sich darum und hilft dir ab jetzt weiter.",
+        "answer": "Hallo {name}, danke für die Details! Ich schaue es mir gleich an."
+      },
+      "more": {
+        "title": "Das waren sechs. Es gibt noch viel mehr.",
+        "text": "Diese Nachrichten schickt der Bot wirklich. Öffne eine, um zu sehen, wie es geht."
+      },
+      "setup": "Einrichten ist genauso einfach.",
+      "showcase": "Andere spielen schon damit.",
+      "end": {
+        "title": "Das könnten deine Mitglieder auch spielen.",
+        "played": "Du bist Level {level}. Jetzt sind deine Mitglieder dran.",
+        "text": "Er ist kostenlos, und auf deinem Server passiert nichts, bis du es einschaltest.",
+        "all": "Du hast alles ausprobiert. Er ist kostenlos, und auf deinem Server passiert nichts, bis du es einschaltest."
+      }
     }
   }
 }
