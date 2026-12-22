@@ -1,3 +1,5 @@
+import { useId } from 'react';
+
 interface ListSettingProps {
   label: string;
   hint?: string;
@@ -6,10 +8,13 @@ interface ListSettingProps {
 
 /** A setting with a list, which needs all the width, so it's under the text. */
 export function ListSetting({ label, hint, children }: ListSettingProps) {
+  const id = useId();
   return (
-    <div className='grid grid-cols-1 gap-2'>
+    <div role='group' aria-labelledby={id} className='grid grid-cols-1 gap-2'>
       <div>
-        <h3 className='text-sm font-medium'>{label}</h3>
+        <h3 id={id} className='text-sm font-medium'>
+          {label}
+        </h3>
         {hint && <p className='text-sm text-muted-foreground'>{hint}</p>}
       </div>
       {children}

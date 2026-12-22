@@ -37,7 +37,7 @@ export function QuestionList({ questions, max, maxLength, onChange }: QuestionLi
                   className='min-w-0 flex-1'
                   onChange={(event) => onChange(questions.map((other, place) => (place === index ? event.target.value : other)))}
                 />
-                <IconButton icon={X} label={t('remove')} onClick={() => onChange(questions.filter((_, place) => place !== index))} />
+                <IconButton icon={X} label={t('remove', { number: index + 1 })} onClick={() => onChange(questions.filter((_, place) => place !== index))} />
               </SortableRow>
             ))}
           </ul>

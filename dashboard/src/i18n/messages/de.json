@@ -1004,7 +1004,7 @@
     "searchTextChannel": "Kanäle suchen",
     "none": "Nichts gefunden.",
     "full": "Mehr als {max} gehen nicht.",
-    "remove": "Entfernen",
+    "removeNamed": "{name} entfernen",
     "deletedRole": "Gelöschte Rolle",
     "deletedChannel": "Gelöschter Kanal",
     "count": "{count} von {max}",
@@ -2138,7 +2138,7 @@
       "label": "Frage {number}",
       "placeholder": "Wobei brauchst du Hilfe?",
       "add": "Frage hinzufügen",
-      "remove": "Entfernen"
+      "remove": "Frage {number} entfernen"
     },
     "settings": {
       "enabled": {

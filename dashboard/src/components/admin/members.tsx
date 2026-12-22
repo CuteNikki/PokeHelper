@@ -92,9 +92,7 @@ function Member({ member, roles }: { member: AdminMember; roles: Map<string, Adm
         <span className='grid min-w-0'>
           <span className='flex min-w-0 items-center gap-1.5'>
             <span className='truncate text-sm font-medium'>{name}</span>
-            {member.isBot && (
-              <span className='shrink-0 rounded-sm bg-primary px-1 text-xs leading-4 font-semibold text-primary-foreground'>{t('bot')}</span>
-            )}
+            {member.isBot && <span className='shrink-0 rounded-sm bg-primary px-1 text-xs leading-4 font-semibold text-primary-foreground'>{t('bot')}</span>}
           </span>
           <span className='truncate text-xs text-muted-foreground'>{member.username}</span>
         </span>

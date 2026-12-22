@@ -79,7 +79,7 @@ function RoleRow({ server, role: { roleId, emoji }, onEmoji, onRemove }: RoleRow
       <span className='min-w-0 flex-1 pl-2'>
         <TargetName kind='role' id={roleId} server={server} />
       </span>
-      <IconButton icon={X} label={t('pickers.remove')} onClick={onRemove} />
+      <IconButton icon={X} label={t('pickers.removeNamed', { name })} onClick={onRemove} />
     </SortableRow>
   );
 }

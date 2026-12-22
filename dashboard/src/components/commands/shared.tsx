@@ -9,7 +9,7 @@ import { toast } from 'sonner';
 import { findMembers } from '@/app/dashboard/[serverId]/commands/actions';
 import { IconButton } from '@/components/editor/icon-button';
 import { Count } from '@/components/settings/target-list';
-import { TargetName, TargetPicker } from '@/components/settings/targets';
+import { TargetName, TargetPicker, useTargetText } from '@/components/settings/targets';
 import { Button } from '@/components/ui/button';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -158,12 +158,14 @@ function MemberPicker({ serverId, picked, isFull, onToggle }: MemberPickerProps)
 
 interface RowProps {
   name: React.ReactNode;
+  /** Its name as a text, for screen readers. */
+  text: string;
   allow: boolean;
   onAllow: (allow: boolean) => void;
   onRemove: () => void;
 }
 
-function Row({ name, allow, onAllow, onRemove }: RowProps) {
+function Row({ name, text, allow, onAllow, onRemove }: RowProps) {
   const t = useTranslations('commandsPage.editor');
   const pickers = useTranslations('pickers');
   const choice = (value: 'allow' | 'deny', Icon: typeof Check, className: string) => (
@@ -185,7 +187,7 @@ function Row({ name, allow, onAllow, onRemove }: RowProps) {
         {choice('allow', Check, 'aria-checked:bg-muted aria-checked:text-added')}
         {choice('deny', X, 'aria-checked:bg-muted aria-checked:text-destructive')}
       </ToggleGroup>
-      <IconButton icon={Trash2} label={pickers('remove')} onClick={onRemove} />
+      <IconButton icon={Trash2} label={pickers('removeNamed', { name: text })} onClick={onRemove} />
     </li>
   );
 }
@@ -227,11 +229,21 @@ export function OverwriteEditor({ server, answer, overwrites, disabled, onChange
     <Row
       key={entry.id}
       name={name}
+      text={textOf(entry)}
       allow={entry.allow}
       onAllow={(allow) => onChange(overwrites.map((other) => (other.id === entry.id ? { ...other, allow } : other)))}
       onRemove={() => onChange(overwrites.filter((other) => other.id !== entry.id))}
     />
   );
+
+  const roleText = useTargetText('role', server);
+  const channelText = useTargetText('channel', server);
+  const textOf = (entry: CommandOverwrite) => {
+    if (entry.type === 'user') return people.find((person) => person.id === entry.id)?.name ?? entry.id;
+    if (entry.id === answer.everyoneId) return '@everyone';
+    if (entry.id === answer.allChannelsId) return t('allChannels');
+    return entry.type === 'role' ? roleText(entry.id) : channelText(entry.id);
+  };
 
   const everyone = <Special icon={Users} name='@everyone' />;
   const allChannels = <Special icon={Hash} name={t('allChannels')} />;

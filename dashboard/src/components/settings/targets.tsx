@@ -31,6 +31,15 @@ function Named({ icon: Icon, name }: { icon: LucideIcon; name: string }) {
   );
 }
 
+/** The name of a channel, category or role by its ID, or that it's deleted. */
+export function useTargetText(kind: TargetKind, server: ServerAnswer) {
+  const t = useTranslations('pickers');
+  return (id: string) => {
+    if (kind === 'role') return server.roles.find((entry) => entry.id === id)?.name ?? t('deletedRole');
+    return [...server.channels, ...server.categories].find((entry) => entry.id === id)?.name ?? t('deletedChannel');
+  };
+}
+
 /** A channel, category or role by its ID, like Discord lists it. */
 export function TargetName({ kind, id, server }: { kind: TargetKind; id: string; server: ServerAnswer }) {
   const t = useTranslations('pickers');

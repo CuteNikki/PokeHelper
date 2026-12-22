@@ -1004,7 +1004,7 @@
     "searchTextChannel": "Search channels",
     "none": "Nothing found.",
     "full": "That's the most there can be: {max}.",
-    "remove": "Remove",
+    "removeNamed": "Remove {name}",
     "deletedRole": "Deleted role",
     "deletedChannel": "Deleted channel",
     "count": "{count} of {max}",
@@ -2138,7 +2138,7 @@
       "label": "Question {number}",
       "placeholder": "What do you need help with?",
       "add": "Add a question",
-      "remove": "Remove"
+      "remove": "Remove question {number}"
     },
     "settings": {
       "enabled": {

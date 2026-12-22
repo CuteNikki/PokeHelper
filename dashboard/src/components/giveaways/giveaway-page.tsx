@@ -189,7 +189,11 @@ function PlacePrizes({
                 className='min-w-0 flex-1'
                 onChange={(event) => setAt(index, { name: event.target.value })}
               />
-              <IconButton icon={X} label={tPickers('remove')} onClick={() => onChange(prizes.filter((_, at) => at !== index))} />
+              <IconButton
+                icon={X}
+                label={tPickers('removeNamed', { name: prize.name.trim() || t('name') })}
+                onClick={() => onChange(prizes.filter((_, at) => at !== index))}
+              />
             </li>
           ))}
         </ol>

@@ -7,7 +7,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { IconButton } from '@/components/editor/icon-button';
-import { type TargetKind, TargetName, TargetPicker } from '@/components/settings/targets';
+import { type TargetKind, TargetName, TargetPicker, useTargetText } from '@/components/settings/targets';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { toggled } from '@/lib/lists';
 
@@ -33,13 +33,14 @@ interface TargetListProps extends ListProps {
 /** Several channels or roles, added with a picker. */
 export function TargetList({ kind, server, max, ids, givable, onChange }: TargetListProps) {
   const t = useTranslations('pickers');
+  const nameOf = useTargetText(kind, server);
   const toggle = (id: string) => onChange(toggled(ids, id));
   return (
     <div className='flex flex-wrap items-center gap-2'>
       {ids.map((id) => (
         <span key={id} className='flex h-7 max-w-full min-w-0 items-center gap-1 rounded-lg border bg-muted/40 pl-2 text-sm'>
           <TargetName kind={kind} id={id} server={server} />
-          <IconButton icon={X} size='icon-xs' label={t('remove')} onClick={() => toggle(id)} />
+          <IconButton icon={X} size='icon-xs' label={t('removeNamed', { name: nameOf(id) })} onClick={() => toggle(id)} />
         </span>
       ))}
       <TargetPicker kind={kind} server={server} picked={ids} max={max} givable={givable} onToggle={toggle} />
@@ -114,6 +115,7 @@ interface EntryListProps extends ListProps {
 /** Channels or roles that each have a number, like a multiplier. */
 export function EntryList({ kind, server, max, entries, givable, initial, isValid, valueLabel, prefix, suffix, onChange }: EntryListProps) {
   const t = useTranslations('pickers');
+  const nameOf = useTargetText(kind, server);
   const remove = (id: string) => onChange(entries.filter((entry) => entry.id !== id));
   return (
     <div className='grid grid-cols-1 gap-2'>
@@ -126,14 +128,14 @@ export function EntryList({ kind, server, max, entries, givable, initial, isVali
                 <TargetName kind={kind} id={entry.id} server={server} />
               </span>
               <NumberInput
-                label={valueLabel}
+                label={`${nameOf(entry.id)}: ${valueLabel}`}
                 value={entry.value}
                 isValid={isValid(entry.value)}
                 prefix={prefix}
                 suffix={suffix}
                 onChange={(value) => onChange(entries.map((other) => (other.id === entry.id ? { ...other, value } : other)))}
               />
-              <IconButton icon={X} label={t('remove')} onClick={() => remove(entry.id)} />
+              <IconButton icon={X} label={t('removeNamed', { name: nameOf(entry.id) })} onClick={() => remove(entry.id)} />
             </li>
           ))}
         </ul>
