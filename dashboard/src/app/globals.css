@@ -536,6 +536,26 @@
   }
 }
 
+/* A <details> that opens and closes smoothly, where the browser can do that, and at once everywhere else */
+@utility fold {
+  interpolate-size: allow-keywords;
+
+  &::details-content {
+    height: 0;
+    overflow: clip;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        height 0.25s ease-out,
+        content-visibility 0.25s allow-discrete;
+    }
+  }
+
+  &[open]::details-content {
+    height: auto;
+  }
+}
+
 /* Like reveal-load, but moving in without fading: for the page's main title, which is then there to read from the first
    frame, and counts as shown right away for how fast the page loads */
 @utility reveal-title {
