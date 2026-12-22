@@ -35,7 +35,8 @@ export function TimezoneSelect({ id, value, className, onChange }: TimezoneSelec
       label: (
         <span className='flex min-w-0 flex-1 items-center justify-between gap-2'>
           <span className='truncate'>{timeZone.replaceAll('_', ' ')}</span>
-          <span className='shrink-0 text-xs text-muted-foreground tabular-nums'>
+          {/* That minute can pass between the server and the browser drawing it */}
+          <span suppressHydrationWarning className='shrink-0 text-xs text-muted-foreground tabular-nums'>
             {new Intl.DateTimeFormat(locale, { timeZone, timeStyle: 'short' }).format(now)}
           </span>
         </span>
