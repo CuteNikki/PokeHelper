@@ -22,7 +22,8 @@ export function useScrub({
 }) {
   const [picked, setPicked] = useState<number | null>(null);
   const last = count - 1;
-  const shown = picked ?? last;
+  // The row can get shorter while one is picked, like for a shorter time
+  const shown = Math.min(picked ?? last, last);
   const pick = (index: number) => setPicked(Math.min(last, Math.max(firstShown(), index)));
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {

@@ -69,5 +69,6 @@ export function useSteps<T extends HTMLElement>(durations: number[], paused = fa
     return () => clearTimeout(timer);
   }, [durations, inView, last, paused, reduced, step]);
 
-  return { ref, step: reduced ? last : step, round, setStep: (next: number) => setPosition((position) => ({ ...position, step: next })) };
+  // There can be fewer steps than before, like in another language
+  return { ref, step: reduced ? last : Math.min(step, last), round, setStep: (next: number) => setPosition((position) => ({ ...position, step: next })) };
 }
