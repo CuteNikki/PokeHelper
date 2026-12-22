@@ -8,7 +8,7 @@ import { GROUPS, guidePath } from '@/lib/docs';
 import { MORE_PAGES } from '@/lib/site';
 
 export const NAV_LINK =
-  'flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-sm text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-[current]:bg-primary/10 aria-[current]:text-primary dark:aria-[current]:bg-ring/15 dark:aria-[current]:text-ring';
+  'flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-sm text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-[current]:bg-primary/10 aria-[current]:text-primary dark:aria-[current]:bg-ring/15 dark:aria-[current]:text-ring dex:aria-[current]:bg-sun dex:aria-[current]:text-sun-foreground';
 
 /** Every guide, and the site's other pages, with the one that's open marked. */
 export function DocsNav() {

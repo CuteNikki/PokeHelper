@@ -4076,6 +4076,23 @@
         "off": "Einrichten",
         "clear": "Liste leeren"
       }
+    },
+    "dex": {
+      "search": "Funktionen und Befehle suchen",
+      "list": "Funktionen",
+      "none": "Nichts gefunden. Versuch ein anderes Wort.",
+      "count": "{count, plural, one {# Eintrag} other {# Einträge}}",
+      "intro": {
+        "category": "Der Helfer für Pokémon-Communitys",
+        "text": "Die Spiele und Werkzeuge, die eine Pokémon-Community braucht, in einem Discord-Bot. Er ist kostenlos, und jede Funktion ist hier ein Eintrag, mit ihrem Aussehen und wie man sie benutzt."
+      },
+      "number": "Nr. {number}",
+      "looks": "So sieht das aus",
+      "commands": "Befehle",
+      "allCommands": "Alle Befehle",
+      "keys": "zum Blättern",
+      "previous": "Vorheriger Eintrag",
+      "next": "Nächster Eintrag"
     }
   }
 }

@@ -4076,6 +4076,23 @@
         "off": "To set up",
         "clear": "Clear the list"
       }
+    },
+    "dex": {
+      "search": "Search features and commands",
+      "list": "Features",
+      "none": "Nothing found. Try another word.",
+      "count": "{count, plural, one {# entry} other {# entries}}",
+      "intro": {
+        "category": "The helper Pokémon communities need",
+        "text": "The games and tools a Pokémon community needs, in one Discord bot. It's free, and every feature is an entry here with what it looks like and how to use it."
+      },
+      "number": "No. {number}",
+      "looks": "How it looks",
+      "commands": "Commands",
+      "allCommands": "All commands",
+      "keys": "to browse",
+      "previous": "Previous entry",
+      "next": "Next entry"
     }
   }
 }
