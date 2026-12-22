@@ -6,13 +6,13 @@ import { SectionsSkeleton } from '@/components/overview/sections';
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/page-header';
 import { Landscape } from '@/components/scene/landscape';
-import { PeekingMascot } from '@/components/scene/peeking-mascot';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cardOf, FEATURE_GROUPS, QUICK_ACTIONS } from '@/lib/pages';
 
 /**
  * A server's overview while it loads: its banner, quick actions and sections, then the features' cards, which only wait for whether they're
- * used. The same but for the server's details and the bot's answers, so nothing moves when they come.
+ * used. The same but for the server's details and the bot's answers, so nothing moves when they come. The mascot comes up with them, as it
+ * would come up twice otherwise.
  */
 export function OverviewSkeleton() {
   const t = useTranslations('dashboard');
@@ -33,7 +33,6 @@ export function OverviewSkeleton() {
               <Skeleton className='h-4 w-2/3' />
             </span>
           </div>
-          <PeekingMascot className='absolute right-10 bottom-0 max-sm:hidden' />
         </div>
         <div className='mt-4 flex flex-wrap gap-2'>
           {QUICK_ACTIONS.map(({ key, icon: Icon }) => (

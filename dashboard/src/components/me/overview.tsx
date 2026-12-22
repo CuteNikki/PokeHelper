@@ -104,7 +104,8 @@ function Layout({ user, states }: { user?: DiscordUser; states?: Record<MePage, 
             {/* Always two lines high on phones, where it mostly takes two */}
             <p className='mt-1 text-foreground/75 max-sm:min-h-12'>{t('overview.intro')}</p>
           </div>
-          <PeekingMascot className='absolute right-10 bottom-0 max-sm:hidden' />
+          {/* Not while loading, or it would come up twice */}
+          {user && <PeekingMascot className='absolute right-10 bottom-0 max-sm:hidden' />}
         </div>
         <ul className='mt-10 grid reveal-load grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 xl:grid-cols-3'>
           {ME_PAGES.map((page) => (
