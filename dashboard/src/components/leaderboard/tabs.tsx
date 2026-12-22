@@ -44,7 +44,7 @@ export function Tabs({ label, tabs, isMinor = false }: TabsProps) {
   }, [open, isReduced]);
 
   return (
-    <nav aria-label={label} className={cn('relative isolate inline-flex flex-wrap text-sm font-medium', !isMinor && 'rounded-lg border bg-card p-1')}>
+    <nav aria-label={label} className='relative isolate inline-flex flex-wrap rounded-lg border bg-card p-1 text-sm font-medium'>
       {tabs.map((tab, index) => (
         <Link
           key={tab.label}
