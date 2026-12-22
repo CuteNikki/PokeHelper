@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache';
 
 import { type ActionResult, askBot } from '@/lib/action';
 import * as bot from '@/lib/bot';
+import { fetchLocalCommands } from '@/lib/commands';
 import { COMMAND_PERMISSIONS_SCOPE, DiscordError, putCommandPermissions } from '@/lib/discord';
 import { getSession } from '@/lib/session';
 
@@ -56,5 +57,5 @@ export async function saveCommandPermissions(serverId: string, commandId: string
     .postCommandHistory(session.user.id, serverId, commandId, current.answer.overwrites[commandId] ?? [], sent)
     .catch((error: unknown) => console.error('Failed to note changed command permissions', error));
   revalidatePath('/dashboard/[serverId]', 'layout');
-  return askBot((userId) => bot.fetchCommands(userId, serverId));
+  return askBot((userId) => fetchLocalCommands(userId, serverId));
 }
