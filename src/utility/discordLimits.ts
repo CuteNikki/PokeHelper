@@ -30,6 +30,10 @@ export const DiscordLimits = {
   reactionUsersPerRequest: 100,
   /** Different emoji reacted to a message. */
   reactionsPerMessage: 20,
+  /** Channels on a server, categories among them, but not threads. */
+  channelsPerServer: 500,
+  /** Channels in one category. */
+  channelsPerCategory: 50,
   /** Audit log entries fetched at once. */
   auditLogEntriesPerRequest: 100,
   /** Bytes of all files in a message together, on servers without boosts and in DMs. */

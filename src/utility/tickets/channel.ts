@@ -1,6 +1,7 @@
 import {
   ChannelType,
   type Guild,
+  DiscordAPIError,
   type GuildTextBasedChannel,
   type OverwriteData,
   OverwriteType,
@@ -16,7 +17,7 @@ import type { Ticket, TicketStatus, TicketTypeWithPanel } from 'database/tickets
 
 import { isDiscordError } from 'utility/discord';
 import { logger } from 'utility/logger';
-import { ticketCategory } from 'utility/tickets/access';
+import { type FullPlace, ticketCategory } from 'utility/tickets/access';
 
 /**
  * Where tickets happen: a channel only the staff, whoever opened it and whoever was added can see, or a private thread they're all
@@ -153,6 +154,15 @@ export async function createTicketChannel(guild: Guild, type: TicketTypeWithPane
     permissionOverwrites: ticketOverwrites(guild, type.staffRoleIds, 'open', [openerId]),
     reason: `Ticket #${number}`,
   });
+}
+
+/** What Discord says is full when it refused to make a ticket's channel, or null if that wasn't why. */
+export function fullPlaceOf(error: unknown): FullPlace | null {
+  if (!(error instanceof DiscordAPIError)) return null;
+  if (error.code === RESTJSONErrorCodes.MaximumNumberOfGuildChannelsReached) return 'server';
+  if (error.code === RESTJSONErrorCodes.MaximumActiveThreads) return 'threads';
+  // A full category is only a problem with the field for it
+  return JSON.stringify(error.rawError).includes('CHANNEL_PARENT_MAX_CHANNELS') ? 'category' : null;
 }
 
 /** The channel of a ticket, if it's still there. */

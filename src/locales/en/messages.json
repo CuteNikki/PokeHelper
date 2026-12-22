@@ -3709,6 +3709,11 @@
       "limit_other": "You already have {{max}} open tickets of this type, the most you can have at once.",
       "missingPermissions": "I can't open tickets right now, as I'm missing these permissions: {{permissions}}. Let an admin know.",
       "noThreads": "Tickets of this type open as private threads, which this channel can't have. Let an admin know.",
+      "full": {
+        "server": "Your ticket couldn't be opened, as this server has as many channels as Discord allows. Let its team know, so they can make room.",
+        "category": "Your ticket couldn't be opened, as the category it goes in is full. Let the server's team know, so they can make room.",
+        "threads": "Your ticket couldn't be opened, as this server has as many active threads as Discord allows. Let its team know, so they can make room."
+      },
       "success": "Your ticket is open: {{channel}}",
       "failed": "Something went wrong opening your ticket. Try again in a moment, or let an admin know if it keeps happening."
     },

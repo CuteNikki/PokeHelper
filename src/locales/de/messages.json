@@ -3623,6 +3623,11 @@
       "limit_other": "Du hast schon {{max}} offene Tickets dieser Art, mehr gehen nicht gleichzeitig.",
       "missingPermissions": "Ich kann gerade keine Tickets öffnen, mir fehlen diese Berechtigungen: {{permissions}}. Sag einem Admin Bescheid.",
       "noThreads": "Tickets dieser Art öffnen sich als private Threads, die dieser Kanal nicht haben kann. Sag einem Admin Bescheid.",
+      "full": {
+        "server": "Dein Ticket konnte nicht geöffnet werden, weil dieser Server so viele Kanäle hat, wie Discord erlaubt. Sag dem Team Bescheid, damit es Platz schafft.",
+        "category": "Dein Ticket konnte nicht geöffnet werden, weil die Kategorie dafür voll ist. Sag dem Team des Servers Bescheid, damit es Platz schafft.",
+        "threads": "Dein Ticket konnte nicht geöffnet werden, weil dieser Server so viele aktive Threads hat, wie Discord erlaubt. Sag dem Team Bescheid, damit es Platz schafft."
+      },
       "success": "Dein Ticket ist offen: {{channel}}",
       "failed": "Beim Öffnen deines Tickets ist etwas schiefgelaufen. Versuch es gleich nochmal oder sag einem Admin Bescheid, wenn es öfter passiert."
     },

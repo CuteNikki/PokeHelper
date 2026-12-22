@@ -25,9 +25,9 @@ import { logger } from 'utility/logger';
 import { KeyedQueue } from 'utility/queue';
 import { createResponse, logFailure, sendError } from 'utility/response';
 import { code } from 'utility/text';
-import { canHaveTicketThreads, missingTicketPermissions } from 'utility/tickets/access';
+import { canHaveTicketThreads, type FullPlace, fullPlace, missingTicketPermissions } from 'utility/tickets/access';
 import { markTicketOpen } from 'utility/tickets/cache';
-import { createTicketChannel, type TicketChannel, ticketName } from 'utility/tickets/channel';
+import { createTicketChannel, fullPlaceOf, type TicketChannel, ticketName } from 'utility/tickets/channel';
 import { postTicketLog } from 'utility/tickets/logs';
 import { buildTicketOpeningMessage, MAX_ANSWER_LENGTH } from 'utility/tickets/message';
 
@@ -51,6 +51,8 @@ async function checkTicketType(guild: Guild, member: GuildMember, typeId: string
   const missing = missingTicketPermissions(guild, type);
   if (missing.length > 0) return { error: t('tickets.open.missingPermissions', { permissions: formatPermissions(missing, t) }) };
   if (type.mode === 'thread' && !canHaveTicketThreads(guild, type.panel.channelId)) return { error: t('tickets.open.noThreads') };
+  const full = fullPlace(guild, type);
+  if (full) return { error: t(`tickets.open.full.${full}`) };
   return { type };
 }
 
@@ -101,10 +103,9 @@ async function openTicket(member: GuildMember, typeId: string, answers: TicketAn
   return queue.run(`${guild.id}:${member.id}`, async () => {
     const checked = await checkTicketType(guild, member, typeId, t);
     if ('error' in checked) return createResponse(checked.error, 'error');
-    const channel = await makeTicket(guild, member, checked.type, answers);
-    return channel
-      ? createResponse(t('tickets.open.success', { channel: channelMention(channel.id) }), 'success')
-      : createResponse(t('tickets.open.failed'), 'error');
+    const made = await makeTicket(guild, member, checked.type, answers);
+    if ('channel' in made) return createResponse(t('tickets.open.success', { channel: channelMention(made.channel.id) }), 'success');
+    return createResponse(t(made.full ? `tickets.open.full.${made.full}` : 'tickets.open.failed'), 'error');
   });
 }
 
@@ -126,8 +127,13 @@ async function postOpeningMessage(
   }
 }
 
-/** Make a ticket's channel, save it and post its first message, or null if Discord refused to make the channel. */
-async function makeTicket(guild: Guild, member: GuildMember, type: TicketTypeWithPanel, answers: TicketAnswer[]): Promise<TicketChannel | null> {
+/** Make a ticket's channel, save it and post its first message. If Discord refused to make the channel, what's full, or null if it's something else. */
+async function makeTicket(
+  guild: Guild,
+  member: GuildMember,
+  type: TicketTypeWithPanel,
+  answers: TicketAnswer[],
+): Promise<{ channel: TicketChannel } | { full: FullPlace | null }> {
   // Everything in the ticket is in the server's language, as the staff read it too
   const gt = guildTranslate(guild);
   const number = await takeTicketNumber(guild.id);
@@ -137,8 +143,10 @@ async function makeTicket(guild: Guild, member: GuildMember, type: TicketTypeWit
   try {
     channel = await createTicketChannel(guild, type, name, member.id, number);
   } catch (error) {
-    logger.error(error, `Failed to make the channel of ticket #${number} in guild ${guild.id}`);
-    return null;
+    const full = fullPlaceOf(error);
+    // Nothing the bot can do about a full server
+    if (!full) logger.error(error, `Failed to make the channel of ticket #${number} in guild ${guild.id}`);
+    return { full };
   }
 
   let ticketId: string;
@@ -148,7 +156,7 @@ async function makeTicket(guild: Guild, member: GuildMember, type: TicketTypeWit
     // Without its record, nothing could close the channel, so it's taken down again
     logger.error(error, `Failed to save ticket #${number} in guild ${guild.id}`);
     await channel.delete().catch(logFailure(`Failed to delete the channel of the unsaved ticket #${number}`));
-    return null;
+    return { full: null };
   }
   markTicketOpen(channel.id);
 
@@ -166,5 +174,5 @@ async function makeTicket(guild: Guild, member: GuildMember, type: TicketTypeWit
     gt('tickets.logs.opened', { number, type: code(type.name), user: userMention(member.id), channel: channelMention(channel.id) }),
     'info',
   );
-  return channel;
+  return { channel };
 }
