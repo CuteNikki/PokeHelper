@@ -9,9 +9,7 @@ A Discord bot (`src/`, discord.js on Bun, Prisma + PostgreSQL) and its website w
 - `bun run typecheck`
 - `bun run lint`
 - `bun test` (runs the dashboard's tests too)
-- `bunx prettier --check src art tests '*.{json,md,mjs,ts,yml}'`
-
-`bun run format` fails in the bot's folder, as it also reads `dashboard/`, whose Prettier plugin isn't installed there. Name the files or folders instead, like `bunx prettier --write src`.
+- `bunx prettier --check .`
 
 In `dashboard/`, when it or `src/` changed: `bun run typecheck`, `bun run lint` and `bunx prettier --check .`. Run `bun run build` yourself when routes changed, as the hook doesn't.
 

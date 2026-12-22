@@ -49,7 +49,7 @@ if [ -n "$bot" ]; then
   check 'Types' . bun run typecheck
   # The slowest, so with several workers
   check 'Lint' . bunx eslint . --concurrency 4
-  check 'Formatting' . bunx prettier --check src art tests '*.{json,md,mjs,ts,yml}'
+  check 'Formatting' . bunx prettier --check .
 fi
 if [ -n "$dashboard" ]; then
   check "Dashboard's types" dashboard bun run typecheck
