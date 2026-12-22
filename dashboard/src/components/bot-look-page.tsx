@@ -102,6 +102,8 @@ function PictureControl({ part, url, choice, isUploading, onUpload, onGlobal }: 
         aria-label={t('useGlobal')}
         className={cn(choice === 'global' && 'invisible')}
         aria-hidden={choice === 'global'}
+        // The upload would take its place again once it's done
+        disabled={isUploading}
         onClick={onGlobal}
       >
         <Undo2 />
