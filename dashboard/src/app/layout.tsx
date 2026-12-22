@@ -14,9 +14,10 @@ import './discord.css';
 const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] });
 // The font of the bot's name on its banner, for titles
 const nunito = Nunito({ variable: '--font-nunito', subsets: ['latin'] });
-const geistMono = Geist_Mono({ variable: '--font-geist-mono', subsets: ['latin'] });
+// Few pages show these two, so they only load where they're used
+const geistMono = Geist_Mono({ variable: '--font-geist-mono', subsets: ['latin'], preload: false });
 // What Discord's messages are in where its own font isn't there, see lib/discord-fonts.ts
-const notoSans = Noto_Sans({ variable: '--font-noto-sans', subsets: ['latin'] });
+const notoSans = Noto_Sans({ variable: '--font-noto-sans', subsets: ['latin'], preload: false });
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('meta');

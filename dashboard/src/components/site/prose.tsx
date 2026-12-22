@@ -1,12 +1,16 @@
 import { cn } from 'cn';
 import { Lightbulb } from 'lucide-react';
 import { useLocale } from 'next-intl';
+import { Geist_Mono } from 'next/font/google';
 import Link from 'next/link';
 import Markdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
 import { idOf } from '@/lib/headings';
 import { localizeCommand } from '@/lib/reference';
+
+/** The code font again, which the pages with texts load early, as code in them would move what's around it when the font comes. */
+const codeFont = Geist_Mono({ variable: '--font-geist-mono', subsets: ['latin'] });
 
 export const LINK = 'font-medium text-primary underline underline-offset-4 hover:no-underline dark:text-ring';
 
@@ -66,7 +70,7 @@ const PLUGINS = [remarkGfm];
 /** A long text from Markdown. */
 export function Prose({ text, components, className }: { text: string; components?: Components; className?: string }) {
   return (
-    <div className={cn('leading-7 text-pretty wrap-break-word text-foreground/80', className)}>
+    <div className={cn(codeFont.variable, 'leading-7 text-pretty wrap-break-word text-foreground/80', className)}>
       <Markdown remarkPlugins={PLUGINS} components={{ ...COMPONENTS, ...components }}>
         {text}
       </Markdown>
