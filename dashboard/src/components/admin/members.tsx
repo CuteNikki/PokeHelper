@@ -157,7 +157,15 @@ function RoleFilter({ id, roles, picked, onChange }: { id: string; roles: AdminR
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger asChild>
-        <button id={id} type='button' role='combobox' aria-expanded={isOpen} aria-controls={listId} className={cn(SELECT_TRIGGER, 'h-8 w-full sm:w-48')}>
+        <button
+          id={id}
+          type='button'
+          role='combobox'
+          aria-label={t('admin.server.roles')}
+          aria-expanded={isOpen}
+          aria-controls={listId}
+          className={cn(SELECT_TRIGGER, 'h-8 w-full sm:w-48')}
+        >
           <span className={cn('flex min-w-0 items-center gap-1.5', chosen.length === 0 && 'text-muted-foreground')}>
             {chosen.length === 1 && <span aria-hidden className={DOT} style={{ backgroundColor: roleColor(chosen[0]!.color) }} />}
             <span className='truncate'>
