@@ -32,6 +32,13 @@ const nextConfig: NextConfig = {
           { key: 'X-Content-Type-Options', value: 'nosniff' },
         ],
       },
+      // Named by their content, so another picture has another name
+      { source: '/discord/:file', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
+      // Nearly never change, and each page would ask whether they did
+      ...['/pictures/:path*', '/seasons/:file', '/mascots/:file', '/poke-helper.png'].map((source) => ({
+        source,
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }],
+      })),
     ]),
 };
 
