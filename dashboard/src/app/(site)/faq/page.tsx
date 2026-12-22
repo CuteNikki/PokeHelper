@@ -35,7 +35,7 @@ export default async function Page() {
 /** Folded by the browser itself, so searching the page and links to an answer open it. */
 function Question({ title, answer }: { title: string; answer: string }) {
   return (
-    <details className='group fold rounded-2xl border bg-linear-to-b from-primary/8 to-primary/3 dark:from-ring/12 dark:to-ring/5'>
+    <details className='group fold rounded-2xl border bg-muted/40'>
       <summary className='flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl p-5 outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden'>
         <h2 className='font-heading text-lg leading-tight font-extrabold text-balance sm:text-xl'>{title}</h2>
         <ChevronDown
@@ -45,7 +45,7 @@ function Question({ title, answer }: { title: string; answer: string }) {
       </summary>
       {/* As far from the window's top as its question needs to be in sight too */}
       <div id={idOf(title)} className='scroll-mt-40 px-5 pb-5'>
-        <Prose text={answer} className='[&_code]:bg-card [&>:first-child]:mt-0' />
+        <Prose text={answer} className='[&>:first-child]:mt-0' />
       </div>
     </details>
   );

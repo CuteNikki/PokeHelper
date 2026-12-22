@@ -54,7 +54,7 @@ export default async function Page() {
               <li key={slug} className={cn(widthOf(place, guides.length), 'dex:col-span-1!')}>
                 <Link
                   href={guidePath(slug)}
-                  className='flex h-full lift gap-4 rounded-2xl border bg-linear-to-b from-primary/8 to-primary/3 p-5 outline-none focus-visible:ring-2 focus-visible:ring-ring dark:from-ring/12 dark:to-ring/5 dex:translate-none dex:items-baseline dex:rounded-none dex:border-0 dex:border-b dex:bg-none dex:px-3 dex:py-3 dex:hover:bg-sun dex:hover:text-sun-foreground'
+                  className='flex h-full lift gap-4 rounded-2xl border bg-muted/40 p-5 outline-none focus-visible:ring-2 focus-visible:ring-ring dex:translate-none dex:items-baseline dex:rounded-none dex:border-0 dex:border-b dex:bg-transparent dex:px-3 dex:py-3 dex:hover:bg-sun dex:hover:text-sun-foreground'
                 >
                   <Icon className='mt-0.5 size-5 shrink-0 text-primary dark:text-ring dex:hidden' />
                   <span className='hidden w-8 shrink-0 font-mono text-xs dex:block'>{numberOf(slug)}</span>

@@ -25,12 +25,7 @@ function Card({ card: { title, text, about, isWide } }: { card: NewsCard }) {
   const guide = title && about?.startsWith('/docs/') && title.includes(`](${about})`) ? about : null;
   const name = title && (guide ? plain(title) : title);
   return (
-    <li
-      className={cn(
-        'flex gap-4 rounded-2xl border bg-linear-to-b from-primary/8 to-primary/3 p-5 sm:p-6 dark:from-ring/12 dark:to-ring/5',
-        isWide && 'md:col-span-2',
-      )}
-    >
+    <li className={cn('flex gap-4 rounded-2xl border bg-muted/40 p-5 sm:p-6', isWide && 'md:col-span-2')}>
       <span aria-hidden className='grid size-10 shrink-0 place-items-center rounded-xl border bg-card text-primary max-sm:hidden dark:text-ring'>
         <Icon className='size-5' />
       </span>
@@ -43,7 +38,7 @@ function Card({ card: { title, text, about, isWide } }: { card: NewsCard }) {
             </span>
           </h3>
         )}
-        <Prose text={text} className={cn(BOXED, 'max-w-3xl [&_code]:bg-card')} />
+        <Prose text={text} className={cn(BOXED, 'max-w-3xl')} />
         {guide && (
           <Link
             href={guide}
