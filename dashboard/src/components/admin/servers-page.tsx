@@ -59,7 +59,11 @@ function ServerRow({ server }: { server: AdminServerSummary }) {
   const { leaveLink } = useLeaving();
   return (
     <li>
-      <a href={adminPath(server.id)} onClick={leaveLink} className={`${ROW} transition-colors outline-none hover:bg-muted/60 focus-visible:bg-muted/60`}>
+      <a
+        href={adminPath(server.id)}
+        onClick={leaveLink}
+        className={`${ROW} transition-colors outline-none hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset`}
+      >
         <ServerIcon name={server.name} icon={server.icon} />
         <span className='grid min-w-0 flex-1'>
           <span className='truncate text-sm font-medium'>{server.name}</span>

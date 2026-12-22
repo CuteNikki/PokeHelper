@@ -160,7 +160,7 @@ export default function Page() {
                 <li key={slug}>
                   <Link
                     href={guidePath(slug)}
-                    className='flex h-full lift gap-3 rounded-2xl border bg-background p-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50'
+                    className='flex h-full lift gap-3 rounded-2xl border bg-background p-4 outline-none focus-visible:ring-2 focus-visible:ring-ring'
                   >
                     <Icon className='mt-0.5 size-5 shrink-0 text-primary dark:text-ring' />
                     <span className='min-w-0'>

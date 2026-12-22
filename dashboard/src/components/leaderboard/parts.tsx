@@ -49,7 +49,7 @@ export async function ServerStage({
           <Link
             href={GLOBAL_PATHS[board]}
             prefetch={false}
-            className={`${ENTER} mb-4 -ml-1 inline-flex items-center gap-1 rounded-md text-sm font-medium text-foreground/75 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50`}
+            className={`${ENTER} mb-4 -ml-1 inline-flex items-center gap-1 rounded-md text-sm font-medium text-foreground/75 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring`}
           >
             <ChevronLeft className='size-4' />
             {t('allServers')}

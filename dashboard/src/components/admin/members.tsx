@@ -116,7 +116,7 @@ function Member({ member, roles }: { member: AdminMember; roles: Map<string, Adm
                   <button
                     type='button'
                     aria-label={t('viewAllRoles')}
-                    className='rounded-sm px-1 text-xs leading-5 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50'
+                    className='rounded-sm px-1 text-xs leading-5 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring'
                   >
                     {t('moreRoles', { count: rest.length })}
                   </button>

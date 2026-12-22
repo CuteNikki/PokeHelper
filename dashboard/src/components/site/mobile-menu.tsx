@@ -22,7 +22,7 @@ export function MobileMenu({ user }: { user: DiscordUser | null }) {
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
         {user ? (
-          <button type='button' aria-label={t('site.menu')} className='rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:hidden'>
+          <button type='button' aria-label={t('site.menu')} className='rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden'>
             <Avatar user={user} />
           </button>
         ) : (

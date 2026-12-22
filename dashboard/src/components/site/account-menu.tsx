@@ -36,10 +36,7 @@ export function AccountMenu({ user, className }: { user: DiscordUser; className?
   const t = useTranslations();
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        aria-label={t('site.account')}
-        className={cn('rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50', className)}
-      >
+      <DropdownMenuTrigger aria-label={t('site.account')} className={cn('rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring', className)}>
         <Avatar user={user} />
       </DropdownMenuTrigger>
       <DropdownMenuContent align='end' className='w-56'>

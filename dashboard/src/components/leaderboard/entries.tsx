@@ -65,7 +65,7 @@ function Name({ who, href, className }: { who: Standing['who']; href?: string; c
         <Link
           href={href}
           prefetch={false}
-          className='outline-none after:absolute after:inset-0 after:rounded-[inherit] focus-visible:after:ring-3 focus-visible:after:ring-ring/50 focus-visible:after:ring-inset'
+          className='outline-none after:absolute after:inset-0 after:rounded-[inherit] focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset'
         >
           {who.name}
         </Link>

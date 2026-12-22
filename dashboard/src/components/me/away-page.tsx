@@ -59,7 +59,7 @@ function Mentions({ me }: { me: MeAnswer }) {
             href={mention.url}
             target='_blank'
             rel='noreferrer'
-            className='flex items-center gap-3 p-3 transition-colors outline-none hover:bg-muted/60 focus-visible:bg-muted/60'
+            className='flex items-center gap-3 p-3 transition-colors outline-none hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset'
           >
             <AtSign aria-hidden className='size-5 shrink-0 text-muted-foreground' />
             <span className='grid min-w-0 flex-1'>

@@ -39,7 +39,7 @@ export default async function Page() {
               <Link
                 href={serverPath(server.id)}
                 prefetch={false}
-                className='flex lift items-center gap-4 rounded-2xl border bg-card p-5 shadow-lg shadow-primary/5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 dark:shadow-black/20'
+                className='flex lift items-center gap-4 rounded-2xl border bg-card p-5 shadow-lg shadow-primary/5 outline-none focus-visible:ring-2 focus-visible:ring-ring dark:shadow-black/20'
               >
                 <ServerIcon name={server.name} icon={server.icon} className='size-14 rounded-xl text-lg' />
                 <span className='grid min-w-0'>

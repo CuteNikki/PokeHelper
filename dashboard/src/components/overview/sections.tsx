@@ -25,7 +25,7 @@ function SeeAll({ href, label }: { href: string; label: string }) {
     <Link
       href={href}
       prefetch={false}
-      className='flex items-center gap-1 rounded-sm text-sm font-medium text-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50 dark:text-ring'
+      className='flex items-center gap-1 rounded-sm text-sm font-medium text-primary outline-none focus-visible:ring-2 focus-visible:ring-ring dark:text-ring'
     >
       {label} <ArrowRight aria-hidden className='size-3.5' />
     </Link>

@@ -30,7 +30,7 @@ function State({ serverId, page, state, name }: FeatureCardProps & { name: strin
 }
 
 /** Makes a link cover its card, so clicking anywhere on it works. */
-const COVER = 'outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-3 focus-visible:after:ring-ring/50';
+const COVER = 'outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-ring';
 
 /** A feature of a server on one line: its name, which opens its page, and whether it's on. */
 export function FeatureCard({ serverId, page, state }: FeatureCardProps) {

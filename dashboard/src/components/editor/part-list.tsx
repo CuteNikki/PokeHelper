@@ -364,7 +364,7 @@ function RowHeader({ row, boxes = [], defaultText, defaultColor, slots, isOpen, 
           aria-controls={isOpen ? `part-${row.id}-fields` : undefined}
           // A part that was added is opened, and takes the focus unless its fields do, like a text
           autoFocus={isAdded && row.block.type !== 'text'}
-          className='flex min-w-0 flex-1 items-center gap-2 rounded-md px-1 py-1 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50'
+          className='flex min-w-0 flex-1 items-center gap-2 rounded-md px-1 py-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring'
           onClick={props.onToggle}
         >
           <Icon className='size-4 shrink-0 text-muted-foreground' />

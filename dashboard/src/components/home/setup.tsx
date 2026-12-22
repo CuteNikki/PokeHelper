@@ -56,7 +56,7 @@ export function Setup() {
               type='button'
               aria-current={index === scene ? 'step' : undefined}
               onClick={() => setStep(frames.findIndex((frame) => frame.scene === index))}
-              className='group flex w-full gap-4 rounded-2xl p-4 text-left transition-colors outline-none hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current]:bg-muted'
+              className='group flex w-full gap-4 rounded-2xl p-4 text-left transition-colors outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring aria-[current]:bg-muted'
             >
               <span className='grid size-9 shrink-0 place-items-center rounded-full border font-heading font-extrabold transition-colors group-aria-[current]:border-primary group-aria-[current]:bg-primary group-aria-[current]:text-primary-foreground'>
                 {index + 1}

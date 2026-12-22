@@ -35,7 +35,7 @@ function Neighbor({ guide, next = false }: { guide: Guide; next?: boolean }) {
     <Link
       href={guidePath(guide.slug)}
       className={cn(
-        'flex lift items-center gap-4 rounded-2xl border p-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+        'flex lift items-center gap-4 rounded-2xl border p-4 outline-none focus-visible:ring-2 focus-visible:ring-ring',
         next && 'flex-row-reverse text-right sm:col-start-2',
       )}
     >

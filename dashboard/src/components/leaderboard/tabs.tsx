@@ -53,7 +53,7 @@ export function Tabs({ label, tabs }: { label: string; tabs: { label: string; hr
             });
           }}
           className={cn(
-            'relative rounded-md px-3 py-1.5 transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+            'relative rounded-md px-3 py-1.5 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring',
             index === open ? 'text-primary-foreground' : 'text-muted-foreground hover:text-foreground',
           )}
         >

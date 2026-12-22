@@ -147,7 +147,7 @@ function Emoji({ emoji }: { emoji: AdminEmoji }) {
             alt={name}
             tabIndex={0}
             className={cn(
-              'size-8 rounded-sm object-contain outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+              'size-8 rounded-sm object-contain outline-none focus-visible:ring-2 focus-visible:ring-ring',
               emoji.isLocked && 'opacity-40 grayscale',
             )}
           />

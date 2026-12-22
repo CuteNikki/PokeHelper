@@ -16,7 +16,7 @@ import { ME_PAGES, mePath, type MePage } from '@/lib/pages';
 import { birthdayDate } from '@/lib/me-format';
 
 /** Makes a link cover its card, so clicking anywhere on it works. */
-const COVER = 'outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-3 focus-visible:after:ring-ring/50';
+const COVER = 'outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-ring';
 
 interface CardProps {
   name: MePage;

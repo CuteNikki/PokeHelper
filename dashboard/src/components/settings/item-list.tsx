@@ -71,7 +71,11 @@ export function ItemLink({ href, icon: Icon, picture, iconLabel, name, hint, sta
     <a
       href={href}
       {...(external ? { target: '_blank', rel: 'noreferrer' } : { onClick: leaveLink })}
-      className={cn(ROW, 'transition-colors outline-none hover:bg-muted/60 focus-visible:bg-muted/60', className)}
+      className={cn(
+        ROW,
+        'transition-colors outline-none hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
+        className,
+      )}
     >
       {picture ? (
         // eslint-disable-next-line @next/next/no-img-element -- Emoji pictures are tiny and come in the size they're shown in

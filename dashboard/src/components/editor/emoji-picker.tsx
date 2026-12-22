@@ -273,7 +273,7 @@ export function EmojiPicker({ children, server, bot = true, onPick, onRemove, ke
                 aria-label={section.label}
                 data-active={section.key === active || undefined}
                 onClick={() => jump(section.key)}
-                className='flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-active:bg-accent data-active:text-foreground'
+                className='flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-active:bg-accent data-active:text-foreground'
               >
                 {section.icon}
               </button>
@@ -299,7 +299,7 @@ export function EmojiPicker({ children, server, bot = true, onPick, onRemove, ke
                       onClick={() => !item.isLocked && pick(item.value)}
                       onMouseEnter={() => setHovered(item)}
                       onFocus={() => setHovered(item)}
-                      className='relative flex aspect-square items-center justify-center rounded-md outline-none hover:bg-accent focus-visible:bg-accent aria-disabled:cursor-not-allowed'
+                      className='relative flex aspect-square items-center justify-center rounded-md outline-none hover:bg-accent focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset aria-disabled:cursor-not-allowed'
                     >
                       <img src={item.picture} alt='' className={cn('size-3/4 object-contain', item.isLocked && 'opacity-40 grayscale')} loading='lazy' />
                       {item.isLocked && <Lock aria-hidden className='absolute size-1/3 text-foreground' />}

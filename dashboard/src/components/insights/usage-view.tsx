@@ -95,7 +95,7 @@ export function UsageView<T extends UsageBase>({ answer: first, load, lists }: U
                 type='button'
                 aria-pressed={metric === key}
                 className={cn(
-                  'grid gap-1 rounded-xl border p-3 text-left transition-colors outline-none hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50',
+                  'grid gap-1 rounded-xl border p-3 text-left transition-colors outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring',
                   metric === key && 'border-primary bg-muted/40',
                 )}
                 onClick={() => setMetric(key)}
