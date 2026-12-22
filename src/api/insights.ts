@@ -7,7 +7,17 @@ import { requireDeveloper } from 'api/admin';
 import { asOneOf } from 'api/content';
 import { ApiError } from 'api/error';
 import { peopleOf } from 'api/people';
-import type { AdminUsageAnswer, InsightsAnswer, InsightsRange, PublicUsageAnswer, UsageRank, UsageStretch, UsageTotals } from 'api/types';
+import type {
+  AdminUsageAnswer,
+  InsightsAnswer,
+  InsightsRange,
+  PublicInsightsAnswer,
+  PublicUsageAnswer,
+  PublicUsageTotals,
+  UsageRank,
+  UsageStretch,
+  UsageTotals,
+} from 'api/types';
 
 import { countByKind, countByMember, countByName, countByServer, countByStretch, firstUsageDay, type UsageTable } from 'database/usage';
 
@@ -146,34 +156,50 @@ export async function getAdminUsage(client: Client<true>, userId: string, rangeP
   };
 }
 
-let cachedPublic: { at: number; answer: Promise<PublicUsageAnswer> } | null = null;
+/** The bot's own command for its developers, which the website doesn't tell about. */
+const DEVELOPER_COMMAND = 'dev';
 
-async function describePublic(now: number): Promise<PublicUsageAnswer> {
-  const today = new Date(Math.floor(now / DAY) * DAY);
-  const [todayRows, allRows, first] = await Promise.all([
-    countByKind('day', null, today, new Date(today.getTime() + DAY)),
-    countByKind('day', null, new Date(0), new Date(today.getTime() + DAY)),
-    firstUsageDay(null),
-  ]);
-  const sum = (rows: { kind: UsageKind; count: number }[], kinds: UsageKind[]) =>
-    rows.filter((row) => kinds.includes(row.kind)).reduce((total, row) => total + row.count, 0);
-  return {
-    today: { commands: sum(todayRows, ['command']), interactions: sum(todayRows, INTERACTION_KINDS) },
-    total: { commands: sum(allRows, ['command']), interactions: sum(allRows, INTERACTION_KINDS) },
-    since: first?.getTime() ?? null,
+/** Keeps an answer for a while, as everyone gets the same. One that failed is asked for again next time, rather than kept. */
+function keep<Key, T>(make: (key: Key, now: number) => Promise<T>) {
+  const kept = new Map<Key, { at: number; answer: Promise<T> }>();
+  return (key: Key): Promise<T> => {
+    const now = Date.now();
+    const before = kept.get(key);
+    if (before && now - before.at <= PUBLIC_CACHE) return before.answer;
+    const answer = make(key, now);
+    kept.set(key, { at: now, answer });
+    answer.catch(() => {
+      if (kept.get(key)?.answer === answer) kept.delete(key);
+    });
+    return answer;
   };
 }
 
-/** How much the bot was used today and since it began counting, for the website, counted again at most once a minute. */
-export function getPublicUsage(): Promise<PublicUsageAnswer> {
-  const now = Date.now();
-  if (!cachedPublic || now - cachedPublic.at > PUBLIC_CACHE) {
-    const answer = describePublic(now);
-    cachedPublic = { at: now, answer };
-    // Asked again next time, rather than answering with the failure until the cache runs out
-    answer.catch(() => {
-      if (cachedPublic?.answer === answer) cachedPublic = null;
-    });
-  }
-  return cachedPublic.answer;
-}
+const publicUsage = keep(async (_: null, now: number): Promise<PublicUsageAnswer> => {
+  const today = new Date(Math.floor(now / DAY) * DAY);
+  const [rows, first] = await Promise.all([countByKind('day', null, new Date(0), new Date(today.getTime() + DAY)), firstUsageDay(null)]);
+  const { commands, components } = totalsOf(rows);
+  return { total: { commands, interactions: commands + components }, since: first?.getTime() ?? null };
+});
+
+/** How much the bot was used since it began counting, for the website, counted again at most once a minute. */
+export const getPublicUsage = () => publicUsage(null);
+
+const publicTotals = ({ commands, components }: PublicUsageTotals): PublicUsageTotals => ({ commands, components });
+const isDeveloperCommand = (name: string) => name.split(' ')[0] === DEVELOPER_COMMAND;
+
+const publicInsights = keep(async (range: InsightsRange, now: number): Promise<PublicInsightsAnswer> => {
+  const [{ shared }, { total }] = await Promise.all([describeRange(null, range, now), getPublicUsage()]);
+  return {
+    ...shared,
+    stretches: shared.stretches.map((stretch) => ({ start: stretch.start, ...publicTotals(stretch) })),
+    totals: publicTotals(shared.totals),
+    previous: publicTotals(shared.previous),
+    commands: shared.commands.filter(({ name }) => !isDeveloperCommand(name)),
+    features: shared.features.filter(({ name }) => !isDeveloperCommand(name)),
+    allTime: { commands: total.commands, components: total.interactions - total.commands },
+  };
+});
+
+/** How much the bot was used on every server together over a range, for the website, counted again at most once a minute. */
+export const getPublicInsights = async (rangeParam: string | null) => publicInsights(rangeOf(rangeParam));

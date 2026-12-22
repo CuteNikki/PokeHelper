@@ -15,6 +15,7 @@ export const SITE_TEXTS = [
   'docs',
   'guides',
   'home',
+  'insights',
   'leaderboard',
   'pages',
   'site',

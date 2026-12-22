@@ -85,7 +85,8 @@ export function UsageView<K extends Metric, T extends UsageBase<K>>({ answer: fi
       </div>
 
       <Section title={t('activity')} hint={t('activityHint')}>
-        <div className={cn('grid grid-cols-2 gap-3', metrics.length > 2 && 'sm:grid-cols-3 lg:grid-cols-5')}>
+        {/* Two are under each other where millions wouldn't fit side by side */}
+        <div className={cn('grid gap-3', metrics.length > 2 ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5' : 'grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]')}>
           {metrics.map((key) => {
             // As any of them, which the texts need to be found
             const name: Metric = key;

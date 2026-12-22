@@ -5,7 +5,7 @@ import { t } from 'i18next';
 
 import { requireAccess, requireRecentAccess } from 'api/access';
 import { describeAnyServer, listAllServers, listAnyMembers } from 'api/admin';
-import { getAdminUsage, getAnyInsights, getInsights, getPublicUsage } from 'api/insights';
+import { getAdminUsage, getAnyInsights, getInsights, getPublicInsights } from 'api/insights';
 import { asSnowflake } from 'api/content';
 import { drawCard } from 'api/drawCard';
 import { getBirthdays, saveBirthdays } from 'api/birthdays';
@@ -142,7 +142,7 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
   if (request.method === 'GET' && pathname === '/bot') return describeBot(client);
   if (request.method === 'GET' && pathname === '/status') return describeStatus(client);
   if (request.method === 'GET' && pathname === '/status/history') return describeStatusHistory();
-  if (request.method === 'GET' && pathname === '/status/usage') return getPublicUsage();
+  if (request.method === 'GET' && pathname === '/status/insights') return getPublicInsights(searchParams.get('range'));
   if (request.method === 'GET' && pathname === '/status/home') return describeHome(client);
 
   const [root, guildId, page, action, step, ...rest] = pathname.slice(1).split('/');

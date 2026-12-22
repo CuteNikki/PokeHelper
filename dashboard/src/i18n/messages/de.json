@@ -1086,11 +1086,8 @@
       "servers": "Server",
       "usage": {
         "title": "Nutzung",
-        "text": "Wie oft Poke Helper genutzt wurde, gezählt seit dem {date}. Nutzungen sind Befehle, Buttons, Menüs und Popups zusammen. Heute ist der Tag in UTC.",
-        "commandsToday": "Befehle heute",
-        "usesToday": "Nutzungen heute",
-        "commandsTotal": "Befehle insgesamt",
-        "usesTotal": "Nutzungen insgesamt"
+        "text": "Wie viel Poke Helper auf allen Servern zusammen genutzt wird. Das sind {commands, plural, one {# Befehl} other {# Befehle}} und {components, plural, one {# Button oder Menü} other {# Buttons und Menüs}} seit dem {date}.",
+        "failed": "Die Zahlen konnten nicht geladen werden. Versuch es gleich noch mal."
       },
       "history": {
         "uptime": "Verfügbarkeit",

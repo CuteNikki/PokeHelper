@@ -5,7 +5,9 @@ import type {
   GlobalLeaderboardAnswer,
   GlobalLevelingAnswer,
   HomeAnswer,
+  InsightsRange,
   PublicCountingAnswer,
+  PublicInsightsAnswer,
   PublicLeaderboardAnswer,
   PublicPerson,
   PublicServer,
@@ -138,7 +140,6 @@ const total = (values: number[]) => values.reduce((sum, value) => sum + value, 0
 const PUBLIC_MEMBERS = total(SERVERS.map(({ members }) => members));
 
 const USAGE: PublicUsageAnswer = {
-  today: { commands: 18_402, interactions: 51_377 },
   total: { commands: 3_184_920, interactions: 9_702_514 },
   since: Date.now() - 400 * DAY,
 };
@@ -278,10 +279,70 @@ function globalLeveling(query: URLSearchParams, isLoggedIn: boolean): GlobalLeve
   return { board: 'servers', period, resetsAt, page, pages, total: WITH_LEVELING.length, servers, members: [] };
 }
 
+const HOUR = DAY / 24;
+const RANGES: InsightsRange[] = ['day', 'week', 'month', 'quarter', 'year'];
+const STRETCHES: Record<InsightsRange, { stretch: 'hour' | 'day'; count: number }> = {
+  day: { stretch: 'hour', count: 24 },
+  week: { stretch: 'hour', count: 7 * 24 },
+  month: { stretch: 'day', count: 30 },
+  quarter: { stretch: 'day', count: 90 },
+  year: { stretch: 'day', count: 365 },
+};
+const share = (names: string[], all: number) => names.map((name, index) => ({ name, count: Math.round((all * 0.28) / (1 + index * 0.6)) }));
+
+/** Busier in the evening and on weekends, and a bit more every day. */
+function usedIn(start: number, stretch: 'hour' | 'day') {
+  const date = new Date(start);
+  const growth = 1 / (1 + Math.max(0, Date.now() - start) / (200 * DAY));
+  const weekend = [0, 6].includes(date.getUTCDay()) ? 1.35 : 1;
+  const evening = stretch === 'day' ? 24 : 1 + 0.75 * Math.cos(((date.getUTCHours() - 19) / 24) * 2 * Math.PI);
+  return 540 * growth * weekend * evening * (0.88 + 0.24 * chance('used', start));
+}
+
+function insights(query: URLSearchParams): PublicInsightsAnswer {
+  const range = RANGES.find((entry) => entry === query.get('range')) ?? 'week';
+  const { stretch, count } = STRETCHES[range];
+  const length = stretch === 'hour' ? HOUR : DAY;
+  const now = Date.now();
+  const until = Math.floor(now / length) * length + length;
+  const from = (start: number) =>
+    Array.from({ length: count }, (_, index) => {
+      const at = start + index * length;
+      // The one going on now isn't over yet
+      const used = usedIn(at, stretch) * Math.min(1, (now - at) / length);
+      return { start: at, commands: Math.round(used), components: Math.round(used * (1.6 + 0.3 * chance('buttons', at))) };
+    });
+  const sum = (stretches: { commands: number; components: number }[]) => ({
+    commands: total(stretches.map(({ commands }) => commands)),
+    components: total(stretches.map(({ components }) => components)),
+  });
+  const stretches = from(until - count * length);
+  const totals = sum(stretches);
+  return {
+    range,
+    ranges: RANGES,
+    stretch,
+    stretches,
+    totals,
+    previous: sum(from(until - 2 * count * length)),
+    since: USAGE.since,
+    now,
+    commands: share(
+      ['pokedex', 'guess', 'rank', 'leaderboard', 'giveaway start', 'friendcode show', 'reminder create', 'welcome-config', 'warn', 'tag'],
+      totals.commands,
+    ),
+    features: share(
+      ['pokemon', 'role-menus', 'giveaways', 'tickets', 'leveling', 'suggestions', 'settings', 'reminders', 'welcome', 'actions'],
+      totals.components,
+    ),
+    allTime: { commands: USAGE.total.commands, components: USAGE.total.interactions - USAGE.total.commands },
+  };
+}
+
 /** The made-up answer to a request, or nothing if it's for the real bot. */
 function answer({ pathname, searchParams }: URL, isLoggedIn: boolean) {
   if (pathname === '/status/home') return home();
-  if (pathname === '/status/usage') return USAGE;
+  if (pathname === '/status/insights') return insights(searchParams);
   const [root, name, board] = pathname.slice(1).split('/');
   if (root !== 'leaderboards') return;
   if (name === 'servers') {

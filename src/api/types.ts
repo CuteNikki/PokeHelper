@@ -2041,9 +2041,20 @@ export interface AdminUsageAnswer extends Omit<InsightsAnswer, 'members' | 'chan
   servers: (UsageRank & { serverName: string | null })[];
 }
 
-/** GET /status/usage: how much the bot was used, today in UTC and since it began counting, for the website. */
+/** What of everyone's usage the website shows: only what's done with the bot, not what happens on servers, like messages and joins. */
+export type PublicUsageTotals = Pick<UsageTotals, 'commands' | 'components'>;
+
+/** GET /status/insights?range=: how much the bot was used on every server together, for everyone, so without any servers or members. */
+export interface PublicInsightsAnswer extends Omit<AdminUsageAnswer, 'servers' | 'stretches' | 'totals' | 'previous'> {
+  stretches: (PublicUsageTotals & { start: number })[];
+  totals: PublicUsageTotals;
+  previous: PublicUsageTotals;
+  /** Since it began counting. */
+  allTime: PublicUsageTotals;
+}
+
+/** How much the bot was used since it began counting, for the home page. */
 export interface PublicUsageAnswer {
-  today: { commands: number; interactions: number };
   total: { commands: number; interactions: number };
   /** When counting began, in milliseconds, or null before then. */
   since: number | null;

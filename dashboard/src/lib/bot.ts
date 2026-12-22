@@ -12,7 +12,7 @@ import type {
   CaseType,
   InsightsAnswer,
   InsightsRange,
-  PublicUsageAnswer,
+  PublicInsightsAnswer,
   AdminMemberSort,
   AdminServerAnswer,
   AdminServersAnswer,
@@ -158,8 +158,8 @@ const leaderboardsPath = (serverId: string) => `/leaderboards/${encodeURICompone
 
 export const fetchBot = () => ask<BotAnswer>(null, '/bot');
 export const fetchStatus = () => ask<StatusAnswer>(null, '/status');
-/** How much the bot was used, for the website, or null while the bot can't say. */
-export const fetchPublicUsage = () => ask<PublicUsageAnswer>(null, '/status/usage').catch(() => null);
+/** How much the bot was used on every server together, for everyone. */
+export const fetchPublicInsights = (range: InsightsRange) => ask<PublicInsightsAnswer>(null, `/status/insights?${new URLSearchParams({ range })}`);
 /** Short, so the home page doesn't wait long for its numbers while the bot is offline. */
 const HOME_TIMEOUT = 2000;
 /** The home page's numbers and public servers, or null while the bot doesn't answer, when the page goes without them. */

@@ -1085,12 +1085,9 @@
       "since": "Connected",
       "servers": "Servers",
       "usage": {
-        "title": "Use",
-        "text": "How often Poke Helper was used, counted since {date}. Uses are commands, buttons, menus and popups together. Today is the day in UTC.",
-        "commandsToday": "Commands today",
-        "usesToday": "Uses today",
-        "commandsTotal": "Commands in total",
-        "usesTotal": "Uses in total"
+        "title": "Usage",
+        "text": "How much Poke Helper is used on all servers together. That's {commands, plural, one {# command} other {# commands}} and {components, plural, one {# button or menu} other {# buttons and menus}} since {date}.",
+        "failed": "The numbers couldn't be loaded. Try again in a moment."
       },
       "history": {
         "uptime": "Uptime",
