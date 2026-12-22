@@ -62,3 +62,6 @@ try {
 } finally {
   await prisma.$disconnect();
 }
+
+// The database's pool keeps connections open, which would keep this running. The exit code stays the one set above
+process.exit();
