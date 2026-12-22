@@ -12,7 +12,7 @@ import { findTicketChannel } from 'utility/tickets/channel';
 /** How much of a type's time a ticket gets after the warning, like 6 hours of 24, so there's time to answer it. */
 const WARNING_SHARE = 0.25;
 /** Tickets inactive for less than this are never close to being closed, as the shortest time is 12 hours. */
-const SHORTEST_WARNING = 9 * HOUR;
+export const SHORTEST_WARNING = 9 * HOUR;
 
 /**
  * What's due for a ticket nobody wrote in for a while: a warning, with when it'll close, closing it, or nothing yet. It's only closed

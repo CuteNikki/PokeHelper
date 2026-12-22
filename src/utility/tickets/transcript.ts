@@ -1,4 +1,5 @@
 import {
+  type AnyThreadChannel,
   AttachmentBuilder,
   type Collection,
   ComponentType,
@@ -6,6 +7,7 @@ import {
   FileBuilder,
   type Guild,
   type Message,
+  type TextChannel,
   TextDisplayBuilder,
   userMention,
 } from 'discord.js';
@@ -104,7 +106,7 @@ function componentText(components: unknown[]): string[] {
 }
 
 /** A message as the transcript shows it. */
-export function toTranscriptMessage(message: Message, names: MentionNames): TranscriptMessage {
+export function toTranscriptMessage(message: Message, names: MentionNames, isBot = (from: Message) => from.author.bot): TranscriptMessage {
   const parts = [
     message.content,
     ...componentText(message.components.map((component) => component.toJSON())),
@@ -114,7 +116,7 @@ export function toTranscriptMessage(message: Message, names: MentionNames): Tran
     authorName: message.member?.displayName ?? message.author.displayName,
     authorTag: message.author.username,
     avatarUrl: message.author.displayAvatarURL({ size: 64 }),
-    bot: message.author.bot,
+    bot: isBot(message),
     createdAt: message.createdAt,
     edited: message.editedTimestamp !== null,
     text: writeOutMentions(parts.join('\n'), names),
@@ -250,7 +252,7 @@ ${body}
 }
 
 /** The newest messages of a channel, at most {@link MAX_TRANSCRIPT_MESSAGES}, oldest first, and whether there were more. */
-async function fetchMessages(channel: TicketChannel): Promise<{ messages: Message[]; cut: boolean }> {
+async function fetchMessages(channel: TextChannel | AnyThreadChannel): Promise<{ messages: Message[]; cut: boolean }> {
   const messages: Message[] = [];
   let before: string | undefined;
   while (messages.length < MAX_TRANSCRIPT_MESSAGES) {
@@ -330,44 +332,70 @@ export interface Transcript {
   messageCount: number;
 }
 
-/** Make a ticket's transcript from its channel, in the server's language. */
-export async function makeTranscript(channel: TicketChannel, ticket: Ticket, t: Translate): Promise<Transcript> {
+/** What a transcript is of, besides the messages in its channel. */
+export interface TranscriptOf {
+  /** What its files are called. */
+  name: string;
+  title: string;
+  /** Lines of its heading, between its channel and when it was opened. */
+  details: TranscriptInfo['details'];
+  /** What it's from, for when it was opened and closed and why. */
+  from: Pick<Ticket, 'createdAt' | 'closedAt' | 'closeReason'>;
+  /** Whether a message is marked as a bot's. By default, all that aren't a member's. */
+  isBot?: (message: Message) => boolean;
+}
+
+/** Make a transcript of a channel or thread, in the server's language. */
+export async function makeTranscriptFiles(channel: TextChannel | AnyThreadChannel, about: TranscriptOf, t: Translate): Promise<Transcript> {
   const { guild } = channel;
   const { messages, cut } = await fetchMessages(channel);
-  const names: MentionNames = {
-    user: (id) => guild.members.cache.get(id)?.displayName ?? guild.client.users.cache.get(id)?.username,
-    role: (id) => guild.roles.cache.get(id)?.name,
-    channel: (id) => guild.channels.cache.get(id)?.name,
-  };
-  const opener = names.user(ticket.openerId) ?? ticket.openerId;
+  const names = mentionNames(guild);
   const info: TranscriptInfo = {
-    title: t('tickets.transcript.title', { number: ticket.number, server: guild.name }),
+    title: about.title,
     details: [
       [t('tickets.transcript.channel'), `#${channel.name}`],
-      [t('tickets.transcript.opener'), opener],
-      [t('tickets.transcript.opened'), formatTime(ticket.createdAt)],
-      ...(ticket.closedAt ? [[t('tickets.transcript.closed'), formatTime(ticket.closedAt)] as [string, string]] : []),
-      ...(ticket.closeReason ? [[t('tickets.transcript.reason'), ticket.closeReason] as [string, string]] : []),
+      ...about.details,
+      [t('tickets.transcript.opened'), formatTime(about.from.createdAt)],
+      ...(about.from.closedAt ? [[t('tickets.transcript.closed'), formatTime(about.from.closedAt)] as [string, string]] : []),
+      ...(about.from.closeReason ? [[t('tickets.transcript.reason'), about.from.closeReason] as [string, string]] : []),
       [t('tickets.transcript.messages'), String(messages.length)],
     ],
     cutNote: cut ? t('tickets.transcript.cut', { count: MAX_TRANSCRIPT_MESSAGES }) : null,
     filesNote: null,
   };
-  const entries = messages.map((message) => toTranscriptMessage(message, names));
+  const entries = messages.map((message) => toTranscriptMessage(message, names, about.isBot));
   const text = Buffer.from(renderTranscriptText(info, entries));
   const textOnlyHtml = Buffer.byteLength(renderTranscriptHtml(info, entries, t('locale')));
   await embedImages(entries, DiscordLimits.uploadSize - text.length - textOnlyHtml - UPLOAD_MARGIN);
   if (entries.some((entry) => entry.attachments.some((file) => !file.data))) info.filesNote = t('tickets.transcript.linkedFiles');
 
-  const name = `ticket-${ticket.number}`;
   return {
     files: [
-      new AttachmentBuilder(Buffer.from(renderTranscriptHtml(info, entries, t('locale'))), { name: `${name}.html` }),
-      new AttachmentBuilder(text, { name: `${name}.txt` }),
+      new AttachmentBuilder(Buffer.from(renderTranscriptHtml(info, entries, t('locale'))), { name: `${about.name}.html` }),
+      new AttachmentBuilder(text, { name: `${about.name}.txt` }),
     ],
     messageCount: messages.length,
   };
 }
+
+const mentionNames = (guild: Guild): MentionNames => ({
+  user: (id) => guild.members.cache.get(id)?.displayName ?? guild.client.users.cache.get(id)?.username,
+  role: (id) => guild.roles.cache.get(id)?.name,
+  channel: (id) => guild.channels.cache.get(id)?.name,
+});
+
+/** Make a ticket's transcript from its channel, in the server's language. */
+export const makeTranscript = (channel: TicketChannel, ticket: Ticket, t: Translate): Promise<Transcript> =>
+  makeTranscriptFiles(
+    channel,
+    {
+      name: `ticket-${ticket.number}`,
+      title: t('tickets.transcript.title', { number: ticket.number, server: channel.guild.name }),
+      details: [[t('tickets.transcript.opener'), mentionNames(channel.guild).user(ticket.openerId) ?? ticket.openerId]],
+      from: ticket,
+    },
+    t,
+  );
 
 /** The files of a transcript as components, as a Components V2 message only shows the files it points to. */
 export const transcriptFileComponents = (files: AttachmentBuilder[]) => files.map((file) => new FileBuilder().setURL(`attachment://${file.name}`));
