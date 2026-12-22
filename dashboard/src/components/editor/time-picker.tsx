@@ -7,6 +7,7 @@ import { useTimeZone } from '@/components/local-time';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { useFocusAfterPick } from '@/hooks/use-focus-after-pick';
 import { formatTimestamp } from '@/lib/discord/markdown';
 
 type Style = keyof Messages['editor']['time']['styles'];
@@ -26,6 +27,7 @@ export function TimePicker({ children, onPick }: { children: ReactNode; onPick: 
   const locale = useLocale();
   const timeZone = useTimeZone();
   const id = useId();
+  const { onPicked, onCloseAutoFocus } = useFocusAfterPick();
   const [open, setOpen] = useState(false);
   const [date, setDate] = useState('');
   const [time, setTime] = useState('');
@@ -47,13 +49,12 @@ export function TimePicker({ children, onPick }: { children: ReactNode; onPick: 
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>{children}</PopoverTrigger>
-      {/* The focus goes back into the text, where onPick put the time */}
       {/* As wide as the date and time fit next to each other, or as the screen is */}
       <PopoverContent
         aria-label={tText('time')}
         align='start'
         className='@container w-80 max-w-(--radix-popover-content-available-width) gap-3'
-        onCloseAutoFocus={(event) => event.preventDefault()}
+        onCloseAutoFocus={onCloseAutoFocus}
       >
         <div className='grid gap-2 @min-[18rem]:grid-cols-2'>
           <Field className='gap-1.5'>
@@ -73,6 +74,7 @@ export function TimePicker({ children, onPick }: { children: ReactNode; onPick: 
               disabled={seconds === null}
               className='rounded-md px-2 py-1.5 text-left hover:bg-muted disabled:pointer-events-none disabled:opacity-50'
               onClick={() => {
+                onPicked();
                 setOpen(false);
                 onPick(`<t:${seconds}:${style}>`);
               }}

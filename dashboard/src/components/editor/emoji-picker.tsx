@@ -9,6 +9,7 @@ import { ServerIcon } from '@/components/server-icon';
 import { Button } from '@/components/ui/button';
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/components/ui/input-group';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { useFocusAfterPick } from '@/hooks/use-focus-after-pick';
 import { twemojiUrl } from '@/lib/discord/markdown';
 import { type StandardEmoji, useStandardEmojis } from '@/lib/emoji-data';
 import { lockedEmoji } from '@/lib/locked-emojis';
@@ -121,6 +122,7 @@ interface EmojiPickerProps {
 export function EmojiPicker({ children, server, bot = true, onPick, onRemove, keepFocus = false }: EmojiPickerProps) {
   const t = useTranslations('editor.emoji');
   const locale = useLocale();
+  const { onPicked, onCloseAutoFocus } = useFocusAfterPick();
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [hovered, setHovered] = useState<Item | null>(null);
@@ -135,6 +137,7 @@ export function EmojiPicker({ children, server, bot = true, onPick, onRemove, ke
     setCurrent(null);
   };
   const pick = (emoji: string | ServerEmoji) => {
+    if (keepFocus) onPicked();
     close();
     onPick(emoji);
   };
@@ -227,7 +230,7 @@ export function EmojiPicker({ children, server, bot = true, onPick, onRemove, ke
         aria-label={t('pick')}
         align='start'
         className='w-96 max-w-(--radix-popover-content-available-width) gap-0 overflow-hidden p-0'
-        onCloseAutoFocus={keepFocus ? (event) => event.preventDefault() : undefined}
+        onCloseAutoFocus={onCloseAutoFocus}
       >
         <div className='shrink-0 border-b p-2'>
           <InputGroup>

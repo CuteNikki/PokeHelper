@@ -7,6 +7,7 @@ import { type ReactNode, useState } from 'react';
 import { RoleName } from '@/components/editor/role-name';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { useFocusAfterPick } from '@/hooks/use-focus-after-pick';
 import type { MessageData } from '@/lib/placeholders';
 
 interface MentionPickerProps {
@@ -20,10 +21,12 @@ interface MentionPickerProps {
 /** A popup to mention one of the server's channels or roles. */
 export function MentionPicker({ children, server, onPick }: MentionPickerProps) {
   const t = useTranslations('editor.mention');
+  const { onPicked, onCloseAutoFocus } = useFocusAfterPick();
   const [open, setOpen] = useState(false);
   // Ones the bot can't see are left out, like in the other pickers
   const channels = server.channels.filter((channel) => channel.canView);
   const pick = (mention: string) => {
+    onPicked();
     setOpen(false);
     onPick(mention);
   };
@@ -31,8 +34,7 @@ export function MentionPicker({ children, server, onPick }: MentionPickerProps) 
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>{children}</PopoverTrigger>
-      {/* The focus goes back into the text, where onPick put the mention */}
-      <PopoverContent aria-label={t('search')} align='start' className='w-72 p-0' onCloseAutoFocus={(event) => event.preventDefault()}>
+      <PopoverContent aria-label={t('search')} align='start' className='w-72 p-0' onCloseAutoFocus={onCloseAutoFocus}>
         {/* Searched by name only, not by the IDs that tell the items apart */}
         <Command filter={(_value, search, keywords) => Number(keywords?.some((name) => name.toLowerCase().includes(search.toLowerCase())) ?? false)}>
           <CommandInput placeholder={t('search')} />
