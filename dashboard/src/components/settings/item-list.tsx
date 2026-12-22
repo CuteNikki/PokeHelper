@@ -90,9 +90,10 @@ export function ItemLink({ href, icon: Icon, picture, iconLabel, name, hint, sta
           <span className='truncate text-xs text-muted-foreground'>{hint}</span>
         </span>
         {state && (
-          <span className='flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground'>
-            <span className={cn('size-2 rounded-full', TONES[state.tone])} />
-            {state.label}
+          // A long one, like a channel's name, leaves the name half of the row
+          <span className='flex max-w-full min-w-0 items-center gap-1.5 text-xs text-muted-foreground sm:max-w-1/2 sm:shrink-0'>
+            <span className={cn('size-2 shrink-0 rounded-full', TONES[state.tone])} />
+            <span className='truncate'>{state.label}</span>
           </span>
         )}
       </span>
