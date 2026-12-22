@@ -16,5 +16,7 @@ export async function fetchLocalCommands(userId: string, serverId: string): Prom
     if (!known) return command;
     return { ...command, name: known.name, description: known.description ?? t(known.id as MenuCommand) };
   };
-  return { ...answer, commands: answer.commands.map(localize).sort((a, b) => a.name.localeCompare(b.name, locale)) };
+  // Like the bot sorts them, with the ones in Discord's menus last
+  const inOrder = (a: CommandInfo, b: CommandInfo) => Number(a.kind !== 'slash') - Number(b.kind !== 'slash') || a.name.localeCompare(b.name, locale);
+  return { ...answer, commands: answer.commands.map(localize).sort(inOrder) };
 }
