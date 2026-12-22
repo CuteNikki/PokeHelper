@@ -16,18 +16,23 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Page() {
   const text = await readText('texts', 'faq', await getLocale());
   const [start] = text.split(/^## /m);
+  const questions = partsOf(text);
+  const half = Math.ceil(questions.length / 2);
   return (
-    <div className='shell grid grid-cols-1 gap-x-16 gap-y-10 py-12 sm:py-20 lg:grid-cols-[2fr_3fr]'>
-      <div>
-        <Prose text={start} className='text-lg lg:sticky lg:top-26' />
-      </div>
-      <ul className='space-y-3'>
-        {partsOf(text).map(({ title, body }) => (
-          <li key={title}>
-            <Question title={title} answer={body} />
-          </li>
+    <div className='shell py-12 sm:py-20'>
+      <Prose text={start} className='text-lg' />
+      {/* Two lists beside each other rather than rows, so opening a question moves only the ones below it */}
+      <div className='mt-10 grid grid-cols-1 items-start gap-3 lg:grid-cols-2 lg:gap-4'>
+        {[questions.slice(0, half), questions.slice(half)].map((column) => (
+          <ul key={column[0].title} className='space-y-3 lg:space-y-4'>
+            {column.map(({ title, body }) => (
+              <li key={title}>
+                <Question title={title} answer={body} />
+              </li>
+            ))}
+          </ul>
         ))}
-      </ul>
+      </div>
     </div>
   );
 }
