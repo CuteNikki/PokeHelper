@@ -2,7 +2,9 @@ import { describe, expect, test } from 'bun:test';
 
 import {
   applyMultiplier,
+  currentSpan,
   endedPeriods,
+  endedSpan,
   getEarnedRewardRoles,
   getMultiplier,
   getVoiceEarners,
@@ -156,6 +158,41 @@ describe('nextReset', () => {
   test('is the next 1st, also over a new year', () => {
     expect(nextReset('monthly', new Date('2026-12-16T10:00:00Z'))).toEqual(new Date('2027-01-01T00:00:00Z'));
     expect(nextReset('monthly', new Date('2027-01-31T23:00:00Z'))).toEqual(new Date('2027-02-01T00:00:00Z'));
+  });
+});
+
+describe('currentSpan', () => {
+  test('is the week or month up to the next one, right from its first moment', () => {
+    const monday = new Date('2026-12-28T00:00:00Z');
+    expect(currentSpan('weekly', monday)).toEqual({ period: 'weekly', from: monday, to: new Date('2027-01-04T00:00:00Z') });
+    expect(currentSpan('monthly', monday)).toEqual({
+      period: 'monthly',
+      from: new Date('2026-12-01T00:00:00Z'),
+      to: new Date('2027-01-01T00:00:00Z'),
+    });
+  });
+});
+
+describe('endedSpan', () => {
+  const createdAt = new Date('2026-01-01');
+  // The reset runs a few minutes into the new week or month
+  const lateReset = new Date('2026-12-28T00:12:00Z');
+
+  test('is the week before, without what was earned since the new one started', () => {
+    const span = { period: 'weekly' as const, from: new Date('2026-12-21T00:00:00Z'), to: new Date('2026-12-28T00:00:00Z') };
+    expect(endedSpan('weekly', new Date('2026-12-21T00:14:00Z'), createdAt, lateReset)).toEqual(span);
+    // Started over in the middle of it, when leveling was turned back on
+    expect(endedSpan('weekly', new Date('2026-12-24T15:00:00Z'), createdAt, lateReset)).toEqual(span);
+  });
+
+  test('goes back to the last reset when some were missed', () => {
+    const span = endedSpan('weekly', new Date('2026-12-07T00:05:00Z'), createdAt, lateReset);
+    expect(span).toEqual({ period: 'weekly', from: new Date('2026-12-07T00:00:00Z'), to: new Date('2026-12-28T00:00:00Z') });
+  });
+
+  test('starts with the month of the setup when there was no reset yet', () => {
+    const span = endedSpan('monthly', null, new Date('2026-12-10T10:00:00Z'), new Date('2027-01-01T00:03:00Z'));
+    expect(span).toEqual({ period: 'monthly', from: new Date('2026-12-01T00:00:00Z'), to: new Date('2027-01-01T00:00:00Z') });
   });
 });
 

@@ -1,12 +1,12 @@
 import { loadOrMake } from 'database/errors';
 import { ensureGuild } from 'database/guild';
 import { prisma } from 'database/index';
-import { noteMessage, noteVoiceMinute, type XpSource } from 'database/levelingTracking';
+import { getTrackedSince, noteMessage, noteVoiceMinute, type XpSource } from 'database/levelingTracking';
 
 import type { LevelingMessage, LevelingMessageKind, LevelingMessages, LevelingSettings } from 'api/types';
 
 import { type GuildLeveling, type MultiplierTarget, Prisma } from 'generated/prisma/client';
-import { endedPeriods } from 'utility/leveling/rules';
+import { currentSpan, endedPeriods, type PeriodSpan } from 'utility/leveling/rules';
 
 /** Where each message is stored, which {@link saveLevelingMessages} writes. */
 export const LEVELING_MESSAGE_COLUMNS = { levelUp: 'levelUpMessage', weekly: 'weeklyMessage', monthly: 'monthlyMessage' } as const satisfies Record<
@@ -36,6 +36,8 @@ export const deleteGuildLevelingConfiguration = async (guildId: string) => prism
 export type LevelPeriod = 'allTime' | 'weekly' | 'monthly';
 /** The periods that start over, each with a winner. */
 export type ResetPeriod = Exclude<LevelPeriod, 'allTime'>;
+/** Which XP a leaderboard is about: all of it, this week's or month's, or a certain one's, like the one that just ended. */
+export type XpPeriod = LevelPeriod | PeriodSpan;
 
 /**
  * The table of a period's XP. The three have the same columns, so they're used through the all-time table's type,
@@ -62,38 +64,72 @@ export async function addXpToUser(guildId: string, userId: string, xpToAdd: numb
   return allTime;
 }
 
-export const getUserLevelingData = (guildId: string, userId: string, period: LevelPeriod = 'allTime') =>
-  levelTable(period).findUnique({
-    where: { guildId_userId: { guildId, userId } },
-  });
+const LEVEL_TABLES: Record<LevelPeriod, Prisma.Sql> = {
+  allTime: Prisma.sql`"UserLeveling"`,
+  weekly: Prisma.sql`"UserLevelingWeekly"`,
+  monthly: Prisma.sql`"UserLevelingMonthly"`,
+};
 
-export const getTopUsersByXP = (guildId: string, period: LevelPeriod, take: number = 10, skip: number = 0, sortOrder: 'asc' | 'desc' = 'desc') =>
-  levelTable(period).findMany({
-    where: { guildId },
-    // Ties by user, so the order is the same on every page and someone can be found in it
-    orderBy: [{ xp: sortOrder }, { userId: 'asc' }],
-    take,
-    skip,
-  });
+/**
+ * The XP of everyone in these guilds in a period, to select from: a row per guild and member who earned any in it. A week or month is the sum
+ * of its days, or its own table if the days don't go back to its start.
+ */
+async function xpIn(guildIds: string[], period: XpPeriod): Promise<Prisma.Sql> {
+  const table = (name: LevelPeriod) =>
+    Prisma.sql`(SELECT "guildId", "userId", "xp", "baseXp" FROM ${LEVEL_TABLES[name]} WHERE "guildId" = ANY(${guildIds})) AS "earned"`;
+  if (period === 'allTime') return table(period);
+
+  const { from, to, period: name } = typeof period === 'string' ? currentSpan(period, new Date()) : period;
+  const trackedSince = await getTrackedSince();
+  if (!trackedSince || from < trackedSince) return table(name);
+  // Times go in as text, as a timestamp without a time zone then takes the UTC time as it's written
+  return Prisma.sql`(
+    SELECT "guildId", "userId", SUM("xp") AS "xp", SUM("baseXp") AS "baseXp" FROM "LevelingDay"
+    WHERE "guildId" = ANY(${guildIds}) AND "day" >= ${from.toISOString()}::timestamp(3) AND "day" < ${to.toISOString()}::timestamp(3)
+    GROUP BY 1, 2 HAVING SUM("counted" + "voiceCounted") > 0
+  ) AS "earned"`;
+}
+
+/** Someone's XP in a period, or null when they didn't earn any. */
+export async function getUserLevelingData(guildId: string, userId: string, period: XpPeriod = 'allTime'): Promise<{ xp: number } | null> {
+  // As floats, here and below, as a sum can be more than an integer holds
+  const [own] = await prisma.$queryRaw<{ xp: number }[]>`
+    SELECT "xp"::float8 FROM ${await xpIn([guildId], period)} WHERE "userId" = ${userId}`;
+  return own ?? null;
+}
+
+export async function getTopUsersByXP(guildId: string, period: XpPeriod, take: number = 10, skip: number = 0, sortOrder: 'asc' | 'desc' = 'desc') {
+  const direction = sortOrder === 'desc' ? Prisma.sql`DESC` : Prisma.sql`ASC`;
+  // Ties by user, so the order is the same on every page and someone can be found in it
+  return prisma.$queryRaw<{ userId: string; xp: number }[]>`
+    SELECT "userId", "xp"::float8 FROM ${await xpIn([guildId], period)}
+    ORDER BY "earned"."xp" ${direction}, "userId" LIMIT ${take} OFFSET ${skip}`;
+}
 
 /** How many members earned any XP in a period, and how much together. */
-export async function getXpTotals(guildId: string, period: LevelPeriod): Promise<{ members: number; membersXp: number }> {
-  const { _count, _sum } = await levelTable(period).aggregate({ where: { guildId, xp: { gt: 0 } }, _count: true, _sum: { xp: true } });
-  return { members: _count, membersXp: _sum.xp ?? 0 };
+export async function getXpTotals(guildId: string, period: XpPeriod): Promise<{ members: number; membersXp: number }> {
+  const [totals] = await prisma.$queryRaw<{ members: number; membersXp: number }[]>`
+    SELECT COUNT(*)::int AS "members", COALESCE(SUM("xp"), 0)::float8 AS "membersXp" FROM ${await xpIn([guildId], period)} WHERE "xp" > 0`;
+  return totals ?? { members: 0, membersXp: 0 };
 }
 
 /** Where someone is on a period's leaderboard, in the order it's shown, or null when they aren't on it. */
-export async function getLeaderboardPosition(guildId: string, userId: string, period: LevelPeriod, sortOrder: 'asc' | 'desc'): Promise<number | null> {
+export async function getLeaderboardPosition(guildId: string, userId: string, period: XpPeriod, sortOrder: 'asc' | 'desc'): Promise<number | null> {
   const own = await getUserLevelingData(guildId, userId, period);
   if (!own) return null;
-  const where = { guildId, OR: [{ xp: sortOrder === 'desc' ? { gt: own.xp } : { lt: own.xp } }, { xp: own.xp, userId: { lt: userId } }] };
-  return (await levelTable(period).count({ where })) + 1;
+  const isAhead = sortOrder === 'desc' ? Prisma.sql`"xp" > ${own.xp}` : Prisma.sql`"xp" < ${own.xp}`;
+  const [ahead] = await prisma.$queryRaw<{ count: number }[]>`
+    SELECT COUNT(*)::int AS "count" FROM ${await xpIn([guildId], period)} WHERE ${isAhead} OR ("xp" = ${own.xp} AND "userId" < ${userId})`;
+  return (ahead?.count ?? 0) + 1;
 }
 
-export const getTotalUsersWithXP = (guildId: string, period: LevelPeriod = 'allTime') => levelTable(period).count({ where: { guildId } });
+export async function getTotalUsersWithXP(guildId: string, period: XpPeriod = 'allTime') {
+  const [total] = await prisma.$queryRaw<{ count: number }[]>`SELECT COUNT(*)::int AS "count" FROM ${await xpIn([guildId], period)}`;
+  return total?.count ?? 0;
+}
 
 /** Someone's rank in a period: their place on the leaderboard, ties included, or right after everyone on it when they aren't. */
-export const getUserRank = async (guildId: string, userId: string, period: LevelPeriod) =>
+export const getUserRank = async (guildId: string, userId: string, period: XpPeriod) =>
   (await getLeaderboardPosition(guildId, userId, period, 'desc')) ?? (await getTotalUsersWithXP(guildId, period)) + 1;
 
 /**
@@ -241,27 +277,14 @@ export const getPublicLevelingGuildIds = async () =>
 
 /** These guilds by the XP everyone earned there before multipliers, with how many people did. Ones without any are left out. */
 export const getTopGuildsByBaseXp = async (guildIds: string[], period: LevelPeriod) =>
-  (
-    await levelTable(period).groupBy({
-      by: ['guildId'],
-      where: { guildId: { in: guildIds }, baseXp: { gt: 0 } },
-      _sum: { baseXp: true },
-      _count: true,
-      orderBy: [{ _sum: { baseXp: 'desc' } }, { guildId: 'asc' }],
-    })
-  ).map(({ guildId, _sum, _count }) => ({ guildId, xp: _sum.baseXp ?? 0, people: _count }));
-
-const LEVEL_TABLES: Record<LevelPeriod, Prisma.Sql> = {
-  allTime: Prisma.sql`"UserLeveling"`,
-  weekly: Prisma.sql`"UserLevelingWeekly"`,
-  monthly: Prisma.sql`"UserLevelingMonthly"`,
-};
+  prisma.$queryRaw<{ guildId: string; xp: number; people: number }[]>`
+    SELECT "guildId", SUM("baseXp")::float8 AS "xp", COUNT(*)::int AS "people"
+    FROM ${await xpIn(guildIds, period)} WHERE "baseXp" > 0 GROUP BY "guildId" ORDER BY 2 DESC, 1`;
 
 /** Who earned the most XP before multipliers in these guilds together, in which of them they did, and how many people earned any at all. */
 export async function getTopUsersByBaseXp(guildIds: string[], period: LevelPeriod, take: number, skip: number) {
-  const earned = Prisma.sql`FROM ${LEVEL_TABLES[period]} WHERE "guildId" = ANY(${guildIds}) AND "baseXp" > 0`;
+  const earned = Prisma.sql`FROM ${await xpIn(guildIds, period)} WHERE "baseXp" > 0`;
   const [users, [count]] = await Promise.all([
-    // As a float, as the sum can be more than an integer holds
     prisma.$queryRaw<{ userId: string; xp: number; servers: string[] }[]>`
       SELECT "userId", SUM("baseXp")::float8 AS "xp", ARRAY_AGG("guildId" ORDER BY "baseXp" DESC) AS "servers"
       ${earned} GROUP BY "userId" ORDER BY 2 DESC, 1 LIMIT ${take} OFFSET ${skip}`,

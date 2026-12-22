@@ -108,6 +108,20 @@ export const saveMessages = (messages: TrackedMessage[]) => prisma.$executeRaw`
   ON CONFLICT ("guildId", "day", "userId") DO UPDATE
   SET "messages" = "LevelingDay"."messages" + EXCLUDED."messages", "cooldown" = "LevelingDay"."cooldown" + EXCLUDED."cooldown"`;
 
+let trackedSince: Date | undefined;
+
+/**
+ * The start of the first day that's noted from beginning to end, or null before there is one. Weeks and months from before it aren't
+ * complete in the days. Remembered once it's known, as it can't change, except when the oldest days are deleted.
+ */
+export async function getTrackedSince(): Promise<Date | null> {
+  if (trackedSince) return trackedSince;
+  const { _min } = await prisma.levelingDay.aggregate({ _min: { day: true } });
+  // The bot can have started noting in the middle of the first one
+  if (_min.day) trackedSince = new Date(_min.day.getTime() + DAY);
+  return trackedSince ?? null;
+}
+
 /** Forget single messages and time in voice from before a time. The days stay. */
 export const forgetTrackedBefore = (before: Date) =>
   prisma.$transaction([

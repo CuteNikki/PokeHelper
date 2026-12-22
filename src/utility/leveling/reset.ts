@@ -6,7 +6,7 @@ import type { GuildLeveling } from 'generated/prisma/client';
 import { fetchMember, findMember } from 'utility/discord';
 import { guildTranslate } from 'utility/i18next';
 import { buildWinnerMessage, MAX_PLACES } from 'utility/leveling/messages';
-import { isResetDue } from 'utility/leveling/rules';
+import { endedSpan, isResetDue } from 'utility/leveling/rules';
 import { logger } from 'utility/logger';
 import { canGiveRole } from 'utility/roles';
 import { ownsGuild } from 'utility/shards';
@@ -78,9 +78,10 @@ export async function runResetJob(client: Client, period: ResetPeriod) {
       const keptByOther = other.lastWinner === state.lastWinner && (other.winnerRole ?? other.reward) === previousRole;
       if (previousRole && state.lastWinner && !keptByOther) await takeWinnerRole(guild, period, state.lastWinner, previousRole);
 
-      const topUsers = await getTopUsersByXP(guildId, period, MAX_PLACES);
+      const ended = endedSpan(period, state.lastResetAt, config.createdAt, now);
+      const topUsers = await getTopUsersByXP(guildId, ended, MAX_PLACES);
       // Before the reset below, which starts everyone over
-      const totals = await getXpTotals(guildId, period);
+      const totals = await getXpTotals(guildId, ended);
       const topUser = topUsers[0]?.xp ? topUsers[0] : undefined;
 
       // Always recorded, also without a winner, so the reset isn't due again until the next week or month

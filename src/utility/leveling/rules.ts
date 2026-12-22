@@ -74,9 +74,31 @@ export function nextReset(period: ResetPeriod, now: Date): Date {
   return end;
 }
 
+const startOfPeriod = (period: ResetPeriod, now: Date) => (period === 'weekly' ? startOfWeek(now) : startOfMonth(now));
+
+/** The time a weekly or monthly leaderboard is about, from its first moment up to the first one after it. */
+export interface PeriodSpan {
+  period: ResetPeriod;
+  from: Date;
+  to: Date;
+}
+
+/** The week or month a time is in. */
+export const currentSpan = (period: ResetPeriod, now: Date): PeriodSpan => ({ period, from: startOfPeriod(period, now), to: nextReset(period, now) });
+
+/**
+ * What a reset that's due is about: the week or month of the last reset, or of the setup if there was none, and any after it that were
+ * missed, up to the start of the one going on now, which keeps what was earned in it before the reset.
+ */
+export const endedSpan = (period: ResetPeriod, lastResetAt: Date | null, createdAt: Date, now: Date): PeriodSpan => ({
+  period,
+  from: startOfPeriod(period, lastResetAt ?? createdAt),
+  to: startOfPeriod(period, now),
+});
+
 /** Whether the weekly or monthly XP should be reset: the last reset, or the setup if there was none, was before this week or month started. */
 export const isResetDue = (period: ResetPeriod, lastResetAt: Date | null, createdAt: Date, now: Date) =>
-  (lastResetAt ?? createdAt) < (period === 'weekly' ? startOfWeek(now) : startOfMonth(now));
+  (lastResetAt ?? createdAt) < startOfPeriod(period, now);
 
 /**
  * The periods that ended while leveling was off, which start over when it's turned back on. The week or month it was turned off in
