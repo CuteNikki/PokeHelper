@@ -15,6 +15,7 @@ import {
   InteractionType,
   MessageFlags,
   MessagePayload,
+  OverwriteType,
   ModalSubmitInteraction,
   PermissionFlagsBits,
   PermissionsBitField,
@@ -84,6 +85,15 @@ export interface FixtureUser {
   avatar?: string;
 }
 
+export interface FixtureChannel {
+  id: string;
+  name: string;
+  type: ChannelType;
+  parent?: string;
+  /** Only the server's owner and the bot see it, like a channel for the staff. */
+  isPrivate?: boolean;
+}
+
 /** The language everyone and the server use, unless a step says otherwise. */
 export const LOCALE = process.env.PREVIEW_LOCALE ?? 'en-US';
 
@@ -92,7 +102,7 @@ export interface ServerOptions {
   name: string;
   users: FixtureUser[];
   roles: { id: string; name: string; color: number }[];
-  channels: { id: string; name: string; type: ChannelType; parent?: string }[];
+  channels: FixtureChannel[];
   /** Other names for the usual channels, by ID, like in another language. */
   channelNames?: Record<string, string>;
   /** The hashes of the server's icon and banner, whose pictures whoever shows them answers for, as Discord doesn't know them. */
@@ -110,7 +120,7 @@ export const USERS: FixtureUser[] = [
 ];
 
 /** The server's channels, in categories like a new server's, with the logs on their own for the staff. */
-const CHANNELS: { id: string; name: string; type: ChannelType; parent?: string }[] = [
+const CHANNELS: FixtureChannel[] = [
   { id: IDS.textCategory, name: 'Text Channels', type: ChannelType.GuildCategory },
   { id: IDS.general, name: 'general', type: ChannelType.GuildText, parent: IDS.textCategory },
   { id: IDS.giveaways, name: 'giveaways', type: ChannelType.GuildText, parent: IDS.textCategory },
@@ -179,6 +189,19 @@ export function registerCommands(client: ExtendedClient, ids: Map<string, string
     .filter((command) => !command.options.devOnly)
     .map((command) => ({ ...command.options.data.toJSON(), id: ids.get(command.options.data.name), application_id: IDS.bot, version: '1' }));
 }
+
+const rawChannel = (channel: FixtureChannel, position: number) => ({
+  id: channel.id,
+  type: channel.type,
+  name: channel.name,
+  position,
+  parent_id: channel.parent ?? null,
+  permission_overwrites: channel.isPrivate
+    ? [{ id: IDS.everyone, type: OverwriteType.Role, allow: '0', deny: PermissionFlagsBits.ViewChannel.toString() }]
+    : [],
+  guild_id: IDS.guild,
+  nsfw: false,
+});
 
 /** A client that has never logged in, with a made-up bot user and server. Nothing it does reaches Discord. */
 export function createClient(server?: ServerOptions): { client: ExtendedClient; guild: Guild } {
@@ -304,16 +327,7 @@ export function createClient(server?: ServerOptions): { client: ExtendedClient; 
         flags: 0,
       },
     ],
-    channels: channels.map((channel, position) => ({
-      id: channel.id,
-      type: channel.type,
-      name: channel.name,
-      position,
-      parent_id: channel.parent ?? null,
-      permission_overwrites: [],
-      guild_id: IDS.guild,
-      nsfw: false,
-    })),
+    channels: channels.map(rawChannel),
     members: [rawMember({ id: IDS.bot, name: BOT_NAME }, [IDS.botRole], true), ...USERS.map((user) => rawMember(user, []))],
   });
 
@@ -403,7 +417,10 @@ export function namesOf(guild: Guild, commands: Map<string, string>, emojis: Rec
   for (const user of USERS) users[user.id] = { name: user.name, color: user.color, avatar: user.avatar };
   return {
     users,
-    channels: Object.fromEntries(guild.channels.cache.map((channel) => [channel.id, channel.name])),
+    channels: {
+      ...Object.fromEntries(guild.channels.cache.map((channel) => [channel.id, channel.name])),
+      ...Object.fromEntries([...dms].map(([id, userId]) => [id, `Direct messages with ${fixture(userId).name}`])),
+    },
     roles: Object.fromEntries(guild.roles.cache.map((role) => [role.id, { name: role.name, color: role.colors.primaryColor ? role.hexColor : undefined }])),
     commands: Object.fromEntries([...commands].map(([name, id]) => [id, name])),
     emojis,
@@ -469,6 +486,14 @@ export class Chat {
     this.set(id, { ...message, reactions: reactions.filter((candidate) => candidate.userIds.length > 0) });
   }
 
+  /** Count a message in the thread it's posted in, on the message the thread was started from. */
+  countInThread(threadId: string, authorId: string, body: MessageBody) {
+    const starter = this.messages.get(threadId);
+    if (!starter?.thread) return;
+    const thread = { ...starter.thread, count: starter.thread.count + 1, last: { authorId, content: body.content ?? '' } };
+    this.set(threadId, { ...starter, thread });
+  }
+
   /** The form the last step opened, if it did. Read it before the next step begins, which closes it. */
   openForm(): PreviewMessage | undefined {
     return [...this.messages.values()].findLast((message) => message.modal);
@@ -509,9 +534,12 @@ export class Chat {
     this.touched.add(messageId);
   }
 
-  /** The newest message whose text or components contain the given text. */
-  find(match: string): string {
-    const id = [...this.messages.keys()].reverse().find((key) => JSON.stringify(this.messages.get(key)!.body).includes(match));
+  /** The newest message whose text or components contain the given text, in any channel unless one is given. */
+  find(match: string, channelId?: string): string {
+    const id = [...this.messages.keys()].reverse().find((key) => {
+      const message = this.messages.get(key)!;
+      return (!channelId || message.channelId === channelId) && JSON.stringify(message.body).includes(match);
+    });
     if (!id) throw new Error(`No message with "${match}" in it`);
     return id;
   }
@@ -549,9 +577,10 @@ function rawMessage(id: string, message: PreviewMessage) {
   return {
     id,
     channel_id: channelId,
-    guild_id: IDS.guild,
+    // Direct messages have neither, and discord.js takes a message with a server for one on it
+    ...(dms.has(channelId) ? {} : { guild_id: IDS.guild, member }),
+    ...(message.webhookId ? { webhook_id: message.webhookId } : {}),
     author: authorOf(message.authorId),
-    member,
     content: body.content ?? '',
     components: body.components ?? [],
     embeds: body.embeds ?? [],
@@ -596,8 +625,40 @@ export const newestChannel = () => [...madeChannels].at(-1);
 
 /** Take the channels made by the scene before off the server again. */
 export function resetChannels(guild: Guild) {
-  for (const id of madeChannels) guild.channels.cache.delete(id);
+  for (const id of madeChannels) {
+    guild.channels.cache.delete(id);
+    guild.client.channels.cache.delete(id);
+  }
   madeChannels.clear();
+  threads.clear();
+}
+
+/** Channels only one scene needs, like the staff's. */
+export function addChannels(guild: Guild, channels: FixtureChannel[]) {
+  const all = guild.client.channels as unknown as { _add: (data: unknown, guild: Guild) => unknown };
+  for (const channel of channels) {
+    all._add(rawChannel(channel, guild.channels.cache.size), guild);
+    madeChannels.add(channel.id);
+  }
+}
+
+/** The threads started while the scene plays, as Discord's API gives them. */
+const threads = new Map<string, ReturnType<typeof rawThread>>();
+
+/** The bot's direct messages with the members, by the channel's ID. */
+const dms = new Map<string, string>();
+
+/** The channel of the bot's direct messages with a member, which there is once either of them writes. */
+function rawDm(userId: string) {
+  const id = [...dms].find(([, other]) => other === userId)?.[0] ?? snowflake();
+  dms.set(id, userId);
+  return { id, type: ChannelType.DM, last_message_id: null, recipients: [authorOf(userId)] };
+}
+
+export function dmWith(client: ExtendedClient, userId: string): string {
+  const raw = rawDm(userId);
+  (client.channels as unknown as { _add: (data: unknown) => unknown })._add(raw);
+  return raw.id;
 }
 
 /** The nickname the bot gave itself while a scene plays, like with /bot-look-config. Its pictures aren't drawn. */
@@ -623,7 +684,15 @@ function serverRoute(method: RequestMethod, route: string, body: unknown) {
     madeChannels.add(id);
     return Promise.resolve(channel(id, body as object));
   }
+  if (method === RequestMethod.Post && route === '/users/@me/channels') return Promise.resolve(rawDm((body as { recipient_id: string }).recipient_id));
   const changed = /^\/channels\/(\d+)$/.exec(route)?.[1];
+  const thread = changed && threads.get(changed);
+  if (thread && method === RequestMethod.Patch) {
+    const { name = thread.name, ...metadata } = body as { name?: string; archived?: boolean; locked?: boolean };
+    const updated = { ...thread, name, thread_metadata: { ...thread.thread_metadata, ...metadata } };
+    threads.set(changed, updated);
+    return Promise.resolve(updated);
+  }
   if (changed && madeChannels.has(changed) && method === RequestMethod.Patch) return Promise.resolve(channel(changed, body as object));
   return undefined;
 }
@@ -652,9 +721,29 @@ function channelRoute(
   chat: Chat,
   method: RequestMethod,
   route: string,
-  options: { body?: unknown; files?: { name: string; data: unknown; contentType?: string }[] },
+  options: { body?: unknown; query?: URLSearchParams; files?: { name: string; data: unknown; contentType?: string }[] },
 ) {
   const body = (options.body ?? {}) as MessageBody;
+  const webhooks = /^\/channels\/(\d+)\/webhooks$/.exec(route);
+  if (webhooks && method === RequestMethod.Get) return Promise.resolve([]);
+  if (webhooks) {
+    const bot = rawUser({ id: IDS.bot, name: BOT_NAME }, true);
+    return Promise.resolve({ ...body, id: snowflake(), type: 1, guild_id: IDS.guild, channel_id: webhooks[1], avatar: null, token: 'preview', user: bot });
+  }
+  // A webhook posts as whoever it says, which here are the made-up members, by their names
+  const hook = /^\/webhooks\/(\d+)\/preview(?:\/messages\/(\d+))?$/.exec(route);
+  if (hook) {
+    const [, webhookId, edited] = hook as unknown as [string, string, string | undefined];
+    const channelId = options.query?.get('thread_id') ?? IDS.general;
+    const { username, ...content } = body as MessageBody & { username?: string };
+    const kept = edited ? chat.messages.get(edited) : undefined;
+    const id = edited ?? snowflake();
+    const authorId = kept?.authorId ?? USERS.find((user) => user.name === username)?.id ?? IDS.otherBot;
+    const attachments = { ...kept?.attachments, ...dataUrls(options.files) };
+    chat.set(id, { body: { ...kept?.body, ...content }, ephemeral: false, authorId, webhookId, attachments, channelId, edited: Boolean(kept) });
+    if (!kept) chat.countInThread(channelId, authorId, content);
+    return Promise.resolve(rawMessage(id, chat.messages.get(id)!));
+  }
   // A thread started from a message has the message's id, which is how its posts find the message to count them on
   const threadStart = /^\/channels\/(\d+)\/messages\/(\d+)\/threads$/.exec(route);
   if (threadStart && method === RequestMethod.Post) {
@@ -662,15 +751,14 @@ function channelRoute(
     const name = (options.body as { name?: string } | undefined)?.name ?? 'thread';
     const message = chat.messages.get(id);
     if (message) chat.set(id, { ...message, thread: { name, count: 0 } });
-    return Promise.resolve(rawThread(id, parentId, name));
+    const thread = rawThread(id, parentId, name);
+    threads.set(id, thread);
+    madeChannels.add(id);
+    return Promise.resolve(thread);
   }
   const post = /^\/channels\/(\d+)\/messages$/.exec(route);
   if (post && method === RequestMethod.Post) {
-    const starter = chat.messages.get(post[1]!);
-    if (starter?.thread) {
-      const thread = { ...starter.thread, count: starter.thread.count + 1, last: { authorId: IDS.bot, content: body.content ?? '' } };
-      chat.set(post[1]!, { ...starter, thread });
-    }
+    chat.countInThread(post[1]!, IDS.bot, body);
     const id = snowflake();
     const reference = (body as { message_reference?: { message_id?: string; type?: number } }).message_reference;
     const referenced = reference?.message_id ? chat.messages.get(reference.message_id) : undefined;
@@ -690,8 +778,17 @@ function channelRoute(
     });
     return Promise.resolve(rawMessage(id, chat.messages.get(id)!));
   }
-  // Catching up on what was missed while offline, which in a preview is nothing
-  if (post && method === RequestMethod.Get) return Promise.resolve([]);
+  // What was written in direct messages and threads, newest first. Elsewhere it's only for catching up on what was missed while offline,
+  // which in a preview is nothing
+  if (post && method === RequestMethod.Get) {
+    const channelId = post[1]!;
+    if (!dms.has(channelId) && !threads.has(channelId)) return Promise.resolve([]);
+    const [after, before] = [options.query?.get('after'), options.query?.get('before')];
+    const found = [...chat.messages].filter(
+      ([id, message]) => message.channelId === channelId && (!after || BigInt(id) > BigInt(after)) && (!before || BigInt(id) < BigInt(before)),
+    );
+    return Promise.resolve(found.map(([id, message]) => rawMessage(id, message)).reverse());
+  }
   const reaction = /^\/channels\/\d+\/messages\/(\d+)\/reactions\/([^/]+)(?:\/(@me|\d+))?$/.exec(route);
   if (reaction) {
     const [, id, emoji, who] = reaction as unknown as [string, string, string, string | undefined];
@@ -737,16 +834,20 @@ type MessageCache = { messages: { _add: (data: unknown, cache?: boolean) => Mess
 
 /** The discord.js message for a kept one, cached like a message the bot has seen. */
 function messageFor(guild: Guild, id: string, message: PreviewMessage): Message<true> {
-  const channel = guild.channels.cache.get(message.channelId ?? IDS.general) as unknown as MessageCache;
+  const channel = guild.client.channels.cache.get(message.channelId ?? IDS.general) as unknown as MessageCache;
   return channel.messages.cache.get(id) ?? channel.messages._add(rawMessage(id, message), true);
 }
 
 const fixture = (userId: string) => USERS.find((user) => user.id === userId) ?? USERS[0]!;
 
-/** A member writes a message in a channel, the general one unless another is given. */
-export function memberSays(guild: Guild, chat: Chat, content: string, userId: string, channelId: string = IDS.general): Message<true> {
+/** A member writes a message in a channel, the general one unless another is given, as a reply to the newest message with some text if given. */
+export function memberSays(guild: Guild, chat: Chat, content: string, userId: string, channelId: string = IDS.general, answers?: string): Message<true> {
   const id = snowflake();
-  chat.set(id, { body: { content }, ephemeral: false, authorId: userId, attachments: {}, channelId });
+  const answered = answers === undefined ? undefined : chat.find(answers, channelId);
+  const replyTo = answered && { authorId: chat.messages.get(answered)!.authorId, content: chat.messages.get(answered)!.body.content ?? '' };
+  const body = { content, ...(answered ? { message_reference: { type: 0, message_id: answered, channel_id: channelId } } : {}) };
+  chat.countInThread(channelId, userId, body);
+  chat.set(id, { body, ephemeral: false, authorId: userId, attachments: {}, channelId, ...(replyTo ? { replyTo } : {}) });
   return messageFor(guild, id, chat.messages.get(id)!);
 }
 
@@ -779,9 +880,9 @@ export function runMessageCommand(
   return interaction;
 }
 
-/** A member edits their message, the newest with the given text: the message before and after, for the event. */
-export function memberEdits(guild: Guild, chat: Chat, match: string, content: string): [Message<true>, Message<true>] {
-  const id = chat.find(match);
+/** A member edits their message, the newest with the given text, in any channel unless one is given: the message before and after, for the event. */
+export function memberEdits(guild: Guild, chat: Chat, match: string, content: string, channelId?: string): [Message<true>, Message<true>] {
+  const id = chat.find(match, channelId);
   const message = messageFor(guild, id, chat.messages.get(id)!);
   // discord.js keeps these two to itself, as it updates messages from Discord's events, which is what this stands in for
   const internals = message as unknown as { _clone: () => Message<true>; _patch: (data: unknown) => void };
@@ -793,8 +894,8 @@ export function memberEdits(guild: Guild, chat: Chat, match: string, content: st
 }
 
 /** A member deletes a message, the newest with the given text, which then is gone from the chat. */
-export function memberDeletes(guild: Guild, chat: Chat, match: string): Message<true> {
-  const id = chat.find(match);
+export function memberDeletes(guild: Guild, chat: Chat, match: string, channelId?: string): Message<true> {
+  const id = chat.find(match, channelId);
   const message = messageFor(guild, id, chat.messages.get(id)!);
   chat.remove(id);
   return message;
@@ -860,7 +961,7 @@ const isEphemeral = (options: unknown) => {
 
 /** A message object for a kept message, for handlers that use what a reply returns, like its ID. */
 function messageObject(_client: ExtendedClient, guild: Guild, id: string, message: PreviewMessage) {
-  const channel = guild.channels.cache.get(message.channelId ?? IDS.general) as unknown as MessageCache;
+  const channel = guild.client.channels.cache.get(message.channelId ?? IDS.general) as unknown as MessageCache;
   return channel.messages._add(rawMessage(id, message), false);
 }
 
@@ -957,20 +1058,18 @@ function capture(interaction: Interaction, chat: Chat, client: ExtendedClient, g
 
 const baseInteraction = (type: InteractionType, userId: string, locale: string, channelId: string = IDS.general) => {
   const user = USERS.find((candidate) => candidate.id === userId) ?? USERS[0]!;
+  const base = { id: snowflake(), application_id: IDS.bot, type, token: 'preview', version: 1, locale, entitlements: [], app_permissions: ALL };
+  if (dms.has(channelId)) {
+    const channel = { id: channelId, type: ChannelType.DM };
+    return { ...base, user: rawUser(user), channel_id: channelId, channel, authorizing_integration_owners: { 0: '0' }, context: 1 };
+  }
   return {
-    id: snowflake(),
-    application_id: IDS.bot,
-    type,
-    token: 'preview',
-    version: 1,
-    locale,
+    ...base,
     guild_locale: LOCALE,
     guild_id: IDS.guild,
     channel_id: channelId,
     channel: { id: channelId, type: ChannelType.GuildText, name: 'general', guild_id: IDS.guild },
     member: { ...rawMember(user, rolesOf(userId)), permissions: ALL },
-    app_permissions: ALL,
-    entitlements: [],
     authorizing_integration_owners: { 0: IDS.guild },
     context: 0,
   };
@@ -1165,7 +1264,7 @@ export function useComponent(
     message: {
       id: found.messageId,
       channel_id: message.channelId ?? IDS.general,
-      guild_id: IDS.guild,
+      ...(dms.has(message.channelId ?? '') ? {} : { guild_id: IDS.guild }),
       author: rawUser({ id: IDS.bot, name: BOT_NAME }, true),
       content: message.body.content ?? '',
       components: message.body.components ?? [],
@@ -1281,7 +1380,7 @@ export function submitForm(
           message: {
             id: form.modalFrom,
             channel_id: from.channelId ?? IDS.general,
-            guild_id: IDS.guild,
+            ...(dms.has(from.channelId ?? '') ? {} : { guild_id: IDS.guild }),
             author: rawUser({ id: IDS.bot, name: BOT_NAME }, true),
             content: from.body.content ?? '',
             components: from.body.components ?? [],

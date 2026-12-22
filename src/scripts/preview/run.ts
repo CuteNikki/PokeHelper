@@ -110,6 +110,10 @@ const scenes = wanted.length ? SCENES.filter((scene) => wanted.includes(scene.na
 const missing = wanted.filter((name) => !SCENES.some((scene) => scene.name === name));
 if (missing.length) throw new Error(`Unknown scenes: ${missing.join(', ')}. There are: ${SCENES.map((scene) => scene.name).join(', ')}`);
 
+/** `made` is the channel the scene made last, like a ticket's, and `dm` the member's direct messages, whose IDs are only made up while it plays. */
+const channelFor = (channel: string | undefined, userId: string) =>
+  channel === 'made' ? discord.newestChannel() : channel === 'dm' ? discord.dmWith(client, userId) : channel;
+
 const frames: Frame[] = [];
 for (const scene of scenes) {
   await emptyDatabase();
@@ -118,6 +122,7 @@ for (const scene of scenes) {
   discord.useChat(chat);
   discord.resetMembers(guild);
   discord.resetChannels(guild);
+  discord.addChannels(guild, scene.channels ?? []);
   for (const step of scene.steps) {
     // Read before the step begins, which closes it
     const form = chat.openForm();
@@ -140,7 +145,11 @@ for (const scene of scenes) {
           ]),
         );
       if (client.commands.get(step.command.slice(1).split(' ')[0] ?? '')?.category === 'pokemon') await waitForNames();
-      const interaction = discord.runCommand(client, guild, chat, step.command, options, { userId: as, locale: step.locale, channelId: step.channel });
+      const interaction = discord.runCommand(client, guild, chat, step.command, options, {
+        userId: as,
+        locale: step.locale,
+        channelId: channelFor(step.channel, as),
+      });
       await events.command.options.execute(client, interaction);
     } else if ('submit' in step) {
       if (!form?.modal) throw new Error(`${scene.name}: there's no form open to send`);
@@ -161,9 +170,7 @@ for (const scene of scenes) {
       discord.otherBotPosts(chat, step.post);
     } else if ('say' in step) {
       label = `${nameOf(as)}: ${step.say}`;
-      // `made` is the channel the scene made last, like a ticket's, whose ID is only made up while it plays
-      const channel = step.channel === 'made' ? discord.newestChannel() : step.channel;
-      await dispatch(client, handlers, chat, Events.MessageCreate, discord.memberSays(guild, chat, step.say, as, channel));
+      await dispatch(client, handlers, chat, Events.MessageCreate, discord.memberSays(guild, chat, step.say, as, channelFor(step.channel, as), step.answers));
     } else if ('react' in step) {
       label = `${nameOf(as)} reacts ${step.react}`;
       await dispatch(client, handlers, chat, Events.MessageReactionAdd, ...discord.memberReacts(client, guild, chat, step.react, step.on, as), {
@@ -172,10 +179,10 @@ for (const scene of scenes) {
       });
     } else if ('edit' in step) {
       label = 'Message edited';
-      await dispatch(client, handlers, chat, Events.MessageUpdate, ...discord.memberEdits(guild, chat, step.edit, step.to));
+      await dispatch(client, handlers, chat, Events.MessageUpdate, ...discord.memberEdits(guild, chat, step.edit, step.to, channelFor(step.channel, as)));
     } else if ('delete' in step) {
       label = 'Message deleted';
-      await dispatch(client, handlers, chat, Events.MessageDelete, discord.memberDeletes(guild, chat, step.delete));
+      await dispatch(client, handlers, chat, Events.MessageDelete, discord.memberDeletes(guild, chat, step.delete, channelFor(step.channel, as)));
     } else if ('type' in step) {
       label = `${nameOf(as)} types ${step.type}`;
       const channelId = step.channel ?? discord.IDS.general;

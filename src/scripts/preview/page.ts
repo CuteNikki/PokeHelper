@@ -38,6 +38,8 @@ export interface PreviewMessage {
   ephemeral: boolean;
   /** The bot's or a member's ID, who sent it. */
   authorId: string;
+  /** For one posted by a webhook, which shows a member's name and picture, but as an app. */
+  webhookId?: string;
   /** For a reply to a command: who used which, shown above it. */
   usedBy?: { userId: string; command: string };
   attachments: Attachments;
@@ -136,6 +138,8 @@ const isGrouped = (value: PreviewMessage, previous: PreviewMessage | undefined) 
   previous !== undefined &&
   previous.authorId === value.authorId &&
   previous.channelId === value.channelId &&
+  !previous.webhookId === !value.webhookId &&
+  !value.replyTo &&
   !value.usedBy &&
   !value.ephemeral &&
   !previous.ephemeral;
@@ -239,7 +243,7 @@ function message(value: PreviewMessage, names: Names, time: string, grouped = fa
   const author = names.users[value.authorId];
   const isBot = author?.bot ?? false;
   const avatar = avatarOf(value.authorId, names);
-  const color = author?.color ? ` style="--name-color:${author.color}"` : '';
+  const color = author?.color && !value.webhookId ? ` style="--name-color:${author.color}"` : '';
   let reply = '';
   if (value.usedBy) {
     const user = names.users[value.usedBy.userId];
@@ -253,7 +257,8 @@ function message(value: PreviewMessage, names: Names, time: string, grouped = fa
     const replyTag = user?.bot ? `<span class="app-tag">${CHECK}<span>App</span></span>` : '';
     reply = `<div class="reply"><img class="reply-avatar" src="${replyAvatar}" alt="">${replyTag}<span class="reply-name"${userColor}>${escapeHtml(user?.name ?? 'someone')}</span><div class="reply-text">${inline(value.replyTo.content, names)}</div></div>`;
   }
-  const tag = isBot ? `<span class="app-tag">${CHECK}<span>App</span></span>` : '';
+  // Only verified apps have the check, which webhooks aren't
+  const tag = isBot || value.webhookId ? `<span class="app-tag">${value.webhookId ? '' : CHECK}<span>App</span></span>` : '';
   // Under the components, as Discord shows it for Components V2 messages
   // A text message says it was edited at the end of its text, others under their components
   const text = messageText(value.body, names);
