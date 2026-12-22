@@ -1,6 +1,6 @@
 # Privacy Policy
 
-_Last updated: December 22, 2026_
+_Last updated: December 23, 2026_
 
 This policy explains what data the Discord bot **Poke Helper** ("the bot") and its website with the dashboard process, why, on what legal basis, and how long it's kept, as required by the General Data Protection Regulation (GDPR).
 
@@ -27,6 +27,7 @@ The bot only stores what its features need. Everything is tied to Discord IDs, w
 - **Moderation cases:** the warns, timeouts, kicks and bans you got in a server, with who gave them, why, when and until when, so its moderators can see your history there with `/cases`. Your download has them all, but not who gave them, as that's about the moderator. They're made by the bot's moderation commands, and by bans, kicks and timeouts done through Discord itself, which the bot sees in the audit log. If you're a moderator, which cases you made.
 - **Giveaways:** the giveaways you entered and how many entries your roles gave you, the ones you won, with what you won, until when you had to claim your prize and when you did, and the giveaways you set up. In a giveaway on a message that was already there, you enter by reacting to it, so the bot reads who reacted with its emoji. Anyone in the server can see who entered a giveaway with its Participants button, or by the reactions.
 - **Tickets:** the tickets you opened, with their type and number, what you answered to their questions, how you rated them, and when they were opened, answered and closed, the tickets you were added to, and the ones you claimed or closed as staff. What's said in a ticket is in its channel on Discord, not in the database.
+- **Modmail:** your conversations with servers' staff through the bot, with their number, how you rated them, why they were closed, and when they started, were answered and closed, which of your messages became which in the staff's thread, by their IDs, the conversations you handled as staff, and which servers blocked you from it. What's said is in your DMs and the server's thread on Discord, not in the database.
 - **Suggestions:** the suggestions you made with `/suggest`, with their text, number, status and the reason staff gave, whether you posted them anonymously, your votes on suggestions, and the ones you gave a status as staff. Staff can see who made an anonymous suggestion, and who voted which way.
 - **Away status:** whether you're away with `/afk`, since when and why, and the messages that mentioned you meanwhile, with who sent them and where, so you can be sent the list when you're back. If you mention someone who's away, your message is noted for them the same way. This is the same in every server.
 - **How you use the bot:** how often you used each of its commands, buttons, menus and popups, per server and day, without what you entered. A server's staff see the members who used it most on the server's insights page in the dashboard.
@@ -40,6 +41,7 @@ The bot only stores what its features need. Everything is tied to Discord IDs, w
 - The settings of each feature, like channels, roles, rewards, multipliers, role menus, log settings, the starboard, suggestions, welcome and leave messages, sticky messages and which features are turned on.
 - Its giveaways: what's given away, who can enter, how long they run and their posts.
 - Its ticket panels and ticket types, with their staff roles, questions and settings.
+- Its modmail settings, and who it blocked from modmail.
 - Its suggestion settings, with the staff roles.
 - How much it's used, per hour and day: how often each command, button, menu and popup was used, how many messages members wrote in each channel, and how many members joined and left, only as numbers, without who. What leveling stores about your messages is described above. The totals of all servers together are shown on the website.
 
@@ -52,6 +54,8 @@ The bot reads messages in servers it's in, to count numbers, give XP, keep stick
 If a server's staff turn on server logs, the bot posts edited and deleted messages, including their text and attachment names, in the server's log channel. Those log messages are part of that server, and its staff decide who can see them and how long they stay.
 
 When a ticket is closed, the bot puts everything said in it, pictures included, into a transcript, a file posted in the ticket's log channel if the server set one up, and sent to whoever opened the ticket if the server turned that on. The transcript isn't stored by the bot. Like server logs, the posted files are part of that server.
+
+What you write to the bot in direct messages is only passed on once you pick a server for it, or while you have a conversation open. It's then posted in a channel of that server's staff, with your name and picture. When the conversation is closed, a transcript like that of a ticket is posted in the server's log channel, if it set one up.
 
 **Legal basis:** providing the features (Art. 6(1)(b) GDPR). For server logs, the legitimate interest of the server's staff in moderating their server (Art. 6(1)(f) GDPR).
 
@@ -112,6 +116,7 @@ The bot's developer can see every server the bot is on, on a page of the dashboa
 - **Moderation cases** stay until the server's moderators delete them with `/cases`, or until the server's data is deleted. They're in your download, but deleting your data with `/privacy` keeps them, as they're the server's records, and otherwise anyone could wipe their own history. To object to a case, ask the server's moderators or email [contact@pokehelper.xyz](mailto:contact@pokehelper.xyz).
 - **Giveaways** stay until the server's managers delete them in `/giveaway list`, or until the server's data is deleted. Drafts that weren't started are deleted after a day. Deleting your data with `/privacy` takes you out of the giveaways you entered and removes your name from the ones you won, takes your reaction off the messages of running ones where it can, and a prize you still had to claim goes to someone else, but keeps the giveaways you started, as they're the server's.
 - **Tickets** stay until the server's data is deleted, for its ticket stats, also after their channels are deleted. Deleting your data with `/privacy` deletes the closed tickets you opened, takes your answers out of the open ones, which stay open as they're in use, and removes your name from tickets you were added to, claimed or closed.
+- **Modmail** conversations stay until the server's data is deleted. Deleting your data with `/privacy` deletes your closed ones and removes your name from the ones you handled as staff. Open ones stay, as they're in use, and so does that a server blocked you.
 - **Suggestions** stay until the server's data is deleted, until their message is deleted, or until the server's staff delete them with `/suggestion-config list` or on the dashboard, which deletes them with their votes. Deleting your data with `/privacy` deletes your suggestions and your votes, and removes your name from the suggestions you gave a status. The posts are messages in the server, which its moderators can delete.
 - **Away status** stays until you write a message in a server the bot is in or use `/afk` again without a reason, which sets you back and deletes the noted mentions after sending you the list. Only your latest 20 mentions are kept. Deleting your data with `/privacy` deletes your away status, your noted mentions and your messages noted for others.
 - **Action counts** stay until you delete your data with `/privacy`, which deletes the counts of actions you did and the ones done with you, as they aren't tied to one server.
