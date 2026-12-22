@@ -105,27 +105,33 @@
     "cards": {
       "guess": {
         "title": "Wer ist dieses Pokémon?",
-        "text": "Errate es an seinem Umriss, in jeder Sprache und mit Tipps, wenn du feststeckst. Probier es aus."
+        "text": "Errate es an seinem Umriss, in jeder Sprache und mit Tipps, wenn du feststeckst. Probier es aus.",
+        "link": "So läuft eine Runde"
       },
       "counting": {
         "title": "Zählt zusammen",
-        "text": "Mit Leben, Mathe und Rekorden. Nur nicht zweimal hintereinander."
+        "text": "Mit Leben, Mathe und Rekorden. Nur nicht zweimal hintereinander.",
+        "link": "So funktioniert das Zählen"
       },
       "leveling": {
         "title": "Level-Ups fürs Chatten",
-        "text": "XP für Nachrichten und Voice, mit Rangkarten, Rollen als Belohnung und Bestenlisten."
+        "text": "XP für Nachrichten und Voice, mit Rangkarten, Rollen als Belohnung und Bestenlisten.",
+        "link": "So funktioniert das Leveln"
       },
       "pokedex": {
         "title": "Schlag jedes Pokémon nach",
-        "text": "Typen, Werte, Schwächen, Attacken und Fundorte, direkt im Chat, auf Deutsch und Englisch."
+        "text": "Typen, Werte, Schwächen, Attacken und Fundorte, direkt im Chat, auf Deutsch und Englisch.",
+        "link": "Was du nachschlagen kannst"
       },
       "tickets": {
         "title": "Hilfe unter vier Augen",
-        "text": "Tickets mit Fragen vorab, Zuständigkeit, Protokollen und Bewertungen."
+        "text": "Tickets mit Fragen vorab, Zuständigkeit, Protokollen und Bewertungen.",
+        "link": "So funktionieren Tickets"
       },
       "roles": {
         "title": "Rollen per Klick",
-        "text": "Mitglieder suchen sie sich selbst aus, mit Buttons oder Reaktionen."
+        "text": "Mitglieder suchen sie sich selbst aus, mit Buttons oder Reaktionen.",
+        "link": "So funktionieren Rollenmenüs"
       }
     },
     "setup": {

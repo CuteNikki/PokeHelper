@@ -105,27 +105,33 @@
     "cards": {
       "guess": {
         "title": "Who's that Pokémon?",
-        "text": "Guess it from its silhouette, in any language, with hints when you're stuck. Go on, try it."
+        "text": "Guess it from its silhouette, in any language, with hints when you're stuck. Go on, try it.",
+        "link": "How a round works"
       },
       "counting": {
         "title": "Count up together",
-        "text": "With lives, math and records. Just not twice in a row."
+        "text": "With lives, math and records. Just not twice in a row.",
+        "link": "How counting works"
       },
       "leveling": {
         "title": "Level up by chatting",
-        "text": "XP for messages and voice, with rank cards, role rewards and leaderboards."
+        "text": "XP for messages and voice, with rank cards, role rewards and leaderboards.",
+        "link": "How leveling works"
       },
       "pokedex": {
         "title": "Look up any Pokémon",
-        "text": "Types, stats, matchups, moves and where to find it, right in the chat, in English and German."
+        "text": "Types, stats, matchups, moves and where to find it, right in the chat, in English and German.",
+        "link": "What you can look up"
       },
       "tickets": {
         "title": "Help in private",
-        "text": "Tickets with questions first, claiming, transcripts and ratings."
+        "text": "Tickets with questions first, claiming, transcripts and ratings.",
+        "link": "How tickets work"
       },
       "roles": {
         "title": "Roles at a click",
-        "text": "Members pick their own, with buttons or reactions."
+        "text": "Members pick their own, with buttons or reactions.",
+        "link": "How role menus work"
       }
     },
     "setup": {

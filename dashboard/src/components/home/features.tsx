@@ -29,7 +29,6 @@ interface FeatureProps {
 
 function Feature({ id, demo, guide, wide = false, open = false, className, children }: FeatureProps) {
   const t = useTranslations();
-  const title = t(`home.cards.${demo}.title`);
   return (
     <Reveal className={className}>
       <section
@@ -41,14 +40,13 @@ function Feature({ id, demo, guide, wide = false, open = false, className, child
         )}
       >
         <div>
-          <h3 className='font-heading text-2xl leading-tight font-extrabold text-balance sm:text-3xl'>{title}</h3>
+          <h3 className='font-heading text-2xl leading-tight font-extrabold text-balance sm:text-3xl'>{t(`home.cards.${demo}.title`)}</h3>
           <p className='mt-2 text-pretty text-muted-foreground'>{t(`home.cards.${demo}.text`)}</p>
           <Link
             href={guidePath(guide)}
-            aria-label={t('home.guide', { title })}
             className='mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline dark:text-ring'
           >
-            {t('common.readGuide')} <ArrowRight className='size-3.5' />
+            {t(`home.cards.${demo}.link`)} <ArrowRight className='size-3.5' />
           </Link>
         </div>
         <div className={cn('min-w-0', open && '*:-mb-px [&_.rounded-2xl]:rounded-b-none')}>{children}</div>
