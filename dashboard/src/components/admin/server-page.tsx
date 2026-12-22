@@ -101,11 +101,14 @@ function Role({ role }: { role: AdminRole }) {
     <li className='flex items-center gap-2 px-3 py-2 text-sm'>
       <span
         aria-hidden
-        className='size-3 shrink-0 rounded-full bg-muted-foreground/40 ring-1 ring-foreground/15 ring-inset'
+        className='size-3 shrink-0 rounded-full bg-muted-foreground/40 ring-1 ring-foreground/40 ring-inset'
         style={{ backgroundColor: roleColor(role.color) }}
       />
-      <span className='min-w-0 flex-1 truncate'>{role.name}</span>
-      {tags.length > 0 && <span className='shrink-0 text-xs text-muted-foreground'>{tags.join(', ')}</span>}
+      {/* What it is goes under a name it doesn't fit beside */}
+      <span className='flex min-w-0 flex-1 flex-wrap items-center gap-x-2'>
+        <span className='max-w-full grow truncate'>{role.name}</span>
+        {tags.length > 0 && <span className='text-xs text-muted-foreground'>{tags.join(', ')}</span>}
+      </span>
       {role.members !== null && <span className='w-12 shrink-0 text-right text-xs text-muted-foreground tabular-nums'>{format.number(role.members)}</span>}
     </li>
   );
