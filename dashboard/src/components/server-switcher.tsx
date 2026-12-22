@@ -57,7 +57,7 @@ export function ServerSwitcher({ server, user, isAdmin, bot, servers, others, is
       <SidebarMenuItem>
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>
-            <SidebarMenuButton size='lg' aria-label={t('dashboard.switcher.label', { name: current })}>
+            <SidebarMenuButton size='lg'>
               {server ? (
                 <>
                   <ServerIcon name={server.name} icon={server.icon} />
@@ -85,6 +85,7 @@ export function ServerSwitcher({ server, user, isAdmin, bot, servers, others, is
                   </span>
                 </>
               )}
+              <span className='sr-only'>{t('dashboard.switcher.label')}</span>
               <ChevronsUpDown className='text-muted-foreground' />
             </SidebarMenuButton>
           </PopoverTrigger>

@@ -92,7 +92,7 @@
       "title": "Games to play.",
       "highlight": "Tools to run it all."
     },
-    "guide": "Guide: {title}",
+    "guide": "Read the guide: {title}",
     "cards": {
       "guess": {
         "title": "Who's that Pokémon?",
@@ -360,7 +360,7 @@
       "addFirst": "Add {bot} to a server"
     },
     "switcher": {
-      "label": "{name}, switch server",
+      "label": "Switch server",
       "find": "Find a server",
       "none": "No server found.",
       "servers": "Your servers",
@@ -376,7 +376,7 @@
     },
     "changeFeature": "Change {name}",
     "setUpFeature": "Set up {name}",
-    "docsFor": "Guide: {name}",
+    "docsFor": "Docs: {name}",
     "leaderboards": {
       "leveling": "Leveling leaderboard",
       "counting": "Counting leaderboard"

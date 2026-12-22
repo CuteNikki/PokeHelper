@@ -92,7 +92,7 @@
       "title": "Spiele zum Mitmachen.",
       "highlight": "Werkzeuge für den Rest."
     },
-    "guide": "Anleitung: {title}",
+    "guide": "Zur Anleitung: {title}",
     "cards": {
       "guess": {
         "title": "Wer ist dieses Pokémon?",
@@ -360,7 +360,7 @@
       "addFirst": "{bot} zu einem Server hinzufügen"
     },
     "switcher": {
-      "label": "{name}, Server wechseln",
+      "label": "Server wechseln",
       "find": "Server suchen",
       "none": "Kein Server gefunden.",
       "servers": "Deine Server",
@@ -376,7 +376,7 @@
     },
     "changeFeature": "{name} ändern",
     "setUpFeature": "{name} einrichten",
-    "docsFor": "Anleitung: {name}",
+    "docsFor": "Doku: {name}",
     "leaderboards": {
       "leveling": "Leveling-Bestenliste",
       "counting": "Zähl-Bestenliste"
