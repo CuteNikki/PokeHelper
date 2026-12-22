@@ -96,7 +96,7 @@ export function TargetPicker({ kind, server, picked, max, givable = false, speci
           {t(kind === 'role' ? 'addRole' : 'addChannel')}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align='start' className='w-72 gap-0 p-0'>
+      <PopoverContent aria-label={t(kind === 'role' ? 'addRole' : 'addChannel')} align='start' className='w-72 gap-0 p-0'>
         <Command filter={searchByName}>
           <CommandInput placeholder={t(kind === 'role' ? 'searchRole' : everyChannel ? 'searchTextChannel' : 'searchChannel')} />
           <CommandList>

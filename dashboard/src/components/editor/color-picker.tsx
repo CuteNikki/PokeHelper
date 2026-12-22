@@ -62,7 +62,7 @@ export function ColorPicker({ color, defaultColor, isCompact = false, onChange }
           <span className={cn(isCompact && 'max-sm:sr-only')}>{t('label')}</span>
         </Button>
       </PopoverTrigger>
-      <PopoverContent align='end' className='w-56'>
+      <PopoverContent aria-label={t('label')} align='end' className='w-56'>
         <div className='grid grid-cols-4 justify-items-center gap-2'>
           {SWATCHES.map((swatch) => (
             <button

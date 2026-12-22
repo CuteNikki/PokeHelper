@@ -71,7 +71,7 @@ export function SearchSelect({ id, value, groups, placeholder, searchLabel, disa
           <ChevronDown className='text-muted-foreground' />
         </button>
       </PopoverTrigger>
-      <PopoverContent id={listId} align='end' className='w-72 max-w-(--radix-popover-content-available-width) gap-0 p-0'>
+      <PopoverContent id={listId} aria-label={searchLabel} align='end' className='w-72 max-w-(--radix-popover-content-available-width) gap-0 p-0'>
         {/* Starts at what's picked, like a plain select */}
         <Command filter={searchByName} defaultValue={picked?.value}>
           <CommandInput placeholder={searchLabel} aria-label={searchLabel} />

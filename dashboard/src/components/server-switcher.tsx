@@ -88,7 +88,7 @@ export function ServerSwitcher({ server, user, isAdmin, bot, servers, others, is
               <ChevronsUpDown className='text-muted-foreground' />
             </SidebarMenuButton>
           </PopoverTrigger>
-          <PopoverContent align='start' className='w-(--radix-popover-trigger-width) min-w-64 p-0'>
+          <PopoverContent aria-label={t('dashboard.switcher.find')} align='start' className='w-(--radix-popover-trigger-width) min-w-64 p-0'>
             <Command defaultValue={server?.id ?? (isAdmin ? ADMIN_VALUE : ME_VALUE)}>
               <CommandInput placeholder={t('dashboard.switcher.find')} />
               <CommandList>

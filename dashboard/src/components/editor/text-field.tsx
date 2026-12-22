@@ -296,6 +296,7 @@ export function TextField({ ref, text, data, placeholder, autoFocus = false, onC
   const picked = Math.min(active, Math.max(0, suggestions.length - 1));
   const takesStyles = suggestions[picked]?.takesStyles ?? false;
   const isOpen = suggestions.length > 0;
+  const listLabel = typing?.kind === 'placeholders' ? t('placeholders') : typing?.kind === 'emoji' ? t('emoji') : tMention(typing?.kind ?? 'channels');
   const start = typing?.start ?? caret;
   const marks = marksOf(text, data);
 
@@ -395,6 +396,7 @@ export function TextField({ ref, text, data, placeholder, autoFocus = false, onC
             <span />
           </PopoverAnchor>
           <PopoverContent
+            aria-label={listLabel}
             align='start'
             sideOffset={24}
             className='max-h-64 w-72 gap-0 p-0'
@@ -402,12 +404,7 @@ export function TextField({ ref, text, data, placeholder, autoFocus = false, onC
             onCloseAutoFocus={(event) => event.preventDefault()}
           >
             {/* Only the list scrolls, so the hint under it covers none of it */}
-            <div
-              id={listId}
-              role='listbox'
-              aria-label={typing?.kind === 'placeholders' ? t('placeholders') : typing?.kind === 'emoji' ? t('emoji') : tMention(typing?.kind ?? 'channels')}
-              className='flex min-h-0 flex-col overflow-y-auto p-1'
-            >
+            <div id={listId} role='listbox' aria-label={listLabel} className='flex min-h-0 flex-col overflow-y-auto p-1'>
               {suggestions.map((entry, index) => (
                 <button
                   key={entry.key}

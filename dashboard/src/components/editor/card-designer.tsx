@@ -223,7 +223,7 @@ function ColorField({ label, value, onChange }: { label: string; value: string; 
             {value}
           </Button>
         </PopoverTrigger>
-        <PopoverContent align='start' className='flex w-56 flex-col gap-2'>
+        <PopoverContent aria-label={label} align='start' className='flex w-56 flex-col gap-2'>
           <input
             type='color'
             aria-label={label}

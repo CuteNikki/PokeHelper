@@ -32,7 +32,7 @@ export function MentionPicker({ children, server, onPick }: MentionPickerProps) 
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>{children}</PopoverTrigger>
       {/* The focus goes back into the text, where onPick put the mention */}
-      <PopoverContent align='start' className='w-72 p-0' onCloseAutoFocus={(event) => event.preventDefault()}>
+      <PopoverContent aria-label={t('search')} align='start' className='w-72 p-0' onCloseAutoFocus={(event) => event.preventDefault()}>
         {/* Searched by name only, not by the IDs that tell the items apart */}
         <Command filter={(_value, search, keywords) => Number(keywords?.some((name) => name.toLowerCase().includes(search.toLowerCase())) ?? false)}>
           <CommandInput placeholder={t('search')} />

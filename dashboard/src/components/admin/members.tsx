@@ -124,7 +124,7 @@ function Member({ member, roles }: { member: AdminMember; roles: Map<string, Adm
               </TooltipTrigger>
               <TooltipContent>{t('viewAllRoles')}</TooltipContent>
             </Tooltip>
-            <PopoverContent align='start' className='max-h-80 w-56 gap-0 overflow-y-auto p-1'>
+            <PopoverContent aria-label={t('rolesOf', { name })} align='start' className='w-56 gap-0 p-1'>
               <ul aria-label={t('rolesOf', { name })}>
                 {theirs.map((role) => (
                   <li key={role.id} className='flex items-center gap-2 rounded-md px-2 py-1.5 text-sm'>
@@ -169,7 +169,12 @@ function RoleFilter({ id, roles, picked, onChange }: { id: string; roles: AdminR
           <ChevronDown className='text-muted-foreground' />
         </button>
       </PopoverTrigger>
-      <PopoverContent id={listId} align='end' className='w-72 max-w-(--radix-popover-content-available-width) gap-0 p-0'>
+      <PopoverContent
+        id={listId}
+        aria-label={t('admin.server.findRole')}
+        align='end'
+        className='w-72 max-w-(--radix-popover-content-available-width) gap-0 p-0'
+      >
         <Command filter={searchByName}>
           <CommandInput placeholder={t('admin.server.findRole')} aria-label={t('admin.server.findRole')} />
           <CommandList aria-multiselectable>

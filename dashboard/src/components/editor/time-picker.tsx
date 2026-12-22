@@ -22,6 +22,7 @@ const timeValue = (time: Date) => `${pad(time.getHours())}:${pad(time.getMinutes
 /** A popup to put in a date and time, which Discord shows in each reader's own time zone and language. */
 export function TimePicker({ children, onPick }: { children: ReactNode; onPick: (timestamp: string) => void }) {
   const t = useTranslations('editor.time');
+  const tText = useTranslations('editor.text');
   const locale = useLocale();
   const timeZone = useTimeZone();
   const id = useId();
@@ -49,6 +50,7 @@ export function TimePicker({ children, onPick }: { children: ReactNode; onPick: 
       {/* The focus goes back into the text, where onPick put the time */}
       {/* As wide as the date and time fit next to each other, or as the screen is */}
       <PopoverContent
+        aria-label={tText('time')}
         align='start'
         className='@container w-80 max-w-(--radix-popover-content-available-width) gap-3'
         onCloseAutoFocus={(event) => event.preventDefault()}

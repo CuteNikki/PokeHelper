@@ -129,7 +129,7 @@ function MemberPicker({ serverId, picked, isFull, onToggle }: MemberPickerProps)
           {t('commandsPage.editor.addMember')}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align='start' className='w-72 gap-0 p-0'>
+      <PopoverContent aria-label={t('commandsPage.editor.addMember')} align='start' className='w-72 gap-0 p-0'>
         <Command shouldFilter={false}>
           <CommandInput placeholder={t('commandsPage.editor.searchMember')} value={text} onValueChange={search} />
           <CommandList>

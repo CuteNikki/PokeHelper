@@ -21,7 +21,10 @@ function PopoverContent({
   sideOffset = 4,
   collisionPadding = SCREEN_MARGIN,
   ...props
-}: React.ComponentProps<typeof PopoverPrimitive.Content>) {
+}: React.ComponentProps<typeof PopoverPrimitive.Content> & {
+  /** What it's for, as screen readers say it when it opens. */
+  'aria-label': string;
+}) {
   return (
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Content

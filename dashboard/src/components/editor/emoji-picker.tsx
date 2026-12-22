@@ -224,6 +224,7 @@ export function EmojiPicker({ children, server, bot = true, onPick, onRemove, ke
     <Popover open={open} onOpenChange={(next) => (next ? setOpen(true) : close())}>
       <PopoverTrigger asChild>{children}</PopoverTrigger>
       <PopoverContent
+        aria-label={t('pick')}
         align='start'
         className='w-96 max-w-(--radix-popover-content-available-width) gap-0 overflow-hidden p-0'
         onCloseAutoFocus={keepFocus ? (event) => event.preventDefault() : undefined}
