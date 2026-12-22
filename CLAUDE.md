@@ -39,6 +39,7 @@ Never change these by hand. Tests compare the first two with their source.
 | ------------------------------------------------------------------ | -------------------------------------------------- |
 | Command or setting names, descriptions, order, `catalog.ts`        | `bun run docs`                                     |
 | `src/scripts/preview/markdown.ts`, `src/utility/messages/parts.ts` | `bun run site-code` (copies them to the dashboard) |
+| `src/utility/counting/parse.ts`, `src/utility/leveling/xp.ts`      | `bun run site-code`                                |
 | Messages the website shows, the preview's `page.css`               | `bun run site-messages` (needs Docker)             |
 | `prisma/schema.prisma`                                             | a new migration, then `bunx prisma generate`       |
 

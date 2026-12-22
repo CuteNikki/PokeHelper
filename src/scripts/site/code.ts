@@ -1,6 +1,7 @@
 /**
  * The bot's code the website runs too, copied into the dashboard, as Next only builds what's in its own folder: the preview's markdown,
- * and the helpers for a message's parts. `bun run site-code` copies them, and `bun run site-messages` does too.
+ * the helpers for a message's parts, and how it reads counted numbers and levels, for trying them out. `bun run site-code` copies them, and
+ * `bun run site-messages` does too.
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -20,9 +21,12 @@ export function sharedCode(): { file: string; content: string }[] {
   if (!types.test(parts)) throw new Error("parts.ts doesn't import its types from ./types anymore");
 
   const lib = join(root, 'dashboard', 'src', 'lib', 'discord');
+  const copy = (file: string, from: string) => ({ file: join(lib, file), content: header(from) + readFileSync(join(root, from), 'utf8') });
   return [
     { file: join(lib, 'markdown.ts'), content: header('src/scripts/preview/markdown.ts') + markdown.replace(cdn, "const TWEMOJI = '/emoji/';") },
     { file: join(lib, 'parts.ts'), content: header('src/utility/messages/parts.ts') + parts.replace(types, "import type { $1 } from 'bot/api';") },
+    copy('counting.ts', 'src/utility/counting/parse.ts'),
+    copy('xp.ts', 'src/utility/leveling/xp.ts'),
   ];
 }
 
