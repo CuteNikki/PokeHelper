@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import { Geist, Geist_Mono, Noto_Sans, Nunito } from 'next/font/google';
 
 import { Providers } from '@/components/providers';
+import { SkipLink } from '@/components/skip-link';
 import { SITE_NAME, siteUrl } from '@/lib/metadata';
 import { currentSeason } from '@/lib/season';
 
@@ -41,6 +42,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     >
       <body className='font-sans antialiased'>
         <NextIntlClientProvider>
+          <SkipLink />
           <Providers season={season}>{children}</Providers>
         </NextIntlClientProvider>
       </body>

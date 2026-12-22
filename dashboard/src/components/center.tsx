@@ -1,6 +1,7 @@
 import { Landscape } from '@/components/scene/landscape';
 import { PeekingMascot } from '@/components/scene/peeking-mascot';
 import { SiteHeader } from '@/components/site/header';
+import { CONTENT_ID } from '@/components/skip-link';
 
 /** A page with only a few words on it: logging in, or something that isn't there. The mascot looks over the top of them. */
 export function Center({ title, account, children }: { title: string; account?: React.ReactNode; children: React.ReactNode }) {
@@ -8,7 +9,7 @@ export function Center({ title, account, children }: { title: string; account?: 
     <div className='flex min-h-svh flex-col'>
       <SiteHeader account={account} />
       {/* Up to the top, under the header, which lets it through */}
-      <main className='relative isolate -mt-14 grid flex-1 place-items-center px-4 pt-48 pb-24'>
+      <main id={CONTENT_ID} tabIndex={-1} className='relative isolate -mt-14 grid flex-1 place-items-center px-4 pt-48 pb-24 outline-none'>
         <Landscape />
         <div className='relative w-full max-w-md reveal-load'>
           <PeekingMascot className='absolute right-1/2 bottom-full translate-x-1/2' />

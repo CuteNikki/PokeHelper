@@ -34,6 +34,7 @@ import { PrivacySkeleton } from '@/components/me/privacy-page';
 import { ReminderSkeleton } from '@/components/me/reminder-page';
 import { RemindersSkeleton } from '@/components/me/reminders-page';
 import { ByPage, ByPlace } from '@/components/by-page';
+import { CONTENT_ID } from '@/components/skip-link';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { WelcomeSkeleton } from '@/components/welcome-page';
 import { TagsSkeleton } from '@/components/tags/list-page';
@@ -44,7 +45,7 @@ function MeSkeleton() {
   return (
     <SidebarProvider>
       <AppSidebarSkeleton place='me' />
-      <SidebarInset className='min-w-0'>
+      <SidebarInset id={CONTENT_ID} tabIndex={-1} className='min-w-0 outline-none'>
         <ByPage
           pages={{
             reminders: <RemindersSkeleton />,
@@ -66,7 +67,7 @@ function AdminSkeleton() {
   return (
     <SidebarProvider>
       <AppSidebarSkeleton place='admin' />
-      <SidebarInset className='min-w-0'>
+      <SidebarInset id={CONTENT_ID} tabIndex={-1} className='min-w-0 outline-none'>
         {/* After /dashboard/admin comes a server's ID, which is a page to ByPage */}
         <ByPage pages={{ '': <AdminServersSkeleton /> }} fallback={<AdminServerSkeleton />} />
       </SidebarInset>
@@ -81,7 +82,7 @@ function ServerPageSkeleton() {
   return (
     <SidebarProvider>
       <AppSidebarSkeleton />
-      <SidebarInset className='min-w-0'>
+      <SidebarInset id={CONTENT_ID} tabIndex={-1} className='min-w-0 outline-none'>
         <ByPage
           pages={{
             welcome: <WelcomeSkeleton kind='welcome' />,
