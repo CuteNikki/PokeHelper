@@ -2,8 +2,12 @@
 const SITE_URL = (process.env.SITE_URL ?? 'https://pokehelper.xyz').replace(/\/+$/, '');
 
 export const PRIVACY_POLICY_URL = `${SITE_URL}/privacy`;
-/** A server's leaderboards on the website, which are only there while the server has them turned on, by its ID or the short address it picked. */
-export const leaderboardUrl = (address: string) => `${SITE_URL}/leaderboard/${address}`;
+/**
+ * A server's leaderboards on the website, which are only there while the server has them turned on, by its ID or the short address it picked.
+ * @param period What a round goes by in the address, or none for all-time.
+ */
+export const leaderboardUrl = (address: string, period?: string) =>
+  `${SITE_URL}/leaderboard/${address}${period ? `?${new URLSearchParams({ period }).toString()}` : ''}`;
 export const countingUrl = (address: string) => `${leaderboardUrl(address)}/counting`;
 
 /** The page of a server's dashboard where a role menu is set up. */

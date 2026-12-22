@@ -28,7 +28,7 @@ import { formatCompactNumber, formatNumber } from 'utility/duration';
 import type { Translate } from 'utility/i18next';
 import { type Board, boardKey, boardOf, nextBoard, showBoardLabel, xpPeriodOf } from 'utility/leveling/boards';
 import { leaderboardCustomId, type LeaderboardView } from 'utility/leveling/leaderboardView';
-import { roundKind, roundName } from 'utility/leveling/rounds';
+import { roundKey, roundKind, roundName } from 'utility/leveling/rounds';
 import { buildPageRow, clampPage, findMeButton, type PageButton } from 'utility/pagination';
 import { imageWithDescription } from 'utility/response';
 import { leaderboardUrl } from 'utility/site';
@@ -327,7 +327,10 @@ export async function buildLeaderboard(asked: LeaderboardView, guild: Guild, t: 
       level: formatNumber(getLevelFromXP(entry.xp), t),
     }),
   );
-  const url = (await getGuildLevelingConfiguration(guild.id))?.publicLeaderboard ? leaderboardUrl((await getLeaderboardAddress(guild.id)) ?? guild.id) : null;
+  // Opens on the leaderboard shown here
+  const url = (await getGuildLevelingConfiguration(guild.id))?.publicLeaderboard
+    ? leaderboardUrl((await getLeaderboardAddress(guild.id)) ?? guild.id, board ? roundKey(rounds, board.id) : undefined)
+    : null;
   const controls = buildControls({ ...requested, page }, totalPages, toNext, url, t);
 
   if (text) {
