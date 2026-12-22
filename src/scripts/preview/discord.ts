@@ -1302,7 +1302,7 @@ function* walk(components: Clickable[]): Generator<Clickable> {
   }
 }
 
-/** Find a button or select on a message by its label, placeholder or the start of its custom ID. */
+/** Find a button or select on a message by its label, placeholder or the start of its custom ID. Disabled ones can't be pressed. */
 export function findComponent(chat: Chat, match: string, type: 'button' | 'select', messageId?: string) {
   const ids = messageId ? [messageId] : [...chat.messages.keys()].reverse();
   for (const id of ids) {
@@ -1310,7 +1310,7 @@ export function findComponent(chat: Chat, match: string, type: 'button' | 'selec
     for (const component of walk(message.body.components ?? [])) {
       const isButton = component.type === Number(ComponentType.Button);
       const isSelect = SELECT_KINDS.has(component.type);
-      if ((type === 'button' ? !isButton : !isSelect) || !component.custom_id) continue;
+      if ((type === 'button' ? !isButton : !isSelect) || !component.custom_id || (component as { disabled?: boolean }).disabled) continue;
       const placeholder = (component as { placeholder?: string }).placeholder;
       if (component.label === match || placeholder === match || component.custom_id.startsWith(match)) return { messageId: id, component };
     }

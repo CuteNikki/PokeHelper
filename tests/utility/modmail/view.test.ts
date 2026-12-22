@@ -20,16 +20,24 @@ describe('buildServerQuestion', () => {
     expect(json(buildServerQuestion([server('7')], '55', t))).toContain(`${MODMAIL_ID.send}55:7`);
   });
 
-  test('has a select for several servers, with no more than fit', () => {
-    const question = json(
-      buildServerQuestion(
-        Array.from({ length: 30 }, (_, index) => server(String(index))),
-        '55',
-        t,
-      ),
-    );
+  const servers = (length: number) => Array.from({ length }, (_, index) => server(String(index)));
+
+  test('has a select for several servers, without pages while they fit', () => {
+    const question = json(buildServerQuestion(servers(25), '55', t));
     expect(question).toContain(`${MODMAIL_ID.pick}55`);
     expect(question.match(/"value":/g)).toHaveLength(25);
+    expect(question).not.toContain(MODMAIL_ID.page);
+  });
+
+  test('has pages for more servers than fit, which together have every one', () => {
+    const values = [0, 1].map((page) => json(buildServerQuestion(servers(30), '55', t, page)).match(/"value":"\d+"/g) ?? []);
+    expect(values.map((page) => page.length)).toEqual([25, 5]);
+    expect(new Set(values.flat()).size).toBe(30);
+    expect(json(buildServerQuestion(servers(30), '55', t))).toContain(`${MODMAIL_ID.page}55:1:next`);
+  });
+
+  test('shows the last page when the one asked for is gone', () => {
+    expect(json(buildServerQuestion(servers(30), '55', t, 9))).toContain('Page 2/2');
   });
 
   test('has a select for one server too when there is no message to send yet', () => {

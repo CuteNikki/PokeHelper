@@ -114,6 +114,15 @@ export async function handleMemberButton(interaction: ButtonInteraction) {
     const [messageId, guildId] = customId.slice(MODMAIL_ID.send.length).split(':');
     return messageId && guildId ? sendWaiting(interaction, messageId, guildId) : sendError(interaction, t('system.outdated'));
   }
+  if (customId.startsWith(MODMAIL_ID.page)) {
+    const [messageId, page] = customId.slice(MODMAIL_ID.page.length).split(':');
+    if (!messageId) return sendError(interaction, t('system.outdated'));
+    await interaction.deferUpdate();
+    const guilds = await guildsToWriteTo(interaction.client, interaction.user.id);
+    return interaction.editReply(
+      guilds.length > 0 ? buildServerQuestion(guilds, messageId, t, Number(page)) : modmailNotice(t('modmail.pick.nowhere'), 'info'),
+    );
+  }
   if (customId.startsWith(MODMAIL_ID.rate)) return rate(interaction, t);
 
   const talk = await getTalk(customId.slice(MODMAIL_ID.leave.length));

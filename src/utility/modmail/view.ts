@@ -25,6 +25,7 @@ import { DiscordLimits } from 'utility/discordLimits';
 import { formatNumber } from 'utility/duration';
 import { buttonIcon } from 'utility/emojis';
 import type { Translate } from 'utility/i18next';
+import { buildPageRow, clampPage, type PageButton } from 'utility/pagination';
 import { messageOf, quietMessageOf, type ResponsePayload } from 'utility/response';
 import { quote, shorten } from 'utility/text';
 import { type ResponseKind, ThemeColors } from 'utility/theme';
@@ -42,6 +43,8 @@ export const MODMAIL_ID = {
   send: 'modmail:send:',
   /** Pick the server a DM is for, followed by the DM's ID, or {@link NO_MESSAGE} to write one in a popup. */
   pick: 'modmail:pick:',
+  /** Another page of the servers to pick from, followed by the DM's ID like above, the page and which button it is. */
+  page: 'modmail:page:',
   cancel: 'modmail:cancel',
   /** A member's popup to write to a server, followed by its ID. */
   form: 'modmail:form:',
@@ -153,8 +156,8 @@ export const leaveRow = (talk: Pick<ModmailTalk, 'id'>, t: Translate) =>
       .setStyle(ButtonStyle.Secondary),
   );
 
-/** Asks which server a DM is for: a button when there's only one, so nothing is sent by accident, or a select. */
-export function buildServerQuestion(guilds: Guild[], messageId: string, t: Translate): ResponsePayload {
+/** Asks which server a DM is for: a button when there's only one, so nothing is sent by accident, or a select, in pages if they don't fit. */
+export function buildServerQuestion(guilds: Guild[], messageId: string, t: Translate, requestedPage = 0): ResponsePayload {
   const cancel = new ButtonBuilder().setCustomId(MODMAIL_ID.cancel).setLabel(t('modmail.pick.cancel')).setStyle(ButtonStyle.Secondary);
   const container = new ContainerBuilder().setAccentColor(ThemeColors.info);
   const [only] = guilds;
@@ -172,19 +175,25 @@ export function buildServerQuestion(guilds: Guild[], messageId: string, t: Trans
         ),
       );
   } else {
-    container
-      .addTextDisplayComponents(new TextDisplayBuilder().setContent(t('modmail.pick.several')))
-      .addActionRowComponents(
-        new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(
-          new StringSelectMenuBuilder()
-            .setCustomId(`${MODMAIL_ID.pick}${messageId}`)
-            .setPlaceholder(t('modmail.pick.placeholder'))
-            .addOptions(
-              guilds.slice(0, DiscordLimits.selectOptions).map((guild) => ({ label: shorten(guild.name, DiscordLimits.optionLabelLength), value: guild.id })),
-            ),
-        ),
-      )
-      .addActionRowComponents(new ActionRowBuilder<ButtonBuilder>().addComponents(cancel));
+    const { page, pages } = clampPage(requestedPage, guilds.length, DiscordLimits.selectOptions);
+    const start = page * DiscordLimits.selectOptions;
+    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(t('modmail.pick.several'))).addActionRowComponents(
+      new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(
+        new StringSelectMenuBuilder()
+          .setCustomId(`${MODMAIL_ID.pick}${messageId}`)
+          .setPlaceholder(t('modmail.pick.placeholder'))
+          .addOptions(
+            guilds
+              .slice(start, start + DiscordLimits.selectOptions)
+              .map((guild) => ({ label: shorten(guild.name, DiscordLimits.optionLabelLength), value: guild.id })),
+          ),
+      ),
+    );
+    if (pages > 1) {
+      const customId = (button: PageButton, target: number) => `${MODMAIL_ID.page}${messageId}:${target}:${button}`;
+      container.addActionRowComponents(buildPageRow(page, pages, customId, t, { goto: false, short: true }));
+    }
+    container.addActionRowComponents(new ActionRowBuilder<ButtonBuilder>().addComponents(cancel));
   }
   return messageOf(container);
 }

@@ -172,9 +172,14 @@ const otherServer = (id: string, name: string): FixtureServer => ({
 });
 const MODMAIL_SERVERS = [otherServer('1240000000000100000', 'Pallet Town'), otherServer('1240000000000200000', 'Shiny Hunters')];
 
-const seedModmailServers = async () => {
+/** More than fit in one select. */
+const MANY_MODMAIL_SERVERS = Array.from({ length: 28 }, (_, index) =>
+  otherServer(String(1240000000001000000n + BigInt(index) * 100000n), `Route ${index + 101}`),
+);
+
+const seedModmailServers = async (servers: FixtureServer[]) => {
   await seedModmail();
-  for (const { id, channels } of MODMAIL_SERVERS) {
+  for (const { id, channels } of servers) {
     await prisma.guild.create({ data: { guildId: id } });
     await prisma.guildModmail.create({ data: { guildId: id, channelId: channels[0]!.id } });
   }
@@ -679,7 +684,7 @@ export const SCENES: Scene[] = [
     channels: MODMAIL_CHANNELS,
     servers: MODMAIL_SERVERS,
     dmsOf: robin,
-    seed: seedModmailServers,
+    seed: () => seedModmailServers(MODMAIL_SERVERS),
     steps: [
       { say: 'Hi! My trade got stuck, can someone help?', as: robin, channel: 'dm' },
       { open: 'modmail:pick', as: robin },
@@ -692,6 +697,20 @@ export const SCENES: Scene[] = [
       { say: 'Kim is online again!', as: robin, channel: 'dm' },
       { select: 'modmail:pick', values: [MODMAIL_SERVERS[0]!.id], as: robin },
       { say: 'And it worked, thank you!', as: robin, channel: 'dm', answers: 'Who was it with' },
+    ],
+  },
+  {
+    name: 'modmail-many-servers',
+    description: 'Modmail for a member of more servers than fit in one select, which has pages',
+    channels: MODMAIL_CHANNELS,
+    servers: MANY_MODMAIL_SERVERS,
+    dmsOf: robin,
+    seed: () => seedModmailServers(MANY_MODMAIL_SERVERS),
+    steps: [
+      { say: 'Hi! Can someone help me?', as: robin, channel: 'dm' },
+      { click: 'modmail:page', as: robin },
+      { open: 'modmail:pick', as: robin },
+      { select: 'modmail:pick', values: [MANY_MODMAIL_SERVERS.at(-1)!.id], as: robin },
     ],
   },
   {
