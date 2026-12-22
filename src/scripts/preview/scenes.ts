@@ -6,12 +6,14 @@ import { getGiveaway } from 'database/giveaways';
 import { prisma } from 'database/index';
 import type { Prisma } from 'generated/prisma/client';
 
+import { DiscordLimits } from 'utility/discordLimits';
 import { endGiveaway } from 'utility/giveaways/end';
 import { guildTranslate } from 'utility/i18next';
 import { defaultRounds, startOf } from 'utility/leveling/rounds';
 import type { RoleJob } from 'utility/roleTools/job';
 import { startId } from 'utility/roleTools/targets';
 import { renderJob } from 'utility/roleTools/view';
+import { syncTicketPanelMessage } from 'utility/tickets/panel';
 import { buildAlertMessage } from 'utility/socialAlerts/message';
 import { type FeedItem, fetchItems } from 'utility/socialAlerts/sources';
 
@@ -35,14 +37,15 @@ import { type FixtureChannel, IDS, USERS, snowflake } from './discord';
  * with `value` typed so far, which shows what the bot suggests for it. `submit` sends the form the step before opened, with
  * what's typed into its fields by custom ID. In a command's options, `{{link:text}}` is the link of the newest message with
  * that text, for options asking for one. The channel `made` is the one the scene made last, like a ticket or thread, and `dm` the member's
- * direct messages with the bot. A `say` with `answers` replies to the newest message with that text there.
+ * direct messages with the bot. A `say` with `answers` replies to the newest message with that text there, and
+ * one with `files` has files, as data URLs by their names.
  */
 export type Step =
   | { command: string; options?: Record<string, string | number | boolean>; as?: string; channel?: string; locale?: string }
   | { click: string; as?: string; locale?: string }
   | { submit: Record<string, string>; as?: string; locale?: string }
   | { select: string; values: string[]; as?: string; locale?: string }
-  | { say: string; as?: string; channel?: string; answers?: string }
+  | { say: string; as?: string; channel?: string; answers?: string; files?: Record<string, string> }
   /** Another bot posts a message, as Discord's API takes it. */
   | { post: MessageBody }
   /** A command from the Apps menu of the newest message with some text. */
@@ -120,6 +123,36 @@ const MODMAIL_CHANNELS: FixtureChannel[] = [
   { id: MODMAIL, name: 'modmail', type: ChannelType.GuildText, parent: IDS.staffCategory, isPrivate: true },
   { id: MODMAIL_LOGS, name: 'modmail-logs', type: ChannelType.GuildText, parent: IDS.staffCategory, isPrivate: true },
 ];
+
+const TICKETS = '1240000000000000320';
+const CLOSED_TICKETS = '1240000000000000321';
+/** Where tickets open and where closed ones go. */
+const TICKET_CHANNELS: FixtureChannel[] = [
+  { id: TICKETS, name: 'Tickets', type: ChannelType.GuildCategory },
+  { id: CLOSED_TICKETS, name: 'Closed tickets', type: ChannelType.GuildCategory },
+];
+/** As many channels as fit in a category. */
+const filled = (parent: string): FixtureChannel[] =>
+  Array.from({ length: DiscordLimits.channelsPerCategory }, (_, index) => ({
+    id: String(BigInt(parent) + 1000n + BigInt(index)),
+    name: `support-${index}`,
+    type: ChannelType.GuildText,
+    parent,
+  }));
+
+const seedTickets = async () => {
+  const places = { categoryId: TICKETS, closedCategoryId: CLOSED_TICKETS };
+  const type = { id: 'preview-type', guildId: IDS.guild, name: 'Support', emoji: '🛟', dmTranscript: false, ...places };
+  await prisma.ticketPanel.create({
+    data: { id: 'preview-panel', guildId: IDS.guild, channelId: IDS.general, name: 'Support', types: { create: type } },
+  });
+};
+const postTicketPanel: Step = {
+  label: 'Panel posted',
+  run: async (client) => {
+    await syncTicketPanelMessage(client.guilds.cache.get(IDS.guild)!, 'preview-panel');
+  },
+};
 
 const seedModmail = async () => {
   await prisma.guildModmail.create({
@@ -498,6 +531,9 @@ async function seedStatsChannels() {
   await prisma.statsChannel.create({ data: { id: 'stats-members', guildId: IDS.guild, channelId: IDS.voice, kind: 'members', name: 'Members: {count}' } });
 }
 
+const dataUrl = (type: string, data: string | Uint8Array) => `data:${type};base64,${Buffer.from(data as string).toString('base64')}`;
+const SCREENSHOT = dataUrl('image/png', drawPicture(640, 280, ['#fca5a5', '#fcd34d']));
+
 export const SCENES: Scene[] = [
   {
     name: 'giveaway-list',
@@ -573,6 +609,33 @@ export const SCENES: Scene[] = [
     ],
   },
   {
+    name: 'ticket-closed-category',
+    description: 'A ticket that moves to another category when it closes, and back when it opens again',
+    channels: TICKET_CHANNELS,
+    sidebar: true,
+    seed: seedTickets,
+    steps: [
+      postTicketPanel,
+      { click: 'Support' },
+      { command: '/ticket close', options: { reason: 'All done' }, channel: 'made' },
+      { command: '/ticket reopen', channel: 'made' },
+    ],
+  },
+  {
+    name: 'ticket-category-full',
+    description: 'No room for another ticket, in the category they open in',
+    channels: [...TICKET_CHANNELS, ...filled(TICKETS)],
+    seed: seedTickets,
+    steps: [postTicketPanel, { click: 'Support' }],
+  },
+  {
+    name: 'ticket-closed-category-full',
+    description: 'A closed ticket that stays where it is, as there is no room for it in the category for closed ones',
+    channels: [...TICKET_CHANNELS, ...filled(CLOSED_TICKETS)],
+    seed: seedTickets,
+    steps: [postTicketPanel, { click: 'Support' }, { command: '/ticket close', options: { reason: 'All done' }, channel: 'made' }],
+  },
+  {
     name: 'modmail',
     description: 'A member writes to the staff by DM, who answer in a thread, claim and close it',
     channels: MODMAIL_CHANNELS,
@@ -588,6 +651,19 @@ export const SCENES: Scene[] = [
       { click: 'modmail:close' },
       { submit: { text: 'Jo was banned. Thanks for the report!' } },
       { click: '5', as: sam },
+    ],
+  },
+  {
+    name: 'modmail-files',
+    description: 'Pictures and other files sent both ways, and one too big for the bot to send on',
+    channels: MODMAIL_CHANNELS,
+    seed: seedModmail,
+    steps: [
+      { say: 'This is what they sent me', as: sam, channel: 'dm', files: { 'screenshot.png': SCREENSHOT, 'chat.txt': dataUrl('text/plain', 'Free shinies!') } },
+      { click: 'modmail:send', as: sam },
+      { say: 'Thanks! Here is how to report them', channel: 'made', files: { 'how-to.png': SCREENSHOT, 'rules.pdf': dataUrl('application/pdf', '%PDF-1.4') } },
+      { say: '', as: sam, channel: 'dm', files: { 'only-a-picture.png': SCREENSHOT } },
+      { say: 'And a video of it', as: sam, channel: 'dm', files: { 'recording.mp4': dataUrl('video/mp4', new Uint8Array(DiscordLimits.uploadSize + 1)) } },
     ],
   },
   {

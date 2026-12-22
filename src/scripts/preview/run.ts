@@ -60,10 +60,10 @@ const waitForNames = () =>
 await i18n.initI18Next();
 loadFonts();
 
-// The made-up members' pictures, which the bot loads from Discord to draw them, like on rank cards
+// The made-up members' pictures, which the bot loads from Discord to draw them, like on rank cards, and the files they send
 const realFetch = globalThis.fetch;
 globalThis.fetch = Object.assign((...[input, init]: Parameters<typeof fetch>) => {
-  const picture = typeof input === 'string' && discord.pictureOf(input);
+  const picture = typeof input === 'string' && (discord.pictureOf(input) ?? discord.fileOf(input));
   return realFetch(picture || input, init);
 }, realFetch);
 
@@ -170,7 +170,7 @@ for (const scene of scenes) {
       discord.otherBotPosts(chat, step.post);
     } else if ('say' in step) {
       label = `${nameOf(as)}: ${step.say}`;
-      await dispatch(client, handlers, chat, Events.MessageCreate, discord.memberSays(guild, chat, step.say, as, channelFor(step.channel, as), step.answers));
+      await dispatch(client, handlers, chat, Events.MessageCreate, discord.memberSays(guild, chat, step.say, as, channelFor(step.channel, as), step));
     } else if ('react' in step) {
       label = `${nameOf(as)} reacts ${step.react}`;
       await dispatch(client, handlers, chat, Events.MessageReactionAdd, ...discord.memberReacts(client, guild, chat, step.react, step.on, as), {

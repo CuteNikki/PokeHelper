@@ -551,6 +551,14 @@ export const useChat = (chat: Chat) => {
   activeChat = chat;
 };
 
+const ATTACHMENT_URL = /^https:\/\/cdn\.discordapp\.com\/attachments\/\d+\/(\d+)\/([^/?]+)$/;
+
+/** The file of a message whose URL on Discord it is, as a data URL, if it's one from the scene being played, like when the bot sends it on. */
+export function fileOf(url: string) {
+  const [, id = '', name = ''] = ATTACHMENT_URL.exec(url) ?? [];
+  return activeChat?.messages.get(id)?.attachments[name];
+}
+
 /** Files sent with a message, by name, as data URLs. */
 function dataUrls(files: { name: string; data: unknown; contentType?: string }[] = []): Record<string, string> {
   const attachments: Record<string, string> = {};
@@ -588,6 +596,7 @@ function rawMessage(id: string, message: PreviewMessage) {
       id: snowflake(),
       filename: name,
       size: Buffer.from(data.slice(data.indexOf(',') + 1), 'base64').length,
+      content_type: /^data:([^;,]+)/.exec(data)?.[1],
       url: `https://cdn.discordapp.com/attachments/${channelId}/${id}/${name}`,
       proxy_url: `https://media.discordapp.net/attachments/${channelId}/${id}/${name}`,
     })),
@@ -620,6 +629,9 @@ function rawMessage(id: string, message: PreviewMessage) {
 /** The channels made while a scene plays, like tickets, which the next one starts without. */
 const madeChannels = new Set<string>();
 
+/** The channels the bot made, as Discord's API gives them, with what it changed about them since. */
+const changedChannels = new Map<string, object>();
+
 /** The newest channel made while the scene plays, like a ticket's, for steps in it. */
 export const newestChannel = () => [...madeChannels].at(-1);
 
@@ -630,6 +642,7 @@ export function resetChannels(guild: Guild) {
     guild.client.channels.cache.delete(id);
   }
   madeChannels.clear();
+  changedChannels.clear();
   threads.clear();
 }
 
@@ -671,18 +684,11 @@ function serverRoute(method: RequestMethod, route: string, body: unknown) {
     if (nick !== undefined) botNickname = nick;
     return Promise.resolve({ ...rawMember({ id: IDS.bot, name: BOT_NAME }, [IDS.botRole], true), nick: botNickname });
   }
-  const channel = (id: string, changes: object) => ({
-    id,
-    guild_id: IDS.guild,
-    type: ChannelType.GuildText,
-    position: 99,
-    permission_overwrites: [],
-    ...changes,
-  });
   if (method === RequestMethod.Post && route === `/guilds/${IDS.guild}/channels`) {
     const id = snowflake();
     madeChannels.add(id);
-    return Promise.resolve(channel(id, body as object));
+    changedChannels.set(id, { id, guild_id: IDS.guild, type: ChannelType.GuildText, position: 99, permission_overwrites: [], ...(body as object) });
+    return Promise.resolve(changedChannels.get(id));
   }
   if (method === RequestMethod.Post && route === '/users/@me/channels') return Promise.resolve(rawDm((body as { recipient_id: string }).recipient_id));
   const changed = /^\/channels\/(\d+)$/.exec(route)?.[1];
@@ -693,7 +699,12 @@ function serverRoute(method: RequestMethod, route: string, body: unknown) {
     threads.set(changed, updated);
     return Promise.resolve(updated);
   }
-  if (changed && madeChannels.has(changed) && method === RequestMethod.Patch) return Promise.resolve(channel(changed, body as object));
+  const made = changed && changedChannels.get(changed);
+  if (made && method === RequestMethod.Patch) {
+    // As it would be sent, without the fields that are undefined
+    changedChannels.set(changed, { ...made, ...(JSON.parse(JSON.stringify(body)) as object) });
+    return Promise.resolve(changedChannels.get(changed));
+  }
   return undefined;
 }
 
@@ -841,13 +852,20 @@ function messageFor(guild: Guild, id: string, message: PreviewMessage): Message<
 const fixture = (userId: string) => USERS.find((user) => user.id === userId) ?? USERS[0]!;
 
 /** A member writes a message in a channel, the general one unless another is given, as a reply to the newest message with some text if given. */
-export function memberSays(guild: Guild, chat: Chat, content: string, userId: string, channelId: string = IDS.general, answers?: string): Message<true> {
+export function memberSays(
+  guild: Guild,
+  chat: Chat,
+  content: string,
+  userId: string,
+  channelId: string = IDS.general,
+  { answers, files = {} }: { answers?: string; files?: Record<string, string> } = {},
+): Message<true> {
   const id = snowflake();
   const answered = answers === undefined ? undefined : chat.find(answers, channelId);
   const replyTo = answered && { authorId: chat.messages.get(answered)!.authorId, content: chat.messages.get(answered)!.body.content ?? '' };
   const body = { content, ...(answered ? { message_reference: { type: 0, message_id: answered, channel_id: channelId } } : {}) };
   chat.countInThread(channelId, userId, body);
-  chat.set(id, { body, ephemeral: false, authorId: userId, attachments: {}, channelId, ...(replyTo ? { replyTo } : {}) });
+  chat.set(id, { body, ephemeral: false, authorId: userId, attachments: files, channelId, ...(replyTo ? { replyTo } : {}) });
   return messageFor(guild, id, chat.messages.get(id)!);
 }
 
