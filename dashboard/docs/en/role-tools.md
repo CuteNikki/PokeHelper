@@ -25,6 +25,8 @@ With the `give` option, those who are picked also get a role.
 
 ## On the dashboard
 
+![Giving a role to many members in the dashboard](guide/role-tools)
+
 Under **Role tools** on the [dashboard](/dashboard) you can do the same, and see how far a change is, also one started in Discord. Who's picked at random is only shown to you there, not posted in a channel.
 
 ## What it needs

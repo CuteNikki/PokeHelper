@@ -25,6 +25,8 @@ Mit der Option `vergeben` bekommen die Ausgelosten auch eine Rolle.
 
 ## Im Dashboard
 
+![Vielen Mitgliedern im Dashboard eine Rolle geben](guide/role-tools)
+
 Unter **Rollen-Werkzeuge** im [Dashboard](/dashboard) geht das genauso, und du siehst, wie weit eine Änderung ist, auch wenn sie in Discord gestartet wurde. Wer ausgelost wurde, siehst dort nur du, es wird nicht in einem Kanal gepostet.
 
 ## Was es braucht

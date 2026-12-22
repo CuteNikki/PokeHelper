@@ -91,6 +91,32 @@ export const GUIDES: Guide[] = [
     },
   },
   {
+    name: 'role-tools',
+    path: '/role-tools',
+    play: async (d) => {
+      await d.say({ en: 'Give a role to many members at once', de: 'Gib vielen Mitgliedern auf einmal eine Rolle' });
+      await d.look(d.region('roleToolsPage.many.title'), 1.5);
+      await d.say({ en: 'Pick the role and who gets it', de: 'Wähl die Rolle und wer sie bekommt' });
+      await d.pick(d.combobox('roleToolsPage.role.label'), d.name('regular'));
+      await d.pick(d.combobox('roleToolsPage.members.label'), d.t('roleToolsPage.targets.humans'));
+      await d.click(d.button('roleToolsPage.give.button'));
+      const question = d.frame.getByRole('alertdialog');
+      await d.look(question, 1.6);
+      await d.say({ en: 'It says how many that is first', de: 'Vorher steht da, wie viele das sind' });
+      await d.click(question.getByRole('button', { name: d.t('roleToolsPage.give.button'), exact: true }));
+      const progress = d.region('roleToolsPage.progress.title');
+      await d.look(progress, 1.6);
+      await d.say({ en: 'And shows how far it is', de: 'Und danach, wie weit es ist' });
+      await progress.getByText(d.t('roleToolsPage.progress.give.done').replace('{role}', d.name('regular')), { exact: true }).waitFor();
+      await d.wait(1000);
+      await d.look(d.region('roleToolsPage.random.title'), 1.5);
+      await d.say({ en: 'Or let chance pick someone', de: 'Oder lass den Zufall jemanden wählen' });
+      await d.click(d.button('roleToolsPage.random.button'));
+      await d.look(d.region('roleToolsPage.random.title'), 1.5);
+      await d.say({ en: 'Only you see who it is', de: 'Nur du siehst, wer es ist' });
+    },
+  },
+  {
     name: 'sticky-messages',
     path: '/sticky-messages',
     play: async (d) => {
