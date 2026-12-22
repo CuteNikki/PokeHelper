@@ -163,26 +163,21 @@
   color: var(--sun-foreground);
 }
 
-/* Day to night: the colors of the sky on the way down. It gets dark in the light theme, and light in the dark one */
+/* Day to night: the page's own colors until the sky changes at the end. It gets dark in the light theme, and light in the dark one */
 [data-design='horizon'] {
-  --sky-day: #e6eefe;
-  --sky-late: #f3e8f8;
   --sky-dusk: #d8c6f3;
 }
-/* Darker than on white, so small texts stay easy to read on the violet */
-[data-design='horizon']:not(.dark) :is(.sky-day, .sky-dusk) {
-  --muted-foreground: oklch(0.43 0.03 280);
-}
 .dark[data-design='horizon'] {
-  --sky-day: #101432;
-  --sky-late: #14153a;
   --sky-dusk: #1c1a48;
 }
-.sky-day {
-  background: linear-gradient(in oklab, var(--sky-day), var(--sky-late));
-}
+/* Only in the room under the last section, slowly at first, so there's no edge where it begins */
 .sky-dusk {
-  background: linear-gradient(in oklab, var(--sky-late), var(--sky-dusk));
+  background: linear-gradient(
+    in oklab,
+    var(--background) calc(100% - 14rem),
+    color-mix(in oklab, var(--background) 80%, var(--sky-dusk)) calc(100% - 9rem),
+    var(--sky-dusk)
+  );
 }
 .sky-end {
   background: linear-gradient(in oklab, var(--sky-dusk), #b7a3e3 5rem, #8a78cc 10rem, #55509f 16rem, #2f327c 22rem, #1b2259 30rem, #141a45);

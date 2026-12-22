@@ -10,11 +10,10 @@ import { Pokedex } from '@/components/home/pokedex';
 import { Reveal } from '@/components/motion';
 import { guideOf, guidePath, type GuideSlug } from '@/lib/docs';
 
-/** The cards' surface: one soft blue, see-through paper over the scenery, or a color for each feature. */
-export type Look = 'soft' | 'paper' | 'colors';
+/** The cards' surface: one soft blue, or a color for each feature. */
+export type Look = 'soft' | 'colors';
 const SURFACES: Record<Look, string> = {
   soft: 'border bg-linear-to-b from-primary/8 to-primary/3 dark:from-ring/12 dark:to-ring/5',
-  paper: 'border border-white/70 bg-card/70 shadow-xl shadow-primary/5 dark:border-white/10 dark:bg-card/60 dark:shadow-black/20',
   colors: 'tone',
 };
 

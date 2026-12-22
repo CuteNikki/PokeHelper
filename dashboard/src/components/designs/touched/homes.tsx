@@ -40,17 +40,15 @@ export function PolishedHome() {
   );
 }
 
-/** The first screen's scenery goes on, and the day passes on the way down. */
+/** The tidied up page, with the first screen's scenery coming back at the end, where the day is over. */
 export async function HorizonHome() {
   const season = await currentSeason();
   return (
     <>
       <DiscordFonts />
-      <HomeHero ground='var(--sky-day)' />
-      <div className='sky-day'>
-        <Numbers />
-        <Features look='paper' />
-      </div>
+      <HomeHero />
+      <Numbers />
+      <Features look='soft' />
       <SetupSection className='sky-dusk' />
       <EndScene season={season} />
     </>

@@ -10,13 +10,11 @@ import { order } from '@/lib/order';
 export const BIG = 'h-12 rounded-xl px-6 text-base';
 
 /** The current first screen, with a chat that's already going. */
-export function HomeHero({ ground }: { /** What color the hills end in, if not the page's. */ ground?: string }) {
+export function HomeHero() {
   const t = useTranslations();
   return (
     <section className='relative isolate -mt-14 flex min-h-svh items-center pt-14'>
-      <div className='contents' style={ground ? ({ '--background': ground } as React.CSSProperties) : undefined}>
-        <Landscape />
-      </div>
+      <Landscape />
       <div className='shell grid items-center gap-x-16 gap-y-40 py-16 pb-32 lg:grid-cols-[6fr_5fr] lg:py-10'>
         <div>
           <h1 className='reveal-title font-heading text-5xl leading-[1.02] font-black tracking-tight text-balance sm:text-6xl xl:text-7xl' style={order(0)}>
