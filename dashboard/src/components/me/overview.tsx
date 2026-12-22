@@ -89,7 +89,7 @@ function Layout({ user, states }: { user?: DiscordUser; states?: Record<MePage, 
     <>
       <PageHeader title={t('overview.title')} />
       <div className='mx-auto w-full max-w-5xl p-4 md:py-8' aria-busy={!user || undefined}>
-        <div className='relative isolate flex reveal-load items-center gap-5 rounded-3xl border p-6 sm:min-h-44 sm:p-8 sm:pr-48'>
+        <div className='canvas relative isolate flex reveal-load items-center gap-5 rounded-3xl border p-6 sm:min-h-44 sm:p-8 sm:pr-48'>
           <Landscape banner />
           {user ? (
             // eslint-disable-next-line @next/next/no-img-element -- Discord already has it in this size

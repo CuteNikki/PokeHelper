@@ -47,7 +47,7 @@ export default async function Page({ params }: PageProps<'/dashboard/[serverId]'
     <>
       <PageHeader title={t('dashboard.overview')} />
       <div className='mx-auto w-full max-w-5xl p-4 md:py-8'>
-        <div className='relative isolate flex reveal-load items-center gap-5 rounded-3xl border p-6 sm:min-h-44 sm:p-8 sm:pr-48'>
+        <div className='canvas relative isolate flex reveal-load items-center gap-5 rounded-3xl border p-6 sm:min-h-44 sm:p-8 sm:pr-48'>
           <Landscape banner />
           <ServerIcon name={server.name} icon={server.icon} className='size-16 rounded-2xl text-xl sm:size-20' />
           <div className='min-w-0'>

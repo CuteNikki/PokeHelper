@@ -1,0 +1,164 @@
+/*
+ * The website's designs, on top of the everyday one in globals.css. Each sets the same variables, so every page follows, also the
+ * dashboard. `canvas` is the colored area behind a page's title: what's on it takes its colors from there, and `off-canvas`, for cards and
+ * menus on it, goes back to the page's own.
+ */
+
+/* Playground: a solid blue field to play on, with yellow for what to press */
+[data-design='playground'],
+[data-design='playground'] .off-canvas {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.2 0.06 272);
+  --card: oklch(1 0 0);
+  --card-foreground: var(--foreground);
+  --muted: oklch(0.96 0.015 272);
+  --muted-foreground: oklch(0.48 0.04 272);
+  --accent: oklch(0.95 0.02 272);
+  --accent-foreground: var(--foreground);
+  --border: oklch(0.91 0.02 272);
+  --input: oklch(0.88 0.03 272);
+  --primary: oklch(0.47 0.19 270);
+  --primary-foreground: oklch(1 0 0);
+  --ring: oklch(0.6 0.15 270);
+}
+[data-design='playground'] {
+  --radius: 0.875rem;
+  /* The blue of the bot's messages */
+  --canvas: #3b4cca;
+  --canvas-raised: #4b5cd6;
+  --sidebar: var(--canvas);
+  --sidebar-foreground: oklch(1 0 0);
+  --sidebar-primary: var(--sun);
+  --sidebar-primary-foreground: var(--sun-foreground);
+  --sidebar-accent: oklch(1 0 0 / 16%);
+  --sidebar-accent-foreground: oklch(1 0 0);
+  --sidebar-border: oklch(1 0 0 / 18%);
+  --sidebar-ring: var(--sun);
+}
+/* Small texts in the sidebar, which is as blue as the canvas */
+[data-design='playground'] [data-sidebar='sidebar'] {
+  --muted-foreground: oklch(1 0 0 / 80%);
+}
+[data-design='playground'] [data-slot='sidebar-group-label'] {
+  color: oklch(1 0 0 / 85%);
+}
+.dark[data-design='playground'],
+.dark[data-design='playground'] .off-canvas {
+  --background: oklch(0.17 0.04 272);
+  --foreground: oklch(0.98 0.01 272);
+  --card: oklch(0.21 0.045 272);
+  --muted: oklch(0.26 0.045 272);
+  --muted-foreground: oklch(0.74 0.035 272);
+  --accent: oklch(0.29 0.05 272);
+  --border: oklch(1 0 0 / 11%);
+  --input: oklch(1 0 0 / 17%);
+  --primary: oklch(0.56 0.19 272);
+  --ring: oklch(0.7 0.14 272);
+}
+.dark[data-design='playground'] {
+  --canvas: #26328c;
+  --canvas-raised: #3340a3;
+}
+[data-design='playground'] .canvas {
+  --background: var(--canvas);
+  --foreground: oklch(1 0 0);
+  --card: var(--canvas-raised);
+  --muted: oklch(1 0 0 / 14%);
+  --muted-foreground: oklch(1 0 0 / 85%);
+  --accent: oklch(1 0 0 / 14%);
+  --accent-foreground: oklch(1 0 0);
+  --border: oklch(1 0 0 / 22%);
+  --input: oklch(1 0 0 / 30%);
+  --primary: var(--sun);
+  --primary-foreground: var(--sun-foreground);
+  --ring: var(--sun);
+}
+[data-design='playground'] :is(.canvas, .off-canvas) {
+  color: var(--foreground);
+}
+
+/* Planner: calm and quiet like a tool, in one typeface, with blue only for what can be pressed */
+[data-design='planner'] {
+  --radius: 0.5rem;
+  --font-title: var(--font-geist-sans);
+  --font-weight-black: 600;
+  --font-weight-extrabold: 600;
+  --canvas: oklch(0.975 0.005 272);
+}
+.dark[data-design='planner'] {
+  --canvas: oklch(0.19 0.025 272);
+}
+
+/* Dex: ink and paper in the mascot's colors, where yellow always marks what's picked */
+[data-design='dex'] {
+  --radius: 0.375rem;
+  --font-title: var(--font-rubik);
+  --font-weight-black: 700;
+  --font-weight-extrabold: 600;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.25 0.06 315);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.25 0.06 315);
+  --popover: oklch(1 0 0);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.25 0.06 315);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.95 0.01 315);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.96 0.008 315);
+  --muted-foreground: oklch(0.48 0.04 315);
+  --accent: oklch(0.95 0.01 315);
+  --accent-foreground: var(--foreground);
+  --border: oklch(0.89 0.012 315);
+  --input: oklch(0.8 0.02 315);
+  --ring: oklch(0.5 0.12 315);
+  --canvas: #2d1b3d;
+  --sidebar: oklch(0.98 0.005 315);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--foreground);
+  --sidebar-accent: oklch(0.94 0.012 315);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+}
+.dark[data-design='dex'] {
+  --background: oklch(0.18 0.035 315);
+  --foreground: oklch(0.97 0.008 315);
+  --card: oklch(0.21 0.04 315);
+  --card-foreground: oklch(0.97 0.008 315);
+  --popover: oklch(0.24 0.045 315);
+  --primary: var(--sun);
+  --primary-foreground: var(--sun-foreground);
+  --secondary: oklch(0.29 0.045 315);
+  --muted: oklch(0.26 0.04 315);
+  --muted-foreground: oklch(0.74 0.03 315);
+  --accent: oklch(0.29 0.045 315);
+  --border: oklch(1 0 0 / 13%);
+  --input: oklch(1 0 0 / 22%);
+  --ring: var(--sun);
+  --canvas: #3a2450;
+  --sidebar: oklch(0.2 0.038 315);
+  --sidebar-accent: oklch(0.28 0.045 315);
+}
+/* The header is paper, only what's behind titles is ink */
+[data-design='dex'] .canvas:not(header) {
+  --foreground: oklch(1 0 0);
+  --muted-foreground: oklch(1 0 0 / 82%);
+  --border: oklch(1 0 0 / 20%);
+  --ring: var(--sun);
+  color: var(--foreground);
+}
+[data-design='dex'] .canvas .off-canvas {
+  --foreground: var(--card-foreground);
+  --muted-foreground: oklch(0.48 0.04 315);
+  --border: oklch(0.89 0.012 315);
+  color: var(--foreground);
+}
+.dark[data-design='dex'] .canvas .off-canvas {
+  --muted-foreground: oklch(0.74 0.03 315);
+  --border: oklch(1 0 0 / 13%);
+}
+[data-design='dex'] [data-slot='sidebar-menu-button'][data-active='true'] {
+  background: var(--sun);
+  color: var(--sun-foreground);
+}

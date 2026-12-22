@@ -3,6 +3,10 @@
 @import 'shadcn/tailwind.css';
 
 @custom-variant dark (&:is(.dark *));
+/* For what's different in one of the designs besides its variables in designs.css */
+@custom-variant playground (&:is([data-design='playground'] *));
+@custom-variant planner (&:is([data-design='planner'] *));
+@custom-variant dex (&:is([data-design='dex'] *));
 
 @theme inline {
   /* Third place on a podium */
@@ -202,7 +206,7 @@
   }
 
   --font-sans: var(--font-geist-sans);
-  --font-heading: var(--font-nunito);
+  --font-heading: var(--font-title);
   --font-mono: var(--font-geist-mono);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -222,6 +226,8 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-canvas: var(--canvas);
+  --color-canvas-raised: var(--canvas-raised);
   --color-sun: var(--sun);
   --color-sun-foreground: var(--sun-foreground);
   --color-dawn: var(--dawn);
@@ -301,6 +307,13 @@
   --mascot-ear: #46507e;
   --mascot-face: #2d1b3d;
   --mascot-blush: #ff9fb8;
+
+  /* Set here rather than in the theme, so a design can have another one */
+  --font-title: var(--font-nunito);
+
+  /* The area behind a page's title, which the designs in designs.css color */
+  --canvas: transparent;
+  --canvas-raised: var(--muted);
 
   /* The landscape, in tints of the bot's blue that end in the page's background */
   --dawn: #cfdfff;

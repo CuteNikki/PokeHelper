@@ -3911,5 +3911,25 @@
       "title": "Only for role managers",
       "text": "Changing the roles of members needs the Manage Roles permission, like /role in Discord."
     }
+  },
+  "designs": {
+    "switcher": {
+      "current": {
+        "name": "Current design",
+        "about": "The website as it is today"
+      },
+      "playground": {
+        "name": "Playground",
+        "about": "Try the bot on the page before adding it"
+      },
+      "planner": {
+        "name": "Planner",
+        "about": "Pick what your server needs, then set up that list"
+      },
+      "dex": {
+        "name": "Dex",
+        "about": "Look every feature up, like in a Pokédex"
+      }
+    }
   }
 }

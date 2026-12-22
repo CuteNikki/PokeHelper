@@ -3911,5 +3911,25 @@
       "title": "Nur für die Rollenverwaltung",
       "text": "Um Rollen von Mitgliedern zu ändern, brauchst du die Berechtigung \"Rollen verwalten\", wie bei /rolle in Discord."
     }
+  },
+  "designs": {
+    "switcher": {
+      "current": {
+        "name": "Aktuelles Design",
+        "about": "Die Website, wie sie heute ist"
+      },
+      "playground": {
+        "name": "Playground",
+        "about": "Den Bot auf der Seite ausprobieren, bevor man ihn hinzufügt"
+      },
+      "planner": {
+        "name": "Planner",
+        "about": "Aussuchen, was der Server braucht, und genau das einrichten"
+      },
+      "dex": {
+        "name": "Dex",
+        "about": "Jede Funktion nachschlagen, wie im Pokédex"
+      }
+    }
   }
 }
