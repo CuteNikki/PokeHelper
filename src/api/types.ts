@@ -433,6 +433,19 @@ export type PublicViewer = { rank: number; page: number; isHidden: boolean } | n
  */
 export type GlobalBoard = 'highest' | 'current' | 'counted' | 'members';
 
+/** A server with a leaderboard on the website, and which ones it has there. */
+export interface PublicServer extends ServerSummary {
+  boards: PublicBoard[];
+}
+
+/** GET /leaderboards/servers?search=: the servers with a leaderboard on the website, by name. */
+export interface PublicServersAnswer {
+  /** The best ones first, and not all of them if there are many. */
+  servers: PublicServer[];
+  /** How many there are in all. */
+  total: number;
+}
+
 /** GET /leaderboards/leveling: XP across all servers that are on the website, before multipliers. */
 export interface GlobalLevelingAnswer {
   board: 'servers' | 'members';

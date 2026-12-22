@@ -37,6 +37,7 @@ import {
   startGiveawayHere,
 } from 'api/giveaways';
 import { getPublicLeaderboard } from 'api/leaderboard';
+import { searchPublicServers } from 'api/publicServers';
 import {
   createMyReminder,
   deleteMyData,
@@ -152,6 +153,7 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
     const shown = searchParams.get('page');
     const board = searchParams.get('board');
     if (page === undefined && guildId === 'counting') return getGlobalLeaderboard(client, { board, page: shown }, viewerId);
+    if (page === undefined && guildId === 'servers') return searchPublicServers(client, searchParams.get('search') ?? '');
     if (page === undefined && guildId === 'leveling') return getGlobalLeveling(client, { board, period: searchParams.get('period'), page: shown }, viewerId);
     if (page === 'leveling') return getPublicLeaderboard(client, asSnowflake(guildId), { period: searchParams.get('period'), page: shown }, viewerId);
     if (page === 'counting') return getPublicCounting(client, asSnowflake(guildId), shown, viewerId);
