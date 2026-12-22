@@ -16,6 +16,14 @@
     "discard": "Discard",
     "results": "Results",
     "skip": "Skip to content",
+    "sorting": {
+      "instructions": "Press Space to pick it up, the arrow keys to move it, Space again to drop it, or Escape to leave it where it was.",
+      "start": "Picked up from place {place} of {count}.",
+      "over": "Now at place {place} of {count}.",
+      "outside": "Outside of the list.",
+      "end": "Dropped at place {place} of {count}.",
+      "cancel": "Left where it was."
+    },
     "pagination": {
       "pages": "Pages",
       "previous": "Previous page",

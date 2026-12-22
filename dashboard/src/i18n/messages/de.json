@@ -16,6 +16,14 @@
     "discard": "Verwerfen",
     "results": "Ergebnisse",
     "skip": "Zum Inhalt springen",
+    "sorting": {
+      "instructions": "Drück die Leertaste zum Aufnehmen, die Pfeiltasten zum Verschieben, nochmal die Leertaste zum Ablegen oder Escape, damit es bleibt, wo es war.",
+      "start": "Aufgenommen von Platz {place} von {count}.",
+      "over": "Jetzt auf Platz {place} von {count}.",
+      "outside": "Außerhalb der Liste.",
+      "end": "Abgelegt auf Platz {place} von {count}.",
+      "cancel": "Bleibt, wo es war."
+    },
     "pagination": {
       "pages": "Seiten",
       "previous": "Vorherige Seite",

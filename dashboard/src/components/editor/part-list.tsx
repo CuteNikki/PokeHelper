@@ -33,6 +33,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Toggle } from '@/components/ui/toggle';
+import { useDragAccessibility } from '@/hooks/use-drag-accessibility';
 import { isBox, isSlot, placePart, removePart, replaceBlock, replaceBox } from '@/lib/discord/parts';
 import type { Block, Box, DefaultText, MessageContent, Part, PartType, SlotViews } from '@/lib/message';
 import { MAX_PARTS, newBlock, newBox } from '@/lib/message';
@@ -140,6 +141,8 @@ export function PartList({
     onAdd(part.id);
   }
 
+  const accessibility = useDragAccessibility(rows.map((row) => row.id));
+
   function end({ active: dragged, over }: DragEndEvent) {
     setActive(null);
     setOverId(null);
@@ -174,6 +177,7 @@ export function PartList({
       <DndContext
         // Its own IDs are counted, which goes on with every page the server renders but starts over in the browser
         id={id}
+        accessibility={accessibility}
         sensors={sensors}
         collisionDetection={closestCenter}
         // Measured again as the rows close when a drag starts

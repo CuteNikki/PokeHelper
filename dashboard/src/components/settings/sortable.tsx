@@ -8,6 +8,7 @@ import { GripVertical } from 'lucide-react';
 import { useId } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { useDragAccessibility } from '@/hooks/use-drag-accessibility';
 
 interface SortableProps<T> {
   /** What tells the items apart, in their order. */
@@ -27,7 +28,7 @@ export function Sortable<T>({ ids, items, onSort, children }: SortableProps<T>) 
   }
 
   return (
-    <DndContext id={id} sensors={sensors} collisionDetection={closestCenter} onDragEnd={end}>
+    <DndContext id={id} accessibility={useDragAccessibility(ids)} sensors={sensors} collisionDetection={closestCenter} onDragEnd={end}>
       <SortableContext items={ids} strategy={verticalListSortingStrategy}>
         {children}
       </SortableContext>
