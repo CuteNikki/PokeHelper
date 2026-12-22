@@ -46,7 +46,7 @@ export interface PlaceholderValues {
   birthday?: BirthdayValues;
   /** The level up it announces. The user's level is the one that was reached. */
   levelUp?: LevelUpValues;
-  /** The week or month it announces the winner of, who is the user. */
+  /** The round it announces the winner of, who is the user. */
   winner?: WinnerValues;
   /** The video, stream or post a social alert is about. */
   alert?: AlertValues;
@@ -80,6 +80,8 @@ export interface LevelUpValues {
 }
 
 export interface WinnerValues {
+  /** What the round is called. */
+  round: string;
   xp: number;
   totalXp: number;
   /** The role they got for it. */
@@ -287,8 +289,12 @@ const runnerUpPlaceholders = (name: string, index: number): Record<string, Place
   };
 };
 
-/** The ones about a week or month, which only the announcements of its winner have. */
+/** The ones about a round of the leaderboard, which only the announcements of its winner have. */
 export const WINNER_PLACEHOLDERS: Record<string, Placeholder> = {
+  round: text(
+    ({ winner }) => (winner ? escapeMarkdown(winner.round) : null),
+    ({ winner }) => winner?.round ?? null,
+  ),
   winner: userPlaceholdersAs('winner').winner!,
   'winner.xp': count(({ winner }) => winner?.xp ?? null),
   ...userPlaceholdersAs('winner'),

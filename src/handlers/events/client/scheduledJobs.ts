@@ -7,7 +7,7 @@ import { deleteOldDrafts } from 'database/giveaways';
 import { runBirthdayJob } from 'utility/birthday/job';
 import { runClaimJob, runGiveawayJob } from 'utility/giveaways/end';
 import { flushPosts } from 'utility/giveaways/sync';
-import { runResetJob } from 'utility/leveling/reset';
+import { runRoundsJob } from 'utility/leveling/reset';
 import { flushMessages, runTrackingCleanup } from 'utility/leveling/tracking';
 import { runVoiceXpJob } from 'utility/leveling/voice';
 import { runTempBanJob } from 'utility/moderation/tempBans';
@@ -47,11 +47,7 @@ export default new Event({
   once: true,
   execute(_, client) {
     scheduleJob('birthdays', JOB_INTERVAL, () => runBirthdayJob(client));
-    // One after the other, so when a week and a month start together the monthly reset sees the new weekly winner
-    scheduleJob('weekly and monthly XP reset', JOB_INTERVAL, async () => {
-      await runResetJob(client, 'weekly');
-      await runResetJob(client, 'monthly');
-    });
+    scheduleJob('leveling rounds', JOB_INTERVAL, () => runRoundsJob(client));
     scheduleJob('voice XP', VOICE_XP_INTERVAL, () => runVoiceXpJob(client));
     scheduleJob('leveling messages', MESSAGES_INTERVAL, flushMessages);
     scheduleJob('leveling cleanup', DAY, () => runTrackingCleanup());

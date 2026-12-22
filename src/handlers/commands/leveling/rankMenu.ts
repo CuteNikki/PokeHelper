@@ -5,6 +5,7 @@ import { Command } from 'classes/base/command';
 import { getGuildLevelingConfiguration } from 'database/leveling';
 
 import { getTranslate } from 'utility/i18next';
+import { ALL_TIME } from 'utility/leveling/boards';
 import { buildRank } from 'utility/leveling/rank';
 import { sendError } from 'utility/response';
 
@@ -24,6 +25,6 @@ export default new Command<ApplicationCommandType.User>({
     if (!levelingConfig?.enabled) return sendError(interaction, t('leveling.disabled'));
 
     await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
-    return interaction.editReply(await buildRank(interaction.guild, interaction.targetUser, { period: 'allTime', text: false }, t));
+    return interaction.editReply(await buildRank(interaction.guild, interaction.targetUser, { period: ALL_TIME, text: false }, t));
   },
 });

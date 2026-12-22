@@ -1,4 +1,4 @@
-Members earn XP for chatting and for time in voice, level up, and can get roles for it. Weekly and monthly leaderboards give everyone a new chance.
+Members earn XP for chatting and for time in voice, level up, and can get roles for it. Leaderboards that start over, like every week, give everyone a new chance.
 
 ## In the dashboard
 
@@ -6,10 +6,10 @@ Members earn XP for chatting and for time in voice, level up, and can get roles 
 
 Open your server in the [dashboard](/dashboard) and pick **Leveling**. Level ups, reward roles, multipliers, winners, and which channels and roles earn XP are all on one page there.
 
-**Edit message** leads to what the announcements say: one for level ups, and one each for the weekly and monthly winner. They can be anything a [custom message](/docs/custom-messages) can, with several boxes, pictures and buttons, and have a [drawn card](/docs/welcome), like one with a bar to the next level. Besides the [placeholders of welcome messages](/docs/welcome), their texts take these:
+**Edit message** leads to what the announcements say: one for level ups, and one for the winner of each [round](#rounds). They can be anything a [custom message](/docs/custom-messages) can, with several boxes, pictures and buttons, and have a [drawn card](/docs/welcome), like one with a bar to the next level. Besides the [placeholders of welcome messages](/docs/welcome), their texts take these:
 
 - **Level up:** `{level}`, `{level.old}` and `{level.next}`, `{level.xp}` and `{level.missingXp}` for the next level, `{level.rank}` on the leaderboard, `{level.channel}`, `{level.roles}`, and `{level.rewards}`.
-- **Winners:** `{winner}` with everything `{user}` has, like `{winner.avatar}`, and `{winner.xp}`, `{winner.totalXp}`, `{winner.level}` and `{winner.role}`. Also `{second}` and `{third}` with their `.name` and `.xp`, `{ranking.members}`, `{ranking.xp}`, and `{ranking}`.
+- **Winners:** `{winner}` with everything `{user}` has, like `{winner.avatar}`, and `{winner.xp}`, `{winner.totalXp}`, `{winner.level}` and `{winner.role}`. Also `{round}`, its name, `{second}` and `{third}` with their `.name` and `.xp`, `{ranking.members}`, `{ranking.xp}`, and `{ranking}`.
 
 `{level.rewards}` and `{ranking}` put in lines you write yourself, below the message:
 
@@ -44,9 +44,18 @@ Open a member to see each message and each stretch in voice, with the XP it earn
 
 ![A level up announced in the chat](discord/level-up)
 
-## Weekly and monthly winners
+## Rounds
 
-Next to the all-time leaderboard, there's one that starts over every Monday and one that starts over on the 1st, both at 00:00 UTC. Whoever earned the most can get a role, which moves on to the next winner, and be announced in a channel of your choice.
+Next to the all-time leaderboard, there are ones that start over: rounds. A server begins with a weekly and a monthly one, and can have up to 5, each as long as you like, such as every 3 days or every 2 weeks. They start over at 00:00 UTC, weeks on a Monday and months on the 1st. Nobody's level or all-time XP is ever reset.
+
+**Open rounds** on the Leveling page of the dashboard, or `/leveling-config rounds`, has all of them. For each round, you pick:
+
+- **Name:** what it's called on the leaderboard and in its announcement. Without one, it goes by its length, like Weekly.
+- **Length:** a number of days, weeks or months. A new length counts for the round going on too.
+- **Winner role:** whoever earned the most XP gets it, and it moves on to the next winner.
+- **Announce the winner:** in the **Winners channel**, which all rounds share, with a message of its own.
+
+A round's page in the dashboard also shows who's ahead right now, and who won the ones before. Open one of those to see the activity from back then.
 
 ![Mira's rank card from /rank](discord/rank)
 
@@ -54,7 +63,7 @@ Next to the all-time leaderboard, there's one that starts over every Monday and 
 
 ## On the website
 
-With **Public leaderboard** in the dashboard, or **Leaderboard on the Website** in `/leveling-config settings`, your leaderboard gets its own page with all time, this week and this month. Everyone can open it, and `/leaderboard` gets a button that leads there. It's on unless you turn it off.
+With **Public leaderboard** in the dashboard, or **Leaderboard on the Website** in `/leveling-config settings`, your leaderboard gets its own page, for all time and for each round. Everyone can open it, and `/leaderboard` gets a button that leads there. It's on unless you turn it off.
 
 **Short address** in the dashboard puts a name you pick in the link, like `/leaderboard/pallet-town`, in place of a long number. It's shared with [counting](/docs/counting), and the link with the number always works too.
 

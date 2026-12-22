@@ -8,6 +8,7 @@ import type { Prisma } from 'generated/prisma/client';
 
 import { endGiveaway } from 'utility/giveaways/end';
 import { guildTranslate } from 'utility/i18next';
+import { defaultRounds, startOf } from 'utility/leveling/rounds';
 import type { RoleJob } from 'utility/roleTools/job';
 import { startId } from 'utility/roleTools/targets';
 import { renderJob } from 'utility/roleTools/view';
@@ -269,6 +270,16 @@ async function seedLeveling() {
   await prisma.user.createMany({ data: USERS.map((user) => ({ userId: user.id })), skipDuplicates: true });
   const xp = [48_250, 31_900, 12_400, 5_300, 900];
   await prisma.level.createMany({ data: USERS.map((user, index) => ({ guildId: IDS.guild, userId: user.id, xp: xp[index]! })) });
+}
+
+/** The rounds servers have, one more that's 3 days long, and XP from today. */
+async function seedRounds() {
+  await seedLeveling();
+  await prisma.guildLeveling.update({ where: { guildId: IDS.guild }, data: { winnersChannelId: IDS.general } });
+  const rounds = [...defaultRounds(new Date()), { every: 3, unit: 'days' as const, startedAt: startOf('days', new Date()) }];
+  await prisma.levelingRound.createMany({ data: rounds.map((round) => ({ ...round, id: `preview-round-${round.unit}`, guildId: IDS.guild })) });
+  const day = startOf('days', new Date());
+  await prisma.levelingDay.createMany({ data: USERS.map((user, index) => ({ guildId: IDS.guild, userId: user.id, day, xp: 900 - index * 150 })) });
 }
 
 /** A member with a history: warns and timeouts, one ended early and one removed, more than fit on a page. */
@@ -595,6 +606,23 @@ export const SCENES: Scene[] = [
     description: 'A rank card and the leaderboard',
     seed: seedLeveling,
     steps: [{ command: '/rank' }, { command: '/leaderboard' }],
+  },
+  {
+    name: 'rounds',
+    description: 'The leaderboards that start over: their list, the settings of one, deleting it, and its leaderboard',
+    seed: seedRounds,
+    steps: [
+      { command: '/leveling-config rounds' },
+      { click: 'New Round' },
+      { submit: { every: '2', unit: 'weeks', name: 'Chat Cup' } },
+      { click: 'All Rounds' },
+      { select: 'Change a round', values: ['preview-round-days'] },
+      { click: 'Delete Round' },
+      { click: 'Delete' },
+      { type: '/leaderboard', option: 'period' },
+      { command: '/leaderboard', options: { period: 'preview-round-weeks', text: true } },
+      { command: '/rank' },
+    ],
   },
   {
     name: 'privacy',

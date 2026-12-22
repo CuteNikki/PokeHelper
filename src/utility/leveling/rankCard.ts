@@ -1,12 +1,10 @@
 import { createCanvas, type Image } from '@napi-rs/canvas';
 
-import type { LevelPeriod } from 'database/leveling';
-
 import { drawAvatar, drawPokeball, fitFontSize, truncateText } from 'utility/canvas';
 import { formatCompactNumber, formatNumber } from 'utility/duration';
 import type { Translate } from 'utility/i18next';
 
-/** A member's level progress, all-time, weekly or monthly. */
+/** A member's level progress, all-time or in a round. */
 export interface LevelProgress {
   level: number;
   xpIntoLevel: number;
@@ -18,20 +16,17 @@ export interface RankCardData {
   displayName: string;
   username: string;
   avatar: Image | null;
-  period: LevelPeriod;
+  /** What it's about, above the rank, like Weekly. */
+  label: string;
   progress: LevelProgress;
 }
-
-const PERIOD_LABEL_KEYS = {
-  allTime: 'leveling.rank.all',
-  weekly: 'leveling.rank.weekly',
-  monthly: 'leveling.rank.monthly',
-} as const satisfies Record<LevelPeriod, string>;
 
 const WIDTH = 700;
 const HEIGHT = 200;
 const PADDING = 36;
 const AVATAR_RADIUS = 64;
+/** The most room for what it's about, as a round can have a long name, which leaves the member's name less. */
+const LABEL_WIDTH = 200;
 
 const COLORS = {
   cardBg: 'rgba(42, 43, 60, 0.85)',
@@ -42,7 +37,7 @@ const COLORS = {
   textGray: '#a6adc8',
 };
 
-/** Draw a member's rank card for one period as a PNG: avatar, name, rank, a progress bar for the level, and the level's XP. */
+/** Draw a member's rank card for one leaderboard as a PNG: avatar, name, rank, a progress bar for the level, and the level's XP. */
 export function renderRankCard(data: RankCardData, t: Translate): Promise<Buffer> {
   const canvas = createCanvas(WIDTH, HEIGHT);
   const ctx = canvas.getContext('2d');
@@ -60,22 +55,22 @@ export function renderRankCard(data: RankCardData, t: Translate): Promise<Buffer
   const contentX = avatarX + AVATAR_RADIUS + 30;
   const rightX = WIDTH - PADDING;
 
-  // Rank on the far right, with the period above it
+  // Rank on the far right, with what it's about above it
   const rank = `#${compact(data.progress.rank)}`;
   ctx.textAlign = 'right';
   ctx.textBaseline = 'alphabetic';
 
-  ctx.font = 'bold 13px "Roboto"';
+  ctx.font = 'bold 13px "Roboto", "EmojiFallback"';
   ctx.fillStyle = COLORS.textGray;
-  const periodLabel = t(PERIOD_LABEL_KEYS[data.period]).toUpperCase();
-  ctx.fillText(periodLabel, rightX, 46);
-  const periodLabelWidth = ctx.measureText(periodLabel).width;
+  const label = truncateText(ctx, data.label.toUpperCase(), LABEL_WIDTH);
+  ctx.fillText(label, rightX, 46);
+  const labelWidth = ctx.measureText(label).width;
 
   ctx.font = 'bold 36px "Roboto"';
   ctx.fillStyle = COLORS.textWhite;
   ctx.fillText(rank, rightX, 86);
   // The name may use the space up to the rank or its label, whichever is wider
-  const nameMaxWidth = rightX - Math.max(ctx.measureText(rank).width, periodLabelWidth) - 24 - contentX;
+  const nameMaxWidth = rightX - Math.max(ctx.measureText(rank).width, labelWidth) - 24 - contentX;
 
   ctx.textAlign = 'left';
   ctx.font = 'bold 30px "Roboto", "EmojiFallback"';

@@ -812,20 +812,14 @@
             "places": "Level-up: Plätze",
             "line": "Level-up: Zeile",
             "lineMany": "Level-up: Zeile für mehrere"
-          },
-          "weekly": {
-            "content": "Nachricht für Wochensieger",
-            "places": "Wochensieger: Plätze",
-            "line": "Wochensieger: Zeile",
-            "lineMany": "Wochensieger: Zeile für mehrere"
-          },
-          "monthly": {
-            "content": "Nachricht für Monatssieger",
-            "places": "Monatssieger: Plätze",
-            "line": "Monatssieger: Zeile",
-            "lineMany": "Monatssieger: Zeile für mehrere"
           }
         }
+      },
+      "leveling-rounds": {
+        "every": "Länge",
+        "unit": "Tage, Wochen oder Monate",
+        "roleId": "Rolle für den Sieg",
+        "announce": "Sieg ankündigen"
       },
       "welcome": {
         "messages": {
@@ -1287,7 +1281,12 @@
       "birthdayPartyText": "Alle zusammen: Wünscht {user} einen tollen Tag! {age.text}",
       "birthdayPartyFooter": "-# :bot_gift: Schreib unten deine Glückwünsche",
       "birthdayCard": "## Alles Gute zum Geburtstag!\nLiebe:r {user}, ganz **{server}** wünscht dir einen wunderschönen Tag. {age.text}",
-      "birthdayCardWishes": "-# Mit lieben Grüßen von {memberCount} Trainern"
+      "birthdayCardWishes": "-# Mit lieben Grüßen von {memberCount} Trainern",
+      "roundLine": "{winner} hat die letzte Runde mit **{winner.xp}** XP gewonnen!",
+      "roundPodium": "## :bot_trophy: {winner.name} gewinnt die Runde!\n{winner} hat am meisten geschrieben, mit **{winner.xp} XP**. {winner.role}",
+      "roundPodiumFooter": "-# {ranking.members} Mitglieder haben {ranking.xp} XP gesammelt. Die neue Runde läuft, viel Glück!",
+      "roundShoutout": "# :bot_trophy: {winner}\n**{round}:** Platz 1 mit {winner.xp} XP. Wir sehen uns in der Rangliste!",
+      "roundSpotlight": "# :bot_trophy: {winner.name}\nAm aktivsten in dieser Runde, mit **{winner.xp} XP**. {winner.role}"
     },
     "types": {
       "text": "Text",
@@ -1728,7 +1727,7 @@
       "levelUps": "Level-Ups",
       "rewards": "Level-Belohnungen",
       "multipliers": "Multiplikatoren",
-      "winners": "Wochen- und Monatssieger",
+      "rounds": "Runden",
       "website": "Bestenliste auf der Website",
       "filters": "Wer XP sammelt, und wo"
     },
@@ -1750,25 +1749,9 @@
         "hint": "Wo Level-Ups angekündigt werden.",
         "none": "Wo es passiert ist"
       },
-      "weeklyReward": {
-        "label": "Rolle für den Wochensieger",
-        "hint": "Wandert jeden Montag zum nächsten Sieger."
-      },
-      "weeklyResetMessages": {
-        "label": "Wochensieger ankündigen",
-        "hint": "Wenn die neue Woche anfängt."
-      },
-      "monthlyReward": {
-        "label": "Rolle für den Monatssieger",
-        "hint": "Wandert am 1. zum nächsten Sieger."
-      },
-      "monthlyResetMessages": {
-        "label": "Monatssieger ankündigen",
-        "hint": "Wenn der neue Monat anfängt."
-      },
       "winnersChannelId": {
-        "label": "Kanal",
-        "hint": "Wo Sieger angekündigt werden.",
+        "label": "Sieger-Kanal",
+        "hint": "Wo die Siege aller Runden angekündigt werden.",
         "none": "Nicht ankündigen"
       },
       "ignoredChannels": {
@@ -1794,7 +1777,7 @@
     },
     "rewardsHint": "Rollen fürs Erreichen eines Levels, bis Level {max, number}. Wer schon so weit ist, bekommt sie auch. Nur Rollen unter der des Bots und deiner können vergeben werden.",
     "multipliersHint": "Doppelte XP mit 2x oder halbe mit 0,5x, bis zu {max, number}x. Gelten mehrere, zählt nur der höchste.",
-    "winnersHint": "Wer am meisten XP gesammelt hat. Wochen und Monate fangen um 00:00 UTC neu an.",
+    "roundsHint": "Bestenlisten, die neu anfangen, zum Beispiel jede Woche, jede mit eigenem Sieger.",
     "filtersHint": "Eine Kategorie gilt für alle Kanäle darin, und ein Thread zählt wie der Kanal, in dem er ist.",
     "channelMultipliers": "Multiplikatoren für Kanäle",
     "roleMultipliers": "Multiplikatoren für Rollen",
@@ -1806,31 +1789,28 @@
     },
     "message": {
       "label": "Nachricht",
-      "hint": {
-        "levelUp": "Was bei einem Level-Up da steht, gern mit Bildern und Buttons.",
-        "winners": "Was bei den Ankündigungen der Sieger da steht."
-      },
+      "hint": "Was bei einem Level-Up da steht, gern mit Bildern und Buttons.",
       "edit": "Bearbeiten"
     },
     "activity": {
       "label": "Aktivität",
       "hint": "Wer in einem Zeitraum wie viel geschrieben hat, und welche Nachrichten XP gebracht haben.",
       "open": "Aktivität öffnen"
+    },
+    "rounds": {
+      "label": "Runden",
+      "hint": "Wie lang sie sind, was es für den Sieg gibt und wer bisher gewonnen hat.",
+      "open": "Runden öffnen"
     }
   },
   "levelingMessagesPage": {
     "title": "Leveling-Nachrichten",
-    "tabs": {
-      "levelUp": "Level-Up",
-      "weekly": "Wochensieg",
-      "monthly": "Monatssieg"
-    },
+    "levelUp": "Level-Up",
     "place": {
       "title": "Ankündigung",
       "label": {
         "levelUp": "Level-Ups",
-        "weekly": "Wochensieger",
-        "monthly": "Monatssieger"
+        "winner": "Der Sieg"
       },
       "off": "Wird gerade nicht angekündigt.",
       "anywhere": "Wird dort angekündigt, wo es passiert.",
@@ -1840,8 +1820,7 @@
     },
     "previewHint": {
       "levelUp": "Ein Beispiel, in dem du ein Level mit einer Rolle erreichst.",
-      "weekly": "Ein Beispiel, in dem du gewinnst.",
-      "monthly": "Ein Beispiel, in dem du gewinnst."
+      "winner": "Ein Beispiel, in dem du gewinnst."
     },
     "placeholders": {
       "level": "Das erreichte Level",
@@ -1853,6 +1832,7 @@
       "level-missingXp": "Wie viele XP bis zum nächsten Level fehlen",
       "level-rank": "Der Platz in der Bestenliste",
       "level-channel": "Der Kanal, in dem es passiert ist",
+      "round": "Wie die Runde heißt",
       "winner": "Erwähnung von wem gewonnen hat",
       "winner-xp": "Mit wie vielen XP",
       "winner-level": "Das Level",
@@ -1897,6 +1877,88 @@
         "label": "Mit mehreren Rollen",
         "hint": "Wenn es mehr als eine bringt, wie \"Du hast @a und @b bekommen\"."
       }
+    }
+  },
+  "rounds": {
+    "names": {
+      "days": "{count, plural, =1 {Täglich} other {Alle # Tage}}",
+      "weeks": "{count, plural, =1 {Wöchentlich} other {Alle # Wochen}}",
+      "months": "{count, plural, =1 {Monatlich} other {Alle # Monate}}"
+    }
+  },
+  "roundsPage": {
+    "title": "Runden",
+    "hint": "Bestenlisten, die neu anfangen, jede mit eigenem Sieger. Die XP und Level insgesamt werden nie zurückgesetzt.",
+    "back": {
+      "leveling": "Zurück zu Leveling",
+      "rounds": "Zurück zu den Runden"
+    },
+    "cancel": "Abbrechen",
+    "none": "Keine Runden, es gibt also nur die Gesamt-Bestenliste.",
+    "leader": "{name} liegt vorne",
+    "noLeader": "Noch hat niemand XP darin.",
+    "off": "Leveling ist aus",
+    "left": {
+      "days": "{count, plural, one {Noch # Tag} other {Noch # Tage}}",
+      "hours": "{count, plural, =0 {Endet gerade} one {Noch # Stunde} other {Noch # Stunden}}"
+    },
+    "new": {
+      "button": "Neue Runde",
+      "text": "Was es für den Sieg gibt und was in der Ankündigung steht, stellst du danach ein.",
+      "create": "Erstellen"
+    },
+    "now": {
+      "title": "Jetzt",
+      "hint": "{days} · {left}",
+      "off": "Solange Leveling aus ist, läuft keine Runde.",
+      "activity": "Alle ansehen",
+      "counted": "{counted, number} von {messages, number} Nachrichten gezählt"
+    },
+    "settings": "Einstellungen",
+    "name": {
+      "label": "Name",
+      "hint": "Steht in der Bestenliste und in der Ankündigung. Ohne Namen heißt sie nach ihrer Länge."
+    },
+    "length": {
+      "label": "Länge",
+      "unit": "Tage, Wochen oder Monate",
+      "hint": "Fängt um 00:00 UTC neu an. Wochen beginnen am Montag, Monate am 1.",
+      "units": {
+        "days": "Tage",
+        "weeks": "Wochen",
+        "months": "Monate"
+      },
+      "problem": "Eine Runde muss eine ganze Zahl an {unit, select, days {Tagen} weeks {Wochen} other {Monaten}} dauern, höchstens {max, number}."
+    },
+    "role": {
+      "label": "Rolle für den Sieg",
+      "hint": "Wandert nach jeder Runde weiter."
+    },
+    "announce": {
+      "label": "Sieg ankündigen",
+      "channel": "In #{channel}, dem Sieger-Kanal auf der Seite Leveling.",
+      "noChannel": "Wähl dafür zuerst einen Sieger-Kanal auf der Seite Leveling."
+    },
+    "message": {
+      "label": "Nachricht",
+      "hint": "Was in der Ankündigung steht.",
+      "edit": "Bearbeiten"
+    },
+    "past": {
+      "title": "Vergangene Runden",
+      "hint": "Beim Neuanfang wird nichts gelöscht, du kannst sie also weiter öffnen.",
+      "none": "Noch keine. Wer zuerst gewinnt, steht hier, sobald die Runde vorbei ist.",
+      "nobody": "Niemand hat XP gesammelt"
+    },
+    "delete": {
+      "section": "Löschen",
+      "label": "Runde löschen",
+      "hint": "Wer zuletzt gewonnen hat, verliert die Rolle. Alle behalten ihre XP und ihr Level.",
+      "button": "Löschen",
+      "title": "{name} löschen?",
+      "final": "Die Bestenliste und die bisherigen Siege sind dann für immer weg.",
+      "confirm": "Runde löschen",
+      "done": "Runde gelöscht"
     }
   },
   "activityPage": {
@@ -2600,7 +2662,7 @@
   },
   "leaderboard": {
     "title": "Bestenliste von {server}",
-    "about": "Wer auf {server} die meisten XP hat, insgesamt, diese Woche und diesen Monat.",
+    "about": "Wer auf {server} die meisten XP hat, insgesamt und in jeder Runde.",
     "periods": {
       "label": "Zeitraum",
       "allTime": "Gesamt",

@@ -327,9 +327,12 @@
         "monthly": "This month: level **{{level}}** · rank **#{{rank}}** · {{xpIntoLevel}}/{{xpRequired}} XP to the next level ({{xp}} XP in total)",
         "allTimePlain": "all-time level {{level}}, rank {{rank}}, {{xpIntoLevel}} of {{xpRequired}} XP to the next level",
         "weeklyPlain": "this week level {{level}}, rank {{rank}}, {{xpIntoLevel}} of {{xpRequired}} XP to the next level",
-        "monthlyPlain": "this month level {{level}}, rank {{rank}}, {{xpIntoLevel}} of {{xpRequired}} XP to the next level"
+        "monthlyPlain": "this month level {{level}}, rank {{rank}}, {{xpIntoLevel}} of {{xpRequired}} XP to the next level",
+        "round": "{{round}}: level **{{level}}** · rank **#{{rank}}** · {{xpIntoLevel}}/{{xpRequired}} XP to the next level ({{xp}} XP in total)",
+        "roundPlain": "{{round}}, level {{level}}, rank {{rank}}, {{xpIntoLevel}} of {{xpRequired}} XP to the next level"
       },
-      "altText": "Rank card of {{user}}: {{progress}}."
+      "altText": "Rank card of {{user}}: {{progress}}.",
+      "round": "{{round}}"
     },
     "leaderboard": {
       "none": "Nobody has earned XP here yet. Start chatting!",
@@ -339,12 +342,15 @@
       "showPeriod": {
         "allTime": "Show all-time",
         "weekly": "Show weekly",
-        "monthly": "Show monthly"
+        "monthly": "Show monthly",
+        "round": "Show: {{round}}"
       },
       "entry": "{{position}}. {{user}} · {{xp}} XP (level {{level}})",
       "showText": "Show as text",
       "showImage": "Show as image",
-      "website": "On the website"
+      "website": "On the website",
+      "titleRound": "### {{icon.trophy}} {{guild}} Leaderboard: {{round}}",
+      "allTime": "All-time"
     },
     "settings": {
       "title": "### {{icon.settings}} Leveling Settings",
@@ -378,23 +384,7 @@
       },
       "winnersChannel": {
         "label": "Winners Channel",
-        "description": "Where the weekly and monthly winners get announced."
-      },
-      "weeklyReward": {
-        "label": "Weekly Winner Role",
-        "description": "Goes to whoever earned the most XP each week, and moves on to the next winner when the week resets."
-      },
-      "weeklyResetMessages": {
-        "label": "Weekly Winner Messages",
-        "description": "Announce the weekly winner when the week starts over."
-      },
-      "monthlyReward": {
-        "label": "Monthly Winner Role",
-        "description": "Goes to whoever earned the most XP each month, and moves on to the next winner when the month resets."
-      },
-      "monthlyResetMessages": {
-        "label": "Monthly Winner Messages",
-        "description": "Announce the monthly winner when the month starts over."
+        "description": "Where the winners of rounds get announced."
       },
       "ignoredChannels": {
         "label": "Ignored Channels",
@@ -431,10 +421,11 @@
         "input": "Multiplier",
         "invalid": "That needs to be a number above 0 and up to {{max}}, like 1.5."
       },
-      "multiplier": "{{value}}x"
+      "multiplier": "{{value}}x",
+      "rounds": "Rounds"
     },
     "resetConfiguration": {
-      "confirm": "### {{icon.triangle-alert}} Reset leveling?\nThis resets the leveling settings, rewards and multipliers. Everyone keeps their XP and levels.",
+      "confirm": "### {{icon.triangle-alert}} Reset leveling?\nThis resets the leveling settings, rewards, multipliers and rounds with their past winners. Everyone keeps their XP and levels.",
       "confirmButton": "Reset",
       "cancelButton": "Cancel",
       "cancelled": "Nothing was reset.",
@@ -448,9 +439,9 @@
         "With level up messages off, members still level up and get their reward roles, just without a message."
       ],
       "winners": [
-        "The weekly leaderboard starts over every Monday and the monthly one on the 1st, both at 00:00 UTC, even if the bot was offline then.",
-        "Without a winners channel, winners aren't announced.",
-        "With winner messages off, the leaderboards still start over and winners still get their role."
+        "Rounds are leaderboards that start over, like the weekly one. Each has its own length, role and message, in {{command.leveling-config rounds}}.",
+        "They start over at 00:00 UTC, even if the bot was offline then.",
+        "Without a winners channel, winners aren't announced, but still get their role."
       ],
       "filters": ["A category covers every channel in it, and threads count as the channel they're in, for ignored and allowed channels alike."],
       "rewards": ["Reward roles are also given to members who already reached the level.", "The bot can only give roles below its own highest role."],
@@ -459,6 +450,84 @@
         "When several multipliers apply, the highest one counts. They don't add up."
       ],
       "roleMultipliers": ["When several multipliers apply, the highest one counts. They don't add up."]
+    },
+    "roundReset": {
+      "message": "### {{icon.trophy}} {{round}}: new round, new chances!\nThe round starts over from 0. {{winner}} earned the most in the last one with {{xp}} XP, congrats!\n\nThe last round's top chatters:"
+    },
+    "rounds": {
+      "names": {
+        "days_one": "Daily",
+        "days_other": "Every {{count}} days",
+        "weeks_one": "Weekly",
+        "weeks_other": "Every {{count}} weeks",
+        "months_one": "Monthly",
+        "months_other": "Every {{count}} months"
+      },
+      "units": {
+        "days": "Days",
+        "weeks": "Weeks",
+        "months": "Months"
+      },
+      "ends": "Ends: {{time}}",
+      "leader": "Ahead: {{user}} with **{{xp}}** XP",
+      "noLeader": "Ahead: **nobody yet**",
+      "gone": "This round doesn't exist anymore.",
+      "messageParts": {
+        "content": "{{round}}: message",
+        "line": "{{round}}: line",
+        "places": "{{round}}: places"
+      },
+      "list": {
+        "title": "### {{icon.trophy}} Rounds",
+        "description": "Leaderboards that start over, each with its own winner. All-time XP and levels are never reset.",
+        "count": "{{count}} of {{max}} rounds",
+        "none": "There are no rounds, so only the all-time leaderboard.",
+        "placeholder": "Change a round",
+        "create": "New Round"
+      },
+      "create": {
+        "title": "New round",
+        "every": "How many days, weeks or months it goes on for, like 3.",
+        "name": "Leave it empty to call it by its length, like Every 3 days.",
+        "full": "There are already {{max}} rounds. Delete one first."
+      },
+      "settings": {
+        "title": "### {{icon.settings}} Round Settings",
+        "header": "Round: **{{round}}**",
+        "message": "What the announcement says is changed [in the dashboard]({{url}}).",
+        "name": {
+          "label": "Name",
+          "description": "Shown on the leaderboard and in the announcement. Leave it empty to call it by its length."
+        },
+        "every": {
+          "label": "Length",
+          "description": "How many days, weeks or months a round goes on for.",
+          "invalid": "That needs to be a whole number above 0.",
+          "tooLong": "A round can be {{max}} {{unit}} long at most."
+        },
+        "unit": {
+          "label": "Days, Weeks or Months",
+          "description": "Weeks start on Mondays and months on the 1st, always at 00:00 UTC."
+        },
+        "role": {
+          "label": "Winner Role",
+          "description": "Goes to whoever earned the most XP in the round, and moves on to the next winner."
+        },
+        "announce": {
+          "label": "Winner Message",
+          "description": "Announce the winner in the winners channel of {{command.leveling-config settings}}."
+        },
+        "delete": "Delete Round",
+        "back": "All Rounds",
+        "deleteQuestion": "### {{icon.triangle-alert}} Delete {{round}}?\nIts leaderboard and past winners are gone for good, and its last winner loses the role. Everyone keeps their XP and levels.",
+        "deleteConfirm": "Delete",
+        "keep": "Keep It",
+        "deleted": "{{round}} was deleted.",
+        "tips": [
+          "Changing the length keeps what was earned in the round that's going on, unless it would be over already.",
+          "Nothing is deleted when a round starts over, so past ones can still be opened in the dashboard."
+        ]
+      }
     }
   },
   "counting": {
@@ -2191,7 +2260,8 @@
       "years": "YEARS",
       "members": "{memberCount} members",
       "membersLabel": "MEMBERS",
-      "levelLabel": "LEVEL"
+      "levelLabel": "LEVEL",
+      "round": "WINNER"
     },
     "defaults": {
       "welcome": "## A wild {user.name} appeared!\nWelcome to **{server}**, {user}!\nYou're trainer **#{memberCount}** here, have a look around and say hi.",

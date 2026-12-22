@@ -1,4 +1,4 @@
-Mitglieder bekommen XP fürs Chatten und für Zeit in Sprachkanälen, steigen auf und können dafür Rollen bekommen. Jede Woche und jeden Monat gibt es eine neue Chance auf den ersten Platz.
+Mitglieder bekommen XP fürs Chatten und für Zeit in Sprachkanälen, steigen auf und können dafür Rollen bekommen. Bestenlisten, die neu anfangen, zum Beispiel jede Woche, geben allen eine neue Chance auf den ersten Platz.
 
 ## Im Dashboard
 
@@ -6,10 +6,10 @@ Mitglieder bekommen XP fürs Chatten und für Zeit in Sprachkanälen, steigen au
 
 Öffne deinen Server im [Dashboard](/dashboard) und wähl **Leveling**. Level-Ups, Belohnungsrollen, Multiplikatoren, Sieger und welche Kanäle und Rollen XP geben sind dort alle auf einer Seite.
 
-**Bearbeiten** bei einer Nachricht führt zu dem, was in den Ankündigungen steht: eine für Level-Ups und je eine für den Wochen- und den Monatssieg. Sie können alles, was eine [eigene Nachricht](/docs/custom-messages) kann, mit mehreren Boxen, Bildern und Buttons, und eine [gezeichnete Karte](/docs/welcome) haben, etwa mit einem Balken bis zum nächsten Level. Neben den [Platzhaltern der Willkommensnachrichten](/docs/welcome) gehen darin diese:
+**Bearbeiten** bei einer Nachricht führt zu dem, was in den Ankündigungen steht: eine für Level-Ups und je eine für den Sieg in jeder [Runde](#runden). Sie können alles, was eine [eigene Nachricht](/docs/custom-messages) kann, mit mehreren Boxen, Bildern und Buttons, und eine [gezeichnete Karte](/docs/welcome) haben, etwa mit einem Balken bis zum nächsten Level. Neben den [Platzhaltern der Willkommensnachrichten](/docs/welcome) gehen darin diese:
 
 - **Level-Up:** `{level}`, `{level.old}` und `{level.next}`, `{level.xp}` und `{level.missingXp}` bis zum nächsten Level, `{level.rank}` in der Bestenliste, `{level.channel}`, `{level.roles}` und `{level.rewards}`.
-- **Wochen- und Monatssieg:** `{winner}` mit allem, was `{user}` hat, wie `{winner.avatar}`, dazu `{winner.xp}`, `{winner.totalXp}`, `{winner.level}` und `{winner.role}`. Außerdem `{second}` und `{third}` mit `.name` und `.xp`, `{ranking.members}`, `{ranking.xp}` und `{ranking}`.
+- **Sieg in einer Runde:** `{winner}` mit allem, was `{user}` hat, wie `{winner.avatar}`, dazu `{winner.xp}`, `{winner.totalXp}`, `{winner.level}` und `{winner.role}`. Außerdem `{round}`, ihr Name, `{second}` und `{third}` mit `.name` und `.xp`, `{ranking.members}`, `{ranking.xp}` und `{ranking}`.
 
 `{level.rewards}` und `{ranking}` setzen Zeilen ein, die du unter der Nachricht selbst schreibst:
 
@@ -44,9 +44,18 @@ leveling.settings
 
 ![Ein Level-Up, im Chat angekündigt](discord/level-up)
 
-## Sieger der Woche und des Monats
+## Runden
 
-Neben der Bestenliste für immer gibt es eine, die jeden Montag neu anfängt, und eine ab jedem Ersten, beide um 00:00 UTC. Wer am meisten gesammelt hat, kann eine Rolle bekommen, die danach weiterwandert, und in einem Kanal deiner Wahl gefeiert werden.
+Neben der Bestenliste für immer gibt es welche, die neu anfangen: Runden. Ein Server beginnt mit einer wöchentlichen und einer monatlichen und kann bis zu 5 haben, jede so lang, wie du willst, etwa alle 3 Tage oder alle 2 Wochen. Sie fangen um 00:00 UTC neu an, Wochen am Montag und Monate am 1. Das Level und die XP insgesamt werden nie zurückgesetzt.
+
+**Runden öffnen** auf der Seite Leveling im Dashboard, oder `/leveling-config rounds`, zeigt sie alle. Für jede Runde stellst du ein:
+
+- **Name:** wie sie in der Bestenliste und in ihrer Ankündigung heißt. Ohne Namen heißt sie nach ihrer Länge, wie Wöchentlich.
+- **Länge:** eine Zahl an Tagen, Wochen oder Monaten. Eine neue Länge gilt auch schon für die laufende Runde.
+- **Rolle für den Sieg:** bekommt, wer die meisten XP gesammelt hat, und sie wandert nach der nächsten Runde weiter.
+- **Sieg ankündigen:** im **Sieger-Kanal**, den alle Runden teilen, mit eigener Nachricht.
+
+Die Seite einer Runde im Dashboard zeigt auch, wer gerade vorne liegt und wer die Runden davor gewonnen hat. Öffne eine davon, um die Aktivität von damals zu sehen.
 
 ![Miras Rangkarte von /rank](discord/rank)
 
@@ -54,7 +63,7 @@ Neben der Bestenliste für immer gibt es eine, die jeden Montag neu anfängt, un
 
 ## Auf der Website
 
-Mit **Öffentliche Bestenliste** im Dashboard, oder **Bestenliste auf der Website** in `/leveling-config settings`, bekommt deine Bestenliste eine eigene Seite, insgesamt, für die Woche und für den Monat. Alle können sie öffnen, und `/leaderboard` bekommt einen Button dorthin. Sie ist an, solange du sie nicht ausschaltest.
+Mit **Öffentliche Bestenliste** im Dashboard, oder **Bestenliste auf der Website** in `/leveling-config settings`, bekommt deine Bestenliste eine eigene Seite, insgesamt und für jede Runde. Alle können sie öffnen, und `/leaderboard` bekommt einen Button dorthin. Sie ist an, solange du sie nicht ausschaltest.
 
 Mit **Kurze Adresse** im Dashboard steht im Link ein Name, den du wählst, wie `/leaderboard/alabastia`, statt einer langen Zahl. Sie gilt auch fürs [Zählen](/docs/counting), und der Link mit der Zahl geht immer auch.
 

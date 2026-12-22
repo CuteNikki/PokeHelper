@@ -525,7 +525,10 @@ export interface PublicCountingAnswer {
 export interface PublicLeaderboardAnswer {
   server: PublicServerSummary;
   boards: PublicBoard[];
-  period: 'allTime' | 'weekly' | 'monthly';
+  /** The server's rounds, the shortest first, with what each goes by in the address. */
+  rounds: (RoundInfo & { key: string })[];
+  /** Which of them this is, or null for all-time. */
+  round: string | null;
   /** From 1. */
   page: number;
   pages: number;
@@ -574,12 +577,8 @@ export interface LevelingSettings {
   rewards: { roleId: string; level: number }[];
   channelMultipliers: LevelingMultiplier[];
   roleMultipliers: LevelingMultiplier[];
-  /** Without one, winners aren't announced. */
+  /** Where the winners of rounds are announced. Without one, they aren't. */
   winnersChannelId: string | null;
-  weeklyReward: string | null;
-  weeklyResetMessages: boolean;
-  monthlyReward: string | null;
-  monthlyResetMessages: boolean;
   ignoredChannels: string[];
   /** If there are any, only these earn XP. */
   enabledChannels: string[];
@@ -602,9 +601,95 @@ export interface LevelingSaveInput {
   version: string;
 }
 
-/** The announcements of leveling: someone's level up, and who won the week or month. */
-export type LevelingMessageKind = 'levelUp' | ResetPeriod;
-export type ResetPeriod = 'weekly' | 'monthly';
+export type RoundUnit = 'days' | 'weeks' | 'months';
+/** How long a round is, like 3 days. Weeks start on Mondays and months on the 1st. */
+export interface RoundLength {
+  every: number;
+  unit: RoundUnit;
+}
+
+/** A leaderboard that starts over, with a winner each time. */
+export interface RoundInfo extends RoundLength {
+  id: string;
+  /** Null is a name by its length, like Weekly. */
+  name: string | null;
+}
+
+/** Which texts a round has: a week or month without a name of its own has some that call it that. */
+export type RoundKind = 'weekly' | 'monthly' | 'round';
+
+export interface RoundSummary extends RoundInfo {
+  /** The one going on, from its first moment up to the first one after it. */
+  from: number;
+  to: number;
+  /** Who earned the most in it so far, or null if nobody did yet. */
+  leader: string | null;
+}
+
+export interface RoundLimits {
+  /** The most rounds a server can have. */
+  rounds: number;
+  name: number;
+  /** The longest a round can be in each unit. */
+  length: Record<RoundUnit, number>;
+}
+
+/** GET /servers/:id/leveling-rounds: the shortest first. */
+export interface RoundsAnswer {
+  /** Whether leveling is on, as no round goes on while it's off. */
+  enabled: boolean;
+  rounds: RoundSummary[];
+  limits: RoundLimits;
+}
+
+/** POST /servers/:id/leveling-rounds. */
+export interface RoundCreateInput extends RoundLength {
+  name: string | null;
+}
+export interface RoundCreateAnswer {
+  id: string;
+}
+
+export interface RoundSettings extends RoundLength {
+  name: string | null;
+  /** The winner's role, which moves on to the next one. */
+  roleId: string | null;
+  announce: boolean;
+}
+
+/** GET and PUT /servers/:id/leveling-rounds/:roundId. DELETE deletes it, with who won it. */
+export interface RoundAnswer {
+  id: string;
+  /** What it's called, in the server's language. */
+  shownName: string;
+  settings: RoundSettings;
+  /** Which version of the settings this is, like a welcome message's. */
+  version: string;
+  enabled: boolean;
+  /** Where winners are announced, from the leveling settings. */
+  winnersChannelId: string | null;
+  /** The one going on. */
+  now: { from: number; to: number; members: number; top: { userId: string; xp: number; messages: number; counted: number; voice: number }[] };
+  /** The last ones that ended, the newest first. */
+  past: {
+    from: number;
+    to: number;
+    /** Null when nobody won, or the winner deleted their data. */
+    winnerId: string | null;
+    /** What the winner earned, 0 when nobody did, or null for wins from before it was noted. */
+    xp: number | null;
+  }[];
+  people: CasePerson[];
+  limits: RoundLimits;
+}
+
+export interface RoundSaveInput {
+  settings: RoundSettings;
+  version: string;
+}
+
+/** The announcements of leveling: someone's level up, and who won a round. */
+export type LevelingMessageKind = 'levelUp' | RoundKind;
 export interface LevelingMessage {
   /** It has no slots. Its texts take the placeholders of welcome messages and some of their own. Mentions are written by name. */
   content: SlotContent;
@@ -618,22 +703,26 @@ export interface LevelingMessage {
   /** How many places the ranking has. A level up has none, so it does nothing there. */
   places: number;
 }
-export type LevelingMessages = Record<LevelingMessageKind, LevelingMessage>;
+/** The level up's as levelUp, and each round's by its ID. */
+export type LevelingMessages = Record<string, LevelingMessage>;
 
 /** GET and PUT /servers/:id/leveling-messages. */
 export interface LevelingMessagesAnswer {
+  /** What isn't by kind here is by the same names. */
   messages: LevelingMessages;
+  /** The rounds, the shortest first, with which kind each one's message is. */
+  rounds: (RoundInfo & { kind: RoundKind })[];
   /** Which version of the messages this is, like a welcome message's. */
   version: string;
   /** Where each is posted, from the leveling settings: null for where a level up happened. Off when it isn't announced at all. */
-  channels: Record<LevelingMessageKind, { isOn: boolean; channelId: string | null }>;
+  channels: Record<string, { isOn: boolean; channelId: string | null }>;
   /** What each placeholder is filled with for whoever asks, by its name, in an example of each. */
-  placeholders: Record<LevelingMessageKind, Record<string, PlaceholderAnswer>>;
+  placeholders: Record<string, Record<string, PlaceholderAnswer>>;
   /**
    * What the placeholders of the line are filled with in each line of the example. Those about the server
    * aren't in there, as they're the same as the message's.
    */
-  lines: Record<LevelingMessageKind, Record<string, PlaceholderAnswer>[]>;
+  lines: Record<string, Record<string, PlaceholderAnswer>[]>;
   cards: CardsAnswer<LevelingMessageKind>;
   /** Who else is mentioned in the examples. */
   people: { id: string; name: string }[];

@@ -174,22 +174,30 @@ function viewerOf(isLoggedIn: boolean, places: number): PublicViewer {
 const accuracyOf = (seed: string) => Math.round(80 + 20 * chance(seed, 'accuracy'));
 const SHARE = { allTime: 1, monthly: 0.08, weekly: 0.02 };
 const RESET = { allTime: null, monthly: 9 * DAY, weekly: 3 * DAY };
+/** The rounds every server has, the shortest first, and how much of the all-time leaderboard is on each. */
+const ROUNDS = [
+  { id: 'three-days', key: 'three-days', name: null, every: 3, unit: 'days', places: 0.1, share: 0.01, left: DAY },
+  { id: 'weekly', key: 'weekly', name: null, every: 1, unit: 'weeks', places: 0.15, share: SHARE.weekly, left: RESET.weekly },
+  { id: 'monthly', key: 'monthly', name: null, every: 1, unit: 'months', places: 0.4, share: SHARE.monthly, left: RESET.monthly },
+] as const;
+
 const periodOf = (query: URLSearchParams) => PERIODS.find((entry) => entry === query.get('period')) ?? 'allTime';
 const resetOf = (period: keyof typeof RESET) => (RESET[period] === null ? null : Date.now() + RESET[period]);
 
 function serverLeveling(server: Sample, query: URLSearchParams, isLoggedIn: boolean): PublicLeaderboardAnswer {
-  const period = periodOf(query);
-  const places = Math.max(4, Math.round(server.chatters * (period === 'allTime' ? 1 : period === 'monthly' ? 0.4 : 0.15)));
+  const round = ROUNDS.find(({ key }) => key === query.get('period'));
+  const places = Math.max(4, Math.round(server.chatters * (round?.places ?? 1)));
   const { page, pages, ranks } = pageOf(query, places);
-  const top = (150_000 + 1_500_000 * chance(server.name, 'xp')) * SHARE[period];
+  const top = (150_000 + 1_500_000 * chance(server.name, 'xp')) * (round?.share ?? 1);
   return {
     server: summary(server),
     boards: server.boards,
-    period,
+    rounds: ROUNDS.map(({ id, key, name, every, unit }) => ({ id, key, name, every, unit })),
+    round: round?.id ?? null,
     page,
     pages,
     total: places,
-    resetsAt: resetOf(period),
+    resetsAt: round ? Date.now() + round.left : null,
     viewer: viewerOf(isLoggedIn, places),
     entries: ranks.map((rank) => {
       const xp = falling(top, rank, places);

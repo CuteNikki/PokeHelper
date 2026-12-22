@@ -1217,7 +1217,8 @@
       "years": "JAHRE",
       "members": "{memberCount} Mitglieder",
       "membersLabel": "MITGLIEDER",
-      "levelLabel": "LEVEL"
+      "levelLabel": "LEVEL",
+      "round": "SIEG"
     },
     "defaults": {
       "welcome": "## Ein wildes {user.name} erscheint!\nWillkommen auf **{server}**, {user}!\nDu bist **#{memberCount}** in unserem Team, schau dich um und sag Hallo.",
@@ -1494,23 +1495,7 @@
       },
       "winnersChannel": {
         "label": "Sieger-Kanal",
-        "description": "Wo die Wochen- und Monatssieger angekündigt werden."
-      },
-      "weeklyReward": {
-        "label": "Rolle für den Wochensieger",
-        "description": "Bekommt, wer in der Woche die meisten XP gesammelt hat, und wandert beim Wochen-Reset zum nächsten Sieger."
-      },
-      "weeklyResetMessages": {
-        "label": "Nachrichten zum Wochensieger",
-        "description": "Den Wochensieger ankündigen, wenn die Woche neu anfängt."
-      },
-      "monthlyReward": {
-        "label": "Rolle für den Monatssieger",
-        "description": "Bekommt, wer im Monat die meisten XP gesammelt hat, und wandert beim Monats-Reset zum nächsten Sieger."
-      },
-      "monthlyResetMessages": {
-        "label": "Nachrichten zum Monatssieger",
-        "description": "Den Monatssieger ankündigen, wenn der Monat neu anfängt."
+        "description": "Wo angekündigt wird, wer eine Runde gewonnen hat."
       },
       "ignoredChannels": {
         "label": "Ignorierte Kanäle",
@@ -1547,10 +1532,11 @@
         "input": "Multiplikator",
         "invalid": "Das muss eine Zahl über 0 und bis {{max}} sein, zum Beispiel 1,5."
       },
-      "multiplier": "{{value}}x"
+      "multiplier": "{{value}}x",
+      "rounds": "Runden"
     },
     "resetConfiguration": {
-      "confirm": "### {{icon.triangle-alert}} Leveling zurücksetzen?\nDas setzt die Leveling-Einstellungen, Belohnungen und Multiplikatoren zurück. Alle behalten ihre XP und Level.",
+      "confirm": "### {{icon.triangle-alert}} Leveling zurücksetzen?\nDas setzt die Leveling-Einstellungen, Belohnungen, Multiplikatoren und die Runden mit ihren bisherigen Siegen zurück. Alle behalten ihre XP und Level.",
       "confirmButton": "Zurücksetzen",
       "cancelButton": "Abbrechen",
       "cancelled": "Es wurde nichts zurückgesetzt.",
@@ -1572,11 +1558,14 @@
       "showPeriod": {
         "allTime": "Gesamt anzeigen",
         "weekly": "Woche anzeigen",
-        "monthly": "Monat anzeigen"
+        "monthly": "Monat anzeigen",
+        "round": "Anzeigen: {{round}}"
       },
       "showText": "Als Text anzeigen",
       "showImage": "Als Bild anzeigen",
-      "website": "Auf der Website"
+      "website": "Auf der Website",
+      "titleRound": "### {{icon.trophy}} {{guild}} Bestenliste: {{round}}",
+      "allTime": "Gesamt"
     },
     "rank": {
       "all": "GESAMT",
@@ -1591,9 +1580,12 @@
         "monthly": "Diesen Monat: Level **{{level}}** · Platz **#{{rank}}** · {{xpIntoLevel}}/{{xpRequired}} XP bis zum nächsten Level ({{xp}} XP insgesamt)",
         "allTimePlain": "gesamt Level {{level}}, Platz {{rank}}, {{xpIntoLevel}} von {{xpRequired}} XP bis zum nächsten Level",
         "weeklyPlain": "diese Woche Level {{level}}, Platz {{rank}}, {{xpIntoLevel}} von {{xpRequired}} XP bis zum nächsten Level",
-        "monthlyPlain": "diesen Monat Level {{level}}, Platz {{rank}}, {{xpIntoLevel}} von {{xpRequired}} XP bis zum nächsten Level"
+        "monthlyPlain": "diesen Monat Level {{level}}, Platz {{rank}}, {{xpIntoLevel}} von {{xpRequired}} XP bis zum nächsten Level",
+        "round": "{{round}}: Level **{{level}}** · Platz **#{{rank}}** · {{xpIntoLevel}}/{{xpRequired}} XP bis zum nächsten Level ({{xp}} XP insgesamt)",
+        "roundPlain": "{{round}}, Level {{level}}, Platz {{rank}}, {{xpIntoLevel}} von {{xpRequired}} XP bis zum nächsten Level"
       },
-      "altText": "Rangkarte von {{user}}: {{progress}}."
+      "altText": "Rangkarte von {{user}}: {{progress}}.",
+      "round": "{{round}}"
     },
     "tips": {
       "general": [
@@ -1602,9 +1594,9 @@
         "Ohne Level-Up-Nachrichten steigen Mitglieder trotzdem auf und bekommen ihre Belohnungsrollen, nur ohne Nachricht."
       ],
       "winners": [
-        "Die Wochen-Bestenliste fängt jeden Montag neu an und die Monats-Bestenliste am 1., beide um 00:00 UTC, auch wenn der Bot da offline war.",
-        "Ohne Sieger-Kanal werden Sieger nicht angekündigt.",
-        "Ohne Sieger-Nachrichten fangen die Bestenlisten trotzdem neu an und die Sieger bekommen ihre Rolle."
+        "Runden sind Bestenlisten, die neu anfangen, wie die wöchentliche. Jede hat ihre eigene Länge, Rolle und Nachricht, in {{command.leveling-config rounds}}.",
+        "Sie fangen um 00:00 UTC neu an, auch wenn der Bot da offline war.",
+        "Ohne Sieger-Kanal wird niemand angekündigt, die Rolle gibt es trotzdem."
       ],
       "filters": [
         "Eine Kategorie gilt für alle Kanäle darin, und Threads zählen wie der Kanal, in dem sie sind, bei ignorierten und erlaubten Kanälen gleich."
@@ -1618,6 +1610,84 @@
         "Wenn mehrere Multiplikatoren gelten, zählt der höchste. Sie werden nicht addiert."
       ],
       "roleMultipliers": ["Wenn mehrere Multiplikatoren gelten, zählt der höchste. Sie werden nicht addiert."]
+    },
+    "roundReset": {
+      "message": "### {{icon.trophy}} {{round}}: neue Runde, neues Glück!\nDie Runde fängt wieder bei 0 an. {{winner}} hat in der letzten mit **{{xp}}** XP am meisten gesammelt, Glückwunsch!\n\nDie Top-Schreiber der letzten Runde:"
+    },
+    "rounds": {
+      "names": {
+        "days_one": "Täglich",
+        "days_other": "Alle {{count}} Tage",
+        "weeks_one": "Wöchentlich",
+        "weeks_other": "Alle {{count}} Wochen",
+        "months_one": "Monatlich",
+        "months_other": "Alle {{count}} Monate"
+      },
+      "units": {
+        "days": "Tage",
+        "weeks": "Wochen",
+        "months": "Monate"
+      },
+      "ends": "Endet: {{time}}",
+      "leader": "Vorne: {{user}} mit **{{xp}}** XP",
+      "noLeader": "Vorne: **noch niemand**",
+      "gone": "Diese Runde gibt es nicht mehr.",
+      "messageParts": {
+        "content": "{{round}}: Nachricht",
+        "line": "{{round}}: Zeile",
+        "places": "{{round}}: Plätze"
+      },
+      "list": {
+        "title": "### {{icon.trophy}} Runden",
+        "description": "Bestenlisten, die neu anfangen, jede mit eigenem Sieger. Die XP und Level insgesamt werden nie zurückgesetzt.",
+        "count": "{{count}} von {{max}} Runden",
+        "none": "Es gibt keine Runden, also nur die Gesamt-Bestenliste.",
+        "placeholder": "Eine Runde ändern",
+        "create": "Neue Runde"
+      },
+      "create": {
+        "title": "Neue Runde",
+        "every": "Wie viele Tage, Wochen oder Monate sie dauert, zum Beispiel 3.",
+        "name": "Ohne Namen heißt sie nach ihrer Länge, wie Alle 3 Tage.",
+        "full": "Es gibt schon {{max}} Runden. Lösch zuerst eine."
+      },
+      "settings": {
+        "title": "### {{icon.settings}} Einstellungen der Runde",
+        "header": "Runde: **{{round}}**",
+        "message": "Was in der Ankündigung steht, änderst du [im Dashboard]({{url}}).",
+        "name": {
+          "label": "Name",
+          "description": "Steht in der Bestenliste und in der Ankündigung. Ohne Namen heißt sie nach ihrer Länge."
+        },
+        "every": {
+          "label": "Länge",
+          "description": "Wie viele Tage, Wochen oder Monate eine Runde dauert.",
+          "invalid": "Das muss eine ganze Zahl über 0 sein.",
+          "tooLong": "Eine Runde kann höchstens {{max}} {{unit}} dauern."
+        },
+        "unit": {
+          "label": "Tage, Wochen oder Monate",
+          "description": "Wochen fangen am Montag an und Monate am 1., immer um 00:00 UTC."
+        },
+        "role": {
+          "label": "Rolle für den Sieg",
+          "description": "Bekommt, wer in der Runde die meisten XP gesammelt hat, und wandert danach weiter."
+        },
+        "announce": {
+          "label": "Nachricht zum Sieg",
+          "description": "Den Sieg im Sieger-Kanal aus {{command.leveling-config settings}} ankündigen."
+        },
+        "delete": "Runde löschen",
+        "back": "Alle Runden",
+        "deleteQuestion": "### {{icon.triangle-alert}} {{round}} löschen?\nDie Bestenliste und die bisherigen Siege sind dann für immer weg, und wer zuletzt gewonnen hat, verliert die Rolle. Alle behalten ihre XP und Level.",
+        "deleteConfirm": "Löschen",
+        "keep": "Behalten",
+        "deleted": "{{round}} wurde gelöscht.",
+        "tips": [
+          "Bei einer anderen Länge zählt weiter, was in der laufenden Runde gesammelt wurde, außer sie wäre dann schon vorbei.",
+          "Beim Neuanfang wird nichts gelöscht, vergangene Runden lassen sich im Dashboard also weiter öffnen."
+        ]
+      }
     }
   },
   "pagination": {

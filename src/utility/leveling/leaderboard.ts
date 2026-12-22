@@ -15,7 +15,10 @@ import {
   type MessageActionRowComponentBuilder,
 } from 'discord.js';
 
-import { getGuildLevelingConfiguration, getLevelFromXP, getTopUsersByXP, getTotalUsersWithXP, type LevelPeriod } from 'database/leveling';
+import type { RoundKind } from 'api/types';
+
+import { getGuildLevelingConfiguration, getLevelFromXP, getTopUsersByXP, getTotalUsersWithXP } from 'database/leveling';
+import { getRounds } from 'database/levelingRounds';
 import { getLeaderboardAddress } from 'database/guild';
 
 import { findMember } from 'utility/discord';
@@ -23,7 +26,9 @@ import { buttonIcon } from 'utility/emojis';
 import { drawAvatar, loadAvatar, truncateText } from 'utility/canvas';
 import { formatCompactNumber, formatNumber } from 'utility/duration';
 import type { Translate } from 'utility/i18next';
-import { leaderboardCustomId, nextPeriod, type LeaderboardView } from 'utility/leveling/leaderboardView';
+import { type Board, boardKey, boardOf, nextBoard, showBoardLabel, xpPeriodOf } from 'utility/leveling/boards';
+import { leaderboardCustomId, type LeaderboardView } from 'utility/leveling/leaderboardView';
+import { roundKind, roundName } from 'utility/leveling/rounds';
 import { buildPageRow, clampPage, findMeButton, type PageButton } from 'utility/pagination';
 import { imageWithDescription } from 'utility/response';
 import { leaderboardUrl } from 'utility/site';
@@ -35,7 +40,8 @@ const TITLE_KEYS = {
   allTime: 'leveling.leaderboard.title',
   weekly: 'leveling.leaderboard.titleWeekly',
   monthly: 'leveling.leaderboard.titleMonthly',
-} as const satisfies Record<LevelPeriod, string>;
+  round: 'leveling.leaderboard.titleRound',
+} as const satisfies Record<RoundKind | 'allTime', string>;
 
 export interface LeaderboardEntry {
   userId: string;
@@ -213,21 +219,20 @@ function renderLeaderboardCanvas(entries: LeaderboardEntry[], isTopPodiumView: b
   return canvas.encode('png');
 }
 
-/** The button switching to the next of all-time, weekly and monthly, which starts over at the first page. */
-function periodButton(view: LeaderboardView, t: Translate) {
-  const period = nextPeriod(view.period);
-  return new ButtonBuilder()
-    .setCustomId(leaderboardCustomId('period', { ...view, period, page: 1 }))
+/** The button switching to the next of all-time and the rounds, which starts over at the first page. */
+const periodButton = (view: LeaderboardView, next: Board, t: Translate) =>
+  new ButtonBuilder()
+    .setCustomId(leaderboardCustomId('period', { ...view, period: boardKey(next), page: 1 }))
     .setStyle(ButtonStyle.Secondary)
     .setEmoji(buttonIcon('calendar'))
-    .setLabel(t(`leveling.leaderboard.showPeriod.${period}`));
-}
+    .setLabel(showBoardLabel(next, t));
 
 /**
  * The page buttons and the sort select, which stay the same in image and text mode. Each leads to the view it shows.
+ * @param period The button to the next leaderboard, unless there's only one.
  * @param url The leaderboard on the website, if the server has it there.
  */
-function buildControls(view: LeaderboardView, totalPages: number, url: string | null, t: Translate) {
+function buildControls(view: LeaderboardView, totalPages: number, period: ButtonBuilder | null, url: string | null, t: Translate) {
   // The view counts pages from 1, which its custom IDs keep, so buttons from before still work
   const customId = (button: PageButton, target: number) => leaderboardCustomId(button, { ...view, page: Math.min(Math.max(target, 0), totalPages - 1) + 1 });
   const rowPageButtons = buildPageRow(view.page - 1, totalPages, customId, t);
@@ -248,14 +253,14 @@ function buildControls(view: LeaderboardView, totalPages: number, url: string | 
     ),
   );
 
-  // On a row of their own, under the sorting they follow: finding yourself, switching between all-time, weekly and monthly,
+  // On a row of their own, under the sorting they follow: finding yourself, switching between all-time and the rounds,
   // and switching between the image and text, like for screen readers
   const mode = new ButtonBuilder()
     .setCustomId(leaderboardCustomId('mode', { ...view, text: !view.text }))
     .setStyle(ButtonStyle.Secondary)
     .setEmoji(view.text ? buttonIcon('image') : buttonIcon('file-text'))
     .setLabel(t(view.text ? 'leveling.leaderboard.showImage' : 'leveling.leaderboard.showText'));
-  const rowMore = new ActionRowBuilder<ButtonBuilder>().addComponents(findMeButton(leaderboardCustomId('me', view), t), periodButton(view, t), mode);
+  const rowMore = new ActionRowBuilder<ButtonBuilder>().addComponents(findMeButton(leaderboardCustomId('me', view), t), ...(period ? [period] : []), mode);
   if (url) rowMore.addComponents(new ButtonBuilder().setStyle(ButtonStyle.Link).setURL(url).setLabel(t('leveling.leaderboard.website')));
 
   return [rowPageButtons, rowSortOrder, rowMore] as const;
@@ -269,24 +274,29 @@ function inContainer(
   const container = new ContainerBuilder().setAccentColor(ThemeColors.info).addTextDisplayComponents(heading);
   if (body instanceof MediaGalleryBuilder) container.addMediaGalleryComponents(body);
   else container.addTextDisplayComponents(body);
-  return container.addActionRowComponents(...rows);
+  return rows.length > 0 ? container.addActionRowComponents(...rows) : container;
 }
 
 /** A page of the leaderboard as a Components V2 message: the title, the page as an image or as text, and the controls. */
-export async function buildLeaderboard(requested: LeaderboardView, guild: Guild, t: Translate): Promise<InteractionEditReplyOptions> {
-  const { period, sortOrder, text } = requested;
+export async function buildLeaderboard(asked: LeaderboardView, guild: Guild, t: Translate): Promise<InteractionEditReplyOptions> {
+  const { sortOrder, text } = asked;
+  const rounds = await getRounds(guild.id);
+  const board = boardOf(rounds, asked.period);
+  const requested = { ...asked, period: boardKey(board) };
+  const period = xpPeriodOf(board);
+  const toNext = rounds.length > 0 ? periodButton(requested, nextBoard(rounds, board), t) : null;
   const userCount = await getTotalUsersWithXP(guild.id, period);
   // The list may have shrunk since the buttons were made, or a page that doesn't exist was asked for
   const { page: index, pages: totalPages } = clampPage(requested.page - 1, userCount, ITEMS_PER_PAGE);
   const page = index + 1;
-  const title = t(TITLE_KEYS[period], { guild: guild.name });
+  const title = t(TITLE_KEYS[board ? roundKind(board) : 'allTime'], { guild: guild.name, round: board ? roundName(board, t) : '' });
   const heading = new TextDisplayBuilder().setContent(title);
 
   if (userCount === 0) {
     const none = new TextDisplayBuilder().setContent(t('leveling.leaderboard.none'));
-    // Still with the period button, as the weekly or monthly one is empty right after a reset, and without the image of the one switched from
-    const row = new ActionRowBuilder<ButtonBuilder>().addComponents(periodButton(requested, t));
-    return { components: [inContainer(heading, none, [row])], attachments: [], flags: [MessageFlags.IsComponentsV2], allowedMentions: { parse: [] } };
+    // Still with the button to the next one, as a round is empty right after it started, and without the image of the one switched from
+    const rows = toNext ? [new ActionRowBuilder<ButtonBuilder>().addComponents(toNext)] : [];
+    return { components: [inContainer(heading, none, rows)], attachments: [], flags: [MessageFlags.IsComponentsV2], allowedMentions: { parse: [] } };
   }
 
   const pageData = await getTopUsersByXP(guild.id, period, ITEMS_PER_PAGE, (page - 1) * ITEMS_PER_PAGE, sortOrder);
@@ -318,7 +328,7 @@ export async function buildLeaderboard(requested: LeaderboardView, guild: Guild,
     }),
   );
   const url = (await getGuildLevelingConfiguration(guild.id))?.publicLeaderboard ? leaderboardUrl((await getLeaderboardAddress(guild.id)) ?? guild.id) : null;
-  const controls = buildControls({ ...requested, page }, totalPages, url, t);
+  const controls = buildControls({ ...requested, page }, totalPages, toNext, url, t);
 
   if (text) {
     const list = new TextDisplayBuilder().setContent(lines.join('\n'));

@@ -5,6 +5,7 @@ import { Command } from 'classes/base/command';
 import { getGuildLevelingConfiguration } from 'database/leveling';
 
 import { getTranslate } from 'utility/i18next';
+import { ALL_TIME } from 'utility/leveling/boards';
 import { buildRank } from 'utility/leveling/rank';
 import { sendError } from 'utility/response';
 
@@ -13,7 +14,7 @@ export default new Command({
     .setContexts(InteractionContextType.Guild)
     .setIntegrationTypes(ApplicationIntegrationType.GuildInstall)
     .setName('rank')
-    .setDescription('Check the level and XP in the server, all-time, this week and this month.')
+    .setDescription('Check the level and XP in the server, all-time and in each round.')
     .addUserOption((option) => option.setName('user').setDescription('The user to check the rank of. Defaults to yourself.').setRequired(false))
     .addBooleanOption((option) => option.setName('ephemeral').setDescription('Whether the response should be ephemeral. Defaults to true.').setRequired(false))
     .addBooleanOption((option) =>
@@ -34,6 +35,6 @@ export default new Command({
     if (!levelingConfig?.enabled) return sendError(interaction, t('leveling.disabled'));
 
     await interaction.deferReply({ flags: ephemeral ? [MessageFlags.Ephemeral] : undefined });
-    return interaction.editReply(await buildRank(interaction.guild, targetUser, { period: 'allTime', text }, t));
+    return interaction.editReply(await buildRank(interaction.guild, targetUser, { period: ALL_TIME, text }, t));
   },
 });

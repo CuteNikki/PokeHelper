@@ -812,20 +812,14 @@
             "places": "Level up: places",
             "line": "Level up: line",
             "lineMany": "Level up: line for several"
-          },
-          "weekly": {
-            "content": "Weekly winners message",
-            "places": "Weekly winners: places",
-            "line": "Weekly winners: line",
-            "lineMany": "Weekly winners: line for several"
-          },
-          "monthly": {
-            "content": "Monthly winners message",
-            "places": "Monthly winners: places",
-            "line": "Monthly winners: line",
-            "lineMany": "Monthly winners: line for several"
           }
         }
+      },
+      "leveling-rounds": {
+        "every": "Length",
+        "unit": "Days, weeks or months",
+        "roleId": "Winner role",
+        "announce": "Announce the winner"
       },
       "welcome": {
         "messages": {
@@ -1287,7 +1281,12 @@
       "birthdayPartyText": "Everyone, wish {user} a great day! {age.text}",
       "birthdayPartyFooter": "-# :bot_gift: Leave them a message below",
       "birthdayCard": "## Happy birthday!\nDear {user}, all of **{server}** wishes you a wonderful day. {age.text}",
-      "birthdayCardWishes": "-# With love, from {memberCount} trainers"
+      "birthdayCardWishes": "-# With love, from {memberCount} trainers",
+      "roundLine": "{winner} won the last round with **{winner.xp}** XP!",
+      "roundPodium": "## :bot_trophy: {winner.name} won the round!\n{winner} chatted the most, with **{winner.xp} XP**. {winner.role}",
+      "roundPodiumFooter": "-# {ranking.members} members earned {ranking.xp} XP. The new round has started, good luck!",
+      "roundShoutout": "# :bot_trophy: {winner}\n**{round}:** first place with {winner.xp} XP. See you on the leaderboard!",
+      "roundSpotlight": "# :bot_trophy: {winner.name}\nMost active of the round, with **{winner.xp} XP**. {winner.role}"
     },
     "types": {
       "text": "Text",
@@ -1728,7 +1727,7 @@
       "levelUps": "Level ups",
       "rewards": "Level rewards",
       "multipliers": "Multipliers",
-      "winners": "Weekly and monthly winners",
+      "rounds": "Rounds",
       "website": "Leaderboard on the website",
       "filters": "Who earns XP, and where"
     },
@@ -1750,25 +1749,9 @@
         "hint": "Where level ups are announced.",
         "none": "Where it happened"
       },
-      "weeklyReward": {
-        "label": "Role for the weekly winner",
-        "hint": "Moves on to the next winner every Monday."
-      },
-      "weeklyResetMessages": {
-        "label": "Announce the weekly winner",
-        "hint": "When the new week starts."
-      },
-      "monthlyReward": {
-        "label": "Role for the monthly winner",
-        "hint": "Moves on to the next winner on the 1st."
-      },
-      "monthlyResetMessages": {
-        "label": "Announce the monthly winner",
-        "hint": "When the new month starts."
-      },
       "winnersChannelId": {
-        "label": "Channel",
-        "hint": "Where winners are announced.",
+        "label": "Winners channel",
+        "hint": "Where the winners of all rounds are announced.",
         "none": "Don't announce them"
       },
       "ignoredChannels": {
@@ -1794,7 +1777,7 @@
     },
     "rewardsHint": "Roles for reaching a level, up to level {max, number}. Members who are already there get them too. Only roles below the bot's and yours can be given.",
     "multipliersHint": "Double the XP with 2x or halve it with 0.5x, up to {max, number}x. If several apply, only the highest counts.",
-    "winnersHint": "For whoever earned the most XP. Weeks and months start over at 00:00 UTC.",
+    "roundsHint": "Leaderboards that start over, like every week, each with its own winner.",
     "filtersHint": "A category stands for every channel in it, and a thread counts as the channel it is in.",
     "channelMultipliers": "Channel multipliers",
     "roleMultipliers": "Role multipliers",
@@ -1806,31 +1789,28 @@
     },
     "message": {
       "label": "Message",
-      "hint": {
-        "levelUp": "What a level up says, with pictures and buttons if you like.",
-        "winners": "What the announcements of the winners say."
-      },
+      "hint": "What a level up says, with pictures and buttons if you like.",
       "edit": "Edit message"
     },
     "activity": {
       "label": "Activity",
       "hint": "Who wrote how much over any time, and which messages earned XP.",
       "open": "Open activity"
+    },
+    "rounds": {
+      "label": "Rounds",
+      "hint": "How long they are, what the winners get, and who won before.",
+      "open": "Open rounds"
     }
   },
   "levelingMessagesPage": {
     "title": "Leveling messages",
-    "tabs": {
-      "levelUp": "Level up",
-      "weekly": "Weekly winner",
-      "monthly": "Monthly winner"
-    },
+    "levelUp": "Level up",
     "place": {
       "title": "Announcement",
       "label": {
         "levelUp": "Level ups",
-        "weekly": "The weekly winner",
-        "monthly": "The monthly winner"
+        "winner": "The winner"
       },
       "off": "Not announced right now.",
       "anywhere": "Announced where they happen.",
@@ -1840,8 +1820,7 @@
     },
     "previewHint": {
       "levelUp": "An example with you reaching a level that comes with a role.",
-      "weekly": "An example with you as the winner.",
-      "monthly": "An example with you as the winner."
+      "winner": "An example with you as the winner."
     },
     "placeholders": {
       "level": "The level that was reached",
@@ -1853,6 +1832,7 @@
       "level-missingXp": "How much XP the next level takes",
       "level-rank": "Their place on the leaderboard",
       "level-channel": "The channel where it happened",
+      "round": "What the round is called",
       "winner": "Mention of the winner",
       "winner-xp": "How much XP they won with",
       "winner-level": "Their level",
@@ -1897,6 +1877,88 @@
         "label": "With several roles",
         "hint": "When it comes with more than one, like \"You got @a and @b\"."
       }
+    }
+  },
+  "rounds": {
+    "names": {
+      "days": "{count, plural, =1 {Daily} other {Every # days}}",
+      "weeks": "{count, plural, =1 {Weekly} other {Every # weeks}}",
+      "months": "{count, plural, =1 {Monthly} other {Every # months}}"
+    }
+  },
+  "roundsPage": {
+    "title": "Rounds",
+    "hint": "Leaderboards that start over, each with its own winner. All-time XP and levels are never reset.",
+    "back": {
+      "leveling": "Back to Leveling",
+      "rounds": "Back to Rounds"
+    },
+    "cancel": "Cancel",
+    "none": "No rounds, so there's only the all-time leaderboard.",
+    "leader": "{name} is ahead",
+    "noLeader": "Nobody has XP in it yet.",
+    "off": "Leveling is off",
+    "left": {
+      "days": "{count, plural, one {# day left} other {# days left}}",
+      "hours": "{count, plural, =0 {Ending now} one {# hour left} other {# hours left}}"
+    },
+    "new": {
+      "button": "New round",
+      "text": "What its winner gets and what the announcement says can be set next.",
+      "create": "Create"
+    },
+    "now": {
+      "title": "Now",
+      "hint": "{days} · {left}",
+      "off": "No round goes on while leveling is off.",
+      "activity": "See everyone",
+      "counted": "{counted, number} of {messages, number} messages counted"
+    },
+    "settings": "Settings",
+    "name": {
+      "label": "Name",
+      "hint": "Shown on the leaderboard and in the announcement. Without one, it goes by its length."
+    },
+    "length": {
+      "label": "Length",
+      "unit": "Days, weeks or months",
+      "hint": "Starts over at 00:00 UTC. Weeks start on Mondays, months on the 1st.",
+      "units": {
+        "days": "Days",
+        "weeks": "Weeks",
+        "months": "Months"
+      },
+      "problem": "A round needs to be a whole number of {unit, select, days {days} weeks {weeks} other {months}} long, up to {max, number}."
+    },
+    "role": {
+      "label": "Winner role",
+      "hint": "Moves on to the next winner."
+    },
+    "announce": {
+      "label": "Announce the winner",
+      "channel": "In #{channel}, the winners channel on the Leveling page.",
+      "noChannel": "Pick a winners channel on the Leveling page first."
+    },
+    "message": {
+      "label": "Message",
+      "hint": "What the announcement says.",
+      "edit": "Edit message"
+    },
+    "past": {
+      "title": "Past rounds",
+      "hint": "Nothing is deleted when a round starts over, so they can still be opened.",
+      "none": "None yet. The first winner shows up here once the round is over.",
+      "nobody": "Nobody earned XP"
+    },
+    "delete": {
+      "section": "Delete",
+      "label": "Delete round",
+      "hint": "Its last winner loses the role. Everyone keeps their XP and level.",
+      "button": "Delete",
+      "title": "Delete {name}?",
+      "final": "Its leaderboard and past winners are gone for good.",
+      "confirm": "Delete round",
+      "done": "Round deleted"
     }
   },
   "activityPage": {
@@ -2600,7 +2662,7 @@
   },
   "leaderboard": {
     "title": "{server} leaderboard",
-    "about": "Who has the most XP on {server}, all time, this week and this month.",
+    "about": "Who has the most XP on {server}, all time and in each round.",
     "periods": {
       "label": "Period",
       "allTime": "All time",

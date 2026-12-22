@@ -58,6 +58,7 @@ import { getGlobalLeveling } from 'api/levelingLeaderboard';
 import { getLeveling, saveLeveling } from 'api/leveling';
 import { getActivity, getMemberActivity } from 'api/levelingActivity';
 import { getLevelingMessages, saveLevelingMessagesHere } from 'api/levelingMessages';
+import { createRoundHere, getRoundList, getRoundPage, removeRound, saveRoundPage } from 'api/levelingRounds';
 import { getLogSettings, saveLogSettings } from 'api/logs';
 import {
   createRoleMenuHere,
@@ -317,6 +318,18 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
         }
       }
       if (page === 'leveling-activity' && action && !step && request.method === 'GET') return getMemberActivity(access, action, searchParams);
+      if (page === 'leveling-rounds' && action && !step) {
+        switch (request.method) {
+          case 'GET':
+            return getRoundPage(access, action);
+          case 'PUT':
+            return saveRoundPage(access, action, await body());
+          case 'DELETE':
+            return removeRound(access, action);
+          default:
+            throw new ApiError('notFound');
+        }
+      }
       if (page === 'tags' && action && !step) {
         switch (request.method) {
           case 'GET':
@@ -411,6 +424,10 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
           return getLevelingMessages(access);
         case 'PUT leveling-messages':
           return saveLevelingMessagesHere(access, await body());
+        case 'GET leveling-rounds':
+          return getRoundList(access);
+        case 'POST leveling-rounds':
+          return createRoundHere(access, await body());
         case 'GET tags':
           return getTagList(access);
         case 'POST tags':

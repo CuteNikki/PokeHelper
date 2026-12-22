@@ -1,21 +1,21 @@
-import type { LevelPeriod } from 'database/leveling';
-
+import { ALL_TIME } from 'utility/leveling/boards';
 import { parseSortOrder } from 'utility/pagination';
 
 /** What a leaderboard message shows. */
 export interface LeaderboardView {
   page: number;
   sortOrder: 'asc' | 'desc';
-  period: LevelPeriod;
+  /** Which leaderboard: all-time, or a round by what finds it. */
+  period: string;
   /** Shown as text instead of an image. */
   text: boolean;
 }
 
-/** What a leaderboard button or select does. `mode` switches between image and text, `period` cycles all-time, weekly and monthly. */
+/** What a leaderboard button or select does. `mode` switches between image and text, `period` cycles all-time and the rounds. */
 export type LeaderboardAction = 'first' | 'prev' | 'goto' | 'next' | 'last' | 'sort' | 'me' | 'mode' | 'period';
 
 /**
- * Custom IDs of the leaderboard's buttons and select are `lb:<action>:<page>:<sort>:<a|w|m>:<i|t>`, with the view they lead to,
+ * Custom IDs of the leaderboard's buttons and select are `lb:<action>:<page>:<sort>:<a|round>:<i|t>`, with the view they lead to,
  * so they work however old the message is. The page is checked against the pages that exist when it's shown.
  */
 export const LEADERBOARD_CUSTOM_ID_PREFIX = 'lb:';
@@ -24,17 +24,16 @@ export const LEADERBOARD_PAGE_MODAL_PREFIX = 'lb-page:';
 
 const ACTIONS: LeaderboardAction[] = ['first', 'prev', 'goto', 'next', 'last', 'sort', 'me', 'mode', 'period'];
 
-/** How each period is written in custom IDs, in the order the period button cycles through them. */
-export const PERIOD_CODES: Record<LevelPeriod, string> = { allTime: 'a', weekly: 'w', monthly: 'm' };
-const PERIODS = Object.keys(PERIOD_CODES) as LevelPeriod[];
+/** How some leaderboards are written in custom IDs. Rounds go by their ID, or by a letter on messages from when there were only two. */
+const PERIOD_CODES: Record<string, string> = { a: ALL_TIME, w: 'weekly', m: 'monthly' };
+const ROUND_ID = /^[\w-]{16,40}$/;
 
-/** The period written as a code in a custom ID, or undefined if it isn't one. */
-export const parsePeriodCode = (code: string | undefined) => PERIODS.find((entry) => PERIOD_CODES[entry] === code);
+/** A leaderboard as it's written in a custom ID. */
+export const periodCode = (period: string) => Object.keys(PERIOD_CODES).find((code) => PERIOD_CODES[code] === period) ?? period;
+/** The leaderboard written as a code in a custom ID, or undefined if it isn't one. */
+export const parsePeriodCode = (code: string | undefined) => (code && (PERIOD_CODES[code] ?? (ROUND_ID.test(code) ? code : undefined))) || undefined;
 
-/** The period the period button switches to: all-time, then weekly, then monthly, then all-time again. */
-export const nextPeriod = (period: LevelPeriod) => PERIODS[(PERIODS.indexOf(period) + 1) % PERIODS.length]!;
-
-const encodeView = (view: LeaderboardView) => `${view.page}:${view.sortOrder}:${PERIOD_CODES[view.period]}:${view.text ? 't' : 'i'}`;
+const encodeView = (view: LeaderboardView) => `${view.page}:${view.sortOrder}:${periodCode(view.period)}:${view.text ? 't' : 'i'}`;
 
 /** The custom ID of a leaderboard button or select. */
 export const leaderboardCustomId = (action: LeaderboardAction, view: LeaderboardView) => `${LEADERBOARD_CUSTOM_ID_PREFIX}${action}:${encodeView(view)}`;

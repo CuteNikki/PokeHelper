@@ -1,7 +1,7 @@
 'use client';
 
-import type { LevelingAnswer, LevelingMessageKind, LevelingSettings, ServerAnswer } from 'bot/api';
-import { ChartNoAxesColumn, Pencil } from 'lucide-react';
+import type { LevelingAnswer, LevelingSettings, ServerAnswer } from 'bot/api';
+import { ChartNoAxesColumn, Pencil, Timer } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 
@@ -11,7 +11,6 @@ import { SaveBar } from '@/components/save-bar';
 import { ChannelSelect } from '@/components/settings/channel-select';
 import { LeaderboardAddress, LeaderboardAddressSetting } from '@/components/settings/leaderboard-address';
 import { ListSetting, SETTINGS_PAGE } from '@/components/settings/list-setting';
-import { RoleSelect } from '@/components/settings/role-select';
 import { Section, SELECT_WIDTH, Setting } from '@/components/settings/section';
 import { PickerSkeleton, SelectSkeleton, SwitchSkeleton } from '@/components/settings/skeletons';
 import { type Entry, EntryList, TargetList } from '@/components/settings/target-list';
@@ -24,8 +23,9 @@ import { useLeaving } from '@/components/unsaved-provider';
 import { useDraft } from '@/hooks/use-draft';
 import { leaderboardPath } from '@/lib/leaderboard';
 import { ACTIVITY_PATH } from '@/lib/activity';
-import { isLevel, isMultiplier, levelingProblem, nextRewardLevel } from '@/lib/leveling';
+import { isLevel, isMultiplier, LEVEL_UP, levelingProblem, nextRewardLevel } from '@/lib/leveling';
 import { serverPath } from '@/lib/pages';
+import { ROUNDS_PATH } from '@/lib/rounds';
 
 /** Twice the XP is what most multipliers are for, and what /leveling-config starts with too. */
 const NEW_MULTIPLIER = 2;
@@ -49,7 +49,6 @@ interface LayoutProps {
   limits: ShownLimits;
   toggle: (key: KeysOf<boolean>) => React.ReactNode;
   channel: (key: 'levelUpChannelId' | 'winnersChannelId') => React.ReactNode;
-  role: (key: 'weeklyReward' | 'monthlyReward') => React.ReactNode;
   rewards: React.ReactNode;
   multipliers: (key: 'channelMultipliers' | 'roleMultipliers') => React.ReactNode;
   /** The buttons for the leaderboard on the website. */
@@ -58,23 +57,20 @@ interface LayoutProps {
   address: React.ReactNode;
   shortAddress?: string | null;
   filter: (key: KeysOf<string[]>, kind: TargetKind) => React.ReactNode;
-  /** The button to the announcements' own page, opened at one of them. */
-  messages: (kind: LevelingMessageKind) => React.ReactNode;
+  /** The button to what a level up says, on the page of the announcements. */
+  message: React.ReactNode;
+  /** The button to the leaderboards that start over. */
+  rounds: React.ReactNode;
   /** The button to the page about what members did. */
   activity: React.ReactNode;
   idOf: (key: string) => string;
 }
 
-function Layout({ limits, toggle, channel, role, rewards, multipliers, link, address, shortAddress, filter, messages, activity, idOf }: LayoutProps) {
+function Layout({ limits, toggle, channel, rewards, multipliers, link, address, shortAddress, filter, message, rounds, activity, idOf }: LayoutProps) {
   const t = useTranslations('levelingPage');
   const setting = (key: Exclude<keyof LevelingSettings, 'rewards' | 'channelMultipliers' | 'roleMultipliers'>, control: React.ReactNode, wide?: boolean) => (
     <Setting id={idOf(key)} label={t(`settings.${key}.label`)} hint={t(`settings.${key}.hint`)} wide={wide}>
       {control}
-    </Setting>
-  );
-  const message = (about: 'levelUp' | 'winners') => (
-    <Setting label={t('message.label')} hint={t(`message.hint.${about}`)} wide>
-      {messages(about === 'winners' ? 'weekly' : about)}
     </Setting>
   );
   return (
@@ -89,7 +85,9 @@ function Layout({ limits, toggle, channel, role, rewards, multipliers, link, add
       <Section title={t('sections.levelUps')}>
         {setting('levelUpMessages', toggle('levelUpMessages'))}
         {setting('levelUpChannelId', channel('levelUpChannelId'), true)}
-        {message('levelUp')}
+        <Setting label={t('message.label')} hint={t('message.hint')} wide>
+          {message}
+        </Setting>
       </Section>
       <Section title={t('sections.rewards')} hint={t('rewardsHint', { max: limits.level })}>
         {rewards}
@@ -101,13 +99,11 @@ function Layout({ limits, toggle, channel, role, rewards, multipliers, link, add
           </ListSetting>
         ))}
       </Section>
-      <Section title={t('sections.winners')} hint={t('winnersHint')}>
-        {setting('weeklyReward', role('weeklyReward'), true)}
-        {setting('weeklyResetMessages', toggle('weeklyResetMessages'))}
-        {setting('monthlyReward', role('monthlyReward'), true)}
-        {setting('monthlyResetMessages', toggle('monthlyResetMessages'))}
+      <Section title={t('sections.rounds')} hint={t('roundsHint')}>
+        <Setting label={t('rounds.label')} hint={t('rounds.hint')} wide>
+          {rounds}
+        </Setting>
         {setting('winnersChannelId', channel('winnersChannelId'), true)}
-        {message('winners')}
       </Section>
       <Section title={t('sections.website')}>
         {setting('publicLeaderboard', toggle('publicLeaderboard'))}
@@ -144,12 +140,6 @@ export function LevelingPage({ server, leveling }: { server: ServerAnswer; level
   const set = (changes: Partial<LevelingSettings>) => change((before) => ({ ...before, ...changes }));
   const idOf = (key: string) => `${id}-${key}`;
 
-  // Where nothing is announced, there's no channel to pick
-  const isAnnounced = {
-    levelUpChannelId: settings.levelUpMessages,
-    winnersChannelId: settings.weeklyResetMessages || settings.monthlyResetMessages,
-  };
-
   return (
     <>
       <PageHeader title={t('guides.leveling.title')} />
@@ -163,13 +153,11 @@ export function LevelingPage({ server, leveling }: { server: ServerAnswer; level
             server={server}
             value={settings[key]}
             none={t(`levelingPage.settings.${key}.none`)}
-            disabled={!isAnnounced[key]}
+            // Where nothing is announced, there's no channel to pick
+            disabled={key === 'levelUpChannelId' && !settings.levelUpMessages}
             className={SELECT_WIDTH}
             onChange={(channelId) => set({ [key]: channelId })}
           />
-        )}
-        role={(key) => (
-          <RoleSelect id={idOf(key)} server={server} value={settings[key]} className={SELECT_WIDTH} onChange={(roleId) => set({ [key]: roleId })} />
         )}
         rewards={
           <EntryList
@@ -201,14 +189,22 @@ export function LevelingPage({ server, leveling }: { server: ServerAnswer; level
         address={<LeaderboardAddress serverId={server.id} website={website} page='leveling' onSaved={setWebsite} />}
         shortAddress={website.address}
         link={<WebsiteLink path={leaderboardPath(website.address ?? server.id)} isThere={answer.settings.enabled && answer.settings.publicLeaderboard} />}
-        messages={(kind) => (
+        message={
           <Button variant='outline' className={SELECT_WIDTH} asChild>
-            <a href={serverPath(server.id, `leveling/messages?message=${kind}`)} onClick={leaveLink}>
+            <a href={serverPath(server.id, `leveling/messages?message=${LEVEL_UP}`)} onClick={leaveLink}>
               <Pencil />
               {t('levelingPage.message.edit')}
             </a>
           </Button>
-        )}
+        }
+        rounds={
+          <Button variant='outline' className={SELECT_WIDTH} asChild>
+            <a href={serverPath(server.id, ROUNDS_PATH)} onClick={leaveLink}>
+              <Timer />
+              {t('levelingPage.rounds.open')}
+            </a>
+          </Button>
+        }
         activity={
           <Button variant='outline' className={SELECT_WIDTH} asChild>
             <a href={serverPath(server.id, ACTIVITY_PATH)} onClick={leaveLink}>
@@ -237,13 +233,13 @@ export function LevelingSkeleton() {
         idOf={(key) => key}
         toggle={() => <SwitchSkeleton />}
         channel={() => select}
-        role={() => select}
         rewards={picker}
         multipliers={() => picker}
         address={<Skeleton className='h-8 w-full rounded-lg @md/field-group:w-52' />}
         link={<Skeleton className='h-8 w-full rounded-lg @md/field-group:w-52' />}
         filter={() => picker}
-        messages={() => select}
+        message={select}
+        rounds={select}
         activity={select}
       />
     </div>

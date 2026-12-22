@@ -1,6 +1,6 @@
 'use client';
 
-import type { LevelingMessage, LevelingMessageKind, LevelingMessagesAnswer, ServerAnswer } from 'bot/api';
+import type { LevelingMessage, LevelingMessageKind, LevelingMessagesAnswer, RoundLength, ServerAnswer } from 'bot/api';
 import { Settings2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
@@ -24,17 +24,21 @@ import { useCardTools } from '@/hooks/use-card-tools';
 import { useDraft } from '@/hooks/use-draft';
 import { useProblemText } from '@/hooks/use-problem-text';
 import { lineExamples } from '@/lib/line-examples';
-import { LEVELING_MESSAGE_KINDS, levelingExamples, levelingMessagesProblem, levelingPlaceholders, LINE_PLACEHOLDER } from '@/lib/leveling';
+import { LEVEL_UP, levelingExamples, levelingMessagesProblem, levelingPlaceholders, LINE_PLACEHOLDER } from '@/lib/leveling';
 import { textsOf } from '@/lib/message';
 import { serverPath } from '@/lib/pages';
 import type { MessageData } from '@/lib/placeholders';
+import { lengthName, roundName, ROUNDS_PATH } from '@/lib/rounds';
 
-/** Where an announcement goes, which is set on the leveling page with everything else about it. */
+/** What the texts call a kind of announcement: a level up's, or a round's winner's. */
+const aboutOf = (kind: LevelingMessageKind) => (kind === 'levelUp' ? 'levelUp' : 'winner');
+
+/** Where an announcement goes, which is set on the page with everything else about it. */
 function PlaceSection({ kind, hint, children }: { kind: LevelingMessageKind; hint: React.ReactNode; children: React.ReactNode }) {
   const t = useTranslations('levelingMessagesPage');
   return (
     <Section title={t('place.title')}>
-      <Setting label={t(`place.label.${kind}`)} hint={hint} wide>
+      <Setting label={t(`place.label.${aboutOf(kind)}`)} hint={hint} wide>
         {children}
       </Setting>
     </Section>
@@ -57,8 +61,8 @@ interface LevelingMessagesPageProps {
   bot: MessageData['bot'];
   messages: LevelingMessagesAnswer;
   descriptions: MessageData['descriptions'];
-  /** The one that's open at first. */
-  first: LevelingMessageKind;
+  /** The one that's open at first: the level up's, or a round's by its ID. */
+  first: string;
 }
 
 export function LevelingMessagesPage({ server, bot, messages, descriptions, first }: LevelingMessagesPageProps) {
@@ -69,23 +73,28 @@ export function LevelingMessagesPage({ server, bot, messages, descriptions, firs
   const problemText = useProblemText();
   const { leaveLink } = useLeaving();
   const id = useId();
-  const [kind, setKind] = useState(first);
+  const tRounds = useTranslations('rounds');
+  const [open, setOpen] = useState(first);
+  const roundOf = (key: string) => messages.rounds.find((round) => round.id === key);
+  const tabOf = (key: string) => {
+    const round = roundOf(key);
+    return round ? roundName(round, tRounds) : tPage('levelUp');
+  };
   const { answer, settings, change, bar } = useDraft({
     loaded: messages,
     settingsOf: (loaded) => loaded.messages,
     problemOf: (draft) => {
-      const tooLong = LEVELING_MESSAGE_KINDS.find((entry) =>
-        [draft[entry].line, draft[entry].lineMany].some((text) => (text?.length ?? 0) > messages.limits.line),
-      );
-      if (tooLong) return t('welcomePage.problem', { tab: tPage(`tabs.${tooLong}`), problem: tPage('line.tooLong', { max: messages.limits.line }) });
+      const tooLong = Object.keys(draft).find((key) => [draft[key].line, draft[key].lineMany].some((text) => (text?.length ?? 0) > messages.limits.line));
+      if (tooLong) return t('welcomePage.problem', { tab: tabOf(tooLong), problem: tPage('line.tooLong', { max: messages.limits.line }) });
       const found = levelingMessagesProblem(draft);
-      return found && t('welcomePage.problem', { tab: tPage(`tabs.${found.kind}`), problem: problemText(found.problem) });
+      return found && t('welcomePage.problem', { tab: tabOf(found.key), problem: problemText(found.problem) });
     },
     save: (draft, { version }) => saveLevelingMessages(server.id, { messages: draft, version }),
   });
   const { defaults, people, channels, customMessages, now, limits } = answer;
   const cards = useCardTools(server.id, answer.cards);
   const levelingPath = serverPath(server.id, 'leveling');
+  const keys = [LEVEL_UP, ...messages.rounds.map((round) => round.id)];
 
   /** What each placeholder is. Those about the winner are the ones about any member, under their own name. */
   const describe = (names: string[]) =>
@@ -107,8 +116,8 @@ export function LevelingMessagesPage({ server, bot, messages, descriptions, firs
     descriptions: { ...descriptions, placeholders: describe(Object.keys(placeholders)) },
   });
 
-  function placeHint(entry: LevelingMessageKind) {
-    const { isOn, channelId } = channels[entry];
+  function placeHint(key: string) {
+    const { isOn, channelId } = channels[key];
     if (!isOn) return tPage('place.off');
     if (channelId === null) return tPage('place.anywhere');
     const channel = server.channels.find(({ id }) => id === channelId);
@@ -118,17 +127,18 @@ export function LevelingMessagesPage({ server, bot, messages, descriptions, firs
   return (
     <>
       <PageHeader title={tPage('title')} back={{ href: levelingPath, label: t('guides.leveling.title') }} />
-      <MessageTabs kinds={LEVELING_MESSAGE_KINDS} labelOf={(entry) => tPage(`tabs.${entry}`)} kind={kind} onChange={setKind}>
-        {(entry) => {
-          const { content, line, lineMany, places } = settings[entry];
-          const placesId = `${id}-${entry}`;
+      <MessageTabs kinds={keys} labelOf={tabOf} kind={open} onChange={setOpen}>
+        {(key) => {
+          const entry = roundOf(key)?.kind ?? 'levelUp';
+          const { content, line, lineMany, places } = settings[key];
+          const placesId = `${id}-${key}`;
           const defaultLine = defaults[entry].line;
           const defaultLineMany = defaults[entry].lineMany;
           // The example level up shows the line that fits how many roles it comes with
           const shownLine = entry === 'levelUp' && answer.exampleRoles > 1 ? lineMany || defaultLineMany : line || defaultLine;
-          const placeholders = levelingPlaceholders({ line: shownLine, places }, entry, answer);
+          const placeholders = levelingPlaceholders({ line: shownLine, places }, key, entry, answer);
           const data = dataWith(entry, placeholders.message);
-          const set = (changes: Partial<LevelingMessage>) => change((before) => ({ ...before, [entry]: { ...before[entry], ...changes } }));
+          const set = (changes: Partial<LevelingMessage>) => change((before) => ({ ...before, [key]: { ...before[key], ...changes } }));
           // A line that's the default is saved as none, so it follows the default
           const lineEditor = (text: string | null, defaultText: string, onChange: (changed: string | null) => void) => (
             <TextEditor
@@ -148,11 +158,11 @@ export function LevelingMessagesPage({ server, bot, messages, descriptions, firs
               defaultText={(id) => defaults[entry].texts[id] ?? null}
               defaultColor={defaults[entry].color}
               examples={levelingExamples(entry, answer, tEditor)}
-              previewHint={tPage(`previewHint.${entry}`)}
+              previewHint={tPage(`previewHint.${aboutOf(entry)}`)}
               settings={
-                <PlaceSection kind={entry} hint={placeHint(entry)}>
+                <PlaceSection kind={entry} hint={placeHint(key)}>
                   <Button variant='outline' asChild>
-                    <a href={levelingPath} onClick={leaveLink}>
+                    <a href={entry === 'levelUp' ? levelingPath : serverPath(server.id, `${ROUNDS_PATH}/${key}`)} onClick={leaveLink}>
                       <Settings2 />
                       {tPage('place.change')}
                     </a>
@@ -221,17 +231,26 @@ export function LevelingMessagesPage({ server, bot, messages, descriptions, firs
   );
 }
 
+/** The rounds a server has from the start, whose tabs are there while the real ones load. */
+const LOADING_ROUNDS: Record<'weekly' | 'monthly', RoundLength> = { weekly: { every: 1, unit: 'weeks' }, monthly: { every: 1, unit: 'months' } };
+const LOADING_KINDS = ['levelUp', 'weekly', 'monthly'] as const;
+
 /** The page while it loads: the same texts, with skeletons of the default message. */
 export function LevelingMessagesSkeleton() {
   const t = useTranslations();
   const tPage = useTranslations('levelingMessagesPage');
+  const tRounds = useTranslations('rounds');
   return (
     <div aria-busy>
       <PageHeader title={tPage('title')} back={{ label: t('guides.leveling.title') }} />
-      <MessageTabs kinds={LEVELING_MESSAGE_KINDS} labelOf={(entry) => tPage(`tabs.${entry}`)} kind='levelUp'>
+      <MessageTabs
+        kinds={LOADING_KINDS}
+        labelOf={(entry) => (entry === 'levelUp' ? tPage('levelUp') : lengthName(LOADING_ROUNDS[entry], tRounds))}
+        kind='levelUp'
+      >
         {(entry) => (
           <EditorLayout
-            previewHint={tPage(`previewHint.${entry}`)}
+            previewHint={tPage(`previewHint.${aboutOf(entry)}`)}
             settings={
               <PlaceSection
                 kind={entry}

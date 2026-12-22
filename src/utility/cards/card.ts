@@ -4,7 +4,7 @@
  */
 
 /** The messages that can have cards. A custom message has no member, so its cards are about the server. */
-export const CARD_KINDS = ['welcome', 'leave', 'levelUp', 'weekly', 'monthly', 'birthday', 'custom'] as const;
+export const CARD_KINDS = ['welcome', 'leave', 'levelUp', 'weekly', 'monthly', 'round', 'birthday', 'custom'] as const;
 export type CardKind = (typeof CARD_KINDS)[number];
 
 /** The shapes a card can have, and how big each is drawn, in pixels. */

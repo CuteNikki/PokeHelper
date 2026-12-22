@@ -42,11 +42,12 @@ function useArea() {
     if (area === 'commands') return { name: t('commandsPage.title'), icon: SquareSlash };
     if (area === 'role-tools') return { name: t('guides.role-tools.title'), icon: Users };
     if (area === 'bot-look') return { name: t('guides.bot-look.title'), icon: Sparkles };
-    const path = AREA_PAGES[area] ?? (area === 'leveling-messages' ? 'leveling' : area);
+    const path = AREA_PAGES[area] ?? (area.startsWith('leveling-') ? 'leveling' : area);
     const page = FEATURE_GROUPS.flatMap(({ pages }) => pages).find((entry) => entry.path === path);
     if (!page) return { name: area, icon: Settings };
     const { slug, icon } = guideFor(page.feature);
     if (area === 'leveling-messages') return { name: t('levelingMessagesPage.title'), icon };
+    if (area === 'leveling-rounds') return { name: t('roundsPage.title'), icon };
     return { name: page.card ? t(`dashboard.cards.${page.card.name}.title`) : t(`guides.${slug}.title`), icon: page.card?.icon ?? icon };
   };
 }

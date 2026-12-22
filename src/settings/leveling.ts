@@ -1,4 +1,4 @@
-import { ChannelType, type PermissionsString } from 'discord.js';
+import { ButtonBuilder, ButtonStyle, ChannelType, type PermissionsString } from 'discord.js';
 
 import {
   enableGuildLeveling,
@@ -9,7 +9,10 @@ import {
 } from 'database/leveling';
 
 import type { GuildLevelingReward, LevelingMultiplier, MultiplierTarget, GuildLeveling } from 'generated/prisma/client';
+import { ROUND_CONFIG_ID } from 'settings/levelingRounds';
+
 import { formatNumber } from 'utility/duration';
+import { buttonIcon } from 'utility/emojis';
 import type { Translate } from 'utility/i18next';
 import { grantRewardToQualifiedMembers } from 'utility/leveling/rewards';
 import { MAX_LEVEL, MAX_LIST, MAX_MULTIPLIER, MAX_MULTIPLIERS } from 'utility/leveling/rules';
@@ -78,6 +81,17 @@ export const levelingSettings = createSettingsPanel<LevelingConfig>({
   load: getOrCreateGuildLevelingConfiguration,
   notConfigured: (t) => t('leveling.disabled'),
   tips: (t) => t('leveling.tips', { returnObjects: true }),
+  // What each winner gets is set with its round
+  footer: (_config, t, page) =>
+    page === 'winners'
+      ? [
+          new ButtonBuilder()
+            .setCustomId(ROUND_CONFIG_ID.list)
+            .setLabel(t('leveling.settings.rounds'))
+            .setEmoji(buttonIcon('trophy'))
+            .setStyle(ButtonStyle.Secondary),
+        ]
+      : [],
   settings: [
     {
       type: 'boolean',
@@ -136,54 +150,12 @@ export const levelingSettings = createSettingsPanel<LevelingConfig>({
       type: 'channel',
       key: 'winnersChannel',
       category: 'winners',
-      // Only matters while winners are announced
-      hidden: (config) => !config.weeklyResetMessages && !config.monthlyResetMessages,
       channelTypes: [ChannelType.GuildText, ChannelType.GuildAnnouncement],
       botPermissions: LEVEL_UP_CHANNEL_PERMISSIONS,
       label: (t) => t('leveling.settings.winnersChannel.label'),
       description: (t) => t('leveling.settings.winnersChannel.description'),
       get: (config) => config.winnersChannelId,
       set: (guildId, winnersChannelId) => update(guildId, { winnersChannelId }),
-    },
-    {
-      type: 'role',
-      key: 'weeklyReward',
-      category: 'winners',
-      assignable: true,
-      label: (t) => t('leveling.settings.weeklyReward.label'),
-      description: (t) => t('leveling.settings.weeklyReward.description'),
-      get: (config) => config.weeklyReward,
-      set: (guildId, weeklyReward) => update(guildId, { weeklyReward }),
-    },
-    {
-      type: 'boolean',
-      key: 'weeklyResetMessages',
-      category: 'winners',
-      defaultValue: true,
-      label: (t) => t('leveling.settings.weeklyResetMessages.label'),
-      description: (t) => t('leveling.settings.weeklyResetMessages.description'),
-      get: (config) => config.weeklyResetMessages,
-      set: (guildId, weeklyResetMessages) => update(guildId, { weeklyResetMessages }),
-    },
-    {
-      type: 'role',
-      key: 'monthlyReward',
-      category: 'winners',
-      assignable: true,
-      label: (t) => t('leveling.settings.monthlyReward.label'),
-      description: (t) => t('leveling.settings.monthlyReward.description'),
-      get: (config) => config.monthlyReward,
-      set: (guildId, monthlyReward) => update(guildId, { monthlyReward }),
-    },
-    {
-      type: 'boolean',
-      key: 'monthlyResetMessages',
-      category: 'winners',
-      defaultValue: true,
-      label: (t) => t('leveling.settings.monthlyResetMessages.label'),
-      description: (t) => t('leveling.settings.monthlyResetMessages.description'),
-      get: (config) => config.monthlyResetMessages,
-      set: (guildId, monthlyResetMessages) => update(guildId, { monthlyResetMessages }),
     },
     {
       type: 'channels',

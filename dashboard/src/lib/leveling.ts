@@ -35,14 +35,14 @@ const REWARD_STEP = 5;
 export const nextRewardLevel = ({ rewards }: LevelingSettings, limits: Limits) =>
   Math.min(limits.level, Math.max(0, ...rewards.map(({ level }) => level).filter((level) => isLevel(level, limits))) + REWARD_STEP);
 
-/** The announcements, in the order of their tabs. */
-export const LEVELING_MESSAGE_KINDS = ['levelUp', 'weekly', 'monthly'] as const satisfies readonly LevelingMessageKind[];
+/** What the level up's announcement goes by, next to the rounds' IDs. */
+export const LEVEL_UP = 'levelUp';
 
 /** Which announcement can't be saved yet and why, or null if all can. */
-export function levelingMessagesProblem(messages: LevelingMessages): { kind: LevelingMessageKind; problem: Problem } | null {
-  for (const kind of LEVELING_MESSAGE_KINDS) {
-    const problem = messageProblem(messages[kind].content);
-    if (problem) return { kind, problem };
+export function levelingMessagesProblem(messages: LevelingMessages): { key: string; problem: Problem } | null {
+  for (const [key, { content }] of Object.entries(messages)) {
+    const problem = messageProblem(content);
+    if (problem) return { key, problem };
   }
   return null;
 }
@@ -115,16 +115,26 @@ export function levelingExamples(kind: LevelingMessageKind, { defaults, cards }:
 }
 
 /** The placeholder that puts the line in the text, which is written below the message: about the roles of a level, or each line of the ranking. */
-export const LINE_PLACEHOLDER: Record<LevelingMessageKind, string> = { levelUp: 'level.rewards', weekly: 'ranking', monthly: 'ranking' };
+export const LINE_PLACEHOLDER: Record<LevelingMessageKind, string> = {
+  levelUp: 'level.rewards',
+  weekly: 'ranking',
+  monthly: 'ranking',
+  round: 'ranking',
+};
 
 /**
  * What the placeholders of a message and of each of its lines are filled with, with the line as it's on the page, saved or not. A line has the
  * general ones too, which are the same as the message's, besides the ones about a person.
  */
-export function levelingPlaceholders({ line, places }: { line: string; places: number }, kind: LevelingMessageKind, answer: LevelingMessagesAnswer) {
-  const ofMessage = answer.placeholders[kind];
+export function levelingPlaceholders(
+  { line, places }: { line: string; places: number },
+  key: string,
+  kind: LevelingMessageKind,
+  answer: LevelingMessagesAnswer,
+) {
+  const ofMessage = answer.placeholders[key];
   const general = Object.fromEntries(Object.entries(ofMessage).filter(([name]) => /^(server|memberCount|now)(\.|$)/.test(name)));
-  const ofLines = answer.lines[kind].map((own) => ({ ...own, ...general }));
+  const ofLines = answer.lines[key].map((own) => ({ ...own, ...general }));
   const filled = ofLines
     .slice(0, places)
     .map((placeholders) => fillPlaceholders(line, { placeholders }).trim())

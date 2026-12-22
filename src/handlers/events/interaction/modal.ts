@@ -3,6 +3,7 @@ import { Events, type ModalSubmitInteraction } from 'discord.js';
 import { Event } from 'classes/base/event';
 
 import { handleSettingsModal } from 'settings/index';
+import { ROUND_CONFIG_ID } from 'settings/levelingRounds';
 import { ROLE_MENU_CUSTOM_ID } from 'settings/roleMenu';
 import { TICKET_CONFIG_ID } from 'settings/tickets';
 import { TAG_CONFIG_ID } from 'settings/tags';
@@ -13,6 +14,7 @@ import { handleParticipantsModal, PARTICIPANTS_PREFIX } from 'utility/giveaways/
 import { getTranslate } from 'utility/i18next';
 import { handleLeaderboardPageModal } from 'utility/leveling/leaderboardPageModal';
 import { LEADERBOARD_PAGE_MODAL_PREFIX } from 'utility/leveling/leaderboardView';
+import { handleNewRoundModal } from 'utility/leveling/roundSetup';
 import { logger } from 'utility/logger';
 import { CUSTOM_MESSAGE_CONFIG_ID } from 'utility/messages/editor';
 import { handleCustomMessageModal } from 'utility/messages/modals';
@@ -71,6 +73,7 @@ const ROUTES: PopupRoute[] = [
   { name: 'general/serverInfoPage', matches: startsWith(SERVER_INFO_PAGE_MODAL_PREFIX), handle: handleServerInfoModal },
   { name: 'tickets/newType', matches: startsWith(TICKET_CONFIG_ID.newType), handle: handleNewTicketTypeModal },
   { name: 'tags/new', matches: (customId) => customId === TAG_CONFIG_ID.new, handle: handleNewTagModal },
+  { name: 'leveling/newRound', matches: is(ROUND_CONFIG_ID.new), handle: handleNewRoundModal },
   { name: 'tickets/open', matches: startsWith(TICKET_FORM_PREFIX), handle: handleTicketForm },
   { name: 'tickets/close', matches: is(TICKET_CLOSE_MODAL_ID), handle: handleCloseModal },
   { name: 'suggestions/new', matches: is(SUGGESTION_FORM_ID), handle: handleSuggestionForm },

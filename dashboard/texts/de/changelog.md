@@ -4,6 +4,8 @@ Was es Neues bei Poke Helper gibt, das Neueste zuerst. Kleine Fehlerbehebungen s
 
 ## 22. Dezember 2026
 
+**[Bestenlisten](/docs/leveling), die neu anfangen, wann du willst.** Neben der wöchentlichen und der monatlichen kann ein Server jetzt eigene Runden haben, insgesamt bis zu 5, etwa alle 3 Tage oder alle 2 Wochen. Jede hat ihren eigenen Namen, eine Rolle für den Sieg und eine Ankündigung, und merkt sich, wer davor gewonnen hat. Du findest sie unter Leveling im Dashboard oder mit `/leveling-config rounds`.
+
 **Sieh, wer [aktiv](/docs/leveling) war, in jedem Zeitraum.** Die neue Seite **Aktivität** unter Leveling im Dashboard zeigt Nachrichten, Zeit im Voice und XP der letzten 24 Stunden bis 30 Tage, oder zwischen zwei beliebigen Tagen, mit den aktivsten Mitgliedern. Öffne jemanden, um jede Nachricht zu sehen, und ob sie XP gebracht hat, zu schnell kam oder in einem ignorierten Kanal war. Was in Nachrichten steht, wird nie gespeichert.
 
 **Tags mit eigenem Befehl.** Schalte bei einem [Tag](/docs/tags) **Eigener Befehl** ein, und Mitglieder können direkt `/regeln` statt `/tag regeln` tippen. Wer ihn nutzen darf, stellst du unter **Berechtigungen** ein, wie bei jedem anderen Befehl.

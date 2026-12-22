@@ -19,5 +19,8 @@ export const tagPageUrl = (guildId: string, tagId: string) => `${SITE_URL}/dashb
 /** The page of a social alert in its server's dashboard, where its messages are changed. */
 export const alertPageUrl = (guildId: string, alertId: string) => `${SITE_URL}/dashboard/${guildId}/social-alerts/${alertId}`;
 
+/** The page of a round of a server's leaderboard in the dashboard, where its announcement can be written. */
+export const roundPageUrl = (guildId: string, roundId: string) => `${SITE_URL}/dashboard/${guildId}/leveling/rounds/${roundId}`;
+
 /** The page of a server's dashboard where the welcome and leave messages are set up. */
 export const welcomePageUrl = (guildId: string) => `${SITE_URL}/dashboard/${guildId}/welcome`;

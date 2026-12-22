@@ -60,10 +60,6 @@ export function asLevelingSettings(value: unknown): LevelingSettings {
     channelMultipliers: asMultipliers(sent.channelMultipliers),
     roleMultipliers: asMultipliers(sent.roleMultipliers),
     winnersChannelId: orNull(asSnowflake)(sent.winnersChannelId),
-    weeklyReward: orNull(asSnowflake)(sent.weeklyReward),
-    weeklyResetMessages: asBoolean(sent.weeklyResetMessages),
-    monthlyReward: orNull(asSnowflake)(sent.monthlyReward),
-    monthlyResetMessages: asBoolean(sent.monthlyResetMessages),
     ignoredChannels: asIds(sent.ignoredChannels),
     enabledChannels: asIds(sent.enabledChannels),
     ignoredRoles: asIds(sent.ignoredRoles),
@@ -86,10 +82,6 @@ function settingsOf(config: Configuration): LevelingSettings {
     channelMultipliers: multipliersOf('channel'),
     roleMultipliers: multipliersOf('role'),
     winnersChannelId: config.winnersChannelId,
-    weeklyReward: config.weeklyReward,
-    weeklyResetMessages: config.weeklyResetMessages,
-    monthlyReward: config.monthlyReward,
-    monthlyResetMessages: config.monthlyResetMessages,
     ignoredChannels: config.ignoredChannels,
     enabledChannels: config.enabledChannels,
     ignoredRoles: config.ignoredRoles,
@@ -97,7 +89,7 @@ function settingsOf(config: Configuration): LevelingSettings {
   };
 }
 
-/** By what's in the settings, not by when they were changed: the bot writes there too when a week ends, and a reward's change isn't noted there. */
+/** By what's in the settings, not by when they were changed: turning leveling on and off elsewhere changes that too, and a reward's change isn't noted there. */
 const versionOf = (config: Configuration) =>
   createHash('sha256')
     .update(JSON.stringify(settingsOf(config)))
@@ -137,9 +129,6 @@ export async function saveLeveling(access: Access, body: unknown): Promise<Level
   const current = settingsOf(config);
   checkChannel(guild, settings.levelUpChannelId, current.levelUpChannelId);
   checkChannel(guild, settings.winnersChannelId, current.winnersChannelId);
-  const only = (roleId: string | null) => (roleId === null ? [] : [roleId]);
-  checkRoles(access, only(settings.weeklyReward), only(current.weeklyReward));
-  checkRoles(access, only(settings.monthlyReward), only(current.monthlyReward));
   checkRoles(
     access,
     settings.rewards.map(({ roleId }) => roleId),

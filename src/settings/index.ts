@@ -15,6 +15,7 @@ import { birthdaySettings } from 'settings/birthday';
 import { countingSettings } from 'settings/counting';
 import { CUSTOM_MESSAGE_PANEL_PREFIX, getCustomMessageSettings } from 'settings/customMessages';
 import { levelingSettings } from 'settings/leveling';
+import { getRoundSettings, ROUND_PANEL_PREFIX } from 'settings/levelingRounds';
 import { logSettings } from 'settings/logs';
 import { friendCodeSettings } from 'settings/friendCodes';
 import { getGiveawaySettings, GIVEAWAY_PANEL_PREFIX } from 'settings/giveaway';
@@ -62,6 +63,7 @@ function getSettingsPanel(id: string) {
   if (id.startsWith(TICKET_PANEL_PREFIX)) return getTicketPanelSettings(id.slice(TICKET_PANEL_PREFIX.length));
   if (id.startsWith(TICKET_TYPE_PREFIX)) return getTicketTypeSettings(id.slice(TICKET_TYPE_PREFIX.length));
   if (id.startsWith(CUSTOM_MESSAGE_PANEL_PREFIX)) return getCustomMessageSettings(id.slice(CUSTOM_MESSAGE_PANEL_PREFIX.length));
+  if (id.startsWith(ROUND_PANEL_PREFIX)) return getRoundSettings(id.slice(ROUND_PANEL_PREFIX.length));
   if (id.startsWith(TAG_PANEL_PREFIX)) return getTagSettings(id.slice(TAG_PANEL_PREFIX.length));
   if (id.startsWith(STATS_PANEL_PREFIX)) return getStatsSettings(id.slice(STATS_PANEL_PREFIX.length));
   if (id.startsWith(ALERT_PANEL_PREFIX)) return getAlertSettings(id.slice(ALERT_PANEL_PREFIX.length));
@@ -191,6 +193,7 @@ function buildModal(modal: SettingsModal) {
 const PANELS_BY_PAGE: Record<string, () => SettingsPanel> = {
   logs: () => logSettings,
   leveling: () => levelingSettings,
+  'leveling-rounds': () => getRoundSettings(''),
   starboard: () => starboardSettings,
   counting: () => countingSettings,
   suggestions: () => suggestionSettings,

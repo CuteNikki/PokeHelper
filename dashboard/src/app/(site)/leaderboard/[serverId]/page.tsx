@@ -8,9 +8,10 @@ import { Progress, Standings } from '@/components/leaderboard/entries';
 import { Controls, Empty, Pages, ServerStage, Viewer } from '@/components/leaderboard/parts';
 import { Tabs } from '@/components/leaderboard/tabs';
 import { BotError, fetchCounting, fetchLeaderboard } from '@/lib/bot';
-import { addressOf, countingPath, leaderboardHref, leaderboardPath, PERIODS, single } from '@/lib/leaderboard';
+import { addressOf, countingPath, leaderboardHref, leaderboardPath, single } from '@/lib/leaderboard';
 import { pageMetadata } from '@/lib/metadata';
 import { orNotFound } from '@/lib/servers';
+import { roundPeriodName } from '@/lib/rounds';
 import { getSession } from '@/lib/session';
 
 type Props = PageProps<'/leaderboard/[serverId]'>;
@@ -50,8 +51,10 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 export default async function Page(props: Props) {
   const board = await load(props);
   const t = await getTranslations('leaderboard');
+  const tRounds = await getTranslations('rounds');
   const format = await getFormatter();
-  const { server, boards, period, page, pages, viewer, entries } = board;
+  const { server, boards, rounds, round, page, pages, viewer, entries } = board;
+  const period = rounds.find(({ id }) => id === round)?.key;
   const hrefOf = (target: number) => leaderboardHref(addressOf(server), { period, page: target });
 
   return (
@@ -60,11 +63,14 @@ export default async function Page(props: Props) {
         <Tabs
           isMinor={boards.length > 1}
           label={t('periods.label')}
-          tabs={PERIODS.map((entry) => ({
-            label: t(`periods.${entry}`),
-            href: leaderboardHref(addressOf(server), { period: entry }),
-            isOpen: entry === period,
-          }))}
+          tabs={[
+            { label: t('periods.allTime'), href: leaderboardHref(addressOf(server)), isOpen: round === null },
+            ...rounds.map((entry) => ({
+              label: roundPeriodName(entry, t, tRounds),
+              href: leaderboardHref(addressOf(server), { period: entry.key }),
+              isOpen: entry.id === round,
+            })),
+          ]}
         />
         <Reset board={board} />
       </Controls>

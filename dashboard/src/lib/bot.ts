@@ -50,6 +50,11 @@ import type {
   LevelingMessagesAnswer,
   LevelingMessagesSaveInput,
   LevelingSaveInput,
+  RoundAnswer,
+  RoundCreateAnswer,
+  RoundCreateInput,
+  RoundsAnswer,
+  RoundSaveInput,
   LogsAnswer,
   LogsSaveInput,
   MeAnswer,
@@ -332,6 +337,14 @@ export const fetchMemberActivity = (userId: string, serverId: string, memberId: 
 export const fetchLevelingMessages = (userId: string, serverId: string) => ask<LevelingMessagesAnswer>(userId, `${serverPath(serverId)}/leveling-messages`);
 export const putLevelingMessages = (userId: string, serverId: string, input: LevelingMessagesSaveInput) =>
   ask<LevelingMessagesAnswer>(userId, `${serverPath(serverId)}/leveling-messages`, 'PUT', input);
+const roundsPath = (serverId: string) => `${serverPath(serverId)}/leveling-rounds`;
+const roundPath = (serverId: string, roundId: string) => `${roundsPath(serverId)}/${encodeURIComponent(roundId)}`;
+export const fetchRounds = (userId: string, serverId: string) => ask<RoundsAnswer>(userId, roundsPath(serverId));
+export const createRound = (userId: string, serverId: string, input: RoundCreateInput) => ask<RoundCreateAnswer>(userId, roundsPath(serverId), 'POST', input);
+export const fetchRound = (userId: string, serverId: string, roundId: string) => ask<RoundAnswer>(userId, roundPath(serverId, roundId));
+export const putRound = (userId: string, serverId: string, roundId: string, input: RoundSaveInput) =>
+  ask<RoundAnswer>(userId, roundPath(serverId, roundId), 'PUT', input);
+export const deleteRound = (userId: string, serverId: string, roundId: string) => ask<null>(userId, roundPath(serverId, roundId), 'DELETE');
 const customMessagesPath = (serverId: string) => `${serverPath(serverId)}/messages`;
 const customMessagePath = (serverId: string, messageId: string) => `${customMessagesPath(serverId)}/${encodeURIComponent(messageId)}`;
 export const fetchCustomMessages = (userId: string, serverId: string) => ask<CustomMessagesAnswer>(userId, customMessagesPath(serverId));

@@ -17,9 +17,9 @@ _A Pokémon themed Discord bot_
 
 ### 📈 Leveling
 
-- XP for chatting and for time in voice (not alone or deafened), with rank cards and a leaderboard as images, or as text for screen readers, which both switch between with a button, and all-time, weekly or monthly
+- XP for chatting and for time in voice (not alone or deafened), with rank cards and a leaderboard as images, or as text for screen readers, which both switch between with a button, for all time or for a round
 - Level ups announced in their own channel, where the member chats or talks, or not at all
-- Weekly and monthly leaderboards, switched between with a button, with a role for each winner and announcements in their own channel that can be turned off
+- Rounds: up to 5 leaderboards that start over, weekly, monthly or as often as the server likes, such as every 3 days, each with its own name, role for the winner and announcement, and a list of who won before
 - Level-up rewards, given out retroactively to members who already reached the level
 - XP multipliers for roles and channels
 - An activity page in the dashboard: messages, time in voice and XP over any time, for everyone or one member, down to each message and why it did or didn't earn XP
@@ -240,7 +240,7 @@ Days change at midnight UTC, and the bot puts the new look on within 15 minutes.
 | -------------------- | ----------------------------------------------------------------- |
 | `/counting`          | Current run, records, leaderboard, user stats and runs            |
 | `/rank`              | Your rank card or someone else's, also in the menu of their name  |
-| `/leaderboard`       | The server's level leaderboard, all time, weekly or monthly       |
+| `/leaderboard`       | The server's level leaderboard, all time or for a round           |
 | `/birthday`          | Your birthday, timezone and where it gets announced               |
 | `/pokedex`           | Look up a Pokémon                                                 |
 | `/guess`             | Guess a Pokémon from its silhouette                               |
@@ -265,7 +265,7 @@ Days change at midnight UTC, and the bot puts the new look on within 15 minutes.
 | `/userinfo`          | Someone's info, also in the menu of their name                    |
 | `/serverinfo`        | The server's members, boosts, counts and which features it uses   |
 | `/counting-config`   | Set up the counting game and change its settings                  |
-| `/leveling-config`   | Change leveling settings, rewards and multipliers                 |
+| `/leveling-config`   | Change leveling settings, rewards, multipliers and rounds         |
 | `/birthday-config`   | Set the birthday channel and role                                 |
 | `/role-menu-config`  | Create role menus and change them                                 |
 | `/message-config`    | Build messages for the bot to post, and edit them later           |

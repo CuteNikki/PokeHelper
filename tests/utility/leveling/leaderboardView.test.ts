@@ -3,7 +3,6 @@ import { describe, expect, test } from 'bun:test';
 import {
   leaderboardCustomId,
   leaderboardPageModalId,
-  nextPeriod,
   parseLeaderboardCustomId,
   parseLeaderboardPageModalId,
   type LeaderboardView,
@@ -27,6 +26,13 @@ describe('leaderboard custom IDs', () => {
     expect(parseLeaderboardCustomId('lb:next:2:desc:a:t')?.view.period).toBe('allTime');
   });
 
+  test('rounds go by their ID', () => {
+    const round = 'cmb8x2k4p0000abcd1234efgh';
+    const customId = leaderboardCustomId('period', { ...view, period: round, page: 123456 });
+    expect(parseLeaderboardCustomId(customId)?.view.period).toBe(round);
+    expect(customId.length).toBeLessThan(100);
+  });
+
   test('stay well within the 100 characters Discord allows', () => {
     expect(leaderboardCustomId('sort', { ...view, page: 123456 }).length).toBeLessThan(40);
   });
@@ -36,10 +42,4 @@ describe('leaderboard custom IDs', () => {
       expect(parseLeaderboardCustomId(id)).toBeNull();
     }
   });
-});
-
-test('the period button cycles through all-time, weekly and monthly', () => {
-  expect(nextPeriod('allTime')).toBe('weekly');
-  expect(nextPeriod('weekly')).toBe('monthly');
-  expect(nextPeriod('monthly')).toBe('allTime');
 });

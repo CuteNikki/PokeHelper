@@ -6,7 +6,7 @@ Poke Helper bringt die Spiele und Tools mit, die ein Community-Server braucht, i
 
 • **Zählen:** zusammen hochzählen, mit Leben, Rechnungen wie `6*7`, Rekorden und einer Bestenliste
 
-• **Leveling:** XP fürs Schreiben und im Voice, Rangkarten, wöchentliche und monatliche Bestenlisten, auch auf der Website, und Rollen fürs Level-Up
+• **Leveling:** XP fürs Schreiben und im Voice, Rangkarten, Bestenlisten für die Woche, den Monat oder jede andere Zeit, auch auf der Website, und Rollen fürs Level-Up
 
 • **Pokédex:** schau jedes Pokémon nach, mit Typen, Werten und Entwicklungen, auch shiny, dazu Attacken, Fähigkeiten, Items, Beeren, Wesen und Orte, mit Typentabellen und den Schwächen deines Teams
 

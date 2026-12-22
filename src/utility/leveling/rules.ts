@@ -1,4 +1,4 @@
-import type { ResetPeriod } from 'database/leveling';
+import type { CalendarPeriod } from 'database/leveling';
 
 import type { GuildLeveling, XpResult } from 'generated/prisma/client';
 
@@ -54,9 +54,12 @@ export const applyMultiplier = (baseXp: number, multiplier: number) => Math.roun
 export const getEarnedRewardRoles = (rewards: { level: number; roleId: string }[], level: number) =>
   rewards.filter((reward) => reward.level <= level).map((reward) => reward.roleId);
 
+/** The start of the day a time is in, in UTC. */
+export const startOfDay = (now: Date) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+
 /** The start of the week a time is in: Monday 00:00 UTC. */
 export function startOfWeek(now: Date): Date {
-  const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  const start = startOfDay(now);
   // getUTCDay is 0 for Sunday, which belongs to the week that started six days before
   const daysSinceMonday = (start.getUTCDay() + 6) % 7;
   start.setUTCDate(start.getUTCDate() - daysSinceMonday);
@@ -66,48 +69,19 @@ export function startOfWeek(now: Date): Date {
 /** The start of the month a time is in: the 1st at 00:00 UTC. */
 export const startOfMonth = (now: Date) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
 
-/** When the week or month a time is in ends, which starts its leaderboard over. */
-export function nextReset(period: ResetPeriod, now: Date): Date {
+/** When the calendar week or month a time is in ends, which starts the leaderboards across servers over. */
+export function nextReset(period: CalendarPeriod, now: Date): Date {
   if (period === 'monthly') return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
   const end = startOfWeek(now);
   end.setUTCDate(end.getUTCDate() + 7);
   return end;
 }
 
-const startOfPeriod = (period: ResetPeriod, now: Date) => (period === 'weekly' ? startOfWeek(now) : startOfMonth(now));
-
-/** The time a weekly or monthly leaderboard is about, from its first moment up to the first one after it. */
-export interface PeriodSpan {
-  period: ResetPeriod;
-  from: Date;
-  to: Date;
-}
-
-/** The week or month a time is in. */
-export const currentSpan = (period: ResetPeriod, now: Date): PeriodSpan => ({ period, from: startOfPeriod(period, now), to: nextReset(period, now) });
-
-/**
- * What a reset that's due is about: the week or month of the last reset, or of the setup if there was none, and any after it that were
- * missed, up to the start of the one going on now, which keeps what was earned in it before the reset.
- */
-export const endedSpan = (period: ResetPeriod, lastResetAt: Date | null, createdAt: Date, now: Date): PeriodSpan => ({
-  period,
-  from: startOfPeriod(period, lastResetAt ?? createdAt),
-  to: startOfPeriod(period, now),
+/** The calendar week or month a time is in, from its first moment up to the first one after it. */
+export const calendarSpan = (period: CalendarPeriod, now: Date) => ({
+  from: period === 'weekly' ? startOfWeek(now) : startOfMonth(now),
+  to: nextReset(period, now),
 });
-
-/** Whether the weekly or monthly XP should be reset: the last reset, or the setup if there was none, was before this week or month started. */
-export const isResetDue = (period: ResetPeriod, lastResetAt: Date | null, createdAt: Date, now: Date) =>
-  (lastResetAt ?? createdAt) < startOfPeriod(period, now);
-
-/**
- * The periods that ended while leveling was off, which start over when it's turned back on. The week or month it was turned off in
- * goes on, with what was earned in it so far.
- */
-export const endedPeriods = (config: Pick<GuildLeveling, 'weeklyLastResetAt' | 'monthlyLastResetAt' | 'createdAt'>, now: Date) =>
-  (['weekly', 'monthly'] as const).filter((period) =>
-    isResetDue(period, period === 'weekly' ? config.weeklyLastResetAt : config.monthlyLastResetAt, config.createdAt, now),
-  );
 
 /** Someone in a voice channel, for whether they earn XP there. */
 export interface VoiceListener {

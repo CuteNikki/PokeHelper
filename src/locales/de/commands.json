@@ -177,9 +177,13 @@
         "name": "einstellungen",
         "description": "Ändere die Einstellungen, Belohnungen und Multiplikatoren fürs Leveln"
       },
+      "rounds": {
+        "name": "runden",
+        "description": "Sieh, füg hinzu und ändere die Bestenlisten, die neu anfangen, wie die wöchentliche"
+      },
       "reset": {
         "name": "zurücksetzen",
-        "description": "Setz die Einstellungen, Belohnungen und Multiplikatoren fürs Leveln zurück"
+        "description": "Setz die Einstellungen, Belohnungen, Multiplikatoren und Runden fürs Leveln zurück"
       }
     }
   },
@@ -193,12 +197,7 @@
       },
       "period": {
         "name": "zeitraum",
-        "description": "Welche Bestenliste du sehen willst. Ohne Angabe die Gesamt-Bestenliste",
-        "choices": {
-          "allTime": "Gesamt",
-          "weekly": "Diese Woche",
-          "monthly": "Diesen Monat"
-        }
+        "description": "Welche Bestenliste du sehen willst. Ohne Angabe die Gesamt-Bestenliste"
       },
       "text": {
         "name": "text",
@@ -208,7 +207,7 @@
   },
   "rank": {
     "name": "rang",
-    "description": "Level und XP auf dem Server, insgesamt, diese Woche und diesen Monat",
+    "description": "Level und XP auf dem Server, insgesamt und in jeder Runde",
     "options": {
       "user": {
         "name": "mitglied",

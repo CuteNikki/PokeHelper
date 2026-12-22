@@ -16,11 +16,14 @@ import {
   getXPForLevel,
   type LevelPeriod,
 } from 'database/leveling';
+import { getRounds } from 'database/levelingRounds';
 import { getHiddenOnWebsite } from 'database/user';
 
-import { nextReset } from 'utility/leveling/rules';
+import { boardOf, xpPeriodOf } from 'utility/leveling/boards';
+import { currentRound, roundKey } from 'utility/leveling/rounds';
 import { clampPage, pageOfPosition } from 'utility/pagination';
 
+/** The leaderboards across servers, which go by the same days for all of them. */
 export const PERIODS: LevelPeriod[] = ['allTime', 'weekly', 'monthly'];
 export const LEADERBOARD_PAGE_SIZE = 25;
 
@@ -57,7 +60,10 @@ export async function getPublicLeaderboard(
   if (!guild || !config?.enabled || !config.publicLeaderboard) throw new ApiError('notFound');
   if (!guild.available) throw new ApiError('unavailable');
 
-  const period = PERIODS.find((entry) => entry === query.period) ?? 'allTime';
+  const rounds = await getRounds(guildId);
+  const now = new Date();
+  const round = boardOf(rounds, query.period ?? '');
+  const period = xpPeriodOf(round, now);
   const total = await getTotalUsersWithXP(guildId, period);
   const { page, pages } = clampPage(Number(query.page ?? 1) - 1, total, LEADERBOARD_PAGE_SIZE);
   const [rows, position, address] = await Promise.all([
@@ -70,11 +76,12 @@ export async function getPublicLeaderboard(
   return {
     server: publicSummaryOf(guild, address),
     boards: await boardsOf(guildId),
-    period,
+    rounds: rounds.map(({ id, name, every, unit }) => ({ id, name, every, unit, key: roundKey(rounds, id) })),
+    round: round?.id ?? null,
     page: page + 1,
     pages,
     total,
-    resetsAt: period === 'allTime' ? null : nextReset(period, new Date()).getTime(),
+    resetsAt: round && currentRound(round, now).to.getTime(),
     viewer: viewerId && position ? { rank: position, page: pageOfPosition(position, LEADERBOARD_PAGE_SIZE), isHidden: hidden.has(viewerId) } : null,
     entries: await Promise.all(
       rows.map(async ({ userId, xp }, index) => ({

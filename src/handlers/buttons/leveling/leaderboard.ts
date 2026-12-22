@@ -1,8 +1,10 @@
 import { Button } from 'classes/base/button';
 
 import { getGuildLevelingConfiguration, getLeaderboardPosition } from 'database/leveling';
+import { getRounds } from 'database/levelingRounds';
 
 import { getTranslate } from 'utility/i18next';
+import { boardOf, xpPeriodOf } from 'utility/leveling/boards';
 import { buildLeaderboard, ITEMS_PER_PAGE } from 'utility/leveling/leaderboard';
 import { buildLeaderboardPageModal } from 'utility/leveling/leaderboardPageModal';
 import { LEADERBOARD_CUSTOM_ID_PREFIX, parseLeaderboardCustomId } from 'utility/leveling/leaderboardView';
@@ -32,7 +34,8 @@ export default new Button({
     // Only whoever opened the leaderboard can use its buttons, so it's them
     let view = parsed.view;
     if (parsed.action === 'me') {
-      const position = await getLeaderboardPosition(interaction.guildId, interaction.user.id, view.period, view.sortOrder);
+      const period = xpPeriodOf(boardOf(await getRounds(interaction.guildId), view.period));
+      const position = await getLeaderboardPosition(interaction.guildId, interaction.user.id, period, view.sortOrder);
       if (position === null) return sendError(interaction, t('pagination.notListed'));
       view = { ...view, page: pageOfPosition(position, ITEMS_PER_PAGE) };
     }

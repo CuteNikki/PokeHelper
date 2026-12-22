@@ -2,14 +2,11 @@ import { describe, expect, test } from 'bun:test';
 
 import {
   applyMultiplier,
-  currentSpan,
-  endedPeriods,
-  endedSpan,
+  calendarSpan,
   getEarnedRewardRoles,
   getMultiplier,
   getVoiceEarners,
   ignoredBy,
-  isResetDue,
   nextReset,
   startOfMonth,
   startOfWeek,
@@ -88,43 +85,19 @@ test('every reward up to the level is earned', () => {
   expect(getEarnedRewardRoles(rewards, 4)).toEqual([]);
 });
 
-describe('the weekly reset', () => {
+describe('startOfWeek', () => {
   test('weeks start on Monday 00:00 UTC', () => {
     expect(startOfWeek(new Date('2026-11-04T15:00:00Z'))).toEqual(new Date('2026-11-02T00:00:00Z'));
     expect(startOfWeek(new Date('2026-11-08T23:59:00Z'))).toEqual(new Date('2026-11-02T00:00:00Z'));
     expect(startOfWeek(new Date('2026-11-09T00:00:00Z'))).toEqual(new Date('2026-11-09T00:00:00Z'));
   });
-
-  test('is due once a new week started, also when the bot was offline at Monday 00:00', () => {
-    const wednesday = new Date('2026-11-04T15:00:00Z');
-    expect(isResetDue('weekly', new Date('2026-11-02T00:00:05Z'), new Date('2026-01-01'), wednesday)).toBe(false);
-    expect(isResetDue('weekly', new Date('2026-10-26T00:00:05Z'), new Date('2026-01-01'), wednesday)).toBe(true);
-  });
-
-  test('without a reset yet, counts from when leveling was set up', () => {
-    const wednesday = new Date('2026-11-04T15:00:00Z');
-    expect(isResetDue('weekly', null, new Date('2026-11-03T10:00:00Z'), wednesday)).toBe(false);
-    expect(isResetDue('weekly', null, new Date('2026-10-20T10:00:00Z'), wednesday)).toBe(true);
-  });
 });
 
-describe('the monthly reset', () => {
+describe('startOfMonth', () => {
   test('months start on the 1st at 00:00 UTC', () => {
     expect(startOfMonth(new Date('2026-11-04T15:00:00Z'))).toEqual(new Date('2026-11-01T00:00:00Z'));
     expect(startOfMonth(new Date('2026-11-30T23:59:00Z'))).toEqual(new Date('2026-11-01T00:00:00Z'));
     expect(startOfMonth(new Date('2026-12-01T00:00:00Z'))).toEqual(new Date('2026-12-01T00:00:00Z'));
-  });
-
-  test('is due once a new month started, also when the bot was offline on the 1st', () => {
-    const now = new Date('2026-11-04T15:00:00Z');
-    expect(isResetDue('monthly', new Date('2026-11-01T00:00:05Z'), new Date('2026-01-01'), now)).toBe(false);
-    expect(isResetDue('monthly', new Date('2026-10-01T00:00:05Z'), new Date('2026-01-01'), now)).toBe(true);
-  });
-
-  test('without a reset yet, counts from when leveling was set up', () => {
-    const now = new Date('2026-11-04T15:00:00Z');
-    expect(isResetDue('monthly', null, new Date('2026-11-03T10:00:00Z'), now)).toBe(false);
-    expect(isResetDue('monthly', null, new Date('2026-10-20T10:00:00Z'), now)).toBe(true);
   });
 });
 
@@ -161,58 +134,14 @@ describe('nextReset', () => {
   });
 });
 
-describe('currentSpan', () => {
+describe('calendarSpan', () => {
   test('is the week or month up to the next one, right from its first moment', () => {
     const monday = new Date('2026-12-28T00:00:00Z');
-    expect(currentSpan('weekly', monday)).toEqual({ period: 'weekly', from: monday, to: new Date('2027-01-04T00:00:00Z') });
-    expect(currentSpan('monthly', monday)).toEqual({
-      period: 'monthly',
+    expect(calendarSpan('weekly', monday)).toEqual({ from: monday, to: new Date('2027-01-04T00:00:00Z') });
+    expect(calendarSpan('monthly', monday)).toEqual({
       from: new Date('2026-12-01T00:00:00Z'),
       to: new Date('2027-01-01T00:00:00Z'),
     });
-  });
-});
-
-describe('endedSpan', () => {
-  const createdAt = new Date('2026-01-01');
-  // The reset runs a few minutes into the new week or month
-  const lateReset = new Date('2026-12-28T00:12:00Z');
-
-  test('is the week before, without what was earned since the new one started', () => {
-    const span = { period: 'weekly' as const, from: new Date('2026-12-21T00:00:00Z'), to: new Date('2026-12-28T00:00:00Z') };
-    expect(endedSpan('weekly', new Date('2026-12-21T00:14:00Z'), createdAt, lateReset)).toEqual(span);
-    // Started over in the middle of it, when leveling was turned back on
-    expect(endedSpan('weekly', new Date('2026-12-24T15:00:00Z'), createdAt, lateReset)).toEqual(span);
-  });
-
-  test('goes back to the last reset when some were missed', () => {
-    const span = endedSpan('weekly', new Date('2026-12-07T00:05:00Z'), createdAt, lateReset);
-    expect(span).toEqual({ period: 'weekly', from: new Date('2026-12-07T00:00:00Z'), to: new Date('2026-12-28T00:00:00Z') });
-  });
-
-  test('starts with the month of the setup when there was no reset yet', () => {
-    const span = endedSpan('monthly', null, new Date('2026-12-10T10:00:00Z'), new Date('2027-01-01T00:03:00Z'));
-    expect(span).toEqual({ period: 'monthly', from: new Date('2026-12-01T00:00:00Z'), to: new Date('2027-01-01T00:00:00Z') });
-  });
-});
-
-describe('endedPeriods', () => {
-  const createdAt = new Date('2026-01-01');
-  const wednesday = new Date('2026-12-16T15:00:00Z');
-
-  test('turned off and on in the same week, nothing starts over', () => {
-    const lastReset = new Date('2026-12-14T00:00:05Z');
-    expect(endedPeriods({ weeklyLastResetAt: lastReset, monthlyLastResetAt: new Date('2026-12-01T00:00:05Z'), createdAt }, wednesday)).toEqual([]);
-  });
-
-  test('a week that ended while off starts over, the month goes on', () => {
-    const config = { weeklyLastResetAt: new Date('2026-12-07T00:00:05Z'), monthlyLastResetAt: new Date('2026-12-01T00:00:05Z'), createdAt };
-    expect(endedPeriods(config, wednesday)).toEqual(['weekly']);
-  });
-
-  test('off since last month, both start over', () => {
-    const lastReset = new Date('2026-11-23T00:00:05Z');
-    expect(endedPeriods({ weeklyLastResetAt: lastReset, monthlyLastResetAt: lastReset, createdAt }, wednesday)).toEqual(['weekly', 'monthly']);
   });
 });
 

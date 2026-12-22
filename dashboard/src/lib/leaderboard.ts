@@ -1,8 +1,8 @@
-import type { GlobalBoard, GlobalLevelingAnswer, PublicBoard, PublicLeaderboardAnswer, PublicServerSummary } from 'bot/api';
+import type { GlobalBoard, GlobalLevelingAnswer, PublicBoard, PublicServerSummary } from 'bot/api';
 
-type Period = PublicLeaderboardAnswer['period'];
+type Period = GlobalLevelingAnswer['period'];
 
-/** How the leaderboards are named in the address. All time is the one without a name. */
+/** How the leaderboards of all servers are named in the address. All time is the one without a name. */
 export const PERIODS: Period[] = ['allTime', 'weekly', 'monthly'];
 /** What servers and members are ranked by across all servers. The first one is without a name in the address. */
 export const GLOBAL_BOARDS: GlobalBoard[] = ['highest', 'current', 'counted', 'members'];
@@ -38,8 +38,9 @@ function withQuery(path: string, page: number, choice: Record<string, string> = 
   return `${path}${query && `?${query}`}`;
 }
 
-export const leaderboardHref = (address: string, { period = 'allTime', page = 1 }: { period?: Period; page?: number } = {}) =>
-  withQuery(leaderboardPath(address), page, period === 'allTime' ? {} : { period });
+/** A server's leaderboard of all time, or of a round by what it goes by in the address. */
+export const leaderboardHref = (address: string, { period, page = 1 }: { period?: string; page?: number } = {}) =>
+  withQuery(leaderboardPath(address), page, period ? { period } : {});
 export const countingHref = (address: string, page = 1) => withQuery(countingPath(address), page);
 export const globalHref = (board: GlobalBoard, page = 1) => withQuery(GLOBAL_PATH, page, board === GLOBAL_BOARDS[0] ? {} : { board });
 export const globalLevelingHref = ({ board, period, page = 1 }: { board: LevelingBoard; period: Period; page?: number }) =>

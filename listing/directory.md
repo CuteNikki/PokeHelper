@@ -6,7 +6,7 @@ Poke Helper brings the games and tools a community server needs, in a look that 
 
 • **Counting:** count up together, with lives, math like `6*7`, records and a leaderboard
 
-• **Leveling:** XP for chatting and voice, rank cards, weekly and monthly leaderboards, also on the website, and level-up roles
+• **Leveling:** XP for chatting and voice, rank cards, leaderboards for the week, the month or any time you pick, also on the website, and level-up roles
 
 • **Pokédex:** look up any Pokémon with its types, stats and evolutions, shiny too, and any move, ability, item, berry, nature or place, with type charts and which types your team is weak to
 

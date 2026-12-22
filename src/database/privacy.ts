@@ -21,8 +21,7 @@ export async function getUserData(userId: string) {
     countedNumbers,
     runsEnded,
     countingRecords,
-    weeklyWins,
-    monthlyWins,
+    roundsWon,
     voiceChannels,
     voiceSettings,
     onOthersSettings,
@@ -69,8 +68,11 @@ export async function getUserData(userId: string) {
       where: { OR: [{ highestNumberByUserId: userId }, { lastNumberByUserId: userId }] },
       select: { guildId: true, highestNumberByUserId: true, highestNumber: true, lastNumberByUserId: true, lastNumber: true },
     }),
-    prisma.guildLeveling.findMany({ where: { weeklyLastWinner: userId }, select: { guildId: true, weeklyLastResetAt: true } }),
-    prisma.guildLeveling.findMany({ where: { monthlyLastWinner: userId }, select: { guildId: true, monthlyLastResetAt: true } }),
+    prisma.levelingRoundResult.findMany({
+      where: { winnerId: userId },
+      select: { from: true, to: true, xp: true, roleId: true, round: { select: { guildId: true, name: true, every: true, unit: true } } },
+      orderBy: { from: 'asc' },
+    }),
     prisma.tempVoiceChannel.findMany({ where: { OR: [{ ownerId: userId }, ...onAList(userId)] } }),
     prisma.tempVoiceSettings.findMany({ where: { userId } }),
     prisma.tempVoiceSettings.findMany({ where: { userId: { not: userId }, OR: onAList(userId) } }),
@@ -148,8 +150,7 @@ export async function getUserData(userId: string) {
     userId,
     leveling: {
       allTime: user?.levels ?? [],
-      weeklyWins,
-      monthlyWins,
+      roundsWon: roundsWon.map(({ round, ...win }) => ({ ...round, ...win })),
       days: levelingDays,
       // A line each, as there can be so many that the file would be too big for Discord otherwise
       messages: {
@@ -255,7 +256,7 @@ export async function getUserData(userId: string) {
  * record, their ID is taken out and the rest stays. Channels they own right now stay theirs until they're deleted, as they're in use.
  * Moderation cases stay, about them and made by them, as they're the server's records, which they can't be allowed to wipe. So do
  * giveaways they started, which are the server's too, while their drafts go. They're taken out of giveaways they entered, and as winners
- * only their ID goes, so a giveaway still shows how many won. Closed tickets they opened are deleted, and open ones lose their answers
+ * only their ID goes, so a giveaway still shows how many won, and a round of the leaderboard how much XP its winner had. Closed tickets they opened are deleted, and open ones lose their answers
  * but stay open, as they're in use. In others' tickets, only their ID is taken out, as who claimed or closed them. Their suggestions and
  * votes are deleted, and on others' suggestions only their ID goes, as who gave the status. So do their mentions of others who are
  * away, what's counted of their use of the bot, and the messages and voice time noted for their XP.
@@ -264,7 +265,7 @@ export async function deleteUserData(userId: string) {
   const without = (ids: string[]) => ids.filter((id) => id !== userId);
 
   await prisma.$transaction(async (tx) => {
-    // Levels, weekly and monthly levels, the birthday, friend codes and the actions they did go with the user
+    // Levels, the birthday, friend codes and the actions they did go with the user
     await tx.user.deleteMany({ where: { userId } });
     await tx.actionCount.deleteMany({ where: { targetId: userId } });
     await tx.birthdayRole.deleteMany({ where: { userId } });
@@ -273,8 +274,7 @@ export async function deleteUserData(userId: string) {
     await tx.countingRun.updateMany({ where: { endedByUserId: userId }, data: { endedByUserId: null } });
     await tx.guildCounting.updateMany({ where: { highestNumberByUserId: userId }, data: { highestNumberByUserId: null } });
     await tx.guildCounting.updateMany({ where: { lastNumberByUserId: userId }, data: { lastNumberByUserId: null } });
-    await tx.guildLeveling.updateMany({ where: { weeklyLastWinner: userId }, data: { weeklyLastWinner: null } });
-    await tx.guildLeveling.updateMany({ where: { monthlyLastWinner: userId }, data: { monthlyLastWinner: null } });
+    await tx.levelingRoundResult.updateMany({ where: { winnerId: userId }, data: { winnerId: null } });
     await tx.tempVoiceSettings.deleteMany({ where: { userId } });
     await tx.giveawayEntry.deleteMany({ where: { userId } });
     await tx.usageMember.deleteMany({ where: { userId } });
@@ -406,18 +406,18 @@ export interface GivenRole {
  * Deleting the data they're remembered by would leave them on for good, so they're taken away first.
  */
 export async function getGivenRoles(where: { userId: string } | { guildId: string }): Promise<GivenRole[]> {
-  const winnerOf = 'userId' in where ? { OR: [{ weeklyLastWinner: where.userId }, { monthlyLastWinner: where.userId }] } : { guildId: where.guildId };
-  const [birthdayRoles, leveling] = await Promise.all([prisma.birthdayRole.findMany({ where }), prisma.guildLeveling.findMany({ where: winnerOf })]);
-
-  const winners = leveling.flatMap((config) =>
-    [
-      // The role they got, or for winners from before that was remembered, the one set now
-      { userId: config.weeklyLastWinner, roleId: config.weeklyWinnerRole ?? config.weeklyReward },
-      { userId: config.monthlyLastWinner, roleId: config.monthlyWinnerRole ?? config.monthlyReward },
-    ]
-      .filter((winner): winner is { userId: string; roleId: string } => winner.userId !== null && winner.roleId !== null)
-      .filter((winner) => !('userId' in where) || winner.userId === where.userId)
-      .map((winner) => ({ guildId: config.guildId, ...winner })),
+  const [birthdayRoles, rounds] = await Promise.all([
+    prisma.birthdayRole.findMany({ where }),
+    // Only the last of each round, as the ones before lost the role to the next winner
+    prisma.levelingRound.findMany({
+      where: 'userId' in where ? { results: { some: { winnerId: where.userId } } } : { guildId: where.guildId },
+      select: { guildId: true, results: { orderBy: { from: 'desc' }, take: 1 } },
+    }),
+  ]);
+  const winners = rounds.flatMap(({ guildId, results }) =>
+    results.flatMap(({ winnerId, roleId }) =>
+      winnerId && roleId && (!('userId' in where) || winnerId === where.userId) ? [{ guildId, userId: winnerId, roleId }] : [],
+    ),
   );
   return [...birthdayRoles.map(({ guildId, userId, roleId }) => ({ guildId, userId, roleId })), ...winners];
 }

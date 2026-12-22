@@ -6,7 +6,7 @@ import { getTranslate } from 'utility/i18next';
 import { buildRank, parseRankCustomId, RANK_CUSTOM_ID_PREFIX } from 'utility/leveling/rank';
 import { sendError } from 'utility/response';
 
-/** The rank message's buttons, switching between all-time, weekly and monthly, and between image and text. Each carries the view it leads to. */
+/** The rank message's buttons, switching between all-time and the rounds, and between image and text. Each carries the view it leads to. */
 export default new Button({
   customId: RANK_CUSTOM_ID_PREFIX,
   includesCustomId: true,

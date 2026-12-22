@@ -10,6 +10,10 @@ export type TimeQuery = { range: ActivityRange } | { from: string; to: string };
 export const timeOf = ({ range, first, last }: Pick<ActivityTime, 'range' | 'first' | 'last'>): TimeQuery => (range ? { range } : { from: first, to: last });
 
 const DAY = 24 * 60 * 60 * 1000;
+
+/** The days a time in UTC is made of, from its first moment up to the first one after it, as they're picked by hand. */
+export const daysOf = (from: number, to: number) => ({ from: new Date(from).toISOString().slice(0, 10), to: new Date(to - 1).toISOString().slice(0, 10) });
+
 /** The most days that can be picked, which the bot checks too. */
 const MAX_DAYS = 366;
 /** The year Discord began, so a year that's still being typed, like 0002, isn't taken for one. */

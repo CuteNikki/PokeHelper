@@ -40,6 +40,8 @@ const RemindersSkeleton = dynamic(() => import('@/components/me/reminders-page')
 const RoleMenusSkeleton = dynamic(() => import('@/components/role-menus/list-page').then((page) => page.RoleMenusSkeleton));
 const RoleMenuSkeleton = dynamic(() => import('@/components/role-menus/menu-page').then((page) => page.RoleMenuSkeleton));
 const RoleToolsSkeleton = dynamic(() => import('@/components/role-tools-page').then((page) => page.RoleToolsSkeleton));
+const RoundSkeleton = dynamic(() => import('@/components/rounds/round-page').then((page) => page.RoundSkeleton));
+const RoundsSkeleton = dynamic(() => import('@/components/rounds/list-page').then((page) => page.RoundsSkeleton));
 const SocialAlertSkeleton = dynamic(() => import('@/components/social-alerts/alert-page').then((page) => page.SocialAlertSkeleton));
 const SocialAlertsSkeleton = dynamic(() => import('@/components/social-alerts/list-page').then((page) => page.SocialAlertsSkeleton));
 const StarboardSkeleton = dynamic(() => import('@/components/starboard-page').then((page) => page.StarboardSkeleton));
@@ -117,6 +119,8 @@ function ServerPageSkeleton({ overview }: { overview: React.ReactNode }) {
             'leveling/messages': <LevelingMessagesSkeleton />,
             'leveling/activity': <ActivitySkeleton />,
             'leveling/activity/*': <MemberActivitySkeleton />,
+            'leveling/rounds': <RoundsSkeleton />,
+            'leveling/rounds/*': <RoundSkeleton />,
             birthdays: <BirthdaysSkeleton />,
             'bot-look': <BotLookSkeleton />,
             counting: <CountingSkeleton />,

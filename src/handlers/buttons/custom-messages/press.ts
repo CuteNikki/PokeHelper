@@ -7,6 +7,7 @@ import { Button } from 'classes/base/button';
 import { getGuildBirthdayConfiguration } from 'database/birthday';
 import { getCustomMessage } from 'database/customMessages';
 import { getGuildLevelingConfiguration } from 'database/leveling';
+import { getRounds } from 'database/levelingRounds';
 import { getRoleMenu } from 'database/roleMenu';
 import { getTag } from 'database/tags';
 import { getTicketPanel, getTicketType } from 'database/tickets';
@@ -15,7 +16,8 @@ import { getWelcomeMessage } from 'database/welcome';
 import { BIRTHDAY_MESSAGE_ID, birthdayMessageOf } from 'utility/birthday/message';
 import { fetchMember } from 'utility/discord';
 import { getTranslate } from 'utility/i18next';
-import { levelingMessageKind, levelingMessageOf } from 'utility/leveling/messages';
+import { LEVEL_UP, levelingMessageKey, levelingMessageOf } from 'utility/leveling/messages';
+import { findRound, roundKind } from 'utility/leveling/rounds';
 import { logger } from 'utility/logger';
 import { CUSTOM_BUTTON_PREFIX, parseCustomButtonId } from 'utility/messages/build';
 import { buttonsOf, isEmptyContent } from 'utility/messages/content';
@@ -35,10 +37,14 @@ async function findContent(guildId: string, messageId: string): Promise<SlotCont
     const config = await getGuildBirthdayConfiguration(guildId);
     return config && birthdayMessageOf(config).content;
   }
-  const levelingKind = levelingMessageKind(messageId);
-  if (levelingKind) {
+  const levelingKey = levelingMessageKey(messageId);
+  if (levelingKey === LEVEL_UP) {
     const config = await getGuildLevelingConfiguration(guildId);
-    return config && levelingMessageOf(config, levelingKind).content;
+    return config && levelingMessageOf(config.levelUpMessage, 'levelUp').content;
+  }
+  if (levelingKey) {
+    const round = findRound(await getRounds(guildId), levelingKey);
+    return round ? levelingMessageOf(round.message, roundKind(round)).content : null;
   }
   if (messageId.startsWith(TICKET_MESSAGE_ID.panel)) {
     const panel = await getTicketPanel(messageId.slice(TICKET_MESSAGE_ID.panel.length));

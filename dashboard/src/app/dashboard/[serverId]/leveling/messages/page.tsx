@@ -4,7 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { LevelingMessagesPage } from '@/components/leveling-messages-page';
 import { DiscordFonts } from '@/components/site/discord-fonts';
 import { fetchLevelingMessages } from '@/lib/bot';
-import { LEVELING_MESSAGE_KINDS } from '@/lib/leveling';
+import { LEVEL_UP } from '@/lib/leveling';
 import { placeholderDescriptions } from '@/lib/placeholder-descriptions';
 import { getServer, getServerList, orNotFound } from '@/lib/servers';
 import { requireSession } from '@/lib/session';
@@ -32,7 +32,7 @@ export default async function Page({ params, searchParams }: PageProps<'/dashboa
         bot={bot}
         messages={messages}
         descriptions={descriptions}
-        first={LEVELING_MESSAGE_KINDS.find((kind) => kind === message) ?? 'levelUp'}
+        first={typeof message === 'string' && Object.hasOwn(messages.messages, message) ? message : LEVEL_UP}
       />
     </>
   );

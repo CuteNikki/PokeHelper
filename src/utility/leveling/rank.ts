@@ -1,30 +1,45 @@
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, Guild, MessageFlags, userMention, type InteractionEditReplyOptions, type User } from 'discord.js';
+import {
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  escapeMarkdown,
+  Guild,
+  MessageFlags,
+  userMention,
+  type InteractionEditReplyOptions,
+  type User,
+} from 'discord.js';
 
-import { getLevelFromXP, getUserLevelingData, getUserRank, getXPForLevel, type LevelPeriod } from 'database/leveling';
+import type { RoundKind } from 'api/types';
+
+import { getLevelFromXP, getUserLevelingData, getUserRank, getXPForLevel } from 'database/leveling';
+import { getRounds } from 'database/levelingRounds';
 
 import { loadAvatar } from 'utility/canvas';
 import { findMember } from 'utility/discord';
 import { formatNumber } from 'utility/duration';
 import { buttonIcon } from 'utility/emojis';
 import type { Translate } from 'utility/i18next';
-import { nextPeriod, parsePeriodCode, PERIOD_CODES } from 'utility/leveling/leaderboardView';
+import { type Board, boardKey, boardOf, nextBoard, showBoardLabel, xpPeriodOf } from 'utility/leveling/boards';
+import { parsePeriodCode, periodCode } from 'utility/leveling/leaderboardView';
 import { renderRankCard, type LevelProgress } from 'utility/leveling/rankCard';
+import { roundKind, roundName } from 'utility/leveling/rounds';
 import { createResponse, imageWithDescription } from 'utility/response';
 
-/** What a rank message shows: one period's card, or all periods as text. */
+/** What a rank message shows: the card of one leaderboard, or all of them as text. */
 export interface RankView {
-  /** The period of the card, which the text keeps, so switching back shows the same one. */
-  period: LevelPeriod;
+  /** The leaderboard of the card, all-time or a round by what finds it, which the text keeps, so switching back shows the same one. */
+  period: string;
   text: boolean;
 }
 
 /**
- * Custom IDs of the rank message's buttons are `rank:<user>:<a|w|m>:<i|t>`, with the view they lead to, so they work however old
+ * Custom IDs of the rank message's buttons are `rank:<user>:<a|round>:<i|t>`, with the view they lead to, so they work however old
  * the message is. Ones without the last part are from before the text button and lead to the card.
  */
 export const RANK_CUSTOM_ID_PREFIX = 'rank:';
 
-const rankCustomId = (userId: string, view: RankView) => `${RANK_CUSTOM_ID_PREFIX}${userId}:${PERIOD_CODES[view.period]}:${view.text ? 't' : 'i'}`;
+const rankCustomId = (userId: string, view: RankView) => `${RANK_CUSTOM_ID_PREFIX}${userId}:${periodCode(view.period)}:${view.text ? 't' : 'i'}`;
 
 /** The user and view of a rank message's button, or null if it isn't one. */
 export function parseRankCustomId(customId: string): { userId: string; view: RankView } | null {
@@ -35,15 +50,26 @@ export function parseRankCustomId(customId: string): { userId: string; view: Ran
   return { userId, view: { period, text: mode === 't' } };
 }
 
-/** The plain text of each period's progress, for the card's alt text. */
+type Kind = RoundKind | 'allTime';
+const kindOf = (board: Board): Kind => (board ? roundKind(board) : 'allTime');
+/** What the card says it's about. */
+const LABEL_KEYS = {
+  allTime: 'leveling.rank.all',
+  weekly: 'leveling.rank.weekly',
+  monthly: 'leveling.rank.monthly',
+  round: 'leveling.rank.round',
+} as const satisfies Record<Kind, string>;
+/** The plain text of the progress, for the card's alt text. */
 const PLAIN_KEYS = {
   allTime: 'leveling.rank.text.allTimePlain',
   weekly: 'leveling.rank.text.weeklyPlain',
   monthly: 'leveling.rank.text.monthlyPlain',
-} as const satisfies Record<LevelPeriod, string>;
+  round: 'leveling.rank.text.roundPlain',
+} as const satisfies Record<Kind, string>;
 
-/** A member's level progress in a period, at the same place as on the leaderboard, where ties are ordered too. */
-async function getPeriodProgress(guildId: string, userId: string, period: LevelPeriod): Promise<LevelProgress & { xp: number }> {
+/** A member's level progress on a leaderboard, at the same place as there, where ties are ordered too. */
+async function getProgress(guildId: string, userId: string, board: Board): Promise<LevelProgress & { xp: number }> {
+  const period = xpPeriodOf(board);
   const [data, rank] = await Promise.all([getUserLevelingData(guildId, userId, period), getUserRank(guildId, userId, period)]);
   const xp = data?.xp ?? 0;
   const level = getLevelFromXP(xp);
@@ -70,19 +96,19 @@ function modeButton(userId: string, view: RankView, t: Translate) {
 }
 
 /**
- * Someone's rank: one period's card with buttons to the next period and to text, or all three periods as text, like for screen
- * readers, with a button back to the card.
+ * Someone's rank: the card of one leaderboard with buttons to the next one and to text, or all of them as text, like for screen readers,
+ * with a button back to the card.
  */
 export async function buildRank(guild: Guild, user: User, view: RankView, t: Translate): Promise<InteractionEditReplyOptions> {
+  const rounds = await getRounds(guild.id);
   if (view.text) {
-    const progress = (period: LevelPeriod) => getPeriodProgress(guild.id, user.id, period);
-    const [allTime, weekly, monthly] = await Promise.all([progress('allTime'), progress('weekly'), progress('monthly')]);
-    const content = [
-      t('leveling.rank.text.title', { user: userMention(user.id) }),
-      t('leveling.rank.text.allTime', progressValues(allTime, t)),
-      t('leveling.rank.text.weekly', progressValues(weekly, t)),
-      t('leveling.rank.text.monthly', progressValues(monthly, t)),
-    ].join('\n');
+    const lines = await Promise.all(
+      [null, ...rounds].map(async (board) => {
+        const values = progressValues(await getProgress(guild.id, user.id, board), t);
+        return t(`leveling.rank.text.${kindOf(board)}`, { ...values, round: board ? escapeMarkdown(roundName(board, t)) : '' });
+      }),
+    );
+    const content = [t('leveling.rank.text.title', { user: userMention(user.id) }), ...lines].join('\n');
     const row = new ActionRowBuilder<ButtonBuilder>().addComponents(modeButton(user.id, view, t));
     const response = createResponse(content, 'info');
     // Without attachments, so the card is taken off when switching to text
@@ -92,24 +118,25 @@ export async function buildRank(guild: Guild, user: User, view: RankView, t: Tra
   const member = await findMember(guild, user.id);
   const displayName = member?.displayName || user.displayName || user.username;
 
-  const [progress, avatar] = await Promise.all([
-    getPeriodProgress(guild.id, user.id, view.period),
-    loadAvatar(user.displayAvatarURL({ extension: 'png', size: 256 })),
-  ]);
-  const image = await renderRankCard({ displayName, username: user.username, avatar, period: view.period, progress }, t);
-  const description = t('leveling.rank.altText', { user: displayName, progress: t(PLAIN_KEYS[view.period], progressValues(progress, t)) });
+  const board = boardOf(rounds, view.period);
+  const round = board ? roundName(board, t) : '';
+
+  const [progress, avatar] = await Promise.all([getProgress(guild.id, user.id, board), loadAvatar(user.displayAvatarURL({ extension: 'png', size: 256 }))]);
+  const image = await renderRankCard({ displayName, username: user.username, avatar, label: t(LABEL_KEYS[kindOf(board)], { round }), progress }, t);
+  const description = t('leveling.rank.altText', { user: displayName, progress: t(PLAIN_KEYS[kindOf(board)], { ...progressValues(progress, t), round }) });
   const { gallery, file } = imageWithDescription('rank-card.png', image, description);
 
-  const next = nextPeriod(view.period);
-  const periodButton = new ButtonBuilder()
-    .setCustomId(rankCustomId(user.id, { ...view, period: next }))
+  const next = nextBoard(rounds, board);
+  const nextButton = new ButtonBuilder()
+    .setCustomId(rankCustomId(user.id, { ...view, period: boardKey(next) }))
     .setStyle(ButtonStyle.Secondary)
     .setEmoji(buttonIcon('calendar'))
-    .setLabel(t(`leveling.leaderboard.showPeriod.${next}`));
+    .setLabel(showBoardLabel(next, t));
+  const buttons = [...(rounds.length > 0 ? [nextButton] : []), modeButton(user.id, { ...view, period: boardKey(board) }, t)];
 
   return {
-    components: [gallery, new ActionRowBuilder<ButtonBuilder>().addComponents(periodButton, modeButton(user.id, view, t))],
-    // Replacing the card of the period switched from, if there is one
+    components: [gallery, new ActionRowBuilder<ButtonBuilder>().addComponents(buttons)],
+    // Replacing the card switched from, if there is one
     attachments: [],
     files: [file],
     flags: [MessageFlags.IsComponentsV2],

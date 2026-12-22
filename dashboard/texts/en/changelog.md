@@ -4,6 +4,8 @@ What's new in Poke Helper, newest first. Small fixes aren't listed.
 
 ## December 22, 2026
 
+**[Leaderboards](/docs/leveling) that start over whenever you like.** Next to the weekly and monthly one, a server can now have its own rounds, up to 5 in total, such as every 3 days or every 2 weeks. Each has its own name, winner role and announcement, and remembers who won before. Find them under Leveling in the dashboard, or with `/leveling-config rounds`.
+
 **See who was [active](/docs/leveling), over any time.** The new **Activity** page under Leveling in the dashboard shows messages, time in voice and XP for the last 24 hours up to 30 days, or between any two days, with the most active members. Open someone to see each message and whether it earned XP, was on cooldown or was in an ignored channel. What messages say is never stored.
 
 **Tags with a command of their own.** Turn on **Own command** for a [tag](/docs/tags), and members can type `/rules` right away in place of `/tag rules`. Who can use it is set under **Permissions**, like for every other command.

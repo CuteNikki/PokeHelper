@@ -835,9 +835,15 @@
           "options": []
         },
         {
+          "id": "rounds",
+          "name": "rounds",
+          "description": "See, add and change the leaderboards that start over, like the weekly one",
+          "options": []
+        },
+        {
           "id": "reset",
           "name": "reset",
-          "description": "Reset the leveling settings, rewards and multipliers",
+          "description": "Reset the leveling settings, rewards, multipliers and rounds",
           "options": []
         }
       ]
@@ -847,7 +853,7 @@
       "name": "rank",
       "category": "leveling",
       "kind": "slash",
-      "description": "Check the level and XP in the server, all-time, this week and this month.",
+      "description": "Check the level and XP in the server, all-time and in each round.",
       "permissions": null,
       "everywhere": false,
       "options": [
@@ -2250,23 +2256,7 @@
       },
       {
         "label": "Winners Channel",
-        "description": "Where the weekly and monthly winners get announced."
-      },
-      {
-        "label": "Weekly Winner Role",
-        "description": "Goes to whoever earned the most XP each week, and moves on to the next winner when the week resets."
-      },
-      {
-        "label": "Weekly Winner Messages",
-        "description": "Announce the weekly winner when the week starts over."
-      },
-      {
-        "label": "Monthly Winner Role",
-        "description": "Goes to whoever earned the most XP each month, and moves on to the next winner when the month resets."
-      },
-      {
-        "label": "Monthly Winner Messages",
-        "description": "Announce the monthly winner when the month starts over."
+        "description": "Where the winners of rounds get announced."
       },
       {
         "label": "Ignored Channels",

@@ -1,6 +1,6 @@
 import type { Guild, GuildMember, User } from 'discord.js';
 
-import type { LevelingMessage, LevelingMessageKind, LevelingMessages, ResetPeriod, SlotContent } from 'api/types';
+import type { LevelingMessage, LevelingMessageKind, LevelingMessages, RoundInfo, SlotContent } from 'api/types';
 
 import {
   getGuildLevelingConfiguration,
@@ -8,14 +8,15 @@ import {
   getLevelFromXP,
   getUserLevelingData,
   getXPForLevel,
-  LEVELING_MESSAGE_COLUMNS,
   saveLevelingMessages,
 } from 'database/leveling';
+import { getRounds } from 'database/levelingRounds';
 
-import type { GuildLeveling } from 'generated/prisma/client';
+import type { GuildLeveling, LevelingRound } from 'generated/prisma/client';
 import { customEmojiId } from 'utility/emoji';
 import { drawCards, hasCards, postableIn } from 'utility/cards/message';
-import type { Translate } from 'utility/i18next';
+import { getTranslate, type Translate } from 'utility/i18next';
+import { roundKind, roundName } from 'utility/leveling/rounds';
 import { isEmptyContent, withoutSlots } from 'utility/messages/content';
 import { asSlotContent, buildSlotMessage, hasButtonEmoji, inBox, textOf, withoutButtonEmoji } from 'utility/messages/slots';
 import type { ResponsePayload } from 'utility/response';
@@ -24,19 +25,34 @@ import { fillContent, pictureFrom } from 'utility/welcome/content';
 import { placeholderValues, placeholderValuesOf } from 'utility/welcome/message';
 import { defaultRankingLine, defaultRewardsLine, type PlaceholderValues } from 'utility/welcome/placeholders';
 
-/** The announcements of leveling, which the dashboard can change all of. They need no parts of the bot's own: what they're about is in placeholders. */
+/**
+ * The announcements of leveling, which the dashboard can change all of: one for level ups and one for the winner of each round. They need no
+ * parts of the bot's own: what they're about is in placeholders.
+ */
 
-export const LEVELING_MESSAGE_KINDS = ['levelUp', 'weekly', 'monthly'] as const satisfies readonly LevelingMessageKind[];
+export const LEVELING_MESSAGE_KINDS = ['levelUp', 'weekly', 'monthly', 'round'] as const satisfies readonly LevelingMessageKind[];
 
-/** What the buttons of these messages have in their custom IDs in place of a custom message's ID. */
-const MESSAGE_ID: Record<LevelingMessageKind, string> = { levelUp: 'level-up', weekly: 'level-weekly', monthly: 'level-monthly' };
-export const levelingMessageKind = (messageId: string) => LEVELING_MESSAGE_KINDS.find((kind) => MESSAGE_ID[kind] === messageId);
+/** What the level up's message goes by, next to the rounds' IDs. */
+export const LEVEL_UP = 'levelUp';
+
+/** What the buttons of these messages have in their custom IDs in place of a custom message's ID, for a round followed by its ID. */
+const LEVEL_UP_ID = 'level-up';
+const ROUND_ID = 'level-round-';
+/** The same on announcements from when there were only a weekly and a monthly winner. */
+const OLD_IDS: Record<string, string> = { 'level-weekly': 'weekly', 'level-monthly': 'monthly' };
+const messageIdOf = (key: string) => (key === LEVEL_UP ? LEVEL_UP_ID : `${ROUND_ID}${key}`);
+/** Which announcement a button is on: the level up's, or a round's by what finds it, or null when it's on something else. */
+export function levelingMessageKey(messageId: string): string | null {
+  if (messageId === LEVEL_UP_ID) return LEVEL_UP;
+  return messageId.startsWith(ROUND_ID) ? messageId.slice(ROUND_ID.length) : (OLD_IDS[messageId] ?? null);
+}
 
 /** The color of each kind's boxes while none is set. */
 export const LEVELING_MESSAGE_COLORS: Record<LevelingMessageKind, number> = {
   levelUp: ThemeColors.success,
   weekly: ThemeColors.warning,
   monthly: ThemeColors.warning,
+  round: ThemeColors.warning,
 };
 
 /** The only text of the default messages, which is in the server's language while it's null. */
@@ -51,16 +67,13 @@ export function defaultLevelingContent(kind: LevelingMessageKind): SlotContent {
 const defaultTextOf = (kind: LevelingMessageKind, t: Translate) =>
   kind === 'levelUp'
     ? `${t('leveling.levelUp.body', { user: '{user}', level: '{level}' })}\n{level.rewards}`
-    : `${t(`leveling.${kind}Reset.message`, { winner: '{winner}', xp: '{winner.xp}' })}\n{ranking}`;
+    : `${t(`leveling.${kind}Reset.message`, { round: '{round}', winner: '{winner}', xp: '{winner.xp}' })}\n{ranking}`;
 
 /** What the text that wasn't changed says, by its ID. */
 export const levelingDefaultTexts = (kind: LevelingMessageKind, t: Translate): Record<string, string> => ({ [LEVELING_TEXT_ID]: defaultTextOf(kind, t) });
 
-type StoredMessages = Pick<GuildLeveling, (typeof LEVELING_MESSAGE_COLUMNS)[LevelingMessageKind]>;
-
-/** A message as it's stored: the parts of its content, with the line next to them. */
-export function levelingMessageOf(config: StoredMessages, kind: LevelingMessageKind): LevelingMessage {
-  const stored = config[LEVELING_MESSAGE_COLUMNS[kind]];
+/** A message from how it's stored: the parts of its content, with the line next to them. Null is the default one. */
+export function levelingMessageOf(stored: unknown, kind: LevelingMessageKind): LevelingMessage {
   const { line, lineMany, places } = (stored ?? {}) as { line?: unknown; lineMany?: unknown; places?: unknown };
   return {
     content: asSlotContent(stored, [], () => defaultLevelingContent(kind)),
@@ -91,13 +104,16 @@ export const forLevelingKinds = <T>(valueOf: (kind: LevelingMessageKind) => T): 
   levelUp: valueOf('levelUp'),
   weekly: valueOf('weekly'),
   monthly: valueOf('monthly'),
+  round: valueOf('round'),
 });
 
 /**
  * Build a message for someone, in the server's language, with its cards drawn. Pinging is left to whoever sends it.
+ * @param key What its buttons find it by: the level up's, or the round's ID.
  * @param user Who it's about, whose banner a card can have, or null when Discord doesn't know them.
  */
 export async function buildLevelingMessage(
+  key: string,
   kind: LevelingMessageKind,
   content: SlotContent,
   values: PlaceholderValues,
@@ -110,7 +126,7 @@ export async function buildLevelingMessage(
   // One that only had placeholders without a value would be empty, which Discord refuses
   const shown = isEmptyContent(filled) ? fill(defaultLevelingContent(kind)) : filled;
   const drawn = await drawCards(shown, values, t, user);
-  return buildSlotMessage(MESSAGE_ID[kind], drawn.content, texts, {}, LEVELING_MESSAGE_COLORS[kind], drawn.files);
+  return buildSlotMessage(messageIdOf(key), drawn.content, texts, {}, LEVELING_MESSAGE_COLORS[kind], drawn.files);
 }
 
 export interface LevelUp {
@@ -147,12 +163,12 @@ export const levelUpValues = (
 /** The announcement of a level up in a channel. Only the member is pinged. */
 export async function buildLevelUpMessage(
   member: GuildMember,
-  config: StoredMessages,
+  { levelUpMessage }: Pick<GuildLeveling, 'levelUpMessage'>,
   levelUp: LevelUp,
   t: Translate,
   postChannelId: string,
 ): Promise<ResponsePayload> {
-  const message = levelingMessageOf(config, 'levelUp');
+  const message = levelingMessageOf(levelUpMessage, 'levelUp');
   const { line, lineMany } = message;
   const content = postableIn(member.guild, postChannelId, message.content);
   // Their place is only looked up when it's asked for, as everyone on the leaderboard is counted for it
@@ -160,10 +176,10 @@ export async function buildLevelUpMessage(
   const rank = needsRank ? await getLeaderboardPosition(member.guild.id, member.id, 'allTime', 'desc') : null;
   // Nothing else to look up, as the level is the one that was just reached
   const values = levelUpValues(await placeholderValues(member, []), levelUp, rank, message);
-  return { ...(await buildLevelingMessage('levelUp', content, values, t, member.user)), allowedMentions: { users: [member.id] } };
+  return { ...(await buildLevelingMessage(LEVEL_UP, 'levelUp', content, values, t, member.user)), allowedMentions: { users: [member.id] } };
 }
 
-/** Who earned the most XP in a week or month, the winner first. At most as many as a ranking can have. */
+/** Who earned the most XP in a round, the winner first. At most as many as a ranking can have. */
 export interface WinnerRanking {
   top: [RankingEntry, ...RankingEntry[]];
   /** How many earned any XP, and how much together. */
@@ -177,9 +193,10 @@ interface RankingEntry {
   xp: number;
 }
 
-/** What the placeholders say about a week or month. Anyone in the ranking may have left the server. */
+/** What the placeholders say about a round. Anyone in the ranking may have left the server. */
 export async function winnerValues(
   guild: Guild,
+  round: string,
   { top, members, membersXp, roleId }: WinnerRanking,
   { line, places }: LevelingMessage,
 ): Promise<PlaceholderValues> {
@@ -190,35 +207,45 @@ export async function winnerValues(
   };
   const ranking = await Promise.all(top.slice(0, Math.max(places, NAMED_PLACES)).map(valuesOf));
   const { place, ...winner } = ranking[0]!;
-  return { ...winner, winner: { xp: place.xp, totalXp: place.totalXp, roleId, ranking, members, membersXp, line, places } };
+  return { ...winner, winner: { round, xp: place.xp, totalXp: place.totalXp, roleId, ranking, members, membersXp, line, places } };
 }
 
-/** The announcement of who won a week or month in a channel. It pings nobody. */
+/** The announcement of who won a round in a channel. It pings nobody. */
 export async function buildWinnerMessage(
   guild: Guild,
-  config: StoredMessages,
-  period: ResetPeriod,
+  round: LevelingRound,
   ranking: WinnerRanking,
   t: Translate,
   postChannelId: string,
 ): Promise<ResponsePayload> {
-  const message = levelingMessageOf(config, period);
+  const kind = roundKind(round);
+  const message = levelingMessageOf(round.message, kind);
   const content = postableIn(guild, postChannelId, message.content);
-  const values = await winnerValues(guild, ranking, message);
+  const values = await winnerValues(guild, roundName(round, t), ranking, message);
   // Only a card asks for the winner, who may have left
   const user = hasCards(content) ? await guild.client.users.fetch(values.user.id).catch(() => null) : null;
-  return { ...(await buildLevelingMessage(period, content, values, t, user)), allowedMentions: { users: [] } };
+  return { ...(await buildLevelingMessage(round.id, kind, content, values, t, user)), allowedMentions: { users: [] } };
+}
+
+const HISTORY_LANGUAGES = { en: getTranslate('en-US'), de: getTranslate('de') };
+/** What a part of a round's announcement is called in the server's history, in both languages of the dashboard. */
+export function roundMessageLabel(round: RoundInfo, part: string) {
+  const label = (t: Translate) => t(`leveling.rounds.messageParts.${part === 'places' || part === 'line' ? part : 'content'}`, { round: roundName(round, t) });
+  return { en: label(HISTORY_LANGUAGES.en), de: label(HISTORY_LANGUAGES.de) };
 }
 
 /** Take a deleted emoji off the buttons of the announcements, which Discord wouldn't take with it anymore. */
 export async function handleDeletedLevelingEmoji(guildId: string, emojiId: string) {
   const isDeleted = (emoji: string) => customEmojiId(emoji) === emojiId;
-  const config = await getGuildLevelingConfiguration(guildId);
+  const [config, rounds] = await Promise.all([getGuildLevelingConfiguration(guildId), getRounds(guildId)]);
   if (!config) return;
-  const changes: Partial<LevelingMessages> = {};
-  for (const kind of LEVELING_MESSAGE_KINDS) {
-    const message = levelingMessageOf(config, kind);
-    if (hasButtonEmoji(message.content, isDeleted)) changes[kind] = { ...message, content: withoutButtonEmoji(message.content, isDeleted) };
+  const messages = {
+    [LEVEL_UP]: levelingMessageOf(config.levelUpMessage, 'levelUp'),
+    ...Object.fromEntries(rounds.map((round) => [round.id, levelingMessageOf(round.message, roundKind(round))])),
+  };
+  const changes: LevelingMessages = {};
+  for (const [key, message] of Object.entries(messages)) {
+    if (hasButtonEmoji(message.content, isDeleted)) changes[key] = { ...message, content: withoutButtonEmoji(message.content, isDeleted) };
   }
   if (Object.keys(changes).length > 0) await saveLevelingMessages(guildId, changes, () => true);
 }

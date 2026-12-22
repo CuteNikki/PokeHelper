@@ -461,26 +461,9 @@ model GuildLeveling {
   multipliers      LevelingMultiplier[]
 
   // Winners
-  // Where winners are announced. Without one, they aren't announced
+  // Where the winners of rounds are announced. Without one, they aren't announced
   winnersChannelId String?
-
-  // Weekly winner
-  weeklyReward        String? // roleId of the weekly reward
-  // Whether the weekly winner is announced. The reset and the role happen either way
-  weeklyResetMessages Boolean   @default(true)
-  weeklyLastResetAt   DateTime?
-  weeklyLastWinner    String? // userId of the last weekly winner
-  weeklyWinnerRole    String? // the role the last weekly winner got, which is taken away at the next reset even if the setting changed
-  weeklyMessage       Json? // what the announcement is made of, like levelUpMessage
-
-  // Monthly winner
-  monthlyReward        String? // roleId of the monthly reward
-  // Whether the monthly winner is announced. The reset and the role happen either way
-  monthlyResetMessages Boolean   @default(true)
-  monthlyLastResetAt   DateTime?
-  monthlyLastWinner    String? // userId of the last monthly winner
-  monthlyWinnerRole    String? // the role the last monthly winner got, which is taken away at the next reset even if the setting changed
-  monthlyMessage       Json? // what the announcement is made of, like levelUpMessage
+  rounds           LevelingRound[]
 
   // Filters
   ignoredChannels String[] @default([]) // messages here don't earn XP
@@ -494,6 +477,60 @@ model GuildLeveling {
 
   // Indexes
   @@index([levelUpChannelId])
+}
+
+enum RoundUnit {
+  days
+  weeks
+  months
+}
+
+// A leaderboard that starts over, with a winner each time. Its XP is the sum of its days, so nothing is deleted then
+model LevelingRound {
+  id       String        @id @default(cuid())
+  guildId  String
+  leveling GuildLeveling @relation(fields: [guildId], references: [guildId], onDelete: Cascade)
+
+  // Null is a name by its length, like Weekly, in the language of whoever reads it
+  name String?
+  // How long it is, like 3 days. Weeks start on Mondays and months on the 1st
+  every Int
+  unit  RoundUnit
+  // The first day of the one going on, at 00:00 UTC
+  startedAt DateTime
+
+  // The role of the winner, which moves on to the next one
+  roleId   String?
+  // Whether the winner is announced. The round starts over and the role moves on either way
+  announce Boolean @default(true)
+  // What the announcement is made of, like levelUpMessage
+  message  Json?
+
+  results LevelingRoundResult[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([guildId])
+}
+
+// A round that ended, and who won it
+model LevelingRoundResult {
+  roundId String
+  round   LevelingRound @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  from    DateTime
+  // The first moment after it
+  to      DateTime
+
+  // Null when nobody earned XP, or once the winner deleted their data
+  winnerId String?
+  // What the winner earned. Null for wins from before it was noted
+  xp       Int?
+  // The role they got, which is taken away at the end of the next round even if the setting changed
+  roleId   String?
+
+  @@id([roundId, from])
+  @@index([winnerId])
 }
 
 model GuildLevelingReward {

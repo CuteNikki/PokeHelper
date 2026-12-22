@@ -16,7 +16,7 @@ The bot only stores what its features need. Everything is tied to Discord IDs, w
 
 **About you**
 
-- **Leveling:** your XP in each server, all time and for the current week and month. While leveling is on, also each message you send there, with its ID, channel and time, whether it earned XP, how much, and if not, why, like the wait between two messages. What the message says isn't stored. The same goes for your time in voice: the channel, from when to when, and whether it earned XP or not, like when you were alone or deafened. Your messages, minutes in voice and XP are also added up per day. With this, XP can be ranked over any time, and you and the server's staff can see how it was earned.
+- **Leveling:** your XP in each server, and which rounds of its leaderboard you won, like a week: from when to when, with how much XP, and the role you got for it. While leveling is on, also each message you send there, with its ID, channel and time, whether it earned XP, how much, and if not, why, like the wait between two messages. What the message says isn't stored. The same goes for your time in voice: the channel, from when to when, and whether it earned XP or not, like when you were alone or deafened. Your messages, minutes in voice and XP are also added up per day. With this, XP can be ranked over any time, and you and the server's staff can see how it was earned.
 - **Counting:** how many numbers you counted and how many mistakes you made in each server, when you last counted, and the numbers you counted in each run, with their message IDs.
 - **Birthdays:** your birthday, your timezone if you set one, whether your age is shown, and the servers it's announced in. You set this yourself with `/birthday`.
 - **Friend codes:** the codes you add for the Nintendo Switch and Pokémon games. You add them yourself with `/friendcode set`, and anyone using the bot can look them up.
@@ -31,7 +31,7 @@ The bot only stores what its features need. Everything is tied to Discord IDs, w
 - **Away status:** whether you're away with `/afk`, since when and why, and the messages that mentioned you meanwhile, with who sent them and where, so you can be sent the list when you're back. If you mention someone who's away, your message is noted for them the same way. This is the same in every server.
 - **How you use the bot:** how often you used each of its commands, buttons, menus and popups, per server and day, without what you entered. A server's staff see the members who used it most on the server's insights page in the dashboard.
 - **Changes to a server:** when you change a server's settings or things like role menus and giveaways, in Discord or on the dashboard, who did it, when, and what was changed, with the names of channels, roles and members as they were then. A server's staff see this on the server's history page in the dashboard.
-- **Roles the bot gave you**, like a birthday role or the weekly or monthly leveling role, so it can take them away again.
+- **Roles the bot gave you**, like a birthday role or the role for winning a round of the leveling leaderboard, so it can take them away again.
 
 - **Leaderboards on the website:** whether you hid yourself there with `/privacy`.
 
@@ -117,7 +117,7 @@ The bot's developer can see every server the bot is on, on a page of the dashboa
 - **Action counts** stay until you delete your data with `/privacy`, which deletes the counts of actions you did and the ones done with you, as they aren't tied to one server.
 - **Hiding yourself** on the website's leaderboards lasts until you show yourself again, or delete your data with `/privacy`, which also deletes this choice.
 - **Temporary voice channels** are forgotten once they're deleted. Saved settings for your next channel stay until you delete them with `/privacy`.
-- **Messages and time in voice stored for leveling** are kept for 90 days, and what they add up to per day until the server's data is deleted. Deleting your data with `/privacy` deletes both.
+- **Messages and time in voice stored for leveling** are kept for 90 days, and what they add up to per day until the server's data is deleted. Deleting your data with `/privacy` deletes both. The rounds you won are kept until the server's staff delete the round or the server's data is deleted, and deleting your data with `/privacy` removes your name from them.
 - **Usage** by the hour is kept for 30 days, and by the day until the server's data is deleted. How often you used the bot is kept for 90 days, and deleting your data with `/privacy` deletes it.
 - **Changes to a server** are kept for 90 days. Deleting your data with `/privacy` deletes the ones you made.
 - **The bot's own log** is kept for 14 days.

@@ -13,6 +13,7 @@ export function cardWords(kind: CardKind, t: Translate): CardWords {
       return { label: t('welcome.card.levelUp'), member: t('welcome.card.level'), progress: t('welcome.card.levelProgress') };
     case 'weekly':
     case 'monthly':
+    case 'round':
       return { label: t(`welcome.card.${kind}`), member: t('welcome.card.level'), bigNumber: { value: '{winner.xp}', label: t('welcome.card.xp') } };
     case 'birthday':
       return { label: t('welcome.card.birthday'), member: '{age.text}', bigNumber: { value: '{age}', label: t('welcome.card.years') } };
@@ -49,6 +50,7 @@ export function cardStarts(kind: CardKind, t: Translate): CardStarts {
       };
     case 'weekly':
     case 'monthly':
+    case 'round':
       return { progress: wayToNext(level), bigNumber: words.bigNumber!, chips: [level, '{winner.xp} XP'] };
     case 'birthday':
       return { progress: wayToNext(level), bigNumber: words.bigNumber!, chips: ['{server.name}', level] };

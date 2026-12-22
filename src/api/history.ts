@@ -7,6 +7,7 @@ import { getTagPage } from 'api/tags';
 import { getGiveawayList, getGiveawayPage } from 'api/giveaways';
 import { getLeveling } from 'api/leveling';
 import { getLevelingMessages } from 'api/levelingMessages';
+import { getRoundPage } from 'api/levelingRounds';
 import { getLogSettings } from 'api/logs';
 import { membersOf } from 'api/people';
 import { getRoleMenuList, getRoleMenuPage } from 'api/roleMenus';
@@ -17,7 +18,7 @@ import { getSocialAlertPage } from 'api/socialAlerts';
 import { getStats } from 'api/statsChannels';
 import { getTempVoice } from 'api/tempVoice';
 import { getTicketPanelList, getTicketPanelPage, getTicketTypePage } from 'api/tickets';
-import type { ChangeAction, ChangeEntryInfo, ChangeField, HistoryAnswer } from 'api/types';
+import type { ChangeAction, ChangeEntryInfo, ChangeField, HistoryAnswer, LevelingMessagesAnswer } from 'api/types';
 import { getWelcome } from 'api/welcome';
 
 import { changeEntryFacets, listChangeEntries } from 'database/history';
@@ -25,6 +26,7 @@ import { changeEntryFacets, listChangeEntries } from 'database/history';
 import { settingLabel } from 'settings/index';
 
 import { diffSettings, recordChange } from 'utility/history';
+import { roundMessageLabel } from 'utility/leveling/messages';
 
 /** How many changes a page of the history shows. */
 const PAGE_SIZE = 20;
@@ -68,6 +70,7 @@ const ITEMS: Record<string, Snapshot> = {
   'ticket-types': getTicketTypePage,
   messages: getCustomMessagePage,
   tags: getTagPage,
+  'leveling-rounds': getRoundPage,
   'social-alerts': getSocialAlertPage,
 };
 
@@ -102,7 +105,7 @@ export async function withHistory(
       area: page,
       action: 'changed',
       item: action ? itemNameOf(after) : null,
-      fields: fields.map(withoutSettingsKey).map(named(page)),
+      fields: fields.map(withoutSettingsKey).map(named(page)).map(namedByRound(after)),
     });
   }
   return after;
@@ -115,6 +118,15 @@ const withoutSettingsKey = (field: ChangeField): ChangeField => ({ ...field, key
 const named =
   (page: string) =>
   (field: ChangeField): ChangeField => ({ ...field, label: field.label ?? settingLabel(page, field.key) });
+
+/** The winners' announcements by the name of their round, as its ID says nothing. */
+const namedByRound =
+  (answer: unknown) =>
+  (field: ChangeField): ChangeField => {
+    const [, key, part] = field.key.split('.');
+    const round = (answer as Partial<LevelingMessagesAnswer>).rounds?.find(({ id }) => id === key);
+    return round && part ? { ...field, label: roundMessageLabel(round, part) } : field;
+  };
 
 const asPage = (value: string | null) => {
   const page = Number(value ?? 1);

@@ -32,6 +32,7 @@ async function exampleFor(access: Access, kind: CardKind, card: Card): Promise<{
     case 'levelUp':
     case 'weekly':
     case 'monthly':
+    case 'round':
       return { values: await levelingCardValues(access, kind), user };
     case 'birthday':
       return { values: birthdayExample(await placeholderValues(member, cardTexts(card)), null), user };

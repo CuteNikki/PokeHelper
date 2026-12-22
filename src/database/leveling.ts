@@ -3,17 +3,11 @@ import { ensureGuild } from 'database/guild';
 import { prisma } from 'database/index';
 import { noteMessage, noteVoiceMinute, type XpSource } from 'database/levelingTracking';
 
-import type { LevelingMessage, LevelingMessageKind, LevelingMessages, LevelingSettings } from 'api/types';
+import type { LevelingMessages, LevelingSettings } from 'api/types';
 
-import { type GuildLeveling, type MultiplierTarget, Prisma } from 'generated/prisma/client';
-import { currentSpan, endedPeriods, type PeriodSpan } from 'utility/leveling/rules';
-
-/** Where each message is stored, which {@link saveLevelingMessages} writes. */
-export const LEVELING_MESSAGE_COLUMNS = { levelUp: 'levelUpMessage', weekly: 'weeklyMessage', monthly: 'monthlyMessage' } as const satisfies Record<
-  LevelingMessageKind,
-  keyof GuildLeveling
->;
-type MessageColumn = (typeof LEVELING_MESSAGE_COLUMNS)[LevelingMessageKind];
+import { type GuildLeveling, type LevelingRound, type MultiplierTarget, Prisma } from 'generated/prisma/client';
+import { defaultRounds, restartOf, type Span } from 'utility/leveling/rounds';
+import { calendarSpan } from 'utility/leveling/rules';
 
 // Pure, so what has no database, like drawing a card, can use them too
 export { getLevelFromXP, getXPForLevel } from 'utility/leveling/xp';
@@ -25,22 +19,23 @@ export const getGuildLevelingConfiguration = async (guildId: string) =>
   });
 
 const WITH_LISTS = { rewards: true, multipliers: true } as const;
+/** What a server's settings start with: a round for the week and one for the month. */
+const newConfiguration = (guildId: string) => ({ guildId, rounds: { create: defaultRounds(new Date()) } });
 
-export const updateGuildLevelingConfiguration = async (guildId: string, query: Partial<Omit<GuildLeveling, 'guildId' | MessageColumn>>) =>
-  loadOrMake(() => prisma.guildLeveling.upsert({ where: { guildId }, update: query, create: { guildId, ...query }, include: WITH_LISTS }));
+export const updateGuildLevelingConfiguration = async (guildId: string, query: Partial<Omit<GuildLeveling, 'guildId' | 'levelUpMessage'>>) =>
+  loadOrMake(() => prisma.guildLeveling.upsert({ where: { guildId }, update: query, create: { ...newConfiguration(guildId), ...query }, include: WITH_LISTS }));
 
-// Rewards and multipliers go along through the database. Nothing to delete, like when reset twice, is fine
+// Rewards, multipliers and rounds with who won them go along through the database. Nothing to delete, like when reset twice, is fine
 export const deleteGuildLevelingConfiguration = async (guildId: string) => prisma.guildLeveling.deleteMany({ where: { guildId } });
 
-/** Which XP: all of it, or what was earned since the last weekly or monthly reset. */
+/** What the leaderboards across servers are about: all XP, or this calendar week's or month's, which is the same for every server. */
 export type LevelPeriod = 'allTime' | 'weekly' | 'monthly';
-/** The periods that start over, each with a winner. */
-export type ResetPeriod = Exclude<LevelPeriod, 'allTime'>;
-/** Which XP a leaderboard is about: all of it, this week's or month's, or a certain one's, like the one that just ended. */
-export type XpPeriod = LevelPeriod | PeriodSpan;
+export type CalendarPeriod = Exclude<LevelPeriod, 'allTime'>;
+/** Which XP counts: all of it, this calendar week's or month's, or what was earned in a time, like a round. */
+export type XpPeriod = LevelPeriod | Span;
 
 /**
- * Add XP to someone's all-time XP, and note the message or minute in voice it's from, which weeks and months are summed up from, all at
+ * Add XP to someone's all-time XP, and note the message or minute in voice it's from, which rounds are summed up from, all at
  * once, so what's noted always adds up to the XP. Returns the all-time XP.
  * @param baseXp How much of it there would be without multipliers, which the leaderboards across servers go by.
  */
@@ -57,14 +52,14 @@ export async function addXpToUser(guildId: string, userId: string, xpToAdd: numb
 }
 
 /**
- * The XP of everyone in these guilds in a period, to select from: a row per guild and member who earned any in it. A week or month is the sum
- * of its days.
+ * The XP of everyone in these guilds in a period, to select from: a row per guild and member who earned any in it. All but all-time is the
+ * sum of its days.
  */
 function xpIn(guildIds: string[], period: XpPeriod): Prisma.Sql {
   if (period === 'allTime') {
     return Prisma.sql`(SELECT "guildId", "userId", "xp", "baseXp" FROM "UserLeveling" WHERE "guildId" = ANY(${guildIds})) AS "earned"`;
   }
-  const { from, to } = typeof period === 'string' ? currentSpan(period, new Date()) : period;
+  const { from, to } = typeof period === 'string' ? calendarSpan(period, new Date()) : period;
   // Times go in as text, as a timestamp without a time zone then takes the UTC time as it's written
   return Prisma.sql`(
     SELECT "guildId", "userId", SUM("xp") AS "xp", SUM("baseXp") AS "baseXp" FROM "LevelingDay"
@@ -116,42 +111,25 @@ export const getUserRank = async (guildId: string, userId: string, period: XpPer
   (await getLeaderboardPosition(guildId, userId, period, 'desc')) ?? (await getTotalUsersWithXP(guildId, period)) + 1;
 
 /**
- * Start the weeks and months that ended while leveling was off over, now, without a winner, as the resets skip servers where it's off. The
- * week or month it was turned off in goes on, so turning it off and on again doesn't lose what was earned in it.
- * @param before The settings while leveling was off, or none for a server setting it up, which starts both now.
- * @returns The new start of each period that started over, to save with the settings.
+ * Start the rounds that ended while leveling was off over, now, without a winner, as rounds don't end on servers where it's off. The ones it
+ * was turned off in go on, so turning it off and on again doesn't lose what was earned in them.
  */
-function restartEndedPeriods(before: GuildLeveling | null, now: Date) {
-  const periods: readonly ResetPeriod[] = before ? endedPeriods(before, now) : ['weekly', 'monthly'];
-  return { ...(periods.includes('weekly') && { weeklyLastResetAt: now }), ...(periods.includes('monthly') && { monthlyLastResetAt: now }) };
+async function restartEndedRounds(tx: Prisma.TransactionClient, guildId: string, now: Date) {
+  for (const round of await tx.levelingRound.findMany({ where: { guildId } })) {
+    const startedAt = restartOf(round, now);
+    if (startedAt.getTime() !== round.startedAt.getTime()) await tx.levelingRound.update({ where: { id: round.id }, data: { startedAt } });
+  }
 }
 
-/** Turn leveling on. Weeks and months that ended while it was off start over now, see {@link restartEndedPeriods}. */
+/** Turn leveling on. Rounds that ended while it was off start over now, see {@link restartEndedRounds}. */
 export const enableGuildLeveling = (guildId: string) =>
   prisma.$transaction(async (tx) => {
-    // One at a time, so the periods aren't started over twice
+    // One at a time, so the rounds aren't started over twice
     await tx.$queryRaw`SELECT 1 FROM "GuildLeveling" WHERE "guildId" = ${guildId} FOR UPDATE`;
     const before = await tx.guildLeveling.findUnique({ where: { guildId } });
     if (before?.enabled) return;
-    const started = restartEndedPeriods(before, new Date());
-    await tx.guildLeveling.upsert({ where: { guildId }, update: { enabled: true, ...started }, create: { guildId, enabled: true, ...started } });
-  });
-
-/** Record who won the week or month that ended, and that its reset is done. The new one starts from zero by itself, as it's other days. */
-export const recordReset = (guildId: string, period: ResetPeriod, winnerId: string | null, winnerRole: string | null) =>
-  prisma.guildLeveling.update({
-    where: { guildId },
-    data:
-      period === 'weekly'
-        ? { weeklyLastWinner: winnerId, weeklyWinnerRole: winnerRole, weeklyLastResetAt: new Date() }
-        : { monthlyLastWinner: winnerId, monthlyWinnerRole: winnerRole, monthlyLastResetAt: new Date() },
-  });
-
-export const getActiveLevelingConfigs = () =>
-  prisma.guildLeveling.findMany({
-    where: {
-      enabled: true,
-    },
+    if (before) await restartEndedRounds(tx, guildId, new Date());
+    await tx.guildLeveling.upsert({ where: { guildId }, update: { enabled: true }, create: { ...newConfiguration(guildId), enabled: true } });
   });
 
 /** The configurations of every guild where leveling and voice XP are on, with what giving XP needs. */
@@ -164,14 +142,14 @@ export const getVoiceLevelingConfigs = () =>
 /** Get a guild's leveling configuration, creating the default one, which has leveling turned off, if there's none yet. */
 export async function getOrCreateGuildLevelingConfiguration(guildId: string) {
   await ensureGuild(guildId);
-  return loadOrMake(() => prisma.guildLeveling.upsert({ where: { guildId }, update: {}, create: { guildId }, include: WITH_LISTS }));
+  return loadOrMake(() => prisma.guildLeveling.upsert({ where: { guildId }, update: {}, create: newConfiguration(guildId), include: WITH_LISTS }));
 }
 
 type LevelingConfiguration = Prisma.GuildLevelingGetPayload<{ include: typeof WITH_LISTS }>;
 
 /**
  * Save all settings at once, unless they were changed since they were loaded. Only what's different in the lists is touched, so the rest
- * keeps its order. Turning leveling on starts the weeks and months that ended while it was off over, like {@link enableGuildLeveling}.
+ * keeps its order. Turning leveling on starts the rounds that ended while it was off over, like {@link enableGuildLeveling}.
  * @param isCurrent Whether the saved settings are still the ones that were loaded.
  * @returns Whether they were saved.
  */
@@ -183,8 +161,8 @@ export const saveLevelingSettings = async (guildId: string, settings: LevelingSe
     if (!before || !isCurrent(before)) return false;
 
     const { rewards, channelMultipliers, roleMultipliers, ...columns } = settings;
-    const started = settings.enabled && !before.enabled ? restartEndedPeriods(before, new Date()) : {};
-    await tx.guildLeveling.update({ where: { guildId }, data: { ...columns, ...started } });
+    if (settings.enabled && !before.enabled) await restartEndedRounds(tx, guildId, new Date());
+    await tx.guildLeveling.update({ where: { guildId }, data: columns });
 
     const isKept = (saved: { roleId: string; level: number }) => rewards.some(({ roleId, level }) => roleId === saved.roleId && level === saved.level);
     await tx.guildLevelingReward.deleteMany({ where: { id: { in: before.rewards.filter((reward) => !isKept(reward)).map(({ id }) => id) } } });
@@ -209,22 +187,26 @@ export const saveLevelingSettings = async (guildId: string, settings: LevelingSe
     return true;
   });
 
+/** The settings with the rounds, which have an announcement each. */
+export type ConfigurationWithRounds = GuildLeveling & { rounds: LevelingRound[] };
+
 /**
  * Save the announcements, each with its other settings next to the parts of its content, unless they were changed since they were loaded.
+ * @param messages The level up's as levelUp, and the rounds' by their IDs.
  * @param isCurrent Whether the saved messages are still the ones that were loaded.
  * @returns Whether they were saved.
  */
-export const saveLevelingMessages = async (guildId: string, messages: Partial<LevelingMessages>, isCurrent: (config: GuildLeveling) => boolean) =>
+export const saveLevelingMessages = async (guildId: string, messages: LevelingMessages, isCurrent: (config: ConfigurationWithRounds) => boolean) =>
   prisma.$transaction(async (tx) => {
     // One at a time, so two pages can't both find the messages unchanged
     await tx.$queryRaw`SELECT 1 FROM "GuildLeveling" WHERE "guildId" = ${guildId} FOR UPDATE`;
-    const before = await tx.guildLeveling.findUnique({ where: { guildId } });
+    const before = await tx.guildLeveling.findUnique({ where: { guildId }, include: { rounds: true } });
     if (!before || !isCurrent(before)) return false;
-    const columns = (Object.entries(messages) as [LevelingMessageKind, LevelingMessage][]).map(([kind, { content, ...rest }]) => [
-      LEVELING_MESSAGE_COLUMNS[kind],
-      { ...content, ...rest },
-    ]);
-    await tx.guildLeveling.update({ where: { guildId }, data: Object.fromEntries(columns) as Prisma.GuildLevelingUpdateInput });
+    for (const [key, { content, ...rest }] of Object.entries(messages)) {
+      const message = { ...content, ...rest } as unknown as Prisma.InputJsonObject;
+      if (key === 'levelUp') await tx.guildLeveling.update({ where: { guildId }, data: { levelUpMessage: message } });
+      else await tx.levelingRound.updateMany({ where: { id: key, guildId }, data: { message } });
+    }
     return true;
   });
 

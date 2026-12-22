@@ -7,6 +7,7 @@ import { Crown } from '@/components/leaderboard/crown';
 import { initialsOf } from '@/components/server-icon';
 import type { Locale } from '@/i18n/locales';
 import { fetchCounting, fetchGlobalLeaderboard, fetchGlobalLeveling, fetchLeaderboard } from '@/lib/bot';
+import { roundPeriodName } from '@/lib/rounds';
 import { CARD, Column, frame, heading, MUTED, ONE_LINE, Portrait, Row, TEXT } from '@/share/parts';
 import { discordPicture, drawable } from '@/share/render';
 import { COLORS } from '@/share/scene';
@@ -166,16 +167,18 @@ export async function globalLeveling(locale: Locale, query: Query) {
 
 /** Who has the most XP on a server. */
 export async function serverLeveling(locale: Locale, serverId: string, query: Query) {
-  const [t, format, { server, period, total, entries }] = await Promise.all([
+  const [t, tRounds, format, { server, rounds, round, total, entries }] = await Promise.all([
     getTranslations({ locale, namespace: 'leaderboard' }),
+    getTranslations({ locale, namespace: 'rounds' }),
     getFormatter({ locale }),
     fetchLeaderboard(serverId, { period: query('period'), page: null }, null),
   ]);
+  const shown = rounds.find(({ id }) => id === round);
   return board({
     locale,
     server,
     title: drawable(server.name),
-    about: joined(t('boards.leveling'), t(`periods.${period}`), t('people', { count: total })),
+    about: joined(t('boards.leveling'), shown ? drawable(roundPeriodName(shown, t, tRounds)) : t('periods.allTime'), t('people', { count: total })),
     places: entries.map(({ person, level, xp }) => ({ who: person, value: t('level', { level }), detail: t('xp', { xp: format.number(xp) }) })),
   });
 }

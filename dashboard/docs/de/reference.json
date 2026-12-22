@@ -835,9 +835,15 @@
           "options": []
         },
         {
+          "id": "rounds",
+          "name": "runden",
+          "description": "Sieh, füg hinzu und ändere die Bestenlisten, die neu anfangen, wie die wöchentliche",
+          "options": []
+        },
+        {
           "id": "reset",
           "name": "zurücksetzen",
-          "description": "Setz die Einstellungen, Belohnungen und Multiplikatoren fürs Leveln zurück",
+          "description": "Setz die Einstellungen, Belohnungen, Multiplikatoren und Runden fürs Leveln zurück",
           "options": []
         }
       ]
@@ -847,7 +853,7 @@
       "name": "rang",
       "category": "leveling",
       "kind": "slash",
-      "description": "Level und XP auf dem Server, insgesamt, diese Woche und diesen Monat",
+      "description": "Level und XP auf dem Server, insgesamt und in jeder Runde",
       "permissions": null,
       "everywhere": false,
       "options": [
@@ -2250,23 +2256,7 @@
       },
       {
         "label": "Sieger-Kanal",
-        "description": "Wo die Wochen- und Monatssieger angekündigt werden."
-      },
-      {
-        "label": "Rolle für den Wochensieger",
-        "description": "Bekommt, wer in der Woche die meisten XP gesammelt hat, und wandert beim Wochen-Reset zum nächsten Sieger."
-      },
-      {
-        "label": "Nachrichten zum Wochensieger",
-        "description": "Den Wochensieger ankündigen, wenn die Woche neu anfängt."
-      },
-      {
-        "label": "Rolle für den Monatssieger",
-        "description": "Bekommt, wer im Monat die meisten XP gesammelt hat, und wandert beim Monats-Reset zum nächsten Sieger."
-      },
-      {
-        "label": "Nachrichten zum Monatssieger",
-        "description": "Den Monatssieger ankündigen, wenn der Monat neu anfängt."
+        "description": "Wo angekündigt wird, wer eine Runde gewonnen hat."
       },
       {
         "label": "Ignorierte Kanäle",
