@@ -1,4 +1,4 @@
-import type { GlobalBoard, GlobalLevelingAnswer, PublicLeaderboardAnswer } from 'bot/api';
+import type { GlobalBoard, GlobalLevelingAnswer, PublicBoard, PublicLeaderboardAnswer } from 'bot/api';
 
 type Period = PublicLeaderboardAnswer['period'];
 
@@ -14,6 +14,9 @@ export const GLOBAL_PATH = '/leaderboard';
 export const GLOBAL_LEVELING_PATH = `${GLOBAL_PATH}/leveling`;
 export const leaderboardPath = (serverId: string) => `${GLOBAL_PATH}/${serverId}`;
 export const countingPath = (serverId: string) => `${leaderboardPath(serverId)}/counting`;
+
+/** Where each of a server's leaderboards is. */
+export const BOARD_PATHS: Record<PublicBoard, (serverId: string) => string> = { leveling: leaderboardPath, counting: countingPath };
 
 /** An address with only what isn't the default in it. */
 function withQuery(path: string, page: number, choice: Record<string, string> = {}) {

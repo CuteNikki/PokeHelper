@@ -2489,6 +2489,16 @@
       "loggedOut": "Log in to find yourself.",
       "logIn": "Log in"
     },
+    "search": {
+      "button": "Find a server",
+      "about": "Search the servers with a leaderboard here.",
+      "placeholder": "Search by the server's name",
+      "biggest": "Biggest servers",
+      "found": "{count, plural, one {# server} other {# servers}} found",
+      "members": "{count, plural, one {# member} other {# members}}",
+      "none": "No server with that name has a leaderboard here.",
+      "failed": "The servers couldn't be loaded. Try again in a moment."
+    },
     "pages": {
       "label": "Pages",
       "previous": "Previous",

@@ -55,6 +55,7 @@ import type {
   GlobalLevelingAnswer,
   PublicCountingAnswer,
   PublicLeaderboardAnswer,
+  PublicServersAnswer,
   GiveawayAnswer,
   GiveawayCreateAnswer,
   GiveawayCreateInput,
@@ -191,6 +192,8 @@ export function fetchGlobalLeveling({ board, period, page }: { board: string | n
   const query = new URLSearchParams({ ...(board && { board }), ...(period && { period }), ...(page && { page }) });
   return ask<GlobalLevelingAnswer>(userId, `/leaderboards/leveling?${query}`);
 }
+/** The servers with a leaderboard on the website, by name. */
+export const fetchPublicServers = (search: string) => ask<PublicServersAnswer>(null, `/leaderboards/servers?${new URLSearchParams({ search })}`);
 /** Every server the bot is on, which only its developers get. */
 export const fetchAdminServers = (userId: string) => ask<AdminServersAnswer>(userId, '/admin/servers');
 export const fetchAdminUsage = (userId: string, range: InsightsRange) => ask<AdminUsageAnswer>(userId, `/admin/usage?range=${range}`);

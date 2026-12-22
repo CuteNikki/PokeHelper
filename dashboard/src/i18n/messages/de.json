@@ -128,7 +128,7 @@
       }
     },
     "setup": {
-      "title": "Nichts zum Auswendig\u00adlernen.",
+      "title": "Nichts zum Auswendig­lernen.",
       "highlight": "Klick an, was du willst.",
       "add": {
         "title": "Hol ihn auf deinen Server",
@@ -2488,6 +2488,16 @@
       "notOnIt": "Du bist noch nicht auf dieser Bestenliste.",
       "loggedOut": "Melde dich an, um dich zu finden.",
       "logIn": "Anmelden"
+    },
+    "search": {
+      "button": "Server finden",
+      "about": "Durchsuche die Server, die hier eine Rangliste haben.",
+      "placeholder": "Nach dem Namen des Servers suchen",
+      "biggest": "Größte Server",
+      "found": "{count, plural, one {# Server} other {# Server}} gefunden",
+      "members": "{count, plural, one {# Mitglied} other {# Mitglieder}}",
+      "none": "Kein Server mit diesem Namen hat hier eine Rangliste.",
+      "failed": "Die Server konnten nicht geladen werden. Versuch es gleich noch mal."
     },
     "pages": {
       "label": "Seiten",

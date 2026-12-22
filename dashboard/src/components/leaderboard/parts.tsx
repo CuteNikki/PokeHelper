@@ -4,13 +4,14 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 
+import { ServerSearch } from '@/components/leaderboard/server-search';
 import { Tabs } from '@/components/leaderboard/tabs';
 import { Hero } from '@/components/scene/hero';
 import { PeekingMascot } from '@/components/scene/peeking-mascot';
 import { ServerIcon } from '@/components/server-icon';
 import { Button } from '@/components/ui/button';
 import { guidePath } from '@/lib/docs';
-import { countingPath, GLOBAL_LEVELING_PATH, GLOBAL_PATH, leaderboardPath } from '@/lib/leaderboard';
+import { BOARD_PATHS, GLOBAL_LEVELING_PATH, GLOBAL_PATH } from '@/lib/leaderboard';
 import { order } from '@/lib/order';
 import { pageNumbers } from '@/lib/pagination';
 import { getSession } from '@/lib/session';
@@ -21,7 +22,6 @@ const ENTER = 'reveal-load group-data-settled/entrance:animate-none';
 const LINK = 'shrink-0 font-medium text-primary underline-offset-4 hover:underline dark:text-foreground';
 
 const GLOBAL_PATHS: Record<PublicBoard, string> = { counting: GLOBAL_PATH, leveling: GLOBAL_LEVELING_PATH };
-const BOARD_PATHS: Record<PublicBoard, (serverId: string) => string> = { leveling: leaderboardPath, counting: countingPath };
 
 /**
  * A server's leaderboard, with the way to its other ones if there are any.
@@ -47,14 +47,17 @@ export async function ServerStage({
       raised={raised || boards.length > 1}
       heading={
         <>
-          <Link
-            href={GLOBAL_PATHS[board]}
-            prefetch={false}
-            className={`${ENTER} mb-4 -ml-1 inline-flex items-center gap-1 rounded-md text-sm font-medium text-foreground/75 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring`}
-          >
-            <ChevronLeft className='size-4' />
-            {t('allServers')}
-          </Link>
+          <div className={`${ENTER} mb-4 flex items-center justify-between gap-3`}>
+            <Link
+              href={GLOBAL_PATHS[board]}
+              prefetch={false}
+              className={`-ml-1 inline-flex items-center gap-1 rounded-md text-sm font-medium text-foreground/75 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring`}
+            >
+              <ChevronLeft className='size-4' />
+              {t('allServers')}
+            </Link>
+            <ServerSearch board={board} />
+          </div>
           <header style={order(1)} className={`${ENTER} flex items-center gap-4 sm:gap-5`}>
             <ServerIcon name={server.name} icon={server.icon} className='size-16 rounded-2xl text-xl shadow-lg sm:size-20' />
             <div className='min-w-0'>
@@ -96,11 +99,12 @@ export async function GlobalStage({ board, about, children }: { board: PublicBoa
         </>
       }
     >
-      <div style={order(2)} className={`${ENTER} mb-3`}>
+      <div style={order(2)} className={`${ENTER} mb-3 flex flex-wrap items-center justify-between gap-3`}>
         <Tabs
           label={t('leaderboard.boards.label')}
           tabs={GLOBALS.map((entry) => ({ label: t(`leaderboard.boards.${entry}`), href: GLOBAL_PATHS[entry], isOpen: entry === board }))}
         />
+        <ServerSearch board={board} className='max-sm:w-full max-sm:justify-start sm:w-56 sm:justify-start' />
       </div>
       {children}
     </Hero>
