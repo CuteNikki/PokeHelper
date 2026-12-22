@@ -22,7 +22,7 @@ import { Field, FieldLabel } from '@/components/ui/field';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { useDraft } from '@/hooks/use-draft';
-import { clockAt, isClock } from '@/lib/me-format';
+import { clockAt, dayAfter, isClock } from '@/lib/me-format';
 import { mePath } from '@/lib/pages';
 
 /** When a new reminder is set for: tomorrow at nine, like the bot's dates without a time. */
@@ -71,7 +71,7 @@ function NewReminderDialog({ me, onCreated }: { me: MeAnswer; onCreated: (answer
   // Until they pick one, the browser's, which their first reminder makes theirs
   const browser = useTimeZone();
   const timezone = me.timezone ?? browser;
-  const tomorrow = () => clockAt(Date.now() + 24 * 60 * 60 * 1000, timezone).date;
+  const tomorrow = () => dayAfter(clockAt(Date.now(), timezone).date);
   const [text, setText] = useState('');
   const [date, setDate] = useState('');
   const [time, setTime] = useState(NEW_HOUR);

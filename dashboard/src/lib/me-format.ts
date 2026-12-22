@@ -19,5 +19,12 @@ export function clockAt(time: number, timeZone: string) {
   return { date: `${part('year')}-${part('month')}-${part('day')}`, time: `${part('hour')}:${part('minute')}` };
 }
 
+/** The day after a date, by the calendar, as the clocks change on some days and they aren't all 24 hours long. */
+export function dayAfter(date: string) {
+  const next = new Date(`${date}T00:00:00Z`);
+  next.setUTCDate(next.getUTCDate() + 1);
+  return next.toISOString().slice(0, date.length);
+}
+
 /** Whether a date and a time field are filled, as they're empty while what's typed into them isn't a date or time yet. */
 export const isClock = (date: string, time: string) => /^\d{4}-\d{2}-\d{2}$/.test(date) && /^\d{2}:\d{2}$/.test(time);
