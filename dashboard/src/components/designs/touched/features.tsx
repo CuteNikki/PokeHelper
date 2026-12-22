@@ -32,7 +32,7 @@ function Feature({ demo, guide, wide = false, open = false, className, children 
     <Reveal className={className}>
       <section
         className={cn(
-          'flex h-full reveal-item flex-col justify-between gap-8 overflow-hidden rounded-3xl border bg-linear-to-b from-primary/8 to-primary/3 p-5 sm:p-8 dark:from-ring/12 dark:to-ring/5',
+          'flex h-full reveal-item flex-col justify-between gap-8 overflow-hidden rounded-3xl border bg-muted/40 p-5 sm:p-8',
           wide && 'lg:grid lg:grid-cols-[2fr_3fr] lg:items-center lg:gap-10',
           open && 'pb-0 sm:pb-0',
         )}
