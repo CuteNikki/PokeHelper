@@ -1,5 +1,6 @@
 'use client';
 
+import { cn } from 'cn';
 import { useEffect, useRef, useState } from 'react';
 
 import { Mascot } from '@/components/scene/mascot';
@@ -9,10 +10,23 @@ const LAG = 90;
 /** Closer than this it has caught up, where the whole way to a side is 1. */
 const CLOSE = 0.001;
 
-/** The mascot, which looks at the pointer once it has come in, and hops when it's clicked. */
-export function LivelyMascot({ className }: { className?: string }) {
+const MOVES = { hop: 'animate-hop', shake: 'animate-shake' };
+
+/** What it does about something that happened. Every new object is a new reaction, also with the same move. */
+export interface Reaction {
+  move: keyof typeof MOVES;
+}
+
+/** The mascot, which looks at the pointer once it has come in, hops when it's clicked, and moves with every new `reaction`. */
+export function LivelyMascot({ reaction, className }: { reaction?: Reaction; className?: string }) {
   const ref = useRef<HTMLButtonElement>(null);
-  const [hops, setHops] = useState(0);
+  const [{ move, count }, setMoved] = useState<{ move?: Reaction['move']; count: number }>({ count: 0 });
+  const [seen, setSeen] = useState(reaction);
+  const play = (next: Reaction['move']) => setMoved((before) => ({ move: next, count: before.count + 1 }));
+  if (reaction !== seen) {
+    setSeen(reaction);
+    if (reaction) play(reaction.move);
+  }
 
   useEffect(() => {
     const element = ref.current;
@@ -69,8 +83,8 @@ export function LivelyMascot({ className }: { className?: string }) {
   }, []);
 
   return (
-    <button ref={ref} type='button' tabIndex={-1} aria-hidden onClick={() => setHops(hops + 1)} className={className}>
-      <span key={hops} className={hops > 0 ? 'block origin-bottom animate-hop motion-reduce:animate-none' : 'block'}>
+    <button ref={ref} type='button' tabIndex={-1} aria-hidden onClick={() => play('hop')} className={className}>
+      <span key={count} className={cn('block origin-bottom', move && [MOVES[move], 'motion-reduce:animate-none'])}>
         <Mascot className='w-full' />
       </span>
     </button>
