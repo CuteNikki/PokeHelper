@@ -5,8 +5,6 @@ import { cn } from 'cn';
 import Image from 'next/image';
 import { useState } from 'react';
 
-import type { Reaction } from '@/components/scene/lively-mascot';
-import { PeekingMascot } from '@/components/scene/peeking-mascot';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
@@ -30,7 +28,6 @@ export function GuessGame() {
   const [state, setState] = useState<State>('open');
   const [guess, setGuess] = useState('');
   const [wrong, setWrong] = useState<string>();
-  const [reaction, setReaction] = useState<Reaction>();
   const { names, picture } = POKEMON[index];
   const name = names[locale];
   const over = state !== 'open';
@@ -46,10 +43,8 @@ export function GuessGame() {
     }
     const answer = guess.trim();
     if (!answer) return;
-    const right = Object.values(names).some((accepted) => accepted.toLowerCase() === answer.toLowerCase());
-    if (right) setState('solved');
+    if (Object.values(names).some((accepted) => accepted.toLowerCase() === answer.toLowerCase())) setState('solved');
     else setWrong(answer);
-    setReaction({ move: right ? 'hop' : 'shake' });
     setGuess('');
   };
 
@@ -66,18 +61,11 @@ export function GuessGame() {
           className={cn('transition duration-700 motion-reduce:transition-none', !over && 'opacity-0')}
         />
       </div>
-      {/* The mascot says how it's going, looking over the row below it */}
-      <div className='-mb-4 flex items-center gap-3 pl-2'>
-        <PeekingMascot reaction={reaction} className='w-18 shrink-0' />
-        <p role='status' className='min-w-0 rounded-2xl rounded-bl-sm border bg-background px-3 py-1.5 text-sm wrap-anywhere text-muted-foreground'>
-          {/* Two lines are as tall as the mascot, so nothing moves */}
-          <span className='line-clamp-2'>
-            {state === 'solved' && <strong className='text-foreground'>{t('solved', { name })}</strong>}
-            {state === 'gaveUp' && <strong className='text-foreground'>{t('gaveUp', { name })}</strong>}
-            {!over && (wrong ? t('wrong', { name: wrong.slice(0, 20) }) : t('ask'))}
-          </span>
-        </p>
-      </div>
+      <p role='status' className='text-center text-sm text-muted-foreground'>
+        {state === 'solved' && <strong className='text-foreground'>{t('solved', { name })}</strong>}
+        {state === 'gaveUp' && <strong className='text-foreground'>{t('gaveUp', { name })}</strong>}
+        {!over && (wrong ? t('wrong', { name: wrong.slice(0, 20) }) : t('ask'))}
+      </p>
       <div className='flex gap-2'>
         {over ? (
           <Button size='lg' className='flex-1'>
