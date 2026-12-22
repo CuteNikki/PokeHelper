@@ -75,15 +75,20 @@ export function CaseListPage({ server, list }: { server: ServerAnswer; list: Cas
   const [now] = useState(() => Date.now());
   const all = Object.values(answer.counts).reduce((sum, count) => sum + count, 0);
   const latest = useRef(0);
+  // The type asked for last, which what's typed while its cases load is searched in
+  const asked = useRef(list.type);
 
   function load(type: CaseType | null, text: string, page: number) {
-    const asked = ++latest.current;
+    const ask = ++latest.current;
+    asked.current = type;
     startLoading(async () => {
       const result = await findCases(server.id, { type, search: text.trim(), page }).catch(() => ({ error: 'unavailable' }) as const);
       // An older search that comes back after a newer one isn't shown
-      if (asked !== latest.current) return;
-      if ('error' in result) toast.error(t(`errors.${result.error}`));
-      else setAnswer(result.answer);
+      if (ask !== latest.current) return;
+      if ('error' in result) {
+        asked.current = answer.type;
+        toast.error(t(`errors.${result.error}`));
+      } else setAnswer(result.answer);
     });
   }
 
@@ -92,7 +97,13 @@ export function CaseListPage({ server, list }: { server: ServerAnswer; list: Cas
   function type(text: string) {
     setSearch(text);
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => load(answer.type, text, 1), SEARCH_DELAY);
+    timer.current = setTimeout(() => load(asked.current, text, 1), SEARCH_DELAY);
+  }
+
+  /** Another type, with what's typed, so that isn't searched for again after. */
+  function pickType(picked: CaseType | null) {
+    clearTimeout(timer.current);
+    load(picked, search, 1);
   }
 
   const filter = answer.type;
@@ -111,7 +122,7 @@ export function CaseListPage({ server, list }: { server: ServerAnswer; list: Cas
               aria-label={t('casesPage.list.search')}
             />
           </InputGroup>
-          <Select value={filter ?? ALL} disabled={isLoading} onValueChange={(value) => load(value === ALL ? null : (value as CaseType), search, 1)}>
+          <Select value={filter ?? ALL} disabled={isLoading} onValueChange={(value) => pickType(value === ALL ? null : (value as CaseType))}>
             <SelectTrigger aria-label={t('casesPage.list.filter')} className={FILTER_WIDTH}>
               <SelectValue />
             </SelectTrigger>

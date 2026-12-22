@@ -224,9 +224,12 @@ export function Members({ serverId, first, roles }: { serverId: string; first: A
   const [isLoading, startLoading] = useTransition();
   // Only the latest answer is shown, as an earlier one can come back after a later one
   const latest = useRef(0);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const byId = new Map(roles.map((role) => [role.id, role]));
 
   function load(next: Filters, page: number) {
+    // What was typed goes along, so it isn't searched for again after
+    clearTimeout(timer.current);
     const ask = ++latest.current;
     startLoading(async () => {
       const result = await findMembers(serverId, { query: next.query.trim(), roles: next.roles, sort: next.sort, size: next.size, page });
@@ -249,8 +252,8 @@ export function Members({ serverId, first, roles }: { serverId: string; first: A
       isFirstRender.current = false;
       return;
     }
-    const timer = setTimeout(() => load(filters, 1), SEARCH_DELAY);
-    return () => clearTimeout(timer);
+    timer.current = setTimeout(() => load(filters, 1), SEARCH_DELAY);
+    return () => clearTimeout(timer.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- Only typing searches again, the other filters load right away
   }, [typed]);
 
