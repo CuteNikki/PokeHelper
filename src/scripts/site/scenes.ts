@@ -8,6 +8,7 @@ import { getXPForLevel } from 'database/leveling';
 import { updateRoleMenu } from 'database/roleMenu';
 
 import { runBirthdayJob } from 'utility/birthday/job';
+import { defaultRounds } from 'utility/leveling/rounds';
 import { withTitle } from 'utility/messages/slots';
 import { syncRoleMenuMessage } from 'utility/roleMenu';
 import { defaultRoleMenuContent } from 'utility/roleMenuContent';
@@ -242,7 +243,7 @@ async function seedCustomMessage() {
 }
 
 async function seedLeveling() {
-  await prisma.guildLeveling.create({ data: { guildId: guild, enabled: true } });
+  await prisma.guildLeveling.create({ data: { guildId: guild, enabled: true, rounds: { create: defaultRounds(new Date()) } } });
   await prisma.user.createMany({ data: SERVER.users.map((user) => ({ userId: user.id })) });
   const xp = [94_100, 72_300, 41_000, 12_800];
   await prisma.level.createMany({ data: SERVER.users.map((user, index) => ({ guildId: guild, userId: user.id, xp: xp[index]! })) });
