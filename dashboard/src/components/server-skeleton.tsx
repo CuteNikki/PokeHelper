@@ -14,6 +14,12 @@ const AdminServerSkeleton = dynamic(() => import('@/components/admin/server-page
 const AdminServersSkeleton = dynamic(() => import('@/components/admin/servers-page').then((page) => page.AdminServersSkeleton));
 const BirthdaysSkeleton = dynamic(() => import('@/components/birthdays-page').then((page) => page.BirthdaysSkeleton));
 const BotLookSkeleton = dynamic(() => import('@/components/bot-look-page').then((page) => page.BotLookSkeleton));
+const CaseListSkeleton = dynamic(() => import('@/components/cases/list').then((page) => page.CaseListSkeleton));
+const CaseSkeleton = dynamic(() => import('@/components/cases/case-page').then((page) => page.CaseSkeleton));
+const CommandsSkeleton = dynamic(() => import('@/components/commands/list').then((page) => page.CommandsSkeleton));
+const CommandSkeleton = dynamic(() => import('@/components/commands/command-page').then((page) => page.CommandSkeleton));
+const HistorySkeleton = dynamic(() => import('@/components/history/history-page').then((page) => page.HistorySkeleton));
+const InsightsSkeleton = dynamic(() => import('@/components/insights/insights-page').then((page) => page.InsightsSkeleton));
 const CountingSkeleton = dynamic(() => import('@/components/counting-page').then((page) => page.CountingSkeleton));
 const CustomMessagesSkeleton = dynamic(() => import('@/components/custom-messages/list-page').then((page) => page.CustomMessagesSkeleton));
 const CustomMessageSkeleton = dynamic(() => import('@/components/custom-messages/message-page').then((page) => page.CustomMessageSkeleton));
@@ -97,6 +103,12 @@ function ServerPageSkeleton({ overview }: { overview: React.ReactNode }) {
       <SidebarInset id={CONTENT_ID} tabIndex={-1} className='min-w-0 outline-none'>
         <ByPage
           pages={{
+            insights: <InsightsSkeleton />,
+            history: <HistorySkeleton />,
+            commands: <CommandsSkeleton />,
+            'commands/*': <CommandSkeleton />,
+            cases: <CaseListSkeleton />,
+            'cases/*': <CaseSkeleton />,
             welcome: <WelcomeSkeleton kind='welcome' />,
             farewell: <WelcomeSkeleton kind='leave' />,
             leveling: <LevelingSkeleton />,
