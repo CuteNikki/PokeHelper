@@ -158,10 +158,7 @@
       "title": "Einer passt noch rein.",
       "text": "Hol dir Poke Helper und such aus, was dein Server braucht."
     },
-    "more": {
-      "title": "Und noch mehr",
-      "text": "Alles andere, was dein Server brauchen könnte, jeweils mit eigener Anleitung."
-    }
+    "more": "Und noch mehr"
   },
   "demos": {
     "channels": {

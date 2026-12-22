@@ -158,10 +158,7 @@
       "title": "There's room for one more.",
       "text": "Add Poke Helper, and pick what your server needs."
     },
-    "more": {
-      "title": "There's more",
-      "text": "Everything else your server might need, each with its own guide."
-    }
+    "more": "There's more"
   },
   "demos": {
     "channels": {

@@ -85,8 +85,7 @@ export function Features() {
       </div>
 
       <Reveal className='mt-16'>
-        <h3 className='reveal-item font-heading text-2xl leading-tight font-extrabold sm:text-3xl'>{t('home.more.title')}</h3>
-        <p className='mt-2 reveal-item text-pretty text-muted-foreground'>{t('home.more.text')}</p>
+        <h3 className='reveal-item font-heading text-2xl leading-tight font-extrabold sm:text-3xl'>{t('home.more')}</h3>
         <ul className='mt-6 grid reveal-item grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4'>
           {MORE.map(({ slug, icon: Icon }) => (
             <li key={slug}>
