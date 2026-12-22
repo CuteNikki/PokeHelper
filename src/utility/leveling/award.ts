@@ -2,6 +2,7 @@ import type { GuildMember, GuildTextBasedChannel } from 'discord.js';
 import { t } from 'i18next';
 
 import { addXpToUser, getLevelFromXP } from 'database/leveling';
+import type { XpSource } from 'database/levelingTracking';
 import { ensureUser } from 'database/user';
 
 import type { GuildLeveling, GuildLevelingReward, LevelingMultiplier } from 'generated/prisma/client';
@@ -21,13 +22,14 @@ const MAX_XP = 25;
 /**
  * Give a member XP, with the multipliers of where they earned it, and the reward roles they reached. A level up is announced in
  * the level up channel, or without one in `channel`, which is where they wrote or the voice channel they're in.
+ * @param source The message or the minute in voice it's for.
  */
-export async function awardXp(member: GuildMember, config: LevelingConfig, context: XpContext, channel: GuildTextBasedChannel) {
+export async function awardXp(member: GuildMember, config: LevelingConfig, context: XpContext, channel: GuildTextBasedChannel, source: XpSource) {
   const baseXp = Math.floor(Math.random() * (MAX_XP - MIN_XP + 1)) + MIN_XP;
   const xpToAdd = applyMultiplier(baseXp, getMultiplier(config.multipliers, context));
 
   await ensureUser(member.id);
-  const levelingData = await addXpToUser(member.guild.id, member.id, xpToAdd, baseXp);
+  const levelingData = await addXpToUser(member.guild.id, member.id, xpToAdd, baseXp, source);
 
   const newLevel = getLevelFromXP(levelingData.xp);
   const oldLevel = getLevelFromXP(levelingData.xp - xpToAdd);

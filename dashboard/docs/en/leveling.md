@@ -34,6 +34,8 @@ leveling.settings
 - A minute in voice gives as much as a message, as long as you aren't deafened and someone else is there who isn't either. The server's AFK channel never gives XP.
 - Multipliers change that for roles and channels. When several apply, the highest one counts.
 
+For 90 days, the bot remembers which messages and time in voice earned XP, and why others didn't. It never stores what a message says. `/privacy` has yours to download.
+
 ![A level up announced in the chat](discord/level-up)
 
 ## Weekly and monthly winners

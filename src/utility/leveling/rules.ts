@@ -1,6 +1,6 @@
 import type { ResetPeriod } from 'database/leveling';
 
-import type { GuildLeveling } from 'generated/prisma/client';
+import type { GuildLeveling, XpResult } from 'generated/prisma/client';
 
 /** The most rewards, and the most channels or roles in each filter. */
 export const MAX_LIST = 20;
@@ -21,18 +21,21 @@ export interface Multiplier {
   multiplier: number;
 }
 
+type Filters = Pick<GuildLeveling, 'ignoredChannels' | 'enabledChannels' | 'ignoredRoles' | 'enabledRoles'>;
+
 /**
- * Whether a message earns XP, by the ignored and only-these channel and role lists.
- * Ignoring always wins, and the only-these lists only apply when they aren't empty.
+ * Whether the channel or a role keeps a message from earning XP, by the ignored and only-these channel and role lists, or null if nothing
+ * does. Ignoring always wins, and the only-these lists only apply when they aren't empty.
  */
-export function earnsXp(config: Pick<GuildLeveling, 'ignoredChannels' | 'enabledChannels' | 'ignoredRoles' | 'enabledRoles'>, context: XpContext): boolean {
+export function ignoredBy(config: Filters, context: XpContext): 'channel' | 'role' | null {
   const inChannels = (list: string[]) => context.channelIds.some((id) => list.includes(id));
   const hasRoles = (list: string[]) => context.roleIds.some((id) => list.includes(id));
 
-  if (inChannels(config.ignoredChannels) || hasRoles(config.ignoredRoles)) return false;
-  if (config.enabledChannels.length > 0 && !inChannels(config.enabledChannels)) return false;
-  if (config.enabledRoles.length > 0 && !hasRoles(config.enabledRoles)) return false;
-  return true;
+  if (inChannels(config.ignoredChannels)) return 'channel';
+  if (hasRoles(config.ignoredRoles)) return 'role';
+  if (config.enabledChannels.length > 0 && !inChannels(config.enabledChannels)) return 'channel';
+  if (config.enabledRoles.length > 0 && !hasRoles(config.enabledRoles)) return 'role';
+  return null;
 }
 
 /**
@@ -99,4 +102,16 @@ export interface VoiceListener {
 export function getVoiceEarners(listeners: VoiceListener[]): string[] {
   const hearing = listeners.filter((listener) => !listener.bot && !listener.deafened);
   return hearing.length >= 2 ? hearing.map((listener) => listener.id) : [];
+}
+
+/**
+ * What becomes of a minute in voice. What the server set comes first, then what the member did, and being alone last.
+ * @param earns Whether they're one of the channel's {@link getVoiceEarners}.
+ */
+export function voiceResult(config: Filters, context: XpContext, voice: { isAfkChannel: boolean; deafened: boolean; earns: boolean }): XpResult {
+  if (voice.isAfkChannel) return 'afk';
+  const ignored = ignoredBy(config, context);
+  if (ignored) return ignored;
+  if (voice.deafened) return 'deafened';
+  return voice.earns ? 'counted' : 'alone';
 }

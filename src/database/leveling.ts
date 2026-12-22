@@ -1,6 +1,7 @@
 import { loadOrMake } from 'database/errors';
 import { ensureGuild } from 'database/guild';
 import { prisma } from 'database/index';
+import { noteMessage, noteVoiceMinute, type XpSource } from 'database/levelingTracking';
 
 import type { LevelingMessage, LevelingMessageKind, LevelingMessages, LevelingSettings } from 'api/types';
 
@@ -44,17 +45,20 @@ const levelTable = (period: LevelPeriod) =>
   (period === 'weekly' ? prisma.weeklyLevel : period === 'monthly' ? prisma.monthlyLevel : prisma.level) as unknown as typeof prisma.level;
 
 /**
- * Add XP to someone's all-time, weekly and monthly XP. Returns the all-time XP.
+ * Add XP to someone's all-time, weekly and monthly XP, and note the message or minute in voice it's from, all at once, so what's noted
+ * always adds up to the XP. Returns the all-time XP.
  * @param baseXp How much of it there would be without multipliers, which the leaderboards across servers go by.
  */
-export async function addXpToUser(guildId: string, userId: string, xpToAdd: number, baseXp: number) {
+export async function addXpToUser(guildId: string, userId: string, xpToAdd: number, baseXp: number, source: XpSource) {
   const upsert = (period: LevelPeriod) =>
     levelTable(period).upsert({
       where: { guildId_userId: { guildId, userId } },
       update: { xp: { increment: xpToAdd }, baseXp: { increment: baseXp } },
       create: { guildId, userId, xp: xpToAdd, baseXp },
     });
-  const [allTime] = await Promise.all([upsert('allTime'), upsert('weekly'), upsert('monthly')]);
+  const earned = { guildId, userId, result: 'counted' as const, baseXp, xp: xpToAdd };
+  const notes = 'messageId' in source ? noteMessage({ ...earned, ...source }) : noteVoiceMinute({ ...earned, ...source });
+  const [allTime] = await prisma.$transaction([upsert('allTime'), upsert('weekly'), upsert('monthly'), ...notes]);
   return allTime;
 }
 

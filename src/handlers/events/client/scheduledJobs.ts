@@ -8,6 +8,7 @@ import { runBirthdayJob } from 'utility/birthday/job';
 import { runClaimJob, runGiveawayJob } from 'utility/giveaways/end';
 import { flushPosts } from 'utility/giveaways/sync';
 import { runResetJob } from 'utility/leveling/reset';
+import { flushMessages, runTrackingCleanup } from 'utility/leveling/tracking';
 import { runVoiceXpJob } from 'utility/leveling/voice';
 import { runTempBanJob } from 'utility/moderation/tempBans';
 import { runReminderJob } from 'utility/reminders/job';
@@ -35,6 +36,8 @@ const GIVEAWAY_POST_INTERVAL = 5 * SECOND;
 const STATUS_SAMPLE_INTERVAL = 30 * SECOND;
 /** How often voice XP is given, each time for a minute in voice. */
 const VOICE_XP_INTERVAL = MINUTE;
+/** How often the messages that didn't earn XP are saved, at most this much of them lost when the bot stops without saving. */
+const MESSAGES_INTERVAL = 5 * SECOND;
 /** How often the usage counted is saved, at most this much of it lost when the bot stops without saving. */
 const USAGE_INTERVAL = 30 * SECOND;
 
@@ -50,6 +53,8 @@ export default new Event({
       await runResetJob(client, 'monthly');
     });
     scheduleJob('voice XP', VOICE_XP_INTERVAL, () => runVoiceXpJob(client));
+    scheduleJob('leveling messages', MESSAGES_INTERVAL, flushMessages);
+    scheduleJob('leveling cleanup', DAY, () => runTrackingCleanup());
     scheduleJob('profile theme', JOB_INTERVAL, () => runProfileThemeJob(client));
     // Often, as reminders are often only minutes away
     scheduleJob('reminders', REMINDER_INTERVAL, () => runReminderJob(client));

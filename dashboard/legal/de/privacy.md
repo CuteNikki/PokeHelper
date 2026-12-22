@@ -16,7 +16,7 @@ Der Bot speichert nur, was seine Funktionen brauchen. Alles hängt an Discord-ID
 
 **Über dich**
 
-- **Leveling:** deine XP auf jedem Server, insgesamt und für die aktuelle Woche und den aktuellen Monat.
+- **Leveling:** deine XP auf jedem Server, insgesamt und für die aktuelle Woche und den aktuellen Monat. Solange Leveling eingeschaltet ist, auch jede Nachricht, die du dort schreibst, mit ihrer ID, ihrem Kanal und ihrer Zeit, ob und wie viele XP sie gegeben hat, und wenn keine, warum, zum Beispiel wegen der Wartezeit zwischen zwei Nachrichten. Was in der Nachricht steht, wird nicht gespeichert. Dasselbe gilt für deine Zeit in Sprachkanälen: der Kanal, von wann bis wann, und ob sie XP gegeben hat oder nicht, zum Beispiel weil du allein oder taub gestellt warst. Deine Nachrichten, Minuten in Sprachkanälen und XP werden außerdem pro Tag zusammengezählt. So gibt es Bestenlisten über jede Zeit, und du und das Team des Servers könnt sehen, wie XP verdient wurden.
 - **Zählen:** wie viele Zahlen du gezählt und wie viele Fehler du auf jedem Server gemacht hast, wann du zuletzt gezählt hast und welche Zahlen du in jeder Runde gezählt hast, mit ihren Nachrichten-IDs.
 - **Geburtstage:** dein Geburtstag, deine Zeitzone, falls du eine angibst, ob dein Alter gezeigt wird und auf welchen Servern gratuliert wird. Das trägst du selbst mit `/birthday` ein.
 - **Freundescodes:** die Codes, die du für die Nintendo Switch und Pokémon-Spiele einträgst. Du trägst sie selbst mit `/friendcode set` ein, und alle, die den Bot benutzen, können sie nachschlagen.
@@ -41,9 +41,9 @@ Der Bot speichert nur, was seine Funktionen brauchen. Alles hängt an Discord-ID
 - Seine Giveaways: was verlost wird, wer mitmachen kann, wie lange sie laufen und ihre Posts.
 - Seine Ticket-Panels und Ticket-Typen, mit Team-Rollen, Fragen und Einstellungen.
 - Seine Einstellungen für Vorschläge, mit den Team-Rollen.
-- Wie viel er genutzt wird, pro Stunde und Tag: wie oft jeder Befehl, Button, jedes Menü und Popup benutzt wurde, wie viele Nachrichten Mitglieder in jedem Kanal geschrieben haben und wie viele Mitglieder beigetreten sind und den Server verlassen haben, nur als Zahlen, ohne wer. Die Summen aller Server zusammen stehen auf der Website.
+- Wie viel er genutzt wird, pro Stunde und Tag: wie oft jeder Befehl, Button, jedes Menü und Popup benutzt wurde, wie viele Nachrichten Mitglieder in jedem Kanal geschrieben haben und wie viele Mitglieder beigetreten sind und den Server verlassen haben, nur als Zahlen, ohne wer. Was Leveling über deine Nachrichten speichert, steht oben. Die Summen aller Server zusammen stehen auf der Website.
 
-**Rechtsgrundlage:** Bereitstellung der Funktionen, die du und dein Server nutzen (Art. 6 Abs. 1 lit. b DSGVO). Dein Geburtstag und deine Freundescodes werden nur gespeichert, weil du sie selbst eingetragen hast, damit dir gratuliert wird und du deine Codes teilen kannst. Moderationsfälle werden im berechtigten Interesse des Serverteams gespeichert, seinen Server zu moderieren (Art. 6 Abs. 1 lit. f DSGVO). Wie der Bot genutzt wird, wird im berechtigten Interesse des Serverteams gezählt, zu sehen, wie sein Server ihn nutzt, und in unserem, ihn zu verbessern (Art. 6 Abs. 1 lit. f DSGVO). Änderungen an einem Server werden im berechtigten Interesse seines Teams gespeichert, zu wissen, wer was geändert hat (Art. 6 Abs. 1 lit. f DSGVO).
+**Rechtsgrundlage:** Bereitstellung der Funktionen, die du und dein Server nutzen (Art. 6 Abs. 1 lit. b DSGVO). Dein Geburtstag und deine Freundescodes werden nur gespeichert, weil du sie selbst eingetragen hast, damit dir gratuliert wird und du deine Codes teilen kannst. Moderationsfälle werden im berechtigten Interesse des Serverteams gespeichert, seinen Server zu moderieren (Art. 6 Abs. 1 lit. f DSGVO). Nachrichten und Zeit in Sprachkanälen werden für Leveling im berechtigten Interesse der Server-Community an Bestenlisten über jede Zeit gespeichert, und in dem des Serverteams, zu sehen, wie XP verdient wurden (Art. 6 Abs. 1 lit. f DSGVO). Wie der Bot genutzt wird, wird im berechtigten Interesse des Serverteams gezählt, zu sehen, wie sein Server ihn nutzt, und in unserem, ihn zu verbessern (Art. 6 Abs. 1 lit. f DSGVO). Änderungen an einem Server werden im berechtigten Interesse seines Teams gespeichert, zu wissen, wer was geändert hat (Art. 6 Abs. 1 lit. f DSGVO).
 
 ## Nachrichten
 
@@ -117,6 +117,7 @@ Wer den Bot entwickelt, kann alle Server sehen, auf denen der Bot ist, auf einer
 - **Zähler für Aktionen** bleiben, bis du deine Daten mit `/privacy` löschst. Dabei werden die Zähler der Aktionen gelöscht, die du gemacht hast, und der, die mit dir gemacht wurden, denn sie gehören nicht zu einem einzelnen Server.
 - **Dass du dich versteckt hast**, auf den Bestenlisten der Website, bleibt gespeichert, bis du dich wieder anzeigst oder deine Daten mit `/privacy` löschst, was auch diese Wahl löscht.
 - **Temporäre Sprachkanäle** werden vergessen, sobald sie gelöscht sind. Gespeicherte Einstellungen für deinen nächsten Kanal bleiben, bis du sie mit `/privacy` löschst.
+- **Nachrichten und Zeit in Sprachkanälen, die für Leveling gespeichert werden**, bleiben 90 Tage, und was sie pro Tag ergeben, bis die Daten des Servers gelöscht werden. Wenn du deine Daten mit `/privacy` löschst, wird beides gelöscht.
 - **Nutzung** pro Stunde wird 30 Tage gespeichert und pro Tag, bis die Daten des Servers gelöscht werden. Wie oft du den Bot benutzt hast, wird 90 Tage gespeichert, und wenn du deine Daten mit `/privacy` löschst, wird es gelöscht.
 - **Änderungen an einem Server** werden 90 Tage gespeichert. Wenn du deine Daten mit `/privacy` löschst, werden die gelöscht, die du gemacht hast.
 - **Das eigene Log des Bots** wird 14 Tage gespeichert.

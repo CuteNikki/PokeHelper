@@ -33,6 +33,7 @@ import { buildConfirmation } from 'utility/confirm';
 import { removeReactionOf } from 'utility/giveaways/reactions';
 import { markPostChanged } from 'utility/giveaways/sync';
 import { getTranslate, type Translate } from 'utility/i18next';
+import { flushMessages } from 'utility/leveling/tracking';
 import { logger } from 'utility/logger';
 import { forgetLogConfig } from 'utility/logs/send';
 import { caseNumber } from 'utility/moderation/run';
@@ -165,6 +166,8 @@ async function takeBackRoles(client: Client, roles: GivenRole[]) {
 export async function deleteEverythingAbout(client: Client, userId: string) {
   await takeBackRoles(client, await getGivenRoles({ userId }));
   const entries = await getRunningEntriesOf(userId);
+  // Messages still waiting to be saved would come in after everything else is gone
+  await flushMessages();
   await deleteUserData(userId);
   forgetAfk(userId);
   // Their entries are gone, so the posts of the giveaways they were in show one person fewer

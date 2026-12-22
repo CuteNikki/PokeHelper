@@ -2,43 +2,44 @@ import { describe, expect, test } from 'bun:test';
 
 import {
   applyMultiplier,
-  earnsXp,
   endedPeriods,
   getEarnedRewardRoles,
   getMultiplier,
   getVoiceEarners,
+  ignoredBy,
   isResetDue,
   nextReset,
   startOfMonth,
   startOfWeek,
+  voiceResult,
 } from 'utility/leveling/rules';
 
 const noFilters = { ignoredChannels: [], enabledChannels: [], ignoredRoles: [], enabledRoles: [] };
 // A thread in #general, which is in the Chat category
 const inThread = { channelIds: ['thread', 'general', 'chat-category'], roleIds: ['member'] };
 
-describe('earnsXp', () => {
+describe('ignoredBy', () => {
   test('without filters everything earns XP', () => {
-    expect(earnsXp(noFilters, inThread)).toBe(true);
+    expect(ignoredBy(noFilters, inThread)).toBe(null);
   });
 
   test('ignoring a channel also ignores its threads, and ignoring a category its channels', () => {
-    expect(earnsXp({ ...noFilters, ignoredChannels: ['general'] }, inThread)).toBe(false);
-    expect(earnsXp({ ...noFilters, ignoredChannels: ['chat-category'] }, inThread)).toBe(false);
-    expect(earnsXp({ ...noFilters, ignoredChannels: ['other'] }, inThread)).toBe(true);
+    expect(ignoredBy({ ...noFilters, ignoredChannels: ['general'] }, inThread)).toBe('channel');
+    expect(ignoredBy({ ...noFilters, ignoredChannels: ['chat-category'] }, inThread)).toBe('channel');
+    expect(ignoredBy({ ...noFilters, ignoredChannels: ['other'] }, inThread)).toBe(null);
   });
 
   test("only-these channels include their threads and a category's channels", () => {
-    expect(earnsXp({ ...noFilters, enabledChannels: ['general'] }, inThread)).toBe(true);
-    expect(earnsXp({ ...noFilters, enabledChannels: ['chat-category'] }, inThread)).toBe(true);
-    expect(earnsXp({ ...noFilters, enabledChannels: ['other'] }, inThread)).toBe(false);
+    expect(ignoredBy({ ...noFilters, enabledChannels: ['general'] }, inThread)).toBe(null);
+    expect(ignoredBy({ ...noFilters, enabledChannels: ['chat-category'] }, inThread)).toBe(null);
+    expect(ignoredBy({ ...noFilters, enabledChannels: ['other'] }, inThread)).toBe('channel');
   });
 
   test('ignored roles win over only-these roles', () => {
-    expect(earnsXp({ ...noFilters, ignoredRoles: ['member'] }, inThread)).toBe(false);
-    expect(earnsXp({ ...noFilters, enabledRoles: ['member'] }, inThread)).toBe(true);
-    expect(earnsXp({ ...noFilters, enabledRoles: ['vip'] }, inThread)).toBe(false);
-    expect(earnsXp({ ...noFilters, enabledRoles: ['member'], ignoredRoles: ['member'] }, inThread)).toBe(false);
+    expect(ignoredBy({ ...noFilters, ignoredRoles: ['member'] }, inThread)).toBe('role');
+    expect(ignoredBy({ ...noFilters, enabledRoles: ['member'] }, inThread)).toBe(null);
+    expect(ignoredBy({ ...noFilters, enabledRoles: ['vip'] }, inThread)).toBe('role');
+    expect(ignoredBy({ ...noFilters, enabledRoles: ['member'], ignoredRoles: ['member'] }, inThread)).toBe('role');
   });
 });
 
@@ -175,5 +176,22 @@ describe('endedPeriods', () => {
   test('off since last month, both start over', () => {
     const lastReset = new Date('2026-11-23T00:00:05Z');
     expect(endedPeriods({ weeklyLastResetAt: lastReset, monthlyLastResetAt: lastReset, createdAt }, wednesday)).toEqual(['weekly', 'monthly']);
+  });
+});
+
+describe('voiceResult', () => {
+  const inLounge = { channelIds: ['lounge'], roleIds: ['member'] };
+  const talking = { isAfkChannel: false, deafened: false, earns: true };
+
+  test('counts for those who earn XP, and says why it does not for the others', () => {
+    expect(voiceResult(noFilters, inLounge, talking)).toBe('counted');
+    expect(voiceResult(noFilters, inLounge, { ...talking, earns: false })).toBe('alone');
+    expect(voiceResult(noFilters, inLounge, { ...talking, deafened: true, earns: false })).toBe('deafened');
+  });
+
+  test("the AFK channel and the server's filters come first", () => {
+    expect(voiceResult(noFilters, inLounge, { isAfkChannel: true, deafened: true, earns: false })).toBe('afk');
+    expect(voiceResult({ ...noFilters, ignoredChannels: ['lounge'] }, inLounge, talking)).toBe('channel');
+    expect(voiceResult({ ...noFilters, ignoredRoles: ['member'] }, inLounge, { ...talking, deafened: true })).toBe('role');
   });
 });

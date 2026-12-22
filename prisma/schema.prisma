@@ -589,6 +589,76 @@ model MonthlyLevel {
 }
 
 // Multiplies the XP for messages in a channel or category, or from members with a role. Only the highest one that applies counts
+// What became of a message or a stretch in voice
+enum XpResult {
+  counted // it earned XP
+  cooldown // another message earned XP less than a minute before
+  channel // the channel doesn't earn XP
+  role // a role of the member doesn't earn XP, or they have none that does
+  alone // nobody else in the voice channel could hear
+  deafened
+  afk // the server's AFK channel
+}
+
+// A message sent while leveling is on, without what it says. Kept for 90 days. This and the two below aren't tied to the member's or
+// server's row, so writing them needs no lookups, and are deleted with their data by hand
+model LevelingMessage {
+  messageId String   @id
+  guildId   String
+  userId    String
+  // The channel or thread it's in, to link to it
+  channelId String
+  sentAt    DateTime
+  result    XpResult
+  // Before and after multipliers, 0 when it didn't earn any
+  baseXp    Int
+  xp        Int
+
+  // Indexes
+  @@index([guildId, sentAt])
+  @@index([userId, guildId, sentAt])
+  @@index([sentAt])
+}
+
+// Time in a voice channel in a row with the same result. Split at every full hour, so any hours can be added up. Kept for 90 days
+model LevelingVoice {
+  id        Int      @id @default(autoincrement())
+  guildId   String
+  userId    String
+  channelId String
+  from      DateTime
+  to        DateTime
+  minutes   Int
+  result    XpResult
+  baseXp    Int
+  xp        Int
+
+  // Indexes
+  @@index([guildId, from])
+  @@index([userId, guildId, from])
+  @@index([from])
+}
+
+// The two above added up for a member on a day in UTC, kept as long as the server's data
+model LevelingDay {
+  guildId      String
+  userId       String
+  day          DateTime
+  // All messages, the ones that earned XP and the ones on cooldown. The rest were in channels or by roles that don't earn any
+  messages     Int      @default(0)
+  counted      Int      @default(0)
+  cooldown     Int      @default(0)
+  // Minutes in voice, and the ones that earned XP
+  voiceMinutes Int      @default(0)
+  voiceCounted Int      @default(0)
+  // From chat and voice, before and after multipliers
+  baseXp       Int      @default(0)
+  xp           Int      @default(0)
+
+  @@id([guildId, day, userId])
+  @@index([userId])
+}
+
 model LevelingMultiplier {
   guildId       String
   guildLeveling GuildLeveling    @relation(fields: [guildId], references: [guildId], onDelete: Cascade)

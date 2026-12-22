@@ -34,6 +34,8 @@ leveling.settings
 - Eine Minute in einem Sprachkanal gibt so viel wie eine Nachricht, solange du nicht taub gestellt bist und noch jemand da ist, der es auch nicht ist. Der AFK-Kanal des Servers gibt nie XP.
 - Multiplikatoren ändern das für Rollen und Kanäle. Passen mehrere, zählt der höchste.
 
+90 Tage lang merkt sich der Bot, welche Nachrichten und welche Zeit in Sprachkanälen XP gegeben haben, und warum andere nicht. Was in einer Nachricht steht, speichert er nie. Deine kannst du mit `/privacy` herunterladen.
+
 ![Ein Level-Up, im Chat angekündigt](discord/level-up)
 
 ## Sieger der Woche und des Monats
