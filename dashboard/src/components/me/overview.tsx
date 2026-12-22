@@ -40,7 +40,7 @@ function Card({ name, path, icon: Icon, state }: CardProps) {
       <div className='flex min-w-0 flex-1 flex-col gap-1'>
         <h3 className='font-heading text-lg leading-tight font-extrabold wrap-break-word'>{t(`${name}.title`)}</h3>
         <p className='text-sm text-muted-foreground'>{t(`${name}.about`)}</p>
-        <div className='flex h-5 items-center text-sm'>{state ?? <Skeleton className='h-4 w-32' />}</div>
+        <div className='flex min-h-5 items-center text-sm'>{state ?? <Skeleton className='h-4 w-32' />}</div>
         <div className='mt-auto flex items-center pt-2 text-sm font-medium'>
           {state === undefined ? (
             <span className='flex items-center gap-1 text-primary dark:text-ring'>{change}</span>
