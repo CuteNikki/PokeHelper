@@ -2,6 +2,14 @@
 
 Was es Neues bei Poke Helper gibt, das Neueste zuerst. Kleine Fehlerbehebungen stehen nicht dabei.
 
+## 22. Dezember 2026
+
+**Finde einen Server in den [Bestenlisten](/leaderboard).** Such alle Server mit einer öffentlichen Bestenliste nach Namen, und spring in einer langen direkt zu einer Seite.
+
+**Was am meisten genutzt wird, auf der [Statusseite](/status).** Befehle, Buttons und Menüs auf allen Servern zusammen, von den letzten 24 Stunden bis zu den letzten 12 Monaten, mit den meistgenutzten Befehlen und Funktionen. Verfügbarkeit und Ping stehen jetzt zuerst.
+
+**Eine aufgeräumtere Website.** Am Ende der Startseite wechselt der Himmel, dieser Changelog hat Karten, die [Fragen und Antworten](/faq) klappen auf, und die [Anleitungen](/docs) beginnen mit den ersten Schritten.
+
 ## 21. Dezember 2026
 
 **[Rollen-Werkzeuge](/docs/role-tools).** Ändere eine Rolle für viele Mitglieder auf einmal: `/rolle vergeben` und `/rolle wegnehmen` gehen für alle, Menschen, Bots, Mitglieder mit einer anderen Rolle oder Mitglieder ohne Rollen. Der Bot sagt, um wie viele es geht, und fragt erst nach. Dann läuft es im Hintergrund, mit Fortschritt und einem Button zum Abbrechen. `/rolle auslosen` lost Mitglieder mit einer Rolle aus und kann ihnen eine andere geben, zum Beispiel für einen kleinen Preis. Das alles geht auch im Dashboard.

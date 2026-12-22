@@ -2,6 +2,14 @@
 
 What's new in Poke Helper, newest first. Small fixes aren't listed.
 
+## December 22, 2026
+
+**Find a server on the [leaderboards](/leaderboard).** Search all servers with a public leaderboard by name, and jump to any page of a long one by its number.
+
+**What's used most, on the [status page](/status).** Commands, buttons and menus on all servers together, over the last 24 hours up to the last 12 months, with the top commands and features. Uptime and ping come first now.
+
+**A tidier website.** The home page ends with the sky changing, this changelog has cards, the [questions and answers](/faq) fold open, and the [guides](/docs) lead with getting started.
+
 ## December 21, 2026
 
 **[Role tools](/docs/role-tools).** Change a role for many members at once: `/role give` and `/role take` work for everyone, humans, bots, members with another role or members without any. The bot says how many it's about and asks first, then does it in the background, with progress and a button to cancel. `/role random` picks random members with a role, and can give them another one, like for a small prize. All of it is also on the dashboard.
