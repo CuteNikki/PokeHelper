@@ -19,7 +19,7 @@ Jeden Tag, jede Woche, jeden Monat oder jedes Jahr. Die Uhrzeit bleibt gleich, a
 
 ![Eine Erinnerung auf der Website setzen](guide/reminders)
 
-> Erinnerungen, die der Bot verpasst hat, weil er offline war, kommen trotzdem noch.
+> Erinnerungen, die der Bot verpasst hat, weil er offline war, kommen trotzdem noch. Eine wiederholte, die dich 30 Tage lang weder im Kanal noch per DM erreicht, wird gelöscht.
 
 ## Befehle
 

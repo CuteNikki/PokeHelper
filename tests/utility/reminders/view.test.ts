@@ -20,6 +20,9 @@ const reminder = (index: number): Reminder => ({
   channelId: '2',
   guildId: '3',
   locale: 'de',
+  retries: 0,
+  retryAt: null,
+  failingSince: null,
   createdAt: new Date(),
   updatedAt: new Date(),
 });

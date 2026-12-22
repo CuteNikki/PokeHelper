@@ -1,6 +1,6 @@
 import { prisma } from 'database/index';
 
-import type { Prisma } from 'generated/prisma/client';
+import type { Prisma, Reminder } from 'generated/prisma/client';
 
 import { DiscordLimits } from 'utility/discordLimits';
 
@@ -27,21 +27,42 @@ export const createReminder = (data: Omit<Prisma.ReminderUncheckedCreateInput, '
 /** Delete one of someone's reminders. Returns whether there was one, as it may have gone off or been deleted meanwhile. */
 export const deleteUserReminder = async (userId: string, id: string) => (await prisma.reminder.deleteMany({ where: { id, userId } })).count > 0;
 
-/** Change one of someone's reminders. Returns whether there was one, as it may have gone off or been deleted meanwhile. */
+/** A reminder that has had no trouble being delivered, or is given a new start. */
+const NOT_FAILING = { retries: 0, retryAt: null, failingSince: null };
+
+/**
+ * Change one of someone's reminders, which forgets about earlier trouble delivering it. Returns whether there was one, as it may have
+ * gone off or been deleted meanwhile.
+ */
 export const updateUserReminder = async (userId: string, id: string, data: Prisma.ReminderUpdateManyMutationInput) =>
-  (await prisma.reminder.updateMany({ where: { id, userId }, data })).count > 0;
+  (await prisma.reminder.updateMany({ where: { id, userId }, data: { ...data, ...NOT_FAILING } })).count > 0;
 
 export const getReminder = (id: string) => prisma.reminder.findUnique({ where: { id } });
 
-/** The reminders that are due, the oldest first. */
-export const getDueReminders = (now: Date) => prisma.reminder.findMany({ where: { dueAt: { lte: now } }, orderBy: { dueAt: 'asc' } });
+/** The reminders that are due, the oldest first, without those waiting to be tried again. */
+export const getDueReminders = (now: Date) =>
+  prisma.reminder.findMany({ where: { dueAt: { lte: now }, OR: [{ retryAt: null }, { retryAt: { lte: now } }] }, orderBy: { dueAt: 'asc' } });
 
 /** Move a repeating reminder from when it's due to its next time. Returns whether it did, as it may have been deleted or moved on meanwhile. */
 export const rescheduleReminder = async (id: string, from: Date, to: Date) =>
-  (await prisma.reminder.updateMany({ where: { id, dueAt: from }, data: { dueAt: to } })).count > 0;
+  (await prisma.reminder.updateMany({ where: { id, dueAt: from }, data: { dueAt: to, retries: 0, retryAt: null } })).count > 0;
 
 /** Delete a reminder. Returns whether it was still there. */
 export const deleteReminder = async (id: string) => (await prisma.reminder.deleteMany({ where: { id } })).count > 0;
+
+/**
+ * Put a reminder that was moved on or deleted before sending it back to when it was due, to try it again later. A repeating one that was
+ * changed or deleted meanwhile is left alone.
+ * @param next The time a repeating one was moved on to.
+ */
+export async function retryReminder(reminder: Reminder, next: Date | null, retryAt: Date) {
+  const retry = { retries: reminder.retries + 1, retryAt };
+  if (next) await prisma.reminder.updateMany({ where: { id: reminder.id, dueAt: next }, data: { dueAt: reminder.dueAt, ...retry } });
+  else await prisma.reminder.create({ data: { ...reminder, ...retry } });
+}
+
+/** Note since when a repeating reminder can't be delivered, or with null that one arrived. */
+export const setReminderFailing = (id: string, failingSince: Date | null) => prisma.reminder.updateMany({ where: { id }, data: { failingSince } });
 
 /** The timezone someone's reminders are in, or null if they haven't picked one. */
 export const getReminderTimezone = async (userId: string) =>

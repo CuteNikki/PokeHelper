@@ -19,7 +19,7 @@ Every day, week, month or year. It keeps its time on the clock when summer time 
 
 ![Setting a reminder on the website](guide/reminders)
 
-> Reminders missed while the bot was offline still go off once it's back.
+> Reminders missed while the bot was offline still go off once it's back. A repeating one that can't reach you for 30 days, neither in its channel nor by DM, is deleted.
 
 ## Commands
 

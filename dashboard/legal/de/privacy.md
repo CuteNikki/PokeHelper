@@ -1,6 +1,6 @@
 # Datenschutzerklärung
 
-_Zuletzt geändert: 19. Dezember 2026_
+_Zuletzt geändert: 22. Dezember 2026_
 
 Hier steht, welche Daten der Discord-Bot **Poke Helper** ("der Bot") und seine Website mit dem Dashboard verarbeiten, warum, auf welcher Rechtsgrundlage und wie lange sie gespeichert werden, wie es die Datenschutz-Grundverordnung (DSGVO) verlangt.
 
@@ -20,7 +20,7 @@ Der Bot speichert nur, was seine Funktionen brauchen. Alles hängt an Discord-ID
 - **Zählen:** wie viele Zahlen du gezählt und wie viele Fehler du auf jedem Server gemacht hast, wann du zuletzt gezählt hast und welche Zahlen du in jeder Runde gezählt hast, mit ihren Nachrichten-IDs.
 - **Geburtstage:** dein Geburtstag, deine Zeitzone, falls du eine angibst, ob dein Alter gezeigt wird und auf welchen Servern gratuliert wird. Das trägst du selbst mit `/birthday` ein.
 - **Freundescodes:** die Codes, die du für die Nintendo Switch und Pokémon-Spiele einträgst. Du trägst sie selbst mit `/friendcode set` ein, und alle, die den Bot benutzen, können sie nachschlagen.
-- **Erinnerungen:** woran du erinnert werden willst, wann, wie oft, wohin die Erinnerung geht und wo du sie gesetzt hast, und die Zeitzone, die du dafür gewählt hast. Du setzt sie selbst mit `/remind`, und sie werden gelöscht, sobald sie zum letzten Mal ausgelöst wurden oder du sie löschst.
+- **Erinnerungen:** woran du erinnert werden willst, wann, wie oft, wohin die Erinnerung geht und wo du sie gesetzt hast, und die Zeitzone, die du dafür gewählt hast. Du setzt sie selbst mit `/remind`, und sie werden gelöscht, sobald sie zum letzten Mal ausgelöst wurden, du sie löschst oder eine wiederholte 30 Tage lang nicht zugestellt werden konnte. Dafür merkt sich der Bot, seit wann eine nicht zugestellt werden konnte.
 - **Aktionen:** wie oft du jede Aktion von `/interact` mit jemandem gemacht hast, wie eine Umarmung, und wie oft andere sie mit dir gemacht haben, damit der Bot sagen kann, das wievielte Mal es ist. Das gilt auf jedem Server und in DMs gleich.
 - **Temporäre Sprachkanäle:** die Kanäle, die dir gehören, wen du reingelassen, ausgesperrt oder zum Moderator gemacht hast, und die Einstellungen für deinen nächsten Kanal, wie Name und Limit.
 - **Starboard:** welchen Nachrichten du einen Stern gegeben hast, per Reaktion oder Button, und welche deiner Nachrichten Sterne von anderen haben, damit die Posts aktuell bleiben und zeigen können, von wem sie kommen. Was in den Nachrichten steht, steht in den Posts auf Discord und nicht in der Datenbank.

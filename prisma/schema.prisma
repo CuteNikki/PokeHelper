@@ -94,6 +94,12 @@ model Reminder {
   // The language it was set in, which it's sent in
   locale    String
 
+  // How often it was tried again after Discord had a problem, and when it's tried next. Null while it isn't waiting for that
+  retries      Int       @default(0)
+  retryAt      DateTime?
+  // Since when a repeating one can't be delivered at all, like after the bot left the server. Cleared once one arrives
+  failingSince DateTime?
+
   // Timestamps
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
