@@ -83,7 +83,7 @@ export function PictureField({ picture, data, label, onChange, children }: Pictu
         {isUpload && data.uploads && <FilePicker picture={picture} id={source.upload} uploads={data.uploads} label={label} />}
         {card && data.cards && (
           <>
-            <Button variant='outline' className='min-w-0 flex-1 basis-48 justify-start font-normal' onClick={() => setIsDesigning(true)}>
+            <Button variant='outline' className='min-w-0 flex-1 basis-48 justify-start font-normal max-sm:basis-36' onClick={() => setIsDesigning(true)}>
               <Palette />
               <span className='truncate'>{t('designCard')}</span>
             </Button>
@@ -104,14 +104,14 @@ export function PictureField({ picture, data, label, onChange, children }: Pictu
             value={source.url}
             maxLength={MAX_LINK}
             placeholder='https://example.com/picture.png'
-            className='min-w-0 flex-1 basis-48'
+            className='min-w-0 flex-1 basis-48 max-sm:basis-36'
             onChange={(event) => onChange({ ...picture, source: { url: event.target.value } })}
           />
         )}
         {children}
       </div>
-      {/* Under the picture's choice, as if it was beside the small look at it */}
-      <div className='flex items-center gap-2 pl-10'>
+      {/* Under the picture's choice, as if it was beside the small look at it, except on phones, which need the room */}
+      <div className='flex items-center gap-2 sm:pl-10'>
         <Input
           aria-label={t('description')}
           value={picture.description ?? ''}
@@ -144,7 +144,7 @@ function FilePicker({ picture, id, uploads, label }: { picture: Picture; id: str
       <Button
         variant='outline'
         aria-label={t('fileLabel', { picture: label, name })}
-        className='min-w-0 flex-1 basis-48 justify-start font-normal'
+        className='min-w-0 flex-1 basis-48 justify-start font-normal max-sm:basis-36'
         disabled={isUploading}
         onClick={() => input.current?.click()}
       >
