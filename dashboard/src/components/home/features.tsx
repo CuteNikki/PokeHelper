@@ -3,7 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import { type Messages, useTranslations } from 'next-intl';
 import Link from 'next/link';
 
-import { Title } from '@/components/home/hero';
+import { PLAY, Title } from '@/components/home/hero';
 import { CountingChat, RankChat, RoleChat, TicketChat } from '@/components/home/chats';
 import { GuessGame } from '@/components/home/guess-game';
 import { Pokedex } from '@/components/home/pokedex';
@@ -15,6 +15,8 @@ type Demo = keyof Messages['home']['cards'];
 const MORE = (['moderation', 'logs', 'giveaways', 'birthdays', 'starboard', 'suggestions', 'temporary-voice', 'reminders'] as const).map(guideOf);
 
 interface FeatureProps {
+  /** For links to it. */
+  id?: string;
   demo: Demo;
   guide: GuideSlug;
   /** Its demo is beside its text where there's room. */
@@ -25,14 +27,15 @@ interface FeatureProps {
   children: React.ReactNode;
 }
 
-function Feature({ demo, guide, wide = false, open = false, className, children }: FeatureProps) {
+function Feature({ id, demo, guide, wide = false, open = false, className, children }: FeatureProps) {
   const t = useTranslations();
   const title = t(`home.cards.${demo}.title`);
   return (
     <Reveal className={className}>
       <section
+        id={id}
         className={cn(
-          'flex h-full reveal-item flex-col justify-between gap-8 overflow-hidden rounded-3xl border bg-muted/40 p-5 sm:p-8',
+          'flex h-full reveal-item scroll-mt-20 flex-col justify-between gap-8 overflow-hidden rounded-3xl border bg-muted/40 p-5 sm:p-8',
           wide && 'lg:grid lg:grid-cols-[2fr_3fr] lg:items-center lg:gap-10',
           open && 'pb-0 sm:pb-0',
         )}
@@ -63,7 +66,7 @@ export function Features() {
         <Title secondLine={t('home.features.secondLine')}>{t('home.features.title')}</Title>
       </Reveal>
       <div className='mt-12 grid grid-cols-1 gap-5 lg:grid-cols-12'>
-        <Feature demo='guess' guide='guess' wide className='lg:col-span-7'>
+        <Feature id={PLAY} demo='guess' guide='guess' wide className='lg:col-span-7'>
           <GuessGame />
         </Feature>
         <Feature demo='counting' guide='counting' open className='lg:col-span-5'>

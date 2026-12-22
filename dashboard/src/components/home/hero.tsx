@@ -1,5 +1,4 @@
 import { useTranslations } from 'next-intl';
-import Link from 'next/link';
 
 import { GeneralChat } from '@/components/home/chats';
 import { Landscape } from '@/components/scene/landscape';
@@ -8,6 +7,8 @@ import { Button } from '@/components/ui/button';
 import { order } from '@/lib/order';
 
 export const BIG = 'h-12 rounded-xl px-6 text-base';
+/** Where the guessing game is on the page. */
+export const PLAY = 'play';
 
 /** The first screen: what the bot is, and a chat it's in. */
 export function HomeHero() {
@@ -28,7 +29,7 @@ export function HomeHero() {
               <a href='/invite'>{t('common.addToDiscord')}</a>
             </Button>
             <Button asChild variant='outline' className={`${BIG} bg-background/60 backdrop-blur-sm`}>
-              <Link href='/docs'>{t('common.readGuides')}</Link>
+              <a href={`#${PLAY}`}>{t('home.play')}</a>
             </Button>
           </div>
         </div>

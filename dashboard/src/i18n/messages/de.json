@@ -8,7 +8,6 @@
     "channels": "{count, plural, one {# Kanal} other {# Kanäle}}",
     "roles": "{count, plural, one {# Rolle} other {# Rollen}}",
     "addToDiscord": "Zu Discord hinzufügen",
-    "readGuides": "Anleitungen lesen",
     "readGuide": "Zur Anleitung",
     "dashboard": "Dashboard",
     "documentation": "Dokumentation",
@@ -85,6 +84,7 @@
     "title": "Alles, was deine Pokémon-Community braucht.",
     "secondLine": "In einem Bot.",
     "subtitle": "Spiele für alle und die Werkzeuge für deinen Server. Kostenlos und mit ein paar Klicks eingerichtet.",
+    "play": "Spiel eine Runde",
     "showcase": {
       "title": "Schon zu Hause",
       "secondLine": "in Communitys wie deiner.",
