@@ -186,6 +186,8 @@ model Guild {
   ticketCount     Int @default(0)
   // How many suggestions the server has had, which numbers the next one, like cases
   suggestionCount Int @default(0)
+  // How many modmail conversations the server has had, which numbers the next one, like cases
+  modmailCount    Int @default(0)
 
   // What the server's leaderboards are called in their address on the website, in place of its ID, which works too
   leaderboardAddress String? @unique
@@ -199,6 +201,9 @@ model Guild {
   botLook           GuildBotLook?       @relation("GuildBotLook")
   suggestionConfig  GuildSuggestions?   @relation("GuildSuggestions")
   suggestions       Suggestion[]
+  modmail           GuildModmail?       @relation("GuildModmail")
+  modmailTalks      ModmailTalk[]
+  modmailBlocks     ModmailBlock[]
   welcomeMessages   WelcomeMessage[]
   joinRoles         JoinRoles?          @relation("JoinRoles")
   starboardEntries  StarboardEntry[]
@@ -1527,4 +1532,99 @@ model SocialAlert {
 
   @@unique([guildId, platform, source])
   @@index([guildId])
+}
+
+// Modmail: members write to the bot in DMs, and the staff answer in a thread
+model GuildModmail {
+  guildId String @id
+  guild   Guild  @relation("GuildModmail", fields: [guildId], references: [guildId], onDelete: Cascade)
+
+  enabled        Boolean  @default(true)
+  // The staff's channel, where each conversation gets a thread. Whoever can see it is staff. Nobody can write without one
+  channelId      String?
+  // Whether members see who of the staff answered, or only the server's name
+  showNames      Boolean  @default(true)
+  // Pinged when a conversation starts
+  pingRoleIds    String[] @default([])
+  // What members read once their conversation started. Null is the default
+  greeting       String?
+  // Where closed conversations are posted with their transcripts. Null is nowhere
+  logChannelId   String?
+  // Hours without a message after which a conversation is closed, after a warning. Null never closes them
+  autoCloseHours Int?
+  // Whether members are asked to rate a closed conversation
+  rating         Boolean  @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// A conversation between a member, in their DMs with the bot, and a server's staff, in a thread. What's said is only on Discord
+model ModmailTalk {
+  id      String @id @default(cuid())
+  guildId String
+  guild   Guild  @relation(fields: [guildId], references: [guildId], onDelete: Cascade)
+  // Counted per server, like tickets
+  number  Int
+
+  userId      String
+  // The staff's channel it was started in, which can be another one by now
+  channelId   String
+  // The thread, which has the same ID as the message it was started on. Kept after it's deleted
+  threadId    String       @unique
+  status      TicketStatus @default(open)
+  // The staff member who wrote first, null if the member did
+  startedById String?
+  claimedById String?
+
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  // The first answer by the staff, for the response time
+  firstResponseAt DateTime?
+  // The last message by either side, for closing inactive ones
+  lastActivityAt  DateTime  @default(now())
+  // When both were warned that it's about to be closed for being inactive. Cleared by a new message
+  warnedAt        DateTime?
+  closedAt        DateTime?
+  // Null when it was closed for being inactive
+  closedById      String?
+  closeReason     String?
+  // 1 to 5 stars, from the member
+  rating          Int?
+
+  messages ModmailMessage[]
+
+  @@unique([guildId, number])
+  // Every DM looks up who it's for
+  @@index([userId, status])
+  // Inactive ones are looked up regularly
+  @@index([status, lastActivityAt])
+}
+
+// Which message in a thread is which in the DMs, so edits, deletions and replies carry over. Never what they say
+model ModmailMessage {
+  threadMessageId String  @id
+  dmMessageId     String  @unique
+  // Whether the member wrote it, or the staff
+  fromMember      Boolean
+
+  talkId String
+  talk   ModmailTalk @relation(fields: [talkId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([talkId])
+}
+
+// Someone who can't write to a server's staff with modmail
+model ModmailBlock {
+  guildId String
+  guild   Guild  @relation(fields: [guildId], references: [guildId], onDelete: Cascade)
+  userId  String
+  // Null once they deleted their data. The block stays, as it is the server's
+  byId    String?
+
+  createdAt DateTime @default(now())
+
+  @@id([guildId, userId])
 }

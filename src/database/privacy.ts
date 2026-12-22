@@ -35,6 +35,9 @@ export async function getUserData(userId: string) {
     ticketsOpened,
     ticketsIn,
     ticketsHandled,
+    modmailTalks,
+    modmailHandled,
+    modmailBlocks,
     suggestionsMade,
     suggestionVotes,
     suggestionsDecided,
@@ -121,6 +124,16 @@ export async function getUserData(userId: string) {
       where: { OR: [{ claimedById: userId }, { closedById: userId }], openerId: { not: userId } },
       select: { guildId: true, number: true, claimedById: true, closedById: true, closedAt: true },
     }),
+    prisma.modmailTalk.findMany({
+      where: { userId },
+      select: { guildId: true, number: true, status: true, rating: true, closeReason: true, createdAt: true, closedAt: true },
+      orderBy: { createdAt: 'asc' },
+    }),
+    prisma.modmailTalk.findMany({
+      where: { OR: [{ startedById: userId }, { claimedById: userId }, { closedById: userId }], userId: { not: userId } },
+      select: { guildId: true, number: true, startedById: true, claimedById: true, closedById: true },
+    }),
+    prisma.modmailBlock.findMany({ where: { userId }, select: { guildId: true, createdAt: true } }),
     prisma.suggestion.findMany({
       where: { authorId: userId },
       select: { guildId: true, number: true, text: true, anonymous: true, status: true, reason: true, statusAt: true, createdAt: true },
@@ -215,6 +228,20 @@ export async function getUserData(userId: string) {
         closedAt: ticket.closedById === userId ? ticket.closedAt : null,
       })),
     },
+    modmail: {
+      // Their conversations with servers' staff. What was said in them is on Discord, not stored here
+      conversations: modmailTalks,
+      // Others' conversations they handled as staff, without who with or why
+      handled: modmailHandled.map((talk) => ({
+        guildId: talk.guildId,
+        number: talk.number,
+        started: talk.startedById === userId,
+        claimed: talk.claimedById === userId,
+        closed: talk.closedById === userId,
+      })),
+      // Servers whose staff they can't write to, without who decided that
+      blockedOn: modmailBlocks,
+    },
     afk: {
       since: user?.afkSince ?? null,
       reason: user?.afkReason ?? null,
@@ -257,7 +284,7 @@ export async function getUserData(userId: string) {
  * Moderation cases stay, about them and made by them, as they're the server's records, which they can't be allowed to wipe. So do
  * giveaways they started, which are the server's too, while their drafts go. They're taken out of giveaways they entered, and as winners
  * only their ID goes, so a giveaway still shows how many won, and a round of the leaderboard how much XP its winner had. Closed tickets they opened are deleted, and open ones lose their answers
- * but stay open, as they're in use. In others' tickets, only their ID is taken out, as who claimed or closed them. Their suggestions and
+ * but stay open, as they're in use. Their modmail is handled like tickets, and servers that blocked them from it still do. In others' tickets, only their ID is taken out, as who claimed or closed them. Their suggestions and
  * votes are deleted, and on others' suggestions only their ID goes, as who gave the status. So do their mentions of others who are
  * away, what's counted of their use of the bot, and the messages and voice time noted for their XP.
  */
@@ -304,6 +331,13 @@ export async function deleteUserData(userId: string) {
     for (const ticket of await tx.ticket.findMany({ where: { memberIds: { has: userId } }, select: { id: true, memberIds: true } })) {
       await tx.ticket.update({ where: { id: ticket.id }, data: { memberIds: without(ticket.memberIds) } });
     }
+
+    // Like tickets: closed ones are deleted, and open ones stay, as they're in use. That a server blocked them stays, as it's the server's
+    await tx.modmailTalk.deleteMany({ where: { userId, status: 'closed' } });
+    await tx.modmailTalk.updateMany({ where: { startedById: userId }, data: { startedById: null } });
+    await tx.modmailTalk.updateMany({ where: { claimedById: userId }, data: { claimedById: null } });
+    await tx.modmailTalk.updateMany({ where: { closedById: userId }, data: { closedById: null } });
+    await tx.modmailBlock.updateMany({ where: { byId: userId }, data: { byId: null } });
 
     // Their suggestions are forgotten, with their votes. The posts are messages in the server, which its moderators can delete
     await tx.suggestion.deleteMany({ where: { authorId: userId } });
@@ -363,6 +397,9 @@ const findGuildData = (guildId: string) =>
       giveaways: { include: { roles: true, entries: true, winners: true } },
       ticketPanels: { include: { types: true } },
       tickets: true,
+      modmail: true,
+      modmailTalks: true,
+      modmailBlocks: true,
       suggestionConfig: true,
       suggestions: { include: { votes: true } },
       reactionRoleMenus: { include: { roles: true } },
