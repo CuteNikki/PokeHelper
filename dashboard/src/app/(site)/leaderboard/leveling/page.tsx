@@ -52,6 +52,7 @@ export default async function Page({ searchParams }: PageProps<'/leaderboard/lev
     <GlobalStage board='leveling' about={t(`globalLeveling.about.${board}`)}>
       <Controls className='gap-3'>
         <Tabs
+          isMinor
           label={t('global.label')}
           tabs={LEVELING_BOARDS.map((entry) => ({
             label: t(`globalLeveling.boards.${entry}`),
@@ -60,6 +61,7 @@ export default async function Page({ searchParams }: PageProps<'/leaderboard/lev
           }))}
         />
         <Tabs
+          isMinor
           label={t('periods.label')}
           tabs={PERIODS.map((entry) => ({ label: t(`periods.${entry}`), href: globalLevelingHref({ board, period: entry }), isOpen: entry === period }))}
         />

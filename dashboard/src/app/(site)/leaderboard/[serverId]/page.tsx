@@ -58,6 +58,7 @@ export default async function Page(props: Props) {
     <ServerStage server={server} boards={boards} board='leveling'>
       <Controls className='justify-between gap-x-6 gap-y-3'>
         <Tabs
+          isMinor={boards.length > 1}
           label={t('periods.label')}
           tabs={PERIODS.map((entry) => ({ label: t(`periods.${entry}`), href: leaderboardHref(server.id, { period: entry }), isOpen: entry === period }))}
         />

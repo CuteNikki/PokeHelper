@@ -52,6 +52,7 @@ export default async function Page({ searchParams }: PageProps<'/leaderboard'>) 
     <GlobalStage board='counting' about={t(`leaderboard.global.about.${board}`)}>
       <Controls className='justify-between gap-x-6 gap-y-3'>
         <Tabs
+          isMinor
           label={t('leaderboard.global.label')}
           tabs={GLOBAL_BOARDS.map((entry) => ({ label: t(`leaderboard.global.boards.${entry}`), href: globalHref(entry), isOpen: entry === board }))}
         />
