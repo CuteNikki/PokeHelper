@@ -1,3 +1,4 @@
+import { loadOrMake } from 'database/errors';
 import { ensureGuild } from 'database/guild';
 import { prisma } from 'database/index';
 
@@ -10,7 +11,7 @@ export const getGuildStarboard = async (guildId: string) => prisma.guildStarboar
 /** The server's starboard settings, made with no channel if there are none yet, so nothing is posted until one is picked. */
 export async function getOrCreateGuildStarboard(guildId: string) {
   await ensureGuild(guildId);
-  return prisma.guildStarboard.upsert({ where: { guildId }, update: {}, create: { guildId } });
+  return loadOrMake(() => prisma.guildStarboard.upsert({ where: { guildId }, update: {}, create: { guildId } }));
 }
 
 export const updateGuildStarboard = async (guildId: string, data: Partial<Omit<GuildStarboard, 'guildId' | 'createdAt' | 'updatedAt'>>) =>

@@ -9,7 +9,7 @@ const known = new RecentCache<void>(10_000);
 /** Make sure a server has a row, which all its settings and data belong to. Only asks the database the first time. */
 export const ensureGuild = (guildId: string): Promise<void> =>
   known.get(guildId, async () => {
-    await prisma.guild.upsert({ where: { guildId }, update: {}, create: { guildId } });
+    await prisma.guild.createMany({ data: { guildId }, skipDuplicates: true });
   });
 
 /** Forget that a server has a row, once it's deleted. */

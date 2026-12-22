@@ -59,7 +59,7 @@ export async function createDraft(data: NewDraft) {
     // One at a time per server, so two at once can't both pass the count and go over the limit
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`giveaways:${data.guildId}`}))`;
     if ((await tx.giveaway.count({ where: { guildId: data.guildId, status: 'draft' } })) >= MAX_DRAFTS) return null;
-    await tx.guild.upsert({ where: { guildId: data.guildId }, update: {}, create: { guildId: data.guildId } });
+    await tx.guild.createMany({ data: { guildId: data.guildId }, skipDuplicates: true });
     return tx.giveaway.create({ data, include: withRoles });
   });
   if (draft) recordChange({ guildId: data.guildId, area: 'giveaways', action: 'created', item: draft.prize });

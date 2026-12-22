@@ -1,3 +1,4 @@
+import { loadOrMake } from 'database/errors';
 import { ensureGuild } from 'database/guild';
 import { prisma } from 'database/index';
 
@@ -11,7 +12,7 @@ export const getGuildLogs = async (guildId: string) => prisma.guildLogs.findUniq
 /** The server's log settings, made with everything turned on and no channels if there are none yet. */
 export async function getOrCreateGuildLogs(guildId: string) {
   await ensureGuild(guildId);
-  return prisma.guildLogs.upsert({ where: { guildId }, update: {}, create: { guildId } });
+  return loadOrMake(() => prisma.guildLogs.upsert({ where: { guildId }, update: {}, create: { guildId } }));
 }
 
 export const updateGuildLogs = async (guildId: string, data: Partial<Omit<GuildLogs, 'guildId' | 'createdAt' | 'updatedAt'>>) =>

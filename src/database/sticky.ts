@@ -21,7 +21,7 @@ export const saveSticky = (guildId: string, channelId: string, text: string) =>
     const changed = (await tx.stickyMessage.updateMany({ where: { channelId }, data: { text } })).count > 0;
     if (changed) return { changed };
     if ((await tx.stickyMessage.count({ where: { guildId } })) >= MAX_STICKIES) return null;
-    await tx.guild.upsert({ where: { guildId }, update: {}, create: { guildId } });
+    await tx.guild.createMany({ data: { guildId }, skipDuplicates: true });
     await tx.stickyMessage.create({ data: { guildId, channelId, text } });
     return { changed };
   });

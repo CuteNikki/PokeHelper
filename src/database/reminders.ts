@@ -20,7 +20,7 @@ export const createReminder = (data: Omit<Prisma.ReminderUncheckedCreateInput, '
     // One at a time per user, so two at once can't both pass the count and go over the limit
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`reminders:${data.userId}`}))`;
     if ((await tx.reminder.count({ where: { userId: data.userId } })) >= MAX_REMINDERS) return null;
-    await tx.user.upsert({ where: { userId: data.userId }, update: {}, create: { userId: data.userId } });
+    await tx.user.createMany({ data: { userId: data.userId }, skipDuplicates: true });
     return tx.reminder.create({ data });
   });
 

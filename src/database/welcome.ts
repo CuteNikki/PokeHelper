@@ -1,3 +1,4 @@
+import { loadOrMake } from 'database/errors';
 import { ensureGuild } from 'database/guild';
 import { prisma } from 'database/index';
 
@@ -63,7 +64,8 @@ export const markJoinRolesHandled = async (guildId: string, until: Date) =>
 /** Both messages of a server, made without channels if they aren't there yet, so nothing is posted until one is picked. */
 export async function getOrCreateWelcomeMessages(guildId: string): Promise<WelcomeMessages> {
   await ensureGuild(guildId);
-  const upsert = (kind: WelcomeKind) => prisma.welcomeMessage.upsert({ where: { guildId_kind: { guildId, kind } }, update: {}, create: { guildId, kind } });
+  const upsert = (kind: WelcomeKind) =>
+    loadOrMake(() => prisma.welcomeMessage.upsert({ where: { guildId_kind: { guildId, kind } }, update: {}, create: { guildId, kind } }));
   const [welcome, leave] = await Promise.all([upsert('welcome'), upsert('leave')]);
   return { welcome: withContent(welcome), leave: withContent(leave) };
 }

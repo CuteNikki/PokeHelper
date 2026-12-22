@@ -1,3 +1,4 @@
+import { loadOrMake } from 'database/errors';
 import { ensureGuild } from 'database/guild';
 import { prisma } from 'database/index';
 
@@ -21,7 +22,7 @@ export const getGuildSuggestions = async (guildId: string) => prisma.guildSugges
 /** The server's suggestion settings, made with no channel if there are none yet, so nothing can be suggested until one is picked. */
 export async function getOrCreateGuildSuggestions(guildId: string) {
   await ensureGuild(guildId);
-  return prisma.guildSuggestions.upsert({ where: { guildId }, update: {}, create: { guildId } });
+  return loadOrMake(() => prisma.guildSuggestions.upsert({ where: { guildId }, update: {}, create: { guildId } }));
 }
 
 export const updateGuildSuggestions = async (guildId: string, data: Partial<Omit<GuildSuggestions, 'guildId' | 'createdAt' | 'updatedAt'>>) =>

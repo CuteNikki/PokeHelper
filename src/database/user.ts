@@ -8,7 +8,7 @@ const known = new RecentCache<void>(10_000);
 /** Make sure someone has a row, which their levels, birthday and the like belong to. Only asks the database the first time. */
 export const ensureUser = (userId: string): Promise<void> =>
   known.get(userId, async () => {
-    await prisma.user.upsert({ where: { userId }, update: {}, create: { userId } });
+    await prisma.user.createMany({ data: { userId }, skipDuplicates: true });
   });
 
 /** Whether someone left their name and picture out of the website's leaderboards. */

@@ -1,3 +1,5 @@
+import { loadOrMake } from 'database/errors';
+import { ensureGuild } from 'database/guild';
 import { prisma } from 'database/index';
 
 import type { LevelingMessage, LevelingMessageKind, LevelingMessages, LevelingSettings } from 'api/types';
@@ -21,13 +23,10 @@ export const getGuildLevelingConfiguration = async (guildId: string) =>
     include: { rewards: true, multipliers: true },
   });
 
+const WITH_LISTS = { rewards: true, multipliers: true } as const;
+
 export const updateGuildLevelingConfiguration = async (guildId: string, query: Partial<Omit<GuildLeveling, 'guildId' | MessageColumn>>) =>
-  prisma.guildLeveling.upsert({
-    where: { guildId },
-    update: query,
-    create: { guildId, ...query },
-    include: { rewards: true, multipliers: true },
-  });
+  loadOrMake(() => prisma.guildLeveling.upsert({ where: { guildId }, update: query, create: { guildId, ...query }, include: WITH_LISTS }));
 
 // Rewards and multipliers go along through the database. Nothing to delete, like when reset twice, is fine
 export const deleteGuildLevelingConfiguration = async (guildId: string) => prisma.guildLeveling.deleteMany({ where: { guildId } });
@@ -145,15 +144,11 @@ export const getVoiceLevelingConfigs = () =>
   });
 
 /** Get a guild's leveling configuration, creating the default one, which has leveling turned off, if there's none yet. */
-export const getOrCreateGuildLevelingConfiguration = async (guildId: string) =>
-  prisma.guildLeveling.upsert({
-    where: { guildId },
-    update: {},
-    create: { guildId },
-    include: { rewards: true, multipliers: true },
-  });
+export async function getOrCreateGuildLevelingConfiguration(guildId: string) {
+  await ensureGuild(guildId);
+  return loadOrMake(() => prisma.guildLeveling.upsert({ where: { guildId }, update: {}, create: { guildId }, include: WITH_LISTS }));
+}
 
-const WITH_LISTS = { rewards: true, multipliers: true } as const;
 type LevelingConfiguration = Prisma.GuildLevelingGetPayload<{ include: typeof WITH_LISTS }>;
 
 /**

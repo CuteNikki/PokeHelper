@@ -1,3 +1,5 @@
+import { loadOrMake } from 'database/errors';
+import { ensureGuild } from 'database/guild';
 import { prisma } from 'database/index';
 import { ensureUser } from 'database/user';
 
@@ -9,12 +11,10 @@ export const getGuildBirthdayConfiguration = async (guildId: string) =>
   });
 
 /** Get a guild's birthday configuration, creating the default one, which has birthdays turned off, if there's none yet. */
-export const getOrCreateGuildBirthdayConfiguration = async (guildId: string) =>
-  prisma.guildBirthday.upsert({
-    where: { guildId },
-    update: {},
-    create: { guildId },
-  });
+export async function getOrCreateGuildBirthdayConfiguration(guildId: string) {
+  await ensureGuild(guildId);
+  return loadOrMake(() => prisma.guildBirthday.upsert({ where: { guildId }, update: {}, create: { guildId } }));
+}
 
 /** Save all settings at once, unless they were changed since they were loaded. Whether they were saved. */
 export const saveGuildBirthday = async (guildId: string, data: Prisma.GuildBirthdayUpdateManyMutationInput, loadedAt: Date) =>
