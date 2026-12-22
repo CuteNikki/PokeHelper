@@ -82,11 +82,12 @@
     }
   },
   "home": {
-    "title": "Everything your Pokémon community needs. <mark>In one bot.</mark>",
+    "title": "Everything your Pokémon community needs.",
+    "secondLine": "In one bot.",
     "subtitle": "Games to play together, and the tools to run your server. Free, and set up in a few clicks.",
     "showcase": {
       "title": "Already at home",
-      "highlight": "in communities like yours.",
+      "secondLine": "in communities like yours.",
       "stats": {
         "servers": "Servers",
         "members": "Members on them",
@@ -98,7 +99,7 @@
     },
     "features": {
       "title": "Games to play.",
-      "highlight": "Tools to run it all."
+      "secondLine": "Tools to run it all."
     },
     "guide": "Read the guide: {title}",
     "cards": {
@@ -129,7 +130,7 @@
     },
     "setup": {
       "title": "Nothing to memorize.",
-      "highlight": "Just click what you want.",
+      "secondLine": "Just click what you want.",
       "add": {
         "title": "Add it to your server",
         "text": "It takes a few clicks, and you see which permissions it asks for."

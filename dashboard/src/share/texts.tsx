@@ -26,15 +26,13 @@ function IconBox({ icon, size = 104 }: { icon: Parameters<typeof Icon>[0]['icon'
 
 export async function home(locale: Locale) {
   const [t, tGuides] = await Promise.all([getTranslations({ locale, namespace: 'home' }), getTranslations({ locale, namespace: 'guides' })]);
-  // What it's called and the highlighted part, each on lines of its own
-  const [title, highlight] = t.raw('title').split(/<\/?mark>/);
   const features = (['counting', 'guess', 'leveling', 'pokedex', 'tickets', 'role-menus', 'giveaways'] as const).map(guideOf);
   return frame({
     mascot: { width: 370, left: 800, top: 200 },
     children: (
       <Column style={{ flex: 1, justifyContent: 'flex-end' }}>
-        <div style={heading(74)}>{title.trim()}</div>
-        <div style={{ ...heading(74), color: COLORS.primary }}>{highlight}</div>
+        <div style={heading(74)}>{t('title')}</div>
+        <div style={heading(74)}>{t('secondLine')}</div>
         <Chips chips={features.map(({ slug, icon }) => ({ label: tGuides(`${slug}.title`), icon }))} style={{ width: 720, marginTop: 34 }} />
       </Column>
     ),

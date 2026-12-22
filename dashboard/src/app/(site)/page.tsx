@@ -23,7 +23,7 @@ function SetupSection() {
   return (
     <div id='setup' className='scroll-mt-14 py-20 sky-dusk sm:py-28'>
       <Reveal className='shell'>
-        <Title highlight={t('highlight')}>{t('title')}</Title>
+        <Title secondLine={t('secondLine')}>{t('title')}</Title>
         <div className='mt-12 reveal-item' style={order(1)}>
           <Setup />
         </div>

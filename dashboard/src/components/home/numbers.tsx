@@ -35,7 +35,7 @@ function Frame({ busy, children }: { busy?: boolean; children: React.ReactNode }
   const t = useTranslations('home.showcase');
   return (
     <Reveal className='shell pt-20 sm:pt-28'>
-      <Title highlight={t('highlight')}>{t('title')}</Title>
+      <Title secondLine={t('secondLine')}>{t('title')}</Title>
       <div aria-busy={busy} className='mt-12 reveal-item' style={order(1)}>
         {children}
       </div>

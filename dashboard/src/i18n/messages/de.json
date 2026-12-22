@@ -82,11 +82,12 @@
     }
   },
   "home": {
-    "title": "Alles, was deine Pokémon-Community braucht. <mark>In einem Bot.</mark>",
+    "title": "Alles, was deine Pokémon-Community braucht.",
+    "secondLine": "In einem Bot.",
     "subtitle": "Spiele für alle und die Werkzeuge für deinen Server. Kostenlos und mit ein paar Klicks eingerichtet.",
     "showcase": {
       "title": "Schon zu Hause",
-      "highlight": "in Communitys wie deiner.",
+      "secondLine": "in Communitys wie deiner.",
       "stats": {
         "servers": "Server",
         "members": "Mitglieder darauf",
@@ -98,7 +99,7 @@
     },
     "features": {
       "title": "Spiele zum Mitmachen.",
-      "highlight": "Werkzeuge für den Rest."
+      "secondLine": "Werkzeuge für den Rest."
     },
     "guide": "Zur Anleitung: {title}",
     "cards": {
@@ -129,7 +130,7 @@
     },
     "setup": {
       "title": "Nichts zum Auswendig­lernen.",
-      "highlight": "Klick an, was du willst.",
+      "secondLine": "Klick an, was du willst.",
       "add": {
         "title": "Hol ihn auf deinen Server",
         "text": "Ein paar Klicks, und du siehst, welche Berechtigungen er möchte."

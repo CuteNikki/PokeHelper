@@ -60,7 +60,7 @@ export function Features() {
   return (
     <div id='features' className='shell scroll-mt-14 py-20 sm:py-28'>
       <Reveal>
-        <Title highlight={t('home.features.highlight')}>{t('home.features.title')}</Title>
+        <Title secondLine={t('home.features.secondLine')}>{t('home.features.title')}</Title>
       </Reveal>
       <div className='mt-12 grid grid-cols-1 gap-5 lg:grid-cols-12'>
         <Feature demo='guess' guide='guess' wide className='lg:col-span-7'>
