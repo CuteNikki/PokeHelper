@@ -10,6 +10,7 @@
     "art": "bun run art/render.ts",
     "themes": "bun run art/schedule.ts",
     "format": "prettier --write .",
+    "typecheck": "tsc --noEmit",
     "lint": "eslint . --ext .ts,.tsx",
     "test": "bun test",
     "preview": "bun run src/scripts/preview/index.ts",
