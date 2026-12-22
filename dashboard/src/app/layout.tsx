@@ -1,14 +1,17 @@
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages, getTranslations } from 'next-intl/server';
 import type { Metadata } from 'next';
+import { cookies } from 'next/headers';
 import { Geist, Geist_Mono, Noto_Sans, Nunito, Rubik } from 'next/font/google';
 
 import { DesignSwitcher } from '@/components/designs/switcher';
 import { Providers } from '@/components/providers';
+import { PicksProvider } from '@/components/picks-provider';
 import { SkipLink } from '@/components/skip-link';
 import { siteTexts } from '@/i18n/site-texts';
 import { currentDesign } from '@/lib/current-design';
 import { SITE_NAME, siteUrl } from '@/lib/metadata';
+import { PICKS_COOKIE, readPicks } from '@/lib/picks';
 import { currentSeason } from '@/lib/season';
 
 import './globals.css';
@@ -38,6 +41,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [season, design] = await Promise.all([currentSeason(), currentDesign()]);
+  const picks = readPicks((await cookies()).get(PICKS_COOKIE)?.value);
   return (
     <html
       lang={await getLocale()}
@@ -53,7 +57,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <NextIntlClientProvider messages={siteTexts(await getMessages())}>
           <SkipLink />
           <Providers season={season}>
-            {children}
+            <PicksProvider initial={picks}>{children}</PicksProvider>
             <DesignSwitcher design={design} />
           </Providers>
         </NextIntlClientProvider>

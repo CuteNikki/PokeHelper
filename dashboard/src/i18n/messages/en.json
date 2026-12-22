@@ -4018,6 +4018,64 @@
         "text": "It's free, and nothing happens on your server until you turn it on.",
         "all": "You tried every room. It's free, and nothing happens on your server until you turn it on."
       }
+    },
+    "planner": {
+      "title": "What does your server need?",
+      "subtitle": "Pick it here and add the bot. Your list then waits in the dashboard, so you know what to set up first.",
+      "presets": {
+        "label": "Start with a list",
+        "new": "A new server",
+        "lively": "A livelier chat",
+        "trading": "Trading and raids",
+        "big": "A big server"
+      },
+      "pick": "Put {name} on the list",
+      "included": {
+        "title": "Works right away",
+        "text": "You get these with the bot, with nothing to set up."
+      },
+      "preview": {
+        "label": "This is how it looks"
+      },
+      "list": {
+        "title": "Your list",
+        "count": "{count, plural, =0 {Nothing picked} one {# feature} other {# features}}",
+        "empty": "Turn on what you like, or start with a list.",
+        "remove": "Take {name} off the list",
+        "hint": "Kept in this browser for 30 days. Every feature is free.",
+        "clear": "Clear"
+      },
+      "next": {
+        "title": "What happens next",
+        "steps": {
+          "add": {
+            "title": "You add the bot",
+            "text": "Discord shows which permissions it asks for. Nothing changes on your server yet."
+          },
+          "open": {
+            "title": "You open the dashboard",
+            "text": "Your list is at the top, and each entry opens its settings."
+          },
+          "turnOn": {
+            "title": "You turn things on",
+            "text": "You see each message the way your members will, before anyone else does."
+          }
+        },
+        "video": "Setting up a welcome message on the dashboard"
+      },
+      "questions": "Good to know",
+      "showcase": "Who uses it",
+      "end": {
+        "title": "Ready when you are.",
+        "text": "You can change everything later."
+      },
+      "dashboard": {
+        "title": "Your list",
+        "hint": "What you picked on the website. Open one to set it up.",
+        "on": "On",
+        "off": "To set up",
+        "clear": "Clear the list"
+      }
     }
   }
 }

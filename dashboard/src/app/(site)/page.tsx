@@ -6,6 +6,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
 
+import { PlannerHome } from '@/components/designs/planner/home';
 import { PlaygroundHome } from '@/components/designs/playground/home';
 import { CountingChat, GeneralChat, RankChat, RoleChat, TicketChat } from '@/components/home/chats';
 import { GuessGame } from '@/components/home/guess-game';
@@ -203,7 +204,7 @@ function CurrentHome() {
 }
 
 /** The home page of each design. */
-const HOMES: Partial<Record<Design, React.ComponentType>> = { current: CurrentHome, playground: PlaygroundHome };
+const HOMES: Partial<Record<Design, React.ComponentType>> = { current: CurrentHome, playground: PlaygroundHome, planner: PlannerHome };
 
 export default async function Page() {
   const Home = HOMES[await currentDesign()] ?? CurrentHome;

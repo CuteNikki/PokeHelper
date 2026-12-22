@@ -9,6 +9,7 @@ import { PageHeader } from '@/components/page-header';
 import { Landscape } from '@/components/scene/landscape';
 import { PeekingMascot } from '@/components/scene/peeking-mascot';
 import { ServerIcon } from '@/components/server-icon';
+import { PickedList } from '@/components/overview/picked-list';
 import { Attention, Glance, LatestCases, LatestChanges } from '@/components/overview/sections';
 import { fetchCaseList, fetchFeatures, fetchHistory, fetchInsights, fetchOverview } from '@/lib/bot';
 import { orNotModerator } from '@/lib/cases';
@@ -82,6 +83,7 @@ export default async function Page({ params }: PageProps<'/dashboard/[serverId]'
           ))}
         </div>
         <div className='mt-6 grid reveal-load grid-cols-1 gap-6' style={order(1)}>
+          <PickedList serverId={serverId} features={features} />
           <Attention server={server} waiting={waiting} features={features} />
           <Glance server={server} insights={insights} />
           <div className={cases ? 'grid grid-cols-1 gap-6 lg:grid-cols-2' : 'grid grid-cols-1'}>
