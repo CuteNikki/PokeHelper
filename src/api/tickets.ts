@@ -290,6 +290,7 @@ export function asTicketTypeSettings(value: unknown): TicketTypeSettings {
     description: asOptionalText(sent.description),
     mode: asOneOf<TicketMode>(['channel', 'thread'])(sent.mode),
     categoryId: orNull(asSnowflake)(sent.categoryId),
+    closedCategoryId: orNull(asSnowflake)(sent.closedCategoryId),
     nameFormat: asOptionalText(sent.nameFormat),
     staffRoleIds: asUniqueList(asSnowflake, MAX_STAFF_ROLES, (id) => id)(sent.staffRoleIds),
     pingStaff: asBoolean(sent.pingStaff),
@@ -310,6 +311,7 @@ const typeSettingsOf = (type: TicketTypeWithPanel): TicketTypeSettings => ({
   description: type.description,
   mode: type.mode,
   categoryId: type.categoryId,
+  closedCategoryId: type.closedCategoryId,
   nameFormat: type.nameFormat,
   staffRoleIds: type.staffRoleIds,
   pingStaff: type.pingStaff,
@@ -392,6 +394,7 @@ export async function saveTicketTypePage(access: Access, typeId: string, body: u
   if (typeVersionOf(type) !== version) throw new ApiError('outdated');
 
   checkChannelFor(guild, settings.categoryId, type.categoryId, [ChannelType.GuildCategory], TICKET_CHANNEL_PERMISSIONS);
+  checkChannelFor(guild, settings.closedCategoryId, type.closedCategoryId, [ChannelType.GuildCategory], TICKET_CHANNEL_PERMISSIONS);
   checkChannelFor(guild, settings.logChannelId, type.logChannelId, POST_CHANNEL_TYPES, TICKET_LOG_PERMISSIONS);
   const isUnknown = (id: string) => id === guild.id || !guild.roles.cache.has(id);
   if (settings.staffRoleIds.some((id) => isUnknown(id) && !type.staffRoleIds.includes(id))) throw invalid();

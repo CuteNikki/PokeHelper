@@ -6,6 +6,8 @@ What's new in Poke Helper, newest first. Small fixes aren't listed.
 
 **[Modmail](/docs/modmail).** Members write to a server's team by sending the bot a DM. The bot asks which server it's for first, then each conversation gets its own thread in a channel only the staff can see, and everything written there is sent back. Edits, deletions, replies and files carry over, notes starting with `//` stay between staff, and conversations can be claimed, closed, rated and kept as transcripts. Staff can also write to a member first with `/modmail-staff write`, or block someone. Set it up under Modmail in the dashboard, or with `/modmail-config settings`.
 
+**Keep closed [tickets](/docs/tickets) in a category of their own.** Pick one under **Closed tickets go to**, and a ticket's channel moves there once it's closed, and back when it's opened again. And when a server or category is full, whoever tries to open a ticket is told so.
+
 ## December 22, 2026
 
 **[Leaderboards](/docs/leveling) that start over whenever you like.** Next to the weekly and monthly one, a server can now have its own rounds, up to 5 in total, such as every 3 days or every 2 weeks. Each has its own name, winner role and announcement, and remembers who won before. Find them under Leveling in the dashboard, or with `/leveling-config rounds`.

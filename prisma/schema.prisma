@@ -1140,6 +1140,8 @@ model TicketType {
   mode           TicketMode @default(channel)
   // The category channel tickets open in. Null is the panel's channel's category
   categoryId     String?
+  // The category channel a ticket's channel moves to once it's closed. Null leaves it where it is
+  closedCategoryId String?
   // What tickets are called, with placeholders like {number}. Null is the default
   nameFormat     String?
   // Who handles the tickets: they can see them all and claim, close and reopen them

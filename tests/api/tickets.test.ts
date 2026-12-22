@@ -25,6 +25,7 @@ const type = (changes: Record<string, unknown> = {}): TicketTypeSettings => ({
   description: null,
   mode: 'channel',
   categoryId: null,
+  closedCategoryId: null,
   nameFormat: '{type}-{number}',
   staffRoleIds: [ROLE],
   pingStaff: true,
@@ -88,6 +89,7 @@ describe('asTicketTypeSettings', () => {
       type({ message: null }),
       type({ message: defaultPanelContent() }),
       type({ categoryId: 'tickets' }),
+      type({ closedCategoryId: 'closed' }),
       type({ staffRoleIds: [ROLE, ROLE] }),
       type({ staffRoleIds: manyIds }),
       // Only what can be picked

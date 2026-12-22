@@ -466,6 +466,19 @@ export function getTicketTypeSettings(typeId: string): SettingsPanel {
         set: (_guildId, value) => update({ autoCloseHours: value === NEVER ? null : Number(value) }),
       },
       {
+        type: 'channel',
+        key: 'closedCategory',
+        category: 'closing',
+        channelTypes: [ChannelType.GuildCategory],
+        botPermissions: TICKET_CHANNEL_PERMISSIONS,
+        label: (t) => t('tickets.config.type.closedCategory.label'),
+        description: (t) => t('tickets.config.type.closedCategory.description'),
+        // Threads stay under the panel's channel
+        hidden: (type) => type.mode === 'thread',
+        get: (type) => type.closedCategoryId,
+        set: (_guildId, closedCategoryId) => update({ closedCategoryId }),
+      },
+      {
         type: 'boolean',
         key: 'dmTranscript',
         category: 'closing',

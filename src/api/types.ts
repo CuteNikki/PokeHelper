@@ -1011,6 +1011,8 @@ export interface TicketTypeSettings {
   mode: TicketMode;
   /** Where its channels open, or null for the category the panel's channel is in. */
   categoryId: string | null;
+  /** Where its channels move once they're closed, or null to leave them where they are. */
+  closedCategoryId: string | null;
   /** What tickets are called, with placeholders like {number}. Null is the default. */
   nameFormat: string | null;
   staffRoleIds: string[];

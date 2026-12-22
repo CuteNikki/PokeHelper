@@ -6,6 +6,8 @@ Was es Neues bei Poke Helper gibt, das Neueste zuerst. Kleine Fehlerbehebungen s
 
 **[Modmail](/docs/modmail).** Mitglieder schreiben dem Team eines Servers, indem sie dem Bot eine DM schicken. Der Bot fragt erst, für welchen Server sie ist, dann bekommt jedes Gespräch seinen eigenen Thread in einem Kanal, den nur das Team sieht, und alles, was dort geschrieben wird, geht zurück. Änderungen, gelöschte Nachrichten, Antworten und Dateien kommen auf der anderen Seite an, Notizen mit `//` am Anfang bleiben im Team, und Gespräche lassen sich übernehmen, schließen, bewerten und als Protokoll behalten. Das Team kann mit `/modmail-staff write` auch zuerst schreiben oder jemanden blockieren. Eingerichtet wird es unter Modmail im Dashboard oder mit `/modmail-config settings`.
 
+**Geschlossene [Tickets](/docs/tickets) in einer eigenen Kategorie behalten.** Wähl eine bei **Geschlossene Tickets kommen in**, und der Kanal eines Tickets zieht dorthin um, sobald es geschlossen ist, und zurück, wenn es wieder geöffnet wird. Und ist ein Server oder eine Kategorie voll, erfährt das, wer ein Ticket öffnen will.
+
 ## 22. Dezember 2026
 
 **[Bestenlisten](/docs/leveling), die neu anfangen, wann du willst.** Neben der wöchentlichen und der monatlichen kann ein Server jetzt eigene Runden haben, insgesamt bis zu 5, etwa alle 3 Tage oder alle 2 Wochen. Jede hat ihren eigenen Namen, eine Rolle für den Sieg und eine Ankündigung, und merkt sich, wer davor gewonnen hat. Du findest sie unter Leveling im Dashboard oder mit `/leveling-config rounds`.

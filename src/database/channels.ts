@@ -43,6 +43,7 @@ export async function forgetDeletedChannel(guildId: string, channelId: string) {
     // Moving the panel to another channel posts it there again
     prisma.ticketPanel.updateMany({ where: { guildId, channelId }, data: { messageId: null } }),
     prisma.ticketType.updateMany({ where: { guildId, categoryId: channelId }, data: { categoryId: null } }),
+    prisma.ticketType.updateMany({ where: { guildId, closedCategoryId: channelId }, data: { closedCategoryId: null } }),
     prisma.ticketType.updateMany({ where: { guildId, logChannelId: channelId }, data: { logChannelId: null } }),
     ...(starboard?.ignoredChannelIds.includes(channelId)
       ? [prisma.guildStarboard.update({ where: { guildId }, data: { ignoredChannelIds: starboard.ignoredChannelIds.filter((id) => id !== channelId) } })]

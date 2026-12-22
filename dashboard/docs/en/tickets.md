@@ -40,13 +40,15 @@ Staff claim a ticket with its button, so everyone knows who's on it. In the tick
 
 Closing asks for a reason and locks the ticket. It can be opened again until its channel is deleted.
 
+Rather keep closed tickets around? Pick a category under **Closed tickets go to**, and their channels move there, out of the way of open ones. Opening one again moves it back.
+
 ## Transcripts and ratings
 
 Set a **Log channel** to keep a transcript of each closed ticket: a web page that looks like Discord, with its pictures, and a text file. Members can get one by DM too, and be asked to rate the help from 1 to 5 stars.
 
 `/ticket-stats` shows how many tickets there were, how fast they were answered and how they were rated.
 
-> Large server? Let types open as **private threads**. They don't count toward Discord's limit of 500 channels.
+> Discord allows 500 channels on a server and 50 in a category, closed tickets among them. When there's no room, no ticket opens, and the member is told why. Tickets that open as **private threads** don't count toward either.
 
 ## Commands
 

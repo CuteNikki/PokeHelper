@@ -2792,6 +2792,10 @@
         "description": "Close tickets nobody wrote in for this long. A warning comes a while before, and any message stops it."
       },
       {
+        "label": "Closed tickets go to",
+        "description": "The category a ticket's channel moves to once it's closed. Without one, it stays where it is until its channel is deleted."
+      },
+      {
         "label": "Send the transcript",
         "description": "Whether whoever opened a ticket gets its transcript in their DMs once it's closed."
       },

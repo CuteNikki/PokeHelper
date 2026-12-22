@@ -37,7 +37,7 @@ const NEVER = 'never';
 const HOURS_PER_DAY = 24;
 
 type ToggleKey = 'pingStaff' | 'rating' | 'dmTranscript';
-type WideKey = 'typeName' | 'typeDescription' | 'mode' | 'categoryId' | 'nameFormat' | 'maxOpen' | 'logChannelId' | 'autoCloseHours';
+type WideKey = 'typeName' | 'typeDescription' | 'mode' | 'categoryId' | 'closedCategoryId' | 'nameFormat' | 'maxOpen' | 'logChannelId' | 'autoCloseHours';
 type Control = ToggleKey | WideKey | 'staffRoleIds' | 'questions' | 'delete';
 
 /** The sections around the message, which its editor puts in their places. */
@@ -95,6 +95,7 @@ function Layout({ controls, editor, idOf }: LayoutProps) {
           <>
             <Section title={t('sections.closing')}>
               {setting('autoCloseHours', true)}
+              {setting('closedCategoryId', true)}
               {setting('dmTranscript')}
               {setting('rating')}
             </Section>
@@ -324,6 +325,19 @@ export function TicketTypePage({ server, bot, type, descriptions }: TicketTypePa
               </SelectContent>
             </Select>
           ),
+          closedCategoryId: (
+            <CategorySelect
+              none={tPage('settings.closedCategoryId.none')}
+              id={idOf('closedCategoryId')}
+              server={server}
+              value={settings.closedCategoryId}
+              blocked={answer.blockedCategories}
+              // Threads stay under the panel's channel
+              disabled={settings.mode === 'thread'}
+              className={SELECT_WIDTH}
+              onChange={(closedCategoryId) => set({ closedCategoryId })}
+            />
+          ),
           dmTranscript: toggle('dmTranscript'),
           rating: toggle('rating'),
           delete: (
@@ -385,6 +399,7 @@ export function TicketTypeSkeleton() {
           logChannelId: select,
           questions: picker,
           autoCloseHours: select,
+          closedCategoryId: select,
           dmTranscript: toggle,
           rating: toggle,
           delete: <Skeleton className='h-8 w-24 shrink-0 rounded-lg' />,

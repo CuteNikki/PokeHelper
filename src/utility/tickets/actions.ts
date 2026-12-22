@@ -1,17 +1,18 @@
-import { ContainerBuilder, type Guild, type GuildMember, TextDisplayBuilder, userMention } from 'discord.js';
+import { type CategoryChannel, ChannelType, channelMention, ContainerBuilder, type Guild, type GuildMember, TextDisplayBuilder, userMention } from 'discord.js';
 
 import { getTicket, type Ticket, type TicketPriority, type TicketWithType, updateTicket } from 'database/tickets';
 
+import { DiscordLimits } from 'utility/discordLimits';
 import { formatLongDuration } from 'utility/welcome/placeholders';
 import { guildTranslate, type Translate } from 'utility/i18next';
 import { logger } from 'utility/logger';
 import { KeyedQueue } from 'utility/queue';
-import { quietMessageOf, type ResponsePayload } from 'utility/response';
+import { logFailure, quietMessageOf, type ResponsePayload } from 'utility/response';
 import { code, quote } from 'utility/text';
 import { type ResponseKind, ThemeColors } from 'utility/theme';
-import { isTicketStaff } from 'utility/tickets/access';
+import { isTicketStaff, ticketCategory } from 'utility/tickets/access';
 import { markTicketClosed, markTicketOpen } from 'utility/tickets/cache';
-import { applyTicketAccess, findTicketChannel, type TicketChannel } from 'utility/tickets/channel';
+import { applyTicketAccess, findTicketChannel, moveTicketChannel, type TicketChannel } from 'utility/tickets/channel';
 import { postTicketLog } from 'utility/tickets/logs';
 import { closedTicketButtons } from 'utility/tickets/message';
 import { sendTicketRating } from 'utility/tickets/rating';
@@ -71,6 +72,24 @@ async function changeAccess(
   }
 }
 
+/** The category a type's closed tickets move to, if it has one that's still there. */
+function closedCategory(guild: Guild, ticket: TicketWithType): CategoryChannel | null {
+  const category = ticket.type?.closedCategoryId ? guild.channels.cache.get(ticket.type.closedCategoryId) : null;
+  return category?.type === ChannelType.GuildCategory ? category : null;
+}
+
+/** Move a ticket's channel, and what to say about it in the ticket if that didn't work. Threads stay under the panel's channel. */
+async function move(channel: TicketChannel, category: CategoryChannel | null, ticket: Ticket, t: Translate): Promise<string | null> {
+  if (channel.type !== ChannelType.GuildText) return null;
+  const problem = await moveTicketChannel(channel, category, ticket.number);
+  if (!problem) return null;
+  // Outside of any category there's always room, as the channel already exists
+  return t(`tickets.actions.notMoved.${problem}`, {
+    category: category ? channelMention(category.id) : '',
+    max: DiscordLimits.channelsPerCategory,
+  });
+}
+
 /** Whether someone may do staff things in a ticket. */
 export const canHandle = (member: GuildMember, ticket: TicketWithType) => isTicketStaff(member, ticket.type);
 
@@ -122,6 +141,9 @@ export async function closeTicket(
       await applyTicketAccess(channel, ticket.type?.staffRoleIds ?? null, closed).catch((error: unknown) =>
         logger.error(error, `Failed to close the channel of ticket #${ticket.number} in guild ${guild.id}`),
       );
+      const category = closedCategory(guild, ticket);
+      const notMoved = category && (await move(channel, category, ticket, gt));
+      if (notMoved) await channel.send(ticketNotice(notMoved, 'warning')).catch(logFailure(`Failed to say that ticket #${ticket.number} wasn't moved`));
     }
 
     const duration = formatLongDuration(Date.now() - ticket.createdAt.getTime(), gt);
@@ -171,13 +193,17 @@ export function reopenTicket(guild: Guild, ticketId: string, actor: GuildMember,
     markTicketOpen(ticket.channelId);
 
     const gt = guildTranslate(guild);
+    // Back to where it was opened, unless someone moved it somewhere else themselves
+    const isAway = ticket.type && channel.parentId === ticket.type.closedCategoryId;
+    const notMoved = ticket.type && isAway ? await move(channel, ticketCategory(guild, ticket.type), ticket, gt) : null;
     await postTicketLog(
       guild,
       ticket.type,
       gt('tickets.logs.reopened', { number: ticket.number, user: userMention(actor.id), channel: channel.toString() }),
       'info',
     );
-    return { post: ticketNotice(gt('tickets.actions.reopened', { user: userMention(actor.id) }), 'success', [ticket.openerId]) };
+    const notice = [gt('tickets.actions.reopened', { user: userMention(actor.id) }), notMoved].filter((line) => line !== null).join('\n');
+    return { post: ticketNotice(notice, 'success', [ticket.openerId]) };
   });
 }
 

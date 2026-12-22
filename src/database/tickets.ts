@@ -12,7 +12,7 @@ export type { Ticket, TicketMode, TicketPriority, TicketStatus, TicketType };
 // Types are listed in the order of their buttons. Two added in the same moment can have the same position
 const withTypes = { types: { orderBy: [{ position: 'asc' }, { createdAt: 'asc' }] } } satisfies Prisma.TicketPanelInclude;
 const withPanel = { panel: true } as const;
-const withType = { type: true } as const;
+const withType = { type: { include: withPanel } } as const;
 
 export type TicketPanel = NonNullable<Awaited<ReturnType<typeof getTicketPanel>>>;
 export type TicketTypeWithPanel = NonNullable<Awaited<ReturnType<typeof getTicketType>>>;

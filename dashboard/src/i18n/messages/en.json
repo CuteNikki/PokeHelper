@@ -2415,6 +2415,11 @@
         "hours": "After {count, plural, one {# hour} other {# hours}}",
         "days": "After {count, plural, one {# day} other {# days}}"
       },
+      "closedCategoryId": {
+        "label": "Closed tickets go to",
+        "hint": "The category their channels move to. A category has room for 50 channels.",
+        "none": "Stay where they are"
+      },
       "dmTranscript": {
         "label": "Send the transcript",
         "hint": "Whoever opened the ticket gets it by DM once it's closed."

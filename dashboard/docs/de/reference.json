@@ -2792,6 +2792,10 @@
         "description": "Schließt Tickets, in die so lange niemand geschrieben hat. Vorher kommt eine Warnung, und jede Nachricht hält es auf."
       },
       {
+        "label": "Geschlossene Tickets kommen in",
+        "description": "Die Kategorie, in die der Kanal eines Tickets umzieht, wenn es geschlossen wird. Ohne eine bleibt er, wo er ist, bis er gelöscht wird."
+      },
+      {
         "label": "Verlauf schicken",
         "description": "Ob, wer ein Ticket geöffnet hat, den Verlauf per DM bekommt, wenn es geschlossen wird."
       },

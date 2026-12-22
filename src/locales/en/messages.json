@@ -3670,6 +3670,10 @@
           "description": "Close tickets nobody wrote in for this long. A warning comes a while before, and any message stops it.",
           "never": "Never"
         },
+        "closedCategory": {
+          "label": "Closed tickets go to",
+          "description": "The category a ticket's channel moves to once it's closed. Without one, it stays where it is until its channel is deleted."
+        },
         "dmTranscript": {
           "label": "Send the transcript",
           "description": "Whether whoever opened a ticket gets its transcript in their DMs once it's closed."
@@ -3751,6 +3755,10 @@
       "channelGone": "The channel of this ticket doesn't exist anymore.",
       "closedBy": "{{icon.lock}} Closed by {{user}}",
       "closedInactive": "{{icon.lock}} Closed, as nobody wrote here for a while",
+      "notMoved": {
+        "full": "{{icon.triangle-alert}} This ticket stays where it is, as {{category}} is full. A category can have up to {{max}} channels.",
+        "failed": "{{icon.triangle-alert}} This ticket stays where it is, as I couldn't move it. Check that I can manage channels in both categories."
+      },
       "reopened": "{{icon.lock-open}} {{user}} opened the ticket again.",
       "claimed": "{{icon.hand}} {{user}} is on it and will help you from here.",
       "unclaimed": "{{user}} let go of the ticket, so someone else can take it on.",

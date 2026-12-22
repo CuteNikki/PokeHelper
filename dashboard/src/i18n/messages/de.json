@@ -2415,6 +2415,11 @@
         "hours": "Nach {count, plural, one {# Stunde} other {# Stunden}}",
         "days": "Nach {count, plural, one {# Tag} other {# Tagen}}"
       },
+      "closedCategoryId": {
+        "label": "Geschlossene Tickets kommen in",
+        "hint": "Die Kategorie, in die ihre Kanäle umziehen. In eine Kategorie passen 50 Kanäle.",
+        "none": "Bleiben, wo sie sind"
+      },
       "dmTranscript": {
         "label": "Protokoll schicken",
         "hint": "Wer das Ticket geöffnet hat, bekommt es per DM, sobald es geschlossen ist."

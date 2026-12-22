@@ -3584,6 +3584,10 @@
           "description": "Schließt Tickets, in die so lange niemand geschrieben hat. Vorher kommt eine Warnung, und jede Nachricht hält es auf.",
           "never": "Nie"
         },
+        "closedCategory": {
+          "label": "Geschlossene Tickets kommen in",
+          "description": "Die Kategorie, in die der Kanal eines Tickets umzieht, wenn es geschlossen wird. Ohne eine bleibt er, wo er ist, bis er gelöscht wird."
+        },
         "dmTranscript": {
           "label": "Verlauf schicken",
           "description": "Ob, wer ein Ticket geöffnet hat, den Verlauf per DM bekommt, wenn es geschlossen wird."
@@ -3665,6 +3669,10 @@
       "channelGone": "Den Kanal dieses Tickets gibt es nicht mehr.",
       "closedBy": "{{icon.lock}} Geschlossen von {{user}}",
       "closedInactive": "{{icon.lock}} Geschlossen, da hier eine Weile niemand geschrieben hat",
+      "notMoved": {
+        "full": "{{icon.triangle-alert}} Dieses Ticket bleibt, wo es ist, weil {{category}} voll ist. In eine Kategorie passen höchstens {{max}} Kanäle.",
+        "failed": "{{icon.triangle-alert}} Dieses Ticket bleibt, wo es ist, weil ich es nicht verschieben konnte. Schau, ob ich in beiden Kategorien Kanäle verwalten darf."
+      },
       "reopened": "{{icon.lock-open}} {{user}} hat das Ticket wieder geöffnet.",
       "claimed": "{{icon.hand}} {{user}} kümmert sich darum und hilft dir ab jetzt weiter.",
       "unclaimed": "{{user}} hat das Ticket abgegeben, also kann es jemand anders übernehmen.",

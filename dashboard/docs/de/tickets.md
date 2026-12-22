@@ -40,13 +40,15 @@ Das Team übernimmt ein Ticket mit seinem Button, damit alle wissen, wer sich k�
 
 Beim Schließen wird nach einem Grund gefragt, und das Ticket ist gesperrt. Es lässt sich wieder öffnen, bis sein Kanal gelöscht wird.
 
+Du willst geschlossene Tickets lieber behalten? Wähl bei **Geschlossene Tickets kommen in** eine Kategorie, und ihre Kanäle ziehen dorthin um, weg von den offenen. Wird eins wieder geöffnet, zieht es zurück.
+
 ## Protokolle und Bewertungen
 
 Mit einem **Log-Kanal** bekommst du von jedem geschlossenen Ticket ein Protokoll: eine Webseite, die wie Discord aussieht, mit den Bildern, und eine Textdatei. Mitglieder können auch eins per DM bekommen und die Hilfe mit 1 bis 5 Sternen bewerten.
 
 `/ticket-stats` zeigt, wie viele Tickets es gab, wie schnell sie beantwortet und wie sie bewertet wurden.
 
-> Großer Server? Lass Tickets als **private Threads** öffnen. Die zählen nicht zu den 500 Kanälen, die Discord höchstens erlaubt.
+> Discord erlaubt 500 Kanäle auf einem Server und 50 in einer Kategorie, geschlossene Tickets zählen mit. Ist kein Platz mehr, öffnet sich kein Ticket, und das Mitglied erfährt, warum. Tickets, die sich als **private Threads** öffnen, zählen bei beidem nicht mit.
 
 ## Befehle
 

@@ -1,6 +1,7 @@
 import {
   ChannelType,
   type Guild,
+  type CategoryChannel,
   DiscordAPIError,
   type GuildTextBasedChannel,
   type OverwriteData,
@@ -17,7 +18,7 @@ import type { Ticket, TicketStatus, TicketTypeWithPanel } from 'database/tickets
 
 import { isDiscordError } from 'utility/discord';
 import { logger } from 'utility/logger';
-import { type FullPlace, ticketCategory } from 'utility/tickets/access';
+import { type FullPlace, isCategoryFull, ticketCategory } from 'utility/tickets/access';
 
 /**
  * Where tickets happen: a channel only the staff, whoever opened it and whoever was added can see, or a private thread they're all
@@ -156,13 +157,31 @@ export async function createTicketChannel(guild: Guild, type: TicketTypeWithPane
   });
 }
 
-/** What Discord says is full when it refused to make a ticket's channel, or null if that wasn't why. */
+/** What Discord says is full when it refused to make a ticket's channel or to move it, or null if that wasn't why. */
 export function fullPlaceOf(error: unknown): FullPlace | null {
   if (!(error instanceof DiscordAPIError)) return null;
   if (error.code === RESTJSONErrorCodes.MaximumNumberOfGuildChannelsReached) return 'server';
   if (error.code === RESTJSONErrorCodes.MaximumActiveThreads) return 'threads';
   // A full category is only a problem with the field for it
   return JSON.stringify(error.rawError).includes('CHANNEL_PARENT_MAX_CHANNELS') ? 'category' : null;
+}
+
+/**
+ * Move a ticket's channel to a category, or out of any, with the permissions it has. A ticket is as closed or open without it, so when
+ * it can't be moved it stays where it is.
+ * @returns Why it wasn't moved, or null if it was.
+ */
+export async function moveTicketChannel(channel: TextChannel, category: CategoryChannel | null, number: number): Promise<'full' | 'failed' | null> {
+  if (channel.parentId === (category?.id ?? null)) return null;
+  if (category && isCategoryFull(category)) return 'full';
+  try {
+    await channel.setParent(category, { lockPermissions: false, reason: `Ticket #${number}` });
+    return null;
+  } catch (error) {
+    if (fullPlaceOf(error)) return 'full';
+    logger.warn(error, `Failed to move the channel of ticket #${number} in guild ${channel.guild.id}`);
+    return 'failed';
+  }
 }
 
 /** The channel of a ticket, if it's still there. */
