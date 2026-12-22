@@ -9,6 +9,9 @@ import { type SearchGroup, SearchSelect } from '@/components/search-select';
 /** What none picked counts as, like on the bot. */
 export const DEFAULT_TIMEZONE = 'UTC';
 
+/** The ones the browser knows, UTC first. */
+const TIMEZONES = [DEFAULT_TIMEZONE, ...Intl.supportedValuesOf('timeZone').filter((timeZone) => timeZone !== DEFAULT_TIMEZONE)];
+
 interface TimezoneSelectProps {
   id: string;
   value: string;
@@ -23,6 +26,8 @@ export function TimezoneSelect({ id, value, className, onChange }: TimezoneSelec
   const browser = useTimeZone();
   // The time it is in each, which is the time it was opened at, as a minute more or less doesn't matter
   const now = useNow();
+  // Some have an older or newer name than the browser lists, like Europe/Kyiv
+  const unlisted = TIMEZONES.includes(value) ? null : value;
   const groups = useMemo((): SearchGroup[] => {
     const option = (timeZone: string) => ({
       value: timeZone,
@@ -36,12 +41,11 @@ export function TimezoneSelect({ id, value, className, onChange }: TimezoneSelec
         </span>
       ),
     });
-    const all = [DEFAULT_TIMEZONE, ...Intl.supportedValuesOf('timeZone').filter((timeZone) => timeZone !== DEFAULT_TIMEZONE)];
     return [
       { id: 'browser', title: t('browser'), options: [option(browser)] },
-      { id: 'all', title: t('all'), options: all.filter((timeZone) => timeZone !== browser).map(option) },
+      { id: 'all', title: t('all'), options: [...(unlisted ? [unlisted] : []), ...TIMEZONES].filter((timeZone) => timeZone !== browser).map(option) },
     ];
-  }, [browser, locale, now, t]);
+  }, [browser, locale, now, t, unlisted]);
   return (
     <SearchSelect id={id} value={value} groups={groups} placeholder={t('placeholder')} searchLabel={t('search')} className={className} onChange={onChange} />
   );
