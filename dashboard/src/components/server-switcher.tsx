@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import type { ServerSummary } from 'bot/api';
 import { ChevronsUpDown, LayoutGrid, Plus } from 'lucide-react';
-import { usePathname, useRouter } from 'next/navigation';
+import { useParams, usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import { ServerIcon } from '@/components/server-icon';
@@ -12,7 +12,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@/components/ui/sidebar';
 import { useLeaving } from '@/components/unsaved-provider';
 import type { DiscordUser } from '@/lib/discord';
-import { ADMIN_PATH, ME_PATH, serverPath } from '@/lib/pages';
+import { ADMIN_PATH, ME_PATH, pathOnServer, serverPath } from '@/lib/pages';
 import { onReturn } from '@/lib/on-return';
 import type { ServerList } from '@/lib/servers';
 
@@ -33,6 +33,7 @@ export function ServerSwitcher({ server, user, isAdmin, bot, servers, others, is
   const t = useTranslations();
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const params = useParams();
   const router = useRouter();
   const { navigate } = useLeaving();
   const { setOpenMobile } = useSidebar();
@@ -43,7 +44,7 @@ export function ServerSwitcher({ server, user, isAdmin, bot, servers, others, is
     if (href !== pathname) navigate(href);
   }
   // From their own settings, which no server has, to the server's overview
-  const switchTo = (id: string) => leaveTo(server ? pathname.replace(`/${server.id}`, `/${id}`) : serverPath(id));
+  const switchTo = (id: string) => leaveTo(server ? pathOnServer(pathname, params, id) : serverPath(id));
   const current = server ? server.name : t(isAdmin ? 'admin.title' : 'dashboard.switcher.yourSettings');
 
   function addTo(invite: string) {

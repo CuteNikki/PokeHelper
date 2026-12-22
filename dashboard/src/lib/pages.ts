@@ -78,6 +78,17 @@ export const NEW_SEARCH = 'new';
 
 export const serverPath = (serverId: string, path?: string) => `/dashboard/${serverId}${path ? `/${path}` : ''}`;
 
+/** The parts of an address that are the same on every server: the server itself, and the bot's commands. */
+const SHARED_PARAMS = new Set(['serverId', 'commandId']);
+
+/** The same page on another server, or the list it's in when it's about something only this server has, like a tag or a case. */
+export function pathOnServer(address: string, params: Partial<Record<string, string | string[]>>, serverId: string) {
+  const own = Object.entries(params).flatMap(([name, value]) => (SHARED_PARAMS.has(name) ? [] : value));
+  const parts = address.split('/').slice(3);
+  const first = parts.findIndex((part) => own.includes(part));
+  return serverPath(serverId, (first === -1 ? parts : parts.slice(0, first)).join('/'));
+}
+
 /** The feature whose settings are at an address of the dashboard, like `/dashboard/123/leveling`. */
 export function featureAt(address: string) {
   const [, dashboard, , path] = address.split('/');
