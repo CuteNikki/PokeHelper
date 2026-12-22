@@ -40,6 +40,6 @@
       "art/*": ["./art/*"]
     }
   },
-  // The dashboard is its own package, checked with its own config
-  "exclude": ["node_modules", "dashboard"]
+  // The dashboard is its own package, checked with its own config, and out is what scripts write
+  "exclude": ["node_modules", "dashboard", "out"]
 }
