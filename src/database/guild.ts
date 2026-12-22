@@ -53,15 +53,20 @@ export const clearGuildsLeft = async (guildIds: string[]) =>
 export async function deleteGuildsLeftBefore(cutoff: Date, isOwn: (guildId: string) => boolean) {
   const left = await prisma.guild.findMany({ where: { leftAt: { lt: cutoff } }, select: { guildId: true } });
   const guildIds = left.map((guild) => guild.guildId).filter(isOwn);
-  // Mentions of people who are away belong to them, not the server, so they don't go with it by themselves
-  const [, , , , deleted] = await prisma.$transaction([
-    prisma.afkMention.deleteMany({ where: { guildId: { in: guildIds } } }),
-    // Neither is what was noted for its members' XP, which isn't tied to the server's row
-    prisma.levelingMessage.deleteMany({ where: { guildId: { in: guildIds } } }),
-    prisma.levelingVoice.deleteMany({ where: { guildId: { in: guildIds } } }),
-    prisma.levelingDay.deleteMany({ where: { guildId: { in: guildIds } } }),
-    // The ones found, so the mentions deleted are of exactly these, and with leftAt again, so one the bot was added back to meanwhile stays
+  const ofThem = { where: { guildId: { in: guildIds } } };
+  const [deleted] = await prisma.$transaction([
+    // The ones found, so what's deleted below is of exactly these, and with leftAt again, so one the bot was added back to meanwhile stays
     prisma.guild.deleteMany({ where: { guildId: { in: guildIds }, leftAt: { lt: cutoff } } }),
+    // What isn't tied to the server's row and doesn't go with it by itself, like in deleteGuildData: mentions of people who are away,
+    // how much it was used, its history, and what was noted for its members' XP
+    prisma.afkMention.deleteMany(ofThem),
+    prisma.usageHour.deleteMany(ofThem),
+    prisma.usageDay.deleteMany(ofThem),
+    prisma.usageMember.deleteMany(ofThem),
+    prisma.changeEntry.deleteMany(ofThem),
+    prisma.levelingMessage.deleteMany(ofThem),
+    prisma.levelingVoice.deleteMany(ofThem),
+    prisma.levelingDay.deleteMany(ofThem),
   ]);
   // Which ones isn't known, and it's rare, so all are checked again
   if (deleted.count > 0) {
