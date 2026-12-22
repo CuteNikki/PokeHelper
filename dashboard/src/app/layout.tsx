@@ -1,10 +1,11 @@
 import { NextIntlClientProvider } from 'next-intl';
-import { getLocale, getTranslations } from 'next-intl/server';
+import { getLocale, getMessages, getTranslations } from 'next-intl/server';
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono, Noto_Sans, Nunito } from 'next/font/google';
 
 import { Providers } from '@/components/providers';
 import { SkipLink } from '@/components/skip-link';
+import { siteTexts } from '@/i18n/site-texts';
 import { SITE_NAME, siteUrl } from '@/lib/metadata';
 import { currentSeason } from '@/lib/season';
 
@@ -42,7 +43,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       suppressHydrationWarning
     >
       <body className='font-sans antialiased'>
-        <NextIntlClientProvider>
+        <NextIntlClientProvider messages={siteTexts(await getMessages())}>
           <SkipLink />
           <Providers season={season}>{children}</Providers>
         </NextIntlClientProvider>
