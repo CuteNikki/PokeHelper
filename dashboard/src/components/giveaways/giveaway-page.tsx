@@ -104,7 +104,7 @@ function Layout({ controls, results, preview, previewHint, idOf, limits, isReact
               {setting('prize')}
               {list('description')}
               {setting('host')}
-              {setting('winnerCount', false)}
+              {setting('winnerCount')}
               {setting('channelId')}
               {setting('reactionEmoji', false)}
               {setting('durationMinutes')}
@@ -125,7 +125,7 @@ function Layout({ controls, results, preview, previewHint, idOf, limits, isReact
                 {list('requiredRoleIds')}
                 {setting('requireAllRoles')}
                 {list('blockedRoleIds')}
-                {setting('minLevel', false)}
+                {setting('minLevel')}
                 {setting('minMemberMinutes')}
                 {setting('minAccountMinutes')}
               </Section>

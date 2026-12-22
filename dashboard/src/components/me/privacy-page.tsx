@@ -44,10 +44,10 @@ function Layout({ idOf, hidden, download, remove }: LayoutProps) {
           ),
         })}
       >
-        <Setting id={idOf('download')} label={t('download.label')} hint={t('download.hint')}>
+        <Setting id={idOf('download')} label={t('download.label')} hint={t('download.hint')} wide>
           {download}
         </Setting>
-        <Setting id={idOf('delete')} label={t('delete.label')} hint={t('delete.hint')}>
+        <Setting id={idOf('delete')} label={t('delete.label')} hint={t('delete.hint')} wide>
           {remove}
         </Setting>
       </Section>

@@ -38,8 +38,8 @@ function Layout({ idOf, controls }: LayoutProps) {
     <div className={SETTINGS_PAGE}>
       <Section title={t('sections.reminder')}>
         {setting('text', true)}
-        {setting('date')}
-        {setting('time')}
+        {setting('date', true)}
+        {setting('time', true)}
         {setting('repeat', true)}
         {setting('delivery', true)}
       </Section>
@@ -104,7 +104,9 @@ export function ReminderPage({ me, reminderId }: { me: MeAnswer; reminderId: str
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value='channel'>
-                    {reminder.place ? t('reminders.delivery.channel', { channel: reminder.place.channel }) : t('reminder.delivery.gone')}
+                    <span className='truncate'>
+                      {reminder.place ? t('reminders.delivery.channel', { channel: reminder.place.channel }) : t('reminder.delivery.gone')}
+                    </span>
                   </SelectItem>
                   <SelectItem value='dm'>{t('reminders.delivery.dm')}</SelectItem>
                 </SelectContent>

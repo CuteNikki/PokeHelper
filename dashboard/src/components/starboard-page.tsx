@@ -48,7 +48,7 @@ function Layout({ maxStars, enabled, channel, emoji, threshold, ignored, idOf }:
         <Setting id={idOf('emoji')} label={t('emoji.label')} hint={t('emoji.hint')}>
           {emoji}
         </Setting>
-        <Setting id={idOf('threshold')} label={t('threshold.label')} hint={t('threshold.hint', { max: maxStars })}>
+        <Setting id={idOf('threshold')} label={t('threshold.label')} hint={t('threshold.hint', { max: maxStars })} wide>
           {threshold}
         </Setting>
         <ListSetting label={t('ignoredChannels.label')} hint={t('ignoredChannels.hint')}>

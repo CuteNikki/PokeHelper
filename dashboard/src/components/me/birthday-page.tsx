@@ -39,7 +39,7 @@ function Layout({ idOf, date, showAge, timezone, everywhere, servers, remove }: 
   return (
     <div className={SETTINGS_PAGE}>
       <Section title={t('sections.birthday')}>
-        <Setting id={idOf('date')} label={t('date.label')} hint={t('date.hint')}>
+        <Setting id={idOf('date')} label={t('date.label')} hint={t('date.hint')} wide>
           {date}
         </Setting>
         <Setting id={idOf('showAge')} label={t('showAge.label')} hint={t('showAge.hint')}>
