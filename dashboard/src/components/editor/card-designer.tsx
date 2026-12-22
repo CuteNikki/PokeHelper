@@ -203,7 +203,16 @@ function RangeField({
   const [min, max] = useTools().options.ranges[range];
   return (
     <Labeled label={label} id={id} value={`${value}${unit}`}>
-      <Slider id={id} aria-label={label} min={min} max={max} value={[value]} className='h-5' onValueChange={([next]) => next !== undefined && onChange(next)} />
+      <Slider
+        id={id}
+        aria-label={label}
+        aria-valuetext={`${value}${unit}`}
+        min={min}
+        max={max}
+        value={[value]}
+        className='h-5'
+        onValueChange={([next]) => next !== undefined && onChange(next)}
+      />
     </Labeled>
   );
 }
