@@ -381,16 +381,19 @@ docker compose exec pokehelper bunx prisma migrate deploy
 
 ## 🧑‍💻 Development
 
-| Script             | What it does                                                                                                                                                                     |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `bun run dev`      | Start the bot                                                                                                                                                                    |
-| `bun run register` | Register slash commands                                                                                                                                                          |
-| `bun test`         | Run the tests                                                                                                                                                                    |
-| `bun run lint`     | Lint with ESLint                                                                                                                                                                 |
-| `bun run format`   | Format with Prettier                                                                                                                                                             |
-| `bun run art`      | Render the avatar and banner, with stills of both, in every theme or the ones named, like `bun run art halloween`. `--readme` also updates the `art/themes.gif` the README shows |
-| `bun run profile`  | Upload them to the bot: `--avatar art/out/standard/avatar.gif --banner art/out/standard/banner.gif`                                                                              |
-| `bun run themes`   | Which seasonal look the bot wears when, over the next twelve months                                                                                                              |
+| Script              | What it does                                                                                                                                                                     |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bun run dev`       | Start the bot                                                                                                                                                                    |
+| `bun run register`  | Register slash commands                                                                                                                                                          |
+| `bun test`          | Run the tests                                                                                                                                                                    |
+| `bun run typecheck` | Check the types with TypeScript                                                                                                                                                  |
+| `bun run lint`      | Lint with ESLint                                                                                                                                                                 |
+| `bun run format`    | Format with Prettier                                                                                                                                                             |
+| `bun run art`       | Render the avatar and banner, with stills of both, in every theme or the ones named, like `bun run art halloween`. `--readme` also updates the `art/themes.gif` the README shows |
+| `bun run profile`   | Upload them to the bot: `--avatar art/out/standard/avatar.gif --banner art/out/standard/banner.gif`                                                                              |
+| `bun run themes`    | Which seasonal look the bot wears when, over the next twelve months                                                                                                              |
+
+To have the types, lint, tests and formatting checked on every commit, run `git config core.hooksPath .githooks` once.
 
 Translations live in `src/locales/<language>/`: `messages.json` for the texts, `commands.json` for the command names and descriptions, and `time.json` for the words reminders understand, like units, weekdays and "tomorrow". English is the source; missing German texts fall back to it. A new language only needs its folder, and reminders understand the words of every language at once.
 

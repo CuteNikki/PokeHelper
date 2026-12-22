@@ -4,16 +4,16 @@ A Discord bot (`src/`, discord.js on Bun, Prisma + PostgreSQL) and its website w
 
 ## Checks
 
-Run before every commit, side by side as they don't depend on each other. In the bot's folder:
+`.githooks/pre-commit` runs these on every commit, side by side on a copy of the staged files, and stops the commit if one fails. It takes about 15 seconds. It's on once `git config core.hooksPath .githooks` was run in the clone. Fix what it finds, never skip it with `--no-verify`. In the bot's folder:
 
-- `bunx tsc --noEmit`
-- `bunx eslint src art tests`
+- `bun run typecheck`
+- `bun run lint`
 - `bun test` (runs the dashboard's tests too)
 - `bunx prettier --check src art tests '*.{json,md,mjs,ts,yml}'`
 
-`bun run lint` and `bun run format` also read the gitignored `out/` folder and `dashboard/`, so they can fail for reasons that aren't in the change. When only scripts in `out/` fail the type check, that isn't the change either.
+`bun run format` fails in the bot's folder, as it also reads `dashboard/`, whose Prettier plugin isn't installed there. Name the files or folders instead, like `bunx prettier --write src`.
 
-In `dashboard/`, when it changed: `bun run typecheck`, `bun run lint`, `bunx prettier --check .`, and `bun run build` when routes changed.
+In `dashboard/`, when it or `src/` changed: `bun run typecheck`, `bun run lint` and `bunx prettier --check .`. Run `bun run build` yourself when routes changed, as the hook doesn't.
 
 ## Layout
 

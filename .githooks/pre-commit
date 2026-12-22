@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# Checks what's being committed: types, lint, tests and formatting, side by side. It works on a copy of the staged files, so changes
+# that aren't part of the commit neither fail it nor hide what's missing from it.
+# Turn it on once per clone with `git config core.hooksPath .githooks`.
+set -uo pipefail
+
+root=$(git rev-parse --show-toplevel)
+changed=$(git diff --cached --name-only --no-renames)
+[ -z "$changed" ] && exit 0
+
+# The dashboard uses the bot's types, so a change of the bot's code can break it too
+bot=$(grep -v '^dashboard/' <<<"$changed")
+dashboard=$(grep -E '^(dashboard|src)/' <<<"$changed")
+
+work=$(mktemp -d) || exit 1
+copy=$work/copy
+stop() {
+  pkill -P $$ 2>/dev/null
+  rm -rf "$work"
+}
+trap stop EXIT
+trap 'exit 130' INT TERM
+
+git checkout-index --all --prefix="$copy/" || exit 1
+# What isn't in the repository, but needed to check it
+for path in node_modules generated dashboard/node_modules; do
+  if [ ! -d "$root/$path" ]; then
+    echo "$path is missing: run \`bun install\` here and in dashboard, and \`bunx prisma generate\`"
+    exit 1
+  fi
+  ln -s "$root/$path" "$copy/$path"
+done
+# Git tells hooks which repository they're for, which isn't the copy
+unset $(git rev-parse --local-env-vars)
+
+names=()
+pids=()
+# check <name> <folder> <command...>
+check() {
+  local name=$1 folder=$2
+  shift 2
+  (cd "$copy/$folder" && exec "$@") >"$work/${#names[@]}.log" 2>&1 &
+  names+=("$name")
+  pids+=($!)
+}
+
+check 'Tests' . bun test --only-failures
+if [ -n "$bot" ]; then
+  check 'Types' . bun run typecheck
+  # The slowest, so with several workers
+  check 'Lint' . bunx eslint . --concurrency 4
+  check 'Formatting' . bunx prettier --check src art tests '*.{json,md,mjs,ts,yml}'
+fi
+if [ -n "$dashboard" ]; then
+  check "Dashboard's types" dashboard bun run typecheck
+  check "Dashboard's lint" dashboard bun run lint
+  check "Dashboard's formatting" dashboard bunx prettier --check .
+fi
+
+failed=0
+for index in "${!pids[@]}"; do
+  if ! wait "${pids[$index]}"; then
+    failed=1
+    printf '\n%s failed:\n' "${names[$index]}"
+    # The failed tests with what went wrong, or else the end of what it said
+    grep -B 12 '^(fail)' "$work/$index.log" || tail -n 40 "$work/$index.log"
+  fi
+done
+[ $failed = 0 ] || printf '\nNothing was committed.\n'
+exit $failed
