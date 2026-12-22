@@ -30,11 +30,11 @@ interface FeatureProps {
 function Feature({ id, demo, guide, wide = false, open = false, className, children }: FeatureProps) {
   const t = useTranslations();
   return (
-    <Reveal className={className}>
+    // The link leads here and not to the card, which is still lower down until it has come in
+    <Reveal id={id} className={cn('scroll-mt-20', className)}>
       <section
-        id={id}
         className={cn(
-          'flex h-full reveal-item scroll-mt-20 flex-col justify-between gap-8 overflow-hidden rounded-3xl border bg-muted/40 p-5 sm:p-8',
+          'flex h-full reveal-item flex-col justify-between gap-8 overflow-hidden rounded-3xl border bg-muted/40 p-5 sm:p-8',
           wide && 'lg:grid lg:grid-cols-[2fr_3fr] lg:items-center lg:gap-10',
           open && 'pb-0 sm:pb-0',
         )}

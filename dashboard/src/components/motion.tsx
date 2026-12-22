@@ -39,11 +39,11 @@ export function useInView(ref: RefObject<HTMLElement | null>, once = false) {
 }
 
 /** Lets everything in it with `reveal-item` come in one after another, once it's scrolled to. */
-export function Reveal({ className, children }: { className?: string; children: React.ReactNode }) {
+export function Reveal({ id, className, children }: { id?: string; className?: string; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, true);
   return (
-    <div ref={ref} data-in-view={inView || undefined} className={className}>
+    <div ref={ref} id={id} data-in-view={inView || undefined} className={className}>
       {children}
     </div>
   );
