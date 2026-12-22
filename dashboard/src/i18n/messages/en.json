@@ -92,9 +92,9 @@
         "servers": "Servers",
         "members": "Members on them",
         "commands": "Commands used",
-        "uses": "Uses"
+        "uses": "Commands and clicks"
       },
-      "since": "Uses are commands, buttons and menus together, counted since {date}.",
+      "since": "Counted since {date}.",
       "members": "{count, plural, one {# member} other {# members}}"
     },
     "features": {
