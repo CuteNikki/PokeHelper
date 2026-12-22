@@ -53,6 +53,7 @@ import {
   saveMyWebsite,
   saveReminderTimezone,
 } from 'api/me';
+import { guildIdOf, saveLeaderboardAddress } from 'api/leaderboardAddress';
 import { getGlobalLeveling } from 'api/levelingLeaderboard';
 import { getLeveling, saveLeveling } from 'api/leveling';
 import { getLevelingMessages, saveLevelingMessagesHere } from 'api/levelingMessages';
@@ -155,8 +156,8 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
     if (page === undefined && guildId === 'counting') return getGlobalLeaderboard(client, { board, page: shown }, viewerId);
     if (page === undefined && guildId === 'servers') return searchPublicServers(client, searchParams.get('search') ?? '');
     if (page === undefined && guildId === 'leveling') return getGlobalLeveling(client, { board, period: searchParams.get('period'), page: shown }, viewerId);
-    if (page === 'leveling') return getPublicLeaderboard(client, asSnowflake(guildId), { period: searchParams.get('period'), page: shown }, viewerId);
-    if (page === 'counting') return getPublicCounting(client, asSnowflake(guildId), shown, viewerId);
+    if (page === 'leveling') return getPublicLeaderboard(client, await guildIdOf(guildId ?? ''), { period: searchParams.get('period'), page: shown }, viewerId);
+    if (page === 'counting') return getPublicCounting(client, await guildIdOf(guildId ?? ''), shown, viewerId);
     throw new ApiError('notFound');
   }
 
@@ -400,6 +401,8 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
           return getLeveling(access);
         case 'PUT leveling':
           return saveLeveling(access, await body());
+        case 'PUT leaderboard-address':
+          return saveLeaderboardAddress(access, await body());
         case 'GET leveling-messages':
           return getLevelingMessages(access);
         case 'PUT leveling-messages':

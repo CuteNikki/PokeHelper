@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test';
 import { findServers } from 'api/publicServers';
 import type { PublicServer } from 'api/types';
 
-const server = (name: string, members: number): PublicServer => ({ id: name, name, icon: null, members, boards: ['leveling'] });
+const server = (name: string, members: number): PublicServer => ({ id: name, name, icon: null, address: null, members, boards: ['leveling'] });
 const SERVERS = [server('Kanto Café', 50), server('The Kanto Club', 900), server('Mekanto', 5000), server('Johto', 20)];
 const namesFor = (search: string) => findServers(SERVERS, search).servers.map(({ name }) => name);
 

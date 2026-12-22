@@ -3,7 +3,7 @@ import type { Client } from 'discord.js';
 import { ApiError } from 'api/error';
 import { boardsOf, LEADERBOARD_PAGE_SIZE as PAGE_SIZE } from 'api/leaderboard';
 import { describePerson, describePersonAcross } from 'api/people';
-import { summaryOf } from 'api/servers';
+import { publicSummaryOf } from 'api/servers';
 import type { GlobalBoard, GlobalLeaderboardAnswer, PublicCountingAnswer } from 'api/types';
 
 import { getCounting } from 'database/counting';
@@ -16,6 +16,7 @@ import {
   getTopCountersAcross,
   type PublicCounting,
 } from 'database/countingStats';
+import { getLeaderboardAddress, getLeaderboardAddresses } from 'database/guild';
 import { getHiddenOnWebsite } from 'database/user';
 
 import { accuracy } from 'utility/counting/rules';
@@ -60,12 +61,14 @@ export async function getGlobalLeaderboard(
   if (board !== 'members') {
     const ranked = rankCountings(countings, board);
     const { page, pages } = clampPage(requested, ranked.length, PAGE_SIZE);
-    const servers = ranked.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).map(({ counting, value, at }, index) => ({
+    const shown = ranked.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+    const addresses = await getLeaderboardAddresses(shown.map(({ counting }) => counting.guildId));
+    const servers = shown.map(({ counting, value, at }, index) => ({
       rank: page * PAGE_SIZE + index + 1,
       value,
       at: at?.getTime() ?? null,
       lives: counting.maxLives,
-      server: summaryOf(client.guilds.cache.get(counting.guildId)!),
+      server: publicSummaryOf(client.guilds.cache.get(counting.guildId)!, addresses.get(counting.guildId)),
     }));
     return { board, page: page + 1, pages, total: ranked.length, servers, members: [] };
   }
@@ -95,12 +98,13 @@ export async function getPublicCounting(client: Client, guildId: string, request
   if (!guild || !counting?.enabled || !counting.publicLeaderboard) throw new ApiError('notFound');
   if (!guild.available) throw new ApiError('unavailable');
 
-  const [first, runs, ranked, position, boards] = await Promise.all([
+  const [first, runs, ranked, position, boards, address] = await Promise.all([
     getTopCounters(guildId, PAGE_SIZE),
     getRunCount(guildId),
     getRankedCountings(client),
     viewerId ? getCounterPosition(guildId, viewerId) : null,
     boardsOf(guildId),
+    getLeaderboardAddress(guildId),
   ]);
   const { page, pages } = clampPage(Number(requested ?? 1) - 1, first.total, PAGE_SIZE);
   const { counters } = page === 0 ? first : await getTopCounters(guildId, PAGE_SIZE, page * PAGE_SIZE);
@@ -108,7 +112,7 @@ export async function getPublicCounting(client: Client, guildId: string, request
   const place = rankCountings(ranked, 'highest').findIndex((entry) => entry.counting.guildId === guildId);
 
   return {
-    server: summaryOf(guild),
+    server: publicSummaryOf(guild, address),
     boards,
     page: page + 1,
     pages,

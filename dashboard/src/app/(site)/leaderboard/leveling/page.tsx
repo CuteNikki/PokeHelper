@@ -5,7 +5,7 @@ import { type Standing, Standings } from '@/components/leaderboard/entries';
 import { Controls, Empty, GlobalStage, Join, Pages } from '@/components/leaderboard/parts';
 import { Tabs } from '@/components/leaderboard/tabs';
 import { fetchGlobalLeveling } from '@/lib/bot';
-import { GLOBAL_LEVELING_PATH, globalLevelingHref, leaderboardPath, LEVELING_BOARDS, PERIODS, single } from '@/lib/leaderboard';
+import { addressOf, GLOBAL_LEVELING_PATH, globalLevelingHref, leaderboardPath, LEVELING_BOARDS, PERIODS, single } from '@/lib/leaderboard';
 import { pageMetadata } from '@/lib/metadata';
 import { getSession } from '@/lib/session';
 
@@ -37,7 +37,7 @@ export default async function Page({ searchParams }: PageProps<'/leaderboard/lev
       who: server,
       value: t('xp', { xp: format.number(xp) }),
       detail: t('global.people', { count: people }),
-      href: leaderboardPath(server.id),
+      href: leaderboardPath(addressOf(server)),
     })),
     ...members.map(({ rank, xp, servers: on, person, isViewer }) => ({
       rank,

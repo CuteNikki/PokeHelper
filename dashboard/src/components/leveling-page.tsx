@@ -3,12 +3,13 @@
 import type { LevelingAnswer, LevelingMessageKind, LevelingSettings, ServerAnswer } from 'bot/api';
 import { Pencil } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useId } from 'react';
+import { useId, useState } from 'react';
 
 import { saveLeveling } from '@/app/dashboard/[serverId]/leveling/actions';
 import { PageHeader } from '@/components/page-header';
 import { SaveBar } from '@/components/save-bar';
 import { ChannelSelect } from '@/components/settings/channel-select';
+import { LeaderboardAddress, LeaderboardAddressSetting } from '@/components/settings/leaderboard-address';
 import { ListSetting, SETTINGS_PAGE } from '@/components/settings/list-setting';
 import { RoleSelect } from '@/components/settings/role-select';
 import { Section, SELECT_WIDTH, Setting } from '@/components/settings/section';
@@ -52,13 +53,16 @@ interface LayoutProps {
   multipliers: (key: 'channelMultipliers' | 'roleMultipliers') => React.ReactNode;
   /** The buttons for the leaderboard on the website. */
   link: React.ReactNode;
+  /** The button for the short address the link has, and what it is, once it's known. */
+  address: React.ReactNode;
+  shortAddress?: string | null;
   filter: (key: KeysOf<string[]>, kind: TargetKind) => React.ReactNode;
   /** The button to the announcements' own page, opened at one of them. */
   messages: (kind: LevelingMessageKind) => React.ReactNode;
   idOf: (key: string) => string;
 }
 
-function Layout({ limits, toggle, channel, role, rewards, multipliers, link, filter, messages, idOf }: LayoutProps) {
+function Layout({ limits, toggle, channel, role, rewards, multipliers, link, address, shortAddress, filter, messages, idOf }: LayoutProps) {
   const t = useTranslations('levelingPage');
   const setting = (key: Exclude<keyof LevelingSettings, 'rewards' | 'channelMultipliers' | 'roleMultipliers'>, control: React.ReactNode, wide?: boolean) => (
     <Setting id={idOf(key)} label={t(`settings.${key}.label`)} hint={t(`settings.${key}.hint`)} wide={wide}>
@@ -101,6 +105,7 @@ function Layout({ limits, toggle, channel, role, rewards, multipliers, link, fil
       </Section>
       <Section title={t('sections.website')}>
         {setting('publicLeaderboard', toggle('publicLeaderboard'))}
+        <LeaderboardAddressSetting address={shortAddress}>{address}</LeaderboardAddressSetting>
         <WebsiteLinkSetting>{link}</WebsiteLinkSetting>
       </Section>
       <Section title={t('sections.filters')} hint={t('filtersHint')}>
@@ -128,6 +133,8 @@ export function LevelingPage({ server, leveling }: { server: ServerAnswer; level
     },
     save: (draft, { version }) => saveLeveling(server.id, { settings: draft, version }),
   });
+  // Saved on its own, so it's kept apart from the draft
+  const [website, setWebsite] = useState(leveling.website);
   const set = (changes: Partial<LevelingSettings>) => change((before) => ({ ...before, ...changes }));
   const idOf = (key: string) => `${id}-${key}`;
 
@@ -185,7 +192,9 @@ export function LevelingPage({ server, leveling }: { server: ServerAnswer; level
             onChange={(entries) => set({ [key]: entries.map(({ id: targetId, value }) => ({ id: targetId, multiplier: value })) })}
           />
         )}
-        link={<WebsiteLink path={leaderboardPath(server.id)} isThere={answer.settings.enabled && answer.settings.publicLeaderboard} />}
+        address={<LeaderboardAddress serverId={server.id} website={website} page='leveling' onSaved={setWebsite} />}
+        shortAddress={website.address}
+        link={<WebsiteLink path={leaderboardPath(website.address ?? server.id)} isThere={answer.settings.enabled && answer.settings.publicLeaderboard} />}
         messages={(kind) => (
           <Button variant='outline' className={SELECT_WIDTH} asChild>
             <a href={serverPath(server.id, `leveling/messages?message=${kind}`)} onClick={leaveLink}>
@@ -217,6 +226,7 @@ export function LevelingSkeleton() {
         role={() => select}
         rewards={picker}
         multipliers={() => picker}
+        address={<Skeleton className='h-8 w-full rounded-lg @md/field-group:w-52' />}
         link={<Skeleton className='h-8 w-full rounded-lg @md/field-group:w-52' />}
         filter={() => picker}
         messages={() => select}

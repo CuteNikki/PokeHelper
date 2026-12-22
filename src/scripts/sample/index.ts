@@ -13,9 +13,10 @@ import type {
   PublicServer,
   PublicUsageAnswer,
   PublicViewer,
-  ServerSummary,
+  PublicServerSummary,
 } from 'api/types';
 
+import { asLeaderboardAddress } from 'utility/leaderboardAddress';
 import { getLevelFromXP, getXPForLevel } from 'utility/leveling/xp';
 import { clampPage, pageOfPosition } from 'utility/pagination';
 
@@ -127,6 +128,8 @@ const SERVERS: Sample[] = NAMES.map((name, index) => {
     name,
     icon: iconOf(name),
     members,
+    // Not every server picks one
+    address: index % 2 === 0 ? asLeaderboardAddress(name.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '')) : null,
     boards: [...(boards < 0.85 ? ['leveling' as const] : []), ...(boards > 0.25 ? ['counting' as const] : [])],
     chatters: Math.max(4, Math.round(members * (0.05 + 0.25 * chance(name, 'chatters')))),
     counters: Math.max(4, Math.round(members * 0.04)),
@@ -135,7 +138,7 @@ const SERVERS: Sample[] = NAMES.map((name, index) => {
   };
 });
 
-const summary = ({ id, name, icon, members }: Sample): ServerSummary => ({ id, name, icon, members });
+const summary = ({ id, name, icon, members, address }: Sample): PublicServerSummary => ({ id, name, icon, members, address });
 const total = (values: number[]) => values.reduce((sum, value) => sum + value, 0);
 const PUBLIC_MEMBERS = total(SERVERS.map(({ members }) => members));
 
@@ -351,7 +354,7 @@ function answer({ pathname, searchParams }: URL, isLoggedIn: boolean) {
   }
   if (name === 'counting') return globalCounting(searchParams, isLoggedIn);
   if (name === 'leveling') return globalLeveling(searchParams, isLoggedIn);
-  const server = SERVERS.find(({ id }) => id === name);
+  const server = SERVERS.find(({ id, address }) => id === name || address === name);
   if (board === 'leveling' && server?.boards.includes('leveling')) return serverLeveling(server, searchParams, isLoggedIn);
   if (board === 'counting' && server?.boards.includes('counting')) return serverCounting(server, searchParams, isLoggedIn);
 }

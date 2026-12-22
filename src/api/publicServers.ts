@@ -1,9 +1,10 @@
 import type { Client } from 'discord.js';
 
-import { summaryOf } from 'api/servers';
+import { publicSummaryOf } from 'api/servers';
 import type { PublicServer, PublicServersAnswer } from 'api/types';
 
 import { getPublicCountings } from 'database/countingStats';
+import { getLeaderboardAddresses } from 'database/guild';
 import { getPublicLevelingGuildIds } from 'database/leveling';
 
 /** How many servers a search answers with at most. */
@@ -37,12 +38,14 @@ export async function searchPublicServers(client: Client, search: string): Promi
   const [leveling, countings] = await Promise.all([getPublicLevelingGuildIds(), getPublicCountings()]);
   const hasLeveling = new Set(leveling);
   const hasCounting = new Set(countings.map(({ guildId }) => guildId));
-  const servers = [...hasLeveling.union(hasCounting)].flatMap((guildId): PublicServer[] => {
+  const guildIds = [...hasLeveling.union(hasCounting)];
+  const addresses = await getLeaderboardAddresses(guildIds);
+  const servers = guildIds.flatMap((guildId): PublicServer[] => {
     const guild = client.guilds.cache.get(guildId);
     if (!guild?.available) return [];
     return [
       {
-        ...summaryOf(guild),
+        ...publicSummaryOf(guild, addresses.get(guildId)),
         boards: [...(hasLeveling.has(guildId) ? ['leveling' as const] : []), ...(hasCounting.has(guildId) ? ['counting' as const] : [])],
       },
     ];

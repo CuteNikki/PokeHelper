@@ -764,7 +764,8 @@
         "content": "Nachricht",
         "parts": "Nachricht",
         "message": "Nachricht",
-        "color": "Farbe"
+        "color": "Farbe",
+        "address": "Kurze Adresse"
       },
       "logs": {
         "channels": {
@@ -980,6 +981,7 @@
     "reactions": "Der Bot kann dort keine Reaktionen benutzen. Er braucht im Kanal die Rechte Kanal ansehen, Nachrichtenverlauf anzeigen, Reaktionen hinzufügen und Nachrichten verwalten.",
     "taken": "Die Nachricht hat schon ein Rollenmenü.",
     "tagTaken": "Es gibt schon einen Tag mit diesem Namen.",
+    "addressTaken": "Diese Adresse ist vergeben. Wähl eine andere.",
     "noRoom": "Die Nachricht hat zu viele verschiedene Reaktionen, für die vom Menü ist kein Platz. Nimm zuerst ein paar runter.",
     "upload": "Ein hochgeladenes Bild ist weg, weil es nicht rechtzeitig gespeichert wurde. Lade es nochmal hoch.",
     "notPicture": "Das ist kein Bild, das Discord zeigt. Es gehen PNG, JPEG, GIF und WebP.",
@@ -1932,6 +1934,20 @@
     "copy": "Kopieren",
     "copied": "Link kopiert",
     "notCopied": "Der Link konnte nicht kopiert werden."
+  },
+  "leaderboardAddress": {
+    "label": "Kurze Adresse",
+    "hint": "Ein Name im Link statt einer langen Zahl.",
+    "pick": "Namen wählen",
+    "change": "Ändern",
+    "about": "Leveling und Zählen teilen sie sich. Der Link mit der langen Zahl geht immer auch.",
+    "field": "Name",
+    "placeholder": "alabastia",
+    "rules": "Buchstaben von a bis z, Zahlen und -, mindestens {min}. Änderst du ihn, gehen Links mit dem alten Namen nicht mehr. Ohne Namen gilt wieder die Zahl.",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "saved": "Kurze Adresse gespeichert",
+    "removed": "Kurze Adresse entfernt"
   },
   "roleMenusPage": {
     "sections": {

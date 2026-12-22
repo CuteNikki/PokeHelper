@@ -6,7 +6,7 @@ import { cache } from 'react';
 import { Standings } from '@/components/leaderboard/entries';
 import { Empty, Pages, ServerStage, Viewer } from '@/components/leaderboard/parts';
 import { fetchCounting } from '@/lib/bot';
-import { countingHref, countingPath, single } from '@/lib/leaderboard';
+import { addressOf, countingHref, countingPath, single } from '@/lib/leaderboard';
 import { pageMetadata } from '@/lib/metadata';
 import { order } from '@/lib/order';
 import { orNotFound } from '@/lib/servers';
@@ -28,7 +28,11 @@ async function load({ params, searchParams }: Props) {
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const [{ server }, t] = await Promise.all([load(props), getTranslations('leaderboard.counting')]);
   return {
-    ...(await pageMetadata({ title: t('title', { server: server.name }), description: t('about', { server: server.name }), path: countingPath(server.id) })),
+    ...(await pageMetadata({
+      title: t('title', { server: server.name }),
+      description: t('about', { server: server.name }),
+      path: countingPath(addressOf(server)),
+    })),
     // It has people's names, which aren't for search engines
     robots: { index: false, follow: false },
   };
@@ -38,7 +42,7 @@ export default async function Page(props: Props) {
   const { server, boards, game, page, pages, total, viewer, entries } = await load(props);
   const t = await getTranslations('leaderboard');
   const format = await getFormatter();
-  const hrefOf = (target: number) => countingHref(server.id, target);
+  const hrefOf = (target: number) => countingHref(addressOf(server), target);
 
   return (
     <ServerStage server={server} boards={boards} board='counting' raised>

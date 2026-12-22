@@ -6,6 +6,7 @@ import type { Access } from 'api/access';
 import { checkChannel, checkKnownChannels, checkKnownRoles, checkRoles } from 'api/checks';
 import { asBoolean, asFields, asSnowflake, asText, asUniqueList, orNull } from 'api/content';
 import { ApiError } from 'api/error';
+import { addressAnswer } from 'api/leaderboardAddress';
 import type { LevelingAnswer, LevelingMultiplier, LevelingSettings } from 'api/types';
 
 import { ensureGuild } from 'database/guild';
@@ -113,6 +114,7 @@ export async function getLeveling({ guild }: Access): Promise<LevelingAnswer> {
     settings: settingsOf(config),
     version: versionOf(config),
     limits: { list: MAX_LIST, multipliers: MAX_MULTIPLIERS, level: MAX_LEVEL, multiplier: MAX_MULTIPLIER },
+    website: await addressAnswer(guild.id),
   };
 }
 

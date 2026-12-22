@@ -2,9 +2,9 @@
 const SITE_URL = (process.env.SITE_URL ?? 'https://pokehelper.xyz').replace(/\/+$/, '');
 
 export const PRIVACY_POLICY_URL = `${SITE_URL}/privacy`;
-/** A server's leaderboards on the website, which are only there while the server has them turned on. */
-export const leaderboardUrl = (guildId: string) => `${SITE_URL}/leaderboard/${guildId}`;
-export const countingUrl = (guildId: string) => `${leaderboardUrl(guildId)}/counting`;
+/** A server's leaderboards on the website, which are only there while the server has them turned on, by its ID or the short address it picked. */
+export const leaderboardUrl = (address: string) => `${SITE_URL}/leaderboard/${address}`;
+export const countingUrl = (address: string) => `${leaderboardUrl(address)}/counting`;
 
 /** The page of a server's dashboard where a role menu is set up. */
 export const roleMenuPageUrl = (guildId: string, menuId: string) => `${SITE_URL}/dashboard/${guildId}/role-menus/${menuId}`;

@@ -183,6 +183,9 @@ model Guild {
   // How many suggestions the server has had, which numbers the next one, like cases
   suggestionCount Int @default(0)
 
+  // What the server's leaderboards are called in their address on the website, in place of its ID, which works too
+  leaderboardAddress String? @unique
+
   // Configuration
   counting          GuildCounting?      @relation("GuildCounting")
   birthday          GuildBirthday?      @relation("GuildBirthday")

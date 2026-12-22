@@ -11,7 +11,7 @@ import { ServerIcon } from '@/components/server-icon';
 import { Button } from '@/components/ui/button';
 import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Skeleton } from '@/components/ui/skeleton';
-import { BOARD_PATHS } from '@/lib/leaderboard';
+import { addressOf, BOARD_PATHS } from '@/lib/leaderboard';
 
 /** How long nobody types before the bot is asked, in milliseconds. */
 const PAUSE = 150;
@@ -79,14 +79,14 @@ export function ServerSearch({ board, className }: { board: PublicBoard; classNa
             <CommandList className='max-h-full'>
               {found && !hasFailed && found.servers.length > 0 && (
                 <CommandGroup heading={found.search.trim() ? t('found', { count: found.total }) : t('biggest')}>
-                  {found.servers.map(({ id, name, icon, members, boards }) => (
+                  {found.servers.map(({ id, name, icon, members, boards, address }) => (
                     <CommandItem
                       key={id}
                       value={id}
                       onSelect={() => {
                         setOpen(false);
                         setSearch('');
-                        router.push(BOARD_PATHS[boards.includes(board) ? board : boards[0]](id));
+                        router.push(BOARD_PATHS[boards.includes(board) ? board : boards[0]](addressOf({ id, address })));
                       }}
                       className='gap-3 py-2'
                     >

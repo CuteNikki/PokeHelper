@@ -66,3 +66,23 @@ export async function deleteGuildsLeftBefore(cutoff: Date, isOwn: (guildId: stri
   }
   return deleted;
 }
+
+/** What a server's leaderboards are called in their address on the website, or null when it's the server's ID. */
+export const getLeaderboardAddress = async (guildId: string) =>
+  (await prisma.guild.findUnique({ where: { guildId }, select: { leaderboardAddress: true } }))?.leaderboardAddress ?? null;
+
+/** The same for several servers, by their ID, with only the ones that have one. */
+export async function getLeaderboardAddresses(guildIds: string[]) {
+  const guilds = await prisma.guild.findMany({
+    where: { guildId: { in: guildIds }, leaderboardAddress: { not: null } },
+    select: { guildId: true, leaderboardAddress: true },
+  });
+  return new Map(guilds.map(({ guildId, leaderboardAddress }) => [guildId, leaderboardAddress]));
+}
+
+export const getGuildIdByAddress = async (leaderboardAddress: string) =>
+  (await prisma.guild.findUnique({ where: { leaderboardAddress }, select: { guildId: true } }))?.guildId ?? null;
+
+/** Throws a unique violation when another server has that address. */
+export const setLeaderboardAddress = async (guildId: string, leaderboardAddress: string | null) =>
+  prisma.guild.update({ where: { guildId }, data: { leaderboardAddress } });

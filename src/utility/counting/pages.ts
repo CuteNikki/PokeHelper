@@ -11,6 +11,7 @@ import {
 } from 'discord.js';
 
 import { getCounting } from 'database/counting';
+import { getLeaderboardAddress } from 'database/guild';
 import { getRecentRuns, getTopCounters } from 'database/countingStats';
 
 import { accuracy } from 'utility/counting/rules';
@@ -99,7 +100,7 @@ export async function buildCountingLeaderboard(guildId: string, requested: numbe
       accuracy: formatNumber(accuracy(counter.counted, counter.mistakes), t, { maximumFractionDigits: 1 }),
     }),
   );
-  const url = (await getCounting(guildId))?.publicLeaderboard ? countingUrl(guildId) : undefined;
+  const url = (await getCounting(guildId))?.publicLeaderboard ? countingUrl((await getLeaderboardAddress(guildId)) ?? guildId) : undefined;
   return buildPage('leaderboard', [t('counting.leaderboard.title'), ...lines], page, pages, t, url);
 }
 

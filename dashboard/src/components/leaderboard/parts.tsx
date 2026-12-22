@@ -1,4 +1,4 @@
-import type { PublicBoard, PublicViewer, ServerSummary } from 'bot/api';
+import type { PublicBoard, PublicViewer, PublicServerSummary } from 'bot/api';
 import { cn } from 'cn';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { getFormatter, getTranslations } from 'next-intl/server';
@@ -11,7 +11,7 @@ import { PeekingMascot } from '@/components/scene/peeking-mascot';
 import { ServerIcon } from '@/components/server-icon';
 import { Button } from '@/components/ui/button';
 import { guidePath } from '@/lib/docs';
-import { BOARD_PATHS, GLOBAL_LEVELING_PATH, GLOBAL_PATH } from '@/lib/leaderboard';
+import { addressOf, BOARD_PATHS, GLOBAL_LEVELING_PATH, GLOBAL_PATH } from '@/lib/leaderboard';
 import { order } from '@/lib/order';
 import { pageNumbers } from '@/lib/pagination';
 import { getSession } from '@/lib/session';
@@ -34,7 +34,7 @@ export async function ServerStage({
   raised = false,
   children,
 }: {
-  server: ServerSummary;
+  server: PublicServerSummary;
   boards: PublicBoard[];
   board: PublicBoard;
   raised?: boolean;
@@ -72,7 +72,7 @@ export async function ServerStage({
         <div style={order(2)} className={`${ENTER} mb-3`}>
           <Tabs
             label={t('boards.label')}
-            tabs={boards.map((entry) => ({ label: t(`boards.${entry}`), href: BOARD_PATHS[entry](server.id), isOpen: entry === board }))}
+            tabs={boards.map((entry) => ({ label: t(`boards.${entry}`), href: BOARD_PATHS[entry](addressOf(server)), isOpen: entry === board }))}
           />
         </div>
       )}

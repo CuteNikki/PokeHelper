@@ -5,7 +5,7 @@ import { type Standing, Standings } from '@/components/leaderboard/entries';
 import { Controls, Empty, GlobalStage, Join, Pages } from '@/components/leaderboard/parts';
 import { Tabs } from '@/components/leaderboard/tabs';
 import { fetchGlobalLeaderboard } from '@/lib/bot';
-import { countingPath, GLOBAL_BOARDS, GLOBAL_PATH, globalHref, single } from '@/lib/leaderboard';
+import { addressOf, countingPath, GLOBAL_BOARDS, GLOBAL_PATH, globalHref, single } from '@/lib/leaderboard';
 import { pageMetadata } from '@/lib/metadata';
 import { getSession } from '@/lib/session';
 
@@ -37,7 +37,7 @@ export default async function Page({ searchParams }: PageProps<'/leaderboard'>) 
           {lives === null ? t('leaderboard.global.noLives') : t('leaderboard.global.lives', { count: lives })}
         </span>
       ),
-      href: countingPath(server.id),
+      href: countingPath(addressOf(server)),
     })),
     ...members.map(({ rank, counted, accuracy, person, isViewer }) => ({
       rank,

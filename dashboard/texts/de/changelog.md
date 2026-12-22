@@ -4,6 +4,8 @@ Was es Neues bei Poke Helper gibt, das Neueste zuerst. Kleine Fehlerbehebungen s
 
 ## 22. Dezember 2026
 
+**Eine kurze Adresse für deine Bestenliste.** Wähl einen Namen für den Link, wie `/leaderboard/alabastia`, statt einer langen Zahl. Du findest sie unter **Kurze Adresse** auf den Seiten Leveling und Zählen im Dashboard, und Links mit der Zahl gehen weiterhin.
+
 **Finde einen Server in den [Bestenlisten](/leaderboard).** Such alle Server mit einer öffentlichen Bestenliste nach Namen, und spring in einer langen direkt zu einer Seite.
 
 **Was am meisten genutzt wird, auf der [Statusseite](/status).** Befehle, Buttons und Menüs auf allen Servern zusammen, von den letzten 24 Stunden bis zu den letzten 12 Monaten, mit den meistgenutzten Befehlen und Funktionen. Verfügbarkeit und Ping stehen jetzt zuerst.

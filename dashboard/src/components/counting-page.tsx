@@ -2,12 +2,13 @@
 
 import type { CountingAnswer, CountingSettings, ServerAnswer } from 'bot/api';
 import { useTranslations } from 'next-intl';
-import { useId } from 'react';
+import { useId, useState } from 'react';
 
 import { saveCounting } from '@/app/dashboard/[serverId]/counting/actions';
 import { PageHeader } from '@/components/page-header';
 import { SaveBar } from '@/components/save-bar';
 import { ChannelSelect } from '@/components/settings/channel-select';
+import { LeaderboardAddress, LeaderboardAddressSetting } from '@/components/settings/leaderboard-address';
 import { SETTINGS_PAGE } from '@/components/settings/list-setting';
 import { Section, SELECT_WIDTH, Setting } from '@/components/settings/section';
 import { SelectSkeleton, SwitchSkeleton } from '@/components/settings/skeletons';
@@ -30,10 +31,13 @@ interface LayoutProps {
   lives: React.ReactNode;
   /** The buttons for the game's page on the website. */
   link: React.ReactNode;
+  /** The button for the short address the link has, and what it is, once it's known. */
+  address: React.ReactNode;
+  shortAddress?: string | null;
   idOf: (key: string) => string;
 }
 
-function Layout({ toggle, channel, lives, link, idOf }: LayoutProps) {
+function Layout({ toggle, channel, lives, link, address, shortAddress, idOf }: LayoutProps) {
   const t = useTranslations('countingPage');
   const setting = (key: keyof CountingSettings, control: React.ReactNode, wide?: boolean) => (
     <Setting id={idOf(key)} label={t(`settings.${key}.label`)} hint={t(`settings.${key}.hint`)} wide={wide}>
@@ -54,6 +58,7 @@ function Layout({ toggle, channel, lives, link, idOf }: LayoutProps) {
       </Section>
       <Section title={t('sections.website')}>
         {setting('publicLeaderboard', toggle('publicLeaderboard'))}
+        <LeaderboardAddressSetting address={shortAddress}>{address}</LeaderboardAddressSetting>
         <WebsiteLinkSetting>{link}</WebsiteLinkSetting>
       </Section>
     </div>
@@ -69,6 +74,8 @@ export function CountingPage({ server, counting }: { server: ServerAnswer; count
     problemOf: ({ channelId }) => (channelId ? null : t('errors.noChannel')),
     save: (draft, { version }) => saveCounting(server.id, { settings: draft, version }),
   });
+  // Saved on its own, so it's kept apart from the draft
+  const [website, setWebsite] = useState(counting.website);
   const set = (changes: Partial<CountingSettings>) => change((before) => ({ ...before, ...changes }));
   const idOf = (key: string) => `${id}-${key}`;
   // Milestones have nothing to give back when lives don't run out, or when the only one is never missing
@@ -114,7 +121,9 @@ export function CountingPage({ server, counting }: { server: ServerAnswer; count
             </SelectContent>
           </Select>
         }
-        link={<WebsiteLink path={countingPath(server.id)} isThere={answer.settings.enabled && answer.settings.publicLeaderboard} />}
+        address={<LeaderboardAddress serverId={server.id} website={website} page='counting' onSaved={setWebsite} />}
+        shortAddress={website.address}
+        link={<WebsiteLink path={countingPath(website.address ?? server.id)} isThere={answer.settings.enabled && answer.settings.publicLeaderboard} />}
       />
       <SaveBar {...bar} />
     </>
@@ -132,6 +141,7 @@ export function CountingSkeleton() {
         toggle={() => <SwitchSkeleton />}
         channel={<SelectSkeleton />}
         lives={<SelectSkeleton />}
+        address={<Skeleton className='h-8 w-full rounded-lg @md/field-group:w-52' />}
         link={<Skeleton className='h-8 w-full rounded-lg @md/field-group:w-52' />}
       />
     </div>

@@ -764,7 +764,8 @@
         "content": "Message",
         "parts": "Message",
         "message": "Message",
-        "color": "Color"
+        "color": "Color",
+        "address": "Short address"
       },
       "logs": {
         "channels": {
@@ -980,6 +981,7 @@
     "reactions": "The bot can't use reactions there. It needs View Channel, Read Message History, Add Reactions and Manage Messages in that channel.",
     "taken": "That message already has a role menu.",
     "tagTaken": "There's already a tag with that name.",
+    "addressTaken": "That address is taken. Pick another one.",
     "noRoom": "The message has too many different reactions, so there's no room for the menu's. Take some off it first.",
     "upload": "An uploaded picture is gone, as it wasn't saved in time. Upload it again.",
     "notPicture": "That's not a picture Discord shows. It takes PNG, JPEG, GIF and WebP.",
@@ -1932,6 +1934,20 @@
     "copy": "Copy",
     "copied": "Link copied",
     "notCopied": "The link couldn't be copied."
+  },
+  "leaderboardAddress": {
+    "label": "Short address",
+    "hint": "A name in the link, in place of a long number.",
+    "pick": "Pick a name",
+    "change": "Change",
+    "about": "Leveling and counting share it. The link with the long number always works too.",
+    "field": "Name",
+    "placeholder": "pallet-town",
+    "rules": "Letters from a to z, numbers and -, at least {min}. Links with the old name stop working when you change it. Leave it empty to go back to the number.",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saved": "Short address saved",
+    "removed": "Short address removed"
   },
   "roleMenusPage": {
     "sections": {

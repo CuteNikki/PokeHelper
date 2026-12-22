@@ -8,7 +8,7 @@ import { Progress, Standings } from '@/components/leaderboard/entries';
 import { Controls, Empty, Pages, ServerStage, Viewer } from '@/components/leaderboard/parts';
 import { Tabs } from '@/components/leaderboard/tabs';
 import { BotError, fetchCounting, fetchLeaderboard } from '@/lib/bot';
-import { countingPath, leaderboardHref, leaderboardPath, PERIODS, single } from '@/lib/leaderboard';
+import { addressOf, countingPath, leaderboardHref, leaderboardPath, PERIODS, single } from '@/lib/leaderboard';
 import { pageMetadata } from '@/lib/metadata';
 import { orNotFound } from '@/lib/servers';
 import { getSession } from '@/lib/session';
@@ -39,7 +39,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     ...(await pageMetadata({
       title: t('title', { server: server.name }),
       description: t('about', { server: server.name }),
-      path: leaderboardPath(server.id),
+      path: leaderboardPath(addressOf(server)),
       query: { period: single(query.period) },
     })),
     // It has people's names, which aren't for search engines
@@ -52,7 +52,7 @@ export default async function Page(props: Props) {
   const t = await getTranslations('leaderboard');
   const format = await getFormatter();
   const { server, boards, period, page, pages, viewer, entries } = board;
-  const hrefOf = (target: number) => leaderboardHref(server.id, { period, page: target });
+  const hrefOf = (target: number) => leaderboardHref(addressOf(server), { period, page: target });
 
   return (
     <ServerStage server={server} boards={boards} board='leveling'>
@@ -60,7 +60,11 @@ export default async function Page(props: Props) {
         <Tabs
           isMinor={boards.length > 1}
           label={t('periods.label')}
-          tabs={PERIODS.map((entry) => ({ label: t(`periods.${entry}`), href: leaderboardHref(server.id, { period: entry }), isOpen: entry === period }))}
+          tabs={PERIODS.map((entry) => ({
+            label: t(`periods.${entry}`),
+            href: leaderboardHref(addressOf(server), { period: entry }),
+            isOpen: entry === period,
+          }))}
         />
         <Reset board={board} />
       </Controls>

@@ -48,6 +48,8 @@ Neben der Bestenliste für immer gibt es eine, die jeden Montag neu anfängt, un
 
 Mit **Öffentliche Bestenliste** im Dashboard, oder **Bestenliste auf der Website** in `/leveling-config settings`, bekommt deine Bestenliste eine eigene Seite, insgesamt, für die Woche und für den Monat. Alle können sie öffnen, und `/leaderboard` bekommt einen Button dorthin. Sie ist an, solange du sie nicht ausschaltest.
 
+Mit **Kurze Adresse** im Dashboard steht im Link ein Name, den du wählst, wie `/leaderboard/alabastia`, statt einer langen Zahl. Sie gilt auch fürs [Zählen](/docs/counting), und der Link mit der Zahl geht immer auch.
+
 Dein Server steht dann auch in den [Bestenlisten aller Server](/leaderboard/leveling). Dort zählen die XP ohne Multiplikatoren, damit ein Server mit Multiplikatoren keinen Vorteil hat.
 
 Wer dort nicht mit Namen stehen will, drückt **Mich verstecken** in `/privacy` oder schaltet **Mich in Bestenlisten verstecken** in den [eigenen Einstellungen](/dashboard/me/privacy) ein. Der Platz bleibt, nur ohne Name und Bild.

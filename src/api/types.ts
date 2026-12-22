@@ -92,6 +92,12 @@ export interface ServerSummary {
   members: number;
 }
 
+/** A server on the website's leaderboards. */
+export interface PublicServerSummary extends ServerSummary {
+  /** What it's called in its leaderboards' address in place of its ID, if it picked something. */
+  address: string | null;
+}
+
 export interface ServerCategory {
   id: string;
   name: string;
@@ -434,7 +440,7 @@ export type PublicViewer = { rank: number; page: number; isHidden: boolean } | n
 export type GlobalBoard = 'highest' | 'current' | 'counted' | 'members';
 
 /** A server with a leaderboard on the website, and which ones it has there. */
-export interface PublicServer extends ServerSummary {
+export interface PublicServer extends PublicServerSummary {
   boards: PublicBoard[];
 }
 
@@ -458,7 +464,7 @@ export interface GlobalLevelingAnswer {
   /** How many servers or people are on it. */
   total: number;
   /** Empty on the members' board, like members on the other. */
-  servers: { rank: number; xp: number; people: number; server: ServerSummary }[];
+  servers: { rank: number; xp: number; people: number; server: PublicServerSummary }[];
   /** With how many of the servers they earned it on. */
   members: { rank: number; xp: number; servers: number; isViewer: boolean; person: PublicPerson }[];
 }
@@ -479,7 +485,7 @@ export interface GlobalLeaderboardAnswer {
     at: number | null;
     /** How many wrong numbers end a run, or null if none do, which makes it a lot easier. */
     lives: number | null;
-    server: ServerSummary;
+    server: PublicServerSummary;
   }[];
   members: (PublicCounter & { isViewer: boolean })[];
 }
@@ -494,7 +500,7 @@ export interface PublicCounter {
 
 /** GET /leaderboards/:id/counting: a server's counting game and who counted the most in it. */
 export interface PublicCountingAnswer {
-  server: ServerSummary;
+  server: PublicServerSummary;
   boards: PublicBoard[];
   page: number;
   pages: number;
@@ -517,7 +523,7 @@ export interface PublicCountingAnswer {
 
 /** GET /leaderboards/:id/leveling: a page of a server's leaderboard, for everyone, if the server has it on the website. */
 export interface PublicLeaderboardAnswer {
-  server: ServerSummary;
+  server: PublicServerSummary;
   boards: PublicBoard[];
   period: 'allTime' | 'weekly' | 'monthly';
   /** From 1. */
@@ -538,6 +544,21 @@ export interface PublicLeaderboardEntry {
   /** How far they are to the next level, from 0 to 1. */
   progress: number;
   person: PublicPerson;
+}
+
+/** PUT /servers/:id/leaderboard-address, which leveling and counting share. */
+export interface LeaderboardAddressAnswer {
+  /** Null while it's the server's ID. */
+  address: string | null;
+  /** How short and long it can be. */
+  limits: { min: number; max: number };
+}
+
+export interface LeaderboardAddressInput {
+  /** Words of a to z and numbers, with one - between them, or null for none. */
+  address: string | null;
+  /** The page it's changed on, which the history shows. */
+  page: PublicBoard;
 }
 
 /** Everything of /leveling-config. Channel lists can have categories too, which stand for every channel in them. */
@@ -573,6 +594,7 @@ export interface LevelingAnswer {
   version: string;
   /** The most rewards or filters, the most multipliers of a kind, and the highest level and multiplier. */
   limits: { list: number; multipliers: number; level: number; multiplier: number };
+  website: LeaderboardAddressAnswer;
 }
 
 export interface LevelingSaveInput {
@@ -654,6 +676,7 @@ export interface CountingAnswer {
   lives: number[];
   /** The text channels the bot is missing permissions in to run the game, which are more than for posting. */
   blockedChannels: string[];
+  website: LeaderboardAddressAnswer;
 }
 
 export interface CountingSaveInput {
@@ -1253,6 +1276,8 @@ export type ApiErrorCode =
   | 'taken'
   /** Another tag of the server has that name. */
   | 'tagTaken'
+  /** Another server's leaderboards have that address, or the website needs it. */
+  | 'addressTaken'
   /** What a new social alert should follow couldn't be found. */
   | 'alertSource'
   /** The server has an alert for that already. */

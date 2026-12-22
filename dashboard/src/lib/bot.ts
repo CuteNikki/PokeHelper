@@ -42,6 +42,8 @@ import type {
   HistoryAnswer,
   CountingAnswer,
   CountingSaveInput,
+  LeaderboardAddressAnswer,
+  LeaderboardAddressInput,
   LevelingAnswer,
   LevelingMessagesAnswer,
   LevelingMessagesSaveInput,
@@ -315,6 +317,8 @@ export const putTempVoice = (userId: string, serverId: string, input: TempVoiceS
 export const fetchCountingSettings = (userId: string, serverId: string) => ask<CountingAnswer>(userId, `${serverPath(serverId)}/counting`);
 export const putCountingSettings = (userId: string, serverId: string, input: CountingSaveInput) =>
   ask<CountingAnswer>(userId, `${serverPath(serverId)}/counting`, 'PUT', input);
+export const putLeaderboardAddress = (userId: string, serverId: string, input: LeaderboardAddressInput) =>
+  ask<LeaderboardAddressAnswer>(userId, `${serverPath(serverId)}/leaderboard-address`, 'PUT', input);
 export const fetchLeveling = (userId: string, serverId: string) => ask<LevelingAnswer>(userId, `${serverPath(serverId)}/leveling`);
 export const putLeveling = (userId: string, serverId: string, input: LevelingSaveInput) =>
   ask<LevelingAnswer>(userId, `${serverPath(serverId)}/leveling`, 'PUT', input);

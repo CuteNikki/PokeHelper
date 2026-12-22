@@ -2,10 +2,11 @@ import type { Client } from 'discord.js';
 
 import { ApiError } from 'api/error';
 import { describePerson } from 'api/people';
-import { summaryOf } from 'api/servers';
+import { publicSummaryOf } from 'api/servers';
 import type { PublicBoard, PublicLeaderboardAnswer } from 'api/types';
 
 import { getCounting } from 'database/counting';
+import { getLeaderboardAddress } from 'database/guild';
 import {
   getGuildLevelingConfiguration,
   getLeaderboardPosition,
@@ -59,14 +60,15 @@ export async function getPublicLeaderboard(
   const period = PERIODS.find((entry) => entry === query.period) ?? 'allTime';
   const total = await getTotalUsersWithXP(guildId, period);
   const { page, pages } = clampPage(Number(query.page ?? 1) - 1, total, LEADERBOARD_PAGE_SIZE);
-  const [rows, position] = await Promise.all([
+  const [rows, position, address] = await Promise.all([
     getTopUsersByXP(guildId, period, LEADERBOARD_PAGE_SIZE, page * LEADERBOARD_PAGE_SIZE),
     viewerId ? getLeaderboardPosition(guildId, viewerId, period, 'desc') : null,
+    getLeaderboardAddress(guildId),
   ]);
   const hidden = await getHiddenOnWebsite([...rows.map(({ userId }) => userId), ...(viewerId ? [viewerId] : [])]);
 
   return {
-    server: summaryOf(guild),
+    server: publicSummaryOf(guild, address),
     boards: await boardsOf(guildId),
     period,
     page: page + 1,

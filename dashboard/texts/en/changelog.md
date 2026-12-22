@@ -4,6 +4,8 @@ What's new in Poke Helper, newest first. Small fixes aren't listed.
 
 ## December 22, 2026
 
+**A short address for your leaderboard.** Pick a name for its link, like `/leaderboard/pallet-town`, in place of a long number. It's under **Short address** on the Leveling and Counting pages of the dashboard, and links with the number keep working.
+
 **Find a server on the [leaderboards](/leaderboard).** Search all servers with a public leaderboard by name, and jump to any page of a long one by its number.
 
 **What's used most, on the [status page](/status).** Commands, buttons and menus on all servers together, over the last 24 hours up to the last 12 months, with the top commands and features. Uptime and ping come first now.

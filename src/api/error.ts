@@ -14,6 +14,7 @@ const STATUS: Partial<Record<ApiErrorCode, number>> = {
   gone: 404,
   outdated: 409,
   tagTaken: 409,
+  addressTaken: 409,
   tooFast: 429,
   lookTooSoon: 429,
   postFailed: 502,

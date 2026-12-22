@@ -2,7 +2,17 @@ import { ChannelType, type Client, type Guild, GuildFeature, type GuildMember, O
 
 import type { Access } from 'api/access';
 import { getPublicUsage } from 'api/insights';
-import type { BotAnswer, HomeAnswer, ServerAnswer, ServerChannel, ServerMember, ServersAnswer, ServerSummary, StatusAnswer } from 'api/types';
+import type {
+  BotAnswer,
+  HomeAnswer,
+  PublicServerSummary,
+  ServerAnswer,
+  ServerChannel,
+  ServerMember,
+  ServersAnswer,
+  ServerSummary,
+  StatusAnswer,
+} from 'api/types';
 
 import { getBotProfile } from 'database/botProfile';
 
@@ -45,6 +55,9 @@ export const summaryOf = (guild: Guild): ServerSummary => ({
   icon: guild.iconURL({ size: ICON_SIZE }),
   members: guild.memberCount,
 });
+
+/** The same for the leaderboards on the website, with the address it picked for them. */
+export const publicSummaryOf = (guild: Guild, address: string | null | undefined): PublicServerSummary => ({ ...summaryOf(guild), address: address ?? null });
 
 export const describeBot = (client: Client<true>): BotAnswer => ({
   name: client.user.displayName,

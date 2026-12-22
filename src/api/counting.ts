@@ -5,6 +5,7 @@ import { ChannelType, SnowflakeUtil, type Guild } from 'discord.js';
 import type { Access } from 'api/access';
 import { asBoolean, asFields, asSnowflake, asText, orNull } from 'api/content';
 import { ApiError } from 'api/error';
+import { addressAnswer } from 'api/leaderboardAddress';
 import type { CountingAnswer, CountingSettings } from 'api/types';
 
 import { createCounting, getCounting, updateCounting } from 'database/counting';
@@ -70,6 +71,7 @@ export async function getCountingSettings({ guild }: Access): Promise<CountingAn
     version: versionOf(guild, counting),
     lives: LIVES,
     blockedChannels: guild.channels.cache.filter(({ id, type }) => type === ChannelType.GuildText && isBlocked(guild, id)).map(({ id }) => id),
+    website: await addressAnswer(guild.id),
   };
 }
 

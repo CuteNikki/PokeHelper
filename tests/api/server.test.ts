@@ -85,7 +85,8 @@ describe('handleApiRequest', () => {
     expect((await request('/leaderboards/30000000000000003/leveling')).status).toBe(404);
     expect((await request('/leaderboards/30000000000000003/counting')).status).toBe(404);
     expect((await request(`/leaderboards/${GUILD}/nothing`)).status).toBe(404);
-    expect((await request('/leaderboards/somewhere/leveling')).status).toBe(400);
+    // Not an ID or a short address
+    expect((await request('/leaderboards/some_where/leveling')).status).toBe(404);
     expect((await request(`/servers/${GUILD}`)).status).toBe(400);
   });
 

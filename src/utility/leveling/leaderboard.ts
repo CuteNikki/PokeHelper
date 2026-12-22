@@ -16,6 +16,7 @@ import {
 } from 'discord.js';
 
 import { getGuildLevelingConfiguration, getLevelFromXP, getTopUsersByXP, getTotalUsersWithXP, type LevelPeriod } from 'database/leveling';
+import { getLeaderboardAddress } from 'database/guild';
 
 import { findMember } from 'utility/discord';
 import { buttonIcon } from 'utility/emojis';
@@ -316,7 +317,7 @@ export async function buildLeaderboard(requested: LeaderboardView, guild: Guild,
       level: formatNumber(getLevelFromXP(entry.xp), t),
     }),
   );
-  const url = (await getGuildLevelingConfiguration(guild.id))?.publicLeaderboard ? leaderboardUrl(guild.id) : null;
+  const url = (await getGuildLevelingConfiguration(guild.id))?.publicLeaderboard ? leaderboardUrl((await getLeaderboardAddress(guild.id)) ?? guild.id) : null;
   const controls = buildControls({ ...requested, page }, totalPages, url, t);
 
   if (text) {

@@ -2,9 +2,10 @@ import type { Client } from 'discord.js';
 
 import { LEADERBOARD_PAGE_SIZE as PAGE_SIZE, PERIODS } from 'api/leaderboard';
 import { describePersonAcross } from 'api/people';
-import { summaryOf } from 'api/servers';
+import { publicSummaryOf } from 'api/servers';
 import type { GlobalLevelingAnswer } from 'api/types';
 
+import { getLeaderboardAddresses } from 'database/guild';
 import { getPublicLevelingGuildIds, getTopGuildsByBaseXp, getTopUsersByBaseXp } from 'database/leveling';
 import { getHiddenOnWebsite } from 'database/user';
 
@@ -29,11 +30,13 @@ export async function getGlobalLeveling(
   if (board === 'servers') {
     const ranked = await getTopGuildsByBaseXp(guildIds, period);
     const { page, pages } = clampPage(requested, ranked.length, PAGE_SIZE);
-    const servers = ranked.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).map(({ guildId, xp, people }, index) => ({
+    const shown = ranked.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+    const addresses = await getLeaderboardAddresses(shown.map(({ guildId }) => guildId));
+    const servers = shown.map(({ guildId, xp, people }, index) => ({
       rank: page * PAGE_SIZE + index + 1,
       xp,
       people,
-      server: summaryOf(client.guilds.cache.get(guildId)!),
+      server: publicSummaryOf(client.guilds.cache.get(guildId)!, addresses.get(guildId)),
     }));
     return { board, period, resetsAt, page: page + 1, pages, total: ranked.length, servers, members: [] };
   }
