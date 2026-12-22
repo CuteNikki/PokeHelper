@@ -34,6 +34,8 @@ Poke Helper brings the games and tools a community server needs, in a look that 
 
 • **Tickets:** private channels or threads with your team, with questions first, claiming, transcripts, ratings and stats
 
+• **Modmail:** members DM the bot, and your team answers from a private channel, with notes, claiming and transcripts
+
 • **Suggestions:** members suggest with `/suggest`, everyone votes with buttons, and staff approve, plan or deny with a reason, also anonymously, with a thread each
 
 • **Custom messages:** rules, announcements or info with your own pictures and buttons, posted and kept up to date from the dashboard

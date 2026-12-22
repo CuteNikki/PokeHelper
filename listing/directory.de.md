@@ -32,7 +32,7 @@ Poke Helper bringt die Spiele und Tools mit, die ein Community-Server braucht, i
 
 • **Rollenmenüs:** Mitglieder holen sich ihre Rollen selbst per Button
 
-• **Tickets:** private Kanäle oder Threads mit deinem Team, mit Fragen vorab, Übernehmen, Verlauf, Bewertungen und Statistik
+• **Tickets und Modmail:** private Kanäle, Threads oder DMs mit deinem Team, mit Fragen vorab, Übernehmen, Verlauf und Statistik
 
 • **Vorschläge:** Mitglieder schlagen mit `/vorschlagen` etwas vor, alle stimmen per Button ab, und das Team nimmt an, plant oder lehnt ab, mit Grund, auch anonym, mit einem Thread zu jedem
 
