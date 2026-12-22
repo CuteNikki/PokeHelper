@@ -68,8 +68,17 @@ function SuggestionRow({ server, suggestion, author }: { server: ServerAnswer; s
   );
 }
 
+interface DeleteAllProps {
+  server: ServerAnswer;
+  status: SuggestionStatus;
+  count: number;
+  /** While another status loads, as the button is still for the one before. */
+  disabled: boolean;
+  onDeleted: () => void;
+}
+
 /** Deletes all suggestions with the status the list shows, after asking whether their posts go too. */
-function DeleteAll({ server, status, count, onDeleted }: { server: ServerAnswer; status: SuggestionStatus; count: number; onDeleted: () => void }) {
+function DeleteAll({ server, status, count, disabled, onDeleted }: DeleteAllProps) {
   const t = useTranslations();
   const [isOpen, setIsOpen] = useState(false);
   const [isDeleting, startDeleting] = useTransition();
@@ -91,7 +100,7 @@ function DeleteAll({ server, status, count, onDeleted }: { server: ServerAnswer;
   return (
     <AlertDialog open={isOpen} onOpenChange={(open) => !isDeleting && setIsOpen(open)}>
       <AlertDialogTrigger asChild>
-        <Button variant='outline' disabled={count === 0}>
+        <Button variant='outline' disabled={disabled || count === 0}>
           <Trash2 />
           {t('suggestionsPage.deleteAll.button')}
         </Button>
@@ -137,7 +146,7 @@ export function SuggestionList({ server, list }: { server: ServerAnswer; list: S
     <Layout
       actions={
         <div className='flex flex-wrap items-center gap-2'>
-          {status && <DeleteAll server={server} status={status} count={answer.total} onDeleted={() => load(status, 1)} />}
+          {status && <DeleteAll server={server} status={status} count={answer.total} disabled={isLoading} onDeleted={() => load(status, 1)} />}
           <Select value={status ?? ALL} disabled={isLoading} onValueChange={(value) => load(value === ALL ? null : (value as SuggestionStatus), 1)}>
             <SelectTrigger aria-label={t('suggestionsPage.list.filter')} className={FILTER_WIDTH}>
               <SelectValue />
