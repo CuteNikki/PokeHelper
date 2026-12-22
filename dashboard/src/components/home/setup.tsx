@@ -24,7 +24,7 @@ function Scene({ shown, children }: { shown: boolean; children: React.ReactNode 
   return (
     <div
       className={cn(
-        'grid content-center transition [grid-area:1/1] motion-reduce:transition-none', // The one before is gone by the time the next comes in
+        'grid grid-cols-1 content-center transition [grid-area:1/1] motion-reduce:transition-none', // The one before is gone by the time the next comes in
         shown ? 'delay-200 duration-500' : 'translate-y-3 opacity-0 duration-200',
       )}
     >
@@ -76,7 +76,7 @@ export function Setup() {
             <span key={name} className='size-2.5 rounded-full bg-muted-foreground/25' />
           ))}
         </div>
-        <div className='grid min-h-112 p-5 sm:p-10'>
+        <div className='grid min-h-112 grid-cols-1 p-5 sm:p-10'>
           <Scene shown={scene === 0}>
             <p className='font-medium'>{t('home.setup.addTo')}</p>
             <ul className='mt-3 grid gap-2'>
@@ -129,7 +129,13 @@ export function Setup() {
                 {/* Like the bot's real welcome message, with the member's picture beside it */}
                 <Box bar='border-l-[#57f287]' className='flex gap-3'>
                   <div className='min-w-0 flex-1'>
-                    <BoxTitle>{typed.replace('{user.name}', 'Mira') || ' '}</BoxTitle>
+                    {/* The whole title holds the room, so nothing moves while it's typed */}
+                    <div className='grid grid-cols-1 *:[grid-area:1/1]'>
+                      <div className='invisible'>
+                        <BoxTitle>{title.replace('{user.name}', 'Mira')}</BoxTitle>
+                      </div>
+                      <BoxTitle>{typed.replace('{user.name}', 'Mira')}</BoxTitle>
+                    </div>
                     <p className='mt-1 text-sm'>{t.rich('demos.welcome', RICH)}</p>
                   </div>
                   {/* eslint-disable-next-line @next/next/no-img-element -- Small already */}
