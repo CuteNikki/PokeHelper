@@ -31,7 +31,7 @@ function Card({ card: { title, text, about, isWide } }: { card: NewsCard }) {
       </span>
       <div className='flex min-w-0 flex-1 flex-col items-start'>
         {name && (
-          <h3 className='mb-2 flex items-center gap-2.5 font-heading text-xl leading-tight font-extrabold text-balance sm:min-h-10'>
+          <h3 className='mb-2 flex items-center gap-2.5 font-heading text-xl leading-tight font-extrabold text-balance sm:min-h-10 [&_a]:font-extrabold'>
             <Icon aria-hidden className='size-5 shrink-0 text-primary sm:hidden dark:text-ring' />
             <span className='min-w-0'>
               <InlineProse text={name} />
