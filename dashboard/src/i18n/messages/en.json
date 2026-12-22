@@ -94,7 +94,6 @@
         "commands": "Commands used",
         "uses": "Commands and clicks"
       },
-      "since": "Counted since {date}.",
       "members": "{count, plural, one {# member} other {# members}}"
     },
     "features": {

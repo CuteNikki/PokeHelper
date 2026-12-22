@@ -13,7 +13,7 @@ import { order } from '@/lib/order';
 const STATS = ['servers', 'members', 'commands', 'uses'] as const;
 
 /** The numbers on one card. */
-function Panel({ values, since }: { values: React.ReactNode[]; since: React.ReactNode }) {
+function Panel({ values }: { values: React.ReactNode[] }) {
   const t = useTranslations('home.showcase');
   return (
     <div className='rounded-3xl border bg-card px-5 py-6 sm:px-8'>
@@ -25,7 +25,6 @@ function Panel({ values, since }: { values: React.ReactNode[]; since: React.Reac
           </div>
         ))}
       </dl>
-      <p className='mt-5 min-h-[1lh] text-xs text-pretty text-muted-foreground'>{since}</p>
     </div>
   );
 }
@@ -48,13 +47,10 @@ async function Loaded() {
   await connection();
   const [home, t, format] = await Promise.all([fetchHome(), getTranslations('home.showcase'), getFormatter()]);
   if (!home) return null;
-  const { total, since } = home.usage;
+  const { total } = home.usage;
   return (
     <Frame>
-      <Panel
-        values={[home.servers, home.members, total.commands, total.interactions].map((value) => format.number(value, { notation: 'compact' }))}
-        since={since !== null && t('since', { date: format.dateTime(since, { dateStyle: 'long', timeZone: 'UTC' }) })}
-      />
+      <Panel values={[home.servers, home.members, total.commands, total.interactions].map((value) => format.number(value, { notation: 'compact' }))} />
       {home.showcase.length > 0 && (
         <ul className='mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4'>
           {home.showcase.map((server) => (
@@ -80,7 +76,6 @@ export function Numbers() {
         values={STATS.map((key) => (
           <Skeleton key={key} className='inline-block h-[0.8em] w-[2.5ch] align-middle' />
         ))}
-        since={null}
       />
     </Frame>
   );
