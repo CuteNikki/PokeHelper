@@ -22,6 +22,7 @@ import { Field, FieldLabel } from '@/components/ui/field';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
+import { useClock } from '@/hooks/use-clock';
 import { useDraft } from '@/hooks/use-draft';
 import type { ActionResult } from '@/lib/action';
 import { serverPath } from '@/lib/pages';
@@ -136,7 +137,8 @@ function RunningActions({ answer, serverId, disabled, onAnswer, onError, idOf }:
   const isBan = answer.type === 'ban';
 
   const end = mode === 'duration' ? openedAt + minutes * MINUTE : endsAt;
-  const isValid = Number.isFinite(end) && end > openedAt && end - openedAt <= answer.maxDays * DAY;
+  const isValidAt = (time: number) => Number.isFinite(end) && end > time && end - time <= answer.maxDays * DAY;
+  const isValid = isValidAt(openedAt);
 
   function openDialog(which: 'end' | 'lift') {
     setOpenedAt(Date.now());
@@ -155,6 +157,8 @@ function RunningActions({ answer, serverId, disabled, onAnswer, onError, idOf }:
   }
 
   function changeEnd() {
+    // A date picked can be over by now, which the field says then
+    if (!forGood && mode === 'date' && !isValidAt(Date.now())) return setOpenedAt(Date.now());
     // Counted from when it's sent, as the dialog may have been open a while
     const expiresAt = forGood ? null : mode === 'duration' ? Date.now() + minutes * MINUTE : endsAt;
     send(
@@ -266,8 +270,7 @@ export function CasePage({ server, modCase }: { server: ServerAnswer; modCase: C
   const issueText = useIssueText();
   const id = useId();
   const idOf = (key: string) => `${id}-${key}`;
-  // When the page was opened, for whether it still runs, as reading the clock while drawing it isn't allowed
-  const [now] = useState(() => Date.now());
+  const now = useClock();
   const { answer, setAnswer, settings, change, bar } = useDraft({
     loaded: modCase,
     settingsOf: (loaded) => ({ reason: loaded.reason ?? '' }),

@@ -17,6 +17,7 @@ import { Section } from '@/components/settings/section';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useClock } from '@/hooks/use-clock';
 import { serverPath } from '@/lib/pages';
 
 /** The filter's value for all of them, which the bot gets as no type. */
@@ -71,8 +72,7 @@ export function CaseListPage({ server, list }: { server: ServerAnswer; list: Cas
   const [answer, setAnswer] = useState(list);
   const [search, setSearch] = useState(list.search);
   const [isLoading, startLoading] = useTransition();
-  // When the page was opened, for whether timeouts and bans still run, as reading the clock while drawing it isn't allowed
-  const [now] = useState(() => Date.now());
+  const now = useClock();
   const all = Object.values(answer.counts).reduce((sum, count) => sum + count, 0);
   const latest = useRef(0);
   // The type asked for last, which what's typed while its cases load is searched in
