@@ -129,7 +129,7 @@ export function BirthdaysPage({ server, bot, birthdays, descriptions }: Birthday
                   blocked={blockedChannels}
                   className={SELECT_WIDTH}
                   // Birthdays start turned off, so picking the first channel turns them on too
-                  onChange={(channelId) => set({ channelId, ...(!answer.settings.channelId && channelId && { enabled: true }) })}
+                  onChange={(channelId) => change((before) => ({ ...before, channelId, enabled: before.enabled || (!before.channelId && channelId !== null) }))}
                 />
               }
               role={<RoleSelect id={idOf('role')} server={server} value={settings.roleId} className={SELECT_WIDTH} onChange={(roleId) => set({ roleId })} />}
