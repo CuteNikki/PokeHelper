@@ -1,6 +1,6 @@
 'use client';
 
-import type { ApiErrorCode, InsightsAnswer, InsightsRange, UsageTotals } from 'bot/api';
+import type { ApiErrorCode, InsightsRange } from 'bot/api';
 import { cn } from 'cn';
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
@@ -11,7 +11,7 @@ import { UsageChart } from '@/components/insights/usage-chart';
 import { Section } from '@/components/settings/section';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useHydrated } from '@/hooks/use-hydrated';
-import { changeOf, METRICS } from '@/lib/insights';
+import { changeOf, type Metric, type UsageBase } from '@/lib/insights';
 
 const RANGES: InsightsRange[] = ['day', 'week', 'month', 'quarter', 'year'];
 
@@ -38,31 +38,31 @@ export function RangePicker({ value, disabled, onPick }: { value?: InsightsRange
   );
 }
 
-/** What a server's insights and every server's usage together have in common. */
-export type UsageBase = Pick<InsightsAnswer, 'range' | 'ranges' | 'stretch' | 'stretches' | 'totals' | 'previous' | 'since' | 'now'>;
-
-interface UsageViewProps<T extends UsageBase> {
+interface UsageViewProps<K extends Metric, T extends UsageBase<K>> {
   answer: T;
+  /** The counts it has, in the order they're shown. */
+  metrics: readonly K[];
   load: (range: InsightsRange) => Promise<{ answer: T } | { error: ApiErrorCode }>;
+  /** What to say when another range couldn't be loaded. */
+  errorOf: (error: ApiErrorCode) => string;
   /** What's listed under the chart, like the commands used most, for the range shown. */
   lists: (answer: T) => React.ReactNode;
 }
 
 /** A range to pick, the totals of it, each of which can be shown over time in the chart, and lists under it. */
-export function UsageView<T extends UsageBase>({ answer: first, load, lists }: UsageViewProps<T>) {
+export function UsageView<K extends Metric, T extends UsageBase<K>>({ answer: first, metrics, load, errorOf, lists }: UsageViewProps<K, T>) {
   const t = useTranslations('insights');
-  const tErrors = useTranslations('errors');
   const format = useFormatter();
   const hydrated = useHydrated();
   const [answer, setAnswer] = useState(first);
-  const [metric, setMetric] = useState<keyof UsageTotals>('commands');
+  const [metric, setMetric] = useState(metrics[0]);
   const [isLoading, startLoading] = useTransition();
 
   function pickRange(range: InsightsRange) {
     startLoading(async () => {
       const result = await load(range).catch(() => ({ error: 'unavailable' }) as const);
       if ('error' in result) {
-        toast.error(tErrors(result.error));
+        toast.error(errorOf(result.error));
         return;
       }
       setAnswer(result.answer);
@@ -85,8 +85,10 @@ export function UsageView<T extends UsageBase>({ answer: first, load, lists }: U
       </div>
 
       <Section title={t('activity')} hint={t('activityHint')}>
-        <div className='grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5'>
-          {METRICS.map((key) => {
+        <div className={cn('grid grid-cols-2 gap-3', metrics.length > 2 && 'sm:grid-cols-3 lg:grid-cols-5')}>
+          {metrics.map((key) => {
+            // As any of them, which the texts need to be found
+            const name: Metric = key;
             const change = changeOf(answer, key);
             const Arrow = change !== null && change < 0 ? ArrowDownRight : ArrowUpRight;
             return (
@@ -100,7 +102,7 @@ export function UsageView<T extends UsageBase>({ answer: first, load, lists }: U
                 )}
                 onClick={() => setMetric(key)}
               >
-                <span className='text-sm text-muted-foreground'>{t(`metrics.${key}.label`)}</span>
+                <span className='text-sm text-muted-foreground'>{t(`metrics.${name}.label`)}</span>
                 <span className='font-heading text-2xl font-extrabold tabular-nums'>{format.number(answer.totals[key])}</span>
                 <span className='flex min-h-[1lh] items-center gap-1 text-xs text-muted-foreground tabular-nums'>
                   {change !== null && (

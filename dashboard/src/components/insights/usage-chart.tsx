@@ -1,25 +1,24 @@
 'use client';
 
-import type { InsightsAnswer, UsageTotals } from 'bot/api';
 import { useFormatter, useTranslations } from 'next-intl';
 import type { PointerEvent } from 'react';
 
 import { useTimeZone } from '@/components/local-time';
 import { useScrub } from '@/components/status/use-scrub';
 import { useHydrated } from '@/hooks/use-hydrated';
-import { niceTop, STRETCH_LENGTHS } from '@/lib/insights';
+import { type Metric, niceTop, STRETCH_LENGTHS, type UsageBase } from '@/lib/insights';
 
 /** The chart's drawing size. It's stretched to fit, with its lines kept as thick as they are. */
 const WIDTH = 1000;
 const HEIGHT = 100;
 
-interface UsageChartProps {
-  answer: Pick<InsightsAnswer, 'stretches' | 'stretch' | 'range'>;
-  metric: keyof UsageTotals;
+interface UsageChartProps<K extends Metric> {
+  answer: Pick<UsageBase<K>, 'stretches' | 'stretch' | 'range'>;
+  metric: K;
 }
 
 /** One count over a range as a filled line, with a line under it that tells about the hour or day pointed at. */
-export function UsageChart({ answer, metric }: UsageChartProps) {
+export function UsageChart<K extends Metric>({ answer, metric }: UsageChartProps<K>) {
   const t = useTranslations('insights');
   const format = useFormatter();
   const timeZone = useTimeZone();
@@ -33,6 +32,8 @@ export function UsageChart({ answer, metric }: UsageChartProps) {
   const xOf = (index: number) => (index + 0.5) * step;
   const yOf = (value: number) => HEIGHT - (value / top) * HEIGHT;
 
+  // As any of them, which the texts need to be found
+  const name: Metric = metric;
   const timeOf = (index: number) => {
     if (!hydrated) return '';
     const start = new Date(stretches[index].start);
@@ -40,7 +41,7 @@ export function UsageChart({ answer, metric }: UsageChartProps) {
       ? format.dateTimeRange(start, new Date(start.getTime() + length), { month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', timeZone })
       : format.dateTime(start, { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
   };
-  const describe = (index: number) => [timeOf(index), t(`metrics.${metric}.count`, { count: values[index] })];
+  const describe = (index: number) => [timeOf(index), t(`metrics.${name}.count`, { count: values[index] })];
 
   const indexAt = (event: PointerEvent<HTMLElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
@@ -81,7 +82,7 @@ export function UsageChart({ answer, metric }: UsageChartProps) {
         </div>
         <div
           {...props}
-          aria-label={t('chart', { metric: t(`metrics.${metric}.label`) })}
+          aria-label={t('chart', { metric: t(`metrics.${name}.label`) })}
           className='relative h-40 flex-1 touch-pan-y rounded-sm outline-offset-4 focus-visible:outline-2 focus-visible:outline-ring'
         >
           <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio='none' aria-hidden className='size-full overflow-visible'>
