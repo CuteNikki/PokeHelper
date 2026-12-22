@@ -132,7 +132,7 @@ function Change({ field, allChannelsId }: { field: ChangeField; allChannelsId: s
       <span className='grid gap-0.5'>
         {added.length > 0 && (
           <span>
-            <span className='text-discord-green'>{t('added')}</span> <Value value={{ kind: 'list', items: added }} allChannelsId={allChannelsId} />
+            <span className='text-added'>{t('added')}</span> <Value value={{ kind: 'list', items: added }} allChannelsId={allChannelsId} />
           </span>
         )}
         {removed.length > 0 && (

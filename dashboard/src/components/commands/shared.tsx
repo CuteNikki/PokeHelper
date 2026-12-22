@@ -181,7 +181,7 @@ function Row({ name, allow, onAllow, onRemove }: RowProps) {
     <li className='flex items-center gap-2 py-2 pr-2 pl-3 text-sm'>
       <span className='min-w-0 flex-1'>{name}</span>
       <ToggleGroup type='single' variant='outline' size='sm' value={allow ? 'allow' : 'deny'} onValueChange={(value) => value && onAllow(value === 'allow')}>
-        {choice('allow', Check, 'aria-checked:bg-muted aria-checked:text-discord-green')}
+        {choice('allow', Check, 'aria-checked:bg-muted aria-checked:text-added')}
         {choice('deny', X, 'aria-checked:bg-muted aria-checked:text-destructive')}
       </ToggleGroup>
       <IconButton icon={Trash2} label={pickers('remove')} onClick={onRemove} />
