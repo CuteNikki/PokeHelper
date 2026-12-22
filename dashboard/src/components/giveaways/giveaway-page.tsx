@@ -241,11 +241,13 @@ export function GiveawayPage({ server, bot, giveaway }: GiveawayPageProps) {
   const id = useId();
   const locale = useLocale();
   const timeZone = useTimeZone();
+  // What the time left counts from: when the page was loaded, or a new one was typed
+  const [now, setNow] = useState(giveaway.now);
   const { answer, setAnswer, settings, change, bar } = useDraft({
     loaded: giveaway,
     settingsOf: (loaded) => loaded.settings,
     problemOf: (draft, loaded) => {
-      const problem = giveawayProblem(draft, loaded);
+      const problem = giveawayProblem(draft, { ...loaded, now });
       const { winners, level, bonus } = loaded.limits;
       return problem && t(`problems.${problem}`, { winners, level, bonus });
     },
@@ -367,7 +369,7 @@ export function GiveawayPage({ server, bot, giveaway }: GiveawayPageProps) {
                   isValid={
                     settings.endsAt === null
                       ? isDuration(settings.durationMinutes, limits.duration)
-                      : isEndValid(settings.endsAt, answer.settings.endsAt, answer.now, limits.duration)
+                      : isEndValid(settings.endsAt, answer.settings.endsAt, now, limits.duration)
                   }
                   onDuration={(durationMinutes) => set({ durationMinutes })}
                   onEndsAt={(endsAt) => set({ endsAt })}
@@ -392,10 +394,14 @@ export function GiveawayPage({ server, bot, giveaway }: GiveawayPageProps) {
                   from='now'
                   mode={endMode}
                   onMode={setEndMode}
-                  duration={settings.endsAt === null ? Number.NaN : minutesLeft(settings.endsAt, answer.now)}
+                  duration={settings.endsAt === null ? Number.NaN : minutesLeft(settings.endsAt, now)}
                   endsAt={settings.endsAt ?? Number.NaN}
-                  isValid={isEndValid(settings.endsAt, answer.settings.endsAt, answer.now, limits.duration)}
-                  onDuration={(minutes) => set({ endsAt: endsAtIn(minutes, answer.now) })}
+                  isValid={isEndValid(settings.endsAt, answer.settings.endsAt, now, limits.duration)}
+                  onDuration={(minutes) => {
+                    const typedAt = Date.now();
+                    setNow(typedAt);
+                    set({ endsAt: endsAtIn(minutes, typedAt) });
+                  }}
                   onEndsAt={(endsAt) => set({ endsAt })}
                 />
               ),
