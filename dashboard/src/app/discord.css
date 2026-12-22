@@ -3293,6 +3293,7 @@
 /* Role colors are made for Discord's dark theme, and some are too light to read on its light one: there they're darkened
    as far as they need to be readable (4.5:1), keeping their hue */
 :root:not(.dark) .discord-view .username { color: oklch(from var(--name-color, var(--text-strong)) min(l, 0.5) c h); }
+:root:not(.dark) .discord-view .mention.role { color: oklch(from var(--role-color) min(l, 0.5) c h); }
 @media (width < 40rem) { .discord-view { zoom: 0.875; } }
 @media (width >= 120rem) { .discord-view { zoom: 1.125; } }
 @media (width >= 150rem) { .discord-view { zoom: 1.3125; } }

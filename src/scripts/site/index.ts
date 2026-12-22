@@ -147,6 +147,7 @@ ${SCOPE} { font-family: 'gg sans', var(--font-noto-sans), 'Noto Sans', sans-seri
 /* Role colors are made for Discord's dark theme, and some are too light to read on its light one: there they're darkened
    as far as they need to be readable (4.5:1), keeping their hue */
 :root:not(.dark) ${SCOPE} .username { color: oklch(from var(--name-color, var(--text-strong)) min(l, 0.5) c h); }
+:root:not(.dark) ${SCOPE} .mention.role { color: oklch(from var(--role-color) min(l, 0.5) c h); }
 @media (width < ${NARROW[0]}) { ${SCOPE} { zoom: ${NARROW[1]}; } }
 ${ROOT_STEPS.map(([width, scale]) => `@media (width >= ${width}) { ${SCOPE} { zoom: ${scale}; } }`).join('\n')}`;
   return `/* Made by \`bun run site-messages\` in the bot's folder from src/scripts/preview/page.css. Don't change it here. */\n${styles}\n${site}\n`;
