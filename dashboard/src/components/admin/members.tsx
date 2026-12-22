@@ -52,7 +52,12 @@ function When({ time, label }: { time: number | null; label: string }) {
       {time === null ? (
         '-'
       ) : (
-        <time dateTime={new Date(time).toISOString()} title={format.dateTime(time, { dateStyle: 'medium', timeStyle: 'short', timeZone })}>
+        // A minute can pass between the server and the browser saying how long ago it was
+        <time
+          suppressHydrationWarning
+          dateTime={new Date(time).toISOString()}
+          title={format.dateTime(time, { dateStyle: 'medium', timeStyle: 'short', timeZone })}
+        >
           {format.relativeTime(time, now)}
         </time>
       )}

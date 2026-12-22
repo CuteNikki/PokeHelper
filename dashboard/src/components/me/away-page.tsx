@@ -68,7 +68,10 @@ function Mentions({ me }: { me: MeAnswer }) {
                 {[mention.server, mention.channel && `#${mention.channel}`].filter(Boolean).join(' > ') || t('unknownPlace')}
               </span>
             </span>
-            <span className='shrink-0 text-xs text-muted-foreground'>{format.relativeTime(mention.at, now)}</span>
+            {/* A minute can pass between the server and the browser saying how long ago it was */}
+            <span suppressHydrationWarning className='shrink-0 text-xs text-muted-foreground'>
+              {format.relativeTime(mention.at, now)}
+            </span>
           </a>
         </li>
       ))}
