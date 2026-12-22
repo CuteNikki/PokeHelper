@@ -188,7 +188,6 @@
   "docs": {
     "title": "Documentation",
     "about": "How to set up and use every feature of Poke Helper.",
-    "intro": "How to set up and use every feature. New here? Start with <start>getting started</start>.",
     "groups": {
       "basics": "Basics",
       "fun": "Pokémon and fun",
