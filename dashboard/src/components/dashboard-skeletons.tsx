@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl';
 
-import { FeatureCard } from '@/components/feature-card';
+import { FEATURE_GRID, FeatureCard } from '@/components/feature-card';
 import { SectionsSkeleton } from '@/components/overview/sections';
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/page-header';
@@ -85,9 +85,9 @@ export function OverviewSkeleton() {
           <SectionsSkeleton />
         </div>
         {FEATURE_GROUPS.map((group) => (
-          <section key={group.label} className='mt-10'>
+          <section key={group.label} className='@container mt-10'>
             <h3 className='font-heading text-2xl font-extrabold'>{tGroups(group.label)}</h3>
-            <ul className='mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 xl:grid-cols-3'>
+            <ul className={FEATURE_GRID}>
               {group.pages.map((page) => (
                 <li key={cardOf(page)}>
                   <FeatureCard page={page} />
