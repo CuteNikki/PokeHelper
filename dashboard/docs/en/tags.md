@@ -20,6 +20,14 @@ A tag built with pictures, buttons or boxes on the dashboard is changed there, s
 
 Type `/tag` and pick one of the suggestions. Add someone with the `for` option to ping them, handy for answering the same question again. Anyone can use `/tag` unless you change that under [Permissions](/docs/dashboard#who-can-use-commands).
 
+## Its own command
+
+Turn on **Own command** for a tag, and members can type `/rules` right away in place of `/tag rules`, with the same `for` option. `/tag` still lists it. The tag's name can't be one the bot has a command for, like `help`.
+
+It shows up under [Permissions](/docs/dashboard#who-can-use-commands) too, where you can pick who can use it. It doesn't follow what you set for `/tag`.
+
+## Good to know
+
 - Names can have letters, numbers, - and _. Spaces become -.
 - Changes count right away: there's nothing to post.
 - A server can have 50 tags.

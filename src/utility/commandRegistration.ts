@@ -1,4 +1,10 @@
-import { Routes, type ApplicationCommandType, type REST, type RESTPostAPIApplicationCommandsJSONBody } from 'discord.js';
+import {
+  Routes,
+  type ApplicationCommandType,
+  type REST,
+  type RESTPostAPIApplicationCommandsJSONBody,
+  type RESTPutAPIApplicationGuildCommandsJSONBody,
+} from 'discord.js';
 
 import type { Command } from 'classes/base/command';
 
@@ -11,12 +17,16 @@ export interface RegistrationResult {
   dev: number | null;
 }
 
-/** Register commands with Discord, replacing the old ones. Developer commands only go to the developer server, and are skipped without one. */
+/**
+ * Register commands with Discord, replacing the old ones. Developer commands only go to the developer server, and are skipped without one.
+ * @param tagCommands The commands of that server's tags, which stay.
+ */
 export async function registerCommands(
   rest: REST,
   applicationId: string,
   commands: Command<ApplicationCommandType>[],
   devGuildId?: string,
+  tagCommands: RESTPutAPIApplicationGuildCommandsJSONBody = [],
 ): Promise<RegistrationResult> {
   const translations = loadCommandTranslations();
   const toJSON = (command: Command<ApplicationCommandType>) =>
@@ -25,7 +35,7 @@ export async function registerCommands(
   const devCommands = commands.filter((command) => command.options.devOnly).map(toJSON);
 
   await rest.put(Routes.applicationCommands(applicationId), { body: globalCommands });
-  if (devGuildId) await rest.put(Routes.applicationGuildCommands(applicationId, devGuildId), { body: devCommands });
+  if (devGuildId) await rest.put(Routes.applicationGuildCommands(applicationId, devGuildId), { body: [...devCommands, ...tagCommands] });
 
   return { global: globalCommands.length, dev: devGuildId ? devCommands.length : null };
 }

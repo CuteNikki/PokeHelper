@@ -2561,6 +2561,10 @@
         "description": "What members write after `/tag`. Letters, numbers, - and _."
       },
       {
+        "label": "Own Command",
+        "description": "Members can type its name right after the slash, besides `/tag`."
+      },
+      {
         "label": "Text",
         "description": "What the bot posts. Changes count right away."
       }

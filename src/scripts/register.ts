@@ -2,9 +2,13 @@ import { REST } from 'discord.js';
 
 import type { Command } from 'classes/base/command';
 
+import { prisma } from 'database/index';
+
 import { registerCommands } from 'utility/commandRegistration';
 import { getFilesFrom } from 'utility/files';
+import { initI18Next } from 'utility/i18next';
 import { logger } from 'utility/logger';
+import { tagCommandsOf } from 'utility/tagCommands';
 import { isValidCommand } from 'loading/commands';
 
 const DISCORD_TOKEN = process.env.DISCORD_TOKEN;
@@ -36,7 +40,15 @@ await Promise.all(
 logger.info(`Successfully loaded ${commands.length} commands from ${filePaths.length} files.`);
 
 try {
-  const result = await registerCommands(new REST().setToken(DISCORD_TOKEN), DISCORD_ID, commands, DEV_GUILD_ID);
+  // The texts of tags' own commands
+  await initI18Next();
+  const result = await registerCommands(
+    new REST().setToken(DISCORD_TOKEN),
+    DISCORD_ID,
+    commands,
+    DEV_GUILD_ID,
+    DEV_GUILD_ID ? await tagCommandsOf(DEV_GUILD_ID) : [],
+  );
   logger.info(`Successfully registered ${result.global} commands.`);
   if (result.dev === null) {
     logger.warn('DEV_GUILD_ID is not set, so the developer commands were not registered.');
@@ -47,4 +59,6 @@ try {
   logger.error(error, 'Failed to register commands:');
   // So a deploy script running this stops, instead of going on as if the commands were registered
   process.exitCode = 1;
+} finally {
+  await prisma.$disconnect();
 }

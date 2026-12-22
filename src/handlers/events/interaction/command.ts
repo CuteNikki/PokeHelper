@@ -11,6 +11,7 @@ import { getTranslate } from 'utility/i18next';
 import { logger } from 'utility/logger';
 import { takeCooldown, waitMessage } from 'utility/rateLimit';
 import { sendError } from 'utility/response';
+import { TAG_COMMAND } from 'utility/tagCommands';
 import { countUsage } from 'utility/usage';
 
 export default new Event({
@@ -21,7 +22,8 @@ export default new Event({
     // Replies are in the user's language, while logs stay in English for developers
     const translate = getTranslate(interaction.locale);
 
-    const command = client.commands.get(interaction.commandName);
+    // A server's own commands are its tags', which /tag posts, apart from the developers' ones
+    const command = client.commands.get(interaction.commandName) ?? (interaction.commandGuildId ? client.commands.get(TAG_COMMAND) : undefined);
 
     // Likely still registered after being removed
     if (!command) {
@@ -43,9 +45,10 @@ export default new Event({
       if (freeAt !== null) return sendError(interaction, waitMessage(freeAt, translate));
     }
 
-    // With its subcommand, like `giveaway start`, as that's what was used. A context menu is its name, like `Giveaway`
+    // With its subcommand, like `giveaway start`, as that's what was used. A context menu is its name, like `Giveaway`. A tag's own
+    // command is counted as /tag, as its name is only the server's
     const name = interaction.isChatInputCommand()
-      ? [interaction.commandName, interaction.options.getSubcommandGroup(false), interaction.options.getSubcommand(false)].filter(Boolean).join(' ')
+      ? [command.options.data.name, interaction.options.getSubcommandGroup(false), interaction.options.getSubcommand(false)].filter(Boolean).join(' ')
       : interaction.commandName;
     countUsage({ guildId: interaction.guildId, kind: 'command', name, userId: interaction.user.id });
 

@@ -39,7 +39,14 @@ function TagsSwitch({ id, serverId, enabled }: { id: string; serverId: string; e
 
 function TagRow({ server, tag }: { server: ServerAnswer; tag: TagSummary }) {
   const t = useTranslations('tagsPage.list');
-  return <ItemRow href={serverPath(server.id, `tags/${tag.id}`)} icon={Tag} name={tag.name} hint={t(tag.isText ? 'text' : 'built')} />;
+  return (
+    <ItemRow
+      href={serverPath(server.id, `tags/${tag.id}`)}
+      icon={Tag}
+      name={tag.name}
+      hint={tag.hasCommand ? t(tag.isText ? 'textCommand' : 'builtCommand', { name: tag.name }) : t(tag.isText ? 'text' : 'built')}
+    />
+  );
 }
 
 interface TagsPageProps {

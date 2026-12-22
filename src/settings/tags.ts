@@ -21,6 +21,7 @@ import type { Translate } from 'utility/i18next';
 import { quietMessageOf, type ResponsePayload } from 'utility/response';
 import { buildSwitchSection, createSettingsPanel, SettingsRefusal, type SettingsPanel } from 'utility/settings';
 import { tagPageUrl } from 'utility/site';
+import { saveTag, TagError, type TagProblem } from 'utility/tagCommands';
 import { asTagName, MAX_TAG_LENGTH, MAX_TAG_TEXT_LENGTH, MAX_TAGS, tagTextOf, withTagText } from 'utility/tags';
 import { ThemeColors } from 'utility/theme';
 
@@ -40,12 +41,21 @@ export const TAG_CONFIG_ID = {
   back: 'tagcfg:back:',
 } as const;
 
-/** Rename a tag, refused when another one has that name. */
-async function rename(tagId: string, name: string) {
+const PROBLEM_TEXTS = {
+  nameTaken: 'tags.settings.name.taken',
+  commandTaken: 'tags.settings.hasCommand.taken',
+  commandFailed: 'tags.settings.hasCommand.failed',
+} as const satisfies Record<TagProblem, string>;
+
+/** Change a tag and its command, refused with why when it can't be. */
+async function change(guild: Guild | null, tagId: string, changes: { name?: string; hasCommand?: boolean }) {
+  const tag = await getTag(tagId);
+  if (!guild || !tag) return;
   try {
-    await updateTag(tagId, { name });
+    await saveTag(guild, tag, changes);
   } catch (error) {
-    if (isUniqueViolation(error)) throw new SettingsRefusal((t) => t('tags.settings.name.taken'));
+    const problem = error instanceof TagError ? error.problem : isUniqueViolation(error) ? 'nameTaken' : null;
+    if (problem) throw new SettingsRefusal((t) => t(PROBLEM_TEXTS[problem]));
     throw error;
   }
 }
@@ -64,7 +74,7 @@ export function getTagSettings(tagId: string): SettingsPanel {
     },
     notConfigured: (t) => t('tags.gone'),
     header: (tag, { guild }, t) => {
-      const lines = [t('tags.settings.usage', { tag: tag.name })];
+      const lines = [tag.commandId ? t('tags.settings.ownUsage', { tag: tag.name, id: tag.commandId }) : t('tags.settings.usage', { tag: tag.name })];
       if (guild && tagTextOf(tag.content) === null) lines.push(subtext(t('settings.madeInDashboard', { url: tagPageUrl(guild.id, tag.id) })));
       return lines.join('\n');
     },
@@ -92,10 +102,19 @@ export function getTagSettings(tagId: string): SettingsPanel {
         formatValue: (value) => inlineCode(value),
         validate: (text, t) => (asTagName(text) === null ? t('tags.settings.name.invalid') : null),
         get: (tag) => tag.name,
-        set: async (_guildId, text) => {
+        set: async (_guildId, text, { guild }) => {
           const name = text && asTagName(text);
-          if (name) await rename(tagId, name);
+          if (name) await change(guild, tagId, { name });
         },
+      },
+      {
+        type: 'boolean',
+        key: 'hasCommand',
+        defaultValue: false,
+        label: (t) => t('tags.settings.hasCommand.label'),
+        description: (t) => t('tags.settings.hasCommand.description'),
+        get: (tag) => tag.commandId !== null,
+        set: async (_guildId, hasCommand, { guild }) => change(guild, tagId, { hasCommand }),
       },
       {
         type: 'text',

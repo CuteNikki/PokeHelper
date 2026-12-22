@@ -981,6 +981,8 @@
     "reactions": "Der Bot kann dort keine Reaktionen benutzen. Er braucht im Kanal die Rechte Kanal ansehen, Nachrichtenverlauf anzeigen, Reaktionen hinzufügen und Nachrichten verwalten.",
     "taken": "Die Nachricht hat schon ein Rollenmenü.",
     "tagTaken": "Es gibt schon einen Tag mit diesem Namen.",
+    "tagCommandTaken": "Poke Helper hat schon einen Befehl mit diesem Namen, darum kann dieser Tag keinen haben.",
+    "tagCommandFailed": "Discord hat den Befehl nicht angenommen. Versuch es gleich nochmal.",
     "addressTaken": "Diese Adresse ist vergeben. Wähl eine andere.",
     "noRoom": "Die Nachricht hat zu viele verschiedene Reaktionen, für die vom Menü ist kein Platz. Nimm zuerst ein paar runter.",
     "upload": "Ein hochgeladenes Bild ist weg, weil es nicht rechtzeitig gespeichert wurde. Lade es nochmal hoch.",
@@ -2442,7 +2444,9 @@
       "hint": "Antworten, die Mitglieder mit /tag und einem Namen posten, wie die Regeln oder wie man beitritt. Änderungen gelten sofort.",
       "none": "Noch keine Tags.",
       "text": "Text",
-      "built": "Bilder, Buttons oder Boxen"
+      "textCommand": "Text, auch als /{name}",
+      "built": "Bilder, Buttons oder Boxen",
+      "builtCommand": "Bilder, Buttons oder Boxen, auch als /{name}"
     },
     "new": {
       "button": "Neuer Tag",
@@ -2462,8 +2466,13 @@
       "hint": "Was Mitglieder nach /tag schreiben. Buchstaben, Zahlen, - und _.",
       "placeholder": "regeln"
     },
+    "hasCommand": {
+      "label": "Eigener Befehl",
+      "hint": "Mitglieder können dann auch direkt /{name} tippen."
+    },
     "previewHint": "So zeigt Discord ihn an.",
     "usage": "Mitglieder posten ihn mit /tag {name} und können jemanden zum Pingen dazunehmen.",
+    "ownUsage": "Mitglieder posten ihn mit /{name} oder /tag {name} und können jemanden zum Pingen dazunehmen.",
     "delete": {
       "section": "Löschen",
       "label": "Tag löschen",

@@ -2561,6 +2561,10 @@
         "description": "Was Mitglieder nach `/tag` schreiben. Buchstaben, Zahlen, - und _."
       },
       {
+        "label": "Eigener Befehl",
+        "description": "Mitglieder können den Namen direkt nach dem Schrägstrich tippen, neben `/tag`."
+      },
+      {
         "label": "Text",
         "description": "Was der Bot postet. Änderungen gelten sofort."
       }

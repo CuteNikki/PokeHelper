@@ -4,6 +4,8 @@ What's new in Poke Helper, newest first. Small fixes aren't listed.
 
 ## December 22, 2026
 
+**Tags with a command of their own.** Turn on **Own command** for a [tag](/docs/tags), and members can type `/rules` right away in place of `/tag rules`. Who can use it is set under **Permissions**, like for every other command.
+
 **A short address for your leaderboard.** Pick a name for its link, like `/leaderboard/pallet-town`, in place of a long number. It's under **Short address** on the Leveling and Counting pages of the dashboard, and links with the number keep working.
 
 **Find a server on the [leaderboards](/leaderboard).** Search all servers with a public leaderboard by name, and jump to any page of a long one by its number.

@@ -26,6 +26,17 @@ export async function getTags(guildId: string) {
   return (await prisma.tag.findMany({ where: { guildId }, orderBy: { name: 'asc' } })).map(read);
 }
 
+/** The tag a command of a server's own belongs to. */
+export async function getTagByCommand(guildId: string, commandId: string) {
+  const row = await prisma.tag.findFirst({ where: { guildId, commandId } });
+  return row && read(row);
+}
+
+/** A server's tags with a command of their own. */
+export async function getTagsWithCommand(guildId: string) {
+  return prisma.tag.findMany({ where: { guildId, commandId: { not: null } }, select: { id: true, name: true, commandId: true }, orderBy: { name: 'asc' } });
+}
+
 /** Only the names of a server's tags, by name, for suggestions. */
 export async function getTagNames(guildId: string) {
   return (await prisma.tag.findMany({ where: { guildId }, select: { name: true }, orderBy: { name: 'asc' } })).map(({ name }) => name);
@@ -40,8 +51,8 @@ export async function createTag(guildId: string, name: string, content: MessageC
   return tag;
 }
 
-/** Change a tag. Throws a unique violation when it's renamed to the name of another. */
-export async function updateTag(id: string, data: { name?: string; content?: MessageContent }) {
+/** Change a tag, but not its command at Discord, which utility/tagCommands does with it. Throws a unique violation when it's renamed to the name of another. */
+export async function updateTag(id: string, data: { name?: string; content?: MessageContent; commandId?: string | null }) {
   const { content, ...rest } = data;
   return read(await prisma.tag.update({ where: { id }, data: { ...rest, ...(content ? { content: json(content) } : {}) } }));
 }

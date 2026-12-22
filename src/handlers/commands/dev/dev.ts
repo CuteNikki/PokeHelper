@@ -25,6 +25,7 @@ import { prisma } from 'database/index';
 
 import { loadCommandIds } from 'utility/commandMentions';
 import { registerCommands } from 'utility/commandRegistration';
+import { tagCommandsOf } from 'utility/tagCommands';
 import { guildTranslate } from 'utility/i18next';
 import { exitAfterLogging, logger } from 'utility/logger';
 import { changedSinceStart, reload, RELOAD_TARGETS, type ReloadTarget } from 'utility/reload';
@@ -119,7 +120,14 @@ async function handleRegister(interaction: ChatInputCommandInteraction<'cached'>
   // Reload first, so the latest command definitions are the ones registered
   const client = interaction.client as ExtendedClient;
   await reload(client, ['commands']);
-  const result = await registerCommands(interaction.client.rest, interaction.client.application.id, [...client.commands.values()], process.env.DEV_GUILD_ID);
+  const { DEV_GUILD_ID } = process.env;
+  const result = await registerCommands(
+    interaction.client.rest,
+    interaction.client.application.id,
+    [...client.commands.values()],
+    DEV_GUILD_ID,
+    DEV_GUILD_ID ? await tagCommandsOf(DEV_GUILD_ID) : [],
+  );
   // New commands get new IDs, which the texts' mentions of them need
   await loadCommandIds(interaction.client).catch((error: unknown) => logger.error(error, "Failed to fetch the commands' IDs"));
 

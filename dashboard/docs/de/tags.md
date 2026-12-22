@@ -20,6 +20,14 @@ Ein Tag, der im Dashboard mit Bildern, Buttons oder Boxen gebaut wurde, wird dor
 
 Schreib `/tag` und wähl einen der Vorschläge. Mit der Option `für` pingst du jemanden dazu, praktisch, wenn dieselbe Frage wieder kommt. Alle können `/tag` nutzen, außer du änderst das unter [Berechtigungen](/docs/dashboard#wer-befehle-nutzen-kann).
 
+## Eigener Befehl
+
+Schalte bei einem Tag **Eigener Befehl** ein, und Mitglieder können direkt `/regeln` statt `/tag regeln` tippen, mit derselben Option `für`. In `/tag` steht er weiterhin. Der Name darf keiner sein, für den der Bot schon einen Befehl hat, wie `help`.
+
+Er steht auch unter [Berechtigungen](/docs/dashboard#wer-befehle-nutzen-kann), wo du auswählst, wer ihn nutzen darf. Was du für `/tag` einstellst, gilt für ihn nicht.
+
+## Gut zu wissen
+
 - Namen können Buchstaben, Zahlen, - und _ haben. Leerzeichen werden zu -.
 - Änderungen gelten sofort: Es gibt nichts zu posten.
 - Ein Server kann 50 Tags haben.

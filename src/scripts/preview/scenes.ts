@@ -454,7 +454,7 @@ async function seedTags() {
   await prisma.guild.upsert({ where: { guildId: IDS.guild }, update: {}, create: { guildId: IDS.guild } });
   await prisma.tag.createMany({
     data: [
-      { guildId: IDS.guild, name: 'rules', content: text('rules', '## Server rules\nBe kind, and keep it on topic.') },
+      { guildId: IDS.guild, name: 'rules', commandId: '1240000000000000900', content: text('rules', '## Server rules\nBe kind, and keep it on topic.') },
       {
         guildId: IDS.guild,
         name: 'friend-codes',
@@ -537,7 +537,12 @@ export const SCENES: Scene[] = [
     name: 'tags',
     description: 'Suggestions for /tag, a tag posted for someone, and the list of tags',
     seed: seedTags,
-    steps: [{ type: '/tag', option: 'name' }, { command: '/tag', options: { name: 'rules', for: USERS[1]!.id } }, { command: '/tag-config edit' }],
+    steps: [
+      { type: '/tag', option: 'name' },
+      { command: '/tag', options: { name: 'rules', for: USERS[1]!.id } },
+      { command: '/tag-config edit' },
+      { command: '/tag-config edit', options: { tag: 'rules' } },
+    ],
   },
   {
     name: 'stats-channels',

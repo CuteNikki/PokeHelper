@@ -11,8 +11,10 @@ import { SaveBar } from '@/components/save-bar';
 import { DeleteItem } from '@/components/settings/delete-item';
 import { PREVIEW_PAGE } from '@/components/settings/preview-columns';
 import { Section, SELECT_WIDTH, Setting } from '@/components/settings/section';
+import { SwitchSkeleton } from '@/components/settings/skeletons';
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from '@/components/ui/input-group';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Switch } from '@/components/ui/switch';
 import { useCardTools } from '@/hooks/use-card-tools';
 import { useDraft } from '@/hooks/use-draft';
 import { useProblemText } from '@/hooks/use-problem-text';
@@ -24,12 +26,15 @@ import { serverPath } from '@/lib/pages';
 import type { MessageData } from '@/lib/placeholders';
 import { asTagName } from '@/lib/tags';
 
-function GeneralSection({ id, name }: { id?: string; name: React.ReactNode }) {
+function GeneralSection({ id, name, tagName, command }: { id?: string; name: React.ReactNode; tagName: string; command: React.ReactNode }) {
   const t = useTranslations('tagsPage');
   return (
     <Section title={t('general')}>
       <Setting id={id && `${id}-name`} label={t('name.label')} hint={t('name.hint')} wide>
         {name}
+      </Setting>
+      <Setting id={id && `${id}-command`} label={t('hasCommand.label')} hint={t('hasCommand.hint', { name: tagName })}>
+        {command}
       </Setting>
     </Section>
   );
@@ -106,6 +111,8 @@ export function TagPage({ server, bot, tag }: TagPageProps) {
           settings={
             <GeneralSection
               id={id}
+              tagName={name}
+              command={<Switch id={`${id}-command`} checked={settings.hasCommand} onCheckedChange={(hasCommand) => set({ hasCommand })} />}
               name={
                 <InputGroup className={SELECT_WIDTH}>
                   <InputGroupAddon>
@@ -141,7 +148,7 @@ export function TagPage({ server, bot, tag }: TagPageProps) {
           }
           onChange={(content) => set({ content: withoutSlots(content) })}
         >
-          <p className='text-sm text-muted-foreground'>{t('usage', { name: answer.settings.name })}</p>
+          <p className='text-sm text-muted-foreground'>{t(answer.settings.hasCommand ? 'ownUsage' : 'usage', { name: answer.settings.name })}</p>
         </MessageEditor>
       </div>
       <SaveBar {...bar} />
@@ -158,7 +165,7 @@ export function TagSkeleton() {
       <div className={PREVIEW_PAGE}>
         <EditorLayout
           previewHint={t('previewHint')}
-          settings={<GeneralSection name={<Skeleton className={`h-8 rounded-lg ${SELECT_WIDTH}`} />} />}
+          settings={<GeneralSection tagName='tag' command={<SwitchSkeleton />} name={<Skeleton className={`h-8 rounded-lg ${SELECT_WIDTH}`} />} />}
           preview={
             <>
               <Skeleton className='h-60 rounded-xl' />

@@ -981,6 +981,8 @@
     "reactions": "The bot can't use reactions there. It needs View Channel, Read Message History, Add Reactions and Manage Messages in that channel.",
     "taken": "That message already has a role menu.",
     "tagTaken": "There's already a tag with that name.",
+    "tagCommandTaken": "Poke Helper has a command with that name already, so this tag can't have one too.",
+    "tagCommandFailed": "Discord didn't take the command. Try again in a bit.",
     "addressTaken": "That address is taken. Pick another one.",
     "noRoom": "The message has too many different reactions, so there's no room for the menu's. Take some off it first.",
     "upload": "An uploaded picture is gone, as it wasn't saved in time. Upload it again.",
@@ -2442,7 +2444,9 @@
       "hint": "Answers members post with /tag and a name, like the rules or how to join. Changes count right away.",
       "none": "No tags yet.",
       "text": "Text",
-      "built": "Pictures, buttons or boxes"
+      "textCommand": "Text, also as /{name}",
+      "built": "Pictures, buttons or boxes",
+      "builtCommand": "Pictures, buttons or boxes, also as /{name}"
     },
     "new": {
       "button": "New tag",
@@ -2462,8 +2466,13 @@
       "hint": "What members write after /tag. Letters, numbers, - and _.",
       "placeholder": "rules"
     },
+    "hasCommand": {
+      "label": "Own command",
+      "hint": "Members can also type /{name} right away."
+    },
     "previewHint": "How Discord shows it.",
     "usage": "Members post it with /tag {name}, and can add someone to ping.",
+    "ownUsage": "Members post it with /{name} or /tag {name}, and can add someone to ping.",
     "delete": {
       "section": "Delete",
       "label": "Delete tag",

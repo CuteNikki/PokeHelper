@@ -2,7 +2,7 @@ import { Button } from 'classes/base/button';
 
 import { deleteUnusedFiles } from 'database/customMessages';
 import { getFeatureSwitches, setFeatureSwitch } from 'database/features';
-import { deleteTag, getTag } from 'database/tags';
+import { getTag } from 'database/tags';
 
 import { getTagSettings, renderTagList, TAG_CONFIG_ID } from 'settings/tags';
 
@@ -11,6 +11,7 @@ import { diffSettings, recordChange } from 'utility/history';
 import { getTranslate } from 'utility/i18next';
 import { createResponse, sendError, withNotice } from 'utility/response';
 import { settingsContext } from 'utility/settings';
+import { removeTagHere } from 'utility/tagCommands';
 import { askForNewTag } from 'utility/tagSetup';
 
 /** The buttons that act on one tag, followed by its ID. */
@@ -53,7 +54,7 @@ export default new Button({
           ),
         );
       case TAG_CONFIG_ID.confirmDelete:
-        await deleteTag(tag.id);
+        await removeTagHere(guild, tag);
         await deleteUnusedFiles(guild.id);
         return interaction.editReply(withNotice(t('tags.settings.deleted', { tag: tag.name }), 'success', await renderTagList(guild, t)));
       case TAG_CONFIG_ID.back:

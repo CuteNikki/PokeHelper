@@ -1063,6 +1063,8 @@ export interface TagSummary {
   name: string;
   /** Whether it's only a text, which can be changed in Discord too. */
   isText: boolean;
+  /** Whether it has a command of its own, like /rules. */
+  hasCommand: boolean;
 }
 
 /** GET /servers/:id/tags. */
@@ -1086,6 +1088,8 @@ export interface TagCreateAnswer {
 
 export interface TagSettings {
   name: string;
+  /** Whether it has a command of its own, like /rules, besides /tag. */
+  hasCommand: boolean;
   /** What it posts. Mentions in its texts are written by name, like #rules, and no text is null, as there's no default one. */
   content: WelcomeContent;
 }
@@ -1276,6 +1280,10 @@ export type ApiErrorCode =
   | 'taken'
   /** Another tag of the server has that name. */
   | 'tagTaken'
+  /** The bot has a command with the tag's name, so the tag can't have one too. */
+  | 'tagCommandTaken'
+  /** Discord didn't take a tag's command. */
+  | 'tagCommandFailed'
   /** Another server's leaderboards have that address, or the website needs it. */
   | 'addressTaken'
   /** What a new social alert should follow couldn't be found. */

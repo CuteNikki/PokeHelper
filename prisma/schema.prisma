@@ -1277,6 +1277,8 @@ model Tag {
   name    String
   // What it posts, like a custom message's blocks. Changes are what members get right away
   content Json
+  // Its own command on the server, like /rules, by Discord's ID. Null while it's only posted with /tag
+  commandId String? @unique
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

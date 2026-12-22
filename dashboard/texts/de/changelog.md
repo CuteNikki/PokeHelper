@@ -4,6 +4,8 @@ Was es Neues bei Poke Helper gibt, das Neueste zuerst. Kleine Fehlerbehebungen s
 
 ## 22. Dezember 2026
 
+**Tags mit eigenem Befehl.** Schalte bei einem [Tag](/docs/tags) **Eigener Befehl** ein, und Mitglieder können direkt `/regeln` statt `/tag regeln` tippen. Wer ihn nutzen darf, stellst du unter **Berechtigungen** ein, wie bei jedem anderen Befehl.
+
 **Eine kurze Adresse für deine Bestenliste.** Wähl einen Namen für den Link, wie `/leaderboard/alabastia`, statt einer langen Zahl. Du findest sie unter **Kurze Adresse** auf den Seiten Leveling und Zählen im Dashboard, und Links mit der Zahl gehen weiterhin.
 
 **Finde einen Server in den [Bestenlisten](/leaderboard).** Such alle Server mit einer öffentlichen Bestenliste nach Namen, und spring in einer langen direkt zu einer Seite.

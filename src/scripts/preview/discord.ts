@@ -191,6 +191,11 @@ export function createClient(server?: ServerOptions): { client: ExtendedClient; 
     // The registered commands are known here, as made up by the preview, like the help menu asks for them
     const method = options.method ?? RequestMethod.Get;
     if (method === RequestMethod.Get && options.fullRoute === `/applications/${IDS.bot}/commands`) return Promise.resolve(registeredCommands);
+    // A server's own commands, which tags have. They're only made up here, so there's nothing to keep
+    const own = /^\/applications\/\d+\/guilds\/\d+\/commands(?:\/(\d+))?$/.exec(options.fullRoute);
+    if (own) return Promise.resolve(method === RequestMethod.Get ? [] : { ...(options.body ?? {}), id: own[1] ?? SnowflakeUtil.generate().toString() });
+    // Nobody set who may use which command
+    if (method === RequestMethod.Get && /^\/applications\/\d+\/guilds\/\d+\/commands\/permissions$/.test(options.fullRoute)) return Promise.resolve([]);
     // The bot's application, like for who its developers are: someone who isn't on the server, so nobody here sees the admin pages
     if (method === RequestMethod.Get && options.fullRoute === '/applications/@me') {
       return Promise.resolve({ id: IDS.bot, name: BOT_NAME, flags: 0, icon: null, description: '', owner: rawUser({ id: DEVELOPER_ID, name: 'Developer' }) });

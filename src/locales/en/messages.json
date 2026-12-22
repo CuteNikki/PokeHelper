@@ -1038,6 +1038,10 @@
     "notFound": "There's no tag called {{tag}} here. Pick one of the suggestions.",
     "gone": "That tag was deleted.",
     "off": "Tags are turned off on this server.",
+    "command": {
+      "description": "Post the tag {{tag}}",
+      "for": "Who it is for, who gets pinged"
+    },
     "list": {
       "title": "### {{icon.tag}} Tags",
       "count": "Tags: **{{count}}/{{max}}**",
@@ -1059,6 +1063,7 @@
     "settings": {
       "title": "### {{icon.tag}} Tag Settings",
       "usage": "Members post it with {{command.tag}} `{{tag}}`.",
+      "ownUsage": "Members post it with </{{tag}}:{{id}}>, or {{command.tag}} `{{tag}}`.",
       "back": "All tags",
       "delete": "Delete tag",
       "deleteQuestion": "Delete the tag `{{tag}}`? Members can't post it anymore.",
@@ -1070,6 +1075,12 @@
         "description": "What members write after {{command.tag}}. Letters, numbers, - and _.",
         "invalid": "A tag's name can only have letters, numbers, - and _, up to 32 of them.",
         "taken": "There's already a tag with that name."
+      },
+      "hasCommand": {
+        "label": "Own Command",
+        "description": "Members can type its name right after the slash, besides {{command.tag}}.",
+        "taken": "I have a command with that name already, so this tag can't have one too. Rename the tag first.",
+        "failed": "Discord didn't take the command. Try again in a bit."
       },
       "text": {
         "label": "Text",

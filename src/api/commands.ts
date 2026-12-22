@@ -6,8 +6,11 @@ import { ApiError } from 'api/error';
 import { membersOf } from 'api/people';
 import type { ChangeValue, CommandInfo, CommandOverwrite, CommandsAnswer, CommandTargetType, MemberSearchAnswer } from 'api/types';
 
+import { getTagsWithCommand } from 'database/tags';
+
 import { RecentCache } from 'utility/cache';
 import { changeValueOf, diffSettings, recordChange } from 'utility/history';
+import { tagCommandBody } from 'utility/tagCommands';
 
 /** How long the bot's commands are kept, as they only change when they're registered again. */
 const COMMANDS_LIFETIME = 10 * 60 * 1000;
@@ -45,11 +48,24 @@ const loadCommands = (access: Access) =>
       .toSorted((a, b) => Number(a.kind !== 'slash') - Number(b.kind !== 'slash') || a.name.localeCompare(b.name, 'en'));
   });
 
+/** The commands of the server's tags, which are only there. */
+const loadTagCommands = async (guildId: string): Promise<CommandInfo[]> =>
+  (await getTagsWithCommand(guildId)).flatMap(({ name, commandId }) =>
+    commandId ? [{ id: commandId, name, kind: 'slash', description: tagCommandBody(name).description, defaultPermissions: null }] : [],
+  );
+
+/** All commands the server has, its tags' own after the bot's slash commands. */
+async function commandsHere(access: Access): Promise<CommandInfo[]> {
+  const [list, tags] = await Promise.all([loadCommands(access), loadTagCommands(access.guild.id)]);
+  const menus = list.findIndex(({ kind }) => kind !== 'slash');
+  return menus === -1 ? [...list, ...tags] : list.toSpliced(menus, 0, ...tags);
+}
+
 /** The bot's commands and who may use them on the server, read fresh from Discord, as anyone can change them there too. */
 export async function getCommandPermissions(access: Access): Promise<CommandsAnswer> {
   const { guild, member } = access;
   const [list, fetched] = await Promise.all([
-    loadCommands(access).catch(() => {
+    commandsHere(access).catch(() => {
       throw new ApiError('unavailable');
     }),
     guild.commands.permissions.fetch({}).catch(() => {
@@ -99,7 +115,7 @@ export async function noteCommandPermissions(access: Access, commandId: string, 
   const { guild } = access;
   const sent = asFields(body);
   const [before, after] = [asOverwrites(sent.before), asOverwrites(sent.after)];
-  const command = commandId === guild.client.application.id ? null : (await loadCommands(access)).find((entry) => entry.id === commandId);
+  const command = commandId === guild.client.application.id ? null : (await commandsHere(access)).find((entry) => entry.id === commandId);
   if (command === undefined) throw new ApiError('notFound');
   const allChannelsId = (BigInt(guild.id) - 1n).toString();
   // All channels has no channel of its own, so the dashboard names it

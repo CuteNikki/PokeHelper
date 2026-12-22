@@ -2094,6 +2094,10 @@
     "notFound": "Hier gibt es keinen Tag namens {{tag}}. Wähl einen der Vorschläge.",
     "gone": "Dieser Tag wurde gelöscht.",
     "off": "Tags sind auf diesem Server ausgeschaltet.",
+    "command": {
+      "description": "Poste den Tag {{tag}}",
+      "for": "Für wen er ist, wer gepingt wird"
+    },
     "list": {
       "title": "### {{icon.tag}} Tags",
       "count": "Tags: **{{count}}/{{max}}**",
@@ -2115,6 +2119,7 @@
     "settings": {
       "title": "### {{icon.tag}} Tag-Einstellungen",
       "usage": "Mitglieder posten ihn mit {{command.tag}} `{{tag}}`.",
+      "ownUsage": "Mitglieder posten ihn mit </{{tag}}:{{id}}> oder {{command.tag}} `{{tag}}`.",
       "back": "Alle Tags",
       "delete": "Tag löschen",
       "deleteQuestion": "Den Tag `{{tag}}` löschen? Mitglieder können ihn dann nicht mehr posten.",
@@ -2126,6 +2131,12 @@
         "description": "Was Mitglieder nach {{command.tag}} schreiben. Buchstaben, Zahlen, - und _.",
         "invalid": "Der Name eines Tags kann nur Buchstaben, Zahlen, - und _ haben, bis zu 32.",
         "taken": "Es gibt schon einen Tag mit diesem Namen."
+      },
+      "hasCommand": {
+        "label": "Eigener Befehl",
+        "description": "Mitglieder können den Namen direkt nach dem Schrägstrich tippen, neben {{command.tag}}.",
+        "taken": "Ich habe schon einen Befehl mit diesem Namen, darum kann dieser Tag keinen haben. Benenn den Tag erst um.",
+        "failed": "Discord hat den Befehl nicht angenommen. Versuch es gleich nochmal."
       },
       "text": {
         "label": "Text",

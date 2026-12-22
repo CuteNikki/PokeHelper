@@ -7,6 +7,7 @@ import { clearGuildsLeft, ensureGuild } from 'database/guild';
 
 import { cacheAllMembers } from 'utility/logs/members';
 import { logger } from 'utility/logger';
+import { restoreTagCommands } from 'utility/tagCommands';
 
 export default new Event({
   name: Events.GuildCreate,
@@ -20,6 +21,8 @@ export default new Event({
     await deleteBotLook(guild.id);
     // Known from now on, so the next start doesn't take it for one added while offline
     await ensureGuild(guild.id);
+    // Discord may have forgotten the commands of its tags too
+    await restoreTagCommands(guild).catch((error: unknown) => logger.warn(error, `Failed to restore the tag commands of ${guild.name} (${guild.id})`));
     await cacheAllMembers([guild]);
   },
 });

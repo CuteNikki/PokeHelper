@@ -4,22 +4,23 @@ import type { Guild } from 'discord.js';
 
 import type { Access } from 'api/access';
 import { checkRoles } from 'api/checks';
-import { asDraftInput, asFields, asText, buttonRolesOf, checkShownMessages, mapTexts, withButtonEmojis } from 'api/content';
+import { asBoolean, asDraftInput, asFields, asText, buttonRolesOf, checkShownMessages, mapTexts, withButtonEmojis } from 'api/content';
 import { cardsAnswer } from 'api/cardsAnswer';
 import { CONTENT_ERRORS, sizesOf } from 'api/customMessages';
 import { ApiError } from 'api/error';
-import type { TagAnswer, TagCreateAnswer, TagsAnswer } from 'api/types';
+import type { ApiErrorCode, TagAnswer, TagCreateAnswer, TagsAnswer } from 'api/types';
 import { customMessagesOf } from 'api/welcome';
 
 import { deleteUnusedFiles, getMessageFileInfo } from 'database/customMessages';
 import { isUniqueViolation } from 'database/errors';
 import { getFeatureSwitches } from 'database/features';
 import { ensureGuild } from 'database/guild';
-import { countTags, createTag, deleteTag, getTag, getTags, updateTag, type Tag } from 'database/tags';
+import { countTags, createTag, getTag, getTags, type Tag } from 'database/tags';
 
 import { DiscordLimits } from 'utility/discordLimits';
 import { guildTranslate } from 'utility/i18next';
 import { contentProblem, MAX_MESSAGE_FILES, uploadsOf } from 'utility/messages/content';
+import { removeTagHere, saveTag, TagError, type TagProblem } from 'utility/tagCommands';
 import { asTagName, MAX_TAG_LENGTH, MAX_TAG_TEXT_LENGTH, MAX_TAGS, tagTextOf, textContent } from 'utility/tags';
 import { mentionsToNames, namesToMentions, usableEmojis } from 'utility/welcome/mentions';
 
@@ -33,16 +34,22 @@ function asName(value: unknown) {
 }
 
 /** Only by what can be changed on the page. */
-const versionOf = ({ name, content }: Tag) =>
+const versionOf = ({ name, content, commandId }: Tag) =>
   createHash('sha256')
-    .update(JSON.stringify([name, content]))
+    .update(JSON.stringify([name, content, commandId]))
     .digest('hex');
 
-/** Run a change that names a tag, which fails when another tag of the server has that name. */
+const TAG_ERRORS = { nameTaken: 'tagTaken', commandTaken: 'tagCommandTaken', commandFailed: 'tagCommandFailed' } as const satisfies Record<
+  TagProblem,
+  ApiErrorCode
+>;
+
+/** Run a change that names a tag, which fails when another tag of the server has that name, or its command can't be made. */
 async function withName<T>(run: () => Promise<T>): Promise<T> {
   try {
     return await run();
   } catch (error) {
+    if (error instanceof TagError) throw new ApiError(TAG_ERRORS[error.problem]);
     throw isUniqueViolation(error) ? new ApiError('tagTaken') : error;
   }
 }
@@ -51,7 +58,7 @@ export async function getTagList({ guild }: Access): Promise<TagsAnswer> {
   const [tags, { tagsEnabled }] = await Promise.all([getTags(guild.id), getFeatureSwitches(guild.id)]);
   return {
     enabled: tagsEnabled,
-    tags: tags.map((tag) => ({ id: tag.id, name: tag.name, isText: tagTextOf(tag.content) !== null })),
+    tags: tags.map((tag) => ({ id: tag.id, name: tag.name, isText: tagTextOf(tag.content) !== null, hasCommand: tag.commandId !== null })),
     limits: { tags: MAX_TAGS, name: MAX_TAG_LENGTH, text: MAX_TAG_TEXT_LENGTH },
   };
 }
@@ -78,7 +85,7 @@ export async function getTagPage({ guild }: Access, tagId: string): Promise<TagA
   const [tag, files, customMessages] = await Promise.all([load(guild, tagId), getMessageFileInfo(guild.id), customMessagesOf(guild)]);
   return {
     id: tag.id,
-    settings: { name: tag.name, content: mapTexts(tag.content, mentionsToNames, guild) },
+    settings: { name: tag.name, hasCommand: tag.commandId !== null, content: mapTexts(tag.content, mentionsToNames, guild) },
     version: versionOf(tag),
     uploads: uploadsOf(tag.content).flatMap((id) => files.get(id) ?? []),
     customMessages,
@@ -95,6 +102,7 @@ export async function saveTagPage(access: Access, tagId: string, body: unknown):
   const version = asText(64)(input.version);
   const sent = asFields(input.settings);
   const name = asName(sent.name);
+  const hasCommand = asBoolean(sent.hasCommand);
   const [tag, files, customMessages] = await Promise.all([load(guild, tagId), getMessageFileInfo(guild.id), customMessagesOf(guild)]);
   if (versionOf(tag) !== version) throw new ApiError('outdated');
 
@@ -105,13 +113,13 @@ export async function saveTagPage(access: Access, tagId: string, body: unknown):
   checkRoles(access, buttonRolesOf(content), buttonRolesOf(tag.content));
   checkShownMessages(content, tag.content, customMessages);
 
-  await withName(() => updateTag(tag.id, { name, content }));
+  await withName(() => saveTag(guild, tag, { name, content, hasCommand }));
   await deleteUnusedFiles(guild.id);
   return getTagPage(access, tag.id);
 }
 
 export async function removeTag({ guild }: Access, tagId: string): Promise<null> {
-  await deleteTag((await load(guild, tagId)).id);
+  await removeTagHere(guild, await load(guild, tagId));
   await deleteUnusedFiles(guild.id);
   return null;
 }
