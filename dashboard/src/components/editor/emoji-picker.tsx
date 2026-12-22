@@ -228,7 +228,7 @@ export function EmojiPicker({ children, server, bot = true, onPick, onRemove, ke
         className='w-96 max-w-(--radix-popover-content-available-width) gap-0 overflow-hidden p-0'
         onCloseAutoFocus={keepFocus ? (event) => event.preventDefault() : undefined}
       >
-        <div className='border-b p-2'>
+        <div className='shrink-0 border-b p-2'>
           <InputGroup>
             <InputGroupAddon>
               <Search />
@@ -256,7 +256,7 @@ export function EmojiPicker({ children, server, bot = true, onPick, onRemove, ke
             />
           </InputGroup>
         </div>
-        <div className='flex h-80'>
+        <div className='flex h-80 min-h-0'>
           <nav
             aria-label={t('sections')}
             className='flex shrink-0 [scrollbar-width:none] flex-col items-center gap-1 overflow-y-auto border-r bg-muted/50 p-1.5'
@@ -307,7 +307,7 @@ export function EmojiPicker({ children, server, bot = true, onPick, onRemove, ke
             {sections.length === 0 && <p className='flex h-full items-center justify-center text-muted-foreground'>{standard ? t('none') : t('loading')}</p>}
           </div>
         </div>
-        <div className='flex h-12 items-center gap-2 border-t bg-muted/50 px-3'>
+        <div className='flex h-12 shrink-0 items-center gap-2 border-t bg-muted/50 px-3'>
           {shown && (
             <>
               <img src={shown.picture} alt='' className='size-7 shrink-0 object-contain' />

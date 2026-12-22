@@ -47,10 +47,10 @@ export function TimePicker({ children, onPick }: { children: ReactNode; onPick: 
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>{children}</PopoverTrigger>
       {/* The focus goes back into the text, where onPick put the time */}
-      {/* As wide as the date and time fit next to each other, or as the screen is, and scrolling where it's short */}
+      {/* As wide as the date and time fit next to each other, or as the screen is */}
       <PopoverContent
         align='start'
-        className='@container max-h-(--radix-popover-content-available-height) w-80 max-w-(--radix-popover-content-available-width) gap-3 overflow-y-auto'
+        className='@container w-80 max-w-(--radix-popover-content-available-width) gap-3'
         onCloseAutoFocus={(event) => event.preventDefault()}
       >
         <div className='grid gap-2 @min-[18rem]:grid-cols-2'>
