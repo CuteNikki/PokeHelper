@@ -48,6 +48,12 @@ const SCALE = 1.25;
 /** Frames a second in the video, and how long its start and end fade, in seconds, so it loops without a jump. */
 const FPS = 30;
 const FADE = 0.4;
+/** How many seconds are between the pictures a player can jump to directly, so the timeline follows quickly. */
+const KEYFRAME_EVERY = 2;
+/** From the frames' colors to the ones every player expects of a video. Most take others for these, which makes dark colors almost black.
+ * Rounded exactly, or white gets a tint. */
+const COLORS =
+  'scale=in_range=pc:in_color_matrix=bt601:out_range=tv:out_color_matrix=bt709:flags=bicubic+accurate_rnd+full_chroma_int+full_chroma_inp,format=yuv420p,setparams=range=tv:colorspace=bt709:color_primaries=bt709:color_trc=bt709';
 /** How long the end stays before the video ends, in milliseconds. */
 const HOLD = 1800;
 const ALEX = USERS[0]!;
@@ -164,7 +170,8 @@ async function record(browser: Browser, guide: Guide, language: GuideLanguage, t
   mkdirSync(out, { recursive: true });
   const video = join(out, `${guide.name}-${theme}.mp4`);
   const fades = `fade=t=in:st=0:d=${FADE}:color=${background},fade=t=out:st=${(length - FADE).toFixed(2)}:d=${FADE}:color=${background}`;
-  await $`ffmpeg -loglevel error -y -f concat -safe 0 -i ${join(folder, 'list.txt')} -vf ${`fps=${FPS},scale=trunc(iw/2)*2:trunc(ih/2)*2,${fades}`} -c:v libx264 -preset slow -crf 30 -pix_fmt yuv420p -movflags +faststart -an ${video}`;
+  // Ends with the fade: the list has the last frame twice, as its duration only counts with one after it
+  await $`ffmpeg -loglevel error -y -f concat -safe 0 -i ${join(folder, 'list.txt')} -vf ${`fps=${FPS},scale=trunc(iw/2)*2:trunc(ih/2)*2,${fades},${COLORS}`} -c:v libx264 -preset slow -crf 27 -g ${FPS * KEYFRAME_EVERY} -t ${length.toFixed(2)} -movflags +faststart -an ${video}`;
   // The still, for those who'd rather have less motion and while the video loads: its end, where everything is done
   await $`ffmpeg -loglevel error -y -i ${frames.at(-1)!.file} -c:v libwebp -quality 80 ${join(out, `${guide.name}-${theme}.webp`)}`;
   rmSync(folder, { recursive: true, force: true });
