@@ -73,17 +73,20 @@ export function CardDesigner({ card, tools, open, onOpenChange, onChange }: Card
         <DialogContent className='flex max-h-[calc(100dvh-2rem)] flex-col gap-0 p-0 sm:max-w-3xl'>
           <DialogHeader className='p-4 pb-3'>
             <DialogTitle>{t('title')}</DialogTitle>
-            <DialogDescription>{t(isAboutServer ? 'descriptionServer' : 'description')}</DialogDescription>
           </DialogHeader>
           <div className='border-b px-4 pb-4'>
             <DrawnCard card={card} tools={tools} />
-            {answer?.problems.map((problem) => (
-              <p key={problem} className='mt-2 text-sm text-muted-foreground'>
-                {t(`problems.${problem}`)}
-              </p>
-            ))}
           </div>
           <div className='flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-4'>
+            {/* Scrolls with the settings, as only the card is worth its place on short screens */}
+            <div className='grid grid-cols-1 gap-2 pb-3'>
+              <DialogDescription>{t(isAboutServer ? 'descriptionServer' : 'description')}</DialogDescription>
+              {answer?.problems.map((problem) => (
+                <p key={problem} role='status' className='text-sm text-muted-foreground'>
+                  {t(`problems.${problem}`)}
+                </p>
+              ))}
+            </div>
             <Presets presets={tools.presets} onPick={(preset) => onChange(structuredClone(preset.card))} />
             <Section title={t('sections.layout')} defaultOpen>
               <Fields>
