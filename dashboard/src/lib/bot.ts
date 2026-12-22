@@ -113,6 +113,8 @@ import type {
   StarboardSaveInput,
   StatusAnswer,
   StatusHistoryAnswer,
+  ModmailAnswer,
+  ModmailSaveInput,
   SuggestionAnswer,
   SuggestionListAnswer,
   SuggestionsAnswer,
@@ -246,6 +248,9 @@ export const putBotLook = (userId: string, serverId: string, input: BotLookSaveI
 export const fetchStarboard = (userId: string, serverId: string) => ask<StarboardAnswer>(userId, `${serverPath(serverId)}/starboard`);
 export const putStarboard = (userId: string, serverId: string, input: StarboardSaveInput) =>
   ask<StarboardAnswer>(userId, `${serverPath(serverId)}/starboard`, 'PUT', input);
+export const fetchModmail = (userId: string, serverId: string) => ask<ModmailAnswer>(userId, `${serverPath(serverId)}/modmail`);
+export const putModmail = (userId: string, serverId: string, input: ModmailSaveInput) =>
+  ask<ModmailAnswer>(userId, `${serverPath(serverId)}/modmail`, 'PUT', input);
 export const fetchSuggestions = (userId: string, serverId: string) => ask<SuggestionsAnswer>(userId, `${serverPath(serverId)}/suggestions`);
 export const putSuggestions = (userId: string, serverId: string, input: SuggestionsSaveInput) =>
   ask<SuggestionsAnswer>(userId, `${serverPath(serverId)}/suggestions`, 'PUT', input);

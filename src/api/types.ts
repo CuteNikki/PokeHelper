@@ -292,6 +292,7 @@ export type FeatureName =
   | 'sticky-messages'
   | 'giveaways'
   | 'tickets'
+  | 'modmail'
   | 'custom-messages'
   | 'tags'
   | 'stats-channels'
@@ -1532,6 +1533,41 @@ export interface BotLookAnswer {
 
 export interface BotLookSaveInput {
   settings: BotLookSettings;
+  version: string;
+}
+
+export interface ModmailSettings {
+  enabled: boolean;
+  /** The staff's channel. Nobody can write without one. */
+  channelId: string | null;
+  /** Whether members see who of the staff answered them. */
+  showNames: boolean;
+  pingRoles: string[];
+  /** Null is the default. */
+  greeting: string | null;
+  logChannelId: string | null;
+  /** Null never closes inactive conversations. */
+  autoCloseHours: number | null;
+  rating: boolean;
+}
+
+/** GET and PUT /servers/:id/modmail. */
+export interface ModmailAnswer {
+  settings: ModmailSettings;
+  version: string;
+  /** How many roles can be pinged, the most characters of the greeting, and the hours there are to pick from. */
+  limits: { pingRoles: number; greeting: number; closeHours: number[] };
+  /** In the server's language. */
+  defaultGreeting: string;
+  /** Channels everyone can see, where what members write to the staff can't be posted. */
+  publicChannels: string[];
+  /** Channels where the bot is missing a permission it needs, for the staff's channel and for the log channel. */
+  blockedChannels: string[];
+  blockedLogChannels: string[];
+}
+
+export interface ModmailSaveInput {
+  settings: ModmailSettings;
   version: string;
 }
 

@@ -1122,6 +1122,107 @@
       "subcommands": []
     },
     {
+      "id": "modmail",
+      "name": "modmail",
+      "category": "modmail",
+      "kind": "slash",
+      "description": "Schreib dem Team eines Servers privat",
+      "permissions": null,
+      "everywhere": true,
+      "options": [],
+      "subcommands": []
+    },
+    {
+      "id": "modmail-config",
+      "name": "modmail-einstellungen",
+      "category": "modmail",
+      "kind": "slash",
+      "description": "Richte Modmail ein, damit Mitglieder deinem Team in DMs mit dem Bot schreiben können",
+      "permissions": "Server verwalten",
+      "everywhere": false,
+      "options": [],
+      "subcommands": [
+        {
+          "id": "settings",
+          "name": "einstellungen",
+          "description": "Ändere Team-Kanal, erwähnte Rollen, Begrüßung, Schließen und mehr",
+          "options": []
+        },
+        {
+          "id": "reset",
+          "name": "zurücksetzen",
+          "description": "Setz die Modmail-Einstellungen dieses Servers zurück",
+          "options": []
+        }
+      ]
+    },
+    {
+      "id": "modmail-staff",
+      "name": "modmail-team",
+      "category": "modmail",
+      "kind": "slash",
+      "description": "Schreib Mitgliedern mit Modmail, schließ Gespräche und blockier Mitglieder",
+      "permissions": "Nachrichten verwalten",
+      "everywhere": false,
+      "options": [],
+      "subcommands": [
+        {
+          "id": "write",
+          "name": "schreiben",
+          "description": "Schreib einem Mitglied in seinen DMs",
+          "options": [
+            {
+              "name": "nutzer",
+              "description": "Wem du schreiben willst",
+              "required": true
+            }
+          ]
+        },
+        {
+          "id": "close",
+          "name": "schließen",
+          "description": "Schließ das Gespräch des Threads, in dem du das nutzt",
+          "options": [
+            {
+              "name": "grund",
+              "description": "Warum es geschlossen wird, was auch das Mitglied sieht",
+              "required": false
+            }
+          ]
+        },
+        {
+          "id": "block",
+          "name": "blockieren",
+          "description": "Halt ein Mitglied davon ab, euch zu schreiben",
+          "options": [
+            {
+              "name": "nutzer",
+              "description": "Wen du blockieren willst",
+              "required": true
+            }
+          ]
+        },
+        {
+          "id": "unblock",
+          "name": "freigeben",
+          "description": "Lass ein blockiertes Mitglied euch wieder schreiben",
+          "options": [
+            {
+              "name": "nutzer",
+              "description": "Wen du freigeben willst",
+              "required": true
+            }
+          ]
+        },
+        {
+          "id": "blocked",
+          "name": "blockierte",
+          "description": "Sieh dir an, wer blockiert ist",
+          "options": []
+        }
+      ]
+    },
+    {
       "id": "Friend codes",
       "name": "Freundescodes",
       "category": "pokemon",
@@ -2417,6 +2518,40 @@
       {
         "label": "Regeln geändert",
         "description": "Eine Rolle, die ein laufendes Giveaway verlangt hat, wurde gelöscht, also haben sich die Regeln geändert, wer mitmachen kann"
+      }
+    ],
+    "modmail.settings": [
+      {
+        "label": "Modmail",
+        "description": "Mitglieder können deinem Team in DMs mit mir schreiben. Wenn es aus ist, gehen offene Gespräche weiter."
+      },
+      {
+        "label": "Team-Kanal",
+        "description": "Jedes Gespräch bekommt hier einen Thread. Alle, die den Kanal sehen, können alle Gespräche lesen und antworten."
+      },
+      {
+        "label": "Erwähnte Rollen",
+        "description": "Wer erwähnt wird, wenn ein Mitglied ein Gespräch beginnt."
+      },
+      {
+        "label": "Namen vom Team zeigen",
+        "description": "Mitglieder sehen, wer ihnen geantwortet hat. Wenn es aus ist, sehen sie nur den Namen des Servers."
+      },
+      {
+        "label": "Begrüßung",
+        "description": "Was Mitglieder lesen, sobald ihr Gespräch begonnen hat."
+      },
+      {
+        "label": "Log-Kanal",
+        "description": "Wo geschlossene Gespräche gepostet werden, mit Verlauf und Bewertung. Notizen vom Team stehen auch drin."
+      },
+      {
+        "label": "Inaktive Gespräche schließen",
+        "description": "Schließt Gespräche, in die so lange niemand geschrieben hat. Vorher kommt eine Warnung, und jede Nachricht hält es auf."
+      },
+      {
+        "label": "Um Bewertung bitten",
+        "description": "Mitglieder bitten, ein geschlossenes Gespräch mit 1 bis 5 Sternen zu bewerten."
       }
     ],
     "roleMenu.settings": [

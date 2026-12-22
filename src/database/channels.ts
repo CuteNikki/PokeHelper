@@ -37,6 +37,8 @@ export async function forgetDeletedChannel(guildId: string, channelId: string) {
     prisma.guildStarboard.updateMany({ where: { guildId, channelId }, data: { channelId: null } }),
     prisma.welcomeMessage.updateMany({ where: { guildId, channelId }, data: { channelId: null } }),
     prisma.guildSuggestions.updateMany({ where: { guildId, channelId }, data: { channelId: null } }),
+    prisma.guildModmail.updateMany({ where: { guildId, channelId }, data: { channelId: null } }),
+    prisma.guildModmail.updateMany({ where: { guildId, logChannelId: channelId }, data: { logChannelId: null } }),
     prisma.suggestion.deleteMany({ where: { guildId, channelId } }),
     // Moving the panel to another channel posts it there again
     prisma.ticketPanel.updateMany({ where: { guildId, channelId }, data: { messageId: null } }),

@@ -58,6 +58,7 @@ export const ICONS = {
   'list-checks': '☑️',
   lock: '🔒',
   'lock-open': '🔓',
+  mail: '✉️',
   map: '🗺️',
   'map-pin': '📍',
   megaphone: '📣',

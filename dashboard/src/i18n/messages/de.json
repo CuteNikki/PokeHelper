@@ -332,6 +332,10 @@
       "title": "Tickets",
       "about": "Private Gespräche mit deinem Team"
     },
+    "modmail": {
+      "title": "Modmail",
+      "about": "Mitglieder schreiben deinem Team per DM"
+    },
     "moderation": {
       "title": "Moderation",
       "about": "Verwarnungen, Timeouts und Banns mit Verlauf"
@@ -510,6 +514,7 @@
       "leveling": "Leveling",
       "logs": "Logs",
       "moderation": "Moderation",
+      "modmail": "Modmail",
       "pokemon": "Pokémon",
       "reminders": "Erinnerungen",
       "role-menus": "Rollenmenüs",
@@ -1008,6 +1013,7 @@
   "pickers": {
     "pickChannel": "Kanal auswählen",
     "noAccess": "(kein Zugriff)",
+    "seenByEveryone": "sehen alle",
     "pickRole": "Rolle auswählen",
     "noRole": "Keine Rolle",
     "addRole": "Rolle hinzufügen",
@@ -2474,6 +2480,49 @@
     "slots": {
       "answers": "Auf {count, plural, one {# Frage} other {# Fragen}}",
       "noAnswers": "Nur mit Fragen da"
+    }
+  },
+  "modmailPage": {
+    "general": "Allgemein",
+    "answers": "Antworten",
+    "closing": "Schließen",
+    "enabled": {
+      "label": "Modmail",
+      "hint": "Mitglieder schreiben deinem Team in DMs mit dem Bot. Wenn es aus ist, gehen offene Gespräche weiter."
+    },
+    "channel": {
+      "label": "Team-Kanal",
+      "hint": "Jedes Gespräch bekommt hier einen Thread. Wer den Kanal sieht, kann mitlesen und antworten.",
+      "none": "Kein Kanal",
+      "public": "Alle können diesen Kanal sehen, darum kann euch niemand schreiben. Versteck ihn vor @everyone oder wähl einen anderen."
+    },
+    "pingRoles": {
+      "label": "Erwähnte Rollen",
+      "hint": "Wenn ein Mitglied ein Gespräch beginnt."
+    },
+    "showNames": {
+      "label": "Namen vom Team zeigen",
+      "hint": "Mitglieder sehen, wer ihnen geantwortet hat. Wenn es aus ist, sehen sie nur den Namen des Servers."
+    },
+    "greeting": {
+      "label": "Begrüßung",
+      "hint": "Was Mitglieder lesen, sobald ihr Gespräch begonnen hat."
+    },
+    "autoClose": {
+      "label": "Inaktive Gespräche schließen",
+      "hint": "Wenn so lange niemand geschrieben hat. Vorher kommt eine Warnung.",
+      "never": "Nie",
+      "hours": "Nach {count, plural, one {# Stunde} other {# Stunden}}",
+      "days": "Nach {count, plural, one {# Tag} other {# Tagen}}"
+    },
+    "logChannel": {
+      "label": "Log-Kanal",
+      "hint": "Bekommt Protokolle und Bewertungen geschlossener Gespräche, mit den Notizen vom Team.",
+      "none": "Kein Log"
+    },
+    "rating": {
+      "label": "Nach einer Bewertung fragen",
+      "hint": "Mitglieder können 1 bis 5 Sterne geben, sobald ihr Gespräch geschlossen ist."
     }
   },
   "customMessagesPage": {

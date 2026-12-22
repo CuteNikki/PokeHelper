@@ -47,6 +47,7 @@ const SocialAlertsSkeleton = dynamic(() => import('@/components/social-alerts/li
 const StarboardSkeleton = dynamic(() => import('@/components/starboard-page').then((page) => page.StarboardSkeleton));
 const StatsChannelsSkeleton = dynamic(() => import('@/components/stats-channels-page').then((page) => page.StatsChannelsSkeleton));
 const StickySkeleton = dynamic(() => import('@/components/sticky-page').then((page) => page.StickySkeleton));
+const ModmailSkeleton = dynamic(() => import('@/components/modmail-page').then((page) => page.ModmailSkeleton));
 const SuggestionsSkeleton = dynamic(() => import('@/components/suggestions-page').then((page) => page.SuggestionsSkeleton));
 const SuggestionSkeleton = dynamic(() => import('@/components/suggestions/suggestion-page').then((page) => page.SuggestionSkeleton));
 const TagsSkeleton = dynamic(() => import('@/components/tags/list-page').then((page) => page.TagsSkeleton));
@@ -138,6 +139,7 @@ function ServerPageSkeleton({ overview }: { overview: React.ReactNode }) {
             'sticky-messages': <StickySkeleton />,
             'social-alerts': <SocialAlertsSkeleton />,
             'social-alerts/*': <SocialAlertSkeleton />,
+            modmail: <ModmailSkeleton />,
             suggestions: <SuggestionsSkeleton />,
             'suggestions/*': <SuggestionSkeleton />,
             'temporary-voice': <TempVoiceSkeleton />,

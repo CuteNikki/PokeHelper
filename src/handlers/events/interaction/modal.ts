@@ -37,6 +37,8 @@ import { handleReactionGiveawayModal, REACTION_GIVEAWAY_MODAL_PREFIX } from 'uti
 import { handleStickyModal } from 'utility/stickyModal';
 import { handleTempVoiceModal } from 'utility/tempVoice/controls';
 import { TEMP_VOICE_EDIT_MODAL_PREFIX } from 'utility/tempVoice/panel';
+import { handleModmailCloseReason, handleModmailForm, handleWriteForm } from 'utility/modmail/interactions';
+import { MODMAIL_ID } from 'utility/modmail/view';
 import { handleCloseModal, TICKET_CLOSE_MODAL_ID } from 'utility/tickets/interactions';
 import { handleTicketForm, TICKET_FORM_PREFIX } from 'utility/tickets/open';
 import { handleNewTagModal } from 'utility/tagSetup';
@@ -76,6 +78,9 @@ const ROUTES: PopupRoute[] = [
   { name: 'leveling/newRound', matches: is(ROUND_CONFIG_ID.new), handle: handleNewRoundModal },
   { name: 'tickets/open', matches: startsWith(TICKET_FORM_PREFIX), handle: handleTicketForm },
   { name: 'tickets/close', matches: is(TICKET_CLOSE_MODAL_ID), handle: handleCloseModal },
+  { name: 'modmail/new', matches: startsWith(MODMAIL_ID.form), handle: handleModmailForm },
+  { name: 'modmail/write', matches: startsWith(MODMAIL_ID.write), handle: inServer(handleWriteForm) },
+  { name: 'modmail/close', matches: startsWith(MODMAIL_ID.closeReason), handle: inServer(handleModmailCloseReason) },
   { name: 'suggestions/new', matches: is(SUGGESTION_FORM_ID), handle: handleSuggestionForm },
   { name: 'role-menus/newOnMessage', matches: startsWith(ROLE_MENU_CUSTOM_ID.newOnMessage), handle: handleNewReactionMenuModal },
   { name: 'role-menus/move', matches: startsWith(ROLE_MENU_CUSTOM_ID.moveTo), handle: handleMoveReactionMenuModal },

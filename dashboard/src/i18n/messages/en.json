@@ -332,6 +332,10 @@
       "title": "Tickets",
       "about": "Private talks with your team"
     },
+    "modmail": {
+      "title": "Modmail",
+      "about": "Members write to your team by DM"
+    },
     "moderation": {
       "title": "Moderation",
       "about": "Warns, timeouts and bans, with a history"
@@ -510,6 +514,7 @@
       "leveling": "Leveling",
       "logs": "Logs",
       "moderation": "Moderation",
+      "modmail": "Modmail",
       "pokemon": "Pokémon",
       "reminders": "Reminders",
       "role-menus": "Role menus",
@@ -1008,6 +1013,7 @@
   "pickers": {
     "pickChannel": "Pick a channel",
     "noAccess": "(no access)",
+    "seenByEveryone": "everyone sees it",
     "pickRole": "Pick a role",
     "noRole": "No role",
     "addRole": "Add a role",
@@ -2474,6 +2480,49 @@
     "slots": {
       "answers": "To {count, plural, one {# question} other {# questions}}",
       "noAnswers": "Only there with questions"
+    }
+  },
+  "modmailPage": {
+    "general": "General",
+    "answers": "Answers",
+    "closing": "Closing",
+    "enabled": {
+      "label": "Modmail",
+      "hint": "Members write to your staff in DMs with the bot. When off, open conversations go on."
+    },
+    "channel": {
+      "label": "Staff channel",
+      "hint": "Each conversation gets a thread here. Whoever can see it can read and answer.",
+      "none": "No channel",
+      "public": "Everyone can see this channel, so nobody can write to you. Hide it from @everyone or pick another one."
+    },
+    "pingRoles": {
+      "label": "Pinged roles",
+      "hint": "When a member starts a conversation."
+    },
+    "showNames": {
+      "label": "Show staff names",
+      "hint": "Members see who answered them. When off, they only see the server's name."
+    },
+    "greeting": {
+      "label": "Greeting",
+      "hint": "What members read once their conversation started."
+    },
+    "autoClose": {
+      "label": "Close inactive conversations",
+      "hint": "When nobody wrote for this long. There's a warning first.",
+      "never": "Never",
+      "hours": "After {count, plural, one {# hour} other {# hours}}",
+      "days": "After {count, plural, one {# day} other {# days}}"
+    },
+    "logChannel": {
+      "label": "Log channel",
+      "hint": "Gets the transcripts and ratings of closed conversations, with your staff's notes.",
+      "none": "No log"
+    },
+    "rating": {
+      "label": "Ask for a rating",
+      "hint": "Members can give 1 to 5 stars once their conversation is closed."
     }
   },
   "customMessagesPage": {

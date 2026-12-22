@@ -1,5 +1,5 @@
 import { createCanvas } from '@napi-rs/canvas';
-import { ButtonStyle, ComponentType } from 'discord.js';
+import { ButtonStyle, ChannelType, ComponentType } from 'discord.js';
 
 import type { ExtendedClient } from 'classes/base/client';
 import { getGiveaway } from 'database/giveaways';
@@ -112,6 +112,20 @@ async function youtubeStream(): Promise<FeedItem> {
     game: null,
   };
 }
+
+const MODMAIL = '1240000000000000220';
+const MODMAIL_LOGS = '1240000000000000221';
+/** The staff's channels for modmail, which members can't see. */
+const MODMAIL_CHANNELS: FixtureChannel[] = [
+  { id: MODMAIL, name: 'modmail', type: ChannelType.GuildText, parent: IDS.staffCategory, isPrivate: true },
+  { id: MODMAIL_LOGS, name: 'modmail-logs', type: ChannelType.GuildText, parent: IDS.staffCategory, isPrivate: true },
+];
+
+const seedModmail = async () => {
+  await prisma.guildModmail.create({
+    data: { guildId: IDS.guild, channelId: MODMAIL, logChannelId: MODMAIL_LOGS, pingRoleIds: [IDS.trainerRole], rating: true },
+  });
+};
 
 /** Post an alert's message about something new, like the job does. */
 async function postAlert(client: ExtendedClient, alertId: string, item: FeedItem | undefined) {
@@ -557,6 +571,46 @@ export const SCENES: Scene[] = [
       { command: '/tag-config edit' },
       { command: '/tag-config edit', options: { tag: 'rules' } },
     ],
+  },
+  {
+    name: 'modmail',
+    description: 'A member writes to the staff by DM, who answer in a thread, claim and close it',
+    channels: MODMAIL_CHANNELS,
+    seed: seedModmail,
+    steps: [
+      { say: 'Hi! Someone keeps sending me links to a fake Pokémon giveaway. What should I do?', as: sam, channel: 'dm' },
+      { click: 'modmail:send', as: sam },
+      { say: 'Thanks for telling us! Who is it, and do you still have the messages?', channel: 'made' },
+      { say: '// Sounds like the same one as last week', channel: 'made' },
+      { say: "It's Jo. I didn't delete anything.", as: sam, channel: 'dm', answers: 'Who is it' },
+      { edit: "It's Jo", to: "It's Jo, since yesterday. I didn't delete anything.", as: sam, channel: 'dm' },
+      { click: 'modmail:claim' },
+      { click: 'modmail:close' },
+      { submit: { text: 'Jo was banned. Thanks for the report!' } },
+      { click: '5', as: sam },
+    ],
+  },
+  {
+    name: 'modmail-commands',
+    description: 'Writing to the staff with a command, and the staff writing first and blocking someone',
+    channels: MODMAIL_CHANNELS,
+    seed: seedModmail,
+    steps: [
+      { command: '/modmail', as: sam },
+      { submit: { text: 'Can I get the Trainer role?' }, as: sam },
+      { command: '/modmail-staff write', options: { user: kim } },
+      { submit: { text: 'Hi Kim, you won the giveaway! Which prize would you like?' } },
+      { command: '/modmail-staff block', options: { user: sam } },
+      { command: '/modmail-staff blocked' },
+      { command: '/modmail', as: sam },
+      { say: 'Hello?', as: sam, channel: 'dm' },
+    ],
+  },
+  {
+    name: 'modmail-settings',
+    description: "Modmail's settings before a channel is picked",
+    channels: MODMAIL_CHANNELS,
+    steps: [{ command: '/modmail-config settings' }],
   },
   {
     name: 'stats-channels',

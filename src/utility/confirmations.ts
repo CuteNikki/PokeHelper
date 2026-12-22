@@ -5,6 +5,7 @@ import { getCounting, resetCounting } from 'database/counting';
 import { deleteGuildLevelingConfiguration } from 'database/leveling';
 import { getRounds } from 'database/levelingRounds';
 import { deleteGuildLogs } from 'database/logs';
+import { deleteGuildModmail } from 'database/modmail';
 import { deleteGuildStarboard } from 'database/starboard';
 import { deleteGuildSuggestions } from 'database/suggestions';
 import { deleteWelcomeConfig } from 'database/welcome';
@@ -41,7 +42,8 @@ function guildOf(context: SettingsContext): Guild {
 }
 
 const nothingReset =
-  (key: 'counting' | 'leveling' | 'birthday' | 'logs' | 'starboard' | 'suggestions' | 'welcome' | 'botLook') => (_context: SettingsContext, t: Translate) =>
+  (key: 'counting' | 'leveling' | 'birthday' | 'logs' | 'modmail' | 'starboard' | 'suggestions' | 'welcome' | 'botLook') =>
+  (_context: SettingsContext, t: Translate) =>
     Promise.resolve(createResponse(t(`${key}.resetConfiguration.cancelled`), 'info'));
 
 /** Every action a confirmation can ask about, by the name used in the custom IDs of its buttons. */
@@ -88,6 +90,15 @@ export const confirmations: Record<string, Confirmation> = {
     async run(context, t) {
       await deleteGuildStarboard(guildOf(context).id);
       return createResponse(t('starboard.resetConfiguration.success'), 'warning');
+    },
+  },
+  'modmail-reset': {
+    scope: 'guild',
+    permissions: ['ManageGuild'],
+    cancel: nothingReset('modmail'),
+    async run(context, t) {
+      await deleteGuildModmail(guildOf(context).id);
+      return createResponse(t('modmail.resetConfiguration.success'), 'warning');
     },
   },
   'suggestions-reset': {

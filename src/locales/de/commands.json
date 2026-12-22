@@ -1193,6 +1193,74 @@
       }
     }
   },
+  "modmail": {
+    "name": "modmail",
+    "description": "Schreib dem Team eines Servers privat"
+  },
+  "modmail-staff": {
+    "name": "modmail-team",
+    "description": "Schreib Mitgliedern mit Modmail, schließ Gespräche und blockier Mitglieder",
+    "options": {
+      "write": {
+        "name": "schreiben",
+        "description": "Schreib einem Mitglied in seinen DMs",
+        "options": {
+          "user": {
+            "name": "nutzer",
+            "description": "Wem du schreiben willst"
+          }
+        }
+      },
+      "close": {
+        "name": "schließen",
+        "description": "Schließ das Gespräch des Threads, in dem du das nutzt",
+        "options": {
+          "reason": {
+            "name": "grund",
+            "description": "Warum es geschlossen wird, was auch das Mitglied sieht"
+          }
+        }
+      },
+      "block": {
+        "name": "blockieren",
+        "description": "Halt ein Mitglied davon ab, euch zu schreiben",
+        "options": {
+          "user": {
+            "name": "nutzer",
+            "description": "Wen du blockieren willst"
+          }
+        }
+      },
+      "unblock": {
+        "name": "freigeben",
+        "description": "Lass ein blockiertes Mitglied euch wieder schreiben",
+        "options": {
+          "user": {
+            "name": "nutzer",
+            "description": "Wen du freigeben willst"
+          }
+        }
+      },
+      "blocked": {
+        "name": "blockierte",
+        "description": "Sieh dir an, wer blockiert ist"
+      }
+    }
+  },
+  "modmail-config": {
+    "name": "modmail-einstellungen",
+    "description": "Richte Modmail ein, damit Mitglieder deinem Team in DMs mit dem Bot schreiben können",
+    "options": {
+      "settings": {
+        "name": "einstellungen",
+        "description": "Ändere Team-Kanal, erwähnte Rollen, Begrüßung, Schließen und mehr"
+      },
+      "reset": {
+        "name": "zurücksetzen",
+        "description": "Setz die Modmail-Einstellungen dieses Servers zurück"
+      }
+    }
+  },
   "suggestion-config": {
     "name": "vorschlag-einstellungen",
     "description": "Richte Vorschläge ein, die Mitglieder mit /vorschlagen posten und über die alle abstimmen",

@@ -80,6 +80,7 @@ const SETTINGS = [
   'leveling.settings',
   'logs.settings',
   'logs.settings.events',
+  'modmail.settings',
   'roleMenu.settings',
   'starboard.settings',
   'statsChannels.settings',

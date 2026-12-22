@@ -1345,6 +1345,7 @@
       "sticky-messages": "Stay at the bottom of a channel",
       "social-alerts": "New videos, streams and posts in a channel",
       "tickets": "Private talks with your team",
+      "modmail": "Members write to your staff by DM",
       "moderation": "Warns, timeouts and bans, with a history",
       "role-tools": "Give a role to many at once, or pick someone",
       "logs": "What happened on the server",
@@ -1378,6 +1379,7 @@
       "sticky-messages": "Sticky messages",
       "social-alerts": "Social alerts",
       "tickets": "Tickets",
+      "modmail": "Modmail",
       "moderation": "Moderation",
       "role-tools": "Role tools",
       "logs": "Server logs",
@@ -3822,6 +3824,181 @@
       "staff": "**Staff**",
       "staffMember": "{{position}}. {{user}}: {{claimed}} claimed · {{closed}} closed",
       "note": "Counts tickets by when they were opened. The first response is the first message by someone other than whoever opened it."
+    }
+  },
+  "modmail": {
+    "message": {
+      "fromStaff": "**{{name}}** from **{{server}}**",
+      "fromServer": "**{{server}}**",
+      "tooBig_one": "This file is too big for me to send on, so it's a link that stops working after about a day.",
+      "tooBig_other": "These files are too big for me to send on, so they're links that stop working after about a day.",
+      "replyTo": "Reply to [this message]({{url}})",
+      "nothingToSend": "There's nothing in this message I can send on. Texts, files and stickers work.",
+      "failed": "{{icon.triangle-alert}} Your message didn't reach **{{server}}**. Try again in a moment.",
+      "notSent": "{{icon.triangle-alert}} This message didn't reach the member. Try again in a moment.",
+      "dmsClosed": "{{icon.triangle-alert}} This didn't reach the member, as they don't take DMs from me. They may have blocked me, left, or turned DMs off."
+    },
+    "card": {
+      "title": "### {{icon.mail}} {{name}} #{{number}}",
+      "member": "Member: {{user}}",
+      "created": "Account created: {{time}}",
+      "joined": "Joined: {{time}}",
+      "notMember": "Not on the server anymore",
+      "earlier_one": "Earlier conversations: **{{number}}**",
+      "earlier_other": "Earlier conversations: **{{number}}**",
+      "startedBy": "Started by: {{user}}",
+      "claimedBy": "Claimed by: {{user}}",
+      "unclaimed": "Nobody is on it yet",
+      "closed": "{{icon.lock}} Closed, as nobody wrote anymore",
+      "closedBy": "{{icon.lock}} Closed by: {{user}}",
+      "hint": "Everything you write in the thread is sent to the member. Start a message with `//` to keep it between staff."
+    },
+    "buttons": {
+      "close": "Close",
+      "claim": "Claim",
+      "unclaim": "Unclaim",
+      "leave": "Close conversation"
+    },
+    "greeting": {
+      "title": "### {{icon.mail}} You're writing with {{server}}",
+      "default": "Thanks for reaching out! Someone from the team will answer you here.",
+      "hint": "Everything you write here goes to the team until the conversation is closed. {{icon.check}} means it arrived."
+    },
+    "pick": {
+      "one": "Send this to the team of **{{server}}**?",
+      "several": "Which server is this for? Only its team will read it.",
+      "placeholder": "Pick a server",
+      "send": "Send",
+      "cancel": "Cancel",
+      "cancelled": "Nothing was sent.",
+      "sent": "{{icon.send}} Sent to the team of **{{server}}**.",
+      "nowhere": "I can pass messages on to a server's team, but none of the servers we share takes them right now."
+    },
+    "write": {
+      "full": "This server has as many active threads as Discord allows. Close or archive some, then try again.",
+      "titleStaff": "Write to the team",
+      "titleMember": "Write to {{name}}",
+      "label": "Message",
+      "placeholder": "What's it about?",
+      "youWrote": "You wrote to **{{server}}**:",
+      "sent": "{{icon.send}} Sent to the team of **{{server}}**. They answer in your DMs with me.",
+      "staffWrote": "{{icon.send}} {{user}} wrote to the member:",
+      "answerHere": "{{icon.mail}} You can answer right here. Everything you write goes to the team until the conversation is closed.",
+      "sentToMember": "{{icon.send}} Sent to {{user}}. Their answers go to {{thread}}."
+    },
+    "threadsFull": "**Someone couldn't write to you.** This server has as many active threads as Discord allows. Close or archive some, then new conversations can start again.",
+    "problems": {
+      "unavailable": "This server doesn't take messages to its team this way right now.",
+      "blocked": "You can't write to this server's team.",
+      "dmsClosed": "I can't send you DMs, which is where the team would answer. Allow DMs from this server in its privacy settings, then try again.",
+      "full": "This server has as many active threads as Discord allows, so your message can't be passed on right now. Its team has been told.",
+      "failed": "Something went wrong, and your message wasn't sent. Try again in a moment."
+    },
+    "actions": {
+      "notFound": "Couldn't find that conversation anymore.",
+      "notHere": "There's no conversation here. Use this in the thread of one.",
+      "staffOnly": "Only staff who can see the modmail channel can do that.",
+      "notSetUp": "Modmail isn't set up here yet. Pick a channel with {{command.modmail-config settings}}.",
+      "alreadyClosed": "This conversation is closed already.",
+      "claimedByOther": "{{user}} is on it already.",
+      "claimed": "{{icon.hand}} {{user}} is on it.",
+      "unclaimed": "{{icon.hand}} {{user}} let go of it, so someone else can take over.",
+      "closedBy": "{{icon.lock}} Closed by {{user}}",
+      "closedByMember": "{{icon.lock}} Closed by the member",
+      "closedInactive": "{{icon.lock}} Closed, as nobody wrote here for a while",
+      "left": "{{icon.user-minus}} {{user}} left the server, so your answers may not reach them anymore.",
+      "bot": "Bots don't read their DMs. Pick a member.",
+      "notMember": "They aren't on this server."
+    },
+    "close": {
+      "title": "Close conversation #{{number}}",
+      "label": "Reason, which the member sees too",
+      "placeholder": "Solved, thanks for reaching out!",
+      "done": "The conversation is closed."
+    },
+    "closed": {
+      "title": "### {{icon.lock}} Conversation with {{server}} closed",
+      "byYou": "You closed it.",
+      "byStaff": "The team closed it.",
+      "inactive": "Nobody wrote for a while, so it closed by itself.",
+      "again": "Write to me again any time to start a new one."
+    },
+    "autoClose": {
+      "warning": "{{icon.clock}} Nobody wrote here for a while, so this conversation closes {{time}}. Send a message to keep it open."
+    },
+    "rating": {
+      "question": "How happy are you with the help you got?",
+      "thanks": "Thanks for your rating: {{stars}}",
+      "already": "You already rated this conversation."
+    },
+    "log": {
+      "transcript": "Modmail #{{number}} on {{server}}",
+      "member": "Member",
+      "closed": "{{icon.mail}} **Modmail #{{number}}** with {{user}} was closed after {{duration}}.",
+      "rated": "{{icon.star}} {{user}} rated **modmail #{{number}}** {{stars}}"
+    },
+    "blocks": {
+      "title": "### {{icon.ban}} Blocked from modmail",
+      "by": "By {{user}}, {{time}}",
+      "more_one": "And {{number}} more",
+      "more_other": "And {{number}} more",
+      "none": "Nobody is blocked.",
+      "blocked": "{{user}} can't write to you with modmail anymore.",
+      "alreadyBlocked": "{{user}} is blocked already.",
+      "unblocked": "{{user}} can write to you with modmail again.",
+      "notBlocked": "{{user}} isn't blocked."
+    },
+    "settings": {
+      "title": "### {{icon.mail}} Modmail Settings",
+      "noChannel": "Pick a channel below that only your staff can see, and members can write to them by sending me a DM.",
+      "seenByEveryone": "{{icon.triangle-alert}} Everyone can see this channel, so nobody can write to you. Hide it from @everyone, or pick another one.",
+      "enabled": {
+        "label": "Modmail",
+        "description": "Let members write to your staff in DMs with me. When off, open conversations go on."
+      },
+      "channel": {
+        "label": "Staff Channel",
+        "description": "Each conversation gets a thread here. Everyone who can see the channel can read and answer them all.",
+        "refused": "Everyone can see that channel, and what members write is only for your staff. Pick one that @everyone can't see."
+      },
+      "pingRoles": {
+        "label": "Pinged Roles",
+        "description": "Who gets pinged when a member starts a conversation."
+      },
+      "showNames": {
+        "label": "Show Staff Names",
+        "description": "Members see who answered them. When off, they only see the server's name."
+      },
+      "greeting": {
+        "label": "Greeting",
+        "description": "What members read once their conversation started."
+      },
+      "logChannel": {
+        "label": "Log Channel",
+        "description": "Where closed conversations are posted, with their transcripts and ratings. Staff notes are in there too."
+      },
+      "autoClose": {
+        "label": "Close Inactive Conversations",
+        "description": "Close conversations nobody wrote in for this long. A warning comes a while before, and any message stops it.",
+        "never": "Never"
+      },
+      "rating": {
+        "label": "Ask for a Rating",
+        "description": "Ask members to rate a closed conversation from 1 to 5 stars."
+      }
+    },
+    "tips": [
+      "Members can also start with {{command.modmail}}, which works on the server and in my DMs.",
+      "Edits, deletions, replies and files carry over to the other side.",
+      "{{command.modmail-staff write}} writes to a member first, and {{command.modmail-staff block}} keeps someone from writing to you."
+    ],
+    "resetConfiguration": {
+      "confirm": "### {{icon.triangle-alert}} Reset the modmail settings?\nThis resets the channel, pinged roles, greeting, log channel and everything else. Open conversations go on until they're closed, and blocked members stay blocked.",
+      "confirmButton": "Reset",
+      "cancelButton": "Cancel",
+      "cancelled": "Nothing was reset.",
+      "nothing": "There's nothing to reset, modmail hasn't been set up here yet.",
+      "success": "The modmail settings are reset. Use {{command.modmail-config settings}} to set it up again."
     }
   },
   "suggestions": {

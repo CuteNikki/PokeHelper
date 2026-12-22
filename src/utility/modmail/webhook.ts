@@ -1,0 +1,62 @@
+import {
+  type AnyThreadChannel,
+  ChannelType,
+  RESTJSONErrorCodes,
+  type TextChannel,
+  type User,
+  type Webhook,
+  type WebhookMessageCreateOptions,
+} from 'discord.js';
+
+import { isDiscordError } from 'utility/discord';
+
+/** What the bot's webhook is called in the channel's settings. Each message has the name of the member who wrote it instead. */
+const WEBHOOK_NAME = 'Modmail';
+/** The most characters in the name of a webhook's message. */
+const MAX_NAME_LENGTH = 80;
+
+/** The bot's webhook in each staff channel. */
+const webhooks = new Map<string, Webhook>();
+
+/** The bot's webhook in a staff channel, made if there's none. Only the ones the bot made itself come with what's needed to post. */
+async function webhookIn(channel: TextChannel): Promise<Webhook> {
+  const known = webhooks.get(channel.id);
+  if (known) return known;
+  const own = (await channel.fetchWebhooks()).find((webhook) => webhook.token && webhook.owner?.id === channel.client.user.id);
+  const webhook = own ?? (await channel.createWebhook({ name: WEBHOOK_NAME, reason: 'Modmail' }));
+  webhooks.set(channel.id, webhook);
+  return webhook;
+}
+
+/** Use a channel's webhook, or a new one if it was deleted meanwhile. */
+async function withWebhook<T>(thread: AnyThreadChannel, use: (webhook: Webhook) => Promise<T>): Promise<T> {
+  const channel = thread.parent;
+  if (channel?.type !== ChannelType.GuildText) throw new Error(`The modmail thread ${thread.id} has no channel to post through`);
+  try {
+    return await use(await webhookIn(channel));
+  } catch (error) {
+    if (!isDiscordError(error, RESTJSONErrorCodes.UnknownWebhook)) throw error;
+    webhooks.delete(channel.id);
+    return use(await webhookIn(channel));
+  }
+}
+
+/** Someone's name as a webhook can have it. Discord refuses its own name and Clyde in them, so those get an invisible space. */
+export const webhookName = (name: string) => name.replace(/(d)(iscord)|(c)(lyde)/gi, (match) => `${match[0]}\u200B${match.slice(1)}`).slice(0, MAX_NAME_LENGTH);
+
+/** Post in a thread as a member, with their name and picture. Never pings anyone. */
+export const postAs = (thread: AnyThreadChannel, user: User, message: Pick<WebhookMessageCreateOptions, 'content' | 'components' | 'files' | 'flags'>) =>
+  withWebhook(thread, (webhook) =>
+    webhook.send({
+      ...message,
+      threadId: thread.id,
+      username: webhookName(user.displayName),
+      avatarURL: user.displayAvatarURL({ extension: 'png', size: 128 }),
+      allowedMentions: { parse: [] },
+    }),
+  );
+
+export const editPosted = (thread: AnyThreadChannel, messageId: string, message: Pick<WebhookMessageCreateOptions, 'content' | 'components' | 'flags'>) =>
+  withWebhook(thread, (webhook) =>
+    webhook.editMessage(messageId, { ...message, flags: message.flags as never, threadId: thread.id, allowedMentions: { parse: [] } }),
+  );

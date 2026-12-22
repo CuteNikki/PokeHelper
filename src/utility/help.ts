@@ -56,6 +56,7 @@ export const CATEGORY_ICONS: Record<string, IconName> = {
   'role-menus': 'list-checks',
   'sticky-messages': 'pin',
   tickets: 'ticket',
+  modmail: 'mail',
   moderation: 'gavel',
   'role-tools': 'users',
   logs: 'scroll-text',

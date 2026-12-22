@@ -302,6 +302,7 @@
       "sticky-messages": "Bleiben ganz unten im Kanal",
       "social-alerts": "Neue Videos, Streams und Beiträge in einem Kanal",
       "tickets": "Private Gespräche mit deinem Team",
+      "modmail": "Mitglieder schreiben deinem Team per DM",
       "moderation": "Verwarnungen, Timeouts und Banns mit Verlauf",
       "role-tools": "Rollen an viele auf einmal, oder jemanden auslosen",
       "logs": "Was auf dem Server passiert ist",
@@ -335,6 +336,7 @@
       "sticky-messages": "Sticky-Nachrichten",
       "social-alerts": "Social-Benachrichtigungen",
       "tickets": "Tickets",
+      "modmail": "Modmail",
       "moderation": "Moderation",
       "role-tools": "Rollen-Werkzeuge",
       "logs": "Server-Logs",
@@ -3736,6 +3738,181 @@
       "staff": "**Team**",
       "staffMember": "{{position}}. {{user}}: {{claimed}} übernommen · {{closed}} geschlossen",
       "note": "Zählt Tickets danach, wann sie geöffnet wurden. Die erste Antwort ist die erste Nachricht von jemand anderem als der Person, die es geöffnet hat."
+    }
+  },
+  "modmail": {
+    "message": {
+      "fromStaff": "**{{name}}** von **{{server}}**",
+      "fromServer": "**{{server}}**",
+      "tooBig_one": "Diese Datei ist zu groß zum Weiterschicken, darum ist sie ein Link, der nach etwa einem Tag nicht mehr geht.",
+      "tooBig_other": "Diese Dateien sind zu groß zum Weiterschicken, darum sind sie Links, die nach etwa einem Tag nicht mehr gehen.",
+      "replyTo": "Antwort auf [diese Nachricht]({{url}})",
+      "nothingToSend": "In dieser Nachricht ist nichts, was ich weiterschicken kann. Texte, Dateien und Sticker gehen.",
+      "failed": "{{icon.triangle-alert}} Deine Nachricht ist nicht bei **{{server}}** angekommen. Versuch es gleich nochmal.",
+      "notSent": "{{icon.triangle-alert}} Diese Nachricht ist nicht beim Mitglied angekommen. Versuch es gleich nochmal.",
+      "dmsClosed": "{{icon.triangle-alert}} Das ist nicht beim Mitglied angekommen, weil es keine DMs von mir annimmt. Vielleicht hat es mich blockiert, den Server verlassen oder DMs ausgeschaltet."
+    },
+    "card": {
+      "title": "### {{icon.mail}} {{name}} #{{number}}",
+      "member": "Mitglied: {{user}}",
+      "created": "Account erstellt: {{time}}",
+      "joined": "Beigetreten: {{time}}",
+      "notMember": "Nicht mehr auf dem Server",
+      "earlier_one": "Frühere Gespräche: **{{number}}**",
+      "earlier_other": "Frühere Gespräche: **{{number}}**",
+      "startedBy": "Begonnen von: {{user}}",
+      "claimedBy": "Übernommen von: {{user}}",
+      "unclaimed": "Noch kümmert sich niemand darum",
+      "closed": "{{icon.lock}} Geschlossen, weil niemand mehr geschrieben hat",
+      "closedBy": "{{icon.lock}} Geschlossen von: {{user}}",
+      "hint": "Alles, was ihr im Thread schreibt, geht an das Mitglied. Beginn eine Nachricht mit `//`, damit sie im Team bleibt."
+    },
+    "buttons": {
+      "close": "Schließen",
+      "claim": "Übernehmen",
+      "unclaim": "Abgeben",
+      "leave": "Gespräch schließen"
+    },
+    "greeting": {
+      "title": "### {{icon.mail}} Du schreibst mit {{server}}",
+      "default": "Danke für deine Nachricht! Jemand aus dem Team antwortet dir hier.",
+      "hint": "Alles, was du hier schreibst, geht ans Team, bis das Gespräch geschlossen wird. {{icon.check}} heißt, es ist angekommen."
+    },
+    "pick": {
+      "one": "Das ans Team von **{{server}}** schicken?",
+      "several": "Für welchen Server ist das? Nur sein Team liest es.",
+      "placeholder": "Wähl einen Server",
+      "send": "Abschicken",
+      "cancel": "Abbrechen",
+      "cancelled": "Es wurde nichts geschickt.",
+      "sent": "{{icon.send}} Ans Team von **{{server}}** geschickt.",
+      "nowhere": "Ich kann Nachrichten ans Team eines Servers weitergeben, aber gerade nimmt keiner unserer gemeinsamen Server welche an."
+    },
+    "write": {
+      "full": "Dieser Server hat so viele aktive Threads, wie Discord erlaubt. Schließ oder archivier ein paar und versuch es nochmal.",
+      "titleStaff": "Dem Team schreiben",
+      "titleMember": "{{name}} schreiben",
+      "label": "Nachricht",
+      "placeholder": "Worum geht es?",
+      "youWrote": "Du hast **{{server}}** geschrieben:",
+      "sent": "{{icon.send}} Ans Team von **{{server}}** geschickt. Es antwortet dir in deinen DMs mit mir.",
+      "staffWrote": "{{icon.send}} {{user}} hat dem Mitglied geschrieben:",
+      "answerHere": "{{icon.mail}} Du kannst direkt hier antworten. Alles, was du schreibst, geht ans Team, bis das Gespräch geschlossen wird.",
+      "sentToMember": "{{icon.send}} An {{user}} geschickt. Antworten landen in {{thread}}."
+    },
+    "threadsFull": "**Jemand konnte euch nicht schreiben.** Dieser Server hat so viele aktive Threads, wie Discord erlaubt. Schließt oder archiviert ein paar, dann können neue Gespräche starten.",
+    "problems": {
+      "unavailable": "Dieser Server nimmt gerade keine Nachrichten ans Team auf diesem Weg an.",
+      "blocked": "Du kannst dem Team dieses Servers nicht schreiben.",
+      "dmsClosed": "Ich kann dir keine DMs schicken, und dort würde das Team antworten. Erlaub DMs von diesem Server in seinen Privatsphäre-Einstellungen und versuch es nochmal.",
+      "full": "Dieser Server hat so viele aktive Threads, wie Discord erlaubt, deshalb kann deine Nachricht gerade nicht weitergegeben werden. Das Team weiß Bescheid.",
+      "failed": "Etwas ist schiefgelaufen, und deine Nachricht wurde nicht geschickt. Versuch es gleich nochmal."
+    },
+    "actions": {
+      "notFound": "Dieses Gespräch gibt es nicht mehr.",
+      "notHere": "Hier ist kein Gespräch. Nutz das im Thread von einem.",
+      "staffOnly": "Das kann nur das Team, das den Modmail-Kanal sieht.",
+      "notSetUp": "Modmail ist hier noch nicht eingerichtet. Wähl mit {{command.modmail-config settings}} einen Kanal.",
+      "alreadyClosed": "Dieses Gespräch ist schon geschlossen.",
+      "claimedByOther": "{{user}} kümmert sich schon darum.",
+      "claimed": "{{icon.hand}} {{user}} kümmert sich darum.",
+      "unclaimed": "{{icon.hand}} {{user}} hat es abgegeben, damit jemand anderes übernehmen kann.",
+      "closedBy": "{{icon.lock}} Geschlossen von {{user}}",
+      "closedByMember": "{{icon.lock}} Vom Mitglied geschlossen",
+      "closedInactive": "{{icon.lock}} Geschlossen, weil hier eine Weile niemand geschrieben hat",
+      "left": "{{icon.user-minus}} {{user}} hat den Server verlassen, also kommen eure Antworten vielleicht nicht mehr an.",
+      "bot": "Bots lesen ihre DMs nicht. Wähl ein Mitglied.",
+      "notMember": "Diese Person ist nicht auf dem Server."
+    },
+    "close": {
+      "title": "Gespräch #{{number}} schließen",
+      "label": "Grund, den auch das Mitglied sieht",
+      "placeholder": "Gelöst, danke für deine Nachricht!",
+      "done": "Das Gespräch ist geschlossen."
+    },
+    "closed": {
+      "title": "### {{icon.lock}} Gespräch mit {{server}} geschlossen",
+      "byYou": "Du hast es geschlossen.",
+      "byStaff": "Das Team hat es geschlossen.",
+      "inactive": "Eine Weile hat niemand geschrieben, darum hat es sich von selbst geschlossen.",
+      "again": "Schreib mir jederzeit wieder, um ein neues zu beginnen."
+    },
+    "autoClose": {
+      "warning": "{{icon.clock}} Hier hat eine Weile niemand geschrieben, also schließt sich dieses Gespräch {{time}}. Schick eine Nachricht, damit es offen bleibt."
+    },
+    "rating": {
+      "question": "Wie zufrieden bist du mit der Hilfe?",
+      "thanks": "Danke für deine Bewertung: {{stars}}",
+      "already": "Du hast dieses Gespräch schon bewertet."
+    },
+    "log": {
+      "transcript": "Modmail #{{number}} auf {{server}}",
+      "member": "Mitglied",
+      "closed": "{{icon.mail}} **Modmail #{{number}}** mit {{user}} wurde nach {{duration}} geschlossen.",
+      "rated": "{{icon.star}} {{user}} hat **Modmail #{{number}}** mit {{stars}} bewertet"
+    },
+    "blocks": {
+      "title": "### {{icon.ban}} Für Modmail blockiert",
+      "by": "Von {{user}}, {{time}}",
+      "more_one": "Und {{number}} weitere",
+      "more_other": "Und {{number}} weitere",
+      "none": "Niemand ist blockiert.",
+      "blocked": "{{user}} kann euch nicht mehr mit Modmail schreiben.",
+      "alreadyBlocked": "{{user}} ist schon blockiert.",
+      "unblocked": "{{user}} kann euch wieder mit Modmail schreiben.",
+      "notBlocked": "{{user}} ist nicht blockiert."
+    },
+    "settings": {
+      "title": "### {{icon.mail}} Modmail-Einstellungen",
+      "noChannel": "Wähl unten einen Kanal, den nur dein Team sieht, dann können Mitglieder ihm schreiben, indem sie mir eine DM schicken.",
+      "seenByEveryone": "{{icon.triangle-alert}} Alle können diesen Kanal sehen, darum kann euch niemand schreiben. Versteck ihn vor @everyone oder wähl einen anderen.",
+      "enabled": {
+        "label": "Modmail",
+        "description": "Mitglieder können deinem Team in DMs mit mir schreiben. Wenn es aus ist, gehen offene Gespräche weiter."
+      },
+      "channel": {
+        "label": "Team-Kanal",
+        "description": "Jedes Gespräch bekommt hier einen Thread. Alle, die den Kanal sehen, können alle Gespräche lesen und antworten.",
+        "refused": "Alle können diesen Kanal sehen, und was Mitglieder schreiben, ist nur für dein Team. Wähl einen, den @everyone nicht sieht."
+      },
+      "pingRoles": {
+        "label": "Erwähnte Rollen",
+        "description": "Wer erwähnt wird, wenn ein Mitglied ein Gespräch beginnt."
+      },
+      "showNames": {
+        "label": "Namen vom Team zeigen",
+        "description": "Mitglieder sehen, wer ihnen geantwortet hat. Wenn es aus ist, sehen sie nur den Namen des Servers."
+      },
+      "greeting": {
+        "label": "Begrüßung",
+        "description": "Was Mitglieder lesen, sobald ihr Gespräch begonnen hat."
+      },
+      "logChannel": {
+        "label": "Log-Kanal",
+        "description": "Wo geschlossene Gespräche gepostet werden, mit Verlauf und Bewertung. Notizen vom Team stehen auch drin."
+      },
+      "autoClose": {
+        "label": "Inaktive Gespräche schließen",
+        "description": "Schließt Gespräche, in die so lange niemand geschrieben hat. Vorher kommt eine Warnung, und jede Nachricht hält es auf.",
+        "never": "Nie"
+      },
+      "rating": {
+        "label": "Um Bewertung bitten",
+        "description": "Mitglieder bitten, ein geschlossenes Gespräch mit 1 bis 5 Sternen zu bewerten."
+      }
+    },
+    "tips": [
+      "Mitglieder können auch mit {{command.modmail}} anfangen, auf dem Server und in meinen DMs.",
+      "Änderungen, gelöschte Nachrichten, Antworten und Dateien kommen auch auf der anderen Seite an.",
+      "{{command.modmail-staff write}} schreibt einem Mitglied zuerst, und {{command.modmail-staff block}} hält jemanden davon ab, euch zu schreiben."
+    ],
+    "resetConfiguration": {
+      "confirm": "### {{icon.triangle-alert}} Modmail-Einstellungen zurücksetzen?\nDas setzt Kanal, erwähnte Rollen, Begrüßung, Log-Kanal und alles andere zurück. Offene Gespräche gehen weiter, bis sie geschlossen werden, und blockierte Mitglieder bleiben blockiert.",
+      "confirmButton": "Zurücksetzen",
+      "cancelButton": "Abbrechen",
+      "cancelled": "Es wurde nichts zurückgesetzt.",
+      "nothing": "Es gibt nichts zurückzusetzen, Modmail ist hier noch nicht eingerichtet.",
+      "success": "Die Modmail-Einstellungen sind zurückgesetzt. Nutze {{command.modmail-config settings}}, um es neu einzurichten."
     }
   },
   "suggestions": {

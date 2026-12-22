@@ -74,6 +74,7 @@ import { cancelRoleJob, countRoleChange, getRoleJob, getRoleTools, pickRandomMem
 import { describeBot, describeHome, describeServer, describeStatus, listServers } from 'api/servers';
 import { getBotLookPage, saveBotLookPage } from 'api/botLook';
 import { getStarboardSettings, saveStarboardSettings } from 'api/starboard';
+import { getModmailSettings, saveModmailSettings } from 'api/modmail';
 import {
   getSuggestionList,
   getSuggestionPage,
@@ -370,6 +371,10 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
           return getStarboardSettings(access);
         case 'PUT starboard':
           return saveStarboardSettings(access, await body());
+        case 'GET modmail':
+          return getModmailSettings(access);
+        case 'PUT modmail':
+          return saveModmailSettings(access, await body());
         case 'GET suggestions':
           return getSuggestionSettings(access);
         case 'PUT suggestions':

@@ -26,6 +26,8 @@ const client = new ExtendedClient({
   intents: [
     GatewayIntentBits.Guilds,
     GatewayIntentBits.GuildMessages,
+    // For modmail, which members write to the bot in DMs
+    GatewayIntentBits.DirectMessages,
     GatewayIntentBits.MessageContent,
     GatewayIntentBits.GuildMessageReactions,
     // Who joins and leaves voice channels, for temporary voice channels and the voice logs

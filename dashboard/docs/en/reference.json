@@ -1122,6 +1122,107 @@
       "subcommands": []
     },
     {
+      "id": "modmail",
+      "name": "modmail",
+      "category": "modmail",
+      "kind": "slash",
+      "description": "Write to the staff of a server in private",
+      "permissions": null,
+      "everywhere": true,
+      "options": [],
+      "subcommands": []
+    },
+    {
+      "id": "modmail-config",
+      "name": "modmail-config",
+      "category": "modmail",
+      "kind": "slash",
+      "description": "Set up modmail, so members can write to your staff in DMs with the bot",
+      "permissions": "Manage Server",
+      "everywhere": false,
+      "options": [],
+      "subcommands": [
+        {
+          "id": "settings",
+          "name": "settings",
+          "description": "Change the staff channel, who gets pinged, the greeting, closing and more",
+          "options": []
+        },
+        {
+          "id": "reset",
+          "name": "reset",
+          "description": "Reset the modmail settings of this server",
+          "options": []
+        }
+      ]
+    },
+    {
+      "id": "modmail-staff",
+      "name": "modmail-staff",
+      "category": "modmail",
+      "kind": "slash",
+      "description": "Write to members with modmail, close conversations and block members",
+      "permissions": "Manage Messages",
+      "everywhere": false,
+      "options": [],
+      "subcommands": [
+        {
+          "id": "write",
+          "name": "write",
+          "description": "Write to a member in their DMs",
+          "options": [
+            {
+              "name": "user",
+              "description": "Who to write to",
+              "required": true
+            }
+          ]
+        },
+        {
+          "id": "close",
+          "name": "close",
+          "description": "Close the conversation of the thread you use it in",
+          "options": [
+            {
+              "name": "reason",
+              "description": "Why it is closed, which the member sees too",
+              "required": false
+            }
+          ]
+        },
+        {
+          "id": "block",
+          "name": "block",
+          "description": "Keep a member from writing to you",
+          "options": [
+            {
+              "name": "user",
+              "description": "Who to block",
+              "required": true
+            }
+          ]
+        },
+        {
+          "id": "unblock",
+          "name": "unblock",
+          "description": "Let a blocked member write to you again",
+          "options": [
+            {
+              "name": "user",
+              "description": "Who to unblock",
+              "required": true
+            }
+          ]
+        },
+        {
+          "id": "blocked",
+          "name": "blocked",
+          "description": "See who is blocked",
+          "options": []
+        }
+      ]
+    },
+    {
       "id": "Friend codes",
       "name": "Friend codes",
       "category": "pokemon",
@@ -2417,6 +2518,40 @@
       {
         "label": "Rules changed",
         "description": "A role a running giveaway required was deleted, so the rules for who can enter changed"
+      }
+    ],
+    "modmail.settings": [
+      {
+        "label": "Modmail",
+        "description": "Let members write to your staff in DMs with me. When off, open conversations go on."
+      },
+      {
+        "label": "Staff Channel",
+        "description": "Each conversation gets a thread here. Everyone who can see the channel can read and answer them all."
+      },
+      {
+        "label": "Pinged Roles",
+        "description": "Who gets pinged when a member starts a conversation."
+      },
+      {
+        "label": "Show Staff Names",
+        "description": "Members see who answered them. When off, they only see the server's name."
+      },
+      {
+        "label": "Greeting",
+        "description": "What members read once their conversation started."
+      },
+      {
+        "label": "Log Channel",
+        "description": "Where closed conversations are posted, with their transcripts and ratings. Staff notes are in there too."
+      },
+      {
+        "label": "Close Inactive Conversations",
+        "description": "Close conversations nobody wrote in for this long. A warning comes a while before, and any message stops it."
+      },
+      {
+        "label": "Ask for a Rating",
+        "description": "Ask members to rate a closed conversation from 1 to 5 stars."
       }
     ],
     "roleMenu.settings": [

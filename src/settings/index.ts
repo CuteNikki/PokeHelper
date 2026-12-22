@@ -17,6 +17,7 @@ import { CUSTOM_MESSAGE_PANEL_PREFIX, getCustomMessageSettings } from 'settings/
 import { levelingSettings } from 'settings/leveling';
 import { getRoundSettings, ROUND_PANEL_PREFIX } from 'settings/levelingRounds';
 import { logSettings } from 'settings/logs';
+import { modmailSettings } from 'settings/modmail';
 import { friendCodeSettings } from 'settings/friendCodes';
 import { getGiveawaySettings, GIVEAWAY_PANEL_PREFIX } from 'settings/giveaway';
 import { myBirthdaySettings } from 'settings/myBirthday';
@@ -43,6 +44,7 @@ const panels: SettingsPanel[] = [
   myBirthdaySettings,
   friendCodeSettings,
   logSettings,
+  modmailSettings,
   starboardSettings,
   suggestionSettings,
   welcomeSettings,
@@ -192,6 +194,7 @@ function buildModal(modal: SettingsModal) {
 /** The panels by the dashboard's page their settings are on, for names of settings in the server's history. One of several things has a panel each, which name their settings alike. */
 const PANELS_BY_PAGE: Record<string, () => SettingsPanel> = {
   logs: () => logSettings,
+  modmail: () => modmailSettings,
   leveling: () => levelingSettings,
   'leveling-rounds': () => getRoundSettings(''),
   starboard: () => starboardSettings,

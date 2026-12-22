@@ -27,17 +27,33 @@ interface ChannelSelectProps {
   isForPosts?: boolean;
   /** Channels where the bot is missing something else it needs there. */
   blocked?: string[];
+  /** Channels everyone can see, which can't be picked for something private. */
+  seenByEveryone?: string[];
   disabled?: boolean;
   className?: string;
   onChange: (channelId: string | null) => void;
 }
 
 /** One of the server's channels that messages are posted in, by their categories. */
-export function ChannelSelect({ id, server, value, none, extra, kinds, isForPosts = true, blocked, disabled, className, onChange }: ChannelSelectProps) {
+export function ChannelSelect({
+  id,
+  server,
+  value,
+  none,
+  extra,
+  kinds,
+  isForPosts = true,
+  blocked,
+  seenByEveryone,
+  disabled,
+  className,
+  onChange,
+}: ChannelSelectProps) {
   const t = useTranslations('pickers');
   // Ones the bot can't even see aren't worth listing
   const channels = server.channels.filter((channel) => (channel.isText || !isForPosts) && channel.canView && (kinds?.includes(channel.kind) ?? true));
   const canUse = (channel: ServerChannel) => (channel.canPost || !isForPosts) && !blocked?.includes(channel.id);
+  const isPublic = (channel: ServerChannel) => seenByEveryone?.includes(channel.id) ?? false;
   /** The channels by their category, in Discord's order, which keeps them together. */
   const groups = [...Map.groupBy(channels, (channel) => channel.categoryId)].map(([categoryId, list]): SearchGroup => ({
     id: categoryId ?? '',
@@ -47,12 +63,12 @@ export function ChannelSelect({ id, server, value, none, extra, kinds, isForPost
       return {
         value: channel.id,
         name: channel.name,
-        disabled: !canUse(channel),
+        disabled: !canUse(channel) || isPublic(channel),
         label: (
           <>
             <Icon />
             <span className='truncate'>{channel.name}</span>
-            {!canUse(channel) && <span className='shrink-0 text-xs'>{t('noAccess')}</span>}
+            {(isPublic(channel) || !canUse(channel)) && <span className='shrink-0 text-xs'>{t(isPublic(channel) ? 'seenByEveryone' : 'noAccess')}</span>}
           </>
         ),
       };

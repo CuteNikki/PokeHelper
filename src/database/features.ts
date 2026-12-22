@@ -52,6 +52,7 @@ const getFeatureOverview = (guildId: string) =>
       birthday: { select: { enabled: true, channelId: true, roleId: true } },
       starboard: { select: { enabled: true, channelId: true } },
       suggestionConfig: { select: { enabled: true, channelId: true } },
+      modmail: { select: { enabled: true, channelId: true } },
       welcomeMessages: { select: { kind: true, enabled: true, channelId: true } },
       joinRoles: { select: { enabled: true, memberRoleIds: true, botRoleIds: true } },
       logs: {
@@ -84,7 +85,7 @@ const getFeatureOverview = (guildId: string) =>
  */
 export async function getFeatureStates(guildId: string): Promise<FeaturesAnswer> {
   const overview = await getFeatureOverview(guildId);
-  const { leveling, counting, birthday, starboard, suggestionConfig: suggestions, joinRoles, logs, _count: counts } = overview ?? {};
+  const { leveling, counting, birthday, starboard, suggestionConfig: suggestions, modmail, joinRoles, logs, _count: counts } = overview ?? {};
   // Without a row, the switches are on, as they are until a server turns them off, and nothing else is set up
   const switches = overview ?? ALL_ON;
   const hasLogChannel =
@@ -128,6 +129,7 @@ export async function getFeatureStates(guildId: string): Promise<FeaturesAnswer>
     'temporary-voice': several(switches.tempVoiceEnabled, overview?.tempVoiceCreators),
     'sticky-messages': { on: switches.stickiesEnabled && stickies > 0, count: stickies, enabled: stickies > 0 ? switches.stickiesEnabled : null },
     tickets: several(switches.ticketsEnabled, overview?.ticketPanels),
+    modmail: single(modmail?.enabled, modmail?.channelId),
     // Each is posted by itself, so there's nothing to turn off
     'custom-messages': { on: messages > 0, count: messages, enabled: null },
     // Can be used as soon as one is made, so it's on without any, like giveaways

@@ -13,6 +13,7 @@ import { enableGuildLeveling, updateGuildLevelingConfiguration } from 'database/
 import { updateGuildLogs } from 'database/logs';
 import { updateGuildStarboard } from 'database/starboard';
 import { getStatsChannels } from 'database/statsChannels';
+import { updateGuildModmail } from 'database/modmail';
 import { updateGuildSuggestions } from 'database/suggestions';
 import { updateJoinRoles, updateWelcomeMessage } from 'database/welcome';
 
@@ -46,6 +47,7 @@ const SWITCHES: Record<Exclude<FeatureCardName, 'custom-messages'>, (guild: Guil
   'sticky-messages': (guild, enabled) => setStickiesEnabled(guild.client, guild.id, enabled),
   giveaways: ({ id }, enabled) => setFeatureSwitch(id, 'giveawaysEnabled', enabled),
   tickets: setTicketsEnabled,
+  modmail: ({ id }, enabled) => updateGuildModmail(id, { enabled }),
   tags: ({ id }, enabled) => setFeatureSwitch(id, 'tagsEnabled', enabled),
   // Turned back on, the numbers are brought up to date right away
   'stats-channels': async (guild, enabled) => {

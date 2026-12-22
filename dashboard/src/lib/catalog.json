@@ -79,6 +79,10 @@
       "group": "server"
     },
     {
+      "slug": "modmail",
+      "group": "server"
+    },
+    {
       "slug": "moderation",
       "group": "server"
     },

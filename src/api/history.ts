@@ -10,6 +10,7 @@ import { getLevelingMessages } from 'api/levelingMessages';
 import { getRoundPage } from 'api/levelingRounds';
 import { getLogSettings } from 'api/logs';
 import { membersOf } from 'api/people';
+import { getModmailSettings } from 'api/modmail';
 import { getRoleMenuList, getRoleMenuPage } from 'api/roleMenus';
 import { getStarboardSettings } from 'api/starboard';
 import { getStickies } from 'api/sticky';
@@ -49,6 +50,7 @@ const PAGES: Record<string, Snapshot> = {
   logs: getLogSettings,
   starboard: getStarboardSettings,
   suggestions: getSuggestionSettings,
+  modmail: getModmailSettings,
   birthdays: getBirthdays,
   'sticky-messages': getStickies,
   'temporary-voice': getTempVoice,

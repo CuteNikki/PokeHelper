@@ -38,6 +38,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   { slug: 'social-alerts', group: 'messages' },
 
   { slug: 'tickets', group: 'server' },
+  { slug: 'modmail', group: 'server' },
   { slug: 'moderation', group: 'server' },
   { slug: 'role-tools', group: 'server' },
   { slug: 'logs', group: 'server' },
