@@ -27,8 +27,8 @@ export function EndScene({ season }: { season: ThemeName }) {
         <Button asChild className={`reveal-item ${BIG} ${WHITE}`}>
           <a href='/invite'>{t('common.addToDiscord')}</a>
         </Button>
-        {/* Taller than where it peeks over an edge, so its belly shows above the hill, which covers its feet */}
-        <PeekingMascot className='mt-16 mb-8 aspect-8/9 w-44 sm:mb-12 sm:w-52' />
+        {/* Taller than where it peeks over an edge, so the top of its belly shows above the hill, which hides the rest */}
+        <PeekingMascot className='mt-18 mb-8 aspect-square w-44 sm:mb-12 sm:w-52' />
       </Reveal>
       {/* In front of the mascot, in the footer's color */}
       <svg viewBox='0 0 1440 120' preserveAspectRatio='none' aria-hidden className='dark absolute inset-x-0 -bottom-px h-16 w-full fill-background sm:h-20'>
