@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { guidePath } from '@/lib/docs';
 import { countingPath, GLOBAL_LEVELING_PATH, GLOBAL_PATH, leaderboardPath } from '@/lib/leaderboard';
 import { order } from '@/lib/order';
+import { pageNumbers } from '@/lib/pagination';
 import { getSession } from '@/lib/session';
 
 /** Comes in when a leaderboard is opened, but not when going on to another one. */
@@ -172,7 +173,7 @@ export async function Viewer({ viewer, page, hrefOf }: { viewer: PublicViewer; p
 }
 
 export async function Pages({ page, pages, hrefOf }: { page: number; pages: number; hrefOf: (page: number) => string }) {
-  const t = await getTranslations('leaderboard.pages');
+  const [t, format] = await Promise.all([getTranslations('leaderboard.pages'), getFormatter()]);
   if (pages === 1) return null;
   const step = (target: number, label: string, icon: React.ReactNode, isAfter: boolean) => {
     const content = isAfter ? [label, icon] : [icon, label];
@@ -192,7 +193,23 @@ export async function Pages({ page, pages, hrefOf }: { page: number; pages: numb
   return (
     <nav aria-label={t('label')} style={order(LAST)} className={cn(ENTER, 'mt-6 flex items-center justify-between gap-3')}>
       {step(page - 1, t('previous'), <ChevronLeft key='icon' />, false)}
-      <p className='text-sm text-muted-foreground tabular-nums'>{t('current', { page, pages })}</p>
+      {/* Phones have no room for the numbers beside the buttons */}
+      <p className='text-sm text-muted-foreground tabular-nums sm:hidden'>{t('current', { page: format.number(page), pages: format.number(pages) })}</p>
+      <div className='flex items-center gap-1 max-sm:hidden'>
+        {pageNumbers(page, pages).map((number, index) =>
+          number === null ? (
+            <span key={`gap-${index}`} aria-hidden className='w-6 text-center text-sm text-muted-foreground'>
+              …
+            </span>
+          ) : (
+            <Button key={number} asChild variant={number === page ? 'secondary' : 'ghost'} className='min-w-8 px-2 tabular-nums'>
+              <Link href={hrefOf(number)} prefetch={false} aria-current={number === page ? 'page' : undefined}>
+                {format.number(number)}
+              </Link>
+            </Button>
+          ),
+        )}
+      </div>
       {step(page + 1, t('next'), <ChevronRight key='icon' />, true)}
     </nav>
   );
