@@ -91,6 +91,7 @@ function withServer({ guild }: Access, saved: Awaited<ReturnType<typeof page.get
     limits: { stickies: MAX_STICKIES, text: MAX_STICKY_LENGTH },
     blockedChannels: blockedChannels(guild, [...PAGE_CHANNEL_TYPES], stickyPermissions(false)),
     label: mentionsToNames(guildTranslate(guild)('sticky.label'), mentionTargets(guild)),
+    now: Date.now(),
   };
 }
 

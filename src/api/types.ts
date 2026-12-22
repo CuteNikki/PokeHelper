@@ -1701,6 +1701,8 @@ export interface StickyAnswer {
   blockedChannels: string[];
   /** What's above each sticky message when it's posted, in the server's language. */
   label: string;
+  /** When it was answered, in milliseconds, which the previews show as their time. */
+  now: number;
 }
 
 export interface StickySaveInput {

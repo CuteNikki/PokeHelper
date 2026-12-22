@@ -3,7 +3,7 @@
 import type { ServerAnswer, StickyAnswer, StickySettings } from 'bot/api';
 import { Plus } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useId, useState } from 'react';
+import { useId } from 'react';
 
 import { saveStickies } from '@/app/dashboard/[serverId]/sticky-messages/actions';
 import { MessagePreview } from '@/components/editor/message-preview';
@@ -149,9 +149,7 @@ export function StickyPage({ server, bot, stickies }: StickyPageProps) {
   const { enabled } = settings;
   const list = settings.stickies;
   const { limits } = answer;
-  // When the page was opened, as the preview's time
-  const [now] = useState(() => Date.now());
-  const data: MessageData = { server, bot, placeholders: {}, customMessages: [], now, descriptions: { placeholders: {}, styles: {} } };
+  const data: MessageData = { server, bot, placeholders: {}, customMessages: [], now: answer.now, descriptions: { placeholders: {}, styles: {} } };
   const changeList = (update: (before: StickySettings[]) => StickySettings[]) => change((before) => ({ ...before, stickies: update(before.stickies) }));
 
   return (
