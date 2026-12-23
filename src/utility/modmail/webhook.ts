@@ -6,6 +6,7 @@ import {
   type User,
   type Webhook,
   type WebhookMessageCreateOptions,
+  type WebhookMessageEditOptions,
 } from 'discord.js';
 
 import { isDiscordError } from 'utility/discord';
@@ -59,7 +60,12 @@ export const postAs = (thread: AnyThreadChannel, user: User, message: Pick<Webho
     }),
   );
 
-export const editPosted = (thread: AnyThreadChannel, messageId: string, message: Pick<WebhookMessageCreateOptions, 'content' | 'components' | 'flags'>) =>
+/** Edit a posted message. One that becomes made of components needs its content set to null, as Discord refuses both. */
+export const editPosted = (
+  thread: AnyThreadChannel,
+  messageId: string,
+  message: Pick<WebhookMessageEditOptions, 'content'> & Pick<WebhookMessageCreateOptions, 'components' | 'flags'>,
+) =>
   withWebhook(thread, (webhook) =>
     webhook.editMessage(messageId, { ...message, flags: message.flags as never, threadId: thread.id, allowedMentions: { parse: [] } }),
   );

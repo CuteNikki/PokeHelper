@@ -111,7 +111,7 @@ export async function carryMemberEdit(client: Client, message: Message) {
   // A message can become one made of components, which has no content, but never go back
   const posted = await thread.messages.fetch(saved.threadMessageId);
   const hasComponents = posted.components.length > 0;
-  await editPosted(thread, saved.threadMessageId, 'content' in post && !hasComponents ? post : { ...componentsOf(passed, above), content: undefined });
+  await editPosted(thread, saved.threadMessageId, 'content' in post && !hasComponents ? post : { ...componentsOf(passed, above), content: null });
 }
 
 /** The staff edited a message in a thread, so the one the member got changes too, or is deleted when it became a note for the staff. */
