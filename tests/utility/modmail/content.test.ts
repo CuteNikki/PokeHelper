@@ -52,6 +52,11 @@ describe('sortFiles', () => {
     const { files } = sortFiles([file('a.png'), file('b.mp4', 1, 'video/mp4'), file('c.pdf', 1, 'application/pdf'), file('d', 1, null)]);
     expect(files.map(({ media }) => media)).toEqual([true, true, false, false]);
   });
+
+  test("lists pictures Discord can't show", () => {
+    const { files } = sortFiles([file('a.svg', 1, 'image/svg+xml'), file('b.tiff', 1, 'image/tiff'), file('c.jpg', 1, 'image/jpeg; charset=binary')]);
+    expect(files.map(({ media }) => media)).toEqual([false, false, true]);
+  });
 });
 
 describe('postOf', () => {

@@ -21,7 +21,7 @@ export interface PassedFile {
   name: string;
   url: string;
   spoiler: boolean;
-  /** Whether it's a picture or video, which are shown, or another file, which is listed. */
+  /** Whether it's a picture or video Discord shows, or another file, which is listed. */
   media: boolean;
 }
 
@@ -29,6 +29,9 @@ export interface PassedMessage {
   text: string;
   files: PassedFile[];
 }
+
+/** The pictures and videos Discord can show. Others, like SVGs, would be an empty spot where a picture should be. */
+const SHOWN_TYPES = new Set(['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'image/avif', 'video/mp4', 'video/webm', 'video/quicktime']);
 
 type SourceFile = Pick<Attachment, 'name' | 'url' | 'size' | 'spoiler' | 'contentType'>;
 
@@ -62,7 +65,8 @@ export function sortFiles(attachments: SourceFile[], room: number = DiscordLimit
       name: uniqueName(attachment.name, attachment.spoiler, names),
       url: attachment.url,
       spoiler: attachment.spoiler,
-      media: /^(image|video)\//.test(attachment.contentType ?? ''),
+      // The type can have more after it, like which characters a text has
+      media: SHOWN_TYPES.has(attachment.contentType?.split(';')[0]!.trim().toLowerCase() ?? ''),
     });
   }
   return { files, tooBig };
