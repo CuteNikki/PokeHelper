@@ -4,7 +4,7 @@ import type { ActivityAnswer, ActivitySort, ServerAnswer } from 'bot/api';
 import { cn } from 'cn';
 import { ChevronRight, Search } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { findActivity } from '@/app/dashboard/[serverId]/leveling/activity/actions';
 import { MemberPicture, Results, TimeTools, Totals, TotalsSkeleton, useVoiceTime } from '@/components/activity/shared';
@@ -98,9 +98,12 @@ export function ActivityPage({ server, activity }: { server: ServerAnswer; activ
   // What was asked for last, which the next change goes on from while its answer is on the way
   const asked = useRef<Record<string, string | number>>({ ...timeOf(activity), sort: activity.sort, search: activity.search });
 
+  useEffect(() => () => clearTimeout(timer.current), []);
+
   /** Another time, order, search or page. All but another page start at the first again. */
   function ask(changes: Record<string, string | number>) {
-    clearTimeout(timer.current);
+    // A search that's still being typed goes on after other changes
+    if ('search' in changes) clearTimeout(timer.current);
     const isTime = 'range' in changes || 'from' in changes;
     const { sort, search: text } = asked.current;
     asked.current = { ...(isTime ? { sort, search: text } : asked.current), page: 1, ...changes };
