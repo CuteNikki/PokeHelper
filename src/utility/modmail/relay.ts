@@ -110,14 +110,20 @@ export async function carryMemberEdit(client: Client, message: Message) {
   await editPosted(thread, saved.threadMessageId, 'content' in post && !hasComponents ? post : { ...componentsOf(passed, above), content: undefined });
 }
 
-/** The staff edited a message in a thread, so the one the member got changes too. */
+/** The staff edited a message in a thread, so the one the member got changes too, or is deleted when it became a note for the staff. */
 export async function carryStaffEdit(guild: Guild, config: Pick<GuildModmail, 'showNames'> | null, message: Message<true>) {
   const saved = await getMessageInThread(message.id);
   if (!saved || saved.fromMember || saved.talk.status !== 'open') return;
+  const dm = await (await guild.client.users.fetch(saved.talk.userId)).createDM();
+  if (isNote(message.content)) {
+    await dm.messages.delete(saved.dmMessageId);
+    await forgetTalkMessages([message.id]);
+    await message.reactions.cache.get(REACTION.sent)?.users.remove();
+    return void (await mark(message, 'note'));
+  }
   const t = guildTranslate(guild);
   const passed = readMessage(message, t);
   if (!passed) return;
-  const dm = await (await guild.client.users.fetch(saved.talk.userId)).createDM();
   await dm.messages.edit(saved.dmMessageId, {
     ...componentsOf(passed, senderLine(guild, config?.showNames ? message.member : null, t)),
     allowedMentions: { parse: [] },
