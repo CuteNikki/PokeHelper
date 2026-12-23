@@ -7,7 +7,7 @@ import { MINUTE, SECOND } from 'utility/duration';
 import { getTranslate, guildTranslate, type Translate } from 'utility/i18next';
 import { modmailProblem } from 'utility/modmail/access';
 import { passToStaff } from 'utility/modmail/relay';
-import { startTalk } from 'utility/modmail/talks';
+import { closeIfGone, startTalk } from 'utility/modmail/talks';
 import { buildServerQuestion, modmailNotice } from 'utility/modmail/view';
 import { KeyedQueue } from 'utility/queue';
 import { type BurstLimit, takeBurst, takeCooldown, waitMessage } from 'utility/rateLimit';
@@ -69,7 +69,8 @@ export const handleDirectMessage = (message: Message) =>
 
     const open = (await getOpenTalks(user.id)).filter((talk) => client.guilds.cache.has(talk.guildId));
     const talk = await talkFor(message, open);
-    if (talk) return void (await passToStaff(client.guilds.cache.get(talk.guildId)!, talk, message));
+    // One whose thread is gone is over, so they're asked where this goes like without one
+    if (talk && !(await closeIfGone(client, talk))) return void (await passToStaff(client.guilds.cache.get(talk.guildId)!, talk, message));
 
     // Sent along with the message before it, once they picked a server for that
     if ((asked.get(user.id) ?? 0) > Date.now()) return;

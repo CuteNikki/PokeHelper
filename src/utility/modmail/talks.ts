@@ -26,7 +26,7 @@ import {
   updateTalk,
 } from 'database/modmail';
 
-import { findMember, isDmRefused } from 'utility/discord';
+import { fetchChannel, findMember, isDmRefused } from 'utility/discord';
 import { guildTranslate, type Translate } from 'utility/i18next';
 import { logger } from 'utility/logger';
 import { markThreadClosed, markThreadOpen } from 'utility/modmail/cache';
@@ -62,7 +62,7 @@ export function startTalk(
 ): Promise<{ talk: ModmailTalk; isNew: boolean } | { problem: StartProblem }> {
   return queue.run(`${guild.id}:${user.id}`, async () => {
     const open = await getOpenTalk(guild.id, user.id);
-    if (open) return { talk: open, isNew: false };
+    if (open && !(await closeIfGone(guild.client, open))) return { talk: open, isNew: false };
 
     const config = await getGuildModmail(guild.id);
     const channel = modmailChannel(guild, config);
@@ -252,5 +252,15 @@ export async function closeTalk(client: Client, talkId: string, by: string | nul
   } catch (error) {
     logger.warn(error, `Failed to lock the thread of modmail #${talk.number} in guild ${guild.id}`);
   }
+  return true;
+}
+
+/**
+ * Close a conversation whose thread was deleted without the bot hearing of it, like while it was offline, as nothing can be passed on
+ * there anymore. Whether it was, which it isn't while Discord can't be asked.
+ */
+export async function closeIfGone(client: Client, talk: ModmailTalk): Promise<boolean> {
+  if ((await fetchChannel(client, talk.threadId)) !== null) return false;
+  await closeTalk(client, talk.id, client.user!.id, null);
   return true;
 }
