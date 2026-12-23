@@ -20,6 +20,7 @@ import {
   ListChecks,
   type LucideIcon,
   Mail,
+  MessageCircleQuestionMark,
   MessageSquareText,
   Moon,
   Pin,
@@ -62,6 +63,7 @@ export const BASICS: GuideGroup = {
     { slug: 'dashboard', icon: LayoutDashboard },
     { slug: 'commands', icon: Terminal },
     { slug: 'troubleshooting', icon: LifeBuoy },
+    { slug: 'feedback', icon: MessageCircleQuestionMark },
     { slug: 'blacklist', icon: Ban },
   ],
 };
@@ -133,6 +135,7 @@ const PAGE_GUIDES: Record<string, GuideSlug> = {
   birthday: 'birthdays',
   'friend-codes': 'friend-codes',
   away: 'away',
+  feedback: 'feedback',
   'role-tools': 'role-tools',
   'bot-look': 'bot-look',
 };

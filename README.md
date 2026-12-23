@@ -216,6 +216,7 @@ _A Pokémon themed Discord bot_
 - English and German, following each member's Discord language
 - `/privacy` to download or delete your own data, and server managers their server's
 - Data of a server is deleted 30 days after the bot leaves it
+- `/feedback` for bug reports and feature requests, also on the website, which the bot's developers answer in the dashboard or by DM
 - A blacklist for users and servers that abuse the bot, kept by its developers in the dashboard, with [appeals](https://pokehelper.xyz/docs/blacklist) on the website
 
 ### 🎨 Seasonal Looks
@@ -270,6 +271,7 @@ Days change at midnight UTC, and the bot puts the new look on within 15 minutes.
 | `/afk`               | Say you're away, until you write again, in every server           |
 | `/voice`             | The control panel of your temporary voice channel                 |
 | `/help`              | All commands, by category                                         |
+| `/feedback`          | Report a bug or request a feature from the bot's developers       |
 | `/privacy`           | Download or delete your data, or the server's                     |
 | `/botinfo`           | Bot status, host stats and versions                               |
 | `/userinfo`          | Someone's info, also in the menu of their name                    |

@@ -265,6 +265,10 @@
       "title": "Troubleshooting",
       "about": "When something doesn't work"
     },
+    "feedback": {
+      "title": "Bugs and feature requests",
+      "about": "Report a problem or ask for something new"
+    },
     "blacklist": {
       "title": "Blacklist and appeals",
       "about": "When you or your server can't use the bot anymore"

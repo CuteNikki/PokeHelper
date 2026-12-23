@@ -14,6 +14,7 @@ describe('guideAt', () => {
     expect(guideAt('/dashboard/123/cases/4')).toBe('moderation');
     expect(guideAt('/dashboard/123/role-tools')).toBe('role-tools');
     expect(guideAt('/dashboard/me/birthday')).toBe('birthdays');
+    expect(guideAt('/dashboard/me/feedback/abc')).toBe('feedback');
     expect(guideAt('/dashboard/123')).toBe('dashboard');
     expect(guideAt('/dashboard/123/history')).toBe('dashboard');
     expect(guideAt('/dashboard/me/privacy')).toBe('dashboard');

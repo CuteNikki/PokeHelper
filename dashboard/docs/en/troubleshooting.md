@@ -36,4 +36,4 @@ Then its developers stopped you or the server from using it. [Blacklist and appe
 
 ## Still stuck?
 
-[Open an issue on GitHub](https://github.com/CuteNikki/PokeHelper/issues) and say which command you used and what it answered.
+Use `/feedback` and say which command you used and what it answered. [Bugs and feature requests](/docs/feedback) explains how it goes on. You can also [open an issue on GitHub](https://github.com/CuteNikki/PokeHelper/issues).

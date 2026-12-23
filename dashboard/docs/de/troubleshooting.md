@@ -36,4 +36,4 @@ Dann haben seine Entwickler dich oder den Server von ihm ausgeschlossen. In [Bla
 
 ## Es klappt immer noch nicht?
 
-[Erstell ein Issue auf GitHub](https://github.com/CuteNikki/PokeHelper/issues) und schreib, welchen Befehl du benutzt hast und was er geantwortet hat.
+Benutz `/feedback` und schreib, welchen Befehl du benutzt hast und was er geantwortet hat. In [Fehler und Wünsche](/docs/feedback) steht, wie es dann weitergeht. Du kannst auch [ein Issue auf GitHub erstellen](https://github.com/CuteNikki/PokeHelper/issues).

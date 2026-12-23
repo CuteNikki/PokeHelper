@@ -44,4 +44,4 @@ The [status page](/status) says, live.
 
 ## Where can I report a bug or ask for a feature?
 
-[Open an issue on GitHub](https://github.com/CuteNikki/PokeHelper/issues). For a bug, say which command you used and what it answered.
+With `/feedback` in Discord, or under [Feedback](/dashboard/me/feedback) on the website. For a bug, say which command you used and what it answered. You get a DM once there's an answer. [Bugs and feature requests](/docs/feedback) has more, and you can also [open an issue on GitHub](https://github.com/CuteNikki/PokeHelper/issues).

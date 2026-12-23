@@ -8,6 +8,8 @@ What's new in Poke Helper, newest first. Small fixes aren't listed.
 
 **Keep closed [tickets](/docs/tickets) in a category of their own.** Pick one under **Closed tickets go to**, and a ticket's channel moves there once it's closed, and back when it's opened again. And when a server or category is full, whoever tries to open a ticket is told so.
 
+**[Report bugs and request features](/docs/feedback).** Use `/feedback` in Discord, or **Feedback** in your settings on the website, to tell the developers what doesn't work or what you'd like the bot to do. You get a DM when they answer or when it's fixed or added, and can write back right there. Only you and they see it.
+
 **[Blacklist and appeals](/docs/blacklist).** Users and servers that abuse the bot can now be stopped from using it, for a while or for good. Whoever is on the blacklist is told why and until when, and can appeal once on the website. For a server, everyone who can manage it can do that. `/privacy` keeps working for everyone.
 
 ## December 22, 2026

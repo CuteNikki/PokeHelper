@@ -8,6 +8,8 @@ Was es Neues bei Poke Helper gibt, das Neueste zuerst. Kleine Fehlerbehebungen s
 
 **Geschlossene [Tickets](/docs/tickets) in einer eigenen Kategorie behalten.** Wähl eine bei **Geschlossene Tickets kommen in**, und der Kanal eines Tickets zieht dorthin um, sobald es geschlossen ist, und zurück, wenn es wieder geöffnet wird. Und ist ein Server oder eine Kategorie voll, erfährt das, wer ein Ticket öffnen will.
 
+**[Fehler melden und Funktionen wünschen](/docs/feedback).** Mit `/feedback` in Discord oder unter **Feedback** in deinen Einstellungen auf der Website sagst du den Entwicklern, was nicht klappt oder was du dir vom Bot wünschst. Du bekommst eine DM, wenn sie antworten oder wenn es behoben oder hinzugefügt ist, und kannst direkt dort zurückschreiben. Nur du und sie sehen es.
+
 **[Blacklist und Einspruch](/docs/blacklist).** Nutzer und Server, die den Bot missbrauchen, können jetzt von ihm ausgeschlossen werden, für eine Weile oder für immer. Wer auf der Blacklist steht, erfährt warum und bis wann, und kann auf der Website einmal Einspruch einlegen. Für einen Server können das alle, die ihn verwalten. `/privacy` geht weiterhin für alle.
 
 ## 22. Dezember 2026

@@ -44,4 +44,4 @@ Die [Statusseite](/status) zeigt es, live.
 
 ## Wo melde ich einen Fehler oder wünsche mir eine Funktion?
 
-[Öffne ein Issue auf GitHub](https://github.com/CuteNikki/PokeHelper/issues). Bei einem Fehler schreib dazu, welchen Befehl du benutzt hast und was er geantwortet hat.
+Mit `/feedback` in Discord oder unter [Feedback](/dashboard/me/feedback) auf der Website. Bei einem Fehler schreib dazu, welchen Befehl du benutzt hast und was er geantwortet hat. Du bekommst eine DM, sobald es eine Antwort gibt. Mehr steht in [Fehler und Wünsche](/docs/feedback), und du kannst auch [ein Issue auf GitHub öffnen](https://github.com/CuteNikki/PokeHelper/issues).
