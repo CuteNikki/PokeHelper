@@ -16,6 +16,7 @@ export function useActivity<T>(first: T, find: (query: string) => Promise<{ answ
 
   function load(query: string) {
     const ask = ++latest.current;
+    const { pathname } = window.location;
     startLoading(async () => {
       const result = await find(query).catch(() => ({ error: 'unavailable' }) as const);
       // An older one that comes back after a newer one isn't shown
@@ -24,7 +25,8 @@ export function useActivity<T>(first: T, find: (query: string) => Promise<{ answ
         toast.error(errorText(result.error));
         return;
       }
-      window.history.replaceState(window.history.state, '', `${window.location.pathname}${query && `?${query}`}`);
+      // Another page may have been opened while waiting, whose address stays
+      if (window.location.pathname === pathname) window.history.replaceState(window.history.state, '', `${pathname}${query && `?${query}`}`);
       setAnswer(result.answer);
     });
   }
