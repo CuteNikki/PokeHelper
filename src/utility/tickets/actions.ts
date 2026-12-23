@@ -78,6 +78,9 @@ function closedCategory(guild: Guild, ticket: TicketWithType): CategoryChannel |
   return category?.type === ChannelType.GuildCategory ? category : null;
 }
 
+/** Whether a channel is where closed tickets move to. A type without a place for them has none, also for a channel outside any category. */
+export const isWithClosed = (parentId: string | null, closedCategoryId: string | null) => closedCategoryId !== null && parentId === closedCategoryId;
+
 /** Move a ticket's channel, and what to say about it in the ticket if that didn't work. Threads stay under the panel's channel. */
 async function move(channel: TicketChannel, category: CategoryChannel | null, ticket: Ticket, t: Translate): Promise<string | null> {
   if (channel.type !== ChannelType.GuildText) return null;
@@ -194,8 +197,8 @@ export function reopenTicket(guild: Guild, ticketId: string, actor: GuildMember,
 
     const gt = guildTranslate(guild);
     // Back to where it was opened, unless someone moved it somewhere else themselves
-    const isAway = ticket.type && channel.parentId === ticket.type.closedCategoryId;
-    const notMoved = ticket.type && isAway ? await move(channel, ticketCategory(guild, ticket.type), ticket, gt) : null;
+    const notMoved =
+      ticket.type && isWithClosed(channel.parentId, ticket.type.closedCategoryId) ? await move(channel, ticketCategory(guild, ticket.type), ticket, gt) : null;
     await postTicketLog(
       guild,
       ticket.type,
