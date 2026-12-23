@@ -41,6 +41,7 @@ import { bannedAgain } from 'utility/moderation/tempBans';
 import { createResponse, messageOf, type ResponsePayload, sendError } from 'utility/response';
 import { settingsContext, type SettingsContext } from 'utility/settings';
 import { PRIVACY_POLICY_URL } from 'utility/site';
+import { removeTagCommands } from 'utility/tagCommands';
 import { ThemeColors } from 'utility/theme';
 
 /**
@@ -206,6 +207,7 @@ export async function deleteServerData(context: SettingsContext, t: Translate): 
   const guildId = context.guild!.id;
   await takeBackRoles(context.client, await getGivenRoles({ guildId }));
   const notLifted = await liftTempBans(context.guild!);
+  await removeTagCommands(context.guild!);
   // After a count that's being handled, so it doesn't save into what was just deleted
   await runCountingTask(guildId, () => deleteGuildData(guildId));
   forgetLogConfig(guildId);

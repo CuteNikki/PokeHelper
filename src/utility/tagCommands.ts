@@ -118,6 +118,16 @@ export async function removeTagHere(guild: Guild, tag: Tag) {
   );
 }
 
+/** Delete the commands of all of a server's tags, before the tags are, as nothing would know of them after. Failures are only logged. */
+export async function removeTagCommands(guild: Guild) {
+  for (const { name, commandId } of await getTagsWithCommand(guild.id)) {
+    if (!commandId) continue;
+    await removeCommand(guild, commandId).catch((error: unknown) =>
+      logger.warn(error, `Failed to delete the command of the tag ${name} in ${guild.name} (${guild.id})`),
+    );
+  }
+}
+
 /** Make the commands of a server's tags again that Discord doesn't have anymore, like after the bot was removed and added back. */
 export async function restoreTagCommands(guild: Guild) {
   const tags = await getTagsWithCommand(guild.id);
