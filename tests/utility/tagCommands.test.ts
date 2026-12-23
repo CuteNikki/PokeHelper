@@ -35,20 +35,28 @@ describe("a tag's own command", () => {
 describe('usedCommand', () => {
   const command = (name: string, devOnly = false) => [name, { options: { data: { name }, devOnly } }] as const;
   const commands = new Map([command('tag'), command('modmail'), command('reload', true)]) as unknown as ExtendedClient['commands'];
-  const used = (commandName: string, commandGuildId: string | null) => usedCommand(commands, { commandName, commandGuildId })?.options.data.name;
+  /** The command used with a name, where the server's tags have the command `tag-command`. */
+  const used = async (commandName: string, commandGuildId: string | null, commandId = 'tag-command') =>
+    (await usedCommand(commands, { commandName, commandGuildId, commandId }, (_, id) => Promise.resolve(id === 'tag-command')))?.options.data.name;
 
-  test("is the bot's own, or /tag for a server's", () => {
-    expect(used('modmail', null)).toBe('modmail');
-    expect(used('rules', '1')).toBe('tag');
-    expect(used('gone', null)).toBeUndefined();
+  test("is the bot's own, or /tag for a server's", async () => {
+    expect(await used('modmail', null)).toBe('modmail');
+    expect(await used('rules', '1')).toBe('tag');
+    expect(await used('gone', null)).toBeUndefined();
   });
 
-  test("is /tag for a tag's command that a newer one of the bot shares its name with", () => {
-    expect(used('modmail', '1')).toBe('tag');
+  test("is /tag for a tag's command that a newer one of the bot shares its name with, and only for that", async () => {
+    expect(await used('modmail', '1')).toBe('tag');
+    expect(await used('modmail', '1', 'another')).toBe('modmail');
   });
 
-  test("is the developers' on their server", () => {
-    expect(used('reload', '1')).toBe('reload');
+  test("is the bot's when the tags can't be read", async () => {
+    const failing = usedCommand(commands, { commandName: 'modmail', commandGuildId: '1', commandId: 'tag-command' }, () => Promise.reject(new Error('No')));
+    expect((await failing)?.options.data.name).toBe('modmail');
+  });
+
+  test("is the developers' on their server", async () => {
+    expect(await used('reload', '1')).toBe('reload');
   });
 });
 

@@ -10,7 +10,7 @@ import {
 
 import type { ExtendedClient } from 'classes/base/client';
 
-import { deleteTag, getTagByName, getTagsWithCommand, updateTag, type Tag } from 'database/tags';
+import { deleteTag, getTagByCommand, getTagByName, getTagsWithCommand, updateTag, type Tag } from 'database/tags';
 
 import { type CommandTranslations, loadCommandTranslations, localizeCommand } from 'utility/commandLocalization';
 import { isDiscordError } from 'utility/discord';
@@ -60,11 +60,21 @@ export function isBotCommand(names: Iterable<string>, name: string, translations
 
 /**
  * The bot's command that was used. A server's own commands are its tags', which /tag posts, also when the bot got a command with the same
- * name since. Only the developers' are the server's too without being a tag's.
+ * name since. Then the server's tags say which of the two it was.
  */
-export function usedCommand(commands: ExtendedClient['commands'], { commandName, commandGuildId }: Pick<CommandInteraction, 'commandName' | 'commandGuildId'>) {
+export async function usedCommand(
+  commands: ExtendedClient['commands'],
+  { commandName, commandGuildId, commandId }: Pick<CommandInteraction, 'commandName' | 'commandGuildId' | 'commandId'>,
+  findTag: (guildId: string, commandId: string) => Promise<unknown> = getTagByCommand,
+) {
   const command = commands.get(commandName);
-  return commandGuildId && !command?.options.devOnly ? commands.get(TAG_COMMAND) : command;
+  if (!commandGuildId || command?.options.devOnly) return command;
+  if (!command) return commands.get(TAG_COMMAND);
+  const tag = await findTag(commandGuildId, commandId).catch((error: unknown) => {
+    logger.error(error, `Failed to look for the tag of the command ${commandName} in guild ${commandGuildId}`);
+    return null;
+  });
+  return tag ? commands.get(TAG_COMMAND) : command;
 }
 
 const commandsRoute = (guild: Guild) => Routes.applicationGuildCommands(guild.client.application.id, guild.id);

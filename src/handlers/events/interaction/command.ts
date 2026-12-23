@@ -22,7 +22,7 @@ export default new Event({
     // Replies are in the user's language, while logs stay in English for developers
     const translate = getTranslate(interaction.locale);
 
-    const command = usedCommand(client.commands, interaction);
+    const command = await usedCommand(client.commands, interaction);
 
     // Likely still registered after being removed
     if (!command) {
