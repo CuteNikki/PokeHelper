@@ -1618,10 +1618,10 @@
     "compressed": "It's compressed, as it's too big for Discord otherwise. Most computers open it with a double click.",
     "user": {
       "title": "About you",
-      "description": "Your XP and what earned it, counting stats, birthday, friend codes, action counts, tickets and temporary voice channel settings, in every server",
+      "description": "Your XP and what earned it, counting stats, birthday, friend codes, action counts, tickets, modmail and temporary voice channel settings, in every server",
       "downloaded": "Here's everything stored about you, as a file only you can see.",
       "tooBig": "There's so much stored about you that the file is too big for Discord. Download it on [the website]({{url}}) instead.",
-      "confirm": "### Delete your data?\nYour XP and what earned it, counting stats, birthday, friend codes, action counts and saved voice channel settings are deleted in **every server**, and you're taken out of the giveaways you entered. Closed tickets you opened are deleted, and open ones lose your answers. Moderation cases about you and giveaways you started stay, as they're the servers' records. This can't be undone.",
+      "confirm": "### Delete your data?\nYour XP and what earned it, counting stats, birthday, friend codes, action counts and saved voice channel settings are deleted in **every server**, and you're taken out of the giveaways you entered. Closed tickets you opened and your closed modmail conversations are deleted, and open tickets lose your answers. Moderation cases about you and giveaways you started stay, as they're the servers' records. This can't be undone.",
       "deleted": "Your data is deleted. Using the bot again, like chatting where leveling is on, starts over from zero."
     },
     "website": {
@@ -1633,10 +1633,10 @@
     },
     "guild": {
       "title": "About {{name}}",
-      "description": "The server's settings, giveaways and tickets, and its members' levels, counting stats and moderation cases",
+      "description": "The server's settings, giveaways, tickets and modmail, and its members' levels, counting stats and moderation cases",
       "downloaded": "Here's everything stored about this server, as a file only you can see.",
       "tooBig": "There's so much stored about this server that the file is too big for Discord. Ask for it with the address in the [privacy policy]({{url}}).",
-      "confirm": "### Delete all data of {{name}}?\nEvery setting, role menu, built message, log setting, join channel and ticket panel, every giveaway and ticket, and everyone's levels, counting stats and moderation cases here are deleted, as if the bot was just added. Temporary bans that are still running are lifted now, as nothing would lift them later. This can't be undone.",
+      "confirm": "### Delete all data of {{name}}?\nEvery setting, role menu, built message, log setting, join channel and ticket panel, every giveaway, ticket and modmail conversation, and everyone's levels, counting stats and moderation cases here are deleted, as if the bot was just added. Temporary bans that are still running are lifted now, as nothing would lift them later. This can't be undone.",
       "deleted": "All data of this server is deleted. Every feature is back to how it was when the bot was added.",
       "bansNotLifted_one": "I couldn't lift {{count}} temporary ban, so it lasts for good now. You can lift it under Bans in the server settings.",
       "bansNotLifted_other": "I couldn't lift {{count}} temporary bans, so they last for good now. You can lift them under Bans in the server settings."
