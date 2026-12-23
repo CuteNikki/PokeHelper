@@ -25,7 +25,7 @@ import {
   updateTalk,
 } from 'database/modmail';
 
-import { findMember, isDiscordError } from 'utility/discord';
+import { findMember, isDiscordError, isDmRefused } from 'utility/discord';
 import { HOUR, SECOND } from 'utility/duration';
 import { guildTranslate, type Translate } from 'utility/i18next';
 import { logger } from 'utility/logger';
@@ -115,7 +115,7 @@ export function startTalk(
       markThreadOpen(thread.id);
       return { talk, isNew: true };
     } catch (error) {
-      const dmsClosed = isDiscordError(error, RESTJSONErrorCodes.CannotSendMessagesToThisUser);
+      const dmsClosed = isDmRefused(error);
       const isFull = isDiscordError(error, RESTJSONErrorCodes.MaximumActiveThreads);
       if (!dmsClosed && !isFull) logger.error(error, `Failed to start modmail #${number} in guild ${guild.id}`);
       await discard(guild, message.id, channel.id, talk);
@@ -180,7 +180,7 @@ export async function writeToMember(staff: GuildMember, user: User, text: string
     const hint = isNew ? [...(modmailNotice(t('modmail.write.answerHere'), 'info').components ?? []), leaveRow(talk, t)] : [];
     await user.send({ ...message, components: [...message.components, ...hint], allowedMentions: { parse: [] } });
   } catch (error) {
-    const dmsClosed = isDiscordError(error, RESTJSONErrorCodes.CannotSendMessagesToThisUser);
+    const dmsClosed = isDmRefused(error);
     if (!dmsClosed) logger.error(error, `Failed to write to ${user.id} from guild ${guild.id}`);
     if (isNew) await discard(guild, talk.threadId, talk.channelId, talk);
     return { problem: dmsClosed ? 'dmsClosed' : 'failed' };

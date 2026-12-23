@@ -1,8 +1,8 @@
-import { type AnyThreadChannel, type Client, escapeMarkdown, type Guild, type Message, RESTJSONErrorCodes, subtext } from 'discord.js';
+import { type AnyThreadChannel, type Client, escapeMarkdown, type Guild, type Message, subtext } from 'discord.js';
 
 import { forgetTalkMessages, getMessageByDm, getMessageInThread, type GuildModmail, type ModmailTalk, recordTalkMessage } from 'database/modmail';
 
-import { fetchChannel, isDiscordError } from 'utility/discord';
+import { fetchChannel, isDmRefused } from 'utility/discord';
 import { guildTranslate } from 'utility/i18next';
 import { logger } from 'utility/logger';
 import { componentsOf, downloadFiles, isNote, postOf, readMessage } from 'utility/modmail/content';
@@ -86,7 +86,7 @@ export async function passToMember(guild: Guild, talk: ModmailTalk, config: Pick
     await recordTalkMessage({ talkId: talk.id, threadMessageId: message.id, dmMessageId: sent.id, fromMember: false }, message.createdAt);
     await mark(message, 'sent');
   } catch (error) {
-    const refused = isDiscordError(error, RESTJSONErrorCodes.CannotSendMessagesToThisUser);
+    const refused = isDmRefused(error);
     if (!refused) logger.error(error, `Failed to send a message of modmail #${talk.number} in guild ${guild.id}`);
     await mark(message, 'failed');
     await message.reply(modmailNotice(t(refused ? 'modmail.message.dmsClosed' : 'modmail.message.notSent'), 'error')).catch(() => null);

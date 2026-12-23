@@ -1,10 +1,22 @@
-import { type Channel, type Client, DiscordAPIError, type Guild, type GuildMember, type PermissionsString, RESTJSONErrorCodes } from 'discord.js';
+import {
+  CannotSendMessagesToThisUserErrorCodes,
+  type Channel,
+  type Client,
+  DiscordAPIError,
+  type Guild,
+  type GuildMember,
+  type PermissionsString,
+  RESTJSONErrorCodes,
+} from 'discord.js';
 
 import type { Translate } from 'utility/i18next';
 
 /** Whether an error is Discord answering with one of these codes, like UnknownMessage for a message that was deleted. */
 export const isDiscordError = (error: unknown, ...codes: RESTJSONErrorCodes[]) =>
   error instanceof DiscordAPIError && codes.includes(error.code as RESTJSONErrorCodes);
+
+/** Whether an error says that someone doesn't take DMs from the bot: they turned them off, blocked it, or share no server with it anymore. */
+export const isDmRefused = (error: unknown) => isDiscordError(error, ...CannotSendMessagesToThisUserErrorCodes);
 
 /** Whether an error says a message is gone, deleted itself or with its channel. */
 export const isMessageGone = (error: unknown) => isDiscordError(error, RESTJSONErrorCodes.UnknownMessage, RESTJSONErrorCodes.UnknownChannel);
