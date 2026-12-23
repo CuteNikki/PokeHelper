@@ -48,7 +48,9 @@ export default new Command({
     await interaction.deferReply();
     // What's typed doesn't have to be one of the suggestions, so a round's name is fine too
     const typed = interaction.options.getString('period') ?? ALL_TIME;
-    const named = (await getRounds(interaction.guildId)).find((round) => roundName(round, t).toLowerCase() === typed.trim().toLowerCase());
+    // Not for all-time, which a round could be called too
+    const named =
+      typed === ALL_TIME ? undefined : (await getRounds(interaction.guildId)).find((round) => roundName(round, t).toLowerCase() === typed.trim().toLowerCase());
     const view = {
       page: interaction.options.getInteger('page') || 1,
       sortOrder: 'desc' as const,
