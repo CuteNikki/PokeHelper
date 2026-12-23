@@ -25,7 +25,8 @@ export async function runModmailAutoCloseJob(client: Client<true>) {
       await updateTalk(talk.id, { warnedAt: new Date(now) });
       const warning = modmailNotice(guildTranslate(guild)('modmail.autoClose.warning', { time: time(due.closesAt, TimestampStyles.RelativeTime) }), 'warning');
       const thread = await findThread(client, talk);
-      await thread?.send(warning);
+      // The member is warned also when the staff can't be, like in a thread they locked
+      await thread?.send(warning).catch((error: unknown) => logger.warn(error, `Couldn't warn the staff about modmail #${talk.number}`));
       const user = await client.users.fetch(talk.userId);
       await user.send(warning).catch((error: unknown) => logger.debug(error, `Couldn't warn ${talk.userId} about modmail #${talk.number}`));
     } catch (error) {
