@@ -214,8 +214,8 @@ export type BlacklistState = 'active' | 'appeals' | 'over';
 /** How an entry was ended before it ran out: by hand, by a new one, or after an appeal. */
 export type BlacklistEnding = 'lifted' | 'replaced' | 'appealed';
 
-/** Someone in the blacklist, whoever it's about or a developer who did it. Left out of the list for those Discord doesn't know anymore. */
-export interface BlacklistPerson {
+/** Someone on the developers' pages, like whoever a blacklist entry is about. Left out of lists for those Discord doesn't know anymore. */
+export interface AdminPerson {
   id: string;
   username: string;
   name: string;
@@ -264,7 +264,7 @@ export interface BlacklistAnswer {
   total: number;
   page: number;
   pages: number;
-  people: BlacklistPerson[];
+  people: AdminPerson[];
   limits: BlacklistLimits;
 }
 
@@ -282,7 +282,7 @@ export interface BlacklistEntryAnswer extends BlacklistSummary {
   appealAnswer: string | null;
   /** The newest of the other entries about them. */
   others: BlacklistSummary[];
-  people: BlacklistPerson[];
+  people: AdminPerson[];
   limits: BlacklistLimits;
 }
 

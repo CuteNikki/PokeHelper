@@ -1,6 +1,6 @@
 'use client';
 
-import type { ApiErrorCode, BlacklistEntryAnswer, BlacklistKind, BlacklistPerson } from 'bot/api';
+import type { ApiErrorCode, BlacklistEntryAnswer, BlacklistKind } from 'bot/api';
 import { Check, Clock, OctagonX, Trash2, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId, useState, useTransition } from 'react';
@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 
 import { deleteEntry, denyAppeal, findEntry, liftEntry, saveEntryEnd, saveEntryReason } from '@/app/dashboard/admin/blacklist/actions';
 import { EndPicker, EntryRow, entryStateOf, isRunning, KIND_ICONS, targetNameOf, useEndPicker } from '@/components/blacklist/shared';
+import { Named, Person } from '@/components/admin/person';
 import { useWhen } from '@/components/cases/shared';
 import { PageHeader } from '@/components/page-header';
 import { SaveBar } from '@/components/save-bar';
@@ -78,39 +79,6 @@ function Layout({ facts, appeal, running, kind, reason, others, remove, idOf }: 
         </Setting>
       </Section>
     </div>
-  );
-}
-
-/** A name with a picture and what's under it, like someone's username and ID. */
-function Named({ picture, name, details }: { picture: React.ReactNode; name: string; details: string }) {
-  return (
-    <span className='flex min-w-0 items-center gap-2 text-sm'>
-      {picture}
-      <span className='grid min-w-0'>
-        <span className='truncate font-medium'>{name}</span>
-        <span className='text-xs wrap-anywhere text-muted-foreground'>{details}</span>
-      </span>
-    </span>
-  );
-}
-
-/** Someone with their picture, name and ID, or their ID alone for those Discord doesn't know anymore. */
-function Person({ people, userId }: { people: BlacklistPerson[]; userId: string }) {
-  const t = useTranslations('blacklistPage');
-  const person = people.find((entry) => entry.id === userId);
-  return (
-    <Named
-      picture={
-        person ? (
-          // eslint-disable-next-line @next/next/no-img-element -- Discord already has it in this size
-          <img src={person.avatar} alt='' className='size-6 shrink-0 rounded-full' />
-        ) : (
-          <span className='size-6 shrink-0 rounded-full bg-muted' />
-        )
-      }
-      name={person?.name ?? userId}
-      details={person ? `@${person.username} · ${userId}` : t('unknownUser')}
-    />
   );
 }
 

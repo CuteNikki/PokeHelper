@@ -1,11 +1,16 @@
 import {
+  ActionRowBuilder,
   AttachmentBuilder,
   type BaseMessageOptions,
+  ButtonBuilder,
+  ButtonStyle,
   ContainerBuilder,
   MediaGalleryBuilder,
   type Message,
   MessageFlags,
   type RepliableInteraction,
+  SeparatorBuilder,
+  SeparatorSpacingSize,
   TextDisplayBuilder,
 } from 'discord.js';
 import { t } from 'i18next';
@@ -30,6 +35,20 @@ export const createResponse = (content: string, kind: ResponseKind = 'info'): Re
   components: [new ContainerBuilder().setAccentColor(ThemeColors[kind]).addTextDisplayComponents(new TextDisplayBuilder().setContent(content))],
   flags: [MessageFlags.IsComponentsV2],
 });
+
+/** A Components V2 message of parts below each other with a divider between them, and buttons under them. Its mentions don't ping anyone. */
+export function dividedMessage(color: number, parts: string[], buttons: ButtonBuilder[] = []): ResponsePayload {
+  const container = new ContainerBuilder().setAccentColor(color);
+  for (const [index, part] of parts.entries()) {
+    if (index > 0) container.addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small));
+    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(part));
+  }
+  if (buttons.length > 0) container.addActionRowComponents(new ActionRowBuilder<ButtonBuilder>().addComponents(buttons));
+  return quietMessageOf(container);
+}
+
+/** A button that opens a page, like one of the website. */
+export const linkButton = (label: string, url: string) => new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel(label).setURL(url);
 
 /** A picture with a description for screen readers. Returns the gallery to put in the message and the file to send with it. */
 export function imageWithDescription(name: string, image: Buffer, description: string) {

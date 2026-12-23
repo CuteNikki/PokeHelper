@@ -16,7 +16,7 @@ import {
 
 import { buildAppealDm, buildLeftDm, buildServerNotice, buildUserNotice } from 'utility/blacklistMessages';
 import { CONFIRM_CUSTOM_ID_PREFIX } from 'utility/confirm';
-import { getDeveloperIds } from 'utility/developers';
+import { dmTranslate, sendDm, tellDevelopers } from 'utility/directMessages';
 import { HOUR, SECOND } from 'utility/duration';
 import { guildTranslate, type Translate } from 'utility/i18next';
 import { logger } from 'utility/logger';
@@ -83,9 +83,6 @@ export function blacklistProblem(interaction: BaseInteraction, t: Translate): Re
   return interaction.guildId && isBlacklistedServer(interaction.guildId) ? buildServerNotice(t) : null;
 }
 
-/** DMs don't say someone's language, so it's guessed from a server they're on. */
-const dmTranslate = (client: Client, userId: string) => guildTranslate(client.guilds.cache.find(({ members }) => members.cache.has(userId)));
-
 /** Tell someone on it that what they wrote isn't passed on, unless they were told a while ago. */
 export async function refuseMessage(message: Message) {
   const { author, client, guild } = message;
@@ -100,9 +97,7 @@ export async function refuseMessage(message: Message) {
 async function tellOwner(guild: Guild) {
   const entry = activeEntry('server', guild.id);
   if (!entry || takeCooldown('blacklist-left', guild.id, NOTICE_COOLDOWN / SECOND) !== null) return;
-  await guild.client.users
-    .send(guild.ownerId, buildLeftDm(guild, entry, guildTranslate(guild)))
-    .catch((error: unknown) => logger.debug(error, `Couldn't tell the owner of ${guild.id} that it's on the blacklist`));
+  await sendDm(guild.client, guild.ownerId, buildLeftDm(guild, entry, guildTranslate(guild)));
 }
 
 /** Leave a server on the blacklist. One that can't be left right now is left by the next {@link runBlacklistJob}. */
@@ -153,14 +148,7 @@ export const liftBlacklist = (id: string, moderatorId: string, reason: string | 
 /** Send an appeal, and tell the bot's developers about it. Returns whether it was sent, as there's only one per entry. */
 export async function appealBlacklist(client: Client<true>, entry: BlacklistEntry, authorId: string, text: string) {
   if (!(await setBlacklistAppeal(entry.id, authorId, text))) return false;
-  const developers = await getDeveloperIds(client).catch(() => new Set<string>());
-  await Promise.all(
-    [...developers].map((developerId) =>
-      client.users
-        .send(developerId, buildAppealDm(entry, authorId, text, dmTranslate(client, developerId)))
-        .catch((error: unknown) => logger.debug(error, `Couldn't tell ${developerId} about an appeal`)),
-    ),
-  );
+  await tellDevelopers(client, (t) => buildAppealDm(entry, authorId, text, t));
   return true;
 }
 

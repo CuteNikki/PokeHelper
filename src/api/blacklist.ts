@@ -1,18 +1,10 @@
 import { type Client, RESTJSONErrorCodes } from 'discord.js';
 
 import { requireDeveloper } from 'api/admin';
+import { peopleOf, searchFor } from 'api/adminPeople';
 import { asBoolean, asFields, asOneOf, asSnowflake, asText, orNull } from 'api/content';
 import { ApiError } from 'api/error';
-import type {
-  BlacklistAnswer,
-  BlacklistEntryAnswer,
-  BlacklistInput,
-  BlacklistKind,
-  BlacklistPerson,
-  BlacklistSummary,
-  MyBlacklistAnswer,
-  MyBlacklistEntry,
-} from 'api/types';
+import type { BlacklistAnswer, BlacklistEntryAnswer, BlacklistInput, BlacklistKind, BlacklistSummary, MyBlacklistAnswer, MyBlacklistEntry } from 'api/types';
 
 import {
   BLACKLIST_STATES,
@@ -42,8 +34,6 @@ import { isDiscordError } from 'utility/discord';
 import { DAY } from 'utility/duration';
 import { clampPage } from 'utility/pagination';
 
-/** How big their pictures are asked for, twice the size they're shown in, for sharp screens. */
-const AVATAR_SIZE = 64;
 /** How many entries a page of the list shows. */
 const LIST_PAGE_SIZE = 20;
 /** How many other entries about the same user or server an entry's page shows. */
@@ -84,31 +74,25 @@ const summaryOf = (entry: BlacklistEntry): BlacklistSummary => ({
   appealDeniedAt: entry.appealDeniedAt?.getTime() ?? null,
 });
 
-/** The users entries are about and the developers who made or ended them, without those Discord doesn't know anymore. */
-async function peopleOf(client: Client<true>, entries: BlacklistEntry[]): Promise<BlacklistPerson[]> {
-  const ids = entries.flatMap(({ kind, targetId, moderatorId, endedById, appealedById, appealDeniedById }) =>
-    [kind === 'user' ? targetId : null, moderatorId, endedById, appealedById, appealDeniedById].filter((id) => id !== null),
+/** The users entries are about and the developers who made or ended them. */
+const peopleIn = (client: Client<true>, entries: BlacklistEntry[]) =>
+  peopleOf(
+    client,
+    entries.flatMap(({ kind, targetId, moderatorId, endedById, appealedById, appealDeniedById }) => [
+      kind === 'user' ? targetId : null,
+      moderatorId,
+      endedById,
+      appealedById,
+      appealDeniedById,
+    ]),
   );
-  const users = await Promise.all([...new Set(ids)].map((id) => client.users.fetch(id).catch(() => null)));
-  return users.flatMap((user) =>
-    user ? [{ id: user.id, username: user.username, name: user.displayName, avatar: user.displayAvatarURL({ size: AVATAR_SIZE }) }] : [],
-  );
-}
 
 /** A page of the entries, newest first, in one state or all, found by a part of an ID or name. Pages count from 1. */
 export async function getBlacklistPage(client: Client<true>, userId: string, params: URLSearchParams): Promise<BlacklistAnswer> {
   await requireDeveloper(client, userId);
   const asked = params.get('state');
   const state = asked ? asOneOf(BLACKLIST_STATES)(asked) : null;
-  const text = (params.get('search') ?? '').trim().slice(0, MAX_SEARCH);
-  const query = text.toLowerCase();
-  // Users' names aren't stored, so they're found by name among those the bot knows
-  const search = text
-    ? {
-        text,
-        userIds: client.users.cache.filter((user) => [user.username, user.displayName].some((name) => name.toLowerCase().includes(query))).map(({ id }) => id),
-      }
-    : null;
+  const search = searchFor(client, params.get('search'), MAX_SEARCH);
   const { counts } = await listBlacklistEntries(state, search, 0, 0);
   const total = state ? counts[state] : counts.active + counts.over;
   const { page, pages } = clampPage(Number(params.get('page') ?? 1) - 1, total, LIST_PAGE_SIZE);
@@ -116,12 +100,12 @@ export async function getBlacklistPage(client: Client<true>, userId: string, par
   return {
     entries: entries.map(summaryOf),
     state,
-    search: text,
+    search: search?.text ?? '',
     counts,
     total,
     page: page + 1,
     pages,
-    people: await peopleOf(client, entries),
+    people: await peopleIn(client, entries),
     limits: LIMITS,
   };
 }
@@ -140,7 +124,7 @@ async function answerOf(client: Client<true>, id: string): Promise<BlacklistEntr
     appealDeniedById: entry.appealDeniedById,
     appealAnswer: entry.appealAnswer,
     others: others.map(summaryOf),
-    people: await peopleOf(client, [entry, ...others]),
+    people: await peopleIn(client, [entry, ...others]),
     limits: LIMITS,
   };
 }

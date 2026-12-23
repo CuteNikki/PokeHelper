@@ -881,6 +881,7 @@
     "ModerateMembers": "Moderate Members"
   },
   "admin": {
+    "unknownUser": "Discord doesn't know them anymore",
     "title": "Admin",
     "onlyDevelopers": "Only for developers",
     "servers": {
@@ -990,7 +991,6 @@
       "replaced": "Replaced by a new entry {time}",
       "appealed": "Ended after an appeal {time}"
     },
-    "unknownUser": "Discord doesn't know them anymore",
     "unknownServer": "The bot was never on it",
     "unknownModerator": "Unknown, they deleted their data",
     "list": {

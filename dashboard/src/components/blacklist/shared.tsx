@@ -1,6 +1,6 @@
 'use client';
 
-import type { BlacklistEnding, BlacklistKind, BlacklistPerson, BlacklistSummary } from 'bot/api';
+import type { AdminPerson, BlacklistEnding, BlacklistKind, BlacklistSummary } from 'bot/api';
 import { cn } from 'cn';
 import { type LucideIcon, Server, UserRound } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
@@ -29,11 +29,11 @@ export const isRunning = (state: EntryState) => state === 'active' || state === 
 const TONES: Record<EntryState, Tone> = { active: 'bad', appealWaiting: 'open', appealed: 'good', lifted: 'idle', replaced: 'idle', ranOut: 'idle' };
 
 /** Who or what an entry is about, by name, or by ID when nobody knows it. */
-export const targetNameOf = ({ kind, targetId, serverName }: BlacklistSummary, people: BlacklistPerson[]) =>
+export const targetNameOf = ({ kind, targetId, serverName }: BlacklistSummary, people: AdminPerson[]) =>
   (kind === 'server' ? serverName : people.find((person) => person.id === targetId)?.name) ?? targetId;
 
 /** An entry in a list, which opens its page. */
-export function EntryRow({ entry, people, now }: { entry: BlacklistSummary; people: BlacklistPerson[]; now: number }) {
+export function EntryRow({ entry, people, now }: { entry: BlacklistSummary; people: AdminPerson[]; now: number }) {
   const t = useTranslations('blacklistPage');
   const format = useFormatter();
   const timeZone = useTimeZone();

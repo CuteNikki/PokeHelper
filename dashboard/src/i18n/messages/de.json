@@ -881,6 +881,7 @@
     "ModerateMembers": "Mitglieder in den Timeout schicken"
   },
   "admin": {
+    "unknownUser": "Discord kennt die Person nicht mehr",
     "title": "Admin",
     "onlyDevelopers": "Nur für Entwickler",
     "servers": {
@@ -990,7 +991,6 @@
       "replaced": "Durch neuen Eintrag ersetzt {time}",
       "appealed": "Nach Einspruch beendet {time}"
     },
-    "unknownUser": "Discord kennt die Person nicht mehr",
     "unknownServer": "Der Bot war nie darauf",
     "unknownModerator": "Unbekannt, die Person hat ihre Daten gelöscht",
     "list": {

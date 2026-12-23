@@ -1,4 +1,5 @@
 import { prisma } from 'database/index';
+import { escapeWildcards } from 'database/search';
 
 import type { BlacklistEnding, BlacklistEntry, BlacklistKind, Prisma } from 'generated/prisma/client';
 
@@ -28,9 +29,6 @@ export interface BlacklistSearch {
   text: string;
   userIds: string[];
 }
-
-/** Prisma passes these on as wildcards, while someone looking for them means the characters. */
-const escapeWildcards = (text: string) => text.replace(/[\\%_]/g, '\\$&');
 
 /** A page of the entries, newest first, in one state or all, with how many there are in each for the same search. */
 export async function listBlacklistEntries(state: BlacklistState | null, search: BlacklistSearch | null, skip: number, take: number, now = new Date()) {
