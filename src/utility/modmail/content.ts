@@ -32,11 +32,16 @@ export interface PassedMessage {
 
 type SourceFile = Pick<Attachment, 'name' | 'url' | 'size' | 'spoiler' | 'contentType'>;
 
+/** What the name of a file starts with to be hidden until it's clicked, which is the only way to say so in a message without components. */
+const SPOILER_PREFIX = 'SPOILER_';
+
 /** A name Discord finds the file by in the message, different from the others'. */
-function uniqueName(name: string, taken: Set<string>): string {
-  const safe = name.replace(/[^\w.-]+/g, '_') || 'file';
-  let unique = safe;
-  for (let count = 2; taken.has(unique); count++) unique = `${count}-${safe}`;
+function uniqueName(name: string, spoiler: boolean, taken: Set<string>): string {
+  const plain = name.startsWith(SPOILER_PREFIX) ? name.slice(SPOILER_PREFIX.length) : name;
+  const safe = plain.replace(/[^\w.-]+/g, '_') || 'file';
+  const prefix = spoiler ? SPOILER_PREFIX : '';
+  let unique = `${prefix}${safe}`;
+  for (let count = 2; taken.has(unique); count++) unique = `${prefix}${count}-${safe}`;
   taken.add(unique);
   return unique;
 }
@@ -54,7 +59,7 @@ export function sortFiles(attachments: SourceFile[], room: number = DiscordLimit
     }
     left -= attachment.size;
     files.push({
-      name: uniqueName(attachment.name, names),
+      name: uniqueName(attachment.name, attachment.spoiler, names),
       url: attachment.url,
       spoiler: attachment.spoiler,
       media: /^(image|video)\//.test(attachment.contentType ?? ''),

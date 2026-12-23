@@ -42,6 +42,12 @@ describe('sortFiles', () => {
     for (const { name } of files) expect(name).toMatch(/^[\w.-]+$/);
   });
 
+  test('keeps spoilers hidden, which only the start of a name does in a message without components', () => {
+    const hidden = { ...file('SPOILER_image.png'), spoiler: true };
+    const { files } = sortFiles([hidden, hidden, { ...file('image.png'), spoiler: true }, file('image.png')]);
+    expect(files.map(({ name }) => name)).toEqual(['SPOILER_image.png', 'SPOILER_2-image.png', 'SPOILER_3-image.png', 'image.png']);
+  });
+
   test('tells pictures and videos from other files', () => {
     const { files } = sortFiles([file('a.png'), file('b.mp4', 1, 'video/mp4'), file('c.pdf', 1, 'application/pdf'), file('d', 1, null)]);
     expect(files.map(({ media }) => media)).toEqual([true, true, false, false]);
