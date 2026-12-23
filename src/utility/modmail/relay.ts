@@ -147,11 +147,17 @@ export async function carryMemberDeletion(client: Client, dmMessageId: string) {
 /** Messages were deleted in a thread, so the ones the member got from the staff are deleted too. A bot can't delete the member's own. */
 export async function carryThreadDeletion(client: Client, threadMessageIds: string[]) {
   for (const id of threadMessageIds) {
-    const saved = await getMessageInThread(id);
-    if (!saved) continue;
-    await forgetTalkMessages([id]);
-    if (saved.fromMember || saved.talk.status !== 'open') continue;
-    const dm = await (await client.users.fetch(saved.talk.userId)).createDM();
-    await dm.messages.delete(saved.dmMessageId).catch((error: unknown) => logger.warn(error, `Failed to delete the modmail message ${saved.dmMessageId}`));
+    // Each on its own, so one that fails doesn't keep the others
+    try {
+      const saved = await getMessageInThread(id);
+      if (!saved) continue;
+      if (!saved.fromMember && saved.talk.status === 'open') {
+        const dm = await (await client.users.fetch(saved.talk.userId)).createDM();
+        await dm.messages.delete(saved.dmMessageId);
+      }
+      await forgetTalkMessages([id]);
+    } catch (error) {
+      logger.warn(error, `Failed to carry over the deletion of the modmail message ${id}`);
+    }
   }
 }
