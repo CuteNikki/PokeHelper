@@ -3,8 +3,6 @@
 import type { BlacklistAnswer, BlacklistState } from 'bot/api';
 import { Plus, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useRef, useState, useTransition } from 'react';
-import { toast } from 'sonner';
 
 import { findEntries } from '@/app/dashboard/admin/blacklist/actions';
 import { NewEntryDialog } from '@/components/blacklist/new-entry-dialog';
@@ -19,14 +17,12 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/in
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useClock } from '@/hooks/use-clock';
-import { useErrorText } from '@/hooks/use-error-text';
+import { useFilteredList } from '@/hooks/use-filtered-list';
 
 /** The filter's value for all of them, which the bot gets as no state. */
 const ALL = 'all';
 const STATES: BlacklistState[] = ['active', 'appeals', 'over'];
 const FILTER_WIDTH = 'w-full sm:w-52';
-/** How long typing pauses before the search is sent. */
-const SEARCH_DELAY = 400;
 
 function Layout({ action, tools, children }: { action: React.ReactNode; tools: React.ReactNode; children: React.ReactNode }) {
   const t = useTranslations('blacklistPage');
@@ -46,42 +42,12 @@ function Layout({ action, tools, children }: { action: React.ReactNode; tools: R
 /** Every time someone or a server was put on the blacklist, newest first, a page at a time. Each opens its own page. */
 export function BlacklistPage({ blacklist }: { blacklist: BlacklistAnswer }) {
   const t = useTranslations('blacklistPage.list');
-  const errorOf = useErrorText();
-  const [answer, setAnswer] = useState(blacklist);
-  const [search, setSearch] = useState(blacklist.search);
-  const [isLoading, startLoading] = useTransition();
   const now = useClock();
-  const latest = useRef(0);
-  // The state asked for last, which what's typed while its entries load is searched in
-  const asked = useRef(blacklist.state);
-
-  function load(state: BlacklistState | null, text: string, page: number) {
-    const ask = ++latest.current;
-    asked.current = state;
-    startLoading(async () => {
-      const result = await findEntries({ state, search: text.trim(), page }).catch(() => ({ error: 'unavailable' }) as const);
-      // An older search that comes back after a newer one isn't shown
-      if (ask !== latest.current) return;
-      if ('error' in result) {
-        asked.current = answer.state;
-        toast.error(errorOf(result.error));
-      } else setAnswer(result.answer);
-    });
-  }
-
-  // Searched once typing pauses, from the first page, as the entries on the page shown would be others
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  function type(text: string) {
-    setSearch(text);
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => load(asked.current, text, 1), SEARCH_DELAY);
-  }
-
-  /** Another state, with what's typed, so that isn't searched for again after. */
-  function pickState(picked: BlacklistState | null) {
-    clearTimeout(timer.current);
-    load(picked, search, 1);
-  }
+  const { answer, search, isLoading, type, pick, turnTo } = useFilteredList({
+    loaded: blacklist,
+    filterOf: ({ state }) => state,
+    find: (state, text, page) => findEntries({ state, search: text, page }),
+  });
 
   return (
     <Layout
@@ -94,7 +60,7 @@ export function BlacklistPage({ blacklist }: { blacklist: BlacklistAnswer }) {
             </InputGroupAddon>
             <InputGroupInput value={search} onChange={(event) => type(event.target.value)} placeholder={t('search')} aria-label={t('search')} />
           </InputGroup>
-          <Select value={answer.state ?? ALL} disabled={isLoading} onValueChange={(value) => pickState(value === ALL ? null : (value as BlacklistState))}>
+          <Select value={answer.state ?? ALL} disabled={isLoading} onValueChange={(value) => pick(value === ALL ? null : (value as BlacklistState))}>
             <SelectTrigger aria-label={t('filter')} className={FILTER_WIDTH}>
               <SelectValue />
             </SelectTrigger>
@@ -117,9 +83,7 @@ export function BlacklistPage({ blacklist }: { blacklist: BlacklistAnswer }) {
           footer={
             <div className='flex min-h-8 flex-wrap items-center justify-between gap-2'>
               <p className='text-xs text-muted-foreground tabular-nums'>{t('total', { count: answer.total })}</p>
-              {answer.pages > 1 && (
-                <PageNumbers page={answer.page} pages={answer.pages} disabled={isLoading} onPick={(page) => load(answer.state, answer.search, page)} />
-              )}
+              {answer.pages > 1 && <PageNumbers page={answer.page} pages={answer.pages} disabled={isLoading} onPick={turnTo} />}
             </div>
           }
         >
@@ -135,27 +99,29 @@ export function BlacklistPage({ blacklist }: { blacklist: BlacklistAnswer }) {
 export function BlacklistSkeleton() {
   const t = useTranslations('blacklistPage');
   return (
-    <Layout
-      action={
-        <Button variant='outline' className='shrink-0' disabled>
-          <Plus />
-          {t('new.button')}
-        </Button>
-      }
-      tools={
-        <>
-          <Skeleton className='h-8 min-w-0 flex-1 basis-48 rounded-lg' />
-          <Skeleton className={`h-8 rounded-lg ${FILTER_WIDTH}`} />
-        </>
-      }
-    >
-      <ItemListSkeleton
-        footer={
-          <div className='flex min-h-8 items-center'>
-            <Skeleton className='h-3 w-24' />
-          </div>
+    <div aria-busy>
+      <Layout
+        action={
+          <Button variant='outline' className='shrink-0' disabled>
+            <Plus />
+            {t('new.button')}
+          </Button>
         }
-      />
-    </Layout>
+        tools={
+          <>
+            <Skeleton className='h-8 min-w-0 flex-1 basis-48 rounded-lg' />
+            <Skeleton className={`h-8 rounded-lg ${FILTER_WIDTH}`} />
+          </>
+        }
+      >
+        <ItemListSkeleton
+          footer={
+            <div className='flex min-h-8 items-center'>
+              <Skeleton className='h-3 w-24' />
+            </div>
+          }
+        />
+      </Layout>
+    </div>
   );
 }

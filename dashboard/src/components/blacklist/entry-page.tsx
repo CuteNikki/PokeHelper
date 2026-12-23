@@ -13,6 +13,7 @@ import { useWhen } from '@/components/cases/shared';
 import { PageHeader } from '@/components/page-header';
 import { SaveBar } from '@/components/save-bar';
 import { DeleteItem } from '@/components/settings/delete-item';
+import { Facts } from '@/components/settings/facts';
 import { ItemList } from '@/components/settings/item-list';
 import { ListSetting, SETTINGS_PAGE } from '@/components/settings/list-setting';
 import { Section, Setting } from '@/components/settings/section';
@@ -51,15 +52,7 @@ function Layout({ facts, appeal, running, kind, reason, others, remove, idOf }: 
   return (
     <div className={SETTINGS_PAGE}>
       <Section title={t('sections.entry')}>
-        {/* Below each other on phones, where an ID next to its label takes several lines */}
-        <dl className='grid grid-cols-1 gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_minmax(0,1fr)]'>
-          {Object.entries(facts).map(([key, value]) => (
-            <div key={key} className='grid sm:col-span-2 sm:grid-cols-subgrid'>
-              <dt className='text-muted-foreground'>{t(`facts.${key as Fact}`)}</dt>
-              <dd className='min-w-0 wrap-anywhere'>{value}</dd>
-            </div>
-          ))}
-        </dl>
+        <Facts facts={Object.entries(facts).map(([key, value]) => ({ key, label: t(`facts.${key as Fact}`), value }))} />
       </Section>
       {appeal}
       <Section title={t('sections.reason')}>
