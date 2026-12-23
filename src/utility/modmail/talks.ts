@@ -228,10 +228,17 @@ export async function closeTalk(client: Client, talkId: string, by: string | nul
   if (!guild) return true;
 
   const t = guildTranslate(guild);
-  const config = await getGuildModmail(guild.id);
-  const [user, blocked] = await Promise.all([client.users.fetch(talk.userId).catch(() => null), isBlocked(guild.id, talk.userId)]);
+  const failed = (error: unknown) => {
+    logger.error(error, `Failed to read what's needed to close modmail #${talk.number} in guild ${guild.id}`);
+    return null;
+  };
+  const [config, blocked, user] = await Promise.all([
+    getGuildModmail(guild.id).catch(failed),
+    isBlocked(guild.id, talk.userId).catch(failed),
+    client.users.fetch(talk.userId).catch(() => null),
+  ]);
   await user
-    ?.send(buildGoodbye(guild, talk, { rating: config?.rating ?? false, isBlocked: blocked }, t))
+    ?.send(buildGoodbye(guild, talk, { rating: config?.rating ?? false, isBlocked: blocked ?? false }, t))
     .catch((error: unknown) => logger.debug(error, `Couldn't tell ${talk.userId} that modmail #${talk.number} is closed`));
 
   const thread = await findThread(client, talk);
