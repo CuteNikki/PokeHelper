@@ -216,6 +216,7 @@ _A Pokémon themed Discord bot_
 - English and German, following each member's Discord language
 - `/privacy` to download or delete your own data, and server managers their server's
 - Data of a server is deleted 30 days after the bot leaves it
+- A blacklist for users and servers that abuse the bot, kept by its developers in the dashboard, with [appeals](https://pokehelper.xyz/docs/blacklist) on the website
 
 ### 🎨 Seasonal Looks
 

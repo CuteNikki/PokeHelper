@@ -30,6 +30,10 @@ English and German. Everyone gets answers in their own Discord language, and mes
 
 Its role has to be above the roles it gives out, in **Server Settings > Roles**, and it needs the **Manage Roles** permission. [Troubleshooting](/docs/troubleshooting) has this and more.
 
+## Why am I or my server on the blacklist?
+
+The bot's developers put you there, like for abusing the bot. The reason is on the [appeal page](/appeal), where you can also appeal once. [Blacklist and appeals](/docs/blacklist) explains how it works.
+
 ## What happens to my data?
 
 The bot stores only what its features need, like XP or your birthday. `/privacy` lets you download or delete your own data, and server managers their server's. The [privacy policy](/privacy) has the details.

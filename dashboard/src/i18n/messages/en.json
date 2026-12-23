@@ -264,6 +264,10 @@
       "title": "Troubleshooting",
       "about": "When something doesn't work"
     },
+    "blacklist": {
+      "title": "Blacklist and appeals",
+      "about": "When you or your server can't use the bot anymore"
+    },
     "counting": {
       "title": "Counting",
       "about": "Count up together, without mistakes"

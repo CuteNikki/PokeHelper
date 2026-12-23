@@ -8,6 +8,8 @@ What's new in Poke Helper, newest first. Small fixes aren't listed.
 
 **Keep closed [tickets](/docs/tickets) in a category of their own.** Pick one under **Closed tickets go to**, and a ticket's channel moves there once it's closed, and back when it's opened again. And when a server or category is full, whoever tries to open a ticket is told so.
 
+**[Blacklist and appeals](/docs/blacklist).** Users and servers that abuse the bot can now be stopped from using it, for a while or for good. Whoever is on the blacklist is told why and until when, and can appeal once on the website. For a server, everyone who can manage it can do that. `/privacy` keeps working for everyone.
+
 ## December 22, 2026
 
 **[Leaderboards](/docs/leveling) that start over whenever you like.** Next to the weekly and monthly one, a server can now have its own rounds, up to 5 in total, such as every 3 days or every 2 weeks. Each has its own name, winner role and announcement, and remembers who won before. Find them under Leveling in the dashboard, or with `/leveling-config rounds`.

@@ -5,6 +5,7 @@ import { CATALOG_ENTRIES, CATALOG_GROUPS } from '@/lib/catalog';
 import { featureAt } from '@/lib/pages';
 import {
   AlarmClock,
+  Ban,
   BookOpen,
   Cake,
   ChartColumn,
@@ -61,6 +62,7 @@ export const BASICS: GuideGroup = {
     { slug: 'dashboard', icon: LayoutDashboard },
     { slug: 'commands', icon: Terminal },
     { slug: 'troubleshooting', icon: LifeBuoy },
+    { slug: 'blacklist', icon: Ban },
   ],
 };
 

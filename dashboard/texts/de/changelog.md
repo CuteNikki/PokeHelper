@@ -8,6 +8,8 @@ Was es Neues bei Poke Helper gibt, das Neueste zuerst. Kleine Fehlerbehebungen s
 
 **Geschlossene [Tickets](/docs/tickets) in einer eigenen Kategorie behalten.** Wähl eine bei **Geschlossene Tickets kommen in**, und der Kanal eines Tickets zieht dorthin um, sobald es geschlossen ist, und zurück, wenn es wieder geöffnet wird. Und ist ein Server oder eine Kategorie voll, erfährt das, wer ein Ticket öffnen will.
 
+**[Blacklist und Einspruch](/docs/blacklist).** Nutzer und Server, die den Bot missbrauchen, können jetzt von ihm ausgeschlossen werden, für eine Weile oder für immer. Wer auf der Blacklist steht, erfährt warum und bis wann, und kann auf der Website einmal Einspruch einlegen. Für einen Server können das alle, die ihn verwalten. `/privacy` geht weiterhin für alle.
+
 ## 22. Dezember 2026
 
 **[Bestenlisten](/docs/leveling), die neu anfangen, wann du willst.** Neben der wöchentlichen und der monatlichen kann ein Server jetzt eigene Runden haben, insgesamt bis zu 5, etwa alle 3 Tage oder alle 2 Wochen. Jede hat ihren eigenen Namen, eine Rolle für den Sieg und eine Ankündigung, und merkt sich, wer davor gewonnen hat. Du findest sie unter Leveling im Dashboard oder mit `/leveling-config rounds`.

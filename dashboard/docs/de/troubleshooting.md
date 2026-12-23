@@ -30,6 +30,10 @@ Das kommt aus Discords Audit-Log, dafür braucht der Bot die Berechtigung **Audi
 
 Das meiste holt er nach, sobald er wieder da ist: Zahlen im Zählkanal, Geburtstage, Erinnerungen, Giveaways und abgelaufene Banns.
 
+## Der Bot sagt, du stehst auf der Blacklist, oder verlässt deinen Server
+
+Dann haben seine Entwickler dich oder den Server von ihm ausgeschlossen. In [Blacklist und Einspruch](/docs/blacklist) steht, was das heißt und wie du Einspruch einlegst.
+
 ## Es klappt immer noch nicht?
 
 [Erstell ein Issue auf GitHub](https://github.com/CuteNikki/PokeHelper/issues) und schreib, welchen Befehl du benutzt hast und was er geantwortet hat.

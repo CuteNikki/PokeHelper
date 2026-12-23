@@ -30,6 +30,10 @@ Englisch und Deutsch. Jeder bekommt Antworten in seiner eigenen Discord-Sprache,
 
 Seine Rolle muss in **Servereinstellungen > Rollen** über den Rollen stehen, die er vergibt, und er braucht die Berechtigung **Rollen verwalten**. In der [Problemlösung](/docs/troubleshooting) steht das und mehr.
 
+## Warum stehe ich oder mein Server auf der Blacklist?
+
+Das haben die Entwickler des Bots entschieden, etwa weil er missbraucht wurde. Der Grund steht auf der [Einspruchsseite](/appeal), wo du auch einmal Einspruch einlegen kannst. Wie das geht, erklärt [Blacklist und Einspruch](/docs/blacklist).
+
 ## Was passiert mit meinen Daten?
 
 Der Bot speichert nur, was seine Funktionen brauchen, wie XP oder deinen Geburtstag. Mit `/privacy` lädst du deine eigenen Daten herunter oder löschst sie, und wer einen Server verwaltet, die des Servers. Die [Datenschutzerklärung](/privacy) hat die Einzelheiten.

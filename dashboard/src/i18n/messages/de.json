@@ -264,6 +264,10 @@
       "title": "Problemlösung",
       "about": "Wenn etwas nicht klappt"
     },
+    "blacklist": {
+      "title": "Blacklist und Einspruch",
+      "about": "Wenn du oder dein Server den Bot nicht mehr benutzen kann"
+    },
     "counting": {
       "title": "Zählen",
       "about": "Zusammen hochzählen, ohne Fehler"

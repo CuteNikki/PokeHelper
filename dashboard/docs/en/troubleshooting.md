@@ -30,6 +30,10 @@ That comes from Discord's audit log, so the bot needs the **View Audit Log** per
 
 Most things are caught up on once it's back: numbers in the counting channel, birthdays, reminders, giveaways and bans that ran out.
 
+## The bot says you're on the blacklist, or leaves your server
+
+Then its developers stopped you or the server from using it. [Blacklist and appeals](/docs/blacklist) says what that means and how to appeal.
+
 ## Still stuck?
 
 [Open an issue on GitHub](https://github.com/CuteNikki/PokeHelper/issues) and say which command you used and what it answered.
