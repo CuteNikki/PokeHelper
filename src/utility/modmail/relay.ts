@@ -32,10 +32,12 @@ export async function findThread(client: Client, talk: Pick<ModmailTalk, 'thread
 const dmOf = async (message: Message) => (message.reference?.messageId ? (await getMessageInThread(message.reference.messageId))?.dmMessageId : undefined);
 
 /** The small line above a member's reply in the thread, with a link to the message it answers, as webhooks can't reply. */
-async function replyLine(guild: Guild, threadId: string, message: Message): Promise<string | null> {
-  const answered = message.reference?.messageId ? (await getMessageByDm(message.reference.messageId))?.threadMessageId : undefined;
+async function replyLine(guild: Guild, message: Message): Promise<string | null> {
+  const answered = message.reference?.messageId ? await getMessageByDm(message.reference.messageId) : null;
   if (!answered) return null;
-  return subtext(guildTranslate(guild)('modmail.message.replyTo', { url: `https://discord.com/channels/${guild.id}/${threadId}/${answered}` }));
+  // It can be from an earlier conversation, which has a thread of its own
+  const url = `https://discord.com/channels/${guild.id}/${answered.talk.threadId}/${answered.threadMessageId}`;
+  return subtext(guildTranslate(guild)('modmail.message.replyTo', { url }));
 }
 
 /** Pass a member's DM on to the staff's thread, and mark it with whether it arrived. */
@@ -51,7 +53,7 @@ export async function passToStaff(guild: Guild, talk: ModmailTalk, message: Mess
     thread = await findThread(guild.client, talk);
     if (!thread) throw new Error(`The modmail thread ${talk.threadId} is gone`);
     const posted = await postAs(thread, message.author, {
-      ...postOf(passed, await replyLine(guild, thread.id, message)),
+      ...postOf(passed, await replyLine(guild, message)),
       files: await downloadFiles(passed.files),
     });
     await recordTalkMessage({ talkId: talk.id, threadMessageId: posted.id, dmMessageId: message.id, fromMember: true }, message.createdAt);
@@ -106,7 +108,7 @@ export async function carryMemberEdit(client: Client, message: Message) {
   if (!thread) return;
   const passed = readMessage(message, guildTranslate(guild));
   if (!passed) return;
-  const above = await replyLine(guild, thread.id, message);
+  const above = await replyLine(guild, message);
   const post = postOf(passed, above);
   // A message can become one made of components, which has no content, but never go back
   const posted = await thread.messages.fetch(saved.threadMessageId);
