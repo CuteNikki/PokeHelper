@@ -385,7 +385,7 @@ const findGuildData = (guildId: string) =>
       counting: { include: { runs: true, users: true } },
       birthday: true,
       birthdayRoles: true,
-      leveling: { include: { rewards: true, multipliers: true } },
+      leveling: { include: { rewards: true, multipliers: true, rounds: { include: { results: true } } } },
       levels: true,
       logs: true,
       starboard: true,
