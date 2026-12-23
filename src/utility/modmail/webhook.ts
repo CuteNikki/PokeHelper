@@ -16,17 +16,24 @@ const WEBHOOK_NAME = 'Modmail';
 /** The most characters in the name of a webhook's message. */
 const MAX_NAME_LENGTH = 80;
 
-/** The bot's webhook in each staff channel. */
-const webhooks = new Map<string, Webhook>();
+/** The bot's webhook in each staff channel, from when it's asked for, so two messages at once can't make two. */
+const webhooks = new Map<string, Promise<Webhook>>();
 
-/** The bot's webhook in a staff channel, made if there's none. Only the ones the bot made itself come with what's needed to post. */
-async function webhookIn(channel: TextChannel): Promise<Webhook> {
+/** Find the bot's webhook in a channel, or make it. Only the ones the bot made itself come with what's needed to post. */
+async function findWebhook(channel: TextChannel): Promise<Webhook> {
+  const own = (await channel.fetchWebhooks()).find((webhook) => webhook.token && webhook.owner?.id === channel.client.user.id);
+  return own ?? channel.createWebhook({ name: WEBHOOK_NAME, reason: 'Modmail' });
+}
+
+/** The bot's webhook in a staff channel. */
+export function webhookIn(channel: TextChannel): Promise<Webhook> {
   const known = webhooks.get(channel.id);
   if (known) return known;
-  const own = (await channel.fetchWebhooks()).find((webhook) => webhook.token && webhook.owner?.id === channel.client.user.id);
-  const webhook = own ?? (await channel.createWebhook({ name: WEBHOOK_NAME, reason: 'Modmail' }));
-  webhooks.set(channel.id, webhook);
-  return webhook;
+  const found = findWebhook(channel);
+  webhooks.set(channel.id, found);
+  // Looked for again next time
+  found.catch(() => webhooks.delete(channel.id));
+  return found;
 }
 
 /** Make sure the bot can post as members in a channel, before anything is started there. Throws if it can't, like with no webhooks left. */
