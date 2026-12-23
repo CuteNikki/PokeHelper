@@ -169,6 +169,84 @@
       "button": "Beantworten"
     }
   },
+  "feedback": {
+    "number": "Nummer: **{{number}}**",
+    "about": "Thema: **{{title}}**",
+    "status": "Status: **{{status}}**",
+    "answer": "Antworten",
+    "open": "Öffnen",
+    "statuses": {
+      "bug": {
+        "open": "Neu",
+        "accepted": "Bestätigt",
+        "done": "Behoben",
+        "declined": "Geschlossen"
+      },
+      "feature": {
+        "open": "Neu",
+        "accepted": "Geplant",
+        "done": "Hinzugefügt",
+        "declined": "Abgelehnt"
+      }
+    },
+    "form": {
+      "title": "Feedback zu Poke Helper",
+      "kind": "Worum geht es?",
+      "kindDescription": "Es geht an die Entwickler des Bots, nicht an das Team dieses Servers.",
+      "kinds": {
+        "bug": {
+          "label": "Fehler",
+          "description": "Etwas funktioniert nicht so, wie es soll"
+        },
+        "feature": {
+          "label": "Wunsch",
+          "description": "Etwas, das der Bot können sollte"
+        }
+      },
+      "short": "In wenigen Worten",
+      "shortPlaceholder": "Etwa: Die Rangkarte zeigt das falsche Level",
+      "text": "Details",
+      "textPlaceholder": "Bei einem Fehler: was du gemacht hast, was passiert ist und was hätte passieren sollen"
+    },
+    "empty": "Füll alles aus, nicht nur mit Leerzeichen.",
+    "limit": "Du kannst {{count}} am Tag senden. Das nächste geht {{next}}.",
+    "gone": "Das gibt es nicht mehr.",
+    "sent": {
+      "bug": "### {{icon.send}} Fehler gemeldet",
+      "feature": "### {{icon.send}} Wunsch gesendet",
+      "hint": "-# Die Antwort bekommst du per DM. Falls du keine DMs annimmst, schau auf der Website nach."
+    },
+    "new": {
+      "title": {
+        "bug": "### {{icon.triangle-alert}} Neuer Fehler",
+        "feature": "### {{icon.lightbulb}} Neuer Wunsch"
+      },
+      "from": "Von: {{user}}",
+      "server": "Server: **{{server}}**",
+      "website": "Gesendet über: **Website**"
+    },
+    "replied": {
+      "bug": "### {{icon.message-square-text}} Antwort zu einem Fehler",
+      "feature": "### {{icon.message-square-text}} Antwort zu einem Wunsch"
+    },
+    "answered": {
+      "bug": "### {{icon.message-square-text}} Antwort zu deinem Fehler",
+      "feature": "### {{icon.message-square-text}} Antwort zu deinem Wunsch"
+    },
+    "updated": {
+      "bug": "### {{icon.triangle-alert}} Neues zu deinem Fehler",
+      "feature": "### {{icon.lightbulb}} Neues zu deinem Wunsch"
+    },
+    "reply": {
+      "title": {
+        "bug": "Fehler {{number}}",
+        "feature": "Wunsch {{number}}"
+      },
+      "text": "Deine Antwort",
+      "sent": "Deine Antwort ist gesendet.",
+      "undelivered": "Deine Antwort ist gespeichert. Die Person nimmt keine DMs an und sieht sie nur auf der Website."
+    }
+  },
   "counting": {
     "noConsecutive": "Du kannst nicht zweimal hintereinander zählen! Lass erst jemand anderen dran.",
     "wrongNumber": "Falsche Zahl! Wir sind bei **{{number}}**.",

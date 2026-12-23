@@ -670,6 +670,17 @@
       "subcommands": []
     },
     {
+      "id": "feedback",
+      "name": "feedback",
+      "category": "general",
+      "kind": "slash",
+      "description": "Melde den Entwicklern des Bots einen Fehler oder wünsch dir eine Funktion",
+      "permissions": null,
+      "everywhere": true,
+      "options": [],
+      "subcommands": []
+    },
+    {
       "id": "help",
       "name": "hilfe",
       "category": "general",

@@ -3,6 +3,7 @@ import { ButtonStyle, ChannelType, ComponentType } from 'discord.js';
 
 import type { ExtendedClient } from 'classes/base/client';
 import { getLatestUserEntry } from 'database/blacklist';
+import { createFeedback } from 'database/feedback';
 import { getGiveaway } from 'database/giveaways';
 import { prisma } from 'database/index';
 import type { Prisma } from 'generated/prisma/client';
@@ -10,9 +11,11 @@ import type { Prisma } from 'generated/prisma/client';
 import { addToBlacklist, loadBlacklist } from 'utility/blacklist';
 import { buildAppealDm } from 'utility/blacklistMessages';
 import { DiscordLimits } from 'utility/discordLimits';
+import { buildFeedbackAnswer, buildFeedbackReply, buildFeedbackSent, buildNewFeedback } from 'utility/feedback/messages';
 import { endGiveaway } from 'utility/giveaways/end';
 import { getTranslate, guildTranslate } from 'utility/i18next';
 import { defaultRounds, startOf } from 'utility/leveling/rounds';
+import type { ResponsePayload } from 'utility/response';
 import type { RoleJob } from 'utility/roleTools/job';
 import { startId } from 'utility/roleTools/targets';
 import { renderJob } from 'utility/roleTools/view';
@@ -1020,6 +1023,44 @@ export const SCENES: Scene[] = [
       { command: '/message-config create', options: { name: 'Rules', copy: '{{link:icon.png}}' } },
       { click: 'All messages' },
       { click: 'New message' },
+    ],
+  },
+  {
+    name: 'feedback',
+    description: 'Reporting a bug, the DM the developers get, and the answer and new status',
+    steps: [
+      { command: '/feedback', as: sam },
+      { command: '/feedback', as: sam, locale: 'de' },
+      {
+        run: async (client) => {
+          const feedback = await createFeedback({
+            kind: 'bug',
+            title: 'The rank card shows the wrong level',
+            text: "I used /rank right after I leveled up, and it still showed level 11.\n\nThe leaderboard has it right, there I'm level 12.",
+            authorId: sam,
+            locale: 'en-US',
+            guildId: IDS.guild,
+            website: false,
+          });
+          // The made-up developer isn't on the server, so it's sent to someone who is
+          const send = (message: ResponsePayload) => client.users.send(alex, message);
+          const t = getTranslate('en');
+          await send(buildFeedbackSent(feedback, t));
+          await send(buildNewFeedback(feedback, client.guilds.cache.get(IDS.guild)!, t));
+          await send(buildFeedbackReply(feedback, 'It also happens with the menu on my name.', t));
+          await send(buildFeedbackAnswer({ ...feedback, status: 'accepted' }, 'Thanks, I can see it too. Does it fix itself after a minute?', t));
+          await send(buildFeedbackAnswer({ ...feedback, status: 'done' }, null, t));
+          await send(
+            buildFeedbackAnswer(
+              { ...feedback, kind: 'feature', title: 'Rangkarte mit eigenem Hintergrund', status: 'declined' },
+              'Das wird leider zu langsam.',
+              getTranslate('de'),
+            ),
+          );
+          await prisma.feedback.deleteMany();
+        },
+        label: 'Everything the bot sends about a report',
+      },
     ],
   },
   {

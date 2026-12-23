@@ -14,6 +14,9 @@ export const countingUrl = (address: string) => `${leaderboardUrl(address)}/coun
 
 /** Where someone on the blacklist asks to be taken off it. */
 export const APPEAL_URL = `${SITE_URL}/appeal`;
+/** The page of a bug report or feature request, for the bot's developers, and for whoever wrote it. */
+export const feedbackPageUrl = (id: string) => `${SITE_URL}/dashboard/admin/feedback/${id}`;
+export const myFeedbackUrl = (id: string) => `${SITE_URL}/dashboard/me/feedback/${id}`;
 /** The page of an entry of the blacklist, for the bot's developers. */
 export const blacklistPageUrl = (entryId: string) => `${SITE_URL}/dashboard/admin/blacklist/${entryId}`;
 

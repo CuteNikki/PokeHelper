@@ -1684,3 +1684,67 @@ model BlacklistEntry {
 
   @@index([kind, targetId])
 }
+
+// What someone wrote to the bot's developers
+enum FeedbackKind {
+  bug
+  feature
+}
+
+// Where it stands. What each is called depends on the kind: an accepted bug is confirmed, an accepted idea is planned
+enum FeedbackStatus {
+  open
+  accepted
+  done
+  declined
+}
+
+// A bug report or feature request about the bot itself, for its developers, unlike a server's suggestions. Only they and whoever wrote it
+// see it. Not tied to a user's or a server's row, as it can come from someone the bot stores nothing else about
+model Feedback {
+  id     String @id @default(cuid())
+  // Counted up, so people can talk about report 12
+  number Int    @unique @default(autoincrement())
+
+  kind   FeedbackKind
+  status FeedbackStatus @default(open)
+  title  String
+  text   String
+
+  authorId String
+  // The language they're told about answers in
+  locale   String
+  // The server it was sent from, null from DMs and the website, and once the server's data was deleted
+  guildId  String?
+  website  Boolean @default(false)
+
+  // Whether the developers have something to read that they didn't answer yet
+  waiting  Boolean           @default(true)
+  messages FeedbackMessage[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([authorId])
+}
+
+// What the developers and whoever wrote a report said about it since, and when its status changed
+model FeedbackMessage {
+  id         String   @id @default(cuid())
+  feedbackId String
+  feedback   Feedback @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
+
+  // Null once a developer deleted their data
+  authorId    String?
+  byDeveloper Boolean
+
+  // Null when only the status changed
+  text   String?
+  // What the status was changed to with it, if it was
+  status FeedbackStatus?
+
+  createdAt DateTime @default(now())
+
+  @@index([feedbackId, createdAt])
+  @@index([authorId])
+}

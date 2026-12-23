@@ -50,6 +50,8 @@ export async function getUserData(userId: string) {
     blacklistEntries,
     blacklistAppeals,
     blacklistMade,
+    feedbackSent,
+    feedbackAnswered,
   ] = await Promise.all([
     prisma.user.findUnique({
       where: { userId },
@@ -187,6 +189,17 @@ export async function getUserData(userId: string) {
       select: { number: true, moderatorId: true, endedById: true, appealDeniedById: true, createdAt: true, endedAt: true, appealDeniedAt: true },
       orderBy: { createdAt: 'asc' },
     }),
+    prisma.feedback.findMany({
+      where: { authorId: userId },
+      omit: { id: true, authorId: true, waiting: true },
+      include: { messages: { select: { byDeveloper: true, text: true, status: true, createdAt: true }, orderBy: { createdAt: 'asc' } } },
+      orderBy: { createdAt: 'asc' },
+    }),
+    prisma.feedbackMessage.findMany({
+      where: { authorId: userId, byDeveloper: true },
+      select: { feedback: { select: { number: true } }, text: true, status: true, createdAt: true },
+      orderBy: { createdAt: 'asc' },
+    }),
   ]);
 
   return {
@@ -203,6 +216,12 @@ export async function getUserData(userId: string) {
         endedAt: entry.endedById === userId ? entry.endedAt : null,
         appealDeniedAt: entry.appealDeniedById === userId ? entry.appealDeniedAt : null,
       })),
+    },
+    feedback: {
+      // Bug reports and feature requests they sent, with what was written about them, but not which developer answered
+      sent: feedbackSent,
+      // What they answered as a developer, without who to or what it was about
+      answered: feedbackAnswered.map(({ feedback, ...message }) => ({ number: feedback.number, ...message })),
     },
     leveling: {
       allTime: user?.levels ?? [],
@@ -331,6 +350,7 @@ export async function getUserData(userId: string) {
  * votes are deleted, and on others' suggestions only their ID goes, as who gave the status. So do their mentions of others who are
  * away, what's counted of their use of the bot, and the messages and voice time noted for their XP. Their
  * entries on the blacklist stay without their appeals, as otherwise anyone could take themselves off it, and in ones they made only their ID goes.
+ * Their bug reports and feature requests are deleted with everything written about them, and in answers they gave as a developer only their ID goes.
  */
 export async function deleteUserData(userId: string) {
   const without = (ids: string[]) => ids.filter((id) => id !== userId);
@@ -389,6 +409,9 @@ export async function deleteUserData(userId: string) {
     const open = { appealedById: userId, endedAt: null, appealDeniedAt: null };
     await tx.blacklistEntry.updateMany({ where: open, data: { appealText: null, appealedAt: null, appealedById: null } });
     await tx.blacklistEntry.updateMany({ where: { appealedById: userId }, data: { appealText: null, appealedById: null } });
+
+    await tx.feedback.deleteMany({ where: { authorId: userId } });
+    await tx.feedbackMessage.updateMany({ where: { authorId: userId }, data: { authorId: null } });
 
     // Their suggestions are forgotten, with their votes. The posts are messages in the server, which its moderators can delete
     await tx.suggestion.deleteMany({ where: { authorId: userId } });
@@ -476,6 +499,8 @@ export async function deleteGuildData(guildId: string) {
     prisma.levelingMessage.deleteMany({ where: { guildId } }),
     prisma.levelingVoice.deleteMany({ where: { guildId } }),
     prisma.levelingDay.deleteMany({ where: { guildId } }),
+    // What members wrote to the bot's developers is theirs, so only where it was sent from goes
+    prisma.feedback.updateMany({ where: { guildId }, data: { guildId: null } }),
     prisma.guild.deleteMany({ where: { guildId } }),
   ]);
   forgetGuild(guildId);

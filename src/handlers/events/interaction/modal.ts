@@ -10,6 +10,8 @@ import { TAG_CONFIG_ID } from 'settings/tags';
 
 import { blacklistProblem } from 'utility/blacklist';
 import { COUNTING_PAGE_MODAL_PREFIX, handleCountingPageModal } from 'utility/counting/pages';
+import { handleFeedbackForm, handleFeedbackReply } from 'utility/feedback/interactions';
+import { FEEDBACK_ID } from 'utility/feedback/messages';
 import { FRIEND_CODES_COPY_MODAL_ID } from 'utility/friendCodeView';
 import { handleParticipantsModal, PARTICIPANTS_PREFIX } from 'utility/giveaways/participants';
 import { getTranslate } from 'utility/i18next';
@@ -82,6 +84,8 @@ const ROUTES: PopupRoute[] = [
   { name: 'modmail/new', matches: startsWith(MODMAIL_ID.form), handle: handleModmailForm },
   { name: 'modmail/write', matches: startsWith(MODMAIL_ID.write), handle: inServer(handleWriteForm) },
   { name: 'modmail/close', matches: startsWith(MODMAIL_ID.closeReason), handle: inServer(handleModmailCloseReason) },
+  { name: 'general/feedback', matches: is(FEEDBACK_ID.form), handle: handleFeedbackForm },
+  { name: 'general/feedbackReply', matches: startsWith(FEEDBACK_ID.prefix), handle: handleFeedbackReply },
   { name: 'suggestions/new', matches: is(SUGGESTION_FORM_ID), handle: handleSuggestionForm },
   { name: 'role-menus/newOnMessage', matches: startsWith(ROLE_MENU_CUSTOM_ID.newOnMessage), handle: handleNewReactionMenuModal },
   { name: 'role-menus/move', matches: startsWith(ROLE_MENU_CUSTOM_ID.moveTo), handle: handleMoveReactionMenuModal },

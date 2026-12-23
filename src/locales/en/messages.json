@@ -243,6 +243,84 @@
       "button": "Answer"
     }
   },
+  "feedback": {
+    "number": "Number: **{{number}}**",
+    "about": "About: **{{title}}**",
+    "status": "Status: **{{status}}**",
+    "answer": "Answer",
+    "open": "Open",
+    "statuses": {
+      "bug": {
+        "open": "New",
+        "accepted": "Confirmed",
+        "done": "Fixed",
+        "declined": "Closed"
+      },
+      "feature": {
+        "open": "New",
+        "accepted": "Planned",
+        "done": "Added",
+        "declined": "Declined"
+      }
+    },
+    "form": {
+      "title": "Feedback for Poke Helper",
+      "kind": "What is it?",
+      "kindDescription": "It goes to the bot's developers, not to this server's staff.",
+      "kinds": {
+        "bug": {
+          "label": "Bug report",
+          "description": "Something doesn't work like it should"
+        },
+        "feature": {
+          "label": "Feature request",
+          "description": "Something you'd like the bot to do"
+        }
+      },
+      "short": "In a few words",
+      "shortPlaceholder": "Like: The rank card shows the wrong level",
+      "text": "Details",
+      "textPlaceholder": "For a bug: what you did, what happened, and what should have happened"
+    },
+    "empty": "Fill in everything, not just with spaces.",
+    "limit": "You can send {{count}} a day. You can send the next one {{next}}.",
+    "gone": "That doesn't exist anymore.",
+    "sent": {
+      "bug": "### {{icon.send}} Bug report sent",
+      "feature": "### {{icon.send}} Feature request sent",
+      "hint": "-# You get the answer by DM. If you don't take DMs, look on the website."
+    },
+    "new": {
+      "title": {
+        "bug": "### {{icon.triangle-alert}} New bug report",
+        "feature": "### {{icon.lightbulb}} New feature request"
+      },
+      "from": "From: {{user}}",
+      "server": "Server: **{{server}}**",
+      "website": "Sent on: **Website**"
+    },
+    "replied": {
+      "bug": "### {{icon.message-square-text}} Reply to a bug report",
+      "feature": "### {{icon.message-square-text}} Reply to a feature request"
+    },
+    "answered": {
+      "bug": "### {{icon.message-square-text}} Answer to your bug report",
+      "feature": "### {{icon.message-square-text}} Answer to your feature request"
+    },
+    "updated": {
+      "bug": "### {{icon.triangle-alert}} News about your bug report",
+      "feature": "### {{icon.lightbulb}} News about your feature request"
+    },
+    "reply": {
+      "title": {
+        "bug": "Bug report {{number}}",
+        "feature": "Feature request {{number}}"
+      },
+      "text": "Your answer",
+      "sent": "Sent your answer.",
+      "undelivered": "Saved your answer. They don't take DMs, so they only see it on the website."
+    }
+  },
   "birthday": {
     "announcement": {
       "message": "🎉 Happy birthday, {{user}}! 🎂🎈 {{age}}",

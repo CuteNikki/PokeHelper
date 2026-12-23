@@ -99,6 +99,10 @@
   "Edit message": {
     "name": "Nachricht bearbeiten"
   },
+  "feedback": {
+    "name": "feedback",
+    "description": "Melde den Entwicklern des Bots einen Fehler oder wünsch dir eine Funktion"
+  },
   "botinfo": {
     "name": "botinfo",
     "description": "Status, Host-Infos und Statistiken des Bots"
