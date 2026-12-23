@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import type { ServerSummary } from 'bot/api';
-import { ChartLine, History, LayoutDashboard, type LucideIcon, Server, SquareSlash } from 'lucide-react';
+import { Ban, ChartLine, History, LayoutDashboard, type LucideIcon, Server, SquareSlash } from 'lucide-react';
 import { cn } from 'cn';
 import { usePathname } from 'next/navigation';
 
@@ -26,7 +26,7 @@ import { useLeaving } from '@/components/unsaved-provider';
 import { UserMenu } from '@/components/user-menu';
 import type { DiscordUser } from '@/lib/discord';
 import { guideFor, guideOf } from '@/lib/docs';
-import { ADMIN_PATH, ADMIN_USAGE_PATH, ME_PAGES, ME_PATH, mePath, serverPath, SIDEBAR_GROUPS } from '@/lib/pages';
+import { ADMIN_BLACKLIST_PATH, ADMIN_PATH, ADMIN_USAGE_PATH, ME_PAGES, ME_PATH, mePath, serverPath, SIDEBAR_GROUPS } from '@/lib/pages';
 import type { ServerList } from '@/lib/servers';
 
 interface AppSidebarProps {
@@ -160,20 +160,23 @@ function MePages() {
 
 /** The pages only the bot's developers see. */
 function AdminPages() {
-  const t = useTranslations('admin');
+  const t = useTranslations();
   const pathname = usePathname();
+  const isUsage = pathname === ADMIN_USAGE_PATH;
+  const isBlacklist = pathname === ADMIN_BLACKLIST_PATH || pathname.startsWith(`${ADMIN_BLACKLIST_PATH}/`);
   return (
     <SidebarContent>
       <SidebarGroup>
         <SidebarGroupContent>
           <SidebarMenu>
             <PageItem
-              name={t('servers.title')}
+              name={t('admin.servers.title')}
               icon={Server}
               href={ADMIN_PATH}
-              isActive={pathname === ADMIN_PATH || (pathname.startsWith(`${ADMIN_PATH}/`) && pathname !== ADMIN_USAGE_PATH)}
+              isActive={(pathname === ADMIN_PATH || pathname.startsWith(`${ADMIN_PATH}/`)) && !isUsage && !isBlacklist}
             />
-            <PageItem name={t('usage.title')} icon={ChartLine} href={ADMIN_USAGE_PATH} isActive={pathname === ADMIN_USAGE_PATH} />
+            <PageItem name={t('admin.usage.title')} icon={ChartLine} href={ADMIN_USAGE_PATH} isActive={isUsage} />
+            <PageItem name={t('blacklistPage.title')} icon={Ban} href={ADMIN_BLACKLIST_PATH} isActive={isBlacklist} />
           </SidebarMenu>
         </SidebarGroupContent>
       </SidebarGroup>

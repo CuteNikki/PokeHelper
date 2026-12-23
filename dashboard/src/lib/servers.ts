@@ -30,14 +30,19 @@ function inviteTo(invite: string, serverId: string) {
 
 const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, 'en');
 
-/** The servers of whoever is logged in, asked once for everything on a page. */
-export const getServerList = cache(async (): Promise<ServerList> => {
-  const { user, token } = await requireSession();
-  const managed = await managedServers(token).catch((error) => {
+/** The servers whoever is logged in manages, with the bot or not. */
+export const getManagedServers = cache(async () => {
+  const { token } = await requireSession();
+  return managedServers(token).catch((error) => {
     // They took the dashboard's access away in Discord's settings, or it ran out
     if (error instanceof DiscordError && error.status === 401) redirect('/login?error=expired');
     throw error;
   });
+});
+
+/** The servers of whoever is logged in, asked once for everything on a page. */
+export const getServerList = cache(async (): Promise<ServerList> => {
+  const [{ user }, managed] = await Promise.all([requireSession(), getManagedServers()]);
   const { bot, servers, isDeveloper } = await fetchBotServers(
     user.id,
     managed.map((server) => server.id),
@@ -57,7 +62,7 @@ export const getServerList = cache(async (): Promise<ServerList> => {
 /** Run something for a server, showing that there's none if the bot isn't on it or they may not manage it. */
 export async function orNotFound<T>(answer: Promise<T>): Promise<T> {
   return answer.catch((error) => {
-    if (error instanceof BotError && ['notFound', 'gone', 'forbidden', 'invalid'].includes(error.code)) notFound();
+    if (error instanceof BotError && ['notFound', 'gone', 'forbidden', 'blacklisted', 'invalid'].includes(error.code)) notFound();
     throw error;
   });
 }

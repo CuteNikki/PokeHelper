@@ -961,10 +961,146 @@
       "insights": "Insights"
     }
   },
+  "blacklistPage": {
+    "title": "Blacklist",
+    "kinds": {
+      "user": "User",
+      "server": "Server"
+    },
+    "states": {
+      "active": "Active",
+      "appealWaiting": "Appeal waiting",
+      "ranOut": "Ran out",
+      "lifted": "Lifted",
+      "replaced": "Replaced",
+      "appealed": "Appealed"
+    },
+    "forGood": "For good",
+    "noReason": "No reason given.",
+    "cancel": "Cancel",
+    "item": "Entry {number}",
+    "until": "Lasts until {time}",
+    "ranOut": "Ran out {time}",
+    "ended": {
+      "lifted": "Lifted {time}",
+      "replaced": "Replaced by a new entry {time}",
+      "appealed": "Ended after an appeal {time}"
+    },
+    "unknownUser": "Discord doesn't know them anymore",
+    "unknownServer": "The bot was never on it",
+    "unknownModerator": "Unknown, they deleted their data",
+    "list": {
+      "title": "Entries",
+      "hint": "Everyone who can't or couldn't use the bot, and the servers it leaves, newest first. Open one to change its reason or end.",
+      "search": "Find by name or ID",
+      "filter": "Status",
+      "all": "All ({count})",
+      "active": "Active ({count})",
+      "over": "Over ({count})",
+      "none": "Nobody was ever on the blacklist.",
+      "noneFound": "No entries found.",
+      "total": "{count, plural, one {# entry} other {# entries}}",
+      "name": "Entry {number}: {name}",
+      "by": "by {name}",
+      "until": "until {date}",
+      "appeals": "Appeal waiting ({count})",
+      "appealDenied": "appeal turned down"
+    },
+    "new": {
+      "button": "Add",
+      "title": "Add to the blacklist",
+      "kind": "Who it's about",
+      "id": "ID",
+      "confirm": "Blacklist",
+      "texts": {
+        "user": "They can't use the bot on any server, except for /privacy. If they're already on it, this replaces that entry.",
+        "server": "The bot leaves it right away, and again whenever it's added. If it's already on it, this replaces that entry."
+      },
+      "idHints": {
+        "user": "In Discord with developer mode on, right-click them, then Copy User ID.",
+        "server": "It's under the server's name on its page here, or in Discord with developer mode on."
+      }
+    },
+    "reason": {
+      "label": "Reason",
+      "hints": {
+        "user": "They see it when they try to use the bot, and in their data.",
+        "server": "Whoever manages it sees it on the appeal page."
+      }
+    },
+    "sections": {
+      "entry": "Entry",
+      "appeal": "Appeal",
+      "reason": "Reason",
+      "running": "Still active",
+      "others": "Other entries",
+      "delete": "Delete"
+    },
+    "facts": {
+      "user": "User",
+      "server": "Server",
+      "moderator": "Moderator",
+      "date": "Date",
+      "end": "End",
+      "endedBy": "Ended by",
+      "endReason": "Why"
+    },
+    "othersHints": {
+      "user": "The other times they were on the blacklist.",
+      "server": "The other times it was on the blacklist."
+    },
+    "end": {
+      "label": "When it ends",
+      "hint": "Change when it runs out, make it for good, or end it now.",
+      "button": "Change end",
+      "title": "Change the end of entry {number}",
+      "text": "It ends by itself then, and stays in the history.",
+      "done": "Changed when it ends."
+    },
+    "lift": {
+      "button": "End now",
+      "title": "End entry {number} now?",
+      "texts": {
+        "user": "They can use the bot again right away.",
+        "server": "The bot can be added to it again, but doesn't come back by itself."
+      },
+      "reason": "Reason (optional)",
+      "done": "Ended the entry.",
+      "appealed": "After an appeal"
+    },
+    "delete": {
+      "label": "Delete entry",
+      "hint": "For ones made by mistake. Its number isn't used again.",
+      "button": "Delete",
+      "title": "Delete entry {number}?",
+      "text": "It's gone for good from the history of {name}.",
+      "textActive": "It's gone for good from the history of {name}, and doesn't count anymore.",
+      "done": "Deleted the entry."
+    },
+    "appeal": {
+      "sent": "Sent {time}",
+      "deleted": "They deleted what they wrote with their data.",
+      "accept": "Accept",
+      "deny": "Turn down",
+      "answer": "Answer (optional)",
+      "acceptTitle": "Accept the appeal?",
+      "denyTitle": "Turn the appeal down?",
+      "denyText": "The entry goes on. They read your answer on the appeal page, and can't appeal this entry again.",
+      "accepted": "Accepted the appeal.",
+      "turnedDown": "Turned the appeal down.",
+      "denied": "Turned down {time}",
+      "noAnswer": "Without an answer.",
+      "acceptTexts": {
+        "user": "They can use the bot again right away, and read your answer on the appeal page.",
+        "server": "The bot can be added to it again. Whoever manages it reads your answer on the appeal page."
+      }
+    }
+  },
   "errors": {
     "unauthorized": "You aren't logged in anymore. Reload the page to log in again.",
     "notFound": "The bot isn't on this server anymore.",
     "forbidden": "You aren't allowed to manage this server anymore.",
+    "blacklisted": "You're blacklisted from using Poke Helper.",
     "unavailable": "The bot can't be reached right now. Try again in a moment.",
     "invalid": "The bot didn't understand that. Reload the page and try again.",
     "outdated": "Someone else changed this in the meantime. Reload the page to see their version.",
@@ -1008,7 +1144,9 @@
     "notRoleManager": "Only members with the Manage Roles permission can do that.",
     "roleJobRunning": "A role is already being changed for many members here. Wait until it's done, or cancel it.",
     "membersNotLoaded": "Discord didn't send the server's members. Try again in a minute.",
-    "nobody": "There's nobody that fits."
+    "nobody": "There's nobody that fits.",
+    "unknownUser": "Nobody on Discord has that ID.",
+    "ownBlacklist": "The bot, its developers and their server can't go on the blacklist."
   },
   "pickers": {
     "pickChannel": "Pick a channel",

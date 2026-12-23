@@ -206,6 +206,138 @@ export interface AdminInvite {
   expiresAt: number | null;
 }
 
+export type BlacklistKind = 'user' | 'server';
+
+/** Whether an entry still counts, waits for an answer to its appeal, which is one that still counts, or ran out or was ended. */
+export type BlacklistState = 'active' | 'appeals' | 'over';
+
+/** How an entry was ended before it ran out: by hand, by a new one, or after an appeal. */
+export type BlacklistEnding = 'lifted' | 'replaced' | 'appealed';
+
+/** Someone in the blacklist, whoever it's about or a developer who did it. Left out of the list for those Discord doesn't know anymore. */
+export interface BlacklistPerson {
+  id: string;
+  username: string;
+  name: string;
+  avatar: string;
+}
+
+/** A time someone couldn't use the bot, or it didn't stay on a server. */
+export interface BlacklistSummary {
+  id: string;
+  /** Counted up, like entry 12. */
+  number: number;
+  kind: BlacklistKind;
+  /** The user's or the server's ID. */
+  targetId: string;
+  /** A server's name, or null for users, who are among the people, and for servers the bot never saw. */
+  serverName: string | null;
+  /** The developer who did it, or null once they deleted their data. */
+  moderatorId: string | null;
+  reason: string | null;
+  createdAt: number;
+  /** When it runs out, or null for good. */
+  expiresAt: number | null;
+  /** When it was ended before it ran out, and how. */
+  endedAt: number | null;
+  ending: BlacklistEnding | null;
+  /** When they or someone who manages the server appealed on the website, and when that was turned down. An accepted appeal ends the entry. */
+  appealedAt: number | null;
+  appealDeniedAt: number | null;
+}
+
+export interface BlacklistLimits {
+  reason: number;
+  /** The longest an entry with an end can last from now, in days. */
+  days: number;
+}
+
+/** GET /admin/blacklist?state=&search=&page=: a page of the blacklist's entries, newest first, for the developers. */
+export interface BlacklistAnswer {
+  entries: BlacklistSummary[];
+  /** The state listed, or null for all of them. */
+  state: BlacklistState | null;
+  search: string;
+  /** How many of each state the search finds, for the filter. */
+  counts: Record<BlacklistState, number>;
+  /** How many the filter finds, and the page shown of all pages, counted from 1. */
+  total: number;
+  page: number;
+  pages: number;
+  people: BlacklistPerson[];
+  limits: BlacklistLimits;
+}
+
+/** GET /admin/blacklist/:id: an entry, with the other ones about the same user or server. */
+export interface BlacklistEntryAnswer extends BlacklistSummary {
+  /** Who ended it before it ran out, by hand or with a new entry, and why. */
+  endedById: string | null;
+  endReason: string | null;
+  isActive: boolean;
+  /** What was written and by whom, or null once they deleted their data. */
+  appealText: string | null;
+  appealedById: string | null;
+  appealDeniedById: string | null;
+  /** What they're told about why it was turned down. */
+  appealAnswer: string | null;
+  /** The newest of the other entries about them. */
+  others: BlacklistSummary[];
+  people: BlacklistPerson[];
+  limits: BlacklistLimits;
+}
+
+/** POST /admin/blacklist, answered with the new entry. One that's still active about the same user or server ends with it. */
+export interface BlacklistInput {
+  kind: BlacklistKind;
+  id: string;
+  reason: string | null;
+  /** When it runs out, or null for good. */
+  expiresAt: number | null;
+}
+
+/** PUT /admin/blacklist/:id, and POST /admin/blacklist/:id/deny with what they're told about the appeal. */
+export interface BlacklistReasonInput {
+  reason: string | null;
+}
+
+/** POST /admin/blacklist/:id/lift: why it's ended, and whether that's after an appeal. One that's waiting on the website always is. */
+export interface BlacklistLiftInput {
+  reason: string | null;
+  isAppealed: boolean;
+}
+
+/** How someone or a server is on the blacklist, or how their last entry ended with an appeal. */
+export interface MyBlacklistEntry {
+  reason: string | null;
+  createdAt: number;
+  /** When it runs out, or null for good. */
+  expiresAt: number | null;
+  /** The appeal, of which there's one per entry. */
+  appeal: { text: string | null; at: number; deniedAt: number | null; answer: string | null } | null;
+  /** When it was accepted, what they're told. Null while the entry is active. */
+  accepted: { answer: string | null } | null;
+}
+
+/** GET /me/blacklist?servers=: whether they or servers they manage are on the blacklist, and how the appeals go. */
+export interface MyBlacklistAnswer {
+  mine: MyBlacklistEntry | null;
+  servers: (MyBlacklistEntry & { id: string })[];
+  /** The most characters of an appeal. */
+  maxAppeal: number;
+}
+
+/** POST /me/blacklist?servers= */
+export interface MyAppealInput {
+  /** The server it's about, or null for themselves. */
+  serverId: string | null;
+  text: string;
+}
+
+/** PUT /admin/blacklist/:id/end: when an active entry runs out now, or null for good. */
+export interface BlacklistEndInput {
+  expiresAt: number | null;
+}
+
 /** GET /admin/servers/:id: everything about a server the bot can tell its developers. */
 export interface AdminServerAnswer extends AdminServerSummary {
   /** Their username, and the name they picked to show everywhere, or null for none. */
@@ -1353,6 +1485,12 @@ export type ApiErrorCode =
   | 'notFound'
   /** They aren't allowed to manage the server. */
   | 'forbidden'
+  /** They're on the bot's blacklist, so they can only see, download and delete what's stored about them. */
+  | 'blacklisted'
+  /** Nobody on Discord has the ID that should go on the blacklist. */
+  | 'unknownUser'
+  /** The bot itself, its developers and their server can't go on the blacklist. */
+  | 'ownBlacklist'
   /** Discord couldn't be asked, or the server has an outage. */
   | 'unavailable'
   /** Something that isn't what the page sends. */

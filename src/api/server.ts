@@ -5,6 +5,18 @@ import { t } from 'i18next';
 
 import { requireAccess, requireRecentAccess } from 'api/access';
 import { describeAnyServer, listAllServers, listAnyMembers } from 'api/admin';
+import {
+  createBlacklistEntryHere,
+  denyAppeal,
+  getBlacklistEntryPage,
+  getBlacklistPage,
+  getMyBlacklist,
+  liftBlacklistEntry,
+  removeBlacklistEntry,
+  saveBlacklistEnd,
+  saveBlacklistReason,
+  sendMyAppeal,
+} from 'api/blacklist';
 import { getAdminUsage, getAnyInsights, getInsights, getPublicInsights } from 'api/insights';
 import { asSnowflake } from 'api/content';
 import { drawCard } from 'api/drawCard';
@@ -110,6 +122,7 @@ import { getWelcome, saveWelcome, testWelcome } from 'api/welcome';
 
 import { getFeatureStates } from 'database/features';
 
+import { isBlacklistedUser } from 'utility/blacklist';
 import { DiscordLimits } from 'utility/discordLimits';
 import { asActor } from 'utility/history';
 import { logger } from 'utility/logger';
@@ -167,6 +180,29 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
   const userId = asSnowflake(request.headers.get('X-User-Id'));
   if (root === 'admin') {
     if (request.method === 'GET' && guildId === 'usage' && page === undefined) return getAdminUsage(client, userId, searchParams.get('range'));
+    if (guildId === 'blacklist') {
+      if (step !== undefined) throw new ApiError('notFound');
+      switch ([request.method, page && ':id', action].filter(Boolean).join(' ')) {
+        case 'GET':
+          return getBlacklistPage(client, userId, searchParams);
+        case 'POST':
+          return createBlacklistEntryHere(client, userId, await readBody(request));
+        case 'GET :id':
+          return getBlacklistEntryPage(client, userId, page!);
+        case 'PUT :id':
+          return saveBlacklistReason(client, userId, page!, await readBody(request));
+        case 'PUT :id end':
+          return saveBlacklistEnd(client, userId, page!, await readBody(request));
+        case 'POST :id lift':
+          return liftBlacklistEntry(client, userId, page!, await readBody(request));
+        case 'POST :id deny':
+          return denyAppeal(client, userId, page!, await readBody(request));
+        case 'DELETE :id':
+          return removeBlacklistEntry(client, userId, page!);
+        default:
+          throw new ApiError('notFound');
+      }
+    }
     if (request.method !== 'GET' || guildId !== 'servers' || step !== undefined) throw new ApiError('notFound');
     if (page === undefined) return listAllServers(client, userId);
     if (action === 'members') return listAnyMembers(client, userId, asSnowflake(page), searchParams);
@@ -181,6 +217,8 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
     if (request.method !== 'GET') throw new ApiError('notFound');
     return listServers(client, userId, (searchParams.get('ids')?.split(',') ?? []).filter(Boolean).slice(0, MAX_SERVERS));
   }
+
+  if (isBlacklistedUser(userId)) throw new ApiError('blacklisted');
 
   // Drawing a card is asked for many times while it's designed, and only shows them themselves
   const isCardDrawing = request.method === 'POST' && page === 'cards' && action === undefined;
@@ -492,7 +530,10 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
 async function answerMe(request: Request, client: Client<true>, userId: string, path: string[], searchParams: URLSearchParams): Promise<unknown> {
   const [page, id, ...rest] = path;
   if (rest.length > 0) throw new ApiError('notFound');
-  // The servers they're on, as the dashboard knows them from their login, to offer the ones they share with the bot
+  // Everyone may see, download and delete what's stored about them, and appeal
+  const isAllowed = request.method === 'GET' || page === 'blacklist' || (request.method === 'DELETE' && page === undefined);
+  if (!isAllowed && isBlacklistedUser(userId)) throw new ApiError('blacklisted');
+  // The servers they're on, or manage for appeals, as the dashboard knows them from their login
   const serverIds = (searchParams.get('servers')?.split(',') ?? []).filter(Boolean).slice(0, MAX_SERVERS);
   const body = () => readBody(request);
   const after = async (change: Promise<unknown>) => {
@@ -507,6 +548,10 @@ async function answerMe(request: Request, client: Client<true>, userId: string, 
       return null;
     case 'GET data':
       return downloadMyData(userId);
+    case 'GET blacklist':
+      return getMyBlacklist(userId, serverIds);
+    case 'POST blacklist':
+      return sendMyAppeal(client, userId, serverIds, await body());
     case 'PUT timezone':
       return after(saveReminderTimezone(userId, await body()));
     case 'POST reminders':

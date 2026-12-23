@@ -961,10 +961,146 @@
       "insights": "Insights"
     }
   },
+  "blacklistPage": {
+    "title": "Blacklist",
+    "kinds": {
+      "user": "Nutzer",
+      "server": "Server"
+    },
+    "states": {
+      "active": "Aktiv",
+      "appealWaiting": "Einspruch offen",
+      "ranOut": "Abgelaufen",
+      "lifted": "Aufgehoben",
+      "replaced": "Ersetzt",
+      "appealed": "Einspruch angenommen"
+    },
+    "forGood": "Für immer",
+    "noReason": "Kein Grund angegeben.",
+    "cancel": "Abbrechen",
+    "item": "Eintrag {number}",
+    "until": "Läuft bis {time}",
+    "ranOut": "Abgelaufen {time}",
+    "ended": {
+      "lifted": "Aufgehoben {time}",
+      "replaced": "Durch neuen Eintrag ersetzt {time}",
+      "appealed": "Nach Einspruch beendet {time}"
+    },
+    "unknownUser": "Discord kennt die Person nicht mehr",
+    "unknownServer": "Der Bot war nie darauf",
+    "unknownModerator": "Unbekannt, die Person hat ihre Daten gelöscht",
+    "list": {
+      "title": "Einträge",
+      "hint": "Alle, die den Bot nicht benutzen können oder konnten, und die Server, die er verlässt, die neuesten zuerst. Öffne einen, um Grund oder Ende zu ändern.",
+      "search": "Nach Name oder ID suchen",
+      "filter": "Status",
+      "all": "Alle ({count})",
+      "active": "Aktiv ({count})",
+      "over": "Vorbei ({count})",
+      "none": "Bisher war niemand auf der Blacklist.",
+      "noneFound": "Keine Einträge gefunden.",
+      "total": "{count, plural, one {# Eintrag} other {# Einträge}}",
+      "name": "Eintrag {number}: {name}",
+      "by": "von {name}",
+      "until": "bis {date}",
+      "appeals": "Einspruch offen ({count})",
+      "appealDenied": "Einspruch abgelehnt"
+    },
+    "new": {
+      "button": "Hinzufügen",
+      "title": "Auf die Blacklist setzen",
+      "kind": "Um wen es geht",
+      "id": "ID",
+      "confirm": "Auf die Blacklist",
+      "texts": {
+        "user": "Die Person kann den Bot auf keinem Server benutzen, außer /privacy. Steht sie schon darauf, ersetzt das ihren Eintrag.",
+        "server": "Der Bot verlässt ihn sofort, und jedes Mal, wenn er hinzugefügt wird. Steht er schon darauf, ersetzt das seinen Eintrag."
+      },
+      "idHints": {
+        "user": "In Discord mit Entwicklermodus: Rechtsklick auf die Person, dann Nutzer-ID kopieren.",
+        "server": "Sie steht hier auf der Seite des Servers unter seinem Namen, oder in Discord mit Entwicklermodus."
+      }
+    },
+    "reason": {
+      "label": "Grund",
+      "hints": {
+        "user": "Die Person sieht ihn, wenn sie den Bot benutzen will, und in ihren Daten.",
+        "server": "Wer den Server verwaltet, sieht ihn auf der Einspruchsseite."
+      }
+    },
+    "sections": {
+      "entry": "Eintrag",
+      "appeal": "Einspruch",
+      "reason": "Grund",
+      "running": "Läuft noch",
+      "others": "Andere Einträge",
+      "delete": "Löschen"
+    },
+    "facts": {
+      "user": "Nutzer",
+      "server": "Server",
+      "moderator": "Moderation",
+      "date": "Datum",
+      "end": "Ende",
+      "endedBy": "Beendet von",
+      "endReason": "Warum"
+    },
+    "othersHints": {
+      "user": "Die anderen Male, die die Person auf der Blacklist war.",
+      "server": "Die anderen Male, die er auf der Blacklist war."
+    },
+    "end": {
+      "label": "Wann er endet",
+      "hint": "Ändere, wann er abläuft, lass ihn für immer gelten oder beende ihn jetzt.",
+      "button": "Ende ändern",
+      "title": "Ende von Eintrag {number} ändern",
+      "text": "Er endet dann von selbst und bleibt im Verlauf.",
+      "done": "Das Ende wurde geändert."
+    },
+    "lift": {
+      "button": "Jetzt beenden",
+      "title": "Eintrag {number} jetzt beenden?",
+      "texts": {
+        "user": "Die Person kann den Bot sofort wieder benutzen.",
+        "server": "Der Bot kann wieder hinzugefügt werden, kommt aber nicht von selbst zurück."
+      },
+      "reason": "Grund (optional)",
+      "done": "Der Eintrag wurde beendet.",
+      "appealed": "Nach einem Einspruch"
+    },
+    "delete": {
+      "label": "Eintrag löschen",
+      "hint": "Für Einträge aus Versehen. Seine Nummer wird nicht wieder vergeben.",
+      "button": "Löschen",
+      "title": "Eintrag {number} löschen?",
+      "text": "Er ist dann für immer weg aus dem Verlauf von {name}.",
+      "textActive": "Er ist dann für immer weg aus dem Verlauf von {name} und gilt nicht mehr.",
+      "done": "Der Eintrag wurde gelöscht."
+    },
+    "appeal": {
+      "sent": "Gesendet {time}",
+      "deleted": "Der Text wurde mit den Daten der Person gelöscht.",
+      "accept": "Annehmen",
+      "deny": "Ablehnen",
+      "answer": "Antwort (optional)",
+      "acceptTitle": "Einspruch annehmen?",
+      "denyTitle": "Einspruch ablehnen?",
+      "denyText": "Der Eintrag läuft weiter. Die Person liest deine Antwort auf der Einspruchsseite und kann gegen diesen Eintrag keinen Einspruch mehr einlegen.",
+      "accepted": "Der Einspruch wurde angenommen.",
+      "turnedDown": "Der Einspruch wurde abgelehnt.",
+      "denied": "Abgelehnt {time}",
+      "noAnswer": "Ohne Antwort.",
+      "acceptTexts": {
+        "user": "Die Person kann den Bot sofort wieder benutzen und liest deine Antwort auf der Einspruchsseite.",
+        "server": "Der Bot kann wieder hinzugefügt werden. Wer den Server verwaltet, liest deine Antwort auf der Einspruchsseite."
+      }
+    }
+  },
   "errors": {
     "unauthorized": "Du bist nicht mehr angemeldet. Lade die Seite neu, um dich wieder anzumelden.",
     "notFound": "Der Bot ist nicht mehr auf diesem Server.",
     "forbidden": "Du darfst diesen Server nicht mehr verwalten.",
+    "blacklisted": "Du stehst auf der Blacklist und kannst Poke Helper nicht benutzen.",
     "unavailable": "Der Bot ist gerade nicht erreichbar. Versuch es gleich nochmal.",
     "invalid": "Das hat der Bot nicht verstanden. Lade die Seite neu und versuch es nochmal.",
     "outdated": "Jemand anderes hat das inzwischen geändert. Lade die Seite neu, um den neuen Stand zu sehen.",
@@ -1008,7 +1144,9 @@
     "notRoleManager": "Das können nur Mitglieder mit der Berechtigung \"Rollen verwalten\".",
     "roleJobRunning": "Hier wird schon eine Rolle für viele Mitglieder geändert. Warte, bis das fertig ist, oder brich es ab.",
     "membersNotLoaded": "Discord hat die Mitglieder des Servers nicht geschickt. Versuch es in einer Minute nochmal.",
-    "nobody": "Es gibt niemanden, der passt."
+    "nobody": "Es gibt niemanden, der passt.",
+    "unknownUser": "Niemand auf Discord hat diese ID.",
+    "ownBlacklist": "Der Bot, seine Entwickler und ihr Server können nicht auf die Blacklist."
   },
   "pickers": {
     "pickChannel": "Kanal auswählen",

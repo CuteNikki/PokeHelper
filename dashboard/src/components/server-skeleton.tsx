@@ -14,6 +14,8 @@ const ActivitySkeleton = dynamic(() => import('@/components/activity/activity-pa
 const AdminServerSkeleton = dynamic(() => import('@/components/admin/server-page').then((page) => page.AdminServerSkeleton));
 const AdminServersSkeleton = dynamic(() => import('@/components/admin/servers-page').then((page) => page.AdminServersSkeleton));
 const BirthdaysSkeleton = dynamic(() => import('@/components/birthdays-page').then((page) => page.BirthdaysSkeleton));
+const BlacklistEntrySkeleton = dynamic(() => import('@/components/blacklist/entry-page').then((page) => page.BlacklistEntrySkeleton));
+const BlacklistSkeleton = dynamic(() => import('@/components/blacklist/list').then((page) => page.BlacklistSkeleton));
 const BotLookSkeleton = dynamic(() => import('@/components/bot-look-page').then((page) => page.BotLookSkeleton));
 const CaseListSkeleton = dynamic(() => import('@/components/cases/list').then((page) => page.CaseListSkeleton));
 const CaseSkeleton = dynamic(() => import('@/components/cases/case-page').then((page) => page.CaseSkeleton));
@@ -87,7 +89,10 @@ function AdminSkeleton() {
       <AppSidebarSkeleton place='admin' />
       <SidebarInset id={CONTENT_ID} tabIndex={-1} className='min-w-0 outline-none'>
         {/* After /dashboard/admin comes a server's ID, which is a page to ByPage */}
-        <ByPage pages={{ '': <AdminServersSkeleton /> }} fallback={<AdminServerSkeleton />} />
+        <ByPage
+          pages={{ '': <AdminServersSkeleton />, blacklist: <BlacklistSkeleton />, 'blacklist/*': <BlacklistEntrySkeleton /> }}
+          fallback={<AdminServerSkeleton />}
+        />
       </SidebarInset>
     </SidebarProvider>
   );

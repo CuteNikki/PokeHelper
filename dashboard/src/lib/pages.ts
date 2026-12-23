@@ -105,6 +105,9 @@ export const ADMIN_PATH = '/dashboard/admin';
 export const adminPath = (serverId?: string) => `${ADMIN_PATH}${serverId ? `/${serverId}` : ''}`;
 /** How much the bot was used on every server together. */
 export const ADMIN_USAGE_PATH = `${ADMIN_PATH}/usage`;
+/** Who can't use the bot, and which servers it doesn't stay on, now and before. */
+export const ADMIN_BLACKLIST_PATH = `${ADMIN_PATH}/blacklist`;
+export const blacklistPath = (entryId: string) => `${ADMIN_BLACKLIST_PATH}/${entryId}`;
 
 /** The pages of their own settings, after the overview. */
 export const ME_PAGES = [
