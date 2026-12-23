@@ -11,7 +11,7 @@ import { getTranslate } from 'utility/i18next';
 import { logger } from 'utility/logger';
 import { takeCooldown, waitMessage } from 'utility/rateLimit';
 import { sendError } from 'utility/response';
-import { TAG_COMMAND } from 'utility/tagCommands';
+import { usedCommand } from 'utility/tagCommands';
 import { countUsage } from 'utility/usage';
 
 export default new Event({
@@ -22,8 +22,7 @@ export default new Event({
     // Replies are in the user's language, while logs stay in English for developers
     const translate = getTranslate(interaction.locale);
 
-    // A server's own commands are its tags', which /tag posts, apart from the developers' ones
-    const command = client.commands.get(interaction.commandName) ?? (interaction.commandGuildId ? client.commands.get(TAG_COMMAND) : undefined);
+    const command = usedCommand(client.commands, interaction);
 
     // Likely still registered after being removed
     if (!command) {

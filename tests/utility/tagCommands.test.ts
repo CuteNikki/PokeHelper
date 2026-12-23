@@ -2,10 +2,12 @@ import { beforeAll, describe, expect, test } from 'bun:test';
 
 import { DiscordAPIError, type Guild, Locale, RESTJSONErrorCodes } from 'discord.js';
 
+import type { ExtendedClient } from 'classes/base/client';
+
 import type { Tag } from 'database/tags';
 
 import { initI18Next } from 'utility/i18next';
-import { isBotCommand, saveTag, tagCommandBody, TagError } from 'utility/tagCommands';
+import { isBotCommand, saveTag, tagCommandBody, TagError, usedCommand } from 'utility/tagCommands';
 import { textContent } from 'utility/tags';
 
 beforeAll(() => initI18Next());
@@ -27,6 +29,26 @@ describe("a tag's own command", () => {
     // What /role is called in German
     expect(isBotCommand(names, 'rolle')).toBe(true);
     expect(isBotCommand(names, 'rules')).toBe(false);
+  });
+});
+
+describe('usedCommand', () => {
+  const command = (name: string, devOnly = false) => [name, { options: { data: { name }, devOnly } }] as const;
+  const commands = new Map([command('tag'), command('modmail'), command('reload', true)]) as unknown as ExtendedClient['commands'];
+  const used = (commandName: string, commandGuildId: string | null) => usedCommand(commands, { commandName, commandGuildId })?.options.data.name;
+
+  test("is the bot's own, or /tag for a server's", () => {
+    expect(used('modmail', null)).toBe('modmail');
+    expect(used('rules', '1')).toBe('tag');
+    expect(used('gone', null)).toBeUndefined();
+  });
+
+  test("is /tag for a tag's command that a newer one of the bot shares its name with", () => {
+    expect(used('modmail', '1')).toBe('tag');
+  });
+
+  test("is the developers' on their server", () => {
+    expect(used('reload', '1')).toBe('reload');
   });
 });
 

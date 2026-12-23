@@ -1,4 +1,5 @@
 import {
+  type CommandInteraction,
   type Guild,
   type RESTPostAPIChatInputApplicationCommandsJSONBody,
   type RESTPutAPIApplicationGuildCommandsJSONBody,
@@ -55,6 +56,15 @@ export function tagCommandBody(name: string, translations = loadCommandTranslati
 export function isBotCommand(names: Iterable<string>, name: string, translations = loadCommandTranslations()) {
   const taken = new Set([...names, ...Object.values(translations).flatMap((commands) => Object.values(commands).flatMap((command) => command.name ?? []))]);
   return [...taken].some((each) => each.toLowerCase() === name);
+}
+
+/**
+ * The bot's command that was used. A server's own commands are its tags', which /tag posts, also when the bot got a command with the same
+ * name since. Only the developers' are the server's too without being a tag's.
+ */
+export function usedCommand(commands: ExtendedClient['commands'], { commandName, commandGuildId }: Pick<CommandInteraction, 'commandName' | 'commandGuildId'>) {
+  const command = commands.get(commandName);
+  return commandGuildId && !command?.options.devOnly ? commands.get(TAG_COMMAND) : command;
 }
 
 const commandsRoute = (guild: Guild) => Routes.applicationGuildCommands(guild.client.application.id, guild.id);
