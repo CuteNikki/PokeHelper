@@ -1,4 +1,4 @@
-import { ApplicationCommandType, Client, Collection, type ClientEvents } from 'discord.js';
+import { ApplicationCommandType, Client, Collection, type ClientEvents, type ClientOptions } from 'discord.js';
 
 import type { Button } from 'classes/base/button';
 import type { Command } from 'classes/base/command';
@@ -20,4 +20,10 @@ export class ExtendedClient extends Client {
 
   /** The listeners registered for the files in src/handlers/events, so they can be removed when the events are reloaded. */
   eventListeners: { name: keyof ClientEvents; listener: (...args: unknown[]) => void }[] = [];
+
+  constructor(options: ClientOptions) {
+    super(options);
+    // Every feature has listeners of its own, so more than Node's limit of 10 for one event isn't a leak
+    this.setMaxListeners(0);
+  }
 }
