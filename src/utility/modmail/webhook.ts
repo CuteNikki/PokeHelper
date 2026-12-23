@@ -28,14 +28,17 @@ async function webhookIn(channel: TextChannel): Promise<Webhook> {
   return webhook;
 }
 
-/** Use a channel's webhook, or a new one if it was deleted meanwhile. */
+/** Make sure the bot can post as members in a channel, before anything is started there. Throws if it can't, like with no webhooks left. */
+export const prepareWebhook = async (channel: TextChannel) => void (await webhookIn(channel));
+
+/** Use a channel's webhook, or a new one if it was deleted or moved to another channel meanwhile. */
 async function withWebhook<T>(thread: AnyThreadChannel, use: (webhook: Webhook) => Promise<T>): Promise<T> {
   const channel = thread.parent;
   if (channel?.type !== ChannelType.GuildText) throw new Error(`The modmail thread ${thread.id} has no channel to post through`);
   try {
     return await use(await webhookIn(channel));
   } catch (error) {
-    if (!isDiscordError(error, RESTJSONErrorCodes.UnknownWebhook)) throw error;
+    if (!isDiscordError(error, RESTJSONErrorCodes.UnknownWebhook, RESTJSONErrorCodes.UnknownChannel)) throw error;
     webhooks.delete(channel.id);
     return use(await webhookIn(channel));
   }

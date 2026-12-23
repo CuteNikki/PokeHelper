@@ -237,7 +237,12 @@ export async function handleWriteForm(interaction: ModalSubmitInteraction<'cache
   if ('problem' in result) {
     const { problem } = result;
     // The others say it to the member
-    const key = problem === 'dmsClosed' ? 'modmail.message.dmsClosed' : problem === 'full' ? 'modmail.write.full' : (`modmail.problems.${problem}` as const);
+    const key =
+      problem === 'dmsClosed'
+        ? 'modmail.message.dmsClosed'
+        : problem === 'threads' || problem === 'webhooks'
+          ? (`modmail.write.${problem}` as const)
+          : (`modmail.problems.${problem}` as const);
     return interaction.editReply(createResponse(t(key), 'error'));
   }
   return interaction.editReply(

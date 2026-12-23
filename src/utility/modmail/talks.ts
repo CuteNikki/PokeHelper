@@ -4,8 +4,7 @@ import {
   escapeMarkdown,
   type Guild,
   type GuildMember,
-  RESTJSONErrorCodes,
-  type TextChannel,
+  type Message,
   ThreadAutoArchiveDuration,
   type User,
   userMention,
@@ -25,19 +24,18 @@ import {
   updateTalk,
 } from 'database/modmail';
 
-import { findMember, isDiscordError, isDmRefused } from 'utility/discord';
-import { HOUR, SECOND } from 'utility/duration';
+import { findMember, isDmRefused } from 'utility/discord';
 import { guildTranslate, type Translate } from 'utility/i18next';
 import { logger } from 'utility/logger';
 import { markThreadClosed, markThreadOpen } from 'utility/modmail/cache';
 import { modmailChannel } from 'utility/modmail/access';
 import { componentsOf } from 'utility/modmail/content';
+import { limitOf, type ModmailLimit, tellStaff } from 'utility/modmail/limits';
 import { findThread } from 'utility/modmail/relay';
 import { buildGoodbye, buildGreeting, buildTalkCard, leaveRow, modmailNotice, senderLine } from 'utility/modmail/view';
-import { postAs } from 'utility/modmail/webhook';
+import { postAs, prepareWebhook } from 'utility/modmail/webhook';
 import { postTalkLog } from 'utility/modmail/logs';
 import { KeyedQueue } from 'utility/queue';
-import { takeCooldown } from 'utility/rateLimit';
 import { quote } from 'utility/text';
 import { ticketNumber } from 'utility/tickets/channel';
 
@@ -45,12 +43,10 @@ import { ticketNumber } from 'utility/tickets/channel';
 const queue = new KeyedQueue();
 
 /** Why a conversation can't be started. */
-export type StartProblem = 'unavailable' | 'blocked' | 'dmsClosed' | 'full' | 'failed';
+export type StartProblem = 'unavailable' | 'blocked' | 'dmsClosed' | 'failed' | ModmailLimit;
 
 /** The most characters of the member's name in a thread's name. */
 const MAX_THREAD_USER_LENGTH = 80;
-/** How many seconds the staff aren't told again that the server is out of threads. */
-const FULL_NOTICE_COOLDOWN = HOUR / SECOND;
 
 /**
  * Start a conversation, or find the one that's open already. The staff get a message in their channel with a thread on it, and the member
@@ -88,11 +84,23 @@ export function startTalk(
       pings,
     );
 
-    const message = await channel.send(card).catch((error: unknown) => {
+    /** What went wrong. The staff hear of a limit, which only they can change, unless it's one of them who's told right away. */
+    const problemOf = async (error: unknown): Promise<{ problem: StartProblem }> => {
+      const limit = limitOf(error);
+      if (limit && !startedBy) await tellStaff(channel, limit);
+      if (limit) return { problem: limit };
+      if (isDmRefused(error)) return { problem: 'dmsClosed' };
       logger.error(error, `Failed to start modmail #${number} in guild ${guild.id}`);
-      return null;
-    });
-    if (!message) return { problem: 'failed' };
+      return { problem: 'failed' };
+    };
+
+    let message: Message<true>;
+    try {
+      await prepareWebhook(channel);
+      message = await channel.send(card);
+    } catch (error) {
+      return problemOf(error);
+    }
 
     let talk: ModmailTalk | null = null;
     try {
@@ -115,23 +123,10 @@ export function startTalk(
       markThreadOpen(thread.id);
       return { talk, isNew: true };
     } catch (error) {
-      const dmsClosed = isDmRefused(error);
-      const isFull = isDiscordError(error, RESTJSONErrorCodes.MaximumActiveThreads);
-      if (!dmsClosed && !isFull) logger.error(error, `Failed to start modmail #${number} in guild ${guild.id}`);
       await discard(guild, message.id, channel.id, talk);
-      // Someone of the staff who writes first is told right away themselves
-      if (isFull && !startedBy) await tellStaffFull(channel, t);
-      return { problem: dmsClosed ? 'dmsClosed' : isFull ? 'full' : 'failed' };
+      return problemOf(error);
     }
   });
-}
-
-/** Tell the staff that someone couldn't write to them, as the server has as many active threads as Discord allows, which only they can change. */
-async function tellStaffFull(channel: TextChannel, t: Translate) {
-  if (takeCooldown('modmail-full', channel.guild.id, FULL_NOTICE_COOLDOWN) !== null) return;
-  await channel
-    .send(modmailNotice(t('modmail.threadsFull'), 'warning'))
-    .catch((error: unknown) => logger.warn(error, `Failed to say that guild ${channel.guild.id} is out of threads`));
 }
 
 /** Take back a conversation that couldn't be started: its record, its thread and the message it's on. */

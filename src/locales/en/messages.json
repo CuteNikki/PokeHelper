@@ -3891,7 +3891,8 @@
       "nowhere": "I can pass messages on to a server's team, but none of the servers we share takes them right now."
     },
     "write": {
-      "full": "This server has as many active threads as Discord allows. Close or archive some, then try again.",
+      "threads": "This server has as many active threads as Discord allows. Close or archive some, then try again.",
+      "webhooks": "This channel or server has as many webhooks as Discord allows, and I need one to post what the member writes. Delete one you don't need, in the channel's settings under Integrations, then try again.",
       "titleStaff": "Write to the team",
       "titleMember": "Write to {{name}}",
       "label": "Message",
@@ -3902,12 +3903,16 @@
       "answerHere": "{{icon.mail}} You can answer right here. Everything you write goes to the team until the conversation is closed.",
       "sentToMember": "{{icon.send}} Sent to {{user}}. Their answers go to {{thread}}."
     },
-    "threadsFull": "**Someone couldn't write to you.** This server has as many active threads as Discord allows. Close or archive some, then new conversations can start again.",
+    "limits": {
+      "threads": "**Someone couldn't write to you.** This server has as many active threads as Discord allows. Close or archive some, then new conversations can start again.",
+      "webhooks": "**Someone couldn't write to you.** This channel or server has as many webhooks as Discord allows, and I need one to post what members write. Delete one you don't need, in the channel's settings under Integrations, then new conversations can start again."
+    },
     "problems": {
       "unavailable": "This server doesn't take messages to its team this way right now.",
       "blocked": "You can't write to this server's team.",
       "dmsClosed": "I can't send you DMs, which is where the team would answer. Allow DMs from this server in its privacy settings, then try again.",
-      "full": "This server has as many active threads as Discord allows, so your message can't be passed on right now. Its team has been told.",
+      "threads": "This server has as many active threads as Discord allows, so your message can't be passed on right now. Its team has been told.",
+      "webhooks": "This server has as many webhooks as Discord allows, so your message can't be passed on right now. Its team has been told.",
       "failed": "Something went wrong, and your message wasn't sent. Try again in a moment."
     },
     "actions": {

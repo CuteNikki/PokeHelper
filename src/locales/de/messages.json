@@ -3805,7 +3805,8 @@
       "nowhere": "Ich kann Nachrichten ans Team eines Servers weitergeben, aber gerade nimmt keiner unserer gemeinsamen Server welche an."
     },
     "write": {
-      "full": "Dieser Server hat so viele aktive Threads, wie Discord erlaubt. Schließ oder archivier ein paar und versuch es nochmal.",
+      "threads": "Dieser Server hat so viele aktive Threads, wie Discord erlaubt. Schließ oder archivier ein paar und versuch es nochmal.",
+      "webhooks": "Dieser Kanal oder Server hat so viele Webhooks, wie Discord erlaubt, und ich brauche einen, um zu posten, was das Mitglied schreibt. Lösch einen, den ihr nicht braucht, in den Kanaleinstellungen unter Integrationen, und versuch es dann nochmal.",
       "titleStaff": "Dem Team schreiben",
       "titleMember": "{{name}} schreiben",
       "label": "Nachricht",
@@ -3816,12 +3817,16 @@
       "answerHere": "{{icon.mail}} Du kannst direkt hier antworten. Alles, was du schreibst, geht ans Team, bis das Gespräch geschlossen wird.",
       "sentToMember": "{{icon.send}} An {{user}} geschickt. Antworten landen in {{thread}}."
     },
-    "threadsFull": "**Jemand konnte euch nicht schreiben.** Dieser Server hat so viele aktive Threads, wie Discord erlaubt. Schließt oder archiviert ein paar, dann können neue Gespräche starten.",
+    "limits": {
+      "threads": "**Jemand konnte euch nicht schreiben.** Dieser Server hat so viele aktive Threads, wie Discord erlaubt. Schließt oder archiviert ein paar, dann können neue Gespräche starten.",
+      "webhooks": "**Jemand konnte euch nicht schreiben.** Dieser Kanal oder Server hat so viele Webhooks, wie Discord erlaubt, und ich brauche einen, um zu posten, was Mitglieder schreiben. Löscht einen, den ihr nicht braucht, in den Kanaleinstellungen unter Integrationen, dann können neue Gespräche starten."
+    },
     "problems": {
       "unavailable": "Dieser Server nimmt gerade keine Nachrichten ans Team auf diesem Weg an.",
       "blocked": "Du kannst dem Team dieses Servers nicht schreiben.",
       "dmsClosed": "Ich kann dir keine DMs schicken, und dort würde das Team antworten. Erlaub DMs von diesem Server in seinen Privatsphäre-Einstellungen und versuch es nochmal.",
-      "full": "Dieser Server hat so viele aktive Threads, wie Discord erlaubt, deshalb kann deine Nachricht gerade nicht weitergegeben werden. Das Team weiß Bescheid.",
+      "threads": "Dieser Server hat so viele aktive Threads, wie Discord erlaubt, deshalb kann deine Nachricht gerade nicht weitergegeben werden. Das Team weiß Bescheid.",
+      "webhooks": "Dieser Server hat so viele Webhooks, wie Discord erlaubt, deshalb kann deine Nachricht gerade nicht weitergegeben werden. Das Team weiß Bescheid.",
       "failed": "Etwas ist schiefgelaufen, und deine Nachricht wurde nicht geschickt. Versuch es gleich nochmal."
     },
     "actions": {

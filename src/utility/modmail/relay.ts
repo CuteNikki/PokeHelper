@@ -1,4 +1,4 @@
-import { type AnyThreadChannel, type Client, escapeMarkdown, type Guild, type Message, subtext } from 'discord.js';
+import { type AnyThreadChannel, ChannelType, type Client, escapeMarkdown, type Guild, type Message, subtext } from 'discord.js';
 
 import { forgetTalkMessages, getMessageByDm, getMessageInThread, type GuildModmail, type ModmailTalk, recordTalkMessage } from 'database/modmail';
 
@@ -6,6 +6,7 @@ import { fetchChannel, isDmRefused } from 'utility/discord';
 import { guildTranslate } from 'utility/i18next';
 import { logger } from 'utility/logger';
 import { componentsOf, downloadFiles, isNote, postOf, readMessage } from 'utility/modmail/content';
+import { limitOf, tellStaff } from 'utility/modmail/limits';
 import { modmailNotice, senderLine } from 'utility/modmail/view';
 import { editPosted, postAs } from 'utility/modmail/webhook';
 
@@ -45,8 +46,9 @@ export async function passToStaff(guild: Guild, talk: ModmailTalk, message: Mess
     await message.reply(modmailNotice(t('modmail.message.nothingToSend'), 'warning'));
     return false;
   }
+  let thread: AnyThreadChannel | null = null;
   try {
-    const thread = await findThread(guild.client, talk);
+    thread = await findThread(guild.client, talk);
     if (!thread) throw new Error(`The modmail thread ${talk.threadId} is gone`);
     const posted = await postAs(thread, message.author, {
       ...postOf(passed, await replyLine(guild, thread.id, message)),
@@ -56,7 +58,9 @@ export async function passToStaff(guild: Guild, talk: ModmailTalk, message: Mess
     await mark(message, 'sent');
     return true;
   } catch (error) {
-    logger.error(error, `Failed to pass a DM on to modmail #${talk.number} of guild ${guild.id}`);
+    const limit = limitOf(error);
+    if (limit && thread?.parent?.type === ChannelType.GuildText) await tellStaff(thread.parent, limit);
+    else logger.error(error, `Failed to pass a DM on to modmail #${talk.number} of guild ${guild.id}`);
     await mark(message, 'failed');
     await message.reply(modmailNotice(t('modmail.message.failed', { server: escapeMarkdown(guild.name) }), 'error')).catch(() => null);
     return false;
