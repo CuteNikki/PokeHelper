@@ -6,7 +6,7 @@ import { getGuildModmail } from 'database/modmail';
 
 import { logger } from 'utility/logger';
 import { isOpenTalkThread } from 'utility/modmail/cache';
-import { carryMemberEdit, carryStaffEdit } from 'utility/modmail/relay';
+import { carryMemberEdit, carryStaffEdit, inOrder } from 'utility/modmail/relay';
 
 /** Edits carry over to the other side. */
 export default new Event({
@@ -18,8 +18,9 @@ export default new Event({
       const message = updated.partial ? await updated.fetch() : updated;
       // Discord also reports links getting their preview, which isn't an edit
       if (message.author.bot || message.editedTimestamp === null) return;
-      if (message.inGuild()) await carryStaffEdit(message.guild, await getGuildModmail(message.guildId), message);
-      else await carryMemberEdit(client, message);
+      await inOrder(message.channelId, async () =>
+        message.inGuild() ? carryStaffEdit(message.guild, await getGuildModmail(message.guildId), message) : carryMemberEdit(client, message),
+      );
     } catch (error) {
       logger.error(error, `Failed to carry over the edit of the modmail message ${updated.id}`);
     }

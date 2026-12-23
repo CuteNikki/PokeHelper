@@ -9,11 +9,19 @@ import { componentsOf, downloadFiles, isNote, postOf, readMessage } from 'utilit
 import { limitOf, tellStaff } from 'utility/modmail/limits';
 import { modmailNotice, senderLine } from 'utility/modmail/view';
 import { editPosted, postAs } from 'utility/modmail/webhook';
+import { KeyedQueue } from 'utility/queue';
 
 /**
  * Passing messages on between a member's DMs and the staff's thread. What the member writes is posted under their name, and what the
  * staff write is sent by the bot. Which became which is saved, so edits, deletions and replies carry over.
  */
+
+const queue = new KeyedQueue();
+/**
+ * What happens in a thread, or in someone's DMs, is passed on one after the other. So messages arrive in order, and an edit or deletion
+ * right after sending waits until its message has arrived, instead of finding nothing to change.
+ */
+export const inOrder = <T>(channelId: string, run: () => Promise<T>) => queue.run(channelId, run);
 
 /** Put on a message that arrived on the other side, on one that didn't, and on a staff's note, which stays in the thread. */
 const REACTION = { sent: '✅', failed: '❌', note: '📝' } as const;

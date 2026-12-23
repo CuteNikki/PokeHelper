@@ -6,19 +6,15 @@ import { findMember } from 'utility/discord';
 import { MINUTE, SECOND } from 'utility/duration';
 import { getTranslate, guildTranslate, type Translate } from 'utility/i18next';
 import { modmailProblem } from 'utility/modmail/access';
-import { passToStaff } from 'utility/modmail/relay';
+import { inOrder, passToStaff } from 'utility/modmail/relay';
 import { closeIfGone, startTalk } from 'utility/modmail/talks';
 import { buildServerQuestion, modmailNotice } from 'utility/modmail/view';
-import { KeyedQueue } from 'utility/queue';
 import { type BurstLimit, takeBurst, takeCooldown, waitMessage } from 'utility/rateLimit';
 
 /**
  * DMs to the bot. With one conversation open they go right to it. Without one, or with several, the bot asks which server they're for, so
  * nothing gets to a server's staff that wasn't meant for them.
  */
-
-/** Someone's DMs are handled one at a time, so they arrive in order. */
-const queue = new KeyedQueue();
 
 /** As much as someone types quickly. More is spam, which would fill up the staff's thread. */
 const DM_LIMIT: BurstLimit = { uses: 10, window: 30 * SECOND };
@@ -58,7 +54,7 @@ async function talkFor(message: Message, open: ModmailTalk[]): Promise<ModmailTa
 }
 
 export const handleDirectMessage = (message: Message) =>
-  queue.run(message.author.id, async () => {
+  inOrder(message.channelId, async () => {
     const { author: user, client } = message;
     const freeAt = takeBurst(`modmail:${user.id}`, DM_LIMIT);
     if (freeAt !== null) {
@@ -102,7 +98,7 @@ export async function sendWaiting(interaction: MessageComponentInteraction, mess
   await interaction.deferUpdate();
   const t = getTranslate(interaction.locale);
   const { user, client } = interaction;
-  await queue.run(user.id, async () => {
+  await inOrder(interaction.channelId, async () => {
     const guild = client.guilds.cache.get(guildId);
     const started = guild ? await startTalk(guild, user) : null;
     forgetQuestion(user.id);
