@@ -12,6 +12,11 @@ export const leaderboardUrl = (address: string, period?: string) =>
   `${SITE_URL}/leaderboard/${address}${period ? `?${new URLSearchParams({ period }).toString()}` : ''}`;
 export const countingUrl = (address: string) => `${leaderboardUrl(address)}/counting`;
 
+/** Where someone on the blacklist asks to be taken off it. */
+export const APPEAL_URL = `${SITE_URL}/appeal`;
+/** The page of an entry of the blacklist, for the bot's developers. */
+export const blacklistPageUrl = (entryId: string) => `${SITE_URL}/dashboard/admin/blacklist/${entryId}`;
+
 /** The page of a server's dashboard where a role menu is set up. */
 export const roleMenuPageUrl = (guildId: string, menuId: string) => `${SITE_URL}/dashboard/${guildId}/role-menus/${menuId}`;
 

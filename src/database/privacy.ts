@@ -47,6 +47,9 @@ export async function getUserData(userId: string) {
     levelingMessages,
     levelingVoice,
     levelingDays,
+    blacklistEntries,
+    blacklistAppeals,
+    blacklistMade,
   ] = await Promise.all([
     prisma.user.findUnique({
       where: { userId },
@@ -157,10 +160,50 @@ export async function getUserData(userId: string) {
     prisma.levelingMessage.findMany({ where: { userId }, orderBy: { sentAt: 'asc' } }),
     prisma.levelingVoice.findMany({ where: { userId }, omit: { id: true, userId: true }, orderBy: { from: 'asc' } }),
     prisma.levelingDay.findMany({ where: { userId }, omit: { userId: true }, orderBy: { day: 'asc' } }),
+    prisma.blacklistEntry.findMany({
+      where: { kind: 'user', targetId: userId },
+      select: {
+        number: true,
+        reason: true,
+        createdAt: true,
+        expiresAt: true,
+        endedAt: true,
+        endReason: true,
+        ending: true,
+        appealText: true,
+        appealedAt: true,
+        appealDeniedAt: true,
+        appealAnswer: true,
+      },
+      orderBy: { createdAt: 'asc' },
+    }),
+    prisma.blacklistEntry.findMany({
+      where: { kind: 'server', appealedById: userId },
+      select: { number: true, name: true, appealText: true, appealedAt: true, appealDeniedAt: true, appealAnswer: true },
+      orderBy: { createdAt: 'asc' },
+    }),
+    prisma.blacklistEntry.findMany({
+      where: { OR: [{ moderatorId: userId }, { endedById: userId }, { appealDeniedById: userId }] },
+      select: { number: true, moderatorId: true, endedById: true, appealDeniedById: true, createdAt: true, endedAt: true, appealDeniedAt: true },
+      orderBy: { createdAt: 'asc' },
+    }),
   ]);
 
   return {
     userId,
+    blacklist: {
+      // The times they couldn't use the bot, with why, but not who decided it, which is about someone else
+      entries: blacklistEntries,
+      // What they wrote for servers they manage
+      serverAppeals: blacklistAppeals,
+      // Entries they made or ended as a developer, without who they were about or why
+      made: blacklistMade.map((entry) => ({
+        number: entry.number,
+        createdAt: entry.moderatorId === userId ? entry.createdAt : null,
+        endedAt: entry.endedById === userId ? entry.endedAt : null,
+        appealDeniedAt: entry.appealDeniedById === userId ? entry.appealDeniedAt : null,
+      })),
+    },
     leveling: {
       allTime: user?.levels ?? [],
       roundsWon: roundsWon.map(({ round, ...win }) => ({ ...round, ...win })),
@@ -286,7 +329,8 @@ export async function getUserData(userId: string) {
  * only their ID goes, so a giveaway still shows how many won, and a round of the leaderboard how much XP its winner had. Closed tickets they opened are deleted, and open ones lose their answers
  * but stay open, as they're in use. Their modmail is handled like tickets, and servers that blocked them from it still do. In others' tickets, only their ID is taken out, as who claimed or closed them. Their suggestions and
  * votes are deleted, and on others' suggestions only their ID goes, as who gave the status. So do their mentions of others who are
- * away, what's counted of their use of the bot, and the messages and voice time noted for their XP.
+ * away, what's counted of their use of the bot, and the messages and voice time noted for their XP. Their
+ * entries on the blacklist stay without their appeals, as otherwise anyone could take themselves off it, and in ones they made only their ID goes.
  */
 export async function deleteUserData(userId: string) {
   const without = (ids: string[]) => ids.filter((id) => id !== userId);
@@ -338,6 +382,13 @@ export async function deleteUserData(userId: string) {
     await tx.modmailTalk.updateMany({ where: { claimedById: userId }, data: { claimedById: null } });
     await tx.modmailTalk.updateMany({ where: { closedById: userId }, data: { closedById: null } });
     await tx.modmailBlock.updateMany({ where: { byId: userId }, data: { byId: null } });
+    await tx.blacklistEntry.updateMany({ where: { moderatorId: userId }, data: { moderatorId: null } });
+    await tx.blacklistEntry.updateMany({ where: { endedById: userId }, data: { endedById: null } });
+    await tx.blacklistEntry.updateMany({ where: { appealDeniedById: userId }, data: { appealDeniedById: null } });
+    // An appeal of theirs nobody answered yet is taken back, so another can be written. Of others only what they wrote goes
+    const open = { appealedById: userId, endedAt: null, appealDeniedAt: null };
+    await tx.blacklistEntry.updateMany({ where: open, data: { appealText: null, appealedAt: null, appealedById: null } });
+    await tx.blacklistEntry.updateMany({ where: { appealedById: userId }, data: { appealText: null, appealedById: null } });
 
     // Their suggestions are forgotten, with their votes. The posts are messages in the server, which its moderators can delete
     await tx.suggestion.deleteMany({ where: { authorId: userId } });

@@ -4,6 +4,7 @@ import { Event } from 'classes/base/event';
 
 import { getGuildLevelingConfiguration } from 'database/leveling';
 
+import { isBlacklistedUser } from 'utility/blacklist';
 import { RecentCache } from 'utility/cache';
 import { MINUTE } from 'utility/duration';
 import { awardXp } from 'utility/leveling/award';
@@ -26,6 +27,7 @@ export default new Event({
   async execute(client, message) {
     // Only messages members typed themselves earn XP, not bot or system messages
     if (message.author.bot || message.system || !message.inGuild() || !message.member) return;
+    if (isBlacklistedUser(message.author.id)) return;
     const { member, guildId } = message;
     const source = { messageId: message.id, channelId: message.channelId, sentAt: message.createdAt };
     // Filters and multipliers on a thread's channel or a channel's category apply too

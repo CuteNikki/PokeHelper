@@ -3,6 +3,7 @@ import type { Client } from 'discord.js';
 import { deleteReminder, getDueReminders, rescheduleReminder, retryReminder, setReminderFailing } from 'database/reminders';
 
 import type { Reminder } from 'generated/prisma/client';
+import { isBlacklistedUser } from 'utility/blacklist';
 import { fetchMember } from 'utility/discord';
 import { getTranslate } from 'utility/i18next';
 import { logger } from 'utility/logger';
@@ -77,6 +78,8 @@ export async function runReminderJob(client: Client) {
       // Saved before sending, so a crash in between doesn't send it again and again. One deleted meanwhile isn't sent
       const stillThere = next ? await rescheduleReminder(reminder.id, reminder.dueAt, next) : await deleteReminder(reminder.id);
       if (!stillThere) continue;
+      // Repeating ones go on once they're off the blacklist, the others are over
+      if (isBlacklistedUser(reminder.userId)) continue;
 
       const send = { dm: sendDm, channel: sendInChannel };
       const [first, second] = reminder.delivery === 'dm' ? (['dm', 'channel'] as const) : (['channel', 'dm'] as const);

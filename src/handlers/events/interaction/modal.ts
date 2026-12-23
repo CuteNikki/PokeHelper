@@ -8,6 +8,7 @@ import { ROLE_MENU_CUSTOM_ID } from 'settings/roleMenu';
 import { TICKET_CONFIG_ID } from 'settings/tickets';
 import { TAG_CONFIG_ID } from 'settings/tags';
 
+import { blacklistProblem } from 'utility/blacklist';
 import { COUNTING_PAGE_MODAL_PREFIX, handleCountingPageModal } from 'utility/counting/pages';
 import { FRIEND_CODES_COPY_MODAL_ID } from 'utility/friendCodeView';
 import { handleParticipantsModal, PARTICIPANTS_PREFIX } from 'utility/giveaways/participants';
@@ -25,7 +26,7 @@ import { handleModerationPanelModal, MOD_PANEL_PREFIX } from 'utility/moderation
 import { POKEDEX_SEARCH_MODAL_PREFIX } from 'utility/pokedex/entry';
 import { GUESS_MODAL_PREFIX, handleGuessModal } from 'utility/pokedex/guess';
 import { handlePokedexSearchModal } from 'utility/pokedex/pageRender';
-import { sendError } from 'utility/response';
+import { sendError, sendResponse } from 'utility/response';
 import { countUsage } from 'utility/usage';
 import { handleMoveReactionMenuModal, handleNewReactionMenuModal } from 'utility/roleMenuSetup';
 import { SETTINGS_CUSTOM_ID_PREFIX } from 'utility/settings';
@@ -99,6 +100,8 @@ export default new Event({
   once: false,
   async execute(_client, interaction) {
     if (!interaction.isModalSubmit()) return;
+    const problem = blacklistProblem(interaction, getTranslate(interaction.locale));
+    if (problem) return sendResponse(interaction, problem, { ephemeral: true });
 
     const route = ROUTES.find((entry) => entry.matches(interaction.customId));
     if (!route) return sendError(interaction, getTranslate(interaction.locale)('system.outdated'));

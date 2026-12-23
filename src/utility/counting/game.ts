@@ -12,6 +12,7 @@ import {
 import { getAllCountings, getCounting, saveCountingProgress, updateCounting } from 'database/counting';
 
 import type { GuildCounting } from 'generated/prisma/client';
+import { isBlacklistedUser } from 'utility/blacklist';
 import {
   formatLives,
   isAtOrBefore,
@@ -52,8 +53,12 @@ const syncedGuilds = new Set<string>();
  */
 export const runCountingTask = <T>(guildId: string, task: () => Promise<T>) => queue.run(guildId, task);
 
-/** Whether a member typed a message. System messages like "X pinned a message" have a member as author, but mustn't count as wrong numbers. */
-export const isPlayerMessage = (message: Message) => !message.author.bot && (message.type === MessageType.Default || message.type === MessageType.Reply);
+/**
+ * Whether a member who may count typed a message. System messages like "X pinned a message" have a member as author, but mustn't count as
+ * wrong numbers, and neither do messages of someone on the blacklist.
+ */
+export const isPlayerMessage = (message: Message) =>
+  !message.author.bot && (message.type === MessageType.Default || message.type === MessageType.Reply) && !isBlacklistedUser(message.author.id);
 
 const toCountMessage = (message: Message): CountMessage => ({
   id: message.id,

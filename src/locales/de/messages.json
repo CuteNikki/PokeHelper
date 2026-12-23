@@ -153,6 +153,22 @@
     },
     "outdated": "Das geht nicht mehr, weil es von einer älteren Version ist. Nutz den Befehl nochmal, um ein neues zu bekommen."
   },
+  "blacklist": {
+    "user": "### {{icon.ban}} Du stehst auf der Blacklist\nDu kannst Poke Helper auf keinem Server benutzen.",
+    "userHint": "-# Wenn du denkst, dass das ein Fehler ist, kannst du Einspruch einlegen. Mit {{command.privacy}} kannst du weiterhin deine Daten herunterladen oder löschen.",
+    "server": "### {{icon.ban}} Dieser Server steht auf der Blacklist\nPoke Helper kann hier nicht benutzt werden.",
+    "serverHint": "-# Falls das ein Fehler ist, kann jeder, der den Server verwaltet, Einspruch einlegen.",
+    "left": "### {{icon.door-open}} Poke Helper hat {{server}} verlassen\nDer Server steht auf der Blacklist, Poke Helper kann dort also nicht benutzt werden.",
+    "ends": "Endet: {{time}}",
+    "neverEnds": "Endet: **Nie**",
+    "reason": "Grund:",
+    "appealButton": "Einspruch einlegen",
+    "newAppeal": {
+      "user": "### {{icon.gavel}} Neuer Einspruch\nEintrag: **{{number}}**\nNutzer: {{user}}",
+      "server": "### {{icon.gavel}} Neuer Einspruch\nEintrag: **{{number}}**\nServer: **{{server}}**\nGeschrieben von: {{user}}",
+      "button": "Beantworten"
+    }
+  },
   "counting": {
     "noConsecutive": "Du kannst nicht zweimal hintereinander zählen! Lass erst jemand anderen dran.",
     "wrongNumber": "Falsche Zahl! Wir sind bei **{{number}}**.",

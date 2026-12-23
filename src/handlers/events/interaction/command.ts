@@ -6,11 +6,12 @@ import { Event } from 'classes/base/event';
 import { ensureGuild } from 'database/guild';
 import { ensureUser } from 'database/user';
 
+import { blacklistProblem } from 'utility/blacklist';
 import { isDeveloper } from 'utility/developers';
 import { getTranslate } from 'utility/i18next';
 import { logger } from 'utility/logger';
 import { takeCooldown, waitMessage } from 'utility/rateLimit';
-import { sendError } from 'utility/response';
+import { sendError, sendResponse } from 'utility/response';
 import { usedCommand } from 'utility/tagCommands';
 import { countUsage } from 'utility/usage';
 
@@ -21,6 +22,9 @@ export default new Event({
     if (!interaction.isCommand()) return;
     // Replies are in the user's language, while logs stay in English for developers
     const translate = getTranslate(interaction.locale);
+
+    const problem = blacklistProblem(interaction, translate);
+    if (problem) return sendResponse(interaction, problem, { ephemeral: true });
 
     const command = await usedCommand(client.commands, interaction);
 

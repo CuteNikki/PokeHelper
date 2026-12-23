@@ -5,6 +5,7 @@ import { Event } from 'classes/base/event';
 import { deleteOldDrafts } from 'database/giveaways';
 
 import { runBirthdayJob } from 'utility/birthday/job';
+import { runBlacklistJob } from 'utility/blacklist';
 import { runClaimJob, runGiveawayJob } from 'utility/giveaways/end';
 import { flushPosts } from 'utility/giveaways/sync';
 import { runRoundsJob } from 'utility/leveling/reset';
@@ -34,6 +35,8 @@ const GIVEAWAY_INTERVAL = 15 * SECOND;
 const GIVEAWAY_POST_INTERVAL = 5 * SECOND;
 /** How often the status history is noted: twice a minute, so a run that comes late still notes every minute. */
 const STATUS_SAMPLE_INTERVAL = 30 * SECOND;
+/** How often the blacklist is loaded again, so a change by another process is known at most this late. */
+const BLACKLIST_INTERVAL = MINUTE;
 /** How often voice XP is given, each time for a minute in voice. */
 const VOICE_XP_INTERVAL = MINUTE;
 /** How often the messages that didn't earn XP are saved, at most this much of them lost when the bot stops without saving. */
@@ -46,6 +49,7 @@ export default new Event({
   name: Events.ClientReady,
   once: true,
   execute(_, client) {
+    scheduleJob('blacklist', BLACKLIST_INTERVAL, () => runBlacklistJob(client));
     scheduleJob('birthdays', JOB_INTERVAL, () => runBirthdayJob(client));
     scheduleJob('leveling rounds', JOB_INTERVAL, () => runRoundsJob(client));
     scheduleJob('voice XP', VOICE_XP_INTERVAL, () => runVoiceXpJob(client));

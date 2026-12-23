@@ -3,11 +3,12 @@ import { t } from 'i18next';
 
 import { handlerName } from 'loading/components';
 
+import { blacklistProblem } from 'utility/blacklist';
 import { formatPermissions } from 'utility/discord';
 import { getTranslate } from 'utility/i18next';
 import { logger } from 'utility/logger';
 import { takeBurst, takeCooldown, waitMessage } from 'utility/rateLimit';
-import { sendError } from 'utility/response';
+import { sendError, sendResponse } from 'utility/response';
 import { countUsage } from 'utility/usage';
 
 /** What the button and select handlers have in common, which the checks before running one need. */
@@ -28,7 +29,7 @@ const TEXTS = {
 } as const;
 
 /**
- * Run a button's or select's handler (undefined for unknown ones, like from an older version) after checking who may use it,
+ * Run a button's or select's handler (undefined for unknown ones, like from an older version) after checking the blacklist, who may use it,
  * permissions and rate limits. Errors are logged and answered, so nobody is left with "This interaction failed".
  */
 export async function handleComponent<I extends ButtonInteraction | AnySelectMenuInteraction>(
@@ -38,6 +39,8 @@ export async function handleComponent<I extends ButtonInteraction | AnySelectMen
 ): Promise<unknown> {
   const translate = getTranslate(interaction.locale);
   const texts = TEXTS[kind];
+  const problem = blacklistProblem(interaction, translate);
+  if (problem) return sendResponse(interaction, problem, { ephemeral: true });
   if (!handler) return sendError(interaction, translate('system.outdated'));
   const { options } = handler;
 

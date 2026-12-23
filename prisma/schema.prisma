@@ -497,10 +497,10 @@ model LevelingRound {
   leveling GuildLeveling @relation(fields: [guildId], references: [guildId], onDelete: Cascade)
 
   // Null is a name by its length, like Weekly, in the language of whoever reads it
-  name String?
+  name      String?
   // How long it is, like 3 days. Weeks start on Mondays and months on the 1st
-  every Int
-  unit  RoundUnit
+  every     Int
+  unit      RoundUnit
   // The first day of the one going on, at 00:00 UTC
   startedAt DateTime
 
@@ -1131,37 +1131,37 @@ model TicketType {
   id String @id @default(cuid())
 
   // Where it is among its panel's types, from 0
-  position       Int        @default(0)
-  name           String
-  emoji          String?
+  position         Int        @default(0)
+  name             String
+  emoji            String?
   // Shown in the select of a panel that uses one. Null is none
-  description    String?
+  description      String?
   // A channel per ticket, or a private thread under the panel's channel
-  mode           TicketMode @default(channel)
+  mode             TicketMode @default(channel)
   // The category channel tickets open in. Null is the panel's channel's category
-  categoryId     String?
+  categoryId       String?
   // The category channel a ticket's channel moves to once it's closed. Null leaves it where it is
   closedCategoryId String?
   // What tickets are called, with placeholders like {number}. Null is the default
-  nameFormat     String?
+  nameFormat       String?
   // Who handles the tickets: they can see them all and claim, close and reopen them
-  staffRoleIds   String[]   @default([])
+  staffRoleIds     String[]   @default([])
   // Whether the staff roles are pinged when a ticket opens
-  pingStaff      Boolean    @default(false)
+  pingStaff        Boolean    @default(false)
   // How many open tickets of this type someone can have at once
-  maxOpen        Int        @default(1)
+  maxOpen          Int        @default(1)
   // Where openings, closes, transcripts and ratings are posted. Null is nowhere
-  logChannelId   String?
+  logChannelId     String?
   // What the first message in a ticket is made of, with places for the answers and buttons: { parts }. Null is the default message
-  message        Json?
+  message          Json?
   // Asked in a popup before the ticket opens, at most 5
-  questions      String[]   @default([])
+  questions        String[]   @default([])
   // Hours without a message after which a ticket is closed, after a warning. Null never closes them
-  autoCloseHours Int?
+  autoCloseHours   Int?
   // Whether whoever opened a ticket is asked to rate it once it's closed
-  rating         Boolean    @default(false)
+  rating           Boolean    @default(false)
   // Whether whoever opened a ticket gets its transcript once it's closed
-  dmTranscript   Boolean    @default(true)
+  dmTranscript     Boolean    @default(true)
 
   // Timestamps
   createdAt DateTime @default(now())
@@ -1344,9 +1344,9 @@ model Tag {
   guild   Guild  @relation(fields: [guildId], references: [guildId], onDelete: Cascade)
 
   // What's written after /tag, lowercase
-  name    String
+  name      String
   // What it posts, like a custom message's blocks. Changes are what members get right away
-  content Json
+  content   Json
   // Its own command on the server, like /rules, by Discord's ID. Null while it's only posted with /tag
   commandId String? @unique
 
@@ -1621,7 +1621,7 @@ model ModmailMessage {
 // Someone who can't write to a server's staff with modmail
 model ModmailBlock {
   guildId String
-  guild   Guild  @relation(fields: [guildId], references: [guildId], onDelete: Cascade)
+  guild   Guild   @relation(fields: [guildId], references: [guildId], onDelete: Cascade)
   userId  String
   // Null once they deleted their data. The block stays, as it is the server's
   byId    String?
@@ -1629,4 +1629,58 @@ model ModmailBlock {
   createdAt DateTime @default(now())
 
   @@id([guildId, userId])
+}
+
+enum BlacklistKind {
+  user
+  server
+}
+
+// How an entry was ended before it ran out: by hand, by a new one, or after an appeal
+enum BlacklistEnding {
+  lifted
+  replaced
+  appealed
+}
+
+// A time someone couldn't use the bot anywhere, or the bot didn't stay on a server, decided by its developers. Together they're a history,
+// like a server's moderation cases. Not tied to a user's or a server's row, as it has to outlast their data
+model BlacklistEntry {
+  id     String @id @default(cuid())
+  // Counted up, so people can talk about entry 12
+  number Int    @unique @default(autoincrement())
+
+  kind     BlacklistKind
+  // The user's or the server's ID
+  targetId String
+  // A server's name, as it can't be asked for once the bot isn't on it. Null for users, and for servers the bot never saw
+  name     String?
+
+  // Which developer did it. Null once they deleted their data
+  moderatorId String?
+  // Said to a user when they try to use the bot. For a server only the developers see it
+  reason      String?
+
+  // When it runs out. Null for good
+  expiresAt DateTime?
+  // When it was ended before it ran out, by hand or by a new entry, by whom and why
+  endedAt   DateTime?
+  endedById String?
+  endReason String?
+  ending    BlacklistEnding?
+
+  // What was written on the website's appeal page, once per entry, by the user or someone who manages the server. The text and who wrote it
+  // are gone once they deleted their data
+  appealText       String?
+  appealedAt       DateTime?
+  appealedById     String?
+  // When it was turned down, by whom, and what they're told. An accepted one ends the entry
+  appealDeniedAt   DateTime?
+  appealDeniedById String?
+  appealAnswer     String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([kind, targetId])
 }

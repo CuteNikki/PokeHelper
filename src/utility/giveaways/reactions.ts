@@ -21,6 +21,7 @@ import {
   setGiveawayMessage,
 } from 'database/giveaways';
 
+import { isBlacklistedUser } from 'utility/blacklist';
 import { fetchMember, isMessageGone } from 'utility/discord';
 import { DiscordLimits } from 'utility/discordLimits';
 import { fetchMembers } from 'utility/giveaways/members';
@@ -118,13 +119,13 @@ export async function removeReactionOf(guild: Guild, giveaway: Pick<Giveaway, 'i
   }
 }
 
-/** Everyone who reacted with the giveaway's emoji, a page at a time as Discord sends them, without bots. */
+/** Everyone who reacted with the giveaway's emoji, a page at a time as Discord sends them, without bots and those on the blacklist. */
 async function fetchReactors(reaction: MessageReaction): Promise<string[]> {
   const userIds: string[] = [];
   let after: string | undefined;
   for (;;) {
     const page = await reaction.users.fetch({ limit: DiscordLimits.reactionUsersPerRequest, ...(after && { after }) });
-    for (const user of page.values()) if (!user.bot) userIds.push(user.id);
+    for (const user of page.values()) if (!user.bot && !isBlacklistedUser(user.id)) userIds.push(user.id);
     if (page.size < DiscordLimits.reactionUsersPerRequest) return userIds;
     after = page.lastKey();
   }
@@ -199,7 +200,7 @@ export async function handleGiveawayReaction(client: Client, reaction: Reaction,
   await picks.run(`${giveaway.id}:${user.id}`, async () => {
     if (!added) return void (await leaveGiveaway(giveaway.id, user.id));
     const reactor = user.partial ? await user.fetch().catch(() => null) : user;
-    if (!reactor || reactor.bot) return;
+    if (!reactor || reactor.bot || isBlacklistedUser(reactor.id)) return;
     const member = guild.members.cache.get(reactor.id) ?? (await fetchMember(guild, reactor.id));
     if (!member) return;
     // Whether they meet the rules is looked at when it's drawn, as a reaction has no reply that could say what's missing

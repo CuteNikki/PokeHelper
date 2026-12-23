@@ -3,6 +3,7 @@ import type { Client } from 'discord.js';
 import { getVoiceLevelingConfigs } from 'database/leveling';
 import { saveVoiceMinute } from 'database/levelingTracking';
 
+import { isBlacklistedUser } from 'utility/blacklist';
 import { awardXp } from 'utility/leveling/award';
 import { getChannelChain } from 'utility/leveling/rewards';
 import { getVoiceEarners, voiceResult } from 'utility/leveling/rules';
@@ -27,6 +28,8 @@ export async function runVoiceXpJob(client: Client<true>) {
       const earners = getVoiceEarners(members.map((member) => ({ id: member.id, bot: false, deafened: isDeafened(member) })));
 
       for (const member of members) {
+        // Still company for the others, who earn XP with them
+        if (isBlacklistedUser(member.id)) continue;
         const context = { channelIds: getChannelChain(channel), roleIds: [...member.roles.cache.keys()] };
         const source = { channelId: channel.id, until };
         const result = voiceResult(config, context, {

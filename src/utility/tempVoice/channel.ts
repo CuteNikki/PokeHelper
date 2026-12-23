@@ -29,6 +29,7 @@ import {
   type TempVoiceCreator,
 } from 'database/tempVoice';
 
+import { isBlacklistedUser } from 'utility/blacklist';
 import { findMember } from 'utility/discord';
 import { SECOND } from 'utility/duration';
 import { guildTranslate } from 'utility/i18next';
@@ -217,7 +218,7 @@ const lastCreated = new Map<string, number>();
 export function createTempChannel(member: GuildMember, creator: TempVoiceCreator): Promise<void> {
   return queue.run(`member:${member.guild.id}:${member.id}`, async () => {
     const { guild } = member;
-    if (member.voice.channelId !== creator.channelId) return;
+    if (member.voice.channelId !== creator.channelId || isBlacklistedUser(member.id)) return;
     // Turned off, for the server or this join channel, joining it does nothing. Channels already made keep working
     if (!creator.enabled || !(await getFeatureSwitches(guild.id)).tempVoiceEnabled) return;
 

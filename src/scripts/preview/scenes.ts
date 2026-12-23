@@ -2,13 +2,16 @@ import { createCanvas } from '@napi-rs/canvas';
 import { ButtonStyle, ChannelType, ComponentType } from 'discord.js';
 
 import type { ExtendedClient } from 'classes/base/client';
+import { getLatestUserEntry } from 'database/blacklist';
 import { getGiveaway } from 'database/giveaways';
 import { prisma } from 'database/index';
 import type { Prisma } from 'generated/prisma/client';
 
+import { addToBlacklist, loadBlacklist } from 'utility/blacklist';
+import { buildAppealDm } from 'utility/blacklistMessages';
 import { DiscordLimits } from 'utility/discordLimits';
 import { endGiveaway } from 'utility/giveaways/end';
-import { guildTranslate } from 'utility/i18next';
+import { getTranslate, guildTranslate } from 'utility/i18next';
 import { defaultRounds, startOf } from 'utility/leveling/rounds';
 import type { RoleJob } from 'utility/roleTools/job';
 import { startId } from 'utility/roleTools/targets';
@@ -1017,6 +1020,51 @@ export const SCENES: Scene[] = [
       { command: '/message-config create', options: { name: 'Rules', copy: '{{link:icon.png}}' } },
       { click: 'All messages' },
       { click: 'New message' },
+    ],
+  },
+  {
+    name: 'blacklist',
+    description: 'What someone on the blacklist is told, the DM about an appeal, and the one to the owner of a server the bot leaves',
+    steps: [
+      {
+        run: async (client) => {
+          await addToBlacklist(client, {
+            kind: 'user',
+            targetId: sam,
+            moderatorId: alex,
+            reason: 'Spammed the counting channel with a script.',
+            expiresAt: from(7 * DAY),
+          });
+        },
+        label: 'Sam is put on the blacklist',
+      },
+      { command: '/rank', as: sam },
+      { command: '/rank', as: sam, locale: 'de' },
+      {
+        run: async (client) => {
+          // The made-up developer isn't on the server, so it's sent to someone who is
+          const entry = await getLatestUserEntry(sam);
+          if (entry)
+            await client.users.send(
+              alex,
+              buildAppealDm(entry, sam, "I'm sorry, I only wanted to see how high it goes. I deleted the script.", getTranslate('en')),
+            );
+        },
+        label: 'The developers hear about an appeal',
+      },
+      {
+        run: async (client) => {
+          // The made-up server stays for the next scenes
+          client.guilds.cache.get(IDS.guild)!.leave = function () {
+            return Promise.resolve(this);
+          };
+          await addToBlacklist(client, { kind: 'server', targetId: IDS.guild, moderatorId: alex, reason: 'Made for scam links.', expiresAt: null });
+          // It's remembered outside the database, which the next scene would run into
+          await prisma.blacklistEntry.deleteMany();
+          await loadBlacklist();
+        },
+        label: 'The server is put on the blacklist, and the bot leaves',
+      },
     ],
   },
 ];

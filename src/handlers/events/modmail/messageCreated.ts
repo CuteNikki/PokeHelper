@@ -4,6 +4,7 @@ import { Event } from 'classes/base/event';
 
 import { getGuildModmail, getTalkByThread } from 'database/modmail';
 
+import { isBlacklistedUser, refuseMessage } from 'utility/blacklist';
 import { logger } from 'utility/logger';
 import { isOpenTalkThread } from 'utility/modmail/cache';
 import { handleDirectMessage } from 'utility/modmail/direct';
@@ -16,8 +17,9 @@ export default new Event({
   async execute(_client, message) {
     if (message.author.bot || message.system) return;
     try {
+      if (message.inGuild() && !isOpenTalkThread(message.channelId)) return;
+      if (isBlacklistedUser(message.author.id)) return await refuseMessage(message);
       if (!message.inGuild()) return await handleDirectMessage(message);
-      if (!isOpenTalkThread(message.channelId)) return;
       await inOrder(message.channelId, async () => {
         const [talk, config] = await Promise.all([getTalkByThread(message.channelId), getGuildModmail(message.guildId)]);
         if (talk?.status === 'open') await passToMember(message.guild, talk, config, message);

@@ -15,6 +15,7 @@ import {
 import { getFeatureSwitches } from 'database/features';
 import { getRoleMenuByMessageId, mayHaveReactionMenu, type RoleMenu } from 'database/roleMenu';
 
+import { isBlacklistedUser } from 'utility/blacklist';
 import { fetchMember } from 'utility/discord';
 import { guildTranslate, type Translate } from 'utility/i18next';
 import { logger } from 'utility/logger';
@@ -123,6 +124,8 @@ async function applyReaction(guild: Guild, reaction: Reaction, user: User | Part
 
   const reactor = user.partial ? await user.fetch().catch(() => null) : user;
   if (!reactor || reactor.bot) return;
+  // Taking a role off still works, only picking one doesn't
+  if (added && isBlacklistedUser(reactor.id)) return takeBack(reaction, reactor.id);
 
   // In the server's language, as the bot doesn't know the member's own from a reaction
   const t = guildTranslate(guild);
