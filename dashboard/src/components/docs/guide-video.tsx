@@ -101,6 +101,8 @@ function Timeline({ video, onSeek, onHold }: TimelineProps) {
           seek(to);
         }}
         onValueCommit={() => onHold(false)}
+        // Nothing is committed when it's let go where it was picked up
+        onLostPointerCapture={() => onHold(false)}
         onKeyDown={(event) => {
           const by = { ArrowLeft: -SKIP, ArrowDown: -SKIP, ArrowRight: SKIP, ArrowUp: SKIP }[event.key];
           if (by === undefined) return;
