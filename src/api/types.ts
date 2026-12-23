@@ -338,6 +338,114 @@ export interface BlacklistEndInput {
   expiresAt: number | null;
 }
 
+export type FeedbackKind = 'bug' | 'feature';
+
+/** Where a report stands. What each is called depends on the kind, like an accepted bug is confirmed and an accepted idea is planned. */
+export type FeedbackStatus = 'open' | 'accepted' | 'done' | 'declined';
+
+/** What the developers' list is filtered by: a status, or whatever waits for an answer from them. */
+export type FeedbackState = FeedbackStatus | 'waiting';
+
+/** A bug report or feature request about the bot itself, in a list. */
+export interface FeedbackSummary {
+  id: string;
+  /** Counted up, like report 12. */
+  number: number;
+  kind: FeedbackKind;
+  status: FeedbackStatus;
+  title: string;
+  createdAt: number;
+  /** How often something was written about it since. */
+  replies: number;
+}
+
+/** What was written about a report since, and when its status changed. */
+export interface FeedbackMessage {
+  id: string;
+  byDeveloper: boolean;
+  /** Null when only the status changed. */
+  text: string | null;
+  /** What the status was changed to with it, or null if it wasn't. */
+  status: FeedbackStatus | null;
+  at: number;
+}
+
+export interface FeedbackLimits {
+  title: number;
+  /** The most characters of a report, and of each answer. */
+  text: number;
+  /** How many someone can send in a day. */
+  perDay: number;
+}
+
+export interface AdminFeedbackSummary extends FeedbackSummary {
+  authorId: string;
+  /** Whether there's something the developers didn't answer yet. */
+  isWaiting: boolean;
+}
+
+/** GET /admin/feedback?kind=&state=&search=&page=: a page of the reports, newest first, for the developers. */
+export interface AdminFeedbackAnswer {
+  items: AdminFeedbackSummary[];
+  /** What's listed, or null for all of them. */
+  kind: FeedbackKind | null;
+  state: FeedbackState | null;
+  search: string;
+  /** How many there are in each state of the kind and search, for the filter. */
+  counts: Record<FeedbackState, number>;
+  /** How many the filter finds, and the page shown of all pages, counted from 1. */
+  total: number;
+  page: number;
+  pages: number;
+  people: AdminPerson[];
+}
+
+/** GET /admin/feedback/:id: a report with everything written about it, for the developers. */
+export interface AdminFeedbackItemAnswer extends AdminFeedbackSummary {
+  text: string;
+  /** Where it was sent from: the website, a server, whose name is null once the bot isn't on it, or DMs. */
+  source: 'website' | 'dm' | { id: string; name: string | null };
+  /** With who wrote each, or null for a developer who deleted their data. */
+  messages: (FeedbackMessage & { authorId: string | null })[];
+  people: AdminPerson[];
+  limits: FeedbackLimits;
+  /** After answering, whether they got the DM about it, or null when there was nothing to tell. */
+  isDelivered?: boolean | null;
+}
+
+/** POST /admin/feedback/:id: an answer, another status, or both, which are told in one DM. */
+export interface FeedbackAnswerInput {
+  text: string | null;
+  status: FeedbackStatus;
+}
+
+/** GET /me/feedback: what they sent, newest first. */
+export interface MyFeedbackAnswer {
+  items: FeedbackSummary[];
+  /** When they can send the next one, or null if they can now. */
+  nextAt: number | null;
+  limits: FeedbackLimits;
+}
+
+/** GET /me/feedback/:id: one they sent, with everything written about it. */
+export interface MyFeedbackItemAnswer extends FeedbackSummary {
+  text: string;
+  messages: FeedbackMessage[];
+  limits: FeedbackLimits;
+}
+
+/** POST /me/feedback?locale=, answered with the new one. */
+export interface MyFeedbackInput {
+  kind: FeedbackKind;
+  title: string;
+  text: string;
+}
+
+/** POST /me/feedback/:id */
+export interface MyFeedbackReplyInput {
+  text: string;
+}
+
 /** GET /admin/servers/:id: everything about a server the bot can tell its developers. */
 export interface AdminServerAnswer extends AdminServerSummary {
   /** Their username, and the name they picked to show everywhere, or null for none. */
@@ -1491,6 +1599,8 @@ export type ApiErrorCode =
   | 'unknownUser'
   /** The bot itself, its developers and their server can't go on the blacklist. */
   | 'ownBlacklist'
+  /** They sent as many bug reports and feature requests as they can in a day. */
+  | 'feedbackLimit'
   /** Discord couldn't be asked, or the server has an outage. */
   | 'unavailable'
   /** Something that isn't what the page sends. */
@@ -2274,6 +2384,8 @@ export interface MeAnswer {
   friendCodes: Record<FriendCodeGameName, string | null>;
   afk: { since: number; reason: string | null; mentions: MyAfkMention[] } | null;
   hiddenOnWebsite: boolean;
+  /** How many bug reports and feature requests they sent, and how many of them aren't done or declined. */
+  feedback: { total: number; open: number };
   limits: {
     reminders: number;
     reminderText: number;

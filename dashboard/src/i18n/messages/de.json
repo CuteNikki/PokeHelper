@@ -57,7 +57,8 @@
       "imprint": "Impressum",
       "disclaimer": "Poke Helper ist ein Fanprojekt und steht in keiner Verbindung zu Nintendo, Game Freak, The Pokémon Company oder Discord."
     },
-    "yourSettings": "Deine Einstellungen"
+    "yourSettings": "Deine Einstellungen",
+    "feedback": "Feedback"
   },
   "notFound": {
     "title": "Hier ist nichts",
@@ -1100,6 +1101,105 @@
       }
     }
   },
+  "feedbackPage": {
+    "title": "Feedback",
+    "type": "Art",
+    "status": "Status",
+    "cancel": "Abbrechen",
+    "waiting": "Wartet auf dich",
+    "kinds": {
+      "bug": "Fehler",
+      "feature": "Wunsch"
+    },
+    "statuses": {
+      "bug": {
+        "open": "Neu",
+        "accepted": "Bestätigt",
+        "done": "Behoben",
+        "declined": "Geschlossen"
+      },
+      "feature": {
+        "open": "Neu",
+        "accepted": "Geplant",
+        "done": "Hinzugefügt",
+        "declined": "Abgelehnt"
+      }
+    },
+    "sources": {
+      "website": "Website",
+      "dm": "Discord, per DM"
+    },
+    "facts": {
+      "from": "Von",
+      "source": "Gesendet über",
+      "date": "Datum",
+      "status": "Status"
+    },
+    "sections": {
+      "about": "Worum es geht",
+      "conversation": "Gespräch",
+      "delete": "Löschen"
+    },
+    "list": {
+      "title": "Fehler und Wünsche",
+      "hint": "Was mit /feedback oder auf der Website gesendet wurde, das Neueste zuerst. Öffne einen Eintrag, um zu antworten oder den Status zu ändern.",
+      "search": "Nach Text, Nummer oder Name suchen",
+      "allKinds": "Alle Arten",
+      "kinds": {
+        "bug": "Fehler",
+        "feature": "Wünsche"
+      },
+      "all": "Alle ({count})",
+      "state": "{name} ({count})",
+      "none": "Bisher hat niemand etwas gesendet.",
+      "noneFound": "Nichts gefunden.",
+      "total": "{count} insgesamt",
+      "by": "von {name}",
+      "replies": "{count, plural, one {# Antwort} other {# Antworten}}"
+    },
+    "conversation": {
+      "hint": "Über jede Antwort und jeden neuen Status bekommt die Person eine DM.",
+      "status": "Status geändert zu {status}",
+      "developer": "Entwickler",
+      "you": "Du"
+    },
+    "answer": {
+      "label": "Antwort schreiben",
+      "send": "Senden",
+      "read": "Keine Antwort nötig",
+      "sent": "Gesendet.",
+      "undelivered": "Gespeichert, aber die Person nimmt keine DMs an. Sie sieht es auf der Website."
+    },
+    "delete": {
+      "label": "Löschen",
+      "hint": "Mit allem, was dazu geschrieben wurde. Die Person erfährt es nicht.",
+      "button": "Löschen",
+      "title": "{name} löschen?",
+      "text": "Es ist dann endgültig weg, mit allem, was dazu geschrieben wurde.",
+      "done": "Gelöscht."
+    },
+    "new": {
+      "button": "Neu",
+      "title": "Feedback senden",
+      "text": "Es geht an die Entwickler von Poke Helper. Bei etwas zu einem Server frag dessen Team.",
+      "short": "In wenigen Worten",
+      "details": "Details",
+      "placeholders": {
+        "bug": "Was du gemacht hast, was passiert ist und was hätte passieren sollen",
+        "feature": "Was der Bot können soll und wofür du es brauchst"
+      },
+      "done": "Gesendet. Du bekommst eine DM, sobald es eine Antwort gibt."
+    },
+    "mine": {
+      "title": "Dein Feedback",
+      "hint": "Melde den Entwicklern einen Fehler oder wünsch dir etwas vom Bot. Nur du und sie sehen es.",
+      "none": "Du hast noch nichts gesendet.",
+      "limit": "Du hast {count} an einem Tag gesendet, mehr geht nicht. Versuch es morgen wieder.",
+      "conversationHint": "Der Bot schickt dir eine DM, wenn es etwas Neues gibt.",
+      "reply": "Schreib etwas dazu",
+      "deleteHint": "Mit allem, was dazu geschrieben wurde. Auch die Entwickler sehen es dann nicht mehr."
+    }
+  },
   "appeal": {
     "title": "Blacklist",
     "forGood": "Du kannst Poke Helper nicht mehr benutzen.",
@@ -1175,7 +1275,8 @@
     "membersNotLoaded": "Discord hat die Mitglieder des Servers nicht geschickt. Versuch es in einer Minute nochmal.",
     "nobody": "Es gibt niemanden, der passt.",
     "unknownUser": "Niemand auf Discord hat diese ID.",
-    "ownBlacklist": "Der Bot, seine Entwickler und ihr Server können nicht auf die Blacklist."
+    "ownBlacklist": "Der Bot, seine Entwickler und ihr Server können nicht auf die Blacklist.",
+    "feedbackLimit": "Mehr kannst du an einem Tag nicht senden. Versuch es morgen wieder."
   },
   "pickers": {
     "pickChannel": "Kanal auswählen",
@@ -3626,7 +3727,9 @@
         "away": "Abwesend seit {since}",
         "notAway": "Nicht abwesend",
         "hidden": "Auf der Website versteckt",
-        "shown": "Auf der Website sichtbar"
+        "shown": "Auf der Website sichtbar",
+        "feedback": "{total} gesendet, {open} offen",
+        "noFeedback": "Nichts gesendet"
       }
     },
     "timezone": {
@@ -3820,6 +3923,10 @@
         "cancel": "Behalten",
         "done": "Deine Daten sind gelöscht."
       }
+    },
+    "feedback": {
+      "title": "Feedback",
+      "about": "Melde einen Fehler oder wünsch dir eine Funktion."
     }
   },
   "cardDesigner": {

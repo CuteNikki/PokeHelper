@@ -57,7 +57,8 @@
       "imprint": "Imprint",
       "disclaimer": "Poke Helper is a fan project. It isn't affiliated with Nintendo, Game Freak, The Pokémon Company or Discord."
     },
-    "yourSettings": "Your settings"
+    "yourSettings": "Your settings",
+    "feedback": "Feedback"
   },
   "notFound": {
     "title": "Nothing here",
@@ -1100,6 +1101,105 @@
       }
     }
   },
+  "feedbackPage": {
+    "title": "Feedback",
+    "type": "Type",
+    "status": "Status",
+    "cancel": "Cancel",
+    "waiting": "Waiting for you",
+    "kinds": {
+      "bug": "Bug report",
+      "feature": "Feature request"
+    },
+    "statuses": {
+      "bug": {
+        "open": "New",
+        "accepted": "Confirmed",
+        "done": "Fixed",
+        "declined": "Closed"
+      },
+      "feature": {
+        "open": "New",
+        "accepted": "Planned",
+        "done": "Added",
+        "declined": "Declined"
+      }
+    },
+    "sources": {
+      "website": "Website",
+      "dm": "Discord, in DMs"
+    },
+    "facts": {
+      "from": "From",
+      "source": "Sent from",
+      "date": "Date",
+      "status": "Status"
+    },
+    "sections": {
+      "about": "About",
+      "conversation": "Conversation",
+      "delete": "Delete"
+    },
+    "list": {
+      "title": "Bug reports and feature requests",
+      "hint": "What people sent with /feedback or on the website, newest first. Open one to answer it or change its status.",
+      "search": "Find by text, number or name",
+      "allKinds": "All types",
+      "kinds": {
+        "bug": "Bug reports",
+        "feature": "Feature requests"
+      },
+      "all": "All ({count})",
+      "state": "{name} ({count})",
+      "none": "Nobody sent anything yet.",
+      "noneFound": "Nothing found.",
+      "total": "{count} in total",
+      "by": "by {name}",
+      "replies": "{count, plural, one {# reply} other {# replies}}"
+    },
+    "conversation": {
+      "hint": "Whoever sent it gets a DM about each answer and new status.",
+      "status": "Status changed to {status}",
+      "developer": "Developer",
+      "you": "You"
+    },
+    "answer": {
+      "label": "Write an answer",
+      "send": "Send",
+      "read": "No answer needed",
+      "sent": "Sent.",
+      "undelivered": "Saved, but they don't take DMs. They see it on the website."
+    },
+    "delete": {
+      "label": "Delete it",
+      "hint": "With everything written about it. They aren't told.",
+      "button": "Delete",
+      "title": "Delete {name}?",
+      "text": "It's gone for good, with everything written about it.",
+      "done": "Deleted."
+    },
+    "new": {
+      "button": "New",
+      "title": "Send feedback",
+      "text": "It goes to the developers of Poke Helper. For something about a server, ask its staff.",
+      "short": "In a few words",
+      "details": "Details",
+      "placeholders": {
+        "bug": "What you did, what happened, and what should have happened",
+        "feature": "What it should do, and what you'd use it for"
+      },
+      "done": "Sent. You get a DM once there's an answer."
+    },
+    "mine": {
+      "title": "Your feedback",
+      "hint": "Tell the developers about a bug, or what you'd like the bot to do. Only you and they see it.",
+      "none": "You haven't sent anything yet.",
+      "limit": "You sent {count} in a day, which is the most. Try again tomorrow.",
+      "conversationHint": "The bot sends you a DM when there's something new.",
+      "reply": "Write something about it",
+      "deleteHint": "With everything written about it. The developers don't see it anymore either."
+    }
+  },
   "appeal": {
     "title": "Blacklist",
     "forGood": "You can't use Poke Helper anymore.",
@@ -1175,7 +1275,8 @@
     "membersNotLoaded": "Discord didn't send the server's members. Try again in a minute.",
     "nobody": "There's nobody that fits.",
     "unknownUser": "Nobody on Discord has that ID.",
-    "ownBlacklist": "The bot, its developers and their server can't go on the blacklist."
+    "ownBlacklist": "The bot, its developers and their server can't go on the blacklist.",
+    "feedbackLimit": "You sent the most you can in a day. Try again tomorrow."
   },
   "pickers": {
     "pickChannel": "Pick a channel",
@@ -3626,7 +3727,9 @@
         "away": "Away since {since}",
         "notAway": "Not away",
         "hidden": "Hidden on the website",
-        "shown": "Shown on the website"
+        "shown": "Shown on the website",
+        "feedback": "{total} sent, {open} open",
+        "noFeedback": "Nothing sent"
       }
     },
     "timezone": {
@@ -3820,6 +3923,10 @@
         "cancel": "Keep it",
         "done": "Your data is deleted."
       }
+    },
+    "feedback": {
+      "title": "Feedback",
+      "about": "Report a bug or request a feature."
     }
   },
   "cardDesigner": {

@@ -35,6 +35,18 @@ import {
   uploadPicture,
 } from 'api/customMessages';
 import { ApiError } from 'api/error';
+import {
+  answerFeedbackItem,
+  getFeedbackItem,
+  getFeedbackPage,
+  getMyFeedback,
+  getMyFeedbackItem,
+  markFeedbackRead,
+  removeFeedbackItem,
+  removeMyFeedback,
+  replyToMyFeedback,
+  sendMyFeedback,
+} from 'api/feedback';
 import { switchFeature } from 'api/features';
 import {
   cancelGiveawayHere,
@@ -199,6 +211,23 @@ async function answer(request: Request, client: Client<true>): Promise<unknown> 
           return denyAppeal(client, userId, page!, await readBody(request));
         case 'DELETE :id':
           return removeBlacklistEntry(client, userId, page!);
+        default:
+          throw new ApiError('notFound');
+      }
+    }
+    if (guildId === 'feedback') {
+      if (step !== undefined) throw new ApiError('notFound');
+      switch ([request.method, page && ':id', action].filter(Boolean).join(' ')) {
+        case 'GET':
+          return getFeedbackPage(client, userId, searchParams);
+        case 'GET :id':
+          return getFeedbackItem(client, userId, page!);
+        case 'POST :id':
+          return answerFeedbackItem(client, userId, page!, await readBody(request));
+        case 'POST :id read':
+          return markFeedbackRead(client, userId, page!);
+        case 'DELETE :id':
+          return removeFeedbackItem(client, userId, page!);
         default:
           throw new ApiError('notFound');
       }
@@ -552,6 +581,16 @@ async function answerMe(request: Request, client: Client<true>, userId: string, 
       return getMyBlacklist(userId, serverIds);
     case 'POST blacklist':
       return sendMyAppeal(client, userId, serverIds, await body());
+    case 'GET feedback':
+      return getMyFeedback(userId);
+    case 'POST feedback':
+      return sendMyFeedback(client, userId, await body(), searchParams.get('locale'));
+    case 'GET feedback :id':
+      return getMyFeedbackItem(userId, id!);
+    case 'POST feedback :id':
+      return replyToMyFeedback(client, userId, id!, await body());
+    case 'DELETE feedback :id':
+      return removeMyFeedback(userId, id!);
     case 'PUT timezone':
       return after(saveReminderTimezone(userId, await body()));
     case 'POST reminders':

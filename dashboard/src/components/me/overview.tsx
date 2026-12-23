@@ -80,6 +80,7 @@ function useStates(me: MeAnswer): Record<MePage, string> {
       ? t('overview.states.away', { since: format.dateTime(me.afk.since, { dateStyle: 'medium', timeStyle: 'short', timeZone }) })
       : t('overview.states.notAway'),
     privacy: t(me.hiddenOnWebsite ? 'overview.states.hidden' : 'overview.states.shown'),
+    feedback: me.feedback.total > 0 ? t('overview.states.feedback', me.feedback) : t('overview.states.noFeedback'),
   };
 }
 

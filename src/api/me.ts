@@ -7,6 +7,7 @@ import type { FriendCodeGameName, MeAnswer, MyBirthday, MyReminder, MyReminderIn
 
 import { prisma } from 'database/index';
 import { deleteUserBirthday, getUserBirthday, setUserBirthdayDate, updateUserBirthday } from 'database/birthday';
+import { countUserFeedback } from 'database/feedback';
 import { getFriendCodes, setFriendCode } from 'database/friendCodes';
 import { getUserData } from 'database/privacy';
 import {
@@ -34,8 +35,11 @@ import { resolveTimezone } from 'utility/timezone';
  */
 
 const REPEATS: ReminderRepeatName[] = ['daily', 'weekly', 'monthly', 'yearly'];
-/** The languages the website is in, as Discord names them, which reminders set there are sent in. */
+/** The languages the website is in, as Discord names them, which reminders set there and answers to feedback are sent in. */
 const LOCALES: Record<string, string> = { en: 'en-US', de: 'de' };
+
+/** The Discord locale for a language of the website. Only its own ones, not what every object has, like ?locale=constructor. */
+export const localeOf = (language: string | null) => (language && Object.hasOwn(LOCALES, language) ? LOCALES[language]! : LOCALES.en!);
 
 /** The longest timezone name taken, longer than any there is. */
 const MAX_TIMEZONE_LENGTH = 64;
@@ -53,13 +57,14 @@ function sharedServers(client: Client, serverIds: string[]) {
 }
 
 export async function getMe(client: Client, userId: string, serverIds: string[]): Promise<MeAnswer> {
-  const [reminders, timezone, birthday, codes, user, hiddenOnWebsite] = await Promise.all([
+  const [reminders, timezone, birthday, codes, user, hiddenOnWebsite, feedback] = await Promise.all([
     getUserReminders(userId),
     getReminderTimezone(userId),
     getUserBirthday(userId),
     getFriendCodes(userId),
     prisma.user.findUnique({ where: { userId }, select: { afkSince: true, afkReason: true, afkMentions: { orderBy: { createdAt: 'desc' } } } }),
     isHiddenOnWebsite(userId),
+    countUserFeedback(userId),
   ]);
 
   const servers = sharedServers(client, serverIds);
@@ -115,6 +120,7 @@ export async function getMe(client: Client, userId: string, serverIds: string[])
         }
       : null,
     hiddenOnWebsite,
+    feedback,
     limits: {
       reminders: MAX_REMINDERS,
       reminderText: MAX_REMINDER_TEXT,
@@ -168,8 +174,7 @@ export async function createMyReminder(userId: string, body: unknown, locale: st
     repeat: reminder.repeat,
     timezone,
     delivery: 'dm',
-    // Only its own languages, not what every object has, like ?locale=constructor
-    locale: locale && Object.hasOwn(LOCALES, locale) ? LOCALES[locale]! : LOCALES.en!,
+    locale: localeOf(locale),
   });
   if (!created) throw new ApiError('limit');
   if (given) await setReminderTimezone(userId, given);

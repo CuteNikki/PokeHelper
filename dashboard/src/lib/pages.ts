@@ -1,6 +1,6 @@
 import type { FeatureCardName, FeatureName } from 'bot/api';
 import type { LucideIcon } from 'lucide-react';
-import { AlarmClock, Cake, Gift, Handshake, MessageSquarePlus, Moon, ShieldCheck, UserMinus, UserPlus } from 'lucide-react';
+import { AlarmClock, Cake, Gift, Handshake, MessageCircleQuestionMark, MessageSquarePlus, Moon, ShieldCheck, UserMinus, UserPlus } from 'lucide-react';
 
 import { CATALOG_ENTRIES, CATALOG_GROUPS, type CatalogGroup } from '@/lib/catalog';
 import type { GuideSlug } from '@/lib/docs';
@@ -109,6 +109,12 @@ export const ADMIN_USAGE_PATH = `${ADMIN_PATH}/usage`;
 export const ADMIN_BLACKLIST_PATH = `${ADMIN_PATH}/blacklist`;
 export const blacklistPath = (entryId: string) => `${ADMIN_BLACKLIST_PATH}/${entryId}`;
 
+/** The bug reports and feature requests people sent. */
+export const ADMIN_FEEDBACK_PATH = `${ADMIN_PATH}/feedback`;
+export const feedbackPath = (id: string) => `${ADMIN_FEEDBACK_PATH}/${id}`;
+/** One they sent themselves. */
+export const myFeedbackPath = (id: string) => mePath(`feedback/${id}`);
+
 /** The pages of their own settings, after the overview. */
 export const ME_PAGES = [
   { path: 'reminders', name: 'reminders', icon: AlarmClock },
@@ -116,5 +122,6 @@ export const ME_PAGES = [
   { path: 'friend-codes', name: 'friendCodes', icon: Handshake },
   { path: 'away', name: 'away', icon: Moon },
   { path: 'privacy', name: 'privacy', icon: ShieldCheck },
+  { path: 'feedback', name: 'feedback', icon: MessageCircleQuestionMark },
 ] as const satisfies { path: string; name: string; icon: LucideIcon }[];
 export type MePage = (typeof ME_PAGES)[number]['name'];

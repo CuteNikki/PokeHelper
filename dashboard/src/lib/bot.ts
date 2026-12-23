@@ -2,6 +2,8 @@ import 'server-only';
 
 import type {
   ActivityAnswer,
+  AdminFeedbackAnswer,
+  AdminFeedbackItemAnswer,
   AdminMembersAnswer,
   AdminMemberSort,
   AdminServerAnswer,
@@ -41,6 +43,9 @@ import type {
   CustomMessageSaveInput,
   FeatureCardName,
   FeatureInput,
+  FeedbackAnswerInput,
+  FeedbackKind,
+  FeedbackState,
   FeaturesAnswer,
   GiveawayAnswer,
   GiveawayCreateAnswer,
@@ -70,6 +75,10 @@ import type {
   MyAppealInput,
   MyBirthday,
   MyBlacklistAnswer,
+  MyFeedbackAnswer,
+  MyFeedbackInput,
+  MyFeedbackItemAnswer,
+  MyFeedbackReplyInput,
   MyReminderInput,
   OverviewAnswer,
   PublicCountingAnswer,
@@ -237,6 +246,24 @@ export const postBlacklistLift = (userId: string, entryId: string, input: Blackl
 export const postAppealDenial = (userId: string, entryId: string, input: BlacklistReasonInput) =>
   ask<BlacklistEntryAnswer>(userId, `${blacklistPath(entryId)}/deny`, 'POST', input);
 export const deleteBlacklistEntry = (userId: string, entryId: string) => ask<null>(userId, blacklistPath(entryId), 'DELETE');
+export interface FeedbackQuery {
+  kind: FeedbackKind | null;
+  state: FeedbackState | null;
+  search: string;
+  page: number;
+}
+/** A page of the bug reports and feature requests, counted from 1. */
+export const fetchFeedback = (userId: string, { kind, state, search, page }: FeedbackQuery) =>
+  ask<AdminFeedbackAnswer>(
+    userId,
+    `/admin/feedback?${new URLSearchParams({ ...(kind && { kind }), ...(state && { state }), ...(search && { search }), page: String(page) })}`,
+  );
+const feedbackPath = (id: string) => `/admin/feedback/${encodeURIComponent(id)}`;
+export const fetchFeedbackItem = (userId: string, id: string) => ask<AdminFeedbackItemAnswer>(userId, feedbackPath(id));
+export const postFeedbackAnswer = (userId: string, id: string, input: FeedbackAnswerInput) =>
+  ask<AdminFeedbackItemAnswer>(userId, feedbackPath(id), 'POST', input);
+export const postFeedbackRead = (userId: string, id: string) => ask<AdminFeedbackItemAnswer>(userId, `${feedbackPath(id)}/read`, 'POST');
+export const deleteFeedback = (userId: string, id: string) => ask<null>(userId, feedbackPath(id), 'DELETE');
 export const fetchAnyInsights = (userId: string, serverId: string, range: InsightsRange) =>
   ask<InsightsAnswer>(userId, `/admin/servers/${encodeURIComponent(serverId)}/insights?range=${range}`);
 export const fetchAdminServer = (userId: string, serverId: string) => ask<AdminServerAnswer>(userId, `/admin/servers/${encodeURIComponent(serverId)}`);
@@ -470,6 +497,14 @@ export const fetchMe = (userId: string, servers: string[]) => ask<MeAnswer>(user
 export const fetchMyBlacklist = (userId: string, managed: string[]) => ask<MyBlacklistAnswer>(userId, mePath('/blacklist', managed));
 export const postMyAppeal = (userId: string, managed: string[], input: MyAppealInput) =>
   ask<MyBlacklistAnswer>(userId, mePath('/blacklist', managed), 'POST', input);
+const myFeedbackPath = (id: string) => `/me/feedback/${encodeURIComponent(id)}`;
+export const fetchMyFeedback = (userId: string) => ask<MyFeedbackAnswer>(userId, '/me/feedback');
+export const postMyFeedback = (userId: string, input: MyFeedbackInput, locale: string) =>
+  ask<MyFeedbackItemAnswer>(userId, `/me/feedback?${new URLSearchParams({ locale })}`, 'POST', input);
+export const fetchMyFeedbackItem = (userId: string, id: string) => ask<MyFeedbackItemAnswer>(userId, myFeedbackPath(id));
+export const postMyFeedbackReply = (userId: string, id: string, input: MyFeedbackReplyInput) =>
+  ask<MyFeedbackItemAnswer>(userId, myFeedbackPath(id), 'POST', input);
+export const deleteMyFeedback = (userId: string, id: string) => ask<null>(userId, myFeedbackPath(id), 'DELETE');
 export const putMyTimezone = (userId: string, servers: string[], timezone: string) => ask<MeAnswer>(userId, mePath('/timezone', servers), 'PUT', { timezone });
 export const postMyReminder = (userId: string, servers: string[], input: MyReminderInput, locale: string) =>
   ask<MeAnswer>(userId, mePath('/reminders', servers, { locale }), 'POST', input);

@@ -19,6 +19,7 @@ const STATUS: Partial<Record<ApiErrorCode, number>> = {
   tagCommandFailed: 502,
   addressTaken: 409,
   tooFast: 429,
+  feedbackLimit: 429,
   lookTooSoon: 429,
   postFailed: 502,
   unavailable: 503,

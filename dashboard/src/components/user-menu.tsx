@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { ChevronsUpDown, LogOut, UserCog } from 'lucide-react';
+import { ChevronsUpDown, LogOut, MessageCircleQuestionMark, UserCog } from 'lucide-react';
 
 import { logOut } from '@/app/login/actions';
 import {
@@ -17,7 +17,7 @@ import { ThemeItems } from '@/components/theme-menu';
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { useLeaving } from '@/components/unsaved-provider';
 import type { DiscordUser } from '@/lib/discord';
-import { ME_PATH } from '@/lib/pages';
+import { ME_PATH, mePath } from '@/lib/pages';
 
 /** Who's logged in, with how the dashboard looks and logging out. */
 export function UserMenu({ user }: { user: DiscordUser }) {
@@ -45,6 +45,10 @@ export function UserMenu({ user }: { user: DiscordUser }) {
             <DropdownMenuItem onSelect={() => navigate(ME_PATH)}>
               <UserCog />
               {t('yourSettings')}
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => navigate(mePath('feedback'))}>
+              <MessageCircleQuestionMark />
+              {t('feedback')}
             </DropdownMenuItem>
             <DropdownMenuItem onSelect={() => leave(logOut)}>
               <LogOut />

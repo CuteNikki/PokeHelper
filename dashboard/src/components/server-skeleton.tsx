@@ -27,6 +27,10 @@ const CountingSkeleton = dynamic(() => import('@/components/counting-page').then
 const CustomMessagesSkeleton = dynamic(() => import('@/components/custom-messages/list-page').then((page) => page.CustomMessagesSkeleton));
 const CustomMessageSkeleton = dynamic(() => import('@/components/custom-messages/message-page').then((page) => page.CustomMessageSkeleton));
 const GiveawaySkeleton = dynamic(() => import('@/components/giveaways/giveaway-page').then((page) => page.GiveawaySkeleton));
+const AdminFeedbackItemSkeleton = dynamic(() => import('@/components/feedback/admin-item').then((page) => page.AdminFeedbackItemSkeleton));
+const AdminFeedbackSkeleton = dynamic(() => import('@/components/feedback/admin-list').then((page) => page.AdminFeedbackSkeleton));
+const MyFeedbackItemSkeleton = dynamic(() => import('@/components/feedback/my-item').then((page) => page.MyFeedbackItemSkeleton));
+const MyFeedbackSkeleton = dynamic(() => import('@/components/feedback/my-list').then((page) => page.MyFeedbackSkeleton));
 const GiveawaysSkeleton = dynamic(() => import('@/components/giveaways/list-page').then((page) => page.GiveawaysSkeleton));
 const LevelingMessagesSkeleton = dynamic(() => import('@/components/leveling-messages-page').then((page) => page.LevelingMessagesSkeleton));
 const LevelingSkeleton = dynamic(() => import('@/components/leveling-page').then((page) => page.LevelingSkeleton));
@@ -74,6 +78,8 @@ function MeSkeleton() {
             'friend-codes': <FriendCodesSkeleton />,
             away: <AwaySkeleton />,
             privacy: <PrivacySkeleton />,
+            feedback: <MyFeedbackSkeleton />,
+            'feedback/*': <MyFeedbackItemSkeleton />,
           }}
           fallback={<MeOverviewSkeleton />}
         />
@@ -90,7 +96,13 @@ function AdminSkeleton() {
       <SidebarInset id={CONTENT_ID} tabIndex={-1} className='min-w-0 outline-none'>
         {/* After /dashboard/admin comes a server's ID, which is a page to ByPage */}
         <ByPage
-          pages={{ '': <AdminServersSkeleton />, blacklist: <BlacklistSkeleton />, 'blacklist/*': <BlacklistEntrySkeleton /> }}
+          pages={{
+            '': <AdminServersSkeleton />,
+            feedback: <AdminFeedbackSkeleton />,
+            'feedback/*': <AdminFeedbackItemSkeleton />,
+            blacklist: <BlacklistSkeleton />,
+            'blacklist/*': <BlacklistEntrySkeleton />,
+          }}
           fallback={<AdminServerSkeleton />}
         />
       </SidebarInset>
