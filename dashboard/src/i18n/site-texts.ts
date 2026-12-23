@@ -7,6 +7,7 @@ type Messages = typeof messages;
  * be most of what a page downloads. What's written by the server isn't in here, and the dashboard's pages get every text, by their layout.
  */
 export const SITE_TEXTS = [
+  'appeal',
   'common',
   'crash',
   'dashboard',

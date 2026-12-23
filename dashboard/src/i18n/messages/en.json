@@ -1096,6 +1096,31 @@
       }
     }
   },
+  "appeal": {
+    "title": "Blacklist",
+    "forGood": "You can't use Poke Helper anymore.",
+    "until": "You can't use Poke Helper until {time}.",
+    "reason": "Reason",
+    "noReason": "No reason given.",
+    "label": "Why should you be taken off it?",
+    "once": "You can only appeal once, so write everything that matters.",
+    "count": "{count} of {max}",
+    "send": "Send appeal",
+    "yours": "Your appeal",
+    "answer": "Our answer",
+    "waiting": "We'll read it soon. The answer will be on this page.",
+    "denied": "The appeal was turned down.",
+    "accepted": "Your appeal was accepted, so you can use Poke Helper again.",
+    "notOn": "Neither you nor a server you manage is on the blacklist, so there's nothing to appeal.",
+    "gone": "You can't appeal this anymore.",
+    "failed": "That didn't work. Try again in a moment.",
+    "serverForGood": "Poke Helper can't be used on this server anymore.",
+    "serverUntil": "Poke Helper can't be used on this server until {time}.",
+    "serverLabel": "Why should the server be taken off it?",
+    "serverOnce": "A server can only appeal once, so write everything that matters.",
+    "servers": "The server's appeal",
+    "serverAccepted": "The appeal was accepted, so you can add Poke Helper to this server again."
+  },
   "errors": {
     "unauthorized": "You aren't logged in anymore. Reload the page to log in again.",
     "notFound": "The bot isn't on this server anymore.",

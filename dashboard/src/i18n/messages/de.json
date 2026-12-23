@@ -1096,6 +1096,31 @@
       }
     }
   },
+  "appeal": {
+    "title": "Blacklist",
+    "forGood": "Du kannst Poke Helper nicht mehr benutzen.",
+    "until": "Du kannst Poke Helper bis {time} nicht benutzen.",
+    "reason": "Grund",
+    "noReason": "Kein Grund angegeben.",
+    "label": "Warum solltest du davon entfernt werden?",
+    "once": "Du kannst nur einmal Einspruch einlegen, also schreib alles Wichtige auf.",
+    "count": "{count} von {max}",
+    "send": "Einspruch senden",
+    "yours": "Dein Einspruch",
+    "answer": "Unsere Antwort",
+    "waiting": "Wir lesen ihn bald. Die Antwort steht dann auf dieser Seite.",
+    "denied": "Der Einspruch wurde abgelehnt.",
+    "accepted": "Dein Einspruch wurde angenommen, du kannst Poke Helper wieder benutzen.",
+    "notOn": "Weder du noch ein Server, den du verwaltest, steht auf der Blacklist. Es gibt also nichts einzuwenden.",
+    "gone": "Dagegen kannst du keinen Einspruch mehr einlegen.",
+    "failed": "Das hat nicht geklappt. Versuch es gleich noch einmal.",
+    "serverForGood": "Poke Helper kann auf diesem Server nicht mehr benutzt werden.",
+    "serverUntil": "Poke Helper kann auf diesem Server bis {time} nicht benutzt werden.",
+    "serverLabel": "Warum sollte der Server davon entfernt werden?",
+    "serverOnce": "Für einen Server geht das nur einmal, also schreib alles Wichtige auf.",
+    "servers": "Der Einspruch des Servers",
+    "serverAccepted": "Der Einspruch wurde angenommen, du kannst Poke Helper wieder zu diesem Server hinzufügen."
+  },
   "errors": {
     "unauthorized": "Du bist nicht mehr angemeldet. Lade die Seite neu, um dich wieder anzumelden.",
     "notFound": "Der Bot ist nicht mehr auf diesem Server.",
