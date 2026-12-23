@@ -1,6 +1,5 @@
 import {
   ActionRowBuilder,
-  AttachmentBuilder,
   bold,
   ButtonBuilder,
   type ButtonInteraction,
@@ -26,6 +25,7 @@ import { deleteGuildData, deleteUserData, getGivenRoles, getGuildData, getUserDa
 import { isHiddenOnWebsite, setHiddenOnWebsite } from 'database/user';
 
 import { forgetAfk } from 'utility/afk';
+import { dataFile } from 'utility/dataFile';
 import { formatPermissions, isDiscordError } from 'utility/discord';
 import { buttonIcon } from 'utility/emojis';
 import { runCountingTask } from 'utility/counting/game';
@@ -40,7 +40,7 @@ import { caseNumber } from 'utility/moderation/run';
 import { bannedAgain } from 'utility/moderation/tempBans';
 import { createResponse, messageOf, type ResponsePayload, sendError } from 'utility/response';
 import { settingsContext, type SettingsContext } from 'utility/settings';
-import { PRIVACY_POLICY_URL } from 'utility/site';
+import { MY_DATA_URL, PRIVACY_POLICY_URL } from 'utility/site';
 import { removeTagCommands } from 'utility/tagCommands';
 import { ThemeColors } from 'utility/theme';
 
@@ -105,9 +105,6 @@ export async function buildPrivacyPanel(context: SettingsContext, t: Translate):
   return messageOf(container);
 }
 
-/** Data as a JSON file, readable by people and programs. */
-const jsonFile = (data: unknown, name: string) => new AttachmentBuilder(Buffer.from(JSON.stringify(data, null, 2)), { name });
-
 /** The buttons of the panel. Downloads come as a file only whoever pressed sees, deleting asks first. */
 export async function handlePrivacyButton(interaction: ButtonInteraction): Promise<unknown> {
   const t = getTranslate(interaction.locale);
@@ -142,12 +139,15 @@ export async function handlePrivacyButton(interaction: ButtonInteraction): Promi
   const exportedAt = new Date().toISOString();
   const name = scope === 'user' ? `poke-helper-user-${interaction.user.id}.json` : `poke-helper-server-${interaction.guildId}.json`;
   const data = scope === 'user' ? await getUserData(interaction.user.id) : await getGuildData(interaction.guildId!);
+  const made = dataFile({ exportedAt, ...data }, name);
+  if (!made) return interaction.editReply(createResponse(t(`privacy.${scope}.tooBig`, { url: scope === 'user' ? MY_DATA_URL : PRIVACY_POLICY_URL }), 'error'));
+  const lines = [t(`privacy.${scope}.downloaded`), ...(made.isCompressed ? [subtext(t('privacy.compressed'))] : [])];
   // A file on a message made of components only shows when a component points to it
   const container = new ContainerBuilder()
     .setAccentColor(ThemeColors.success)
-    .addTextDisplayComponents(new TextDisplayBuilder().setContent(t(`privacy.${scope}.downloaded`)))
-    .addFileComponents(new FileBuilder().setURL(`attachment://${name}`));
-  return interaction.editReply({ components: [container], files: [jsonFile({ exportedAt, ...data }, name)], flags: [MessageFlags.IsComponentsV2] });
+    .addTextDisplayComponents(new TextDisplayBuilder().setContent(lines.join('\n')))
+    .addFileComponents(new FileBuilder().setURL(`attachment://${made.name}`));
+  return interaction.editReply({ components: [container], files: [made.file], flags: [MessageFlags.IsComponentsV2] });
 }
 
 /** Take away roles the bot gave, as nothing would remember to take them away once their data is deleted. Failures are only logged. */

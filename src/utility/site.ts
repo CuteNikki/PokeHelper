@@ -2,6 +2,8 @@
 const SITE_URL = (process.env.SITE_URL ?? 'https://pokehelper.xyz').replace(/\/+$/, '');
 
 export const PRIVACY_POLICY_URL = `${SITE_URL}/privacy`;
+/** Where someone downloads their data on the website, which has no limit on its size. */
+export const MY_DATA_URL = `${SITE_URL}/dashboard/me/privacy`;
 /**
  * A server's leaderboards on the website, which are only there while the server has them turned on, by its ID or the short address it picked.
  * @param period What a round goes by in the address, or none for all-time.
