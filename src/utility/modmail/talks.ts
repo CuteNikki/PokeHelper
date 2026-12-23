@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import {
   ChannelType,
   type Client,
@@ -49,8 +51,8 @@ export type StartProblem = 'unavailable' | 'blocked' | 'dmsClosed' | 'failed' | 
 const MAX_THREAD_USER_LENGTH = 80;
 
 /**
- * Start a conversation, or find the one that's open already. The staff get a message in their channel with a thread on it, and the member
- * a DM that says so. Without DMs from the bot there's nothing to answer in, so then it isn't started after all.
+ * Start a conversation, or find the one that's open already. The member gets a DM that says so, and the staff a message in their channel
+ * with a thread on it. Without DMs from the bot there's nothing to answer in, so then it isn't started.
  * @param startedBy The staff member who writes first, if it isn't the member.
  */
 export function startTalk(
@@ -94,22 +96,22 @@ export function startTalk(
       return { problem: 'failed' };
     };
 
-    let message: Message<true>;
+    // Made here, as the greeting's button needs it before the conversation is saved
+    const id = randomUUID();
+    let greeting: Message | null = null;
+    let message: Message | null = null;
     try {
       await prepareWebhook(channel);
+      // First, so nobody is pinged for someone who can't be answered. The staff's own message comes when they write first
+      if (!startedBy) greeting = await user.send(buildGreeting(guild, { id }, config, t));
       message = await channel.send(card);
-    } catch (error) {
-      return problemOf(error);
-    }
-
-    let talk: ModmailTalk | null = null;
-    try {
       const thread = await message.startThread({
         name: `${user.username.slice(0, MAX_THREAD_USER_LENGTH)}-${ticketNumber(number)}`,
         autoArchiveDuration: ThreadAutoArchiveDuration.OneWeek,
         reason: `Modmail #${number}`,
       });
-      talk = await createTalk({
+      const talk = await createTalk({
+        id,
         guildId: guild.id,
         number,
         userId: user.id,
@@ -118,12 +120,11 @@ export function startTalk(
         startedById,
         claimedById: startedById,
       });
-      // The staff's own message comes with it when they write first, so the greeting is only for members who did
-      if (!startedBy) await user.send(buildGreeting(guild, talk, config, t));
       markThreadOpen(thread.id);
       return { talk, isNew: true };
     } catch (error) {
-      await discard(guild, message.id, channel.id, talk);
+      await greeting?.delete().catch((failure: unknown) => logger.warn(failure, `Failed to take back the greeting of modmail #${number}`));
+      if (message) await discard(guild, message.id, channel.id, null);
       return problemOf(error);
     }
   });

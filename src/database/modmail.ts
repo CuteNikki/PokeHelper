@@ -46,7 +46,7 @@ export async function takeTalkNumber(guildId: string): Promise<number> {
   return modmailCount;
 }
 
-export const createTalk = async (data: Pick<ModmailTalk, 'guildId' | 'number' | 'userId' | 'channelId' | 'threadId' | 'startedById' | 'claimedById'>) =>
+export const createTalk = async (data: Pick<ModmailTalk, 'id' | 'guildId' | 'number' | 'userId' | 'channelId' | 'threadId' | 'startedById' | 'claimedById'>) =>
   prisma.modmailTalk.create({ data });
 
 export const getTalk = async (id: string) => prisma.modmailTalk.findUnique({ where: { id } });
